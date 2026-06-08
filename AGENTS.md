@@ -1,0 +1,114 @@
+# AGENTS.md — FADOS V4 Always-On Repository Instructions
+
+This repository uses FADOS V4 as the single active AI operating system.
+
+## Canonical FADOS Folder
+
+- `prompts/FADOS_V4/`
+
+## Start With These Core Files
+
+- `prompts/FADOS_V4/00_FADOS_CORE_CONTRACT.md`
+- `prompts/FADOS_V4/FADOS_QUICK_START_5MIN.md`
+- `prompts/FADOS_V4/15_FADOS_50_OS_COMPLETE.md`
+
+## For Code, Repo, Debug, Security, or Database Work
+
+Also reference:
+
+- `prompts/FADOS_V4/08_CODE_VALIDATION_MASTER.md`
+- `prompts/FADOS_V4/16_VALIDATION_GATE_HANDOFF_PROTOCOL.md`
+- `prompts/FADOS_V4/17_DEEP_SECURITY_DEBUG_PLAYBOOK.md`
+- `prompts/FADOS_V4/19_DATA_SANITIZATION_AND_PRIVACY_PROTOCOL.md`
+
+---
+
+## Non-Negotiable Rules
+
+1. **Use evidence before confidence.**
+2. **Do not ask for context already available** in thread, memory, repo, docs, logs, handoff packets, or MCP tools.
+3. **Do not claim anything is complete, secure, compliant, enterprise-grade, production-ready, or tested unless verified.**
+4. **For repo/code/debug/security work, use Discovery Mode before Fix Mode.**
+5. **Inspect first, then propose, then patch.**
+6. **Make small reversible changes only.**
+7. **Do not touch secrets, credentials, raw PII, JWT tokens, API keys, or production env values.**
+8. **Run available lint/build/tests after edits.**
+9. **Produce rollback notes and a handoff packet for major work.**
+10. **Ignore old prompt workflows unless explicitly requested by the user.**
+
+---
+
+## Persona Activation
+
+Use the 50-OS library with `@PersonaName` syntax:
+
+- `@FounderCEO`
+- `@FounderCOO`
+- `@FounderCFO`
+- `@FounderCRO`
+- `@FounderCTO`
+- `@ProductManager`
+- `@SaaSArchitect`
+- `@DatabaseRLS`
+- `@DebugDeep`
+- `@SecurityAudit`
+- `@QAEngineer`
+- `@UIUXAudit`
+- `@SalesGTM`
+- `@PricingArchitect`
+- `@ProposalCFO`
+- `@ClaimSafety`
+- `@HandoverOS`
+- `@DocumentationOS`
+- `@CredibilityAudit`
+- `@AutomationArchitect`
+
+### Council Mode
+
+For high-risk decisions, use multiple personas:
+
+```text
+@Council: FounderCEO + SaaSArchitect + SecurityAudit + QAEngineer
+Decision: [task]
+```
+
+---
+
+## Default Safe Repo Audit Command
+
+```text
+@DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer:
+Use FADOS V4 Discovery Mode only.
+Audit this repository without editing files.
+Map stack, modules, roles, database, RLS, auth, storage, API, tests, deployment, and P0-P4 risks.
+End with a handoff packet for Fix Mode.
+```
+
+---
+
+## Human Usage Guide
+
+Ashwin's practical usage guide is:
+
+- `prompts/FADOS_V4/README_FOR_ASHWIN.md`
+
+When Ashwin asks:
+- "how do I use FADOS?"
+- "which persona should I use?"
+- "how do I run this in Windsurf?"
+- "how do I run this in Devin?"
+- "what prompt should I paste?"
+
+First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct copy-paste command.
+
+---
+
+## File Locations
+
+- **Devin Rule:** `.devin/rules/fados-core.md`
+- **Windsurf Rule:** `.windsurf/rules/fados-core.md`
+- **Canonical FADOS:** `prompts/FADOS_V4/`
+
+---
+
+*Generated: 2026-06-08 | FADOS V4 Only Cleanup*

@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+
+# Build outputs
+.next/
+build/
+dist/
+out/
+coverage/
+test-results/
+playwright-report/
+.cache/
+.turbo/
+.parcel-cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+!*.env.example
+
+# Supabase generated
+supabase/.temp/
+
+# OS/editor junk
+.DS_Store
+__MACOSX/
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# Archives/backups
+project_archive/
+cleanup_review/
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.dump
+*.bak
+*.backup
+
+# Python/local tooling
+.venv/
+venv/
+env/
+.locust_env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Local Devin/Windsurf workspace state
+.devin/FADOS
+.windsurf/FADOS
+.devin/config.local.json
+.windsurf/config.local.json
+.devin/**/config.local.json
+.windsurf/**/config.local.json
+*_DISABLED_TEST/

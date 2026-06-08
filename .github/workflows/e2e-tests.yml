@@ -1,0 +1,161 @@
+name: E2E Tests
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  e2e-smoke:
+    name: E2E Smoke Tests (P0)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate required secrets
+        run: |
+          missing=""
+          for var in E2E_BASE_URL E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_STUDENT_EMAIL E2E_STUDENT_PASSWORD E2E_ALUMNI_EMAIL E2E_ALUMNI_PASSWORD E2E_EMPLOYER_EMAIL E2E_EMPLOYER_PASSWORD E2E_ADMIN_EMAIL E2E_ADMIN_PASSWORD E2E_SUPER_ADMIN_EMAIL E2E_SUPER_ADMIN_PASSWORD; do
+            val=$(printenv "$var" || true)
+            if [ -z "$val" ]; then
+              missing="$missing $var"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required secrets:$missing"
+            exit 1
+          fi
+
+      - name: Write .env.e2e
+        run: |
+          cat > .env.e2e << 'ENVEOF'
+          E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_ROLE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_STUDENT_EMAIL=${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD=${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL=${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD=${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL=${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD=${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL=${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD=${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL=${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD=${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
+          ENVEOF
+
+      - name: Run smoke tests
+        run: npx playwright test tests/e2e/sales-demo-smoke.spec.ts --project=no-auth --reporter=line,html,junit
+        env:
+          CI: true
+
+      - name: Upload smoke test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+
+      - name: Upload smoke test results (failures)
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-test-results
+          path: frontend/test-results/
+          retention-days: 7
+
+  e2e-full:
+    name: E2E Full Tests
+    runs-on: ubuntu-latest
+    needs: e2e-smoke
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Write .env.e2e
+        run: |
+          cat > .env.e2e << 'ENVEOF'
+          E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_ROLE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_STUDENT_EMAIL=${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD=${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL=${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD=${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL=${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD=${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL=${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD=${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL=${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD=${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
+          ENVEOF
+
+      - name: Run full E2E tests
+        run: npx playwright test --project=no-auth --reporter=line,html,junit
+        env:
+          CI: true
+
+      - name: Upload full test HTML report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+
+      - name: Upload failed test artifacts
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: full-test-failures
+          path: frontend/test-results/
+          retention-days: 7
+
+      - name: Publish JUnit report
+        uses: mikepenz/action-junit-report@v4
+        if: always()
+        with:
+          report_paths: frontend/test-results/junit.xml
+          check_name: E2E Test Results
+          fail_on_failure: false

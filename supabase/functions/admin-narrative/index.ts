@@ -1,0 +1,109 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+async function callGroq(prompt: string, model: string, temperature = 0.3, maxTokens = 1200): Promise<any> {
+  const apiKey = Deno.env.get('GROQ_API_KEY');
+  if (!apiKey) throw new Error('GROQ_API_KEY not configured');
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature, max_tokens: maxTokens }),
+  });
+  if (!response.ok) throw new Error(`Groq error ${response.status}`);
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content?.trim();
+  if (!content) throw new Error('Empty response from Groq');
+  const cleaned = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+  try { return JSON.parse(cleaned); } catch { return { raw: content }; }
+}
+
+const GROQ_MODEL = 'llama-3.1-8b-instant';
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  try {
+    const { adminId } = await req.json();
+    if (!adminId) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Missing adminId' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+    // Rate limit: max 10 calls/minute per admin
+    const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
+    const { count } = await supabase
+      .from('ai_usage_logs').select('*', { count: 'exact', head: true })
+      .eq('user_id', adminId).eq('feature', 'admin-narrative').gte('created_at', oneMinuteAgo);
+    if ((count ?? 0) >= 10) {
+      return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
+        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Gather admin context
+    const [pendingUsers, pendingJobs, pendingEvents, recentSignups, recentActivity] = await Promise.all([
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+      supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+      supabase.from('events').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+      supabase.from('profiles').select('id, role, created_at').order('created_at', { ascending: false }).limit(5),
+      supabase.from('activity_events').select('action, target_type, created_at').order('created_at', { ascending: false }).limit(10),
+    ]);
+
+    const context = {
+      pendingUsers: pendingUsers.count ?? 0,
+      pendingJobs: pendingJobs.count ?? 0,
+      pendingEvents: pendingEvents.count ?? 0,
+      recentSignups: recentSignups.data ?? [],
+      recentActivity: recentActivity.data ?? [],
+    };
+
+    const prompt = `You are an AI executive assistant for an alumni platform admin.
+Given the following platform metrics, return STRICT JSON only (no markdown):
+{
+  "greeting": "Warm, contextual greeting (Good morning / afternoon / evening)",
+  "generatedAt": "${new Date().toISOString()}",
+  "sections": [
+    { "type": "positive|warning|insight", "text": "1-2 sentence insight", "cta": "optional action label", "ctaLink": "/admin/..." }
+  ]
+}
+Rules:
+- 2-4 sections max
+- Use 'warning' type if pending approvals > 0
+- Use 'insight' for growth or engagement observations
+- Use 'positive' for milestones or good news
+- Keep every text under 120 characters
+
+Platform context: ${JSON.stringify(context)}`;
+
+    const result = await callGroq(prompt, GROQ_MODEL);
+
+    // Ensure result has required shape
+    const narrative = {
+      greeting: result.greeting || 'Good day!',
+      generatedAt: result.generatedAt || new Date().toISOString(),
+      sections: Array.isArray(result.sections) ? result.sections : [],
+    };
+
+    await supabase.from('ai_usage_logs').insert({
+      user_id: adminId, feature: 'admin-narrative', action: 'briefing',
+      model_used: GROQ_MODEL, status: 'success',
+      metadata: { sections_count: narrative.sections.length },
+    });
+
+    return new Response(JSON.stringify(narrative), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  } catch (error) {
+    console.error('admin-narrative error:', error);
+    return new Response(JSON.stringify({ fallback: true, message: 'Could not generate briefing right now.' }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});

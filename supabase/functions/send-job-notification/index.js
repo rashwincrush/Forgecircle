@@ -1,0 +1,161 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+};
+
+export default async function handler(req) {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  if (req.method !== 'POST') {
+    return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+  }
+
+  try {
+    const body = await req.json();
+    const { type, jobId, applicationId, applicantId, status, ...data } = body;
+
+    if (!type || !jobId) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields: type, jobId' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+    if (!resendApiKey) {
+      return new Response(
+        JSON.stringify({ error: 'RESEND_API_KEY not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    let templateKey;
+    let to;
+    let variables = {};
+
+    switch (type) {
+      case 'application_submitted':
+        templateKey = 'jobs_application_submitted';
+        to = data.employerEmail;
+        variables = {
+          employer_name: data.employerName,
+          job_title: data.jobTitle,
+          company_name: data.companyName,
+          applicant_name: data.applicantName,
+          applicant_email: data.applicantEmail,
+          applied_at: new Date().toLocaleString()
+        };
+        break;
+      case 'application_confirmation':
+        templateKey = 'jobs_application_confirmation';
+        to = data.applicantEmail;
+        variables = {
+          applicant_name: data.applicantName,
+          job_title: data.jobTitle,
+          company_name: data.companyName,
+          job_location: data.jobLocation,
+          applied_at: new Date().toLocaleString()
+        };
+        break;
+      case 'status_changed':
+        templateKey = 'jobs_application_status_changed';
+        to = data.applicantEmail;
+        variables = {
+          applicant_name: data.applicantName,
+          job_title: data.jobTitle,
+          company_name: data.companyName,
+          application_status: status,
+          status_message: data.message || ''
+        };
+        break;
+      case 'job_approved':
+        templateKey = 'jobs_approved';
+        to = data.employerEmail;
+        variables = {
+          employer_name: data.employerName,
+          job_title: data.jobTitle
+        };
+        break;
+      case 'job_rejected':
+        templateKey = 'jobs_rejected';
+        to = data.employerEmail;
+        variables = {
+          employer_name: data.employerName,
+          job_title: data.jobTitle,
+          rejection_reason: data.rejectionReason
+        };
+        break;
+      default:
+        return new Response(
+          JSON.stringify({ error: 'Invalid notification type' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+    }
+
+    if (!to) {
+      return new Response(
+        JSON.stringify({ error: 'Recipient email not found' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const resendResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Forgecircle <noreply@circle.forgeash.in>',
+        to: [to],
+        subject: getSubject(templateKey, variables),
+        html: generateHtml(templateKey, variables),
+      }),
+    });
+
+    if (!resendResponse.ok) {
+      const error = await resendResponse.text();
+      throw new Error(`Resend API error: ${error}`);
+    }
+
+    const result = await resendResponse.json();
+
+    return new Response(
+      JSON.stringify({ success: true, id: result.id, templateKey }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  } catch (err) {
+    console.error('Function error:', err);
+    return new Response(
+      JSON.stringify({ error: err.message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+}
+
+function getSubject(templateKey, vars) {
+  const subjects = {
+    'jobs_application_submitted': `New Job Application: ${vars.job_title}`,
+    'jobs_application_confirmation': `Application Submitted: ${vars.job_title}`,
+    'jobs_application_status_changed': `Application Update: ${vars.job_title}`,
+    'jobs_approved': `Job Approved: ${vars.job_title}`,
+    'jobs_rejected': `Job Update: ${vars.job_title}`
+  };
+  return subjects[templateKey] || 'Job Notification';
+}
+
+function generateHtml(templateKey, vars) {
+  return `<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <h2>Job Notification</h2>
+  <p>This is an automated notification about your job posting.</p>
+  <p style="font-size: 12px; color: #666;">This is an automated notification. Please do not reply to this email unless instructed.</p>
+</body>
+</html>`;
+}

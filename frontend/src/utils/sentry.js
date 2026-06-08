@@ -1,0 +1,288 @@
+/**
+ * Sentry Error Tracking Integration
+ *
+ * Centralized error tracking and performance monitoring for production.
+ * Integrates with the existing logger utility for seamless error capture.
+ *
+ * Setup required:
+ * 1. Install: npm install @sentry/react
+ * 2. Set REACT_APP_SENTRY_DSN in Vercel dashboard or .env
+ * 3. Call initSentry() in index.js before rendering
+ */
+
+import * as Sentry from "@sentry/react";
+
+const MODE = process.env.NODE_ENV || 'development';
+const isProd = MODE === 'production';
+
+/**
+ * Parse tracesSampleRate safely with bounds checking
+ */
+const getTracesSampleRate = () => {
+  const raw = process.env.REACT_APP_SENTRY_TRACES_SAMPLE_RATE;
+  if (!raw) return 0.05;
+  const parsed = parseFloat(raw);
+  if (Number.isNaN(parsed)) return 0.05;
+  if (parsed < 0) return 0;
+  if (parsed > 1) return 1;
+  return parsed;
+};
+
+/**
+ * Initialize Sentry with configuration
+ * Call this once at app startup
+ */
+export const initSentry = () => {
+  // Only initialize in production (or if explicitly enabled in dev)
+  const enabledInDev = process.env.REACT_APP_SENTRY_ENABLED_IN_DEV === 'true';
+  if (!isProd && !enabledInDev) {
+    return;
+  }
+
+  const dsn = process.env.REACT_APP_SENTRY_DSN;
+
+  if (!dsn) {
+    if (!isProd) {
+      // eslint-disable-next-line no-console
+      console.warn('[Sentry] DSN not configured. Error tracking disabled.');
+    }
+    return;
+  }
+
+  Sentry.init({
+    dsn,
+    integrations: [
+      Sentry.browserTracingIntegration(),
+    ],
+
+    // Performance monitoring
+    tracesSampleRate: getTracesSampleRate(),
+
+    // Environment and release tracking
+    environment: process.env.REACT_APP_SENTRY_ENVIRONMENT || MODE,
+    release: process.env.REACT_APP_RELEASE_VERSION || process.env.REACT_APP_APP_VERSION || 'unknown',
+
+    // Before send hook to sanitize sensitive data
+    beforeSend: (event) => {
+      // Redact sensitive data from error reports
+      if (event.request && event.request.headers) {
+        delete event.request.headers['Authorization'];
+        delete event.request.headers['Cookie'];
+      }
+
+      // Redact user email from context
+      if (event.user && event.user.email) {
+        event.user.email = '[REDACTED]';
+      }
+
+      // Redact query parameters that might contain tokens
+      if (event.request && event.request.query_string) {
+        const sensitiveParams = ['token', 'access_token', 'refresh_token', 'api_key', 'secret'];
+        const query = event.request.query_string;
+        sensitiveParams.forEach(param => {
+          if (query.includes(param)) {
+            event.request.query_string = '[REDACTED]';
+          }
+        });
+      }
+
+      return event;
+    },
+
+    // Ignore common non-actionable errors
+    ignoreErrors: [
+      // Network errors
+      'Network Error',
+      'Failed to fetch',
+      'NetworkError',
+      // React specific
+      'ResizeObserver loop',
+      'Request aborted',
+      // Browser extensions
+      /.*extension.*/i,
+      'chrome-extension',
+      'moz-extension',
+    ],
+
+    // Deny URLs from extensions and known problematic sources
+    denyUrls: [
+      /extensions\//i,
+      /^chrome:\/\//i,
+      /^chrome-extension:\/\//i,
+      /^moz-extension:\/\//i,
+    ],
+  });
+};
+
+/**
+ * Capture an exception with Sentry
+ * Use this for explicit error tracking
+ *
+ * @param {Error} error - The error to capture
+ * @param {Object} context - Additional context
+ * @param {string} context.component - Component name
+ * @param {string} context.action - Action being performed
+ * @param {Object} context.extra - Extra data to attach
+ */
+export const captureException = (error, context = {}) => {
+  if (!isProd) {
+    // Log to console in development
+    // eslint-disable-next-line no-console
+    console.error('[Sentry] Would capture:', error, context);
+    return;
+  }
+
+  Sentry.withScope((scope) => {
+    // Set tags
+    if (context.component) {
+      scope.setTag('component', context.component);
+    }
+    if (context.action) {
+      scope.setTag('action', context.action);
+    }
+    if (context.severity) {
+      scope.setLevel(context.severity);
+    }
+
+    // Set extra context
+    if (context.extra) {
+      Object.entries(context.extra).forEach(([key, value]) => {
+        // Sanitize values before sending
+        scope.setContext(key, sanitizeContext(value));
+      });
+    }
+
+    // Capture the exception
+    Sentry.captureException(error);
+  });
+};
+
+/**
+ * Capture a message with Sentry
+ * Use this for important events that aren't errors
+ *
+ * @param {string} message - Message to capture
+ * @param {string} level - Level: 'info', 'warning', 'error'
+ * @param {Object} context - Additional context
+ */
+export const captureMessage = (message, level = 'info', context = {}) => {
+  if (!isProd) {
+    // eslint-disable-next-line no-console
+    console.log(`[Sentry] ${level}:`, message, context);
+    return;
+  }
+
+  Sentry.withScope((scope) => {
+    scope.setLevel(level);
+
+    if (context.component) {
+      scope.setTag('component', context.component);
+    }
+    if (context.action) {
+      scope.setTag('action', context.action);
+    }
+
+    Sentry.captureMessage(message);
+  });
+};
+
+/**
+ * Set user context for Sentry
+ * Call this when user logs in
+ *
+ * @param {Object} user - User object
+ * @param {string} user.id - User ID
+ * @param {string} user.role - User role
+ */
+export const setUser = (user) => {
+  if (!user) {
+    Sentry.setUser(null);
+    return;
+  }
+
+  Sentry.setUser({
+    id: user.id,
+    role: user.role,
+    // Never send email - privacy protection
+    username: user.id, // Use ID as identifier
+  });
+};
+
+/**
+ * Start a performance transaction
+ * NOTE: Deprecated in modern Sentry; use browserTracingIntegration instead
+ * @param {string} name - Transaction name
+ * @param {string} op - Operation type
+ * @returns {Object} Transaction object
+ */
+export const startTransaction = (name, op = 'custom') => {
+  // DEPRECATED: browserTracingIntegration handles this automatically
+  // eslint-disable-next-line no-console
+  console.warn('[Sentry] startTransaction is deprecated. Use browserTracingIntegration.');
+  return null;
+};
+
+/**
+ * Wrap a function with performance tracking
+ * NOTE: Deprecated in modern Sentry
+ * @param {Function} fn - Function to wrap
+ * @param {string} name - Transaction name
+ * @returns {Function} Wrapped function
+ */
+export const withPerformanceTracking = (fn, name) => {
+  // DEPRECATED: Returns original function without tracking
+  return fn;
+};
+
+/**
+ * Sanitize context data for Sentry
+ * Removes potentially sensitive information
+ */
+const sanitizeContext = (value) => {
+  if (value === null || value === undefined) return value;
+
+  if (typeof value === 'string') {
+    // Redact sensitive patterns
+    return value
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[UUID]')
+      .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]+/g, '[EMAIL]')
+      .replace(/(password|token|secret|key|auth)['":\s]*['"]?[^'",\s}]{4,}/gi, '[SENSITIVE]');
+  }
+
+  if (typeof value === 'object') {
+    if (Array.isArray(value)) {
+      return value.map(sanitizeContext);
+    }
+    const sanitized = {};
+    for (const [key, val] of Object.entries(value)) {
+      // Skip sensitive keys entirely
+      const sensitiveKeys = ['password', 'token', 'secret', 'key', 'authorization', 'cookie', 'session', 'credentials'];
+      if (sensitiveKeys.some(k => key.toLowerCase().includes(k))) {
+        sanitized[key] = '[REDACTED]';
+      } else {
+        sanitized[key] = sanitizeContext(val);
+      }
+    }
+    return sanitized;
+  }
+
+  return value;
+};
+
+/**
+ * Error boundary component for React
+ * Wraps components to catch and report errors
+ */
+export const SentryErrorBoundary = Sentry.ErrorBoundary;
+
+/**
+ * Profiler component for React performance tracking
+ */
+export const SentryProfiler = Sentry.Profiler;
+
+/**
+ * withProfiler HOC for wrapping components
+ */
+export const withProfiler = Sentry.withProfiler;
+
+export default Sentry;

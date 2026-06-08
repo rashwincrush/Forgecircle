@@ -1,0 +1,193 @@
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS'
+};
+
+serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+
+  // Get user from auth header
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return new Response(
+      JSON.stringify({ error: 'Missing authorization header' }),
+      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser(
+    authHeader.replace('Bearer ', '')
+  );
+
+  if (authError || !user) {
+    return new Response(
+      JSON.stringify({ error: 'Invalid authorization token' }),
+      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  // GET: Fetch current SMTP settings
+  if (req.method === 'GET') {
+    try {
+      const { data: settings, error } = await supabase.rpc('get_active_smtp_settings');
+
+      if (error) {
+        return new Response(
+          JSON.stringify({ error: error.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({ settings }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    } catch (error) {
+      return new Response(
+        JSON.stringify({ error: error.message }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+  }
+
+  // POST: Configure SMTP settings
+  if (req.method === 'POST') {
+    try {
+      const body = await req.json();
+      const { 
+        provider_name,
+        is_active = true,
+        smtp_host,
+        smtp_port,
+        smtp_username,
+        smtp_password,
+        use_tls = true,
+        from_email,
+        from_name,
+        reply_to_email,
+        api_key,
+        webhook_secret,
+        daily_limit = 1000,
+        rate_limit_per_second = 10
+      } = body;
+
+      // Validate required fields based on provider
+      if (!provider_name || !from_email) {
+        return new Response(
+          JSON.stringify({ 
+            error: 'Missing required fields: provider_name, from_email' 
+          }),
+          { 
+            status: 400, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          }
+        );
+      }
+
+      // Provider-specific validation
+      if (provider_name === 'custom_smtp') {
+        if (!smtp_host || !smtp_port || !smtp_username || !smtp_password) {
+          return new Response(
+            JSON.stringify({ 
+              error: 'Custom SMTP requires: smtp_host, smtp_port, smtp_username, smtp_password' 
+            }),
+            { 
+              status: 400, 
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            }
+          );
+        }
+      } else if (provider_name === 'sendgrid' || provider_name === 'resend') {
+        if (!api_key) {
+          return new Response(
+            JSON.stringify({ 
+              error: `${provider_name} requires: api_key` 
+            }),
+            { 
+              status: 400, 
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            }
+          );
+        }
+      }
+
+      // Validate provider name
+      const validProviders = ['sendgrid', 'resend', 'custom_smtp'];
+      if (!validProviders.includes(provider_name)) {
+        return new Response(
+          JSON.stringify({ 
+            error: `Invalid provider_name. Must be one of: ${validProviders.join(', ')}` 
+          }),
+          { 
+            status: 400, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          }
+        );
+      }
+
+      // Call RPC to upsert settings
+      const { data: settingsId, error: rpcError } = await supabase.rpc('upsert_smtp_settings', {
+        p_provider_name: provider_name,
+        p_is_active: is_active,
+        p_smtp_host: smtp_host || null,
+        p_smtp_port: smtp_port || null,
+        p_smtp_username: smtp_username || null,
+        p_smtp_password: smtp_password || null,
+        p_use_tls: use_tls,
+        p_from_email: from_email,
+        p_from_name: from_name || null,
+        p_reply_to_email: reply_to_email || null,
+        p_api_key: api_key || null,
+        p_webhook_secret: webhook_secret || null,
+        p_daily_limit: daily_limit,
+        p_rate_limit_per_second: rate_limit_per_second
+      });
+
+      if (rpcError) {
+        return new Response(
+          JSON.stringify({ error: rpcError.message }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: 'SMTP settings saved successfully',
+          settings_id: settingsId
+        }),
+        { 
+          status: 200, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+
+    } catch (error) {
+      console.error('SMTP config error:', error);
+      return new Response(
+        JSON.stringify({ error: error.message }),
+        { 
+          status: 500, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+    }
+  }
+
+  return new Response('Method not allowed', { 
+    status: 405, 
+    headers: corsHeaders 
+  });
+});

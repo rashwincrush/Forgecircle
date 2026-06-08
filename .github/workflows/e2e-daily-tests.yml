@@ -1,0 +1,365 @@
+name: E2E Daily Tests
+
+on:
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  
+  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Custom run ID (optional)'
+        required: false
+        type: string
+      skip_cleanup:
+        description: 'Skip cleanup (useful for debugging)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  NODE_VERSION: '18'
+  E2E_TIMEOUT: 120000
+
+jobs:
+  e2e-tests:
+    name: Run E2E Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Setup PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Setup environment variables
+        working-directory: ./frontend
+        run: |
+          cp .env.e2e.example .env.e2e
+          echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}" >> .env.e2e
+          echo "E2E_SUPABASE_SERVICE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_KEY }}" >> .env.e2e
+          echo "E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}" >> .env.e2e
+          echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env.e2e
+
+      - name: Create test reports directory
+        run: |
+          mkdir -p test-reports
+          mkdir -p test-reports/screenshots
+          mkdir -p test-reports/traces
+
+      - name: Check database health
+        run: |
+          echo "Checking database health..."
+          psql "${{ secrets.DATABASE_URL }}" -f supabase/migrations/database_verification.sql > test-reports/db_health_before.txt 2>&1 || true
+          cat test-reports/db_health_before.txt
+        continue-on-error: true
+
+      - name: Seed golden dataset
+        run: |
+          echo "Seeding golden dataset..."
+          RUN_ID="e2e-daily-${{ github.run_number }}-${{ github.run_id }}"
+          if [ -n "${{ github.event.inputs.run_id }}" ]; then
+            RUN_ID="${{ github.event.inputs.run_id }}"
+          fi
+          echo "E2E_RUN_ID=$RUN_ID" >> $GITHUB_ENV
+          node scripts/seed_golden_dataset.js --run-id "$RUN_ID" > test-reports/seed_output.txt 2>&1 || {
+            echo "Seed failed, stopping test run"
+            exit 1
+          }
+        continue-on-error: false
+
+      - name: Run smoke tests
+        working-directory: ./frontend
+        run: |
+          echo "Running smoke tests..."
+          npm run test:e2e:smoke > ../test-reports/smoke_output.txt 2>&1 || true
+          cat ../test-reports/smoke_output.txt
+        continue-on-error: true
+
+      - name: Run lifecycle tests
+        working-directory: ./frontend
+        run: |
+          echo "Running lifecycle tests..."
+          npm run test:e2e tests/e2e/event_lifecycle.spec.ts > ../test-reports/lifecycle_output.txt 2>&1 || true
+          npm run test:e2e tests/e2e/event_photo_upload.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
+          npm run test:e2e tests/e2e/event_attendee_count.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
+          cat ../test-reports/lifecycle_output.txt
+        continue-on-error: true
+
+      - name: Run RBAC tests
+        working-directory: ./frontend
+        run: |
+          echo "Running RBAC tests..."
+          npm run test:e2e tests/e2e/rbac_tests.spec.ts > ../test-reports/rbac_output.txt 2>&1 || true
+          npm run test:e2e tests/e2e/rls_tests.spec.ts >> ../test-reports/rbac_output.txt 2>&1 || true
+          npm run test:e2e tests/e2e/access_matrix_validation.spec.ts >> ../test-reports/rbac_output.txt 2>&1 || true
+          cat ../test-reports/rbac_output.txt
+        continue-on-error: true
+
+      - name: Run error tests
+        working-directory: ./frontend
+        run: |
+          echo "Running error tests..."
+          npm run test:e2e tests/e2e/error_handling.spec.ts > ../test-reports/error_output.txt 2>&1 || true
+          cat ../test-reports/error_output.txt
+        continue-on-error: true
+
+      - name: Run verification queries
+        run: |
+          echo "Running verification queries..."
+          psql "${{ secrets.DATABASE_URL }}" -v e2e_run_id="$E2E_RUN_ID" -f supabase/migrations/database_verification.sql > test-reports/verification_output.txt 2>&1 || true
+          cat test-reports/verification_output.txt
+        continue-on-error: true
+
+      - name: Cleanup test data
+        if: ${{ github.event.inputs.skip_cleanup != 'true' }}
+        run: |
+          echo "Cleaning up test data..."
+          node scripts/cleanup_test_data.js --run-id "$E2E_RUN_ID" > test-reports/cleanup_output.txt 2>&1 || {
+            echo "Cleanup failed, data may be left behind"
+            exit 1
+          }
+          cat test-reports/cleanup_output.txt
+        continue-on-error: true
+
+      - name: Generate test report
+        run: |
+          echo "Generating test report..."
+          TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+          
+          # Create JSON report
+          cat > test-reports/test_results.json << EOF
+          {
+            "run_id": "$E2E_RUN_ID",
+            "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+            "github_run_number": "${{ github.run_number }}",
+            "github_run_id": "${{ github.run_id }}",
+            "triggered_by": "${{ github.actor }}",
+            "outputs": {
+              "smoke": "$(cat test-reports/smoke_output.txt | tail -1)",
+              "lifecycle": "$(cat test-reports/lifecycle_output.txt | tail -1)",
+              "rbac": "$(cat test-reports/rbac_output.txt | tail -1)",
+              "error": "$(cat test-reports/error_output.txt | tail -1)",
+              "verification": "$(cat test-reports/verification_output.txt | tail -1)",
+              "cleanup": "$(cat test-reports/cleanup_output.txt | tail -1)"
+            }
+          }
+          EOF
+          
+          # Create HTML report
+          cat > test-reports/test_results.html << EOF
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>E2E Test Report - $E2E_RUN_ID</title>
+              <style>
+                  body { font-family: Arial, sans-serif; margin: 20px; }
+                  .header { background: #f0f0f0; padding: 20px; border-radius: 5px; }
+                  .passed { color: green; font-weight: bold; }
+                  .failed { color: red; font-weight: bold; }
+                  .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+                  pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+              </style>
+          </head>
+          <body>
+              <div class="header">
+                  <h1>E2E Test Report</h1>
+                  <p><strong>Run ID:</strong> $E2E_RUN_ID</p>
+                  <p><strong>Timestamp:</strong> $(date -u +"%Y-%m-%dT%H:%M:%SZ")</p>
+                  <p><strong>GitHub Run:</strong> #${{ github.run_number }}</p>
+                  <p><strong>Triggered By:</strong> ${{ github.actor }}</p>
+              </div>
+              
+              <div class="section">
+                  <h2>Smoke Tests</h2>
+                  <pre>$(cat test-reports/smoke_output.txt)</pre>
+              </div>
+              
+              <div class="section">
+                  <h2>Lifecycle Tests</h2>
+                  <pre>$(cat test-reports/lifecycle_output.txt)</pre>
+              </div>
+              
+              <div class="section">
+                  <h2>RBAC Tests</h2>
+                  <pre>$(cat test-reports/rbac_output.txt)</pre>
+              </div>
+              
+              <div class="section">
+                  <h2>Error Tests</h2>
+                  <pre>$(cat test-reports/error_output.txt)</pre>
+              </div>
+              
+              <div class="section">
+                  <h2>Verification Queries</h2>
+                  <pre>$(cat test-reports/verification_output.txt)</pre>
+              </div>
+              
+              <div class="section">
+                  <h2>Cleanup</h2>
+                  <pre>$(cat test-reports/cleanup_output.txt)</pre>
+              </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-test-reports-${{ github.run_number }}
+          path: test-reports/
+          retention-days: 30
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: frontend/playwright-report/
+          retention-days: 30
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-screenshots-${{ github.run_number }}
+          path: frontend/test-results/
+          retention-days: 30
+
+      - name: Send Slack notification on failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          payload: |
+            {
+              "text": "E2E Test Run Failed",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "❌ E2E Test Run Failed"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Run ID:*\n$E2E_RUN_ID"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*GitHub Run:*\n#${{ github.run_number }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Triggered By:*\n${{ github.actor }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Timestamp:*\n$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+                    }
+                  ]
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Workflow"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    },
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Reports"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    }
+                  ]
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Send Slack notification on success
+        if: success()
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          payload: |
+            {
+              "text": "E2E Test Run Passed",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "✅ E2E Test Run Passed"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Run ID:*\n$E2E_RUN_ID"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*GitHub Run:*\n#${{ github.run_number }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Triggered By:*\n${{ github.actor }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Timestamp:*\n$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+                    }
+                  ]
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+      - name: Fail job if any critical tests failed
+        run: |
+          # Check if smoke tests failed (critical)
+          if grep -q "failed" test-reports/smoke_output.txt; then
+            echo "Smoke tests failed, failing job"
+            exit 1
+          fi
+          
+          # Check if cleanup failed (critical)
+          if grep -q "failed" test-reports/cleanup_output.txt; then
+            echo "Cleanup failed, failing job"
+            exit 1
+          fi
+          
+          echo "All critical checks passed"
