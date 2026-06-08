@@ -105,11 +105,18 @@ export function getOrCreateChannel(name) {
 /**
  * Ensures a channel is subscribed exactly once.
  * Safe to call multiple times; subsequent calls are no-ops.
+ * preSubscribe callback runs before subscribe() so .on() listeners can be attached first.
  */
-export function ensureChannelSubscribed(name) {
+export function ensureChannelSubscribed(name, preSubscribe) {
   // Always get (and create if needed) the registry entry first
   const channel = getOrCreateChannel(name);
   const entry = _channelRegistry[name];
+
+  // Run any pre-subscribe setup (e.g. attaching .on() listeners) BEFORE subscribe()
+  if (preSubscribe) {
+    preSubscribe(channel, entry);
+  }
+
   if (!entry.hasSubscribeCall) {
     logger.info(`Subscribing to ${name}`);
     // Mark before calling subscribe to prevent re-entry
@@ -137,15 +144,45 @@ export function ensureChannelSubscribed(name) {
 /**
  * Idempotently attach a postgres_changes listener to a channel.
  * key should uniquely describe this listener (e.g., `${event}:${schema}:${table}:${filter}`).
+ *
+ * subscribe() is deferred via a microtask so multiple .on() calls for the
+ * same channel (e.g., two filters on the same table) are all registered
+ * before the channel is subscribed.
  */
 export function onPostgresChangesOnce(channelName, key, params, handler) {
-  const channel = ensureChannelSubscribed(channelName);
+  const channel = getOrCreateChannel(channelName);
   const entry = _channelRegistry[channelName];
   if (!entry.listeners) entry.listeners = new Set();
   if (!entry.listeners.has(key)) {
     entry.listeners.add(key);
     channel.on('postgres_changes', params, handler);
   }
+
+  // Defer subscribe so all .on() calls in the same synchronous block finish first
+  if (!entry._subscribeQueued) {
+    entry._subscribeQueued = true;
+    Promise.resolve().then(() => {
+      if (!entry.hasSubscribeCall) {
+        entry.hasSubscribeCall = true;
+        logger.info(`Subscribing to ${channelName}`);
+        try {
+          channel.subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              logger.info('Realtime is ready');
+              entry.subscribed = true;
+              try { if (typeof window !== 'undefined') { window.__sb_rt_ready__ = true; } } catch (_) { void 0; }
+            }
+          });
+        } catch (e) {
+          const msg = String(e?.message || e || '');
+          if (!msg.toLowerCase().includes('subscribe') || !msg.toLowerCase().includes('only be called a single time')) {
+            logger.error(`Failed subscribing to channel ${channelName}: ${String(e?.message || e)}`);
+          }
+        }
+      }
+    });
+  }
+
   // return disposer that decrements refcount and removes channel when unused
   return () => {
     const e = _channelRegistry[channelName];
