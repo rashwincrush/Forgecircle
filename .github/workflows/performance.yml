@@ -9,24 +9,44 @@ on:
     - cron: '0 2 * * *'  # Run nightly at 2 AM UTC
   workflow_dispatch:  # Allow manual trigger
 
-env:
-  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   smoke-test:
     name: Smoke Test
     runs-on: ubuntu-latest
+    outputs:
+      has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check performance secrets availability
+        id: check-secrets
+        run: |
+          url="${SUPABASE_URL:-}"
+          key="${SUPABASE_ANON_KEY:-}"
+          if [ -z "$url" ] || [ -z "$key" ] || [ "$url" = "https://your-project.supabase.co" ]; then
+            echo "Performance test secrets not configured (SUPABASE_URL or SUPABASE_ANON_KEY missing)."
+            echo "Skipping optional performance smoke test."
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
       - name: Setup k6
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         uses: grafana/setup-k6-action@v1
         with:
           k6-version: '0.49.0'
 
       - name: Run Smoke Test
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           cd k6
           k6 run --summary-trend-stats="avg,min,med,max,p(95),p(99)" smoke-test.js
@@ -35,8 +55,8 @@ jobs:
     name: Load Test
     runs-on: ubuntu-latest
     needs: smoke-test
-    # Only run on schedule or manual trigger, not on every PR
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Only run on schedule or manual trigger when secrets are available
+    if: always() && needs.smoke-test.outputs.has_secrets == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,8 +81,8 @@ jobs:
     name: Stress Test
     runs-on: ubuntu-latest
     needs: smoke-test
-    # Only run manually - this is intensive
-    if: github.event_name == 'workflow_dispatch'
+    # Only run manually when secrets are available
+    if: always() && needs.smoke-test.outputs.has_secrets == 'true' && github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,6 +99,7 @@ jobs:
     name: RPC Functions Performance
     runs-on: ubuntu-latest
     needs: smoke-test
+    if: always() && needs.smoke-test.outputs.has_secrets == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -95,7 +116,10 @@ jobs:
     name: Compare with Baseline
     runs-on: ubuntu-latest
     needs: [smoke-test, load-test]
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.event_name == 'pull_request' && needs.smoke-test.outputs.has_secrets == 'true'
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Download Main Branch Results
         uses: dawidd6/action-download-artifact@v3
@@ -104,9 +128,14 @@ jobs:
           name: load-test-results
           workflow: performance.yml
           if_no_artifact_found: ignore
+        continue-on-error: true
 
       - name: Compare Performance
         run: |
           echo "Comparing performance metrics..."
+          if [ ! -f load-test-results.json ]; then
+            echo "Baseline artifact not found. Skipping comparison."
+            exit 0
+          fi
           # This is a placeholder - implement actual comparison logic
           # You could use k6's JSON output and compare thresholds
