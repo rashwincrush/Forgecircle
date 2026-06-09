@@ -73,11 +73,16 @@ export default function CampaignReviewQueue() {
       return;
     }
     try {
-      await reviewMutation.mutateAsync({
+      const result = await reviewMutation.mutateAsync({
         campaignId: actionCampaign.id,
         decision: actionDecision,
         notes: actionNotes.trim() || null,
       });
+      if (result === null) {
+        toast.error('Self-review is not permitted. Another admin must review this campaign.');
+        closeActionModal();
+        return;
+      }
       toast.success(`Campaign ${actionDecision}d successfully`);
       closeActionModal();
     } catch (err) {

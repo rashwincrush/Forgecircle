@@ -89,18 +89,26 @@ export default function CampaignDetail() {
   const handleAdminAction = async (contributionId, decision) => {
     try {
       if (decision === 'confirm') {
-        await confirmMutation.mutateAsync({ contributionId });
+        const result = await confirmMutation.mutateAsync({ contributionId });
+        if (result === null) {
+          toast.error('You cannot confirm your own contribution.');
+          return;
+        }
         toast.success('Contribution confirmed.');
       } else {
         if (decision === 'reject' && (!adminNotes || !adminNotes.trim())) {
           toast.error('Admin notes are required for reject actions');
           return;
         }
-        await verifyMutation.mutateAsync({
+        const result = await verifyMutation.mutateAsync({
           contributionId,
           decision,
           notes: adminNotes.trim() || null,
         });
+        if (result === null) {
+          toast.error('You cannot verify your own contribution.');
+          return;
+        }
         toast.success(`Contribution ${decision}d.`);
       }
       setActionContribId(null);

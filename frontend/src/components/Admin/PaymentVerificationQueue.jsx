@@ -66,14 +66,24 @@ const PaymentVerificationQueue = () => {
       setActionLoading(true);
       try {
         if (decision === 'confirm') {
-          await confirmMutation.mutateAsync(paymentId);
+          const result = await confirmMutation.mutateAsync(paymentId);
+          if (result === null) {
+            toast.error('You cannot confirm your own payment.');
+            setActionLoading(false);
+            return;
+          }
           toast.success('Payment confirmed.');
         } else {
-          await verifyMutation.mutateAsync({
+          const result = await verifyMutation.mutateAsync({
             paymentId,
             decision,
             notes: adminNotes.trim() || null,
           });
+          if (result === null) {
+            toast.error('You cannot verify your own payment.');
+            setActionLoading(false);
+            return;
+          }
           toast.success(`Payment ${decision}d.`);
         }
         setSelectedPayment(null);
