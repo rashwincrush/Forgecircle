@@ -1,9 +1,12 @@
 # Payment + Campaign Remote Staging DB Push Plan
 
 ## Metadata
-- **Date:** 2026-06-09
-- **Branch:** `main`
-- **Status:** Plan created — NOT YET EXECUTED
+- **Created:** 2026-06-09 22:04 IST
+- **Last Updated:** 2026-06-09 22:04 IST
+- **Branch:** main
+- **Commit:** 76eb802
+- **Mode:** Feature Freeze / Production Readiness
+- **Status:** Pending
 - **Gate:** `PAYMENT_CAMPAIGN_REMOTE_STAGING_PUSH_GATE` (requires separate approval)
 
 ---
