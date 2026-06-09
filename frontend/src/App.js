@@ -88,6 +88,7 @@ import DataVerificationDashboard from './components/Admin/DataVerificationDashbo
 import DataTools from './components/Admin/DataTools.jsx';
 import AdminGroupsPage from './pages/AdminGroupsPage';
 import PaymentVerificationQueue from './components/Admin/PaymentVerificationQueue.jsx';
+import CampaignReviewQueue from './components/Admin/CampaignReviewQueue.jsx';
 import EmailTemplateManager from './components/Admin/email/EmailTemplateManager';
 import EmailTemplateEditor from './components/Admin/email/EmailTemplateEditor';
 import TermsOfService from './pages/TermsOfService';
@@ -385,6 +386,7 @@ function AppContent() {
             <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
             <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
             <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
+            <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
             <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
             <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
             {/* FADOS V4: News Module */}

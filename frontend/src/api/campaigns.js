@@ -72,6 +72,41 @@ export async function createCampaign({
 }
 
 // ============================================================================
+// Campaign Review (RPC only — no direct status updates)
+// ============================================================================
+
+export async function reviewCampaign({ campaignId, decision, notes }) {
+  const { data, error } = await supabase.rpc('review_campaign', {
+    p_campaign_id: campaignId,
+    p_decision: decision,
+    p_notes: notes?.trim() || null,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// ============================================================================
+// Admin queue helpers
+// ============================================================================
+
+export async function fetchAllCampaigns({ status } = {}) {
+  let query = supabase
+    .from('group_campaigns')
+    .select(`
+      *,
+      creator:profiles(id, full_name, first_name, last_name, avatar_url),
+      group:groups(id, name)
+    `)
+    .order('created_at', { ascending: false });
+  if (status) {
+    query = query.eq('status', status);
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+// ============================================================================
 // Campaign Contributions (RLS-protected + RPC for mutations)
 // ============================================================================
 

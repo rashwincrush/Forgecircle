@@ -6,6 +6,8 @@ import {
   fetchGroupCampaigns,
   fetchCampaignById,
   createCampaign,
+  reviewCampaign,
+  fetchAllCampaigns,
   fetchCampaignContributions,
   fetchMyCampaignContributions,
   submitCampaignContribution,
@@ -62,6 +64,27 @@ export function useCreateCampaign() {
 // a backend RPC with audit logging (review_campaign). This is planned for
 // Phase 3B. Until then, campaign creators can only create drafts and cannot
 // edit or transition status from the frontend.
+
+export function useReviewCampaign() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: reviewCampaign,
+    onSuccess: (data) => {
+      if (data?.group_id) {
+        queryClient.invalidateQueries({ queryKey: ['groupCampaigns', data.group_id] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['campaign', data.id] });
+      queryClient.invalidateQueries({ queryKey: ['allCampaigns'] });
+    },
+  });
+}
+
+export function useAllCampaigns(status) {
+  return useQuery({
+    queryKey: ['allCampaigns', status],
+    queryFn: async () => fetchAllCampaigns({ status }),
+  });
+}
 
 export function useCampaignContributions(campaignId) {
   return useQuery({
