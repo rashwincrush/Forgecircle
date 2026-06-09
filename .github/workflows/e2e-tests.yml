@@ -10,10 +10,17 @@ on:
 env:
   NODE_VERSION: '20'
 
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
 jobs:
   e2e-smoke:
     name: E2E Smoke Tests (P0)
     runs-on: ubuntu-latest
+    outputs:
+      has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     defaults:
       run:
         working-directory: frontend
@@ -21,20 +28,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Validate required secrets
+      - name: Check E2E secrets availability
+        id: check-secrets
         run: |
           missing=""
           for var in E2E_BASE_URL E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_STUDENT_EMAIL E2E_STUDENT_PASSWORD E2E_ALUMNI_EMAIL E2E_ALUMNI_PASSWORD E2E_EMPLOYER_EMAIL E2E_EMPLOYER_PASSWORD E2E_ADMIN_EMAIL E2E_ADMIN_PASSWORD E2E_SUPER_ADMIN_EMAIL E2E_SUPER_ADMIN_PASSWORD; do
@@ -44,11 +39,45 @@ jobs:
             fi
           done
           if [ -n "$missing" ]; then
-            echo "::error::Missing required secrets:$missing"
-            exit 1
+            echo "E2E secrets not configured. Missing:$missing"
+            echo "Skipping optional E2E tests for this PR."
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
           fi
+        env:
+          E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
+
+      - name: Setup Node
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        run: npm ci
+
+      - name: Install Playwright browsers
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        run: npx playwright install --with-deps chromium
 
       - name: Write .env.e2e
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           cat > .env.e2e << 'ENVEOF'
           E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
@@ -68,13 +97,14 @@ jobs:
           ENVEOF
 
       - name: Run smoke tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npx playwright test tests/e2e/sales-demo-smoke.spec.ts --project=no-auth --reporter=line,html,junit
         env:
           CI: true
 
       - name: Upload smoke test report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: smoke-playwright-report
           path: frontend/playwright-report/
@@ -82,7 +112,7 @@ jobs:
 
       - name: Upload smoke test results (failures)
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: smoke-test-results
           path: frontend/test-results/
@@ -92,6 +122,7 @@ jobs:
     name: E2E Full Tests
     runs-on: ubuntu-latest
     needs: e2e-smoke
+    if: needs.e2e-smoke.outputs.has_secrets == 'true'
     defaults:
       run:
         working-directory: frontend

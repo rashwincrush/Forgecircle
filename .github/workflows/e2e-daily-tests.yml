@@ -22,16 +22,47 @@ env:
   NODE_VERSION: '18'
   E2E_TIMEOUT: 120000
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   e2e-tests:
     name: Run E2E Tests
     runs-on: ubuntu-latest
+    outputs:
+      has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Check E2E secrets availability
+        id: check-secrets
+        run: |
+          missing=""
+          for var in E2E_SUPABASE_URL E2E_SUPABASE_SERVICE_KEY E2E_SUPABASE_ANON_KEY BASE_URL DATABASE_URL; do
+            val=$(printenv "$var" || true)
+            if [ -z "$val" ]; then
+              missing="$missing $var"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "E2E secrets not configured. Missing:$missing"
+            echo "Skipping optional E2E daily tests."
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          BASE_URL: ${{ secrets.BASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
       - name: Setup Node.js
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -39,17 +70,20 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
 
       - name: Setup PostgreSQL client
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
       - name: Setup environment variables
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           cp .env.e2e.example .env.e2e
@@ -59,12 +93,14 @@ jobs:
           echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env.e2e
 
       - name: Create test reports directory
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           mkdir -p test-reports
           mkdir -p test-reports/screenshots
           mkdir -p test-reports/traces
 
       - name: Check database health
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           echo "Checking database health..."
           psql "${{ secrets.DATABASE_URL }}" -f supabase/migrations/database_verification.sql > test-reports/db_health_before.txt 2>&1 || true
@@ -72,6 +108,7 @@ jobs:
         continue-on-error: true
 
       - name: Seed golden dataset
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           echo "Seeding golden dataset..."
           RUN_ID="e2e-daily-${{ github.run_number }}-${{ github.run_id }}"
@@ -86,6 +123,7 @@ jobs:
         continue-on-error: false
 
       - name: Run smoke tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           echo "Running smoke tests..."
@@ -94,6 +132,7 @@ jobs:
         continue-on-error: true
 
       - name: Run lifecycle tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           echo "Running lifecycle tests..."
@@ -104,6 +143,7 @@ jobs:
         continue-on-error: true
 
       - name: Run RBAC tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           echo "Running RBAC tests..."
@@ -114,6 +154,7 @@ jobs:
         continue-on-error: true
 
       - name: Run error tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./frontend
         run: |
           echo "Running error tests..."
@@ -122,6 +163,7 @@ jobs:
         continue-on-error: true
 
       - name: Run verification queries
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           echo "Running verification queries..."
           psql "${{ secrets.DATABASE_URL }}" -v e2e_run_id="$E2E_RUN_ID" -f supabase/migrations/database_verification.sql > test-reports/verification_output.txt 2>&1 || true
@@ -129,7 +171,7 @@ jobs:
         continue-on-error: true
 
       - name: Cleanup test data
-        if: ${{ github.event.inputs.skip_cleanup != 'true' }}
+        if: steps.check-secrets.outputs.has_secrets == 'true' && github.event.inputs.skip_cleanup != 'true'
         run: |
           echo "Cleaning up test data..."
           node scripts/cleanup_test_data.js --run-id "$E2E_RUN_ID" > test-reports/cleanup_output.txt 2>&1 || {
@@ -222,7 +264,7 @@ jobs:
 
       - name: Upload test reports
         uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: e2e-test-reports-${{ github.run_number }}
           path: test-reports/
@@ -230,7 +272,7 @@ jobs:
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: playwright-report-${{ github.run_number }}
           path: frontend/playwright-report/
@@ -238,14 +280,14 @@ jobs:
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: playwright-screenshots-${{ github.run_number }}
           path: frontend/test-results/
           retention-days: 30
 
       - name: Send Slack notification on failure
-        if: failure()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         uses: slackapi/slack-github-action@v1.25.0
         with:
           payload: |

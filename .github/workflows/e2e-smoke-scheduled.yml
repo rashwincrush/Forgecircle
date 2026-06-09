@@ -8,10 +8,16 @@ on:
 env:
   NODE_VERSION: '20'
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   smoke-scheduled:
     name: Daily Smoke Test
     runs-on: ubuntu-latest
+    outputs:
+      has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     defaults:
       run:
         working-directory: frontend
@@ -19,7 +25,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check E2E secrets availability
+        id: check-secrets
+        run: |
+          missing=""
+          for var in E2E_BASE_URL E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_STUDENT_EMAIL E2E_STUDENT_PASSWORD E2E_ALUMNI_EMAIL E2E_ALUMNI_PASSWORD E2E_EMPLOYER_EMAIL E2E_EMPLOYER_PASSWORD E2E_ADMIN_EMAIL E2E_ADMIN_PASSWORD E2E_SUPER_ADMIN_EMAIL E2E_SUPER_ADMIN_PASSWORD; do
+            val=$(printenv "$var" || true)
+            if [ -z "$val" ]; then
+              missing="$missing $var"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "E2E secrets not configured. Missing:$missing"
+            echo "Skipping optional scheduled smoke tests."
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
+
       - name: Setup Node
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -27,12 +66,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npm ci
 
       - name: Install Playwright browsers
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Write .env.e2e
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           cat > .env.e2e << 'ENVEOF'
           E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
@@ -52,13 +94,14 @@ jobs:
           ENVEOF
 
       - name: Run P0 sales-demo smoke tests
+        if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npx playwright test tests/e2e/sales-demo-smoke.spec.ts --project=no-auth --reporter=line,html
         env:
           CI: true
 
       - name: Upload scheduled smoke report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: scheduled-smoke-report-${{ github.run_number }}
           path: frontend/playwright-report/

@@ -44,7 +44,8 @@ import {
   GraduationCap,
   Check,
   BarChart3,
-  Link2
+  Link2,
+  HeartHandshake,
 } from 'lucide-react';
 import ShareButtons from '../common/ShareButtons';
 import ImageWithFallback from '../common/ImageWithFallback';
@@ -52,6 +53,7 @@ import { format } from 'date-fns';
 import CommentsThread from './CommentsThread';
 import GroupPollsTab from './GroupPollsTab';
 import GroupResourcesTab from './GroupResourcesTab';
+import GroupCampaignsTab from './GroupCampaignsTab';
 import { joinGroupRpc, withdrawJoinRequest, leaveGroupRpc, deleteGroupRpc, updateGroupAvatarRpc, listPendingMembers, approveGroupMember, rejectGroupMember } from '../../api/groups';
 import { ROLE_LABELS } from '../../utils/roles';
 import { canPostToGroup, canJoinGroup, getGroupStatus, isEmployer, canViewGroupContent } from '../../utils/acl';
@@ -1498,6 +1500,16 @@ const GroupDetail = () => {
             >
               <Link2 className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Resources
             </button>
+            <button
+              id="tab-campaigns"
+              onClick={() => setActiveTab('campaigns')}
+              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'campaigns' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              role="tab"
+              aria-selected={activeTab === 'campaigns'}
+              aria-controls="tabpanel-campaigns"
+            >
+              <HeartHandshake className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Campaigns
+            </button>
           </nav>
         </div>
 
@@ -1855,6 +1867,14 @@ const GroupDetail = () => {
               <GroupResourcesTab
                 groupId={id}
                 isMember={isMember}
+                isAdmin={isAdmin}
+              />
+            </div>
+          )}
+          {activeTab === 'campaigns' && (
+            <div id="tabpanel-campaigns" role="tabpanel" aria-labelledby="tab-campaigns">
+              <GroupCampaignsTab
+                groupId={id}
                 isAdmin={isAdmin}
               />
             </div>

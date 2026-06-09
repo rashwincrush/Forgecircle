@@ -21,10 +21,14 @@ import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
 import AccessDenied from '../Auth/AccessDenied';
+import { upsertEventPaymentSettings } from '../../api/payments';
+import { useFeatureFlags } from '../../hooks/usePayments';
 
 const CreateEvent = () => {
   const navigate = useNavigate();
   const { user, userRole, profile, hasPermission } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const eventPaymentsEnabled = !!featureFlags?.event_payments_enabled;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMountedRef = useRef(true);
 
@@ -54,6 +58,11 @@ const CreateEvent = () => {
     price: '',
     priceType: 'free',
     hasCost: false, // New: Event has associated costs
+    paymentMode: 'none',
+    manualInstructions: '',
+    referenceLabel: 'Transaction Reference / UTR',
+    requiresProof: true,
+    refundPolicy: '',
     requiresApproval: false,
     allowWaitingList: true,
     allowVolunteering: false, // New: Allow volunteering signups
@@ -388,6 +397,27 @@ const CreateEvent = () => {
         throw new Error('Event was not created successfully. You may not have permission to view it.');
       }
 
+      // Create payment settings if event is paid and payment mode is selected and feature is enabled
+      if (row?.id && eventPaymentsEnabled && formData.priceType === 'paid' && formData.paymentMode && formData.paymentMode !== 'none') {
+        try {
+          await upsertEventPaymentSettings({
+            eventId: row.id,
+            paymentMode: formData.paymentMode,
+            amount: parseFloat(formData.price) || 0,
+            currency: 'INR',
+            manualInstructions: formData.manualInstructions || null,
+            referenceLabel: formData.referenceLabel || 'Transaction Reference / UTR',
+            requiresProof: !!formData.requiresProof,
+            isRefundable: !!(formData.refundPolicy && formData.refundPolicy.trim()),
+            refundPolicy: formData.refundPolicy || null,
+          });
+          logger.log('Event payment settings created');
+        } catch (paymentSettingsError) {
+          logger.warn('Event payment settings creation failed:', paymentSettingsError);
+          // Non-blocking: event is already created
+        }
+      }
+
       // Upload event image if provided (non-blocking - event is already created)
       if (row?.id && formData.image) {
         try {
@@ -407,7 +437,7 @@ const CreateEvent = () => {
           return; // Exit early - we've already shown the toast and navigated
         }
       }
-      
+
       toast.success('Event created successfully!');
       navigate('/events');
     } catch (error) {
@@ -706,24 +736,108 @@ const CreateEvent = () => {
             </div>
 
             {formData.priceType === 'paid' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price (₹) *
-                </label>
-                <input
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleInputChange}
-                  min="0"
-                  className={`form-input w-full px-3 py-2 rounded-lg ${errors.price ? 'border-red-500' : ''}`}
-                  placeholder="500"
-                />
-                {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
-                <p className="text-xs text-gray-600 mt-1">
-                  Contact organizer for payment terms.
-                </p>
-              </div>
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Price (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    min="0"
+                    className={`form-input w-full px-3 py-2 rounded-lg ${errors.price ? 'border-red-500' : ''}`}
+                    placeholder="500"
+                  />
+                  {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
+                </div>
+
+                {eventPaymentsEnabled && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Payment Mode
+                      </label>
+                      <select
+                        name="paymentMode"
+                        value={formData.paymentMode}
+                        onChange={handleInputChange}
+                        className="form-input w-full px-3 py-2 rounded-lg"
+                      >
+                        <option value="none">None</option>
+                        <option value="manual">Manual Payment</option>
+                        {process.env.NODE_ENV !== 'production' && (
+                          <option value="mock">Mock Payment (Test Only)</option>
+                        )}
+                      </select>
+                      <p className="text-xs text-gray-600 mt-1">
+                        Manual = collect offline; Mock = simulate payment (non-prod only).
+                      </p>
+                    </div>
+
+                    {formData.paymentMode !== 'none' && (
+                      <>
+                        <div className="md:col-span-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Manual Payment Instructions
+                          </label>
+                          <textarea
+                            name="manualInstructions"
+                            value={formData.manualInstructions}
+                            onChange={handleInputChange}
+                            rows={2}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="e.g., Pay via UPI to organizer@upi. Include event name in note."
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Reference Label
+                          </label>
+                          <input
+                            type="text"
+                            name="referenceLabel"
+                            value={formData.referenceLabel}
+                            onChange={handleInputChange}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="Transaction Reference / UTR"
+                          />
+                        </div>
+
+                        <div className="flex items-center">
+                          <input
+                            type="checkbox"
+                            id="requiresProof"
+                            name="requiresProof"
+                            checked={formData.requiresProof}
+                            onChange={handleInputChange}
+                            className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="requiresProof" className="ml-2 block text-sm text-gray-700">
+                            Require payment proof/reference from attendees
+                          </label>
+                        </div>
+
+                        <div className="md:col-span-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Refund Policy (optional)
+                          </label>
+                          <textarea
+                            name="refundPolicy"
+                            value={formData.refundPolicy}
+                            onChange={handleInputChange}
+                            rows={2}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="Describe your refund policy (optional)"
+                          />
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
             )}
           </div>
 

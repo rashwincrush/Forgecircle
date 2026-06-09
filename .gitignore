@@ -24,6 +24,11 @@ playwright-report/
 
 # Supabase generated
 supabase/.temp/
+supabase/.env
+
+# Frontend / landing env
+frontend/.env
+landing-page/.env
 
 # OS/editor junk
 .DS_Store
@@ -31,6 +36,12 @@ __MACOSX/
 .vscode/*
 !.vscode/settings.json
 .idea/
+
+# Sensitive files
+*.sensitive
+
+# Log files
+*.log
 
 # Archives/backups
 project_archive/
