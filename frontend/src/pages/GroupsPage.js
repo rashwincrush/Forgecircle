@@ -5,6 +5,7 @@ import { can } from '../utils/permissions';
 import GroupsList from '../components/Groups/GroupsList';
 import CreateGroup from '../components/Groups/CreateGroup';
 import GroupDetail from '../components/Groups/GroupDetail';
+import CampaignDetail from '../components/Campaigns/CampaignDetail';
 
 const GroupsPage = () => {
   const { user, hasPermission, userRole } = useAuth();
@@ -40,6 +41,16 @@ const GroupsPage = () => {
         element={
           user ? (
             <GroupDetail />
+          ) : (
+            <Navigate to="/login" replace state={{ from: window.location.pathname }} />
+          )
+        }
+      />
+      <Route
+        path=":groupId/campaigns/:campaignId"
+        element={
+          user ? (
+            <CampaignDetail />
           ) : (
             <Navigate to="/login" replace state={{ from: window.location.pathname }} />
           )
