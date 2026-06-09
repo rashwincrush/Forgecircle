@@ -20,12 +20,16 @@ import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
 import AccessDenied from '../Auth/AccessDenied';
+import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
+import { useFeatureFlags } from '../../hooks/usePayments';
 
 const EditEvent = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, hasPermission, profile } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const eventPaymentsEnabled = !!featureFlags?.event_payments_enabled;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
@@ -44,6 +48,11 @@ const EditEvent = () => {
     maxAttendees: '',
     price: '',
     priceType: 'free',
+    paymentMode: 'none',
+    manualInstructions: '',
+    referenceLabel: 'Transaction Reference / UTR',
+    requiresProof: true,
+    refundPolicy: '',
     tags: '',
     organizerName: '',
     organizerEmail: '',
@@ -128,6 +137,14 @@ const EditEvent = () => {
         '';
 
       // Format the data to match our form structure
+      // Load payment settings if they exist
+      let paymentSettings = null;
+      try {
+        paymentSettings = await getEventPaymentSettings(id);
+      } catch (psErr) {
+        logger.warn('Could not load payment settings:', psErr);
+      }
+
       const eventData = {
         title: data.title || '',
         description: data.description || '',
@@ -145,6 +162,11 @@ const EditEvent = () => {
         maxAttendees: data.max_attendees || '',
         price: data.price || '',
         priceType: data.price > 0 ? 'paid' : 'free',
+        paymentMode: paymentSettings?.payment_mode || 'none',
+        manualInstructions: paymentSettings?.manual_instructions || '',
+        referenceLabel: paymentSettings?.reference_label || 'Transaction Reference / UTR',
+        requiresProof: paymentSettings?.requires_proof ?? true,
+        refundPolicy: paymentSettings?.refund_policy || '',
         tags: Array.isArray(data.tags) ? data.tags.join(', ') : (data.tags || ''),
         // Organizer fields: prefer event row values, else fall back to current user's profile once
         organizerName: fallbackOrganizerName,
@@ -345,8 +367,28 @@ const EditEvent = () => {
         .from('events')
         .update(validEventData)
         .eq('id', id);
-      
+
       if (updateError) throw updateError;
+
+      // Update payment settings if event is paid and payment mode is selected and feature is enabled
+      if (eventPaymentsEnabled && formData.priceType === 'paid' && formData.paymentMode && formData.paymentMode !== 'none') {
+        try {
+          await upsertEventPaymentSettings({
+            eventId: id,
+            paymentMode: formData.paymentMode,
+            amount: parseFloat(formData.price) || 0,
+            currency: 'INR',
+            manualInstructions: formData.manualInstructions || null,
+            referenceLabel: formData.referenceLabel || 'Transaction Reference / UTR',
+            requiresProof: !!formData.requiresProof,
+            isRefundable: !!(formData.refundPolicy && formData.refundPolicy.trim()),
+            refundPolicy: formData.refundPolicy || null,
+          });
+          logger.log('Event payment settings updated');
+        } catch (paymentSettingsError) {
+          logger.warn('Event payment settings update failed:', paymentSettingsError);
+        }
+      }
 
       // Handle image upload if a new image was selected
       if (formData.image && formData.image instanceof File) {
@@ -505,20 +547,107 @@ const EditEvent = () => {
             </div>
 
             {formData.priceType === 'paid' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price (₹) *
-                </label>
-                <input
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleInputChange}
-                  className={`form-input w-full px-3 py-2 rounded-lg ${errors.price ? 'border-red-500' : ''}`}
-                  placeholder="Enter price"
-                />
-                {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
-              </div>
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Price (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    className={`form-input w-full px-3 py-2 rounded-lg ${errors.price ? 'border-red-500' : ''}`}
+                    placeholder="Enter price"
+                  />
+                  {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
+                </div>
+
+                {eventPaymentsEnabled && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Payment Mode
+                      </label>
+                      <select
+                        name="paymentMode"
+                        value={formData.paymentMode}
+                        onChange={handleInputChange}
+                        className="form-select w-full px-3 py-2 rounded-lg"
+                      >
+                        <option value="none">None</option>
+                        <option value="manual">Manual Payment</option>
+                        {process.env.NODE_ENV !== 'production' && (
+                          <option value="mock">Mock Payment (Test Only)</option>
+                        )}
+                      </select>
+                      <p className="text-xs text-gray-600 mt-1">
+                        Manual = collect offline; Mock = simulate payment (non-prod only).
+                      </p>
+                    </div>
+
+                    {formData.paymentMode !== 'none' && (
+                      <>
+                        <div className="md:col-span-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Manual Payment Instructions
+                          </label>
+                          <textarea
+                            name="manualInstructions"
+                            value={formData.manualInstructions}
+                            onChange={handleInputChange}
+                            rows={2}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="e.g., Pay via UPI to organizer@upi. Include event name in note."
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Reference Label
+                          </label>
+                          <input
+                            type="text"
+                            name="referenceLabel"
+                            value={formData.referenceLabel}
+                            onChange={handleInputChange}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="Transaction Reference / UTR"
+                          />
+                        </div>
+
+                        <div className="flex items-center">
+                          <input
+                            type="checkbox"
+                            id="requiresProof"
+                            name="requiresProof"
+                            checked={formData.requiresProof}
+                            onChange={handleInputChange}
+                            className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+                          />
+                          <label htmlFor="requiresProof" className="ml-2 block text-sm text-gray-700">
+                            Require payment proof/reference from attendees
+                          </label>
+                        </div>
+
+                        <div className="md:col-span-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Refund Policy (optional)
+                          </label>
+                          <textarea
+                            name="refundPolicy"
+                            value={formData.refundPolicy}
+                            onChange={handleInputChange}
+                            rows={2}
+                            className="form-input w-full px-3 py-2 rounded-lg"
+                            placeholder="Describe your refund policy (optional)"
+                          />
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
             )}
           </div>
 

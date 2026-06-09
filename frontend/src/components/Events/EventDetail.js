@@ -15,6 +15,14 @@ import { downloadCSV } from '../../utils/csv';
 import { toast } from 'react-hot-toast';
 import { confirmEventRsvp } from '../../utils/emailService';
 import { notifyEventFeedbackSubmitted } from '../../utils/emailService';
+import {
+  useEventPaymentInfo,
+  useMyEventPaymentRecord,
+  useSubmitEventPayment,
+  useFeatureFlags,
+  paymentStatusLabels,
+  paymentStatusColors,
+} from '../../hooks/usePayments';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -55,7 +63,22 @@ const EventDetail = () => {
   const [exportingVolunteers, setExportingVolunteers] = useState(false);
   const [volunteerInterest, setVolunteerInterest] = useState(false);
   const [volunteerSaving, setVolunteerSaving] = useState(false);
-  
+
+  // Payment state
+  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentNotes, setPaymentNotes] = useState('');
+  const [paymentSubmitting, setPaymentSubmitting] = useState(false);
+
+  // Payment data
+  const { data: paymentInfo } = useEventPaymentInfo(id);
+  const { data: myPaymentRecord, refetch: refetchMyPayment } = useMyEventPaymentRecord(id);
+  const submitPaymentMutation = useSubmitEventPayment();
+  const { data: featureFlags } = useFeatureFlags();
+  const mockPaymentsEnabled = !!featureFlags?.mock_payments_enabled;
+
+  const isPaidEvent = !!paymentInfo && paymentInfo.payment_mode !== 'none';
+  const paymentStatus = myPaymentRecord?.status || 'not_required';
+
   useEffect(() => {
     if (!showImageModal) return;
     const handleKeyDown = (e) => {
@@ -438,6 +461,54 @@ const EventDetail = () => {
     return () => updateRsvpStatus(status);
   };
 
+  const handlePaymentSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) return setShowLoginPrompt(true);
+    if (!paymentReference.trim()) {
+      toast.error('Please enter a payment reference number.');
+      return;
+    }
+    setPaymentSubmitting(true);
+    try {
+      await submitPaymentMutation.mutateAsync({
+        eventId: id,
+        proofReference: paymentReference.trim(),
+        proofNotes: paymentNotes.trim() || null,
+        proofUploadUrl: null,
+      });
+      toast.success('Payment proof submitted. Awaiting admin verification.');
+      setPaymentReference('');
+      setPaymentNotes('');
+      await refetchMyPayment();
+    } catch (err) {
+      logger.error('Error submitting payment:', err);
+      const msg = String(err?.message || '');
+      toast.error(msg || 'Failed to submit payment. Please try again.');
+    } finally {
+      setPaymentSubmitting(false);
+    }
+  };
+
+  const handleMockPayment = async () => {
+    if (!user) return setShowLoginPrompt(true);
+    setPaymentSubmitting(true);
+    try {
+      await submitPaymentMutation.mutateAsync({
+        eventId: id,
+        proofReference: 'MOCK-PAYMENT-' + Date.now(),
+        proofNotes: 'Mock payment (test environment only)',
+        proofUploadUrl: null,
+      });
+      toast.success('Mock payment submitted. Awaiting admin verification.');
+      await refetchMyPayment();
+    } catch (err) {
+      logger.error('Error submitting mock payment:', err);
+      toast.error(err?.message || 'Failed to submit mock payment.');
+    } finally {
+      setPaymentSubmitting(false);
+    }
+  };
+
   const handleVolunteerChange = async (checked) => {
     if (!user) {
       setShowLoginPrompt(true);
@@ -675,6 +746,18 @@ const EventDetail = () => {
                 {eventStatus.text}
               </span>
             </div>
+            {isPaidEvent && (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-full">
+                  Paid Event
+                </span>
+                {paymentInfo?.amount && (
+                  <span className="text-sm text-gray-700 font-medium">
+                    {paymentInfo.currency === 'INR' ? '₹' : paymentInfo.currency} {paymentInfo.amount}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="mt-4">
               <SocialShareButtons url={shareUrl} title={shareTitle} />
@@ -858,6 +941,118 @@ const EventDetail = () => {
                     </div>
                   )}
                 </div>
+
+                {/* Payment Section for Paid Events */}
+                {isPaidEvent && user && (
+                  <div className="bg-gray-50 p-4 rounded-lg border">
+                    <h3 className="font-bold text-lg mb-3 text-center">Payment</h3>
+
+                    {/* Payment Status Badge */}
+                    {myPaymentRecord && (
+                      <div className={`mb-3 rounded-md border p-2 text-center text-sm font-medium ${paymentStatusColors[paymentStatus] || 'bg-gray-100 text-gray-800'}`}>
+                        {paymentStatusLabels[paymentStatus] || paymentStatus}
+                      </div>
+                    )}
+
+                    {/* Payment instructions + form */}
+                    {(!myPaymentRecord || ['pending_payment', 'payment_submitted', 'failed'].includes(paymentStatus)) && !eventEnded && (
+                      <div className="space-y-3">
+                        {paymentInfo?.manual_instructions && (
+                          <div className="bg-white p-3 rounded border text-sm text-gray-700">
+                            <p className="font-medium text-gray-900 mb-1">How to pay:</p>
+                            <p className="whitespace-pre-wrap">{paymentInfo.manual_instructions}</p>
+                          </div>
+                        )}
+
+                        {paymentInfo?.amount && (
+                          <div className="text-center">
+                            <p className="text-sm text-gray-600">Amount to pay:</p>
+                            <p className="text-xl font-bold text-gray-900">
+                              {paymentInfo.currency === 'INR' ? '₹' : paymentInfo.currency} {paymentInfo.amount}
+                            </p>
+                          </div>
+                        )}
+
+                        <form onSubmit={handlePaymentSubmit} className="space-y-2">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              {paymentInfo?.reference_label || 'Transaction Reference / UTR'} *
+                            </label>
+                            <input
+                              type="text"
+                              value={paymentReference}
+                              onChange={(e) => setPaymentReference(e.target.value)}
+                              className="form-input w-full px-3 py-2 rounded-lg text-sm"
+                              placeholder="Enter reference number"
+                              disabled={paymentSubmitting}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Notes (optional)
+                            </label>
+                            <textarea
+                              value={paymentNotes}
+                              onChange={(e) => setPaymentNotes(e.target.value)}
+                              rows={2}
+                              className="form-input w-full px-3 py-2 rounded-lg text-sm"
+                              placeholder="Any additional notes..."
+                              disabled={paymentSubmitting}
+                            />
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={paymentSubmitting}
+                            className="inline-flex items-center justify-center w-full min-h-[40px] px-3 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold text-sm hover:from-ocean-600 hover:to-ocean-700 transition disabled:bg-gray-400 disabled:opacity-50"
+                          >
+                            {paymentSubmitting ? 'Submitting...' : 'Submit Payment Proof'}
+                          </button>
+                        </form>
+
+                        {/* Mock Payment Button (non-production only) */}
+                        {paymentInfo?.payment_mode === 'mock' && mockPaymentsEnabled && process.env.NODE_ENV !== 'production' && (
+                          <button
+                            type="button"
+                            onClick={handleMockPayment}
+                            disabled={paymentSubmitting}
+                            className="inline-flex items-center justify-center w-full min-h-[40px] px-3 rounded-lg bg-purple-100 text-purple-800 font-bold text-sm hover:bg-purple-200 transition disabled:bg-gray-100 disabled:opacity-50"
+                          >
+                            {paymentSubmitting ? 'Processing...' : 'Mock Payment (Test Only)'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Confirmed / verified state */}
+                    {['admin_verified', 'confirmed'].includes(paymentStatus) && (
+                      <div className="bg-white p-3 rounded border text-sm space-y-1">
+                        <p className="font-medium text-gray-900">Payment Receipt</p>
+                        <p><span className="text-gray-500">Event:</span> {event.title}</p>
+                        <p><span className="text-gray-500">Amount:</span> {paymentInfo?.currency === 'INR' ? '₹' : paymentInfo?.currency} {paymentInfo?.amount}</p>
+                        <p><span className="text-gray-500">Status:</span> {paymentStatusLabels[paymentStatus]}</p>
+                        {myPaymentRecord?.proof_reference && (
+                          <p><span className="text-gray-500">Reference:</span> {myPaymentRecord.proof_reference}</p>
+                        )}
+                        {myPaymentRecord?.created_at && (
+                          <p><span className="text-gray-500">Submitted:</span> {new Date(myPaymentRecord.created_at).toLocaleDateString()}</p>
+                        )}
+                        {myPaymentRecord?.verified_at && (
+                          <p><span className="text-gray-500">Verified:</span> {new Date(myPaymentRecord.verified_at).toLocaleDateString()}</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Cancelled / refunded state */}
+                    {['cancelled', 'refunded'].includes(paymentStatus) && (
+                      <div className="text-center text-sm text-gray-600">
+                        <p>{paymentStatusLabels[paymentStatus]}</p>
+                        {myPaymentRecord?.verification_notes && (
+                          <p className="mt-1 text-gray-500">{myPaymentRecord.verification_notes}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {isOrganizerOrAdmin && (
                   <div className="bg-gray-50 p-4 rounded-lg border">
