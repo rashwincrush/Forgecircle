@@ -77,6 +77,8 @@ const BASE_PERMISSIONS = {
     'access:dashboard',
     'view:jobs',
     'apply:jobs',
+    'post:jobs',
+    'view:job_applications',
     'access:events',
     'view:alumni_directory',
     'request:mentorship',

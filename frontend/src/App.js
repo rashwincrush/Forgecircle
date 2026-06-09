@@ -268,8 +268,8 @@ function AppContent() {
             {/* Backward-compat legacy edit route */}
             <Route path="/jobs/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><EditJob /></ProtectedRoute>} />
 
-            <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
-            <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
+            <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
+            <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
             <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobApplicationStatus /></ProtectedRoute>} />
             <Route
               path="/jobs/:jobId/applicants/:id"
@@ -302,7 +302,7 @@ function AppContent() {
               }
             />
             
-            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
             
             {/* Mentorship Module - Canonical UUX-∞ Atomic Structure */}
             {/* Canonical route: single hub with query params */}
