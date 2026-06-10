@@ -10,7 +10,7 @@ import { supabase } from '../../utils/supabase';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
 export default function JobDetailsQuickLink({ job, companyName, companyLogo, isOwner, isAdmin }) {
-  const { user, userRole, getUserRole } = useAuth();
+  const { user, userRole, getUserRole, isBlocked } = useAuth();
   const navigate = useNavigate();
   const externalUrl = useMemo(() => job?.external_apply_url || coalesceAppUrl(job), [job]);
   const employerId = job?.posted_by || job?.user_id || job?.created_by;
@@ -138,7 +138,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
           )}
 
           {/* Optional: Ask Employer if viewer isn’t the poster */}
-          {isAlumniShared && sharerId && user?.id && user.id !== sharerId && (
+          {isAlumniShared && sharerId && user?.id && user.id !== sharerId && !isBlocked && (
             <button
               onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-gray-50"
