@@ -36,9 +36,9 @@
 
 > ⚠️ **Personas 4 & 5** require manual rejection via Admin UI before UAT.
 >
-> **Password for all accounts:** `TestPass123!`
+> **Password:** Stored locally outside Git / password manager.
 >
-> **Store this password in your password manager — do not commit it.**
+> See `.local/test-account-credentials.local.md` (never commit).
 
 ---
 

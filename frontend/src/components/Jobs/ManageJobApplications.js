@@ -30,7 +30,7 @@ const getResumePathFromValue = (value) => {
 
 const STATUS_MAP = {
   'Submitted': 'submitted',
-  'Under review': 'reviewed',
+  'Under review': 'under_review',
   'Shortlisted': 'interviewing',
   'Offered': 'offered',
   'Rejected': 'rejected',
@@ -40,14 +40,15 @@ const CANONICAL_DB_VALUES = new Set(Object.values(STATUS_MAP));
 
 const DB_TO_LABEL = {
   'submitted': 'Submitted',
+  'under_review': 'Under review',
   'reviewed': 'Under review',
   'interviewing': 'Shortlisted',
   'offered': 'Offered',
   'rejected': 'Rejected',
   'applied': 'Submitted',
-  'under_review': 'Under review',
   'shortlisted': 'Shortlisted',
   'hired': 'Offered',
+  'withdrawn': 'Withdrawn',
 };
 
 function getLabelForStatus(status) {

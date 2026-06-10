@@ -318,8 +318,8 @@ New accounts created:
 - `rejected.student@forgecircle.test`
 - `rejected.alumni@forgecircle.test`
 
-> **Password for all test accounts:** `TestPass123!`
-> Store this in your password manager — never commit it.
+> **Password:** Stored locally outside Git / password manager.
+> See `.local/test-account-credentials.local.md` (never commit).
 
 ### 12.4 Mock Data Seeded
 

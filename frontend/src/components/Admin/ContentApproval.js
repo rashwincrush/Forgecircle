@@ -279,9 +279,9 @@ const ContentApproval = () => {
     const base = { isOpen: true, onClose: closeConfirm, onConfirm: runConfirm, loading: confirmLoading };
     switch (confirmDialog.type) {
       case 'approve-single': return { ...base, title: 'Approve Content', description: `Approve this ${confirmDialog.item?.content_type || 'item'}?`, confirmText: 'Approve', variant: 'info' };
-      case 'approve-bulk': return { ...base, title: `Approve ${confirmDialog.items?.length} Items`, description: 'Approve all selected items?', confirmText: 'Approve All', variant: 'info' };
+      case 'approve-bulk': return { ...base, title: `Approve ${confirmDialog.items?.length} Items`, description: 'Approve all selected items?', confirmText: 'Approve', variant: 'info' };
       case 'reject-single': return { ...base, title: 'Reject Content', description: `Reject this ${confirmDialog.item?.content_type || 'item'}?`, confirmText: 'Reject', variant: 'danger' };
-      case 'reject-bulk': return { ...base, title: `Reject ${confirmDialog.items?.length} Items`, description: 'Reject all selected items with the same reason?', confirmText: 'Reject All', variant: 'danger' };
+      case 'reject-bulk': return { ...base, title: `Reject ${confirmDialog.items?.length} Items`, description: 'Reject all selected items with the same reason?', confirmText: 'Reject', variant: 'danger' };
       case 'delete-single': return { ...base, title: 'Delete Permanently', description: `Are you sure you want to permanently delete this ${confirmDialog.item?.content_type || 'item'}?`, confirmText: 'Delete', variant: 'danger', itemName: confirmDialog.item?.title || confirmDialog.item?.job_title || confirmDialog.item?.name || 'Item' };
       case 'delete-bulk': return { ...base, title: `Delete ${confirmDialog.items?.length} Items`, description: 'Permanently delete all selected items?', confirmText: 'Delete Permanently', variant: 'danger' };
       default: return null;
@@ -327,10 +327,10 @@ const ContentApproval = () => {
         <div className="bg-ocean-50 border border-ocean-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p className="text-sm font-medium text-ocean-800">{selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''} selected</p>
           <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={() => openConfirm('approve-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-100 border border-green-200"><CheckCircleIcon className="w-4 h-4 mr-1" />Approve All</button>
-            <button onClick={() => openConfirm('reject-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-lg text-sm font-medium hover:bg-red-100 border border-red-200"><XCircleIcon className="w-4 h-4 mr-1" />Reject All</button>
+            <button onClick={() => openConfirm('approve-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-100 border border-green-200"><CheckCircleIcon className="w-4 h-4 mr-1" />Approve</button>
+            <button onClick={() => openConfirm('reject-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 rounded-lg text-sm font-medium hover:bg-red-100 border border-red-200"><XCircleIcon className="w-4 h-4 mr-1" />Reject</button>
             {isSuperAdmin && (
-              <button onClick={() => openConfirm('delete-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-800 rounded-lg text-sm font-medium hover:bg-red-200 border border-red-300"><TrashIcon className="w-4 h-4 mr-1" />Delete All</button>
+              <button onClick={() => openConfirm('delete-bulk', null, selectedItems)} className="inline-flex items-center px-3 py-1.5 bg-red-100 text-red-800 rounded-lg text-sm font-medium hover:bg-red-200 border border-red-300"><TrashIcon className="w-4 h-4 mr-1" />Delete</button>
             )}
             <button onClick={() => setSelectedIds(new Set())} className="inline-flex items-center px-3 py-1.5 bg-white text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 border border-gray-200">Clear</button>
           </div>
