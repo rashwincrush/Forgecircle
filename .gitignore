@@ -73,3 +73,7 @@ __pycache__/
 .devin/**/config.local.json
 .windsurf/**/config.local.json
 *_DISABLED_TEST/
+
+# Local-only credentials and runbooks
+.local/
+
