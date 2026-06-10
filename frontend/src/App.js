@@ -8,6 +8,7 @@ import logger from './utils/logger';
 
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
+import { useFeatureFlags } from './hooks/usePayments';
 
 // Common Components
 
@@ -128,6 +129,7 @@ const JobApplyRedirect = () => {
 
 function AppContent() {
   const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -172,6 +174,29 @@ function AppContent() {
     // All other roles (alumni, student, employer) see AlumniDashboard
     return <AlumniDashboard user={profile || user} />;
   };
+
+  // Feature flag helper: default to enabled if flags not yet loaded
+  const isEnabled = (flag) => {
+    if (!flag) return true;
+    if (featureFlags === undefined || featureFlags === null) return true;
+    return featureFlags[flag] !== false;
+  };
+
+  // Fallback for disabled feature routes
+  const FeatureUnavailable = () => (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-ocean-50 to-ocean-100 p-6">
+      <div className="max-w-md w-full px-6 py-8 bg-white shadow-md rounded-lg text-center">
+        <h2 className="text-2xl font-bold text-gray-900">Feature Unavailable</h2>
+        <p className="mt-2 text-gray-600">This feature is currently disabled.</p>
+        <button
+          onClick={() => navigate('/dashboard', { replace: true })}
+          className="mt-6 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ocean-500"
+        >
+          Return to Dashboard
+        </button>
+      </div>
+    </div>
+  );
 
   // Check if user is rejected - if so, we'll only render the RejectionPage
   const { isRejected } = rejectionStatus;
@@ -243,155 +268,206 @@ function AppContent() {
             <Route path="/update-password" element={<UpdatePassword />} />
             <Route path="/companies/:id" element={<PublicCompanyProfile />} />
             <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
-            <Route path="/events/*" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute></RequireCompleteProfile>} />
-            <Route path="/events/my-registrations" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute></RequireCompleteProfile>} />
-            <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
-            <Route path="/events/create" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-            <Route path="/events/new" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-            <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
-            <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
-            <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
-            <Route path="/jobs" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:jobs"><JobListingsPage /></ProtectedRoute></RequireCompleteProfile>} />
-            <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobAlerts /></ProtectedRoute>} />
-            <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJob /></ProtectedRoute>} />
-            <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobSelection /></ProtectedRoute>} />
-            <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobWithLink /></ProtectedRoute>} />
-            {/* Legacy create route now redirects to canonical PostJob */}
-            <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
-            <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ApplicationTracking /></ProtectedRoute>} />
-            <Route path="/jobs/applications/:id" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ApplicationTracking /></ProtectedRoute>} />
-            <Route path="/jobs/:jobId/apply" element={<JobApplyRedirect />} />
-            <Route path="/jobs/:jobId/application-success" element={<Navigate to="/jobs/applications" />} />
-            <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobDetails /></ProtectedRoute>} />
-            {/* Support canonical edit route used by details components */}
-            <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><EditJob /></ProtectedRoute>} />
-            {/* Backward-compat legacy edit route */}
-            <Route path="/jobs/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><EditJob /></ProtectedRoute>} />
-
-            <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
-            <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
-            <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobApplicationStatus /></ProtectedRoute>} />
-            <Route
-              path="/jobs/:jobId/applicants/:id"
-              element={
-                <ProtectedRoute>
-                  <AlumniProfile />
-                </ProtectedRoute>
-              }
-            />
+            {isEnabled('events_enabled') && (
+              <>
+                <Route path="/events/*" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/events/my-registrations" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
+                <Route path="/events/create" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/new" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
+                <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
+                <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
+              </>
+            )}
+            {!isEnabled('events_enabled') && (
+              <Route path="/events/*" element={<FeatureUnavailable />} />
+            )}
+            {isEnabled('jobs_enabled') && (
+              <>
+                <Route path="/jobs" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:jobs"><JobListingsPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobAlerts /></ProtectedRoute>} />
+                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJob /></ProtectedRoute>} />
+                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobSelection /></ProtectedRoute>} />
+                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobWithLink /></ProtectedRoute>} />
+                {/* Legacy create route now redirects to canonical PostJob */}
+                <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
+                <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ApplicationTracking /></ProtectedRoute>} />
+                <Route path="/jobs/applications/:id" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ApplicationTracking /></ProtectedRoute>} />
+                <Route path="/jobs/:jobId/apply" element={<JobApplyRedirect />} />
+                <Route path="/jobs/:jobId/application-success" element={<Navigate to="/jobs/applications" />} />
+                <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobDetails /></ProtectedRoute>} />
+                {/* Support canonical edit route used by details components */}
+                <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><EditJob /></ProtectedRoute>} />
+                {/* Backward-compat legacy edit route */}
+                <Route path="/jobs/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><EditJob /></ProtectedRoute>} />
+                <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
+                <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ManageJobApplications /></ProtectedRoute>} />
+                <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobApplicationStatus /></ProtectedRoute>} />
+                <Route
+                  path="/jobs/:jobId/applicants/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AlumniProfile />
+                    </ProtectedRoute>
+                  }
+                />
+              </>
+            )}
+            {!isEnabled('jobs_enabled') && (
+              <Route path="/jobs/*" element={<FeatureUnavailable />} />
+            )}
             <Route path="/profile/:userId" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:alumni_directory"><UserProfilePage /></ProtectedRoute></RequireCompleteProfile>} />
-            <Route
-              path="/directory"
-              element={
-                <RequireCompleteProfile>
-                  <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory">
-                    <DirectoryPage />
-                  </ProtectedRoute>
-                </RequireCompleteProfile>
-              }
-            />
-            <Route path="/directory-actions" element={<Navigate to="/directory" replace />} />
-            <Route
-              path="/directory/:id"
-              element={
-                <RequireCompleteProfile>
-                  <ProtectedRoute requiredPermission="view:alumni_directory">
-                    <AlumniProfile />
-                  </ProtectedRoute>
-                </RequireCompleteProfile>
-              }
-            />
+            {isEnabled('directory_enabled') && (
+              <>
+                <Route
+                  path="/directory"
+                  element={
+                    <RequireCompleteProfile>
+                      <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory">
+                        <DirectoryPage />
+                      </ProtectedRoute>
+                    </RequireCompleteProfile>
+                  }
+                />
+                <Route path="/directory-actions" element={<Navigate to="/directory" replace />} />
+                <Route
+                  path="/directory/:id"
+                  element={
+                    <RequireCompleteProfile>
+                      <ProtectedRoute requiredPermission="view:alumni_directory">
+                        <AlumniProfile />
+                      </ProtectedRoute>
+                    </RequireCompleteProfile>
+                  }
+                />
+              </>
+            )}
+            {!isEnabled('directory_enabled') && (
+              <Route path="/directory/*" element={<FeatureUnavailable />} />
+            )}
             
             <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
             
             {/* Mentorship Module - Canonical UUX-∞ Atomic Structure */}
-            {/* Canonical route: single hub with query params */}
-            <Route 
-              path="/mentorship" 
-              element={
-                getUserRole() === 'employer'
-                  ? <Navigate to="/jobs" replace />
-                  : (
-                    <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
-                      <MentorshipLayout />
-                    </ProtectedRoute>
-                  )
-              } 
-            />
-            <Route 
-              path="/mentorship/info" 
-              element={
-                getUserRole() === 'employer'
-                  ? <Navigate to="/jobs" replace />
-                  : (
-                    <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
-                      <MentorshipInfo />
-                    </ProtectedRoute>
-                  )
-              } 
-            />
-            
-            {/* Legacy route redirects - maintain backwards compatibility */}
-            <Route path="/mentorship/find" element={<Navigate to="/mentorship?tab=find" replace />} />
-            <Route path="/mentorship/my-requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
-            <Route path="/mentorship/requests-to-me" element={<Navigate to="/mentorship?tab=requests&sub=received" replace />} />
-            <Route path="/mentorship/requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
-            <Route path="/mentorship/me" element={<Navigate to="/mentorship?tab=mentee" replace />} />
-            <Route path="/mentorship/my-mentorships" element={<Navigate to="/mentorship?tab=mentee" replace />} />
-            
-            {/* Standalone mentor profile routes (outside hub) */}
-            <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
-            <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentee" replace />} />
-            <Route path="/mentorship/mentor/:id" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute>} />
-            <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
-            <Route
-              path="/groups/*"
-              element={
-                getUserRole() === 'employer'
-                  ? <Navigate to="/events" replace />
-                  : (
-                      <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
-                        <GroupsPage />
-                      </ProtectedRoute>
-                    )
-              }
-            />
-            <Route
-              path="/groups/:id/manage"
-              element={
-                getUserRole() === 'employer'
-                  ? <Navigate to="/events" replace />
-                  : (
-                      <ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
-                        <RequireGroupAdmin>
-                          <GroupManage />
-                        </RequireGroupAdmin>
-                      </ProtectedRoute>
-                    )
-              }
-            />
-            <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
-            {/* Notifications route defined above - removed duplicate */}
-            <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><Analytics /></AdminGate></ProtectedRoute>} />
-            <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminUsersPage /></ProtectedRoute>} />
-            <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ActivityLogs /></ProtectedRoute>} />
-            <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSettings /></ProtectedRoute>} />
-            <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CSVImportExport /></ProtectedRoute>} />
-            <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataTools /></ProtectedRoute>} />
-            <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
-            <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminMentorApprovals /></ProtectedRoute>} />
-            <Route path="/admin/verify" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataVerificationDashboard /></ProtectedRoute>} />
-            <Route path="/admin/groups" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGroupsPage /></ProtectedRoute>} />
-            <Route path="/admin/email-templates" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateManager /></ProtectedRoute>} />
-            <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
-            <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
-            <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
-            <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
-            <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
-            <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
+            {isEnabled('mentorship_enabled') && (
+              <>
+                {/* Canonical route: single hub with query params */}
+                <Route
+                  path="/mentorship"
+                  element={
+                    getUserRole() === 'employer'
+                      ? <Navigate to="/jobs" replace />
+                      : (
+                        <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
+                          <MentorshipLayout />
+                        </ProtectedRoute>
+                      )
+                  }
+                />
+                <Route
+                  path="/mentorship/info"
+                  element={
+                    getUserRole() === 'employer'
+                      ? <Navigate to="/jobs" replace />
+                      : (
+                        <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
+                          <MentorshipInfo />
+                        </ProtectedRoute>
+                      )
+                  }
+                />
+                {/* Legacy route redirects - maintain backwards compatibility */}
+                <Route path="/mentorship/find" element={<Navigate to="/mentorship?tab=find" replace />} />
+                <Route path="/mentorship/my-requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
+                <Route path="/mentorship/requests-to-me" element={<Navigate to="/mentorship?tab=requests&sub=received" replace />} />
+                <Route path="/mentorship/requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
+                <Route path="/mentorship/me" element={<Navigate to="/mentorship?tab=mentee" replace />} />
+                <Route path="/mentorship/my-mentorships" element={<Navigate to="/mentorship?tab=mentee" replace />} />
+                {/* Standalone mentor profile routes (outside hub) */}
+                <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
+                <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentee" replace />} />
+                <Route path="/mentorship/mentor/:id" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute>} />
+                <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
+              </>
+            )}
+            {!isEnabled('mentorship_enabled') && (
+              <Route path="/mentorship/*" element={<FeatureUnavailable />} />
+            )}
+            {isEnabled('groups_enabled') && (
+              <>
+                <Route
+                  path="/groups/*"
+                  element={
+                    getUserRole() === 'employer'
+                      ? <Navigate to="/events" replace />
+                      : (
+                          <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
+                            <GroupsPage />
+                          </ProtectedRoute>
+                        )
+                  }
+                />
+                <Route
+                  path="/groups/:id/manage"
+                  element={
+                    getUserRole() === 'employer'
+                      ? <Navigate to="/events" replace />
+                      : (
+                          <ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
+                            <RequireGroupAdmin>
+                              <GroupManage />
+                            </RequireGroupAdmin>
+                          </ProtectedRoute>
+                        )
+                  }
+                />
+              </>
+            )}
+            {!isEnabled('groups_enabled') && (
+              <Route path="/groups/*" element={<FeatureUnavailable />} />
+            )}
+            {isEnabled('messaging_enabled') && (
+              <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
+            )}
+            {!isEnabled('messaging_enabled') && (
+              <Route path="/messages" element={<FeatureUnavailable />} />
+            )}
+            {/* Notifications route */}
+            {isEnabled('notifications_enabled') && (
+              <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
+            )}
+            {!isEnabled('notifications_enabled') && (
+              <Route path="/notifications" element={<FeatureUnavailable />} />
+            )}
+            {/* Admin Console routes */}
+            {isEnabled('admin_console_enabled') && (
+              <>
+                <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><Analytics /></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminUsersPage /></ProtectedRoute>} />
+                <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ActivityLogs /></ProtectedRoute>} />
+                <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSettings /></ProtectedRoute>} />
+                <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CSVImportExport /></ProtectedRoute>} />
+                <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataTools /></ProtectedRoute>} />
+                <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
+                <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminMentorApprovals /></ProtectedRoute>} />
+                <Route path="/admin/verify" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataVerificationDashboard /></ProtectedRoute>} />
+                <Route path="/admin/groups" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGroupsPage /></ProtectedRoute>} />
+                <Route path="/admin/email-templates" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateManager /></ProtectedRoute>} />
+                <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
+                <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
+                <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
+                <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
+                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
+                <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminNewsPage /></ProtectedRoute>} />
+              </>
+            )}
+            {!isEnabled('admin_console_enabled') && (
+              <Route path="/admin/*" element={<FeatureUnavailable />} />
+            )}
             {/* FADOS V4: News Module */}
             <Route path="/news" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute></RequireCompleteProfile>} />
-            <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminNewsPage /></ProtectedRoute>} />
             {/* FADOS V4: Pricing & Plans */}
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/plan-upgrade" element={<PlanUpgradePage />} />

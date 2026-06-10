@@ -21,6 +21,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMobileNav } from './MobileNavContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 
 const Navigation = () => {
   const location = useLocation();
@@ -28,27 +29,28 @@ const Navigation = () => {
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
-  // Define all possible menu items with their required permissions
+  const { data: featureFlags } = useFeatureFlags();
+
+  // Define all possible menu items with their required permissions and feature flags
   const allMenuItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard' },
-    { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory' },
-    { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events' },
-    { path: '/jobs', label: 'Job Portal', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs' },
-    { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship' },
-    { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups' },
-    { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news' },
-    { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages' },
+    { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard', flag: null },
+    { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
+    { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
+    { path: '/jobs', label: 'Job Portal', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled' },
+    { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
+    { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
+    { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: null },
+    { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
     // Admin Settings is the only admin entry in the sidebar
     // All other admin pages are accessible through Admin Settings
   ];
 
-  // Filter menu items based on user's permissions
+  // Filter menu items based on user's permissions and feature flags
   const getMenuItems = () => {
     const role = getUserRole();
-    // Filter menu items that the user has permission to access
-    // Additionally, hide Directory for employers explicitly
     return allMenuItems.filter(item => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
+      if (item.flag && !featureFlags?.[item.flag]) return false;
       return hasPermission(item.permission);
     });
   };
@@ -118,7 +120,7 @@ const Navigation = () => {
             <CogIcon className="w-5 h-5 mr-3" />
             Profile Settings
           </Link>
-          {isAdmin && (
+          {isAdmin && featureFlags?.admin_console_enabled !== false && (
             <Link
               to="/admin/settings"
               data-testid="nav-admin-settings"

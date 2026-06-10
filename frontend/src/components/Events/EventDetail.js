@@ -74,7 +74,7 @@ const EventDetail = () => {
   const { data: myPaymentRecord, refetch: refetchMyPayment } = useMyEventPaymentRecord(id);
   const submitPaymentMutation = useSubmitEventPayment();
   const { data: featureFlags } = useFeatureFlags();
-  const mockPaymentsEnabled = !!featureFlags?.mock_payments_enabled;
+  const mockPaymentsEnabled = !!(featureFlags?.mock_payments_enabled || featureFlags?.payments_mock_mode_enabled);
 
   const isPaidEvent = !!paymentInfo && paymentInfo.payment_mode !== 'none';
   const paymentStatus = myPaymentRecord?.status || 'not_required';
