@@ -42,13 +42,13 @@ const ContentApproval = () => {
   const fetchPendingContent = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, email)');
+      let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, email), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
       if (statusFilter === 'pending') jq = applyPendingFilters(jq);
       else if (statusFilter === 'approved') jq = jq.eq('is_approved', true);
       else if (statusFilter === 'rejected') jq = jq.eq('is_rejected', true);
       const { data: jobs, error: je } = await jq.order('created_at', { ascending: false });
       if (je) throw je;
-      setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles })));
+      setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
 
       let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, email)');
       if (statusFilter === 'pending') eq = eq.eq('approval_status', 'pending');
@@ -115,9 +115,8 @@ const ContentApproval = () => {
     const { id, content_type } = item;
     try {
       if (content_type === 'job') {
-        const { error: e } = await supabase.rpc('approve_job', { p_job_id: id, p_approved: true });
+        const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: true, p_rejected: false, p_reason: null });
         if (e) throw e;
-        await supabase.from('jobs').update({ is_rejected: false, reviewed_by: profile?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
       } else if (content_type === 'group') {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
         if (e) throw e;
@@ -136,9 +135,8 @@ const ContentApproval = () => {
     const { id, content_type } = item;
     try {
       if (content_type === 'job') {
-        const { error: e } = await supabase.rpc('approve_job', { p_job_id: id, p_approved: false });
+        const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: false, p_rejected: true, p_reason: reason || null });
         if (e) throw e;
-        // RPC now properly sets approval_status='rejected' and is_rejected=true
       } else if (content_type === 'group') {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
         if (e) throw e;
@@ -208,6 +206,11 @@ const ContentApproval = () => {
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-yellow-100 text-yellow-800'}`}>{status}</span>
           </div>
           <p className="mt-1 text-xs text-gray-500">by {item.creator?.first_name || item.creator?.email || 'Unknown'} &middot; {formatDate(item.created_at)}</p>
+          {item.content_type === 'job' && (item.job_origin === 'alumni_shared' || item.shared_by_profile_id) && (
+            <p className="mt-1 text-xs text-gray-600">
+              Shared by {[item.sharer?.first_name, item.sharer?.last_name].filter(Boolean).join(' ') || item.sharer?.full_name || 'alumni'}
+            </p>
+          )}
           {item.rejection_reason && <p className="mt-1 text-xs text-red-600">Reason: {item.rejection_reason}</p>}
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
@@ -234,6 +237,11 @@ const ContentApproval = () => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-gray-900 truncate">{item.title || item.job_title || item.name || 'Untitled'}</p>
             <p className="text-xs text-gray-500">{item.content_type} &middot; {formatDate(item.created_at)}</p>
+            {item.content_type === 'job' && (item.job_origin === 'alumni_shared' || item.shared_by_profile_id) && (
+              <p className="text-xs text-gray-600 truncate">
+                Shared by {[item.sharer?.first_name, item.sharer?.last_name].filter(Boolean).join(' ') || item.sharer?.full_name || 'alumni'}
+              </p>
+            )}
           </div>
         </div>
         <div className="flex items-center justify-between">

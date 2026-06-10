@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
 import logger from '../../utils/logger';
-import { buildMessagesPath } from '../../utils/canonicalRoutes';
+import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { getApplicantsCount } from '../../utils/applicants';
 import { requestConnectionForJob } from '../../utils/connections';
 import toast from 'react-hot-toast'; // Assuming you have react-hot-toast installed
@@ -32,6 +32,10 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
   };
   const isEmployer = userRole === 'employer';
   const isEmployerOwner = isEmployer && (job?.created_by === user?.id || job?.posted_by === user?.id);
+  const isAlumniShared = job?.job_origin === 'alumni_shared' || !!job?.shared_by_profile_id;
+  const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
+  const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || 'alumni';
+  const sharerId = job?.shared_by_profile_id || sharer?.id;
 
   useEffect(() => {
     let mounted = true;
@@ -102,6 +106,18 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
             {!!resolvedCompanyName && (
               <div className="mt-1 text-ocean-600 font-medium">{resolvedCompanyName}</div>
             )}
+            {isAlumniShared && (
+              <div className="mt-2 text-sm text-gray-600">
+                Shared by{' '}
+                {sharerId ? (
+                  <Link to={buildProfilePath(sharerId)} className="font-medium text-ocean-600 hover:underline">
+                    {sharerName}
+                  </Link>
+                ) : (
+                  <span className="font-medium">alumni</span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -110,7 +126,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
                 Edit job
               </Link>
             )}
-            {isEmployerOwner || (['admin', 'super_admin'].includes(userRole)) ? (
+            {isEmployerOwner && !isAlumniShared ? (
               <Link to={`/jobs/${job.id}/manage`} className="px-3 py-2 rounded-lg bg-ocean-600 text-white hover:bg-ocean-700 text-sm inline-flex items-center gap-2">
                 Manage applications
                 {(() => { const c = getApplicantsCount(job); return c !== null && c > 0 ? (
@@ -119,7 +135,15 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
               </Link>
             ) : (
               <>
-                {user?.id && employerId && user.id !== employerId && (
+                {isAlumniShared && sharerId && user?.id && user.id !== sharerId && !isBlocked && (
+                  <button
+                    onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
+                    className="px-3 py-2 rounded-lg border text-sm hover:bg-gray-50"
+                  >
+                    Message Alumni
+                  </button>
+                )}
+                {!isAlumniShared && user?.id && employerId && user.id !== employerId && (
                   <button
                     onClick={async () => {
                       if (isBlocked) {

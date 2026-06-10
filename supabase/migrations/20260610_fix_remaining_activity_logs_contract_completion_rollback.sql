@@ -1,0 +1,8 @@
+-- Rollback note for JOB_LEAD_APPROVAL_MESSAGE_ALUMNI_AND_REMAINING_ACTIVITY_LOGS_COMPLETION_GATE.
+--
+-- This completion migration replaces SECURITY DEFINER functions. A safe rollback
+-- must restore the exact prior function bodies from git/database backup rather
+-- than reintroducing known-broken activity_logs(user_id) writes or admin
+-- employer-management overrides.
+--
+-- No destructive rollback SQL is included intentionally.

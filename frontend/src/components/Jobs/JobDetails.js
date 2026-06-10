@@ -85,7 +85,7 @@ const JobDetails = () => {
         try {
           const { data: contactRow } = await supabase
             .from('jobs')
-            .select('contact_name, contact_email, contact_phone, logo_url')
+            .select('contact_name, contact_email, contact_phone, logo_url, shared_by_profile_id, job_origin, approval_status, is_rejected, rejection_reason, external_apply_url, application_instructions, sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)')
             .eq('id', id)
             .maybeSingle();
           if (contactRow) {
@@ -93,6 +93,14 @@ const JobDetails = () => {
               contact_name: contactRow.contact_name,
               contact_email: contactRow.contact_email,
               contact_phone: contactRow.contact_phone,
+              shared_by_profile_id: contactRow.shared_by_profile_id,
+              job_origin: contactRow.job_origin,
+              approval_status: contactRow.approval_status,
+              is_rejected: contactRow.is_rejected,
+              rejection_reason: contactRow.rejection_reason,
+              external_apply_url: contactRow.external_apply_url,
+              application_instructions: contactRow.application_instructions,
+              shared_by_profile: contactRow.sharer,
             };
             logoExtras = {
               logo_url: contactRow.logo_url || null,

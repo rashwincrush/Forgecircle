@@ -76,6 +76,7 @@ const steps = ['Core Info', 'Job Content', 'Details & Contact'];
 const PostJob = () => {
   const { user, profile, userRole, isAdmin } = useAuth();
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
+  const isJobLeadContributor = ['alumni', 'admin', 'super_admin'].includes(userRole);
 
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
@@ -420,7 +421,7 @@ const PostJob = () => {
 
   const handleQuickLinkSubmit = async (e) => {
     e.preventDefault();
-    if (!isApprovedEmployer && !isAdmin) { toast.error('Your employer profile is not yet approved. Please contact the administrator.'); return; }
+    if (!isApprovedEmployer && !isAdmin && !isJobLeadContributor) { toast.error('Your employer profile is not yet approved. Please contact the administrator.'); return; }
 
     const newErrors = {};
     if (!formData.title.trim()) newErrors.title = 'Job Title is required.';
@@ -495,6 +496,7 @@ const PostJob = () => {
 
       // Normalize date picker to YYYY-MM-DD
       const isoDate = toISODate(String(formData.deadline || '').trim());
+      const jobOrigin = userRole === 'alumni' ? 'alumni_shared' : isAdmin ? 'admin_shared' : 'employer_posted';
       const insertPayload = {
         title: formData.title.trim(),
         company_name: companyNameTrim || null,
@@ -507,8 +509,14 @@ const PostJob = () => {
         // Optional description if provided, but not required in this path
         description: formData.description?.trim() || null,
         status: 'active',
-        is_active: true,
+        is_active: false,
         is_approved: false,
+        approval_status: 'pending',
+        job_origin: jobOrigin,
+        shared_by_profile_id: jobOrigin === 'employer_posted' ? null : (profile?.id || session.user.id),
+        employer_owner_id: jobOrigin === 'employer_posted' ? (profile?.id || session.user.id) : null,
+        application_management_enabled: jobOrigin === 'employer_posted',
+        external_apply_url: formData.application_url.trim(),
         created_by: session.user.id,
         user_id: profile?.id || session.user.id,
       };
@@ -517,7 +525,7 @@ const PostJob = () => {
         .insert(insertPayload, { returning: 'minimal' });
       if (jobError) throw jobError;
 
-      toast.success('Quick link job posted successfully.');
+      toast.success(jobOrigin === 'employer_posted' ? 'Quick link job posted successfully.' : 'Job lead submitted for admin review.');
       clearDraft(); // Clear draft on successful submission
       navigate('/jobs');
 
@@ -526,7 +534,7 @@ const PostJob = () => {
       const code = err?.code;
       const msg = String(err?.message || err?.details || '');
       if (code === '42501' || /row-level security/i.test(msg) || /fc_is_fully_approved/i.test(msg)) {
-        toast.error('Your account must be an approved employer to post jobs. Please wait for admin approval or contact the administrator.');
+        toast.error(isJobLeadContributor ? 'We could not submit this job lead for review.' : 'Your account must be an approved employer to post jobs. Please wait for admin approval or contact the administrator.');
       } else {
         mapSupabaseErrorToToast(err);
       }
@@ -551,7 +559,7 @@ const PostJob = () => {
       return;
     }
     // Only proceed on explicit Publish button click
-    if (!isApprovedEmployer && !isAdmin) { toast.error('Your employer profile is not yet approved. Please contact the administrator.'); return; }
+    if (!isApprovedEmployer && !isAdmin && !isJobLeadContributor) { toast.error('Your employer profile is not yet approved. Please contact the administrator.'); return; }
 
     if (!validateFullForm()) {
       toast.error('Please fix the highlighted errors.');
@@ -622,13 +630,20 @@ const PostJob = () => {
         }
       }
 
+      const jobOrigin = userRole === 'alumni' ? 'alumni_shared' : isAdmin ? 'admin_shared' : 'employer_posted';
       const payload = buildJobPayload({ ...formData, logo_url: jobLogoUrl }, 'form');
       // Enforce publish-ready status to trigger DB constraints (status='active')
       const insertPayload = {
         ...payload,
         status: 'active',
         is_approved: false,
-        is_active: true,
+        is_active: jobOrigin === 'employer_posted',
+        approval_status: 'pending',
+        job_origin: jobOrigin,
+        shared_by_profile_id: jobOrigin === 'employer_posted' ? null : (profile?.id || session.user.id),
+        employer_owner_id: jobOrigin === 'employer_posted' ? (profile?.id || session.user.id) : null,
+        application_management_enabled: jobOrigin === 'employer_posted',
+        external_apply_url: payload.apply_url || payload.external_url || payload.application_url || null,
         created_by: session.user.id,
         user_id: profile?.id || session.user.id,
       };
@@ -644,7 +659,7 @@ const PostJob = () => {
       }
       
       logger.log("Job created successfully");
-      toast.success('Your job has been posted successfully.');
+      toast.success(jobOrigin === 'employer_posted' ? 'Your job has been posted successfully.' : 'Job lead submitted for admin review.');
       
       // Send confirmation email to employer
       try {
@@ -677,7 +692,7 @@ const PostJob = () => {
       const code = err?.code;
       const msg = String(err?.message || err?.details || '');
       if (code === '42501' || /row-level security/i.test(msg) || /fc_is_fully_approved/i.test(msg)) {
-        toast.error('Your account must be an approved employer to post jobs. Please wait for admin approval or contact the administrator.');
+        toast.error(isJobLeadContributor ? 'We could not submit this job lead for review.' : 'Your account must be an approved employer to post jobs. Please wait for admin approval or contact the administrator.');
       } else {
         mapSupabaseErrorToToast(err);
       }
@@ -1044,7 +1059,7 @@ const PostJob = () => {
     setIsDirty(false);
   };
 
-  if (!apprLoading && !isApprovedEmployer && !isAdmin) {
+  if (!apprLoading && !isApprovedEmployer && !isAdmin && !isJobLeadContributor) {
     return (
       <div className="p-6 rounded-lg bg-gradient-to-br from-red-50 to-orange-50 text-red-700 border border-red-200">
         <div className="flex items-center gap-3 mb-4">

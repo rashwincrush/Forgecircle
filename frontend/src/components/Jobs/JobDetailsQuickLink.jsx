@@ -7,16 +7,21 @@ import logger from '../../utils/logger';
 import { requestConnectionForJob } from '../../utils/connections';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { supabase } from '../../utils/supabase';
+import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
 export default function JobDetailsQuickLink({ job, companyName, companyLogo, isOwner, isAdmin }) {
   const { user, userRole, getUserRole } = useAuth();
   const navigate = useNavigate();
-  const externalUrl = useMemo(() => coalesceAppUrl(job), [job]);
+  const externalUrl = useMemo(() => job?.external_apply_url || coalesceAppUrl(job), [job]);
   const employerId = job?.posted_by || job?.user_id || job?.created_by;
   const derivedIsOwner = !!(user?.id && employerId && user.id === employerId);
   const canEdit = (typeof isOwner === 'boolean' ? isOwner : derivedIsOwner) || isAdmin;
   const role = userRole || (typeof getUserRole === 'function' ? getUserRole() : null);
   const isEmployer = role === 'employer';
+  const isAlumniShared = job?.job_origin === 'alumni_shared' || !!job?.shared_by_profile_id;
+  const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
+  const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || 'alumni';
+  const sharerId = job?.shared_by_profile_id || sharer?.id;
   const skills = Array.isArray(job?.skills)
     ? job.skills
     : typeof job?.skills === 'string'
@@ -71,6 +76,18 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
             {!!resolvedCompanyName && (
               <div className="mt-1 text-ocean-600 font-medium">{resolvedCompanyName}</div>
             )}
+            {isAlumniShared && (
+              <div className="mt-2 text-sm text-gray-600">
+                Shared by{' '}
+                {sharerId ? (
+                  <Link to={buildProfilePath(sharerId)} className="font-medium text-ocean-600 hover:underline">
+                    {sharerName}
+                  </Link>
+                ) : (
+                  <span className="font-medium">alumni</span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Actions */}
@@ -94,7 +111,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
             >
               {isClosed ? 'Applications closed' : 'Accepting applications'}
             </button>
-          ) : canApplyExternally ? (
+          ) : (canApplyExternally || !!externalUrl) ? (
             <button
               onClick={() => {
                 if (!externalUrl) return;
@@ -103,7 +120,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white hover:bg-ocean-700"
             >
-              Apply on employer site
+              Apply Externally
             </button>
           ) : (
             <button
@@ -111,7 +128,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm text-gray-400 cursor-not-allowed"
               aria-disabled="true"
             >
-              Applications Closed
+              View Instructions
             </button>
           )}
           {!canApplyExternally && !isEmployer && disabledReason && (
@@ -121,7 +138,15 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
           )}
 
           {/* Optional: Ask Employer if viewer isn’t the poster */}
-          {user?.id && employerId && user.id !== employerId && (
+          {isAlumniShared && sharerId && user?.id && user.id !== sharerId && (
+            <button
+              onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-gray-50"
+            >
+              Message Alumni
+            </button>
+          )}
+          {!isAlumniShared && user?.id && employerId && user.id !== employerId && (
             <button
               onClick={async () => {
                 try {

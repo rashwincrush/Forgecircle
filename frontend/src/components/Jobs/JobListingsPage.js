@@ -35,6 +35,7 @@ import BookmarkButton from './BookmarkButton';
 import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import ApplyDialog from './ApplyDialog';
 import { getAppliedJobIdsForCurrentUser } from '../../utils/jobApplications';
+import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
 /* ---------- Helpers ---------- */
 const timeAgo = (date) => {
@@ -174,7 +175,7 @@ const StatusBadge = ({ job, isAdmin, isEmployer }) => {
 
 const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied = false, onApplied, showMatchExplanation = false }) => {
   const navigate = useNavigate();
-  const { user, userRole } = useAuth();
+  const { user, userRole, isBlocked } = useAuth();
   const employerId = job?.posted_by || job?.user_id || job?.created_by || job?.employer_id;
   const isOwner = !!(user?.id && (
     [job?.created_by, job?.posted_by, job?.user_id, job?.employer_id, job?.__auth_user_id].some(v => v === user.id)
@@ -190,6 +191,10 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
   const applyState = computeJobApplyState(jobView);
   const quick = applyState.isQuickLink;
   const { canApplyInApp, canApplyExternally, isClosed } = applyState;
+  const isAlumniShared = job?.job_origin === 'alumni_shared' || !!job?.shared_by_profile_id;
+  const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
+  const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || 'alumni';
+  const sharerId = job?.shared_by_profile_id || sharer?.id;
   const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
   const pauseJob = async () => {
     if (localIsActive === false) return;
@@ -226,7 +231,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 
   const [applyOpen, setApplyOpen] = useState(false);
   const [visibilityDialog, setVisibilityDialog] = useState({ open: false, mode: null });
-  const href = coalesceAppUrl(job);
+  const href = job?.external_apply_url || coalesceAppUrl(job);
   const titleTrim = (job.title || '').trim();
   const companyNameRaw = (getJobCompanyName(job) || '').trim();
   const showCompanyName = !!companyNameRaw && companyNameRaw !== titleTrim;
@@ -282,6 +287,18 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               </span>
             )}
           </div>
+          {isAlumniShared && (
+            <div className="mt-1 text-xs text-gray-600">
+              Shared by{' '}
+              {sharerId ? (
+                <Link to={buildProfilePath(sharerId)} className="font-medium text-ocean-600 hover:underline">
+                  {sharerName}
+                </Link>
+              ) : (
+                <span className="font-medium">alumni</span>
+              )}
+            </div>
+          )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0 ml-2">
@@ -403,7 +420,15 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
           ) : <span />; })()}
         </div>
         <div className="space-y-2">
-          {isApplicantRole && employerId && !isOwner && (
+          {isAlumniShared && sharerId && user?.id && user.id !== sharerId && !isBlocked && (
+            <button
+              onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
+              className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            >
+              Message Alumni
+            </button>
+          )}
+          {!isAlumniShared && isApplicantRole && employerId && !isOwner && (
             <button
               onClick={async () => {
                 try { await requestConnectionForJob(job.id, employerId, user?.id); } catch (error) {
@@ -418,19 +443,19 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             </button>
           )}
           <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg btn-ocean-outline text-sm">View details</Link>
-          {quick ? (
-            canApplyExternally ? (
+          {quick || isAlumniShared ? (
+            (canApplyExternally || !!href) ? (
               <button
                 onClick={() => { const url = href; if (!url) return; const ok = window.confirm("External listing. You will be redirected to the employer's site to apply. Continue?"); if (ok) window.open(url, '_blank', 'noopener'); }}
-                aria-label="Apply on employer site"
+                aria-label="Apply externally"
                 className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
               >
-                Click here to apply
+                Apply Externally
               </button>
             ) : (
-              <button disabled className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-gray-200 text-gray-400 text-sm cursor-not-allowed">Applications closed</button>
+              <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-gray-200 text-gray-600 text-sm hover:bg-gray-50">View Instructions</Link>
             )
-          ) : (userRole === 'employer' && isOwner) || (['admin', 'super_admin'].includes(userRole)) ? (
+          ) : (userRole === 'employer' && isOwner) ? (
             <Link to={`/jobs/${job.id}/manage`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80">
               Manage applications
               {(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
