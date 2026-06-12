@@ -93,11 +93,10 @@ export default function MentorshipHub() {
         );
       
       case 'settings':
-        // Default mode for settings when not explicitly specified
-        // If user has a mentor profile, prefer mentor settings; otherwise mentee settings.
+        // If mode is explicitly set in URL, use it. Otherwise show the default
+        // dual-option panel so users can choose mentor vs mentee settings.
         {
-          const effectiveMode =
-            mode || (roleContext?.hasMentorProfile ? 'mentor' : 'mentee');
+          const effectiveMode = mode || undefined;
           return <MentorshipSettingsPanel mode={effectiveMode} />;
         }
       

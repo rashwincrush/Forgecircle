@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
 import { getRelationshipStatusUI } from '../../utils/mentorshipStatus';
 import MentorCapacityPill from '../../components/Mentorship/MentorCapacityPill';
-import { endMentorshipRelationship } from '../../services/mentorship';
+import { endMentorshipRelationship, toggleMentorAvailability } from '../../services/mentorship';
 import { ConfirmationDialog } from '../../components/shared';
 
 /**
@@ -86,12 +86,8 @@ export default function MyMentorshipPage() {
       setToggleLoading(true);
       const newValue = !isAvailable;
 
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_available_for_mentorship: newValue })
-        .eq('id', user.id);
-
-      if (error) throw error;
+      // Use canonical RPC — never write directly to profiles.
+      await toggleMentorAvailability(newValue);
 
       setIsAvailable(newValue);
       toast.success(newValue ? 'You are now accepting new mentees.' : 'You are no longer accepting new mentees.');

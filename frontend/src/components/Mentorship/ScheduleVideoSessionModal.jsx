@@ -70,17 +70,17 @@ export default function ScheduleVideoSessionModal({
 
       setCalendarLinks(links);
 
-      // Update mentorship request with scheduling details
-      const { error } = await supabase
-        .from('mentorship_requests')
-        .update({
-          scheduled_start_time: startDateTime.toISOString(),
-          scheduled_end_time: endDateTime.toISOString(),
-          is_video_session_scheduled: true,
-          video_meeting_link: meetingLink,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', mentorshipRequestId);
+      // Use canonical RPC for scheduling — never write directly to the table.
+      const durationMinutes = Math.round((endDateTime.getTime() - startDateTime.getTime()) / 60000);
+      const { error } = await supabase.rpc('schedule_mentorship_video_session', {
+        p_mentorship_request_id: mentorshipRequestId,
+        p_scheduled_start_time: startDateTime.toISOString(),
+        p_scheduled_end_time: endDateTime.toISOString(),
+        p_timezone: 'Asia/Kolkata',
+        p_meeting_url: meetingLink,
+        p_session_notes: null,
+        p_duration_minutes: durationMinutes,
+      });
 
       if (error) {
         throw error;
@@ -117,8 +117,8 @@ export default function ScheduleVideoSessionModal({
 
   const handleDone = () => {
     onClose();
-    // Refresh the page to show the updated mentorship request
-    window.location.reload();
+    // Parent already refreshes via onSuccess/onScheduleSuccess callback.
+    // No full-page reload needed.
   };
 
   return (

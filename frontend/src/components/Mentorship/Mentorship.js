@@ -80,6 +80,10 @@ const Mentorship = () => {
     availability: 'all'
   });
   const [showOnlyAccepting, setShowOnlyAccepting] = useState(true);
+  const [requestMessage, setRequestMessage] = useState('');
+  const [requestGoals, setRequestGoals] = useState('');
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [pendingMentorId, setPendingMentorId] = useState(null);
 
   // State for data from Supabase
   const [mentors, setMentors] = useState([]);
@@ -378,18 +382,33 @@ const Mentorship = () => {
         return;
       }
 
-      // Basic prompts for message/goals (kept simple for basic mode)
-      const message = window.prompt('Write a short message to the mentor (why you want mentorship):', '');
-      if (message === null) return; // user cancelled
-      const goals = window.prompt('Optionally describe your goals (optional):', '') || '';
-
-      await createRequestMutation.mutateAsync({ mentorId, message, goals });
-
-      toast.success('Mentorship request sent!');
-      // Optionally, switch to My Requests tab
-      setActiveTab('my-requests');
+      // Show inline request form instead of window.prompt (Batch 2B fix)
+      setPendingMentorId(mentorId);
+      setShowRequestForm(true);
+      setRequestMessage('');
+      setRequestGoals('');
+      return;
     } catch (e) {
       // Errors are already mapped to user-friendly toasts inside the mutation
+    }
+  };
+
+  const handleSubmitRequest = async () => {
+    if (!pendingMentorId) return;
+    try {
+      await createRequestMutation.mutateAsync({
+        mentorId: pendingMentorId,
+        message: requestMessage.trim(),
+        goals: requestGoals.trim(),
+      });
+      toast.success('Mentorship request sent!');
+      setShowRequestForm(false);
+      setPendingMentorId(null);
+      setRequestMessage('');
+      setRequestGoals('');
+      setActiveTab('my-requests');
+    } catch (e) {
+      // Errors handled by mutation
     }
   };
 
@@ -463,6 +482,53 @@ const Mentorship = () => {
           </div>
         </div>
       </div>
+
+      {/* Inline Request Form (replaces window.prompt) */}
+      {showRequestForm && (
+        <div className="glass-card rounded-lg p-6 border border-blue-200 bg-blue-50">
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">Send Mentorship Request</h3>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Message to Mentor</label>
+              <textarea
+                value={requestMessage}
+                onChange={(e) => setRequestMessage(e.target.value)}
+                placeholder="Why do you want mentorship from this mentor?"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Your Goals (optional)</label>
+              <textarea
+                value={requestGoals}
+                onChange={(e) => setRequestGoals(e.target.value)}
+                placeholder="What do you hope to achieve?"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                rows={2}
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleSubmitRequest}
+                disabled={!requestMessage.trim() || createRequestMutation.isLoading}
+                className="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg transition-colors"
+              >
+                {createRequestMutation.isLoading ? 'Sending...' : 'Send Request'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowRequestForm(false);
+                  setPendingMentorId(null);
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="glass-card rounded-lg">

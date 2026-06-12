@@ -1,3 +1,16 @@
+/**
+ * @deprecated THIS COMPONENT IS NOT ROUTED IN THE MAIN APP.
+ *
+ * /mentorship/become-mentor redirects to /mentorship?tab=settings&mode=mentor,
+ * which renders MentorshipSettingsPanel → MentorRegistrationForm.
+ *
+ * This file is kept for reference only. Do not import it in new code.
+ * The canonical mentor application flow uses MentorRegistrationForm.js
+ * which calls save_mentor_profile RPC (student-guarded, SECURITY DEFINER).
+ *
+ * This legacy component calls create_or_update_mentor_profile RPC which lacks
+ * an explicit student role check inside the function body.
+ */
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';

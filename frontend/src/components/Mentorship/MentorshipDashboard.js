@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import { Link } from 'react-router-dom';
 import { Container, Typography, Paper, Button, Grid, Box, Tabs, Tab } from '@mui/material';
 import SessionScheduler from './SessionScheduler';
@@ -9,6 +10,8 @@ import { toast } from 'react-hot-toast';
 
 const MentorshipDashboard = () => {
   const { user, profile, getUserRole } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
   const role = getUserRole();
   const [activeTab, setActiveTab] = useState(0);
   const [isApprovedMentor, setIsApprovedMentor] = useState(false);
@@ -98,8 +101,8 @@ const MentorshipDashboard = () => {
 
       </Grid>
       
-      {/* Session Scheduling Section - Only visible if user is a mentor or mentee */}
-      {(isMentor || isMentee) && (
+      {/* Session Scheduling Section - Only visible if user is a mentor or mentee and scheduling feature is enabled */}
+      {mentorshipSchedulingEnabled && (isMentor || isMentee) && (
         <Paper sx={{ p: 3, mt: 4 }}>
           <Typography variant="h5" gutterBottom>Mentorship Sessions</Typography>
           <Typography color="text.secondary" paragraph>

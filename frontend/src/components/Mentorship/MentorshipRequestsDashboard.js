@@ -22,10 +22,13 @@ import { Link } from 'react-router-dom';
 import { acceptMentorshipRequest, rejectMentorshipRequest, mapMentorshipError } from '../../services/mentorship';
 import { sendMentorshipResponseEmail } from '../../utils/emailService';
 import logger from '../../utils/logger';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import ScheduleSession from './ScheduleSession';
 
 const MentorshipRequestsDashboard = () => {
   const { user, isAdmin, profile } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -263,7 +266,7 @@ const MentorshipRequestsDashboard = () => {
                     </Box>
                   )}
                   {/* Schedule button for accepted requests */}
-                  {(isAdmin || user.id === req.mentor_id || user.id === req.mentee_id) && req.status === 'accepted' && !req.is_video_session_scheduled && (
+                  {mentorshipSchedulingEnabled && (isAdmin || user.id === req.mentor_id || user.id === req.mentee_id) && req.status === 'accepted' && !req.is_video_session_scheduled && (
                     <Button 
                       variant="contained" 
                       color="primary" 

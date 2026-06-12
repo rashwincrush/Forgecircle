@@ -98,10 +98,10 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     }
   };
   
-  const handleReject = async (requestId) => {
+  const handleReject = async (requestId, reason) => {
     setProcessingId(requestId);
     try {
-      await respondToMentorshipRequest(requestId, 'rejected');
+      await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
       refetch();
     } catch (error) {
@@ -219,9 +219,11 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
                 createdAt={request.created_at}
                 relationshipId={request.relationship_id}
                 onAccept={!isSent ? () => handleAccept(request) : undefined}
-                onReject={!isSent ? () => handleReject(request.id) : undefined}
+                onReject={!isSent ? (reason) => handleReject(request.id, reason) : undefined}
                 onCancel={isSent ? () => handleCancel(request.id) : undefined}
                 highlighted={request.id === highlightRequestId}
+                message={request.message}
+                goals={request.goals}
               />
             </div>
           ))}

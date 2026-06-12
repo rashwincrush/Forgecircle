@@ -37,6 +37,8 @@ export default function MentorshipRequestCard({
   mentorName,
   menteeName,
   videoMeetingLink = null,
+  message = null,
+  goals = null,
 }) {
   const { openChat, loadingId } = useOpenMentorshipChat();
   const statusCopy = MENTORSHIP_COPY.chips.statuses.request;
@@ -44,12 +46,15 @@ export default function MentorshipRequestCard({
   const dialogCopy = MENTORSHIP_COPY.dialogs.rejectRequest;
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
-  
+  const [rejectReason, setRejectReason] = useState('');
+  const [showDetails, setShowDetails] = useState(false);
+
   const isSent = direction === 'sent';
   const isPending = status === 'pending';
   const isAccepted = status === 'accepted';
   const isRejected = status === 'rejected';
   const isCancelled = status === 'cancelled_by_user' || status === 'cancelled_by_system';
+  const hasDetails = !!(message || goals);
   
   // Status chip via shared component
   const getStatusChip = () => (
@@ -64,11 +69,12 @@ export default function MentorshipRequestCard({
   
   const handleReject = () => {
     if (onReject) {
-      onReject();
+      onReject(rejectReason.trim() || undefined);
       setShowRejectConfirm(false);
+      setRejectReason('');
     }
   };
-  
+
   return (
     <div
       className={clsx(
@@ -117,9 +123,36 @@ export default function MentorshipRequestCard({
           <p className="text-xs text-slate-500 mt-1">
             {isSent ? 'Requested' : 'Received'} {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
           </p>
+
+          {/* Expandable request details (message + goals) */}
+          {hasDetails && (
+            <button
+              type="button"
+              onClick={() => setShowDetails((s) => !s)}
+              className="text-xs text-blue-600 hover:text-blue-700 underline mt-1"
+            >
+              {showDetails ? 'Hide details' : 'View request details'}
+            </button>
+          )}
+          {showDetails && hasDetails && (
+            <div className="mt-2 space-y-2 bg-slate-50 rounded-lg p-3 text-sm">
+              {message && (
+                <div>
+                  <span className="font-medium text-slate-700">Message:</span>
+                  <p className="text-slate-600 mt-0.5 whitespace-pre-wrap">{message}</p>
+                </div>
+              )}
+              {goals && (
+                <div>
+                  <span className="font-medium text-slate-700">Goals:</span>
+                  <p className="text-slate-600 mt-0.5 whitespace-pre-wrap">{goals}</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
-      
+
       {/* Actions */}
       <div className="flex items-center gap-2 flex-shrink-0 sm:flex-col sm:items-end">
         {/* Sent + Pending: Cancel */}
@@ -151,8 +184,15 @@ export default function MentorshipRequestCard({
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col gap-2 p-2 bg-rose-50 rounded-md border border-rose-200">
+              <div className="flex flex-col gap-2 p-2 bg-rose-50 rounded-md border border-rose-200 min-w-[220px]">
                 <p className="text-xs text-rose-900 font-medium">{dialogCopy.title}</p>
+                <textarea
+                  rows={2}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder="Optional: briefly explain why (e.g., at capacity, not a fit)..."
+                  className="w-full px-2 py-1 text-xs border border-rose-200 rounded focus:ring-1 focus:ring-rose-400 focus:border-rose-400"
+                />
                 <div className="flex gap-2">
                   <button
                     onClick={handleReject}
@@ -161,7 +201,7 @@ export default function MentorshipRequestCard({
                     {dialogCopy.confirmLabel}
                   </button>
                   <button
-                    onClick={() => setShowRejectConfirm(false)}
+                    onClick={() => { setShowRejectConfirm(false); setRejectReason(''); }}
                     className="inline-flex items-center justify-center rounded px-2 py-1 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors"
                   >
                     {dialogCopy.cancelLabel}

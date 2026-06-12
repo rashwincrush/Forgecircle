@@ -37,6 +37,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import { getAccountStatus } from '../../utils/accountStatus';
 import { Link, useNavigate } from 'react-router-dom';
 import MentorRegistrationForm from './MentorRegistrationForm';
@@ -99,6 +100,8 @@ function CancelButton({ requestId }) {
 
 export default function MyMentorship() {
   const { user, profile, fetchUserProfile, getUserRole } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
   const role = getUserRole ? getUserRole() : undefined;
   const [mentorRow, setMentorRow] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -787,7 +790,9 @@ export default function MyMentorship() {
                       {r.status === 'accepted' && (
                         <>
                           <Link to={`/messages?tab=chats&peer=${encodeURIComponent(r.mentor?.id || r.mentor_id)}&source=mentorship`} className="btn-ocean px-3 py-1.5 rounded">Start Chat</Link>
-                          <button onClick={() => openSchedule(r)} className="btn-ocean-outline px-3 py-1.5 rounded">Schedule Session</button>
+                          {mentorshipSchedulingEnabled && (
+                            <button onClick={() => openSchedule(r)} className="btn-ocean-outline px-3 py-1.5 rounded">Schedule Session</button>
+                          )}
                         </>
                       )}
                       {r.status === 'pending' && (
@@ -805,11 +810,13 @@ export default function MyMentorship() {
       
 
       {/* Session Modal */}
-      <CreateSessionModal
-        open={sessionModal.open}
-        onClose={closeSchedule}
-        requestId={sessionModal.requestId}
-      />
+      {mentorshipSchedulingEnabled && (
+        <CreateSessionModal
+          open={sessionModal.open}
+          onClose={closeSchedule}
+          requestId={sessionModal.requestId}
+        />
+      )}
     </div>
   );
 }

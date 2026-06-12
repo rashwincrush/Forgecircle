@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
 import clsx from 'clsx';
+import MobileTabSheet from '../common/MobileTabSheet';
 
 /**
  * Role-aware tab navigation for mentorship module.
@@ -35,7 +36,7 @@ export default function MentorshipTabs() {
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
         { key: 'mentee', label: 'My Mentors', icon: '👥' },
         { key: 'requests', label: 'My Requests', icon: '📨', sub: 'sent' },
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentee' }
+        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
     
@@ -55,7 +56,7 @@ export default function MentorshipTabs() {
         { key: 'mentee', label: 'My Mentors', icon: '👥' },
         { key: 'mentor', label: 'My Mentees', icon: '🎓' },
         { key: 'requests', label: 'Requests', icon: '📨' },
-        { key: 'settings', label: 'Settings', icon: '⚙️' }
+        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
     
@@ -63,7 +64,7 @@ export default function MentorshipTabs() {
     else {
       allTabs.push(
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
-        { key: 'settings', label: 'Settings', icon: '⚙️' }
+        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
     
@@ -136,46 +137,66 @@ export default function MentorshipTabs() {
   };
   
   if (tabs.length === 0) return null;
-  
+
   return (
-    <div className="border-b border-slate-200 bg-white">
-      <div className="max-w-5xl mx-auto px-4">
-        <nav 
-          className="flex gap-2 overflow-x-auto py-3 scrollbar-hide" 
-          role="tablist"
-          aria-label="Mentorship navigation"
-        >
-          {tabs.map((tab, index) => {
-            const isActive = activeTab === tab.key;
-            
-            return (
-              <button
-                key={tab.key}
-                onClick={() => handleTabClick(tab)}
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`${tab.key}-panel`}
-                tabIndex={isActive ? 0 : -1}
-                onKeyDown={(event) => handleKeyDown(event, index)}
-                className={clsx(
-                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium',
-                  'transition-colors duration-150 whitespace-nowrap',
-                  'focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2',
-                  // Ensure 44x44px touch target on mobile
-                  'min-h-[44px] sm:min-h-[36px]',
-                  isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
-                )}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span aria-hidden="true">{tab.icon}</span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+    <>
+      {/* Mobile: bottom-sheet tab switcher */}
+      <div className="md:hidden border-b border-slate-200 bg-white">
+        <div className="max-w-5xl mx-auto">
+          <MobileTabSheet
+            title="Mentorship Menu"
+            activeKey={activeTab}
+            onChange={(key) => {
+              const tab = tabs.find((t) => t.key === key);
+              if (tab) handleTabClick(tab);
+            }}
+            tabs={tabs.map((tab) => ({
+              key: tab.key,
+              label: tab.label,
+              icon: <span className="text-lg">{tab.icon}</span>,
+            }))}
+          />
+        </div>
       </div>
-    </div>
+      {/* Desktop: scrollable pill tab bar */}
+      <div className="hidden md:block border-b border-slate-200 bg-white">
+        <div className="max-w-5xl mx-auto px-4">
+          <nav
+            className="flex gap-2 overflow-x-auto py-3 scrollbar-hide"
+            role="tablist"
+            aria-label="Mentorship navigation"
+          >
+            {tabs.map((tab, index) => {
+              const isActive = activeTab === tab.key;
+
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => handleTabClick(tab)}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`${tab.key}-panel`}
+                  tabIndex={isActive ? 0 : -1}
+                  onKeyDown={(event) => handleKeyDown(event, index)}
+                  className={clsx(
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium',
+                    'transition-colors duration-150 whitespace-nowrap',
+                    'focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2',
+                    'min-h-[44px] sm:min-h-[36px]',
+                    isActive
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
+                  )}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  <span aria-hidden="true">{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+    </>
   );
 }

@@ -112,9 +112,9 @@ export async function createMentorshipRequest(
 }
 
 export async function acceptMentorshipRequest(requestId: string, reason?: string) {
-  const { data, error } = await supabase.rpc('mentorship_request_respond', {
+  const { data, error } = await supabase.rpc('mentorship_request_respond_v2', {
     p_request_id: requestId,
-    p_new_status: 'accepted',
+    p_action: 'accepted',
     p_reason: reason ?? null,
   });
 
@@ -123,9 +123,9 @@ export async function acceptMentorshipRequest(requestId: string, reason?: string
 }
 
 export async function rejectMentorshipRequest(requestId: string, reason?: string) {
-  const { data, error } = await supabase.rpc('mentorship_request_respond', {
+  const { data, error } = await supabase.rpc('mentorship_request_respond_v2', {
     p_request_id: requestId,
-    p_new_status: 'rejected',
+    p_action: 'rejected',
     p_reason: reason ?? null,
   });
 
@@ -136,6 +136,16 @@ export async function rejectMentorshipRequest(requestId: string, reason?: string
 export async function cancelMentorshipRequest(requestId: string) {
   const { data, error } = await supabase.rpc('mentorship_request_cancel', {
     p_request_id: requestId,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function cancelMentorshipSession(requestId: string, reason: string) {
+  const { data, error } = await supabase.rpc('cancel_mentorship_session', {
+    p_request_id: requestId,
+    p_reason: reason,
   });
 
   if (error) throw error;

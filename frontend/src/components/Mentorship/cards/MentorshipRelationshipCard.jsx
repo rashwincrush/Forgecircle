@@ -9,7 +9,8 @@ import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
 import MentorshipStatusChip from '../MentorshipStatusChip';
 import { 
   endMentorshipRelationship, 
-  fullDisconnectFromUser 
+  fullDisconnectFromUser,
+  cancelMentorshipSession,
 } from '../../../api/mentorshipApi';
 import { mapMentorshipError } from '../../../services/mentorship';
 import { VideoCameraIcon, CalendarIcon, CheckCircleIcon, PlusIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
@@ -60,8 +61,15 @@ export default function MentorshipRelationshipCard({
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [isEndDialogOpen, setIsEndDialogOpen] = useState(false);
   const [alsoDisconnect, setAlsoDisconnect] = useState(false);
+  const [endReason, setEndReason] = useState('');
   const [sessionDetailsOpen, setSessionDetailsOpen] = useState(false);
   const [sessionHistory, setSessionHistory] = useState(null);
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyList, setHistoryList] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   const handleScheduleSuccess = () => {
     setShowScheduleModal(false);
@@ -99,6 +107,45 @@ export default function MentorshipRelationshipCard({
       onScheduleSuccess(); // Refresh the card data
     }
   };
+
+  const handleToggleHistory = async () => {
+    if (showHistory) {
+      setShowHistory(false);
+      return;
+    }
+    if (!requestId && !relationshipId) {
+      setShowHistory(true);
+      return;
+    }
+    setHistoryLoading(true);
+    try {
+      // Fetch all session history records for this mentor+mentee pair
+      const { data, error } = await supabase
+        .from('sessions_history')
+        .select('*')
+        .or(`mentorship_request_id.eq.${requestId},mentor_id.eq.${otherUser?.id}`)
+        .order('created_at', { ascending: false });
+      if (error && error.code !== 'PGRST116') throw error;
+      setHistoryList(data || []);
+    } catch (err) {
+      logger.error('Error fetching session history list:', err);
+      setHistoryList([]);
+    } finally {
+      setHistoryLoading(false);
+      setShowHistory(true);
+    }
+  };
+
+  const formatSessionTime = (iso) => {
+    if (!iso) return 'Not scheduled';
+    const d = new Date(iso);
+    return d.toLocaleString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  };
+
+  const isSessionPast = scheduledEndTime ? new Date(scheduledEndTime) < new Date() : false;
   
   const isActive = status === 'active';
   const isCompleted = status === 'completed';
@@ -156,12 +203,17 @@ export default function MentorshipRelationshipCard({
       return;
     }
 
+    if (!endReason.trim()) {
+      toast.error('Please provide a reason for ending this mentorship.');
+      return;
+    }
+
     setIsEnding(true);
     try {
       if (alsoDisconnect) {
-        await fullDisconnectFromUser(otherUser.id);
+        await fullDisconnectFromUser(otherUser.id, endReason.trim());
       } else {
-        await endMentorshipRelationship(relationshipId);
+        await endMentorshipRelationship(relationshipId, endReason.trim());
       }
 
       toast.success('Mentorship ended');
@@ -173,6 +225,7 @@ export default function MentorshipRelationshipCard({
 
       setIsEndDialogOpen(false);
       setAlsoDisconnect(false);
+      setEndReason('');
       setShowMenu(false);
     } catch (error) {
       logger.error('Error ending mentorship:', error);
@@ -186,7 +239,39 @@ export default function MentorshipRelationshipCard({
       setIsEnding(false);
     }
   };
-  
+
+  const handleCancelSession = async () => {
+    if (!requestId) {
+      toast.error('Unable to cancel session: request ID missing');
+      return;
+    }
+
+    if (!cancelReason.trim() || cancelReason.trim().length < 10) {
+      toast.error('Please provide a detailed cancellation reason (minimum 10 characters).');
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      await cancelMentorshipSession(requestId, cancelReason.trim());
+      toast.success('Session cancelled successfully');
+
+      if (onScheduleSuccess) {
+        onScheduleSuccess();
+      }
+
+      setIsCancelDialogOpen(false);
+      setCancelReason('');
+      setShowMenu(false);
+    } catch (error) {
+      logger.error('Error cancelling session:', error);
+      const { code, message } = mapMentorshipError(error);
+      toast.error(message || 'Failed to cancel session. Please try again.');
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
   return (
     <div
       className={clsx(
@@ -278,6 +363,20 @@ export default function MentorshipRelationshipCard({
             </div>
           )}
 
+          {/* Feedback CTA: visible when session is scheduled and past, or always for completed sessions */}
+          {isActive && isVideoSessionScheduled && (
+            <div className="mt-2">
+              <button
+                onClick={handleOpenSessionDetails}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md transition-colors"
+                title="View session details and submit feedback"
+              >
+                <CheckCircleIcon className="w-3.5 h-3.5" />
+                {isSessionPast ? 'Give Feedback' : 'View Session Details'}
+              </button>
+            </div>
+          )}
+
           {/* Past relationships: show meeting time as read-only */}
           {!isActive && scheduledStartTime && (
             <div className="mt-2 text-xs text-slate-500">
@@ -315,7 +414,15 @@ export default function MentorshipRelationshipCard({
             {scheduledStartTime ? 'Reschedule' : 'Schedule Meeting'}
           </button>
         )}
-        
+
+        {/* Session History Toggle */}
+        <button
+          onClick={handleToggleHistory}
+          className="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors min-h-[36px]"
+        >
+          {showHistory ? 'Hide History' : 'Session History'}
+        </button>
+
         {/* Menu for Active Relationships */}
         {isActive && onEndMentorship && (
           <div className="relative">
@@ -339,6 +446,18 @@ export default function MentorshipRelationshipCard({
                 
                 {/* Menu */}
                 <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-20">
+                  {isVideoSessionScheduled && (
+                    <button
+                      onClick={() => {
+                        setIsCancelDialogOpen(true);
+                        setCancelReason('');
+                        setShowMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-orange-700 hover:bg-orange-50 transition-colors"
+                    >
+                      Cancel Session
+                    </button>
+                  )}
                   <button
                     onClick={() => {
                       setIsEndDialogOpen(true);
@@ -355,6 +474,61 @@ export default function MentorshipRelationshipCard({
           </div>
         )}
       </div>
+
+      {/* Session History Expandable Section */}
+      {showHistory && (
+        <div className="mt-4 pt-4 border-t border-slate-100">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3">Session History</h4>
+          {historyLoading ? (
+            <div className="flex items-center gap-2 text-sm text-slate-500">
+              <div className="w-4 h-4 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin" />
+              Loading sessions...
+            </div>
+          ) : historyList.length === 0 ? (
+            <p className="text-sm text-slate-500">No completed sessions yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {historyList.map((sess) => (
+                <div
+                  key={sess.id}
+                  className="flex items-start justify-between bg-slate-50 rounded-lg p-3 text-sm"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-slate-800">
+                      {formatSessionTime(sess.scheduled_start_time)}
+                    </div>
+                    <div className="text-slate-500 mt-0.5">
+                      Status: <span className="capitalize">{sess.session_status}</span>
+                      {sess.duration_minutes && ` · ${sess.duration_minutes} min`}
+                    </div>
+                    <div className="flex items-center gap-3 mt-1 text-xs text-slate-500">
+                      {sess.mentor_rating && (
+                        <span className="text-amber-600">Mentor rated: {sess.mentor_rating}/5</span>
+                      )}
+                      {sess.mentee_rating && (
+                        <span className="text-amber-600">Mentee rated: {sess.mentee_rating}/5</span>
+                      )}
+                      {!sess.mentor_rating && !sess.mentee_rating && (
+                        <span className="text-slate-400">No feedback yet</span>
+                      )}
+                    </div>
+                  </div>
+                  {sess.meeting_url && (
+                    <a
+                      href={sess.meeting_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-2 text-blue-600 hover:text-blue-700 text-xs font-medium shrink-0"
+                    >
+                      Link
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Schedule Video Session Modal */}
       <ScheduleVideoSessionModal
@@ -380,6 +554,7 @@ export default function MentorshipRelationshipCard({
               if (!isEnding) {
                 setIsEndDialogOpen(false);
                 setAlsoDisconnect(false);
+                setEndReason('');
               }
             }}
           />
@@ -392,6 +567,7 @@ export default function MentorshipRelationshipCard({
                 if (e.key === 'Escape' && !isEnding) {
                   setIsEndDialogOpen(false);
                   setAlsoDisconnect(false);
+                  setEndReason('');
                 }
               }}
             >
@@ -403,6 +579,25 @@ export default function MentorshipRelationshipCard({
                 This will move {otherUser?.full_name || 'this person'} to your past mentorships.
                 You can still message each other.
               </p>
+
+              {/* Mandatory reason field */}
+              <div className="space-y-1">
+                <label htmlFor="end-reason" className="block text-sm font-medium text-slate-700">
+                  Reason for ending <span className="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="end-reason"
+                  rows={3}
+                  value={endReason}
+                  onChange={(e) => setEndReason(e.target.value)}
+                  disabled={isEnding}
+                  placeholder="e.g., goals achieved, scheduling conflict, change of focus..."
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm disabled:opacity-60"
+                />
+                {endReason.trim().length > 0 && endReason.trim().length < 10 && (
+                  <p className="text-xs text-amber-600">Please write at least a few words.</p>
+                )}
+              </div>
 
               <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
                 <input
@@ -427,6 +622,7 @@ export default function MentorshipRelationshipCard({
                   onClick={() => {
                     setIsEndDialogOpen(false);
                     setAlsoDisconnect(false);
+                    setEndReason('');
                   }}
                   disabled={isEnding}
                   className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
@@ -440,6 +636,82 @@ export default function MentorshipRelationshipCard({
                   className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                 >
                   {isEnding ? 'Ending...' : 'End Mentorship'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Cancel Session Confirmation Dialog */}
+      {isCancelDialogOpen && (
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/50 z-40"
+            onClick={() => {
+              if (!isCancelling) {
+                setIsCancelDialogOpen(false);
+                setCancelReason('');
+              }
+            }}
+          />
+
+          {/* Dialog */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && !isCancelling) {
+                  setIsCancelDialogOpen(false);
+                  setCancelReason('');
+                }
+              }}
+            >
+              <h3 className="text-lg font-semibold text-slate-900">
+                Cancel Scheduled Session
+              </h3>
+              <p className="text-sm text-slate-600">
+                This will cancel the scheduled video session. The other party will be notified.
+              </p>
+
+              {/* Mandatory reason field */}
+              <div className="space-y-1">
+                <label htmlFor="cancel-reason" className="block text-sm font-medium text-slate-700">
+                  Cancellation reason <span className="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="cancel-reason"
+                  rows={3}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  disabled={isCancelling}
+                  placeholder="e.g., scheduling conflict, illness, change of plans..."
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm disabled:opacity-60"
+                />
+                {cancelReason.trim().length > 0 && cancelReason.trim().length < 10 && (
+                  <p className="text-xs text-amber-600">Please write at least 10 characters.</p>
+                )}
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    setIsCancelDialogOpen(false);
+                    setCancelReason('');
+                  }}
+                  disabled={isCancelling}
+                  className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                >
+                  Keep Session
+                </button>
+                <button
+                  onClick={handleCancelSession}
+                  disabled={isCancelling || !cancelReason.trim() || cancelReason.trim().length < 10}
+                  autoFocus
+                  className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isCancelling ? 'Cancelling...' : 'Cancel Session'}
                 </button>
               </div>
             </div>

@@ -83,16 +83,18 @@ export async function cancelMentorshipRequest(
 
 /**
  * Respond to a mentorship request as the mentor.
- * RPC: mentorship_request_respond(p_request_id uuid, p_new_status text)
+ * RPC: mentorship_request_respond_v2(p_request_id uuid, p_action mentorship_request_status, p_reason text)
  * Returns relationship_id on success for 'accepted', otherwise null.
  */
 export async function respondToMentorshipRequest(
   requestId: string,
-  status: 'accepted' | 'rejected' | 'cancelled'
+  status: 'accepted' | 'rejected' | 'cancelled',
+  reason?: string
 ): Promise<{ relationshipId: string | null }> {
-  const { data, error } = await supabase.rpc('mentorship_request_respond', {
+  const { data, error } = await supabase.rpc('mentorship_request_respond_v2', {
     p_request_id: requestId,
-    p_new_status: status,
+    p_action: status,
+    p_reason: reason ?? null,
   });
 
   if (error) {
@@ -124,6 +126,26 @@ export async function endMentorshipRelationship(
   if (error) {
     throw error;
   }
+}
+
+/**
+ * Cancel a scheduled mentorship video session.
+ * RPC: cancel_mentorship_session(p_request_id uuid, p_reason text)
+ */
+export async function cancelMentorshipSession(
+  requestId: string,
+  reason: string
+): Promise<{ success: boolean; message: string }> {
+  const { data, error } = await supabase.rpc('cancel_mentorship_session', {
+    p_request_id: requestId,
+    p_reason: reason,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as any) ?? { success: true, message: 'Session cancelled successfully' };
 }
 
 /**

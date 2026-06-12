@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import MentorshipTabs from './MentorshipTabs';
 import MentorshipHub from './MentorshipHub';
-import MentorshipStatusBannerStrip from './banners/MentorshipStatusBannerStrip';
 
 /**
  * Main layout shell for the mentorship module.
@@ -46,9 +45,6 @@ export default function MentorshipLayout() {
           </p>
         </div>
       </div>
-      
-      {/* Status Banners */}
-      <MentorshipStatusBannerStrip />
       
       {/* Tab Navigation */}
       <MentorshipTabs />

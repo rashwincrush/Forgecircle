@@ -39,10 +39,11 @@ export async function cancelMentorshipRequest(requestId) {
   if (error) throw error;
 }
 
-export async function respondToMentorshipRequest(requestId, status) {
-  const { data, error } = await supabase.rpc('mentorship_request_respond', {
+export async function respondToMentorshipRequest(requestId, status, reason) {
+  const { data, error } = await supabase.rpc('mentorship_request_respond_v2', {
     p_request_id: requestId,
-    p_new_status: status,
+    p_action: status,
+    p_reason: reason ?? null,
   });
   if (error) throw error;
 
@@ -109,6 +110,17 @@ export async function scheduleMentorshipSession(requestId, startTime, endTime, t
     p_meeting_url: meetingUrl,
     p_session_notes: sessionNotes,
     p_duration_minutes: durationMinutes,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// Cancel a scheduled mentorship video session
+// RPC: cancel_mentorship_session(p_request_id uuid, p_reason text)
+export async function cancelMentorshipSession(requestId, reason) {
+  const { data, error } = await supabase.rpc('cancel_mentorship_session', {
+    p_request_id: requestId,
+    p_reason: reason,
   });
   if (error) throw error;
   return data;

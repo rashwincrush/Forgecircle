@@ -146,27 +146,9 @@ export default function MentorshipSettingsPanel({ mode }) {
     );
   }
   
-  // Mentee settings (placeholder for now)
+  // Mentee settings
   if (isMenteeMode) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Mentee Settings</h2>
-          <p className="text-sm text-slate-600 mt-1">
-            Manage your mentorship goals and preferences
-          </p>
-        </div>
-        
-        <div className="bg-white rounded-lg border border-slate-200 p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">
-            Your Mentorship Goals
-          </h3>
-          <p className="text-slate-600">
-            Mentee settings coming soon. You can already browse mentors and send requests!
-          </p>
-        </div>
-      </div>
-    );
+    return <MenteeSettingsPanel userId={user?.id} />;
   }
   
   // Default: show both options
@@ -179,7 +161,7 @@ export default function MentorshipSettingsPanel({ mode }) {
         </p>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-1 gap-6 max-w-xl">
         {/* Become a Mentor */}
         {!isStudent ? (
           <div className="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow">
@@ -200,23 +182,109 @@ export default function MentorshipSettingsPanel({ mode }) {
         ) : (
           renderStudentRestrictionCard()
         )}
-        
-        {/* Mentee Goals */}
-        <div className="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow">
-          <div className="text-4xl mb-4">🎓</div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            Find a Mentor
-          </h3>
-          <p className="text-slate-600 mb-4">
-            Browse experienced alumni and request mentorship
-          </p>
-          <a
-            href="/mentorship?tab=find"
-            className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
-          >
-            Browse mentors
-          </a>
-        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Sub-panel for mentee-specific settings.
+ * Shows current mentoring goals from the latest request,
+ * and links to notification preferences.
+ */
+function MenteeSettingsPanel({ userId }) {
+  const [latestGoals, setLatestGoals] = useState(null);
+  const [goalsLoading, setGoalsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchLatestGoals = async () => {
+      if (!userId) {
+        setGoalsLoading(false);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('mentorship_requests')
+          .select('message, goals, status, created_at')
+          .eq('mentee_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (!cancelled) {
+          if (!error) setLatestGoals(data);
+        }
+      } catch (err) {
+        logger.error('Failed to load mentee goals', err);
+      } finally {
+        if (!cancelled) setGoalsLoading(false);
+      }
+    };
+    fetchLatestGoals();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold text-slate-900">Mentee Settings</h2>
+        <p className="text-sm text-slate-600 mt-1">
+          Manage your mentorship goals and preferences
+        </p>
+      </div>
+
+      {/* Current Goals Card */}
+      <div className="bg-white rounded-lg border border-slate-200 p-6">
+        <h3 className="text-lg font-semibold text-slate-900 mb-4">
+          Your Mentorship Goals
+        </h3>
+        {goalsLoading ? (
+          <div className="space-y-2">
+            <div className="h-4 bg-slate-200 rounded animate-pulse w-3/4" />
+            <div className="h-4 bg-slate-200 rounded animate-pulse w-1/2" />
+          </div>
+        ) : latestGoals?.goals || latestGoals?.message ? (
+          <div className="space-y-3">
+            {latestGoals.goals && (
+              <div>
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Goals</p>
+                <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{latestGoals.goals}</p>
+              </div>
+            )}
+            {latestGoals.message && (
+              <div>
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Message to Mentor</p>
+                <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{latestGoals.message}</p>
+              </div>
+            )}
+            <p className="text-xs text-slate-400 mt-2">
+              From your {latestGoals.status} request · {new Date(latestGoals.created_at).toLocaleDateString()}
+            </p>
+          </div>
+        ) : (
+          <div className="text-slate-600 text-sm">
+            <p>You have not submitted any mentorship goals yet.</p>
+            <p className="mt-1">
+              When you send a request to a mentor, your goals and message will appear here.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Notification Preferences Link */}
+      <div className="bg-white rounded-lg border border-slate-200 p-6">
+        <h3 className="text-lg font-semibold text-slate-900 mb-2">
+          Notification Preferences
+        </h3>
+        <p className="text-sm text-slate-600 mb-4">
+          Control how you receive mentorship-related notifications.
+        </p>
+        <a
+          href="/settings/notifications"
+          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+        >
+          Open Notification Settings
+        </a>
       </div>
     </div>
   );
