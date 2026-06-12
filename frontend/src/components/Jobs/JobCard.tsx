@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { isQuickLink, coalesceAppUrl } from '../../utils/jobs';
 import { isOpen } from '../../utils/deadlines';
-import { supabase } from '../../utils/supabase';
+import { disableJob } from '../../services/jobService';
+import logger from '../../utils/logger';
 
 interface Props {
   job: any;
@@ -23,9 +24,16 @@ export default function JobCard({ job, viewerRole, isOwner = false, onChanged }:
   const canOwnerDisable = quick && (isOwner || Role.isAdminLike(viewerRole));
   const showApplicantApply = viewerRole === 'alumni' || viewerRole === 'student';
 
-  const disableJob = async () => {
-    const { error } = await supabase.from('jobs').update({ is_active: false }).eq('id', job.id);
-    if (error) console.error('Disable failed', error);
+  const [disabling, setDisabling] = useState(false);
+
+  const handleDisable = async () => {
+    if (disabling) return;
+    setDisabling(true);
+    const result = await disableJob(job.id);
+    setDisabling(false);
+    if (!result.success) {
+      logger.error('Disable failed:', result.error);
+    }
     onChanged?.();
   };
 
@@ -75,7 +83,13 @@ export default function JobCard({ job, viewerRole, isOwner = false, onChanged }:
             <span className="text-xs opacity-70">External listing • Redirects to employer site</span>
           )}
           {canOwnerDisable && (
-            <button onClick={disableJob} className="px-3 py-2 text-sm rounded border">Disable</button>
+            <button
+              onClick={handleDisable}
+              disabled={disabling}
+              className={`px-3 py-2 text-sm rounded border ${disabling ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              {disabling ? 'Disabling...' : 'Disable'}
+            </button>
           )}
         </div>
       </div>

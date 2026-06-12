@@ -1,0 +1,733 @@
+# JOB PORTAL PRODUCTION READINESS DISCOVERY REPORT
+
+**Audit Date:** 2026-06-12
+**Scope:** Job Portal module only
+**Mode:** FADOS V4 Discovery Mode -- READ-ONLY
+**Verdict:** NOT_READY_DISCOVERY_ONLY
+
+---
+
+## 1. Executive Summary
+
+The Job Portal has substantial backend schema foundations and broad frontend component coverage, but it is not production-ready for a full lifecycle E2E test suite without significant hardening.
+
+**Top-line findings:**
+- Zero E2E tests exist for any job workflow.
+- One skipped integration test file with 17 skipped tests.
+- Critical direct-write vulnerabilities in JobCard.tsx and JobDetailsQuickLink.tsx.
+- Duplicate/legacy components across the frontend.
+- Notification triggers exist but preferences are not respected.
+- Audit logging exists but not all lifecycle transitions are captured.
+- RLS policies exist but can_view_applications() only checks posted_by.
+- Application status lifecycle has no transition validation.
+- Alumni-shared job leads have schema support but no dedicated UI dashboard.
+
+---
+
+## 2. Current Readiness Verdict
+
+NOT_READY_DISCOVERY_ONLY
+
+This verdict is justified because:
+1. No E2E test coverage exists.
+2. Critical frontend direct-write vulnerabilities exist.
+3. Duplicate/legacy code paths create maintenance and security surface area.
+4. Notification preferences are bypassed by triggers.
+5. Offer expiration is unenforced.
+6. No proof that all role-based route guards work correctly under Playwright.
+7. Application status transitions are not validated.
+8. The companies table carries a legacy permissive RLS policy.
+
+---
+
+## 3. Role Matrix
+
+| Capability | Student | Alumni | Employer | Admin | Super Admin |
+|---|---|---|---|---|---|
+| Browse approved jobs | Yes | Yes | Yes | Yes | Yes |
+| Search/filter jobs | Yes | Yes | Yes | Yes | Yes |
+| Bookmark jobs | Yes | Yes | No | Yes | Yes |
+| Apply to in-app jobs | Yes | Yes | No | Yes | Yes |
+| View own applications | Yes | Yes | No | Yes | Yes |
+| Withdraw own application | Yes | Yes | No | Yes | Yes |
+| Respond to offer | Yes | Yes | No | Yes | Yes |
+| Post job (as employer) | No | No | Yes (if approved) | Yes | Yes |
+| Post job lead (as alumni) | No | Yes | No | Yes | Yes |
+| Edit own job | No | No | Yes | Yes | Yes |
+| Close/withdraw own job | Partial | No | Partial | Yes | Yes |
+| View applicants for own job | No | No | Yes | Yes | Yes |
+| Change application status | No | No | Yes | Yes | Yes |
+| Send offer letter | No | No | Yes | Yes | Yes |
+| Approve/reject jobs | No | No | No | Yes | Yes |
+| View all applications | No | No | No | Yes | Yes |
+| Delete any job | No | No | No | Yes | Yes |
+
+---
+
+## 4. Lifecycle Matrix
+
+| Step | Backend | Frontend | E2E Tested | Safe Direct Write | Audit | Notify |
+|---|---|---|---|---|---|---|
+| Employer registers | Yes | Yes | No | N/A | Partial | Partial |
+| Employer approved to post | Yes | Yes | No | N/A | Partial | No |
+| Employer posts job | Yes | Yes | No | No | Yes | Yes |
+| Alumni shares job lead | Yes | Yes | No | No | Partial | No |
+| Admin approves job | Yes | Yes | No | N/A | Yes | Yes |
+| Admin rejects job | Yes | Yes | No | N/A | Yes | Yes |
+| Job becomes visible | Yes | Yes | No | N/A | No | No |
+| Student/alumni browses | Yes | Yes | No | N/A | No | No |
+| Student/alumni bookmarks | Yes | Yes | No | No | No | No |
+| Student/alumni applies | Yes | Yes | No | N/A | Yes | Yes |
+| Duplicate prevention | Yes | Yes | No | N/A | No | No |
+| Deadline enforcement | Yes | Yes | No | N/A | No | No |
+| Employer views applicants | Yes | Yes | No | N/A | No | Yes |
+| Employer changes status | Yes | Yes | No | N/A | Yes | Yes |
+| Employer adds notes | Yes | Yes | No | N/A | Partial | No |
+| Employer sends offer | Yes | Yes | No | N/A | Yes | Yes |
+| Applicant receives offer | Yes | Yes | No | N/A | No | Yes |
+| Applicant accepts/declines | Yes | Yes | No | N/A | Yes | Yes |
+| Employer withdraws offer | Yes | Yes | No | N/A | Yes | Yes |
+| Offer expires | Partial | No | No | N/A | No | No |
+| Applicant withdraws | Yes | Yes | No | N/A | Yes | Yes |
+| Job closes / expires | Partial | Partial | No | No | No | No |
+| Job deleted | Yes | Yes | No | N/A | Partial | No |
+| Audit trail transition | Partial | N/A | No | N/A | N/A | N/A |
+
+---
+
+## 5. File Inventory Inspected
+
+### Database / Migrations
+- schema.sql (jobs table, job_applications table, job_apply RPC, set_application_status, audit logging, notification triggers, RLS policies)
+- supabase/migrations/20260603_add_withdraw_application_rpc.sql
+- supabase/migrations/20260603_add_offer_withdrawal_and_expiration.sql
+- supabase/migrations/20260603_fix_offer_letter_critical_gaps.sql
+- supabase/migrations/20260610_fix_set_application_status_activity_log_columns.sql
+- supabase/migrations/20260610_fix_notifications_type_constraint.sql
+- supabase/migrations/20251214_jobs_portal_comprehensive_fix.sql
+- supabase/migrations/20250115_fix_companies_rls_security.sql
+
+### Frontend Components
+- JobCard.js, JobCard.jsx, JobCard.tsx
+- JobDetails.js, JobDetailsInApp.jsx, JobDetailsQuickLink.jsx
+- JobListingsPage.js, JobsList.js, JobsPage.jsx
+- ApplyDialog.jsx, JobApplicationStatus.js, ApplicationTracking.js
+- ManageJobApplications.js, ApplicationWithdraw.jsx
+- PostJob.js, EditJob.js, PostJobSelection.js, PostJobWithLink.js
+- BookmarkButton.js, BookmarkedJobs.js, PinButton.js
+- FitScoreCard.jsx, OfferLetterView.jsx, OfferLetterActions.jsx
+- JobAlerts.js, JobsFilterBar.jsx
+- JobVerification.js, JobApplicationReview.js, JobAdminPanel.js
+
+### Utilities / Hooks / Services
+- jobState.ts, applicationStatus.ts, deadlines.ts, jobNormalize.ts, validators.ts, jobs.js
+- useOpenJobs.js, useExpiredJobs.js, useJobsRealtime.js, usePublicJobs.js
+- jobService.js, aiJobService.js, jobs.js
+
+### Tests
+- jobApply.integration.test.js (17 tests, all skipped)
+- mentorship/ (9 E2E files, reference standard)
+- notification-overhaul.spec.ts (notification settings only)
+
+### Edge Functions
+- email-worker, send-telegram-notification, send-templated-email, send-weekly-digest
+- ai-job-post-assistant, check-job-fit
+
+---
+
+## 6. DB/RLS/RPC Inventory
+
+### Tables
+| Table | RLS | Status |
+|---|---|---|
+| public.jobs | Yes (FORCE) | OK |
+| public.job_applications | Yes (FORCE) | OK |
+| public.job_bookmarks | Yes (ENABLE) | OK |
+| public.job_alerts | Yes (FORCE) | OK |
+| public.companies | Yes (ENABLE) | WARNING Legacy permissive policy exists |
+| public.job_application_audit | Yes (FORCE) | OK |
+| public.notifications | Yes (implicit) | OK |
+| public.activity_logs | Yes | OK |
+| public.activity_events | Yes | OK |
+| storage.objects (resumes) | Yes | WARNING Upload policy allows any authenticated user |
+
+### Key RPCs
+| Function | Security | Auth | Role | Audit | Risk |
+|---|---|---|---|---|---|
+| job_apply() | SECURITY DEFINER | Yes | alumni/student | Trigger-based | LOW |
+| set_application_status() | SECURITY DEFINER | Yes | admin or owner | Yes | LOW |
+| set_application_status_basic() | SECURITY DEFINER | Delegates | Delegates | No | MEDIUM |
+| withdraw_application() | SECURITY DEFINER | Yes | applicant | Yes | LOW |
+| approve_job() | SECURITY DEFINER | Yes | admin/super_admin | Partial | LOW |
+| derive_job_state() | STABLE | N/A | N/A | N/A | LOW |
+| create_job_validated() | SECURITY DEFINER | Yes | admin or approved employer | Partial | LOW |
+| can_view_applications() | SECURITY DEFINER | Yes | Only checks posted_by | No | MEDIUM |
+| can_read_resume() | SECURITY DEFINER | Yes | applicant + owner + admin | No | LOW |
+| send_offer_letter() | SECURITY DEFINER | Yes | job owner | Yes | LOW |
+| respond_to_offer() | SECURITY DEFINER | Yes | applicant | Yes | LOW |
+| fc_is_employer_approved() | STABLE | Yes | role + approval | N/A | LOW |
+| fc_is_fully_approved() | SECURITY DEFINER | Yes | profile approval | N/A | LOW |
+
+### Triggers
+| Trigger | Table | Event | Notify | Audit | Status |
+|---|---|---|---|---|---|
+| trg_jobs_notifications | jobs | INSERT, UPDATE approval_status | Yes | Partial | WARNING Does not monitor is_active or status |
+| trg_job_applications_notifications | job_applications | INSERT, UPDATE status | Yes | Partial | WARNING Does not handle withdrawal |
+| log_job_changes | jobs | Changes | N/A | Yes | OK |
+| log_job_application_changes | job_applications | Changes | N/A | Yes | OK |
+
+---
+
+## 7. Existing Implemented Workflows
+
+### Backend
+1. Job posting via create_job_validated() with rate limiting, URL validation, salary checks.
+2. Job approval/rejection via approve_job() with reviewed_by, reviewed_at, rejection_reason.
+3. Job state derivation via derive_job_state().
+4. Application submission via job_apply() with 11 validation checks.
+5. Application status management via set_application_status() with audit logging.
+6. Bulk status updates via bulk_set_application_status().
+7. Application withdrawal via withdraw_application() with reason, notification, activity logging.
+8. Offer letter lifecycle via send_offer_letter(), respond_to_offer(), withdraw_offer().
+9. Resume access control via can_read_resume().
+10. Bookmark management via RLS-owned-row policies.
+11. Job alerts with CHECK constraints on frequency and salary ranges.
+
+### Frontend
+1. Job browsing with filters, search, sorting, pagination, real-time updates.
+2. Job detail view with bookmark, share, apply CTAs.
+3. In-app application with resume upload, cover letter, tone assistant.
+4. Employer applicant management with status dropdown, bulk updates, rejection reasons, internal notes, offer letter upload, interview scheduling fields.
+5. Applicant tracking with status badges, offer letter view/response, withdrawal.
+6. Job posting wizard (3-step) with auto-save draft, AI suggestions.
+7. Job editing with inline suggestions.
+8. Quick-link vs in-app posting selection.
+9. Admin job verification panel with approve/reject.
+10. Bookmarked jobs list (max 3 enforced in UI).
+
+---
+
+## 8. Missing Workflows
+
+### Backend Missing
+1. Application status transition validation.
+2. Offer expiration enforcement (no cron job or trigger).
+3. Job closure/pausing notification.
+4. Notification preference respect in triggers.
+5. Alumni shared-job lead dashboard RPC.
+6. Admin application oversight RPC.
+7. Employer dashboard stats RPC.
+
+### Frontend Missing
+1. Consolidated employer dashboard.
+2. Alumni shared-job lead dashboard.
+3. Job posting preview.
+4. Application timeline/history.
+5. Rejection reason templates.
+6. Applicant profile preview.
+7. Bulk job approval for admins.
+8. Offer expiry UI warning.
+
+---
+
+## 9. Unsafe Workflows
+
+1. **Frontend job disable via direct write** (JobCard.tsx line 27, JobDetailsQuickLink.tsx line 13):
+   
+   - Classification: UNSAFE_SENSITIVE_LIFECYCLE_MUTATION
+   - Client-side role check only; no RPC guard, no audit log, no optimistic UI.
+   - Risk: CRITICAL
+
+2. **Resume storage upload policy**: Any authenticated user can upload. Relies on owner field.
+   - Risk: MEDIUM
+
+3. **Companies legacy RLS policy** (companies_legacy_open_access): Grants full CRUD to any authenticated user. Fix migration exists but status unverified.
+   - Risk: CRITICAL
+
+4. **can_view_applications() ownership gap**: Only checks posted_by, not created_by or user_id.
+   - Risk: MEDIUM
+
+---
+
+## 10. Direct-Write Findings
+
+| # | File | Table | Operation | Classification | Risk |
+|---|---|---|---|---|---|
+| 1 | JobCard.tsx | jobs | update({ is_active: false }) | UNSAFE_SENSITIVE_LIFECYCLE_MUTATION | CRITICAL |
+| 2 | JobDetailsQuickLink.tsx | jobs | update({ is_active: false }) | UNSAFE_SENSITIVE_LIFECYCLE_MUTATION | CRITICAL |
+| 3 | socialLinks.ts | social_links | upsert | ACCEPTABLE_SIMPLE_OWNED_ROW_WRITE | LOW |
+| 4 | email-worker/index.ts | email_queue, email_rate_limits | update/upsert | INFRASTRUCTURE (service role) | LOW |
+| 5 | email-webhook/index.ts | email_logs, email_suppression | update/upsert/insert | INFRASTRUCTURE (service role) | LOW |
+| 6 | mentorship.ts | profiles | update({ is_available_for_mentorship }) | ADMIN_ONLY_DIRECT_WRITE | MEDIUM |
+
+Jobs-module summary: Only 2 critical findings, both the same duplicated disableJob pattern. All other job mutations use RPCs.
+
+---
+
+## 11. RLS/RPC Findings
+
+### Strengths
+- jobs table: jobs_insert_employer_or_admin, jobs_update_owner_or_admin, jobs_delete_own, jobs_select_public_open, jobs_select_owner, admin_select_all_jobs, block_rejected_on_jobs, block_job_inserts_from_blocked_users.
+- job_applications table: ja_insert_applicant_v2, ja_select_applicant_v2, ja_select_job_owner_v2, ja_update_job_owner_v2, ja_select_admin_v2, ja_delete_applicant_v2, block_application_inserts_from_blocked_users, block_deleted_on_job_applications_*.
+- job_bookmarks table: job_bookmarks_self_all.
+- job_alerts table: job_alerts_insert_v2, job_alerts_select_v2.
+
+### Gaps
+1. can_view_applications() only checks posted_by -- missing created_by and user_id.
+2. companies_legacy_open_access policy is permissive.
+3. Resume upload policy does not restrict by owner on INSERT.
+4. set_application_status_basic() delegates auth to can_view_applications().
+
+---
+
+## 12. Audit Findings
+
+### Existing Audit Tables
+- job_application_audit -- application status changes, withdrawals.
+- activity_logs -- job creation, updates, deletion.
+- activity_events -- canonical audit trail.
+
+### Audit Coverage
+| Event | Table | Status |
+|---|---|---|
+| Job created | activity_logs | OK |
+| Job updated | activity_logs | OK |
+| Job deleted | activity_logs | OK |
+| Application submitted | job_application_audit | OK |
+| Application status changed | job_application_audit | OK |
+| Application withdrawn | activity_logs | OK |
+| Offer sent | activity_logs | OK |
+| Offer accepted/declined | activity_logs | OK |
+| Offer withdrawn | activity_logs | OK |
+| Job closed / paused | None | MISSING |
+| Job approved/rejected | activity_logs | PARTIAL |
+| Employer disabled job (direct write) | None | MISSING |
+| Offer expired | None | MISSING |
+
+---
+
+## 13. Notification Findings
+
+### Existing Types (Jobs Module)
+- job_posted -> job owner
+- job_approved / job -> job owner
+- job_applied -> job owner
+- application_status -> applicant
+- offer_letter_received -> applicant
+- job_offer_response -> employer
+- offer_withdrawn -> applicant
+
+### Gaps
+1. No notification on job closure/pausing.
+2. No notification on application withdrawal via trigger.
+3. No notification on offer expiration.
+4. Triggers do not check notification_preferences.
+5. No specific application_rejected type.
+6. send-templated-email edge function bypasses preferences.
+
+---
+
+## 14. UI/UX Findings
+
+### Duplicate / Legacy Components
+- JobCard.js, JobCard.jsx, JobCard.tsx -- consolidate to .tsx.
+- applicationStatus.js + applicationStatus.ts -- keep .ts.
+- jobNormalize.js + jobNormalize.ts -- keep .ts.
+- JobsPage.js + JobsPage.jsx -- duplicate routing wrappers.
+- JobDetails.js + JobDetail.js -- legacy naming divergence.
+
+### Unsafe UI Patterns
+- window.confirm() used in JobListingsPage.js, JobDetailsQuickLink.jsx, JobAlerts.js, JobDetail.js.
+
+### Missing UX
+- No deadline countdown/urgency indicator.
+- No consolidated employer dashboard.
+- No alumni shared-job lead dashboard.
+- No job posting preview.
+- No application timeline.
+- No mobile-responsive table layouts in ManageJobApplications.js.
+
+### Role Guard Issues
+- ApplicationTracking.js has role guard for applicants but may be employer-facing in some routes.
+
+---
+
+## 15. Test Coverage Findings
+
+### Existing Tests
+- jobApply.integration.test.js -- 17 tests, ALL SKIPPED.
+- notification-overhaul.spec.ts -- notification preference UI only.
+
+### Missing Tests
+- Zero E2E tests for: student/alumni browse/apply, employer post/manage, admin approve/reject, alumni share, negative permissions, status lifecycle, audit proof, notification proof, legacy regression.
+- Zero unit tests for jobState.ts, applicationStatus.ts, deadlines.ts, jobNormalize.ts.
+- Zero component tests for JobCard, ApplyDialog, ManageJobApplications, JobVerification.
+- Zero API/service tests for jobs.js, jobService.js, aiJobService.js.
+
+### Reference Standard
+Mentorship module: 9 E2E spec files, 5 unit test files, 182-line _helpers.ts, comprehensive seed data.
+
+---
+
+## 16. Legacy Path Findings
+
+1. JobCard.js -- legacy, superseded by .jsx and .tsx.
+2. JobCard.jsx -- intermediate, superseded by .tsx.
+3. applicationStatus.js -- superseded by .ts.
+4. jobNormalize.js -- superseded by .ts.
+5. jobState.js -- may exist alongside jobState.ts.
+6. JobsPage.js -- legacy router wrapper.
+7. JobDetail.js -- legacy naming variant.
+8. JobListing.js -- legacy listing component.
+9. can_view_applications() uses is_admin() instead of fc_is_admin() -- inconsistent helper usage.
+
+---
+
+## 17. P0 Blockers
+
+1. CRITICAL: Direct job disable writes without RPC (JobCard.tsx, JobDetailsQuickLink.tsx).
+2. CRITICAL: Companies legacy permissive RLS policy (companies_legacy_open_access).
+3. CRITICAL: Zero E2E test coverage.
+4. CRITICAL: Application status transitions not validated.
+5. CRITICAL: Offer expiration unenforced.
+6. CRITICAL: Notification triggers bypass user preferences.
+7. HIGH: can_view_applications() ownership gap.
+8. HIGH: Duplicate/legacy components.
+
+---
+
+## 18. P1 Blockers
+
+1. Missing job closure/pausing notification.
+2. Missing application withdrawal notification.
+3. Missing audit log for direct-write disable.
+4. Resume upload storage policy too permissive.
+5. No employer dashboard.
+6. No alumni shared-job lead dashboard.
+7. send-templated-email bypasses preferences.
+8. Missing frontend input validation (search queries, external URLs).
+9. window.confirm() usage should be modal dialogs.
+10. No application timeline/history UI.
+
+---
+
+## 19. P2/P3 Improvements
+
+1. Job posting preview before publish.
+2. Rejection reason templates for employers.
+3. Applicant profile preview in employer management view.
+4. Bulk job approval for admins.
+5. Job performance analytics (views, application rates, time-to-hire).
+6. Interview scheduling integration (calendar).
+7. Offer letter template library.
+8. Job alert testing (Test alert button).
+9. Saved application drafts.
+10. Job comparison tool.
+11. Mobile-responsive table layouts.
+12. Prefetch next page in job listings.
+
+---
+
+## 20. Fix Mode Batch Plan
+
+### Batch 1: Security & Safety (Week 1)
+1. Replace direct jobs.update({ is_active: false }) in JobCard.tsx and JobDetailsQuickLink.tsx with RPC call.
+2. Verify/fix companies RLS policies (remove legacy permissive policy).
+3. Fix can_view_applications() to check created_by and user_id.
+4. Add application status transition validation matrix to set_application_status().
+5. Tighten resume storage upload policy.
+
+### Batch 2: Notifications & Audit (Week 1-2)
+6. Add job closure/pausing trigger.
+7. Add application withdrawal notification to employer.
+8. Add offer expiration cron job + notification.
+9. Make notification triggers respect notification_preferences.
+10. Add audit log entry for direct-write disable path (once wrapped in RPC).
+
+### Batch 3: Frontend Cleanup (Week 2)
+11. Consolidate JobCard.js/.jsx/.tsx to single .tsx.
+12. Remove duplicate utility files (applicationStatus.js, jobNormalize.js, jobState.js if duplicated).
+13. Replace all window.confirm() with modal dialogs.
+14. Add input sanitization for search queries.
+15. Validate external URLs before opening.
+
+### Batch 4: E2E Test Suite (Week 2-3)
+16. Create frontend/tests/e2e/jobs/_helpers.ts.
+17. Create scripts/seed-jobs-e2e.js.
+18. Write E2E specs:
+    - 01-applicant-student.spec.ts
+    - 02-applicant-alumni.spec.ts
+    - 03-employer-post-job.spec.ts
+    - 04-employer-manage-applications.spec.ts
+    - 05-admin-job-moderation.spec.ts
+    - 06-negative-permissions.spec.ts
+    - 07-audit-notifications.spec.ts
+    - 08-application-status-lifecycle.spec.ts
+    - 09-offer-letter-lifecycle.spec.ts
+    - 99-full-lifecycle-smoke.spec.ts
+
+### Batch 5: Missing UI/Dashboards (Week 3-4)
+19. Employer dashboard.
+20. Alumni shared-job lead dashboard.
+21. Application timeline component.
+22. Job posting preview modal.
+23. Rejection reason templates.
+24. Applicant profile preview modal.
+
+---
+
+## 21. Exact Files Likely to Change
+
+### Frontend
+- frontend/src/components/Jobs/JobCard.tsx (add RPC disable, remove duplicates)
+- frontend/src/components/Jobs/JobDetailsQuickLink.tsx (add RPC disable)
+- frontend/src/components/Jobs/JobCard.js (delete)
+- frontend/src/components/Jobs/JobCard.jsx (delete)
+- frontend/src/components/Jobs/JobListingsPage.js (remove window.confirm)
+- frontend/src/components/Jobs/JobAlerts.js (remove window.confirm)
+- frontend/src/utils/applicationStatus.js (delete)
+- frontend/src/utils/jobNormalize.js (delete)
+- frontend/src/utils/jobState.js (delete if duplicated)
+- frontend/src/pages/JobsPage.js (delete if duplicated)
+- frontend/src/components/Jobs/JobDetail.js (delete if duplicated)
+
+### Backend / Migrations
+- schema.sql (update can_view_applications, add transition validation)
+- New migration: add_disable_job_rpc.sql
+- New migration: fix_companies_rls.sql (if not applied)
+- New migration: add_offer_expiration_cron.sql
+- New migration: add_job_closure_trigger.sql
+- New migration: add_notification_preference_check.sql
+
+### Tests
+- frontend/tests/e2e/jobs/_helpers.ts (create)
+- frontend/tests/e2e/jobs/01-applicant-student.spec.ts (create)
+- frontend/tests/e2e/jobs/02-applicant-alumni.spec.ts (create)
+- frontend/tests/e2e/jobs/03-employer-post-job.spec.ts (create)
+- frontend/tests/e2e/jobs/04-employer-manage-applications.spec.ts (create)
+- frontend/tests/e2e/jobs/05-admin-job-moderation.spec.ts (create)
+- frontend/tests/e2e/jobs/06-negative-permissions.spec.ts (create)
+- frontend/tests/e2e/jobs/07-audit-notifications.spec.ts (create)
+- frontend/tests/e2e/jobs/08-application-status-lifecycle.spec.ts (create)
+- frontend/tests/e2e/jobs/09-offer-letter-lifecycle.spec.ts (create)
+- frontend/tests/e2e/jobs/99-full-lifecycle-smoke.spec.ts (create)
+- scripts/seed-jobs-e2e.js (create)
+
+---
+
+## 22. Exact Tests to Add
+
+### E2E Test Specs (following mentorship pattern)
+
+#### 01-applicant-student.spec.ts
+- Student logs in, browses jobs, searches, bookmarks a job, applies with resume, views my applications, withdraws application.
+- Negative: cannot post job, cannot view other applicants, cannot change application status.
+
+#### 02-applicant-alumni.spec.ts
+- Alumni logs in, browses jobs, bookmarks, applies, views my applications, responds to offer.
+- Negative: same as student plus cannot access employer-only routes.
+
+#### 03-employer-post-job.spec.ts
+- Approved employer logs in, posts in-app job, posts quick-link job, edits job, views applicants.
+- Negative: unapproved employer cannot post, cannot edit other employer's job.
+
+#### 04-employer-manage-applications.spec.ts
+- Employer views applications for own job, changes status, adds rejection reason, sends offer letter, withdraws offer.
+- Negative: cannot view other employer's applicants, cannot change status without permission.
+
+#### 05-admin-job-moderation.spec.ts
+- Admin logs in, views pending jobs, approves job, rejects job with reason, deletes job.
+- Negative: non-admin cannot access admin routes.
+
+#### 06-negative-permissions.spec.ts
+- Cross-role negative tests: student tries to post job, employer tries to apply, employer tries to edit another's job, applicant tries to change own application status, alumni tries to self-approve shared job.
+
+#### 07-audit-notifications.spec.ts
+- Verify audit logs are created for: job post, application submit, status change, offer send, offer response.
+- Verify notifications are created for: job approved, application received, status changed, offer received.
+
+#### 08-application-status-lifecycle.spec.ts
+- Test all valid transitions: submitted -> under_review -> shortlisted -> interviewing -> offered -> hired.
+- Test invalid transitions are blocked: rejected -> offered, withdrawn -> hired, etc.
+- Test withdrawal at each stage.
+
+#### 09-offer-letter-lifecycle.spec.ts
+- Employer sends offer letter, applicant views offer, applicant accepts, applicant declines, employer withdraws offer, offer expires.
+
+#### 99-full-lifecycle-smoke.spec.ts
+- End-to-end smoke test: employer registers -> posts job -> admin approves -> student applies -> employer shortlists -> employer interviews -> employer offers -> student accepts -> job closes.
+
+---
+
+## 23. Final Green Gate Checklist
+
+Before claiming PRODUCTION_READY_FOR_DEFINED_JOB_SCOPE, the following must be true:
+
+- [ ] All P0 blockers resolved and verified.
+- [ ] All P1 blockers resolved and verified.
+- [ ] Direct-write hunt shows zero CRITICAL/HIGH findings in jobs module.
+- [ ] All 10 E2E spec files pass in CI.
+- [ ] All skipped integration tests enabled and passing.
+- [ ] Application status transition validation enforced in backend.
+- [ ] Offer expiration enforced via cron job or trigger.
+- [ ] Notification triggers respect user preferences (or documented override).
+- [ ] Audit logging covers every lifecycle transition.
+- [ ] RLS policies verified for all job-related tables.
+- [ ] Companies legacy permissive RLS policy removed/verified fixed.
+- [ ] Frontend duplicate/legacy components consolidated.
+- [ ] No window.confirm() / window.alert() / window.prompt() in jobs code.
+- [ ] Build passes (npm run build).
+- [ ] TypeScript typecheck passes.
+- [ ] All new migrations applied to staging and verified.
+- [ ] Security review completed for any new RPCs.
+- [ ] Role-based UAT completed for: Student, Alumni, Employer, Admin, Super Admin.
+
+**Current Status:** NOT_READY_DISCOVERY_ONLY
+**Next Step:** Fix Mode (Batch 1-5) followed by E2E test suite implementation.
+
+---
+
+## 24. Batch 1A Security Fixes Addendum
+
+**Date:** 2026-06-12  
+**Status:** `BATCH_1A_SECURITY_FIXES_COMPLETE_PENDING_TESTS`
+
+### Fixed
+- **Direct job-disable writes:** Replaced unsafe frontend `supabase.from('jobs').update({ is_active: false })` with `disable_job_secure()` RPC + `disableJob()` service function.
+- **Companies legacy RLS:** Added `DROP POLICY IF EXISTS "companies_legacy_open_access"` in migration.
+- **`can_view_applications()` ownership gap:** Now checks `posted_by`, `created_by`, and `user_id`.
+- **Application status transitions:** Added `is_valid_status_transition()` matrix enforced in `set_application_status()` and `set_application_status_basic()`.
+- **Resume storage INSERT policy:** Tightened from any-authenticated-user to `auth.uid() = owner`.
+
+### Remaining after 1A
+- Zero E2E tests (deferred to Batch 4)
+- Offer expiration unenforced (Batch 1B)
+- Notification preferences bypassed by triggers (Batch 1B)
+- Duplicate/legacy frontend components (Batch 3)
+
+---
+
+## 25. Batch 1B Backend Lifecycle Fixes Addendum
+
+**Date:** 2026-06-12  
+**Status:** `BATCH_1B_BACKEND_LIFECYCLE_FIXES_COMPLETE_PENDING_TESTS`
+
+### Fixed
+
+#### 1. Offer Expiration Enforcement
+- Added `expired` to `offer_letters` status CHECK constraint.
+- Created `expire_expired_offers()` function:
+  - Idempotent: running twice only affects offers still in `sent`/`viewed` state.
+  - Only targets offers where `expires_at IS NOT NULL AND expires_at <= NOW()`.
+  - Skips terminal states (`accepted`, `declined`, `withdrawn`, `expired`).
+  - Notifies applicant if notification preferences allow (`offer_expired` type).
+  - Writes audit log entry (`expire_offer`).
+  - Returns count of expired offers for observability.
+- **Cron setup:** Documented as external step (pg_cron not assumed in local env).
+
+#### 2. Notification Preference Respect
+- Created `should_send_notification(p_user_id, p_type)` helper:
+  - Self-contained; does not depend on `notification_preference_overhaul` functions.
+  - Delegates to `should_send_via_channel()` if available.
+  - Falls back to direct `notification_preferences` lookup by category or type.
+  - Defaults to `true` (allow in-app) when no preference row exists.
+- Updated `trg_jobs_notifications()` to check preferences before inserting for:
+  - `job_posted`
+  - `job_approved`
+  - `job` (rejected / other approval status changes)
+- Updated `trg_job_applications_notifications()` to check preferences before inserting for:
+  - `job_applied` (to job owner)
+  - `application_status` (to applicant, including withdrawal)
+- **Intentionally bypassed:** Admin alerts via `notify_admin()` are not gated by user preferences — these are system/security notifications.
+
+#### 3. Job Closure / Pausing Notifications
+- Created new trigger `trg_jobs_lifecycle_notifications` on `AFTER UPDATE OF is_active, status ON jobs`.
+- Handles:
+  - `is_active` false: "Job Disabled" notification to owner.
+  - `is_active` true: "Job Reactivated" notification to owner.
+  - `status` change (without `is_active` change): "Job Status Updated" notification.
+- **Dedup guard:** Skips notification when an admin disables a job they don't own, because `disable_job_secure()` already sends an admin-disable notification to the owner.
+- Respects notification preferences.
+
+#### 4. Application Withdrawal Notification
+- Verified existing `withdraw_application()` RPC already sends `application_withdrawn` notification to the employer.
+- Verified `trg_job_applications_notifications` notifies the applicant on `UPDATE status -> 'withdrawn'` (different recipient — no duplicate).
+- Updated the trigger to respect applicant notification preferences for `application_status` type.
+
+#### 5. Notifications Type Constraint Expansion
+- Added `offer_expired`, `job_disabled`, `job_reactivated` to `chk_notifications_type` CHECK constraint on `notifications`.
+- Ensures all new notification types inserted by Batch 1B pass the constraint.
+
+### Files Changed / Added
+
+| File | Action |
+|---|---|
+| `supabase/migrations/20260612_jobs_batch1b_backend_lifecycle_fixes.sql` | Added (601 lines) |
+| `docs/jobs/JOB_PORTAL_PRODUCTION_READINESS_DISCOVERY_REPORT.md` | Updated (this addendum) |
+
+### New / Updated Functions
+
+| Function | Type | Status |
+|---|---|---|
+| `expire_expired_offers()` | New RPC | Returns count of expired offers |
+| `should_send_notification(uuid, text)` | New helper | Boolean preference check |
+| `trg_jobs_lifecycle_notifications()` | New trigger function | Job is_active/status changes |
+| `trg_jobs_notifications()` | Updated | Preference checks added |
+| `trg_job_applications_notifications()` | Updated | Preference checks added |
+
+### New / Updated Triggers
+
+| Trigger | Table | Events |
+|---|---|---|
+| `trg_jobs_lifecycle_notifications` | `jobs` | `AFTER UPDATE OF is_active, status` |
+
+### Verification Run
+
+| Check | Result |
+|---|---|
+| `npm run build` | Pass (`Compiled with warnings.` — only pre-existing unused-var warnings) |
+| Grep: `expire_expired_offers` in migration | Found (definition + grant + call) |
+| Grep: `should_send_notification` usage in migration | Found (8 call sites across 4 functions) |
+| Grep: `trg_jobs_lifecycle_notifications` | Found (function + trigger drop/create) |
+| Grep: `application_withdrawn` in constraint | Found in expanded `chk_notifications_type` |
+| Grep: offer status `'expired'` | Found in constraint + function |
+
+### Duplicate Notification Risk Assessment
+
+| Path | Risk | Mitigation |
+|---|---|---|
+| Admin disables job via `disable_job_secure()` | Low | Dedup guard in `trg_jobs_lifecycle_notifications` skips trigger when admin != owner. |
+| Owner disables own job | None | `disable_job_secure()` does not send notification for owner actions; trigger sends one. |
+| Application withdrawal | None | RPC notifies employer; trigger notifies applicant (different recipients). |
+| Offer expiration (cron) | Low | `expire_expired_offers` handles notification itself; no trigger on offer_letters for expiration. |
+| Job approval | Low | Only `trg_jobs_notifications` handles this; no other path duplicates it. |
+
+### Remaining P0 Blockers After Batch 1B
+
+| # | P0 Blocker | Status |
+|---|---|---|
+| 1 | Direct job disable writes without RPC | **FIXED (1A)** |
+| 2 | Companies legacy permissive RLS policy | **FIXED (1A)** |
+| 3 | Zero E2E test coverage | **NOT FIXED** (deferred to Batch 4) |
+| 4 | Application status transitions not validated | **FIXED (1A)** |
+| 5 | Offer expiration unenforced | **FIXED (1B)** |
+| 6 | Notification triggers bypass user preferences | **FIXED (1B)** |
+| 7 | `can_view_applications()` ownership gap | **FIXED (1A)** |
+| 8 | Duplicate/legacy components | **NOT FIXED** (deferred to Batch 3) |
+
+**P0s resolved across 1A + 1B: 6 of 8**  
+**P0s remaining: 2 of 8** (E2E tests, legacy components)
+
+### Current Verdict
+
+`BATCH_1B_BACKEND_LIFECYCLE_FIXES_COMPLETE_PENDING_TESTS`
+
+All Batch 1B backend lifecycle items implemented. Build passes. No commit made. No E2E tests written (deferred to Batch 4). No frontend component consolidation (deferred to Batch 3).
+
+### Next Batch Recommendation
+
+**Batch 2: Frontend Cleanup**  
+Scope: Remove `window.confirm` / `window.alert`, consolidate duplicate `JobCard` versions, fix accessibility gaps, remove dead code paths.  
+Rationale: Backend is now hardened. Frontend cleanup is the next logical step before writing E2E tests, so tests target the canonical components.
+
+Alternative: **Batch 3: Legacy Component Consolidation** then Batch 4 E2E. Either order works; frontend cleanup (Batch 2) is lower risk and improves testability.

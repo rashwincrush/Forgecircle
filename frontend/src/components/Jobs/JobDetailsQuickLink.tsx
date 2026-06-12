@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { isQuickLink, coalesceAppUrl } from '../../utils/jobs';
 import { isOpen } from '../../utils/deadlines';
-import { supabase } from '../../utils/supabase';
+import { disableJob } from '../../services/jobService';
+import logger from '../../utils/logger';
 
 export default function JobDetailsQuickLink({ job, viewerRole, isOwner, onChanged }: any) {
   const quick = isQuickLink(job);
@@ -9,9 +10,16 @@ export default function JobDetailsQuickLink({ job, viewerRole, isOwner, onChange
   const appUrl = coalesceAppUrl(job);
   const canOwnerDisable = quick && (isOwner || viewerRole === 'admin' || viewerRole === 'super_admin');
 
-  const disableJob = async () => {
-    const { error } = await supabase.from('jobs').update({ is_active: false }).eq('id', job.id);
-    if (error) console.error('Disable failed', error);
+  const [disabling, setDisabling] = useState(false);
+
+  const handleDisable = async () => {
+    if (disabling) return;
+    setDisabling(true);
+    const result = await disableJob(job.id);
+    setDisabling(false);
+    if (!result.success) {
+      logger.error('Disable failed:', result.error);
+    }
     onChanged?.();
   };
 
@@ -37,7 +45,13 @@ export default function JobDetailsQuickLink({ job, viewerRole, isOwner, onChange
         )}
 
         {canOwnerDisable && (
-          <button onClick={disableJob} className="px-4 py-2 rounded border">Disable</button>
+          <button
+            onClick={handleDisable}
+            disabled={disabling}
+            className={`px-4 py-2 rounded border ${disabling ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            {disabling ? 'Disabling...' : 'Disable'}
+          </button>
         )}
       </div>
 

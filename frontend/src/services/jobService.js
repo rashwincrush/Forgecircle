@@ -197,6 +197,36 @@ export async function toggleJobVisibility(jobId, isActive) {
 }
 
 /**
+ * Disables a job securely using RPC instead of direct DB writes.
+ * Only the job owner (posted_by/created_by/user_id) or admin can disable.
+ * @param {string} jobId - Job ID to disable
+ * @param {string} [reason] - Optional reason for disable
+ * @returns {Promise<{ success: boolean, error?: string }>}
+ */
+export async function disableJob(jobId, reason = null) {
+  try {
+    if (!jobId) {
+      return { success: false, error: 'Job ID is required' };
+    }
+
+    const { error } = await supabase.rpc('disable_job_secure', {
+      p_job_id: jobId,
+      p_reason: reason,
+    });
+
+    if (error) {
+      logger.error('disableJob RPC error:', error);
+      return { success: false, error: mapJobError(error) };
+    }
+
+    return { success: true };
+  } catch (err) {
+    logger.error('disableJob exception:', err);
+    return { success: false, error: mapJobError(err) };
+  }
+}
+
+/**
  * Fetches job listings with proper error handling
  * @param {object} options - Query options
  * @returns {Promise<{ data: object[], total: number, error?: string }>}
