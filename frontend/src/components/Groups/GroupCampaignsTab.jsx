@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
+import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 
 export default function GroupCampaignsTab({ groupId, isAdmin }) {
   const { user } = useAuth();
@@ -28,6 +29,20 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
   const campaignsEnabled = !!featureFlags?.group_campaigns_enabled;
 
   const { data: campaigns, isLoading } = useGroupCampaigns(groupId);
+  const hubEnabled = !!featureFlags?.alumni_giving_enabled;
+  const { data: hubItems } = useAlumniGivingItemsForEntity('group', groupId);
+
+  const campaignHubMap = React.useMemo(() => {
+    const map = {};
+    if (!hubItems) return map;
+    hubItems.forEach((item) => {
+      if (item.legacy_source_type === 'group_campaign' && item.legacy_source_id) {
+        map[item.legacy_source_id] = item;
+      }
+    });
+    return map;
+  }, [hubItems]);
+
   const createMutation = useCreateCampaign();
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({
@@ -300,12 +315,17 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(`/groups/${groupId}/campaigns/${campaign.id}`);
+                      const hubItem = hubEnabled ? campaignHubMap[campaign.id] : null;
+                      if (hubItem) {
+                        navigate(`/alumni-giving/${hubItem.id}`);
+                      } else {
+                        navigate(`/groups/${groupId}/campaigns/${campaign.id}`);
+                      }
                     }}
                     className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                   >
                     <HeartHandshake className="w-4 h-4" />
-                    Contribute
+                    {hubEnabled && campaignHubMap[campaign.id] ? 'Contribute via Alumni Giving' : 'Contribute'}
                   </button>
                 )}
               </div>
