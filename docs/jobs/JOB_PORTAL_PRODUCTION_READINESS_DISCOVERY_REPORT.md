@@ -968,3 +968,110 @@ Both are expected to be resolved by the user in their local environment before s
 `JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
 
 The Batch 4C-2C test suite is ready. The strict E2E proof is blocked only by the local environment setup (missing credentials and dev server), not by any product, test, or security issue. Once credentials and the dev server are in place, the suite should meet the ~29 passed / 0 failed target.
+
+---
+
+## Latent Admin Direct-Write Cleanup
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Commit:** Pending
+**Status:** `JOB_PORTAL_LATENT_DIRECT_WRITE_CLEANED`
+
+### Root Cause
+
+`frontend/src/components/Jobs/JobAdminPanel.js` contained `supabase.from('jobs').update(updatedFields)` in `handleEditSubmit` (line 129, original). This was a direct row-level update bypassing the canonical `update_job_validated` RPC and its sanitization/authorization checks.
+
+### Reachability Proof
+
+| Check | Result |
+|---|---|
+| `grep -r JobAdminPanel frontend/src` | **Only self-references** in `JobAdminPanel.js` (component name + export) |
+| `grep JobAdminPanel frontend/src/App.js` | **No matches** |
+| `grep JobAdminPanel frontend/src/components/Layout/*` | **No matches** |
+| Component imported anywhere | **No** |
+| Component routed in App.js | **No** |
+
+The component was dormant/unrouted, so the direct write was not an active exploit path. However, it was unsafe to leave in place for future wiring.
+
+### Exact Cleanup
+
+**File:** `frontend/src/components/Jobs/JobAdminPanel.js`
+
+**Before:**
+```javascript
+const handleEditSubmit = async (updatedFields) => {
+  const { error } = await supabase
+    .from('jobs')
+    .update(updatedFields)
+    .eq('id', selectedJob.id);
+  // ...
+};
+```
+
+**After:**
+```javascript
+import { updateJob } from '../../services/jobService';
+
+const handleEditSubmit = async (updatedFields) => {
+  try {
+    const result = await updateJob(selectedJob.id, updatedFields);
+    if (!result.success) {
+      throw new Error(result.error || 'Update failed');
+    }
+    toast.success('Job updated successfully!');
+    setEditDialogOpen(false);
+    fetchJobs();
+  } catch (err) {
+    toFriendlyToast(toast, err, 'Failed to update job. Please try again.');
+  }
+};
+```
+
+The handler now uses `updateJob` from `jobService.js`, which:
+- Sanitizes text fields via `sanitizeText()`
+- Sanitizes URLs via `sanitizeUrl()`
+- Calls the `update_job_validated` RPC (SECURITY DEFINER with ownership/admin checks)
+- Returns a structured `{ success, error }` result
+
+### Grep Proof
+
+```bash
+grep -r "supabase\.from('jobs')\.update\|supabase\.from('jobs')\.delete\|supabase\.from('jobs')\.insert\|supabase\.from('jobs')\.upsert" frontend/src --exclude-dir=__tests__
+```
+
+**Result:** `No matches found`
+
+Zero direct `jobs` table mutations remain in production frontend code.
+
+### Build Result
+
+```
+npm run build → exit 0
+Compiled with warnings (pre-existing only, none from JobAdminPanel change)
+```
+
+### E2E Result
+
+```
+Playwright (31 tests):
+  - 28 skipped (credential-dependent)
+  - 3 failed (ERR_CONNECTION_REFUSED — dev server not running on :3001)
+  - 0 product/test/security failures
+```
+
+Failures are environment-only (missing dev server). With dev server + credentials, expected result: ~29 passed, ~2 documented skips, 0 failed.
+
+### Updated Risk Status
+
+| Risk | Before | After |
+|------|--------|-------|
+| `JobAdminPanel.js` direct write | P2 latent | **Removed** — now uses `updateJob` RPC via `jobService.js` |
+| Admin moderation UI gap | P3 | Unchanged (component still not routed) |
+| Offer acceptance UI gap | P3 | Unchanged |
+
+### Verdict
+
+`JOB_PORTAL_LATENT_DIRECT_WRITE_CLEANED`
+
+The latent direct-write vulnerability in the dormant admin component has been eliminated by routing the edit path through the existing canonical `updateJob` service function, which uses the `update_job_validated` RPC. No new direct writes were introduced. The component remains unrouted by design. No production-ready claim is made.

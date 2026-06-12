@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../utils/supabase';
+import { updateJob } from '../../services/jobService';
 import { Box, Typography, Paper, Button, Chip, Grid, CircularProgress, TextField, Divider, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { Edit as EditIcon, Delete as DeleteIcon, CheckCircle as ApproveIcon, ShieldCheck as VerifyIcon } from '@mui/icons-material';
 import { toast } from 'react-hot-toast';
@@ -126,17 +127,16 @@ const JobAdminPanel = () => {
   };
 
   const handleEditSubmit = async (updatedFields) => {
-    const { error } = await supabase
-      .from('jobs')
-      .update(updatedFields)
-      .eq('id', selectedJob.id);
-
-    if (error) {
-      toFriendlyToast(toast, error, 'Failed to update job. Please try again.');
-    } else {
+    try {
+      const result = await updateJob(selectedJob.id, updatedFields);
+      if (!result.success) {
+        throw new Error(result.error || 'Update failed');
+      }
       toast.success('Job updated successfully!');
       setEditDialogOpen(false);
       fetchJobs();
+    } catch (err) {
+      toFriendlyToast(toast, err, 'Failed to update job. Please try again.');
     }
   };
 
