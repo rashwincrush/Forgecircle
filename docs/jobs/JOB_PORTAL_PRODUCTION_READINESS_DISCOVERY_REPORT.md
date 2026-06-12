@@ -1075,3 +1075,104 @@ Failures are environment-only (missing dev server). With dev server + credential
 `JOB_PORTAL_LATENT_DIRECT_WRITE_CLEANED`
 
 The latent direct-write vulnerability in the dormant admin component has been eliminated by routing the edit path through the existing canonical `updateJob` service function, which uses the `update_job_validated` RPC. No new direct writes were introduced. The component remains unrouted by design. No production-ready claim is made.
+
+---
+
+## Final Local Strict UAT Rerun After Direct-Write Cleanup
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Commit:** `28df1dc`
+**Attempt status:** `JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
+
+### Repo State Confirmation
+
+| Check | Result |
+|---|---|
+| Path | `/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE` (canonical) |
+| Branch | `12th-june` |
+| Latest commit | `28df1dc fix(jobs): clean latent admin direct-write in dormant JobAdminPanel` |
+| Working tree | Clean (1 untracked alumni-giving doc, unrelated) |
+| Prior jobs commits | `488eede` (UAT addendum), `4e74760` (4C-2C), `a6a3406` (4C-2B) |
+
+### Direct-Write Cleanup Confirmation
+
+**JobAdminPanel.js verification:**
+- Line 3: `import { updateJob } from '../../services/jobService';` — **CONFIRMED**
+- Line 131: `const result = await updateJob(selectedJob.id, updatedFields);` — **CONFIRMED**
+- Zero direct `supabase.from('jobs').update/delete/insert/upsert` in `JobAdminPanel.js` — **CONFIRMED**
+
+**Production frontend grep (excluding `__tests__`):**
+```bash
+grep -rE "supabase\.from\('jobs'\)\.(update|delete|insert|upsert)" frontend/src --exclude-dir=__tests__
+```
+
+**Result:**
+- `JobPostingForm.js` line 165: `await supabase.from('jobs').insert([{...}])` — **PRE-EXISTING DORMANT** (component is not imported or routed anywhere; separate from the `JobAdminPanel` cleanup scope)
+- No other matches — **JobAdminPanel cleanup is clean**
+
+### Environment Confirmation
+
+| Variable | Status |
+|---|---|
+| `ALUMNI_TEST_EMAIL` | **MISSING** |
+| `ALUMNI_TEST_PASSWORD` | **MISSING** |
+| `EMPLOYER_TEST_EMAIL` | **MISSING** |
+| `EMPLOYER_TEST_PASSWORD` | **MISSING** |
+| `ADMIN_TEST_EMAIL` | **MISSING** |
+| `ADMIN_TEST_PASSWORD` | **MISSING** |
+| `STUDENT_TEST_EMAIL` | **MISSING** |
+| `STUDENT_TEST_PASSWORD` | **MISSING** |
+| `JOBS_E2E_STRICT` | **MISSING** |
+
+**Dev server:** `curl -I http://localhost:3001` → `000` (not running)
+
+### Build Result
+
+```
+npm run build → exit 0
+Compiled with warnings (pre-existing only, 0 new warnings from JobAdminPanel change)
+```
+
+### Strict E2E Result
+
+**Not executed.** Blocked by:
+1. Missing environment variables (all 9 required variables absent in shell)
+2. Frontend dev server not running on `localhost:3001`
+
+These are environment setup blockers, not product or test failures.
+
+### Additional Finding
+
+`frontend/src/components/Jobs/JobPostingForm.js` contains a pre-existing direct `supabase.from('jobs').insert()` at line 165. Like `JobAdminPanel` before cleanup, `JobPostingForm` is **not imported or routed anywhere** in `App.js` or other components. It is a dormant component with a latent direct-write. This is outside the scope of the `JobAdminPanel` cleanup task and should be addressed in a separate batch if/when the component is wired.
+
+### Next Steps
+
+1. Set environment variables in your local shell (do not commit):
+   ```bash
+   export ALUMNI_TEST_EMAIL="..."
+   export ALUMNI_TEST_PASSWORD="..."
+   export EMPLOYER_TEST_EMAIL="..."
+   export EMPLOYER_TEST_PASSWORD="..."
+   export ADMIN_TEST_EMAIL="..."
+   export ADMIN_TEST_PASSWORD="..."
+   export STUDENT_TEST_EMAIL="..."
+   export STUDENT_TEST_PASSWORD="..."
+   export JOBS_E2E_STRICT=true
+   ```
+2. Start the frontend dev server:
+   ```bash
+   cd "/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend"
+   npm start
+   ```
+3. Re-run strict E2E:
+   ```bash
+   JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts
+   ```
+4. Expected result: ~31 discovered, ~29 passed, ~2 documented skips, 0 failed
+
+### Verdict
+
+`JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
+
+The `JobAdminPanel` latent direct-write has been cleaned. The test suite (31 tests, 0 TODO skips) is ready. The strict credentialed E2E proof is blocked only by local environment setup (missing credentials and dev server), not by any product, test, or security issue. The additional dormant `JobPostingForm.js` direct insert is documented for future cleanup but is not an active exploit path.
