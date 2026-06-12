@@ -1463,3 +1463,74 @@ These are local environment setup issues, not product defects.
    ```
 3. Re-run: `JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts`
 4. Expected: ~31 discovered, ~29 passed, ~2 documented skips, 0 failed
+
+---
+
+## Critical Finding: Missing Admin Job Moderation RPC Functions
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Status:** `MIGRATION_GAP_IDENTIFIED_AND_FIX_CREATED`
+
+### Screenshot Evidence
+
+User provided browser screenshot showing admin moderation panel at `localhost:3001/admin/settings` with console error:
+```
+POST https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/admin_set_job_approval 404 Not Found
+```
+
+### Root Cause
+
+Three critical admin job moderation RPC functions exist in `schema.sql` but **were never captured as migrations**:
+
+| Function | In schema.sql | In migrations | Status |
+|---|---|---|---|
+| `admin_set_job_approval` (2 overloads) | Yes (lines 2357-2435) | **No** | **MISSING** |
+| `admin_delete_job` | Yes (lines 1088-1130) | **No** | **MISSING** |
+| `admin_toggle_job_verification` | Yes (lines 2640-2692) | **No** | **MISSING** |
+
+**Grant-only migrations exist** (`20260607_sec001_batch_1b_revoke_anon_admin_security_functions.sql`) that reference these functions via `GRANT EXECUTE` and `REVOKE EXECUTE`, but no migration actually **creates** them.
+
+### Impact
+
+- Admin moderation UI shows "Failed to approve job" toast (as seen in screenshot)
+- All approve/reject/verify/delete actions in admin job moderation fail with 404
+- E2E test `admin can approve and reject a job via RPC` fails (was already failing due to login, but this would also fail even after login fix)
+
+### Fix Created
+
+**Migration file:** `supabase/migrations/20260613_add_missing_admin_job_rpc_functions.sql`
+
+Contains:
+1. `admin_delete_job(uuid)` — hard-delete job with dependent cleanup
+2. `admin_toggle_job_verification(uuid, boolean)` — toggle verification flag
+3. `admin_set_job_approval(uuid, boolean, boolean)` — wrapper overload
+4. `admin_set_job_approval(uuid, boolean, boolean, text)` — main implementation with approval_status update, is_active logic, and activity_logs insert
+
+All functions include:
+- `SECURITY DEFINER`
+- Role checks (`admin`, `super_admin`)
+- `FOR UPDATE` row locks
+- `activity_logs` / `admin_actions` audit inserts
+- `GRANT EXECUTE TO authenticated`
+
+### Next Step
+
+Apply the migration to remote Supabase project:
+```bash
+supabase db push
+# or via Supabase dashboard SQL editor
+```
+
+### Build Result After Migration Creation
+
+```
+npm run build → exit 0
+Compiled with warnings (pre-existing only, 0 new warnings)
+```
+
+### Verdict
+
+`MIGRATION_GAP_IDENTIFIED_AND_FIX_CREATED`
+
+No production-ready claim is made. No push or deploy.
