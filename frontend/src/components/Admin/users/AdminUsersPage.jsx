@@ -87,7 +87,15 @@ export default function AdminUsersPage() {
   const rows = data?.rows || [];
   const totalCount = data?.totalCount;
 
-  const deriveMentorStatus = (user) => (user.mentor_profile_status || user.mentor_status || 'pending');
+  const deriveMentorStatus = (user) => {
+    // Only alumni can be mentors; other roles should show no mentor status
+    if (user.role !== 'alumni') return null;
+    // If there's an actual mentor record, return its status
+    if (user.mentor_profile_status) return user.mentor_profile_status;
+    if (user.mentor_status) return user.mentor_status;
+    // No mentor application exists — not "pending", just not set
+    return null;
+  };
 
   // Client-side filters for role, status (including deleted), and mentorship statuses.
   // This makes the grid behavior deterministic even if server-side filters change.
@@ -119,9 +127,14 @@ export default function AdminUsersPage() {
 
     // Filter by mentor status (client-side only)
     if (filters.mentorStatus && filters.mentorStatus !== 'all') {
-      const userMentorStatus = deriveMentorStatus(u).toLowerCase();
-      if (userMentorStatus !== filters.mentorStatus.toLowerCase()) {
-        return false;
+      const userMentorStatus = deriveMentorStatus(u);
+      if (filters.mentorStatus === 'not_set') {
+        if (userMentorStatus !== null) return false;
+      } else {
+        const normalized = userMentorStatus ? userMentorStatus.toLowerCase() : 'not_set';
+        if (normalized !== filters.mentorStatus.toLowerCase()) {
+          return false;
+        }
       }
     }
 

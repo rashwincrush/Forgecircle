@@ -18,6 +18,7 @@ const STATUS_OPTIONS = [
 
 const MENTOR_STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
+  { value: 'not_set', label: 'Not set' },
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
