@@ -52,6 +52,7 @@ const Navigation = () => {
     const role = getUserRole();
     return allMenuItems.filter(item => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
+      if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(role)) return false;
       if (item.flag && !featureFlags?.[item.flag]) return false;
       return hasPermission(item.permission);
     });
@@ -207,7 +208,7 @@ const Navigation = () => {
               <CogIcon className="w-5 h-5 mr-3" />
               Profile Settings
             </Link>
-            {isAdmin && (
+            {isAdmin && featureFlags?.admin_console_enabled !== false && (
               <Link
                 to="/admin/settings"
                 data-testid="nav-admin-settings"
@@ -216,6 +217,17 @@ const Navigation = () => {
               >
                 <ShieldCheckIcon className="w-5 h-5 mr-3" />
                 Admin Settings
+              </Link>
+            )}
+            {isAdmin && featureFlags?.alumni_giving_enabled && (
+              <Link
+                to="/admin/alumni-giving"
+                data-testid="nav-mobile-admin-alumni-giving"
+                onClick={() => setOpen(false)}
+                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
+              >
+                <ClipboardDocumentCheckIcon className="w-5 h-5 mr-3" />
+                Giving & Contributions
               </Link>
             )}
             <button
