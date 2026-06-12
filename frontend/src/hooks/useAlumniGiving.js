@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createAlumniGivingItem,
   getAlumniGivingItemsForEntity,
-  listActiveAlumniGivingItems,
   listActiveAlumniGivingItemsWithStats,
   listAllAlumniGivingItems,
   getAlumniGivingItemById,
@@ -17,8 +16,6 @@ import {
   getMyAlumniGivingContributions,
   getAlumniGivingAdminQueue,
   createAlumniGivingItemLink,
-  fetchItemLinks,
-  fetchEntityLinks,
   inventoryLegacyAlumniGivingData,
   backfillLegacyEventPayments,
   backfillLegacyGroupCampaigns,

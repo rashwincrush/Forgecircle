@@ -6,9 +6,8 @@ import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import {
   useActiveAlumniGivingItems,
   itemPurposeTypeLabels,
-  itemStatusLabels,
 } from '../hooks/useAlumniGiving';
-import { HeartHandshake, ArrowRight, Target, Users, Calendar } from 'lucide-react';
+import { HeartHandshake, ArrowRight, Target, Calendar } from 'lucide-react';
 
 export default function AlumniGivingPage() {
   const { user, profile } = useAuth();

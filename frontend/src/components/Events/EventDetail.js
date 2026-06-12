@@ -24,6 +24,7 @@ import {
   paymentStatusColors,
 } from '../../hooks/usePayments';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
+import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -77,6 +78,9 @@ const EventDetail = () => {
   const submitPaymentMutation = useSubmitEventPayment();
   const { data: featureFlags } = useFeatureFlags();
   const mockPaymentsEnabled = !!(featureFlags?.mock_payments_enabled || featureFlags?.payments_mock_mode_enabled);
+  const hubEnabled = !!featureFlags?.alumni_giving_enabled;
+  const { data: hubItems } = useAlumniGivingItemsForEntity('event', id);
+  const hasHubItem = hubEnabled && (hubItems || []).length > 0;
 
   const isPaidEvent = !!paymentInfo && paymentInfo.payment_mode !== 'none';
   const paymentStatus = myPaymentRecord?.status || 'not_required';
@@ -949,7 +953,7 @@ const EventDetail = () => {
                 </div>
 
                 {/* Payment Section for Paid Events */}
-                {isPaidEvent && user && (
+                {isPaidEvent && user && !hasHubItem && (
                   <div className="bg-gray-50 p-4 rounded-lg border">
                     <h3 className="font-bold text-lg mb-3 text-center">Payment</h3>
 
@@ -1057,6 +1061,18 @@ const EventDetail = () => {
                         )}
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* P0I: Alumni Giving redirect for paid events with hub item */}
+                {hasHubItem && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                    <p className="text-sm text-blue-800 font-medium">
+                      Event contributions are now managed via Alumni Giving.
+                    </p>
+                    <p className="text-xs text-blue-600 mt-1">
+                      Please use the Alumni Giving links below to contribute. Legacy payment records remain available for reference.
+                    </p>
                   </div>
                 )}
 

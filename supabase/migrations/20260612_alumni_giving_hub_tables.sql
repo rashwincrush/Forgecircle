@@ -168,7 +168,7 @@ CREATE UNIQUE INDEX idx_alumni_giving_contributions_active_unique
 
 CREATE TABLE public.alumni_giving_audit_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  giving_item_id uuid NOT NULL REFERENCES public.alumni_giving_items(id) ON DELETE CASCADE,
+  giving_item_id uuid REFERENCES public.alumni_giving_items(id) ON DELETE CASCADE,
   contribution_id uuid REFERENCES public.alumni_giving_contributions(id) ON DELETE CASCADE,
   actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   actor_role text,

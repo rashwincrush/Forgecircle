@@ -237,7 +237,13 @@ BEGIN
               purpose_type = 'event_fee',
               goal_amount = COALESCE(v_settings.amount, v_hub_item.goal_amount),
               currency = COALESCE(v_settings.currency, v_hub_item.currency, 'INR'),
-              payment_mode = COALESCE(v_settings.payment_mode::public.alumni_giving_payment_mode, v_hub_item.payment_mode, 'manual'),
+              payment_mode = COALESCE(
+                CASE 
+                  WHEN v_settings.payment_mode::text = 'provider' THEN 'manual'::public.alumni_giving_payment_mode
+                  ELSE v_settings.payment_mode::text::public.alumni_giving_payment_mode
+                END,
+                v_hub_item.payment_mode, 'manual'
+              ),
               manual_instructions = COALESCE(v_settings.manual_instructions, v_hub_item.manual_instructions),
               reference_label = COALESCE(v_settings.reference_label, v_hub_item.reference_label, 'Transaction Reference / UTR'),
               requires_proof = COALESCE(v_settings.requires_proof, v_hub_item.requires_proof, true),
@@ -273,7 +279,13 @@ BEGIN
             'event_fee',
             v_settings.amount,
             COALESCE(v_settings.currency, 'INR'),
-            COALESCE(v_settings.payment_mode::public.alumni_giving_payment_mode, 'manual'),
+            COALESCE(
+              CASE 
+                WHEN v_settings.payment_mode::text = 'provider' THEN 'manual'::public.alumni_giving_payment_mode
+                ELSE v_settings.payment_mode::text::public.alumni_giving_payment_mode
+              END,
+              'manual'
+            ),
             v_settings.manual_instructions,
             COALESCE(v_settings.reference_label, 'Transaction Reference / UTR'),
             COALESCE(v_settings.requires_proof, true),
@@ -398,7 +410,7 @@ BEGIN
         'contributions_skipped', v_contributions_skipped,
         'errors', v_errors
       ),
-      'rpc'
+      'historical_backfill'
     );
   END IF;
 
@@ -501,7 +513,7 @@ BEGIN
             'manual',
             COALESCE(v_campaign.compliance_disclaimer, v_default_disclaimer),
             COALESCE(v_campaign.allow_anonymous, false),
-            COALESCE(v_campaign.status, 'draft')::public.alumni_giving_item_status,
+            COALESCE(v_campaign.status::text, 'draft')::public.alumni_giving_item_status,
             v_campaign.starts_at,
             v_campaign.ends_at,
             auth.uid(),
@@ -605,7 +617,7 @@ BEGIN
         'contributions_skipped', v_contributions_skipped,
         'errors', v_errors
       ),
-      'rpc'
+      'historical_backfill'
     );
   END IF;
 

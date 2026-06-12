@@ -22,7 +22,7 @@ import {
 import { toast } from 'react-hot-toast';
 import {
   CheckCircle, XCircle, Ban, ClipboardCheck, Loader2, AlertTriangle, EyeOff, Plus,
-  Link as LinkIcon, Target, Users, Calendar,
+  Link as LinkIcon,
 } from 'lucide-react';
 
 const statusFilters = [

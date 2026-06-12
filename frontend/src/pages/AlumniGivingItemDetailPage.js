@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useApproval } from '../hooks/useApproval';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
@@ -20,7 +20,6 @@ import {
   AlertTriangle,
   CheckCircle,
   EyeOff,
-  Eye,
   Loader2,
 } from 'lucide-react';
 

@@ -121,6 +121,24 @@ const PaymentVerificationQueue = () => {
         </div>
       </div>
 
+      {/* P0I: Alumni Giving redirect banner */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+        <ArrowPathIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-blue-800">
+          <p className="font-medium mb-1">Contribution verification is now managed in Alumni Giving</p>
+          <p>
+            Legacy event payment records remain available for compatibility.
+            New contributions should be verified through the Alumni Giving verification queue.
+          </p>
+          <button
+            onClick={() => window.location.href = '/admin/alumni-giving/verification'}
+            className="mt-2 text-blue-700 font-medium hover:underline"
+          >
+            Go to Alumni Giving Verification Queue &rarr;
+          </button>
+        </div>
+      </div>
+
       {/* Event Selector */}
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">Select Event</label>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   useCampaign,
   useCampaignStats,
@@ -14,6 +15,7 @@ import {
   contributionStatusLabels,
   contributionStatusColors,
 } from '../../hooks/useCampaigns';
+import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import {
@@ -41,6 +43,10 @@ export default function CampaignDetail() {
   const submitMutation = useSubmitCampaignContribution();
   const verifyMutation = useVerifyCampaignContribution();
   const confirmMutation = useConfirmCampaignContribution();
+
+  const hubEnabled = useFeatureFlag('alumni_giving_enabled');
+  const { data: hubItems } = useAlumniGivingItemsForEntity('group', campaignId);
+  const hasHubItem = hubEnabled && (hubItems || []).length > 0;
 
   const [amount, setAmount] = useState('');
   const [contributorNote, setContributorNote] = useState('');
@@ -278,80 +284,104 @@ export default function CampaignDetail() {
       {/* Contribute CTA */}
       {isActive && !myContribution && (
         <div className="bg-white rounded-lg border shadow-sm p-5 mb-6">
-          {!showContribute ? (
-            <button
-              onClick={() => setShowContribute(true)}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <HeartHandshake className="w-5 h-5" />
-              Contribute to this Campaign
-            </button>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <h3 className="font-semibold text-gray-900">Submit Contribution</h3>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Amount (INR) *</label>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  required
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="e.g., 1000"
-                />
+          {hasHubItem ? (
+            <div className="space-y-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-sm text-blue-800 font-medium">
+                  Campaign contributions are now managed via Alumni Giving.
+                </p>
+                <p className="text-xs text-blue-600 mt-1">
+                  Please use the Alumni Giving link below to contribute. Legacy contribution records remain available for reference.
+                </p>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Reference / UTR / Note
-                </label>
-                <input
-                  type="text"
-                  value={proofReference}
-                  onChange={(e) => setProofReference(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Transaction reference or note"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Personal Note (optional)</label>
-                <textarea
-                  rows={2}
-                  value={contributorNote}
-                  onChange={(e) => setContributorNote(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="A short message with your contribution"
-                />
-              </div>
-              {campaign.allow_anonymous && (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={isAnonymous}
-                    onChange={(e) => setIsAnonymous(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <span className="text-sm text-gray-700">Contribute anonymously</span>
-                </div>
+              {hubItems?.[0] && (
+                <Link
+                  to={`/alumni-giving/${hubItems[0].id}`}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <HeartHandshake className="w-5 h-5" />
+                  Contribute via Alumni Giving
+                </Link>
               )}
-              <div className="flex gap-3">
+            </div>
+          ) : (
+            <>
+              {!showContribute ? (
                 <button
-                  type="button"
-                  onClick={() => setShowContribute(false)}
-                  className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  onClick={() => setShowContribute(true)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  Cancel
+                  <HeartHandshake className="w-5 h-5" />
+                  Contribute to this Campaign
                 </button>
-                <button
-                  type="submit"
-                  disabled={submitMutation.isPending}
-                  className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
-                >
-                  {submitMutation.isPending ? 'Submitting...' : 'Submit'}
-                </button>
-              </div>
-            </form>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <h3 className="font-semibold text-gray-900">Submit Contribution</h3>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Amount (INR) *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      required
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="e.g., 1000"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Reference / UTR / Note
+                    </label>
+                    <input
+                      type="text"
+                      value={proofReference}
+                      onChange={(e) => setProofReference(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Transaction reference or note"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Personal Note (optional)</label>
+                    <textarea
+                      rows={2}
+                      value={contributorNote}
+                      onChange={(e) => setContributorNote(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="A short message with your contribution"
+                    />
+                  </div>
+                  {campaign.allow_anonymous && (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={isAnonymous}
+                        onChange={(e) => setIsAnonymous(e.target.checked)}
+                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <span className="text-sm text-gray-700">Contribute anonymously</span>
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowContribute(false)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitMutation.isPending}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+                    >
+                      {submitMutation.isPending ? 'Submitting...' : 'Submit'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </>
           )}
         </div>
       )}
