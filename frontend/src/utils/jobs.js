@@ -8,6 +8,23 @@ export const coalesceAppUrl = (j) => {
   return a || b || c || '';
 };
 
+/**
+ * Validate that a URL is safe for external navigation.
+ * Only http: and https: schemes are allowed.
+ * Blocks javascript:, data:, vbscript:, file:, etc.
+ */
+export const isSafeExternalUrl = (url) => {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch (_) {
+    return false;
+  }
+};
+
 export const getSourceType = (j) => {
   const st = j?.source_type;
   if (st === 'quick_link' || st === 'in_app') return st;

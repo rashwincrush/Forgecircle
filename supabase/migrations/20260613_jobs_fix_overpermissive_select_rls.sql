@@ -1,0 +1,34 @@
+-- Batch 4C-1R: Fix overly permissive jobs_select_only_non_rejected RLS policy
+--
+-- Problem:
+--   The `jobs_select_only_non_rejected` policy was PERMISSIVE and returned true
+--   for any non-rejected authenticated user. In PostgreSQL RLS, if any permissive
+--   policy returns true, access is granted (subject to restrictive policies).
+--   This allowed any authenticated non-rejected user to read ANY job row,
+--   including pending, closed, or other employers' private jobs.
+--
+-- Existing guard already in place:
+--   `block_rejected_on_jobs` is a RESTRICTIVE policy that already blocks
+--   rejected users on ALL commands (SELECT, INSERT, UPDATE, DELETE).
+--   Therefore, the rejected-user-blocking behavior is preserved without
+--   `jobs_select_only_non_rejected`.
+--
+-- Remaining PERMISSIVE SELECT policies that cover all legitimate read paths:
+--   - "Admins can view all jobs"        (admin / super_admin via profiles.role)
+--   - "admin_select_all_jobs"           (admin via fc_is_admin())
+--   - "jobs_select_owner"               (job owners: posted_by, created_by, user_id)
+--   - "jobs_select_public_open"         (approved, active, non-expired public jobs)
+--   - "jobs_select_applied"             (jobs the user has applied to)
+--
+-- After this change:
+--   - Rejected users are still blocked by block_rejected_on_jobs
+--   - Admins can still read all jobs
+--   - Employers can still read their own jobs (any status)
+--   - Applicants can still read jobs they applied to
+--   - Authenticated users can still read approved/open/public jobs
+--   - Employers CANNOT read/edit another employer's non-public jobs
+--   - Students/alumni CANNOT read pending/closed/private jobs they don't own or apply to
+--
+-- Migration is idempotent: DROP POLICY IF EXISTS
+
+DROP POLICY IF EXISTS "jobs_select_only_non_rejected" ON "public"."jobs";
