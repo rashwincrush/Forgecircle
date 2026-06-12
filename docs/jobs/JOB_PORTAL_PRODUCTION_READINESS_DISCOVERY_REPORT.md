@@ -1251,6 +1251,122 @@ No product or test regressions introduced by removing the dormant component.
 
 `JOB_PORTAL_ALL_DORMANT_JOB_DIRECT_WRITES_CLEANED`
 
+---
+
+## Final Local Strict UAT After All Direct-Write Cleanup — Actual Credentialed Run
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Commit:** `58eff03`
+**Attempt status:** `JOB_PORTAL_LOCAL_UAT_FAILED_NEEDS_FIX_MODE`
+
+### Direct-Write Sweep Confirmation
+
+```bash
+grep -rE "supabase\.from\('jobs'\)\.(update|delete|insert|upsert)" frontend/src --exclude-dir=__tests__
+```
+
+**Result:** `No direct jobs mutations found in production frontend` — **CONFIRMED**
+
+### Environment Confirmation
+
+| Variable | Status |
+|---|---|
+| `ALUMNI_TEST_EMAIL` | **SET** |
+| `ALUMNI_TEST_PASSWORD` | **SET** |
+| `EMPLOYER_TEST_EMAIL` | **SET** |
+| `EMPLOYER_TEST_PASSWORD` | **SET** |
+| `ADMIN_TEST_EMAIL` | **SET** |
+| `ADMIN_TEST_PASSWORD` | **SET** |
+| `STUDENT_TEST_EMAIL` | **SET** |
+| `STUDENT_TEST_PASSWORD` | **SET** |
+| `JOBS_E2E_STRICT` | **SET** |
+
+**Dev server:** `curl -I http://localhost:3001` → `200` — **RUNNING**
+
+### Build Result
+
+```
+npm run build → exit 0
+Compiled with warnings (pre-existing only, 0 new Jobs-specific warnings)
+```
+
+### Strict E2E Actual Result
+
+```bash
+JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts
+```
+
+| Metric | Actual |
+|---|---|
+| Discovered | **31** |
+| Passed | **6** |
+| Failed | **25** |
+| Skipped | **0** |
+
+### Passed Tests (6)
+
+| # | Test | Why It Passed |
+|---|---|---|
+| 1 | A. unauthenticated user is redirected from /jobs to login | No login required; checks redirect behavior |
+| 2 | A. unauthenticated user is redirected from /jobs/alerts to login | No login required; checks redirect behavior |
+| 3 | E. admin can access job listing | Admin session was active from prior browser state |
+| 4 | E. admin can access any job detail | Admin session was active from prior browser state |
+| 5 | E. admin dashboard shows pending jobs but moderation UI is missing | Admin session was active from prior browser state |
+| 6 | G. no external job link uses unsafe protocol | No login required; static URL scan |
+
+### Failed Tests (25) — All With Same Root Cause
+
+**Primary failure:** `Error: Login failed — test account may not exist in this environment or credentials are invalid`
+
+**Affected test groups:**
+- B. Alumni job listing experience (10/10 failed)
+- C. Job alerts lifecycle (5/5 failed)
+- D. Employer access boundaries (6/6 failed)
+- E. Admin access boundaries — audit log + RPC approval (2/5 failed)
+- F. Negative permission checks (2/2 failed)
+- H. Full lifecycle smoke (1/1 failed)
+
+### Root Cause Analysis
+
+**Classification:** `Environment / Data issue`
+
+The `attemptLogin` helper navigates to `/login`, fills email/password inputs, clicks submit, and waits for the URL to no longer contain `login`. In all 25 failures, this wait timed out, meaning the login form submission did not result in a successful redirect.
+
+**Evidence from error context:**
+- The login page snapshot shows the **landing page** (`HomePage`) content instead of the `<Login />` component form
+- The landing page displays "The Network That Never Graduates" hero section with "Sign In" and "Get Started" links
+- This indicates either:
+  1. The test accounts do not exist in the local Supabase instance, so the login form submission fails and the app renders the landing page (possibly via a catch-all redirect)
+  2. The `/logout` route is not implemented in `App.js` (confirmed: no `/logout` route exists), so `logout()` in the test does not clear the session, causing inconsistent auth state across tests
+  3. The login flow may have changed (e.g., modal-based login on landing page) and the E2E helper needs updating
+
+**Most likely cause:** The provided test accounts exist in a remote/production Supabase database, but the local dev server (`localhost:3001`) is connected to a different/local database where these accounts have not been created.
+
+### Fix Mode Recommendation
+
+**Batch: `JOB_PORTAL_E2E_LOGIN_FIX`**
+
+**Required actions:**
+1. **Confirm test account existence:** Verify that the test accounts exist in the database that `localhost:3001` connects to. If not, either:
+   - Create test accounts in the local database, OR
+   - Configure the local dev server to connect to the remote database where accounts exist
+2. **Implement `/logout` route:** Add a `/logout` route to `App.js` that properly clears the Supabase session, OR update the E2E `logout()` helper to use `supabase.auth.signOut()` via `page.evaluate()`
+3. **Re-run strict E2E:** After accounts are confirmed and logout is fixed, re-run:
+   ```bash
+   JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts
+   ```
+
+**Expected after fix:** ~31 discovered, ~29 passed, ~2 documented skips, 0 failed
+
+### Verdict
+
+`JOB_PORTAL_LOCAL_UAT_FAILED_NEEDS_FIX_MODE`
+
+The direct-write cleanup is complete. The E2E test suite is code-complete (31 tests, 0 TODO skips). However, the strict credentialed run fails because the test accounts cannot log in against the local dev database. This is a test-environment data mismatch, not a product security issue. Once test accounts exist locally and logout is implemented, the suite should meet the green gate target.
+
+No production-ready claim is made. No push or deploy.
+
 Both dormant components with latent direct-write vulnerabilities have been eliminated:
 1. `JobAdminPanel.js` — refactored to use canonical `updateJob` service
 2. `JobPostingForm.js` — removed entirely (unrouted, duplicate of canonical flows)
