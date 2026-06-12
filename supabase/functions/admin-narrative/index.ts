@@ -49,10 +49,18 @@ serve(async (req) => {
       });
     }
 
+    // Fetch admin name for personalized greeting
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('first_name')
+      .eq('id', adminId)
+      .single();
+    const adminName = adminProfile?.first_name || 'Admin';
+
     // Gather admin context — use production schema columns
     const now = new Date().toISOString();
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const monthStart = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(); // ~1 month ahead
+    const monthStart = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     const [
       alumniCount,
@@ -90,9 +98,10 @@ serve(async (req) => {
     };
 
     const prompt = `You are an AI executive assistant for an alumni platform admin.
+The admin's first name is "${adminName}".
 Given the following platform metrics, return STRICT JSON only (no markdown):
 {
-  "greeting": "Warm, contextual greeting (Good morning / afternoon / evening)",
+  "greeting": "Warm, contextual greeting with the admin name (e.g. Good morning, ${adminName}!)",
   "generatedAt": "${new Date().toISOString()}",
   "sections": [
     { "type": "positive|warning|insight", "text": "1-2 sentence insight", "cta": "optional action label", "ctaLink": "/admin/..." }
@@ -104,6 +113,8 @@ Rules:
 - Use 'insight' for growth or engagement observations
 - Use 'positive' for milestones or good news
 - Keep every text under 120 characters
+- NEVER make up numbers — use only the exact counts provided below
+- Address the admin by name in the greeting
 
 Platform context: ${JSON.stringify(context)}`;
 
