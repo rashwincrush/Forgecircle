@@ -38,12 +38,12 @@ serve(async (req) => {
 
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-    // Rate limit: max 10 calls/minute per admin
+    // Rate limit: max 30 calls/minute per admin (generous for real usage + tests)
     const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
     const { count } = await supabase
       .from('ai_usage_logs').select('*', { count: 'exact', head: true })
       .eq('user_id', adminId).eq('feature', 'admin-narrative').gte('created_at', oneMinuteAgo);
-    if ((count ?? 0) >= 10) {
+    if ((count ?? 0) >= 30) {
       return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
         status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

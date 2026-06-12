@@ -20,7 +20,7 @@ const STAT_CARDS = [
     bg: 'bg-blue-50',
     border: 'border-blue-200',
     hover: 'hover:border-blue-300 hover:bg-blue-100',
-    link: '/admin/settings?tab=users',
+    link: '/admin/users',
   },
   {
     key: 'studentCount',
@@ -30,7 +30,7 @@ const STAT_CARDS = [
     bg: 'bg-green-50',
     border: 'border-green-200',
     hover: 'hover:border-green-300 hover:bg-green-100',
-    link: '/admin/settings?tab=users',
+    link: '/admin/users',
   },
   {
     key: 'pendingUsers',
@@ -40,7 +40,7 @@ const STAT_CARDS = [
     bg: 'bg-amber-50',
     border: 'border-amber-200',
     hover: 'hover:border-amber-300 hover:bg-amber-100',
-    link: '/admin/settings?tab=users',
+    link: '/admin/users',
   },
   {
     key: 'pendingJobs',
@@ -50,7 +50,7 @@ const STAT_CARDS = [
     bg: 'bg-red-50',
     border: 'border-red-200',
     hover: 'hover:border-red-300 hover:bg-red-100',
-    link: '/admin/jobs',
+    link: '/jobs',
   },
   {
     key: 'eventsThisMonth',
@@ -60,7 +60,7 @@ const STAT_CARDS = [
     bg: 'bg-purple-50',
     border: 'border-purple-200',
     hover: 'hover:border-purple-300 hover:bg-purple-100',
-    link: '/admin/events',
+    link: '/events',
   },
   {
     key: 'newThisWeek',
@@ -70,7 +70,7 @@ const STAT_CARDS = [
     bg: 'bg-indigo-50',
     border: 'border-indigo-200',
     hover: 'hover:border-indigo-300 hover:bg-indigo-100',
-    link: '/admin/settings?tab=users',
+    link: '/admin/users',
   },
 ];
 
@@ -82,16 +82,64 @@ const TYPE_STYLES = {
 
 export default function AdminNarrativeCard() {
   const { user } = useAuth();
-  const [state, setState] = useState('loading');
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [narrative, setNarrative] = useState(null);
+  const [narrativeState, setNarrativeState] = useState('idle'); // idle | loading | done | error
 
+  // Fetch stats directly from Supabase (always available, no rate limit)
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchStats();
+  }, [user?.id]);
+
+  // Fetch AI narrative separately (optional, can fail)
   useEffect(() => {
     if (!user?.id) return;
     fetchNarrative();
   }, [user?.id]);
 
+  const fetchStats = async () => {
+    setStatsLoading(true);
+    try {
+      const now = new Date().toISOString();
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const monthAhead = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      const [
+        { count: alumniCount },
+        { count: studentCount },
+        { count: pendingUsers },
+        { count: pendingJobs },
+        { count: eventsThisMonth },
+        { count: newThisWeek },
+      ] = await Promise.all([
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('alumni_verification_status', 'pending').eq('is_deleted', false),
+        supabase.from('jobs').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+        supabase.from('events').select('*', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthAhead),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
+      ]);
+
+      setStats({
+        alumniCount: alumniCount ?? 0,
+        studentCount: studentCount ?? 0,
+        pendingUsers: pendingUsers ?? 0,
+        pendingJobs: pendingJobs ?? 0,
+        eventsThisMonth: eventsThisMonth ?? 0,
+        newThisWeek: newThisWeek ?? 0,
+      });
+    } catch (err) {
+      console.error('Failed to load admin stats:', err);
+      // Stats stay null; component will show loading state for stats
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
   const fetchNarrative = async () => {
-    setState('loading');
+    setNarrativeState('loading');
     try {
       const { data, error } = await supabase.functions.invoke('admin-narrative', {
         body: { adminId: user.id },
@@ -99,44 +147,23 @@ export default function AdminNarrativeCard() {
       if (error) throw error;
       if (data?.fallback || data?.error) throw new Error(data.message || 'Narrative unavailable');
       setNarrative(data);
-      setState('done');
-    } catch {
-      setState('error');
+      setNarrativeState('done');
+    } catch (err) {
+      console.warn('Admin narrative fetch failed:', err);
+      setNarrativeState('error');
     }
   };
 
-  if (state === 'loading') {
-    return (
-      <div className="glass-card rounded-lg p-6 animate-pulse space-y-4">
-        <div className="h-5 bg-gray-200 rounded w-1/3" />
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-20 bg-gray-200 rounded-lg" />
-          ))}
-        </div>
-        <div className="h-12 bg-gray-200 rounded w-full" />
-        <div className="h-12 bg-gray-200 rounded w-full" />
-      </div>
-    );
-  }
-
-  if (state === 'error' || !narrative) {
-    return null;
-  }
-
-  const stats = narrative.stats || {};
-  const hasStats = Object.keys(stats).length > 0;
   const userName = user?.user_metadata?.first_name || user?.email?.split('@')[0] || 'Admin';
+  const greeting = narrative?.greeting || `Good morning, ${userName}`;
 
   return (
     <div className="glass-card rounded-lg p-6 space-y-4">
-      {/* Header with personalized greeting from backend */}
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">
-          {narrative.greeting || `Good morning, ${userName}`}
-        </h2>
+        <h2 className="text-lg font-semibold text-gray-900">{greeting}</h2>
         <span className="text-xs text-gray-400">
-          {narrative.generatedAt
+          {narrative?.generatedAt
             ? new Date(narrative.generatedAt).toLocaleTimeString('en-IN', {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -145,8 +172,14 @@ export default function AdminNarrativeCard() {
         </span>
       </div>
 
-      {/* Real-time stat cards — clickable */}
-      {hasStats && (
+      {/* Stat cards — always rendered, independent of AI narrative */}
+      {statsLoading ? (
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 animate-pulse">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-20 bg-gray-200 rounded-lg" />
+          ))}
+        </div>
+      ) : stats ? (
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
           {STAT_CARDS.map((card) => {
             const value = stats[card.key] ?? 0;
@@ -155,6 +188,7 @@ export default function AdminNarrativeCard() {
               <Link
                 key={card.key}
                 to={card.link}
+                data-testid={`stat-card-${card.key}`}
                 className={`
                   rounded-lg border ${card.border} ${card.bg} ${card.hover}
                   p-3 text-center transition-all duration-150 cursor-pointer
@@ -171,10 +205,29 @@ export default function AdminNarrativeCard() {
             );
           })}
         </div>
+      ) : null}
+
+      {/* AI narrative sections (optional — shown if available) */}
+      {narrativeState === 'loading' && (
+        <div className="animate-pulse space-y-2">
+          <div className="h-10 bg-gray-200 rounded w-full" />
+          <div className="h-10 bg-gray-200 rounded w-full" />
+        </div>
       )}
 
-      {/* AI-generated narrative sections (contextual insights) */}
-      {Array.isArray(narrative.sections) && narrative.sections.length > 0 && (
+      {narrativeState === 'error' && (
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+          <p className="text-sm text-gray-500">AI briefing unavailable. Stats above are real-time.</p>
+          <button
+            onClick={fetchNarrative}
+            className="text-xs text-indigo-600 hover:text-indigo-800 underline mt-1"
+          >
+            Retry AI briefing
+          </button>
+        </div>
+      )}
+
+      {narrativeState === 'done' && Array.isArray(narrative.sections) && narrative.sections.length > 0 && (
         <div className="space-y-2">
           {narrative.sections.map((section, i) => {
             const style = TYPE_STYLES[section.type] || TYPE_STYLES.insight;
@@ -201,12 +254,14 @@ export default function AdminNarrativeCard() {
         </div>
       )}
 
-      <button
-        onClick={fetchNarrative}
-        className="text-xs text-gray-400 hover:text-gray-600 underline flex items-center gap-1"
-      >
-        Refresh briefing
-      </button>
+      {narrativeState === 'done' && (
+        <button
+          onClick={fetchNarrative}
+          className="text-xs text-gray-400 hover:text-gray-600 underline flex items-center gap-1"
+        >
+          Refresh briefing
+        </button>
+      )}
     </div>
   );
 }
