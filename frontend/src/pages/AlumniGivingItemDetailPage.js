@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useApproval } from '../hooks/useApproval';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
@@ -21,6 +21,8 @@ import {
   CheckCircle,
   EyeOff,
   Loader2,
+  ShieldCheck,
+  ClipboardCheck,
 } from 'lucide-react';
 
 export default function AlumniGivingItemDetailPage() {
@@ -48,6 +50,8 @@ export default function AlumniGivingItemDetailPage() {
 
   const isEligibleContributor =
     isApproved && role === 'alumni' && user && profile?.is_active !== false && !isBlocked;
+
+  const isAdminLike = role === 'admin' || role === 'super_admin';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -321,8 +325,37 @@ export default function AlumniGivingItemDetailPage() {
         </div>
       )}
 
-      {/* Blocked message for ineligible users */}
-      {!isEligibleContributor && user && (
+      {/* Admin info card */}
+      {isAdminLike && user && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-5 mb-6">
+          <h2 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" />
+            Administrator view
+          </h2>
+          <p className="text-sm text-blue-800 mb-3">
+            Admins can review this item and verify contributions from <span className="font-medium">Giving & Contributions</span>.
+            Contributions are restricted to approved alumni by default.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/admin/alumni-giving/verification"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors"
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              Open Verification Queue
+            </Link>
+            <Link
+              to="/admin/alumni-giving"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-blue-700 border border-blue-200 text-xs font-medium rounded-md hover:bg-blue-100 transition-colors"
+            >
+              Manage Giving Items
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Blocked message for ineligible non-admin users */}
+      {!isEligibleContributor && !isAdminLike && user && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-5 text-center">
           <p className="text-gray-900 font-medium mb-1">Contribution not available</p>
           {isPending && (
@@ -335,7 +368,7 @@ export default function AlumniGivingItemDetailPage() {
             <p className="text-sm text-gray-600">Your account is blocked. You cannot contribute.</p>
           )}
           {role !== 'alumni' && isApproved && (
-            <p className="text-sm text-gray-600">Contributions are restricted to approved alumni. Your role ({role}) is not eligible by default.</p>
+            <p className="text-sm text-gray-600">Alumni Giving is currently available to approved alumni only.</p>
           )}
         </div>
       )}

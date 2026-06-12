@@ -9,11 +9,12 @@ import {
   contributionStatusColors,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
-import { ArrowLeft, HeartHandshake, AlertCircle } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, AlertCircle, ShieldCheck } from 'lucide-react';
 
 export default function MyContributionsPage() {
   const { user } = useAuth();
   const { isApproved, role } = useApproval();
+  const isAdminLike = role === 'admin' || role === 'super_admin';
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const { data: contributions, isLoading } = useMyAlumniGivingContributions();
 
@@ -41,7 +42,7 @@ export default function MyContributionsPage() {
         <p className="text-gray-600 mt-1">View your contribution history and statuses.</p>
       </div>
 
-      {!isApproved && user && (
+      {!isApproved && !isAdminLike && user && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-sm text-amber-800">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -61,17 +62,35 @@ export default function MyContributionsPage() {
         </div>
       ) : !contributions || contributions.length === 0 ? (
         <div className="bg-white rounded-lg border shadow-sm p-10 text-center">
-          <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          <p className="text-gray-900 font-medium mb-1">No contributions yet</p>
-          <p className="text-gray-500 text-sm">
-            Browse active giving campaigns and make your first contribution.
-          </p>
-          <Link
-            to="/alumni-giving"
-            className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-blue-600 hover:text-blue-700"
-          >
-            Browse Campaigns
-          </Link>
+          {isAdminLike ? (
+            <>
+              <ShieldCheck className="w-10 h-10 text-blue-400 mx-auto mb-3" />
+              <p className="text-gray-900 font-medium mb-1">Admin contributions</p>
+              <p className="text-gray-500 text-sm">
+                Administrators do not submit contributions by default. Open Giving & Contributions to manage records.
+              </p>
+              <Link
+                to="/admin/alumni-giving"
+                className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-blue-600 hover:text-blue-700"
+              >
+                Open Giving & Contributions
+              </Link>
+            </>
+          ) : (
+            <>
+              <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+              <p className="text-gray-900 font-medium mb-1">No contributions yet</p>
+              <p className="text-gray-500 text-sm">
+                Browse active giving campaigns and make your first contribution.
+              </p>
+              <Link
+                to="/alumni-giving"
+                className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-blue-600 hover:text-blue-700"
+              >
+                Browse Campaigns
+              </Link>
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-3">

@@ -7,7 +7,7 @@ import {
   useActiveAlumniGivingItems,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
-import { HeartHandshake, ArrowRight, Target, Calendar } from 'lucide-react';
+import { HeartHandshake, ArrowRight, Target, Calendar, ShieldCheck, Eye } from 'lucide-react';
 
 export default function AlumniGivingPage() {
   const { user, profile } = useAuth();
@@ -17,6 +17,8 @@ export default function AlumniGivingPage() {
 
   const isEligibleContributor =
     isApproved && role === 'alumni' && user && profile?.is_active !== false;
+
+  const isAdminLike = role === 'admin' || role === 'super_admin';
 
   if (!hubEnabled) {
     return (
@@ -36,26 +38,59 @@ export default function AlumniGivingPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Alumni Giving</h1>
           <p className="text-gray-600 mt-1">
-            Community contribution system for institutional support.
+            {isAdminLike
+              ? 'Manage giving campaigns and verify contributions.'
+              : 'Community contribution system for institutional support.'}
           </p>
         </div>
-        <Link
-          to="/alumni-giving/my-contributions"
-          className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
-          My Contributions <ArrowRight className="w-4 h-4" />
-        </Link>
+        {isEligibleContributor && (
+          <Link
+            to="/alumni-giving/my-contributions"
+            className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+          >
+            My Contributions <ArrowRight className="w-4 h-4" />
+          </Link>
+        )}
+        {isAdminLike && (
+          <Link
+            to="/admin/alumni-giving"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            Giving & Contributions
+          </Link>
+        )}
       </div>
 
-      {/* Eligibility notice */}
-      {!isEligibleContributor && user && (
+      {/* Role-aware banner */}
+      {isAdminLike && user && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-blue-800">
+          <p className="font-medium mb-1 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" />
+            Administrator view
+          </p>
+          <p>
+            You are browsing Alumni Giving as an administrator. Only approved alumni can submit contributions.
+            Use <span className="font-medium">Giving & Contributions</span> to manage items and verify submissions.
+          </p>
+        </div>
+      )}
+      {isPending && user && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-sm text-amber-800">
-          <p className="font-medium mb-1">Contribution eligibility</p>
-          {isPending && <p>Your profile is pending approval. You can browse items but cannot contribute until approved.</p>}
-          {isRejected && <p>Your profile has been rejected. You cannot contribute.</p>}
-          {role !== 'alumni' && isApproved && (
-            <p>Contributions are restricted to approved alumni. Your role ({role}) is not eligible by default.</p>
-          )}
+          <p className="font-medium mb-1">Pending approval</p>
+          <p>Your profile is pending approval. You can browse items but cannot contribute until approved.</p>
+        </div>
+      )}
+      {isRejected && user && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-sm text-red-800">
+          <p className="font-medium mb-1">Access restricted</p>
+          <p>Your profile has been rejected. You cannot contribute to giving campaigns.</p>
+        </div>
+      )}
+      {!isAdminLike && !isPending && !isRejected && !isEligibleContributor && user && (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 text-sm text-gray-700">
+          <p className="font-medium mb-1">Alumni Giving</p>
+          <p>This section is currently available to approved alumni only.</p>
         </div>
       )}
 
@@ -135,9 +170,21 @@ export default function AlumniGivingPage() {
                   <div className="flex-shrink-0">
                     <Link
                       to={`/alumni-giving/${item.id}`}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                      className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                        isEligibleContributor
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
                     >
-                      Contribute <ArrowRight className="w-4 h-4" />
+                      {isEligibleContributor ? (
+                        <>
+                          Contribute <ArrowRight className="w-4 h-4" />
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-4 h-4" /> View Details
+                        </>
+                      )}
                     </Link>
                   </div>
                 </div>
