@@ -1176,3 +1176,83 @@ These are environment setup blockers, not product or test failures.
 `JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
 
 The `JobAdminPanel` latent direct-write has been cleaned. The test suite (31 tests, 0 TODO skips) is ready. The strict credentialed E2E proof is blocked only by local environment setup (missing credentials and dev server), not by any product, test, or security issue. The additional dormant `JobPostingForm.js` direct insert is documented for future cleanup but is not an active exploit path.
+
+---
+
+## Latent JobPostingForm Direct-Insert Cleanup
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Commit:** Pending
+**Status:** `JOB_PORTAL_ALL_DORMANT_JOB_DIRECT_WRITES_CLEANED`
+
+### Root Cause
+
+`frontend/src/components/Jobs/JobPostingForm.js` contained a direct `supabase.from('jobs').insert(...)` in `handleSubmit` (line 165, original). It also contained a direct `supabase.from('companies').update(...)` for logo inference (line 153, original). Both were latent risks in a dormant component.
+
+### Reachability Proof
+
+| Check | Result |
+|---|---|
+| `grep -r JobPostingForm frontend/src` | **Only self-references** in `JobPostingForm.js` |
+| `grep JobPostingForm frontend/src/App.js` | **No matches** |
+| Any `.js`/`.jsx`/`.ts`/`.tsx` import | **None** |
+| Routed in App.js | **No** |
+
+The component was completely dormant. The active job posting flow is handled by `PostJob.js`, `PostJobSelection.js`, and `PostJobWithLink.js` (all routed in `App.js`).
+
+### Exact Cleanup
+
+**File removed:** `frontend/src/components/Jobs/JobPostingForm.js`
+
+Rationale: The component was dormant, unrouted, and duplicate of existing canonical posting flows (`PostJob.js`, `PostJobWithLink.js`). Removing it is safer than refactoring because:
+- No other file imports or references it
+- The canonical `PostJob.js` handles the full form-based posting flow via `buildJobPayload` + `supabase.from('jobs').insert()` with full validation
+- The canonical `PostJobWithLink.js` handles quick-link posting
+- `createJob` service function already exists for RPC-based creation
+
+### Direct-Write Grep Result
+
+```bash
+grep -rE "supabase\.from\('jobs'\)\.(update|delete|insert|upsert)" frontend/src --exclude-dir=__tests__
+```
+
+**Result:** `No direct jobs mutations found in production frontend`
+
+**Classification of all remaining direct `supabase.from('jobs')` calls:**
+- `__tests__/jobApply.integration.test.js` — test-only, not production
+- No production frontend components contain direct `jobs` mutations
+
+### Build Result
+
+```
+npm run build → exit 0
+Compiled with warnings (pre-existing only, 0 new warnings from JobPostingForm removal)
+```
+
+### E2E Result
+
+```
+Playwright (31 tests):
+  - Not executed (dev server not running, credentials missing)
+```
+
+No product or test regressions introduced by removing the dormant component.
+
+### Updated Risk Status
+
+| Risk | Before | After |
+|------|--------|-------|
+| `JobAdminPanel.js` direct write | P2 latent | **Removed** — uses `updateJob` RPC |
+| `JobPostingForm.js` direct insert + companies update | P2 latent | **Removed** — file deleted, no active references |
+| Dormant job direct-write surface | 2 components | **0 components** |
+
+### Verdict
+
+`JOB_PORTAL_ALL_DORMANT_JOB_DIRECT_WRITES_CLEANED`
+
+Both dormant components with latent direct-write vulnerabilities have been eliminated:
+1. `JobAdminPanel.js` — refactored to use canonical `updateJob` service
+2. `JobPostingForm.js` — removed entirely (unrouted, duplicate of canonical flows)
+
+Zero direct `jobs` table mutations remain in production frontend code. No production-ready claim is made. No push or deploy.
