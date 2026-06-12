@@ -265,9 +265,20 @@ export const AuthProvider = ({ children }) => {
         logger.log('User account is rejected');
         setRejectionStatus({ isRejected: true });
         setProfile(null); // No profile data for rejected users
+        setApprovalFlags({ approvalStatus: 'rejected', isFullyApproved: false });
       } else if (profileData) {
         logger.log('Profile fetched successfully:', profileData);
         setProfile(profileData);
+        // Synchronously set approval flags from profile to prevent the
+        // permission gap that causes ProtectedRoute to deny access.
+        const approvalStatus =
+          profileData.approval_status ||
+          profileData.alumni_verification_status ||
+          (profileData.is_approved ? 'approved' : 'pending');
+        setApprovalFlags({
+          approvalStatus: approvalStatus || null,
+          isFullyApproved: approvalStatus === 'approved',
+        });
       } else {
         // No profile exists - create a seed row from auth metadata as a fallback
         logger.log('No profile found for user; attempting to create from auth metadata');
@@ -315,8 +326,17 @@ export const AuthProvider = ({ children }) => {
                 if (created) {
                   logger.log('Created minimal profile after FK retry');
                   setProfile(created);
+                  const approvalStatus =
+                    created?.approval_status ||
+                    created?.alumni_verification_status ||
+                    (created?.is_approved ? 'approved' : 'pending');
+                  setApprovalFlags({
+                    approvalStatus: approvalStatus || null,
+                    isFullyApproved: approvalStatus === 'approved',
+                  });
                 } else {
                   setProfile(null);
+                  setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
                 }
               } catch (retryErr) {
                 logger.warn('Profile seed retry failed:', retryErr);
@@ -325,13 +345,23 @@ export const AuthProvider = ({ children }) => {
             } else {
               logger.log('Created profile from auth metadata');
               setProfile(created || null);
+              const approvalStatus =
+                created?.approval_status ||
+                created?.alumni_verification_status ||
+                (created?.is_approved ? 'approved' : 'pending');
+              setApprovalFlags({
+                approvalStatus: approvalStatus || null,
+                isFullyApproved: approvalStatus === 'approved',
+              });
             }
           } else {
             setProfile(null);
+            setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
           }
         } catch (seedErr) {
           logger.warn('Error during profile seed creation:', seedErr);
           setProfile(null);
+          setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
         }
       }
     } catch (error) {
@@ -361,15 +391,26 @@ export const AuthProvider = ({ children }) => {
           if (created) {
             logger.log('Created minimal profile after fetch error');
             setProfile(created);
+            const approvalStatus =
+              created?.approval_status ||
+              created?.alumni_verification_status ||
+              (created?.is_approved ? 'approved' : 'pending');
+            setApprovalFlags({
+              approvalStatus: approvalStatus || null,
+              isFullyApproved: approvalStatus === 'approved',
+            });
           } else {
             setProfile(null);
+            setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
           }
         } else {
           setProfile(null);
+          setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
         }
       } catch (seedErr) {
         logger.warn('Profile seed after error failed:', seedErr);
         setProfile(null);
+        setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
       }
     } finally {
       // Clear auth operation flag to allow subsequent operations
@@ -750,8 +791,17 @@ export const AuthProvider = ({ children }) => {
       setApprovalFlags(null);
       return;
     }
+    // Only set synchronously from profile when profile data is already available.
+    // When user?.id changes but profile is still being fetched, profile is null
+    // and computeApprovalFlagsFromProfile(null) returns {isFullyApproved: false},
+    // which would incorrectly strip permissions and cause ProtectedRoute to deny
+    // access. In that case we skip the sync set and let refreshApprovalFlags
+    // populate the canonical value from the backend.
+    if (profile) {
+      setApprovalFlags(computeApprovalFlagsFromProfile(profile));
+    }
     refreshApprovalFlags(user.id);
-  }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved, refreshApprovalFlags]);
+  }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved, refreshApprovalFlags, computeApprovalFlagsFromProfile]);
 
   // Realtime: listen for changes to the current user's profile so role/flags update without re-login
   useEffect(() => {

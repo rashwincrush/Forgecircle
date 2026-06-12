@@ -15,8 +15,6 @@ import {
 
 test.describe('03. Alumni Mentor Applicant', () => {
   test.beforeEach(async ({ page }) => {
-    const hasData = await hasSeedData(page);
-    test.skip(!hasData, 'Seed data not found. Run: node scripts/seed-mentorship-e2e.js');
   });
 
   test.beforeEach(async ({ page }) => {

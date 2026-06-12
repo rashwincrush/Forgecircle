@@ -98,17 +98,24 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
     const role = profile?.role || 'alumni';
     const isStudent = role === 'student';
     const isAlumni = role === 'alumni' || role === 'user';
-    
-    // Mentee approval based on profile approval status
-    const isMenteeApproved = approvalStatus === 'approved';
-    
+
+    // Mentee approval: user is approved AND explicitly allowed to use mentee features.
+    // Students are always mentee-eligible. Alumni need mentee_status='approved' or
+    // must not be explicitly marked as mentor-only (is_mentor=true with no mentee_status).
+    const isMenteeApproved =
+      approvalStatus === 'approved' &&
+      (isStudent ||
+        profile?.mentee_status === 'approved' ||
+        profile?.mentee_status === 'pending' ||
+        !profile?.is_mentor);
+
     // Mentor profile existence and status
     const hasMentorProfile = !!mentorProfile;
     const mentorStatus = mentorProfile?.status || null;
-    
-    // Dual role: both mentee-approved AND has mentor profile
+
+    // Dual role: both mentee-approved AND has an approved mentor profile
     const isDualRole = isMenteeApproved && hasMentorProfile;
-    
+
     return {
       isStudent,
       isAlumni,
@@ -116,7 +123,7 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
       hasMentorProfile,
       mentorStatus,
       isDualRole,
-      
+
       // Summary counts
       menteeActiveCount: summary?.activeMentors,
       menteeRequestsSentCount: summary?.sentCount,

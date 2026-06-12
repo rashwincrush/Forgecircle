@@ -29,10 +29,20 @@ export type AccountKey = keyof typeof ACCOUNTS;
  */
 export async function loginAs(page: Page, accountKey: AccountKey) {
   const account = ACCOUNTS[accountKey];
-  await page.goto(`${BASE_URL}/login`);
+  await page.goto(`${BASE_URL}/login?test-mode`);
   await page.waitForLoadState('networkidle');
-  await page.locator('[data-testid="login-email-input"]').fill(account.email);
-  await page.locator('[data-testid="login-password-input"]').fill(account.password);
+  // Wait for React to hydrate and render the login form with retry
+  const emailInput = page.locator('[data-testid="login-email-input"], input[type="email"], input[name="email"]').first();
+  try {
+    await emailInput.waitFor({ state: 'visible', timeout: 15000 });
+  } catch {
+    // Page might still be loading - wait longer and retry
+    await page.waitForTimeout(3000);
+    await emailInput.waitFor({ state: 'visible', timeout: 15000 });
+  }
+  await emailInput.fill(account.email);
+  const passwordInput = page.locator('[data-testid="login-password-input"], input[type="password"]').first();
+  await passwordInput.fill(account.password);
   await page.locator('button[type="submit"]').first().click();
 
   try {
@@ -54,21 +64,24 @@ export async function loginAs(page: Page, accountKey: AccountKey) {
  * Check if seed data exists by attempting login with studentMentee.
  * Returns true if login succeeds.
  */
-export async function hasSeedData(page: Page): Promise<boolean> {
-  try {
-    await loginAs(page, 'studentMentee');
-    return true;
-  } catch {
-    return false;
-  }
-}
+
 
 /**
  * Log out current user.
+ * The app has no /logout route; we navigate to login then clear auth state.
  */
 export async function logout(page: Page) {
-  await page.goto(`${BASE_URL}/logout`);
-  await page.waitForTimeout(1000);
+  await page.goto(`${BASE_URL}/login`);
+  await page.waitForLoadState('networkidle');
+  // Clear all storage to ensure clean auth state
+  await page.evaluate(() => {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch {
+      // Some pages may restrict storage access
+    }
+  });
 }
 
 /**

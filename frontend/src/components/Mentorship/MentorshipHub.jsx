@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
+import { useAuth } from '../../contexts/AuthContext.js';
 
 // Panel imports (to be created)
 import FindMentorsPanel from './panels/FindMentorsPanel';
@@ -13,85 +14,182 @@ import MentorshipSettingsPanel from './panels/MentorshipSettingsPanel';
  * Central hub for the Mentorship module.
  * Reads tab/sub/mode from URL and renders the appropriate panel.
  * Applies role-aware default tab logic.
+ *
+ * Tab guard: redirects unauthorized tabs to the user's default allowed tab.
+ * This is a UX guard only — backend RLS remains the authoritative boundary.
+ *
+ * IMPORTANT: Tab guard uses auth.profile (already loaded) instead of
+ * useMentorshipRoleContext's async mentorProfile query. The query may be
+ * null on first render, causing an incorrect redirect. profile.is_mentor
+ * and profile.mentor_status are synchronous and authoritative.
  */
 export default function MentorshipHub() {
   const [searchParams, setSearchParams] = useSearchParams();
   const roleContext = useMentorshipRoleContext();
-  
+  const auth = useAuth();
+  const profile = auth?.profile;
+
   // Read query params
   const tabParam = searchParams.get('tab');
   const sub = searchParams.get('sub');
   const mode = searchParams.get('mode');
   const highlightRequestId = searchParams.get('highlightRequestId');
   const highlightRelationshipId = searchParams.get('highlightRelationshipId');
-  
-  // Determine default tab based on role when tab param is missing
+
+  // Determine default tab based on role when tab param is missing.
+  // Uses synchronous profile fields for role checks; async summary counts
+  // for request/relationship prioritization only.
   const defaultTab = useMemo(() => {
     const {
-      isDualRole,
-      hasMentorProfile,
-      isMenteeApproved,
       menteeActiveCount,
       menteeRequestsSentCount,
       menteeRequestsReceivedCount,
     } = roleContext;
-    
+
+    const syncIsMentor = !!profile?.is_mentor;
+    const syncMentorStatus = profile?.mentor_status || null;
+    const syncMenteeStatus = profile?.mentee_status || null;
+    const syncRole = profile?.role || 'alumni';
+    const syncIsStudent = syncRole === 'student';
+    const syncApprovalStatus = profile?.approval_status || null;
+    const syncIsApproved = syncApprovalStatus === 'approved' || profile?.is_approved === true;
+
+    const syncIsMenteeApproved = syncIsApproved && (
+      syncIsStudent ||
+      syncMenteeStatus === 'approved' ||
+      syncMenteeStatus === 'pending' ||
+      !syncIsMentor
+    );
+
+    const syncHasMentorProfile = syncIsMentor && (syncMentorStatus === 'approved' || syncMentorStatus === 'pending' || syncMentorStatus === 'rejected');
+    const syncIsDualRole = syncIsMenteeApproved && syncHasMentorProfile && syncMentorStatus === 'approved';
+
     // Dual-role: prioritize requests if any pending
-    if (isDualRole) {
-      const hasPendingRequests = 
+    if (syncIsDualRole) {
+      const hasPendingRequests =
         (menteeRequestsSentCount && menteeRequestsSentCount > 0) ||
         (menteeRequestsReceivedCount && menteeRequestsReceivedCount > 0);
-      
+
       return hasPendingRequests ? 'requests' : 'mentee';
     }
-    
-    // Mentor-only: show mentees
-    if (hasMentorProfile && !isMenteeApproved) {
+
+    // Mentor-only (approved): show mentees
+    if (syncHasMentorProfile && !syncIsMenteeApproved && syncMentorStatus === 'approved') {
       return 'mentor';
     }
-    
+
     // Mentee-only: show find if no active mentors, else show mentors
-    if (isMenteeApproved && !hasMentorProfile) {
+    if (syncIsMenteeApproved && !syncHasMentorProfile) {
       const hasActiveMentors = menteeActiveCount && menteeActiveCount > 0;
       const hasSentRequests = menteeRequestsSentCount && menteeRequestsSentCount > 0;
-      
+
       return (hasActiveMentors || hasSentRequests) ? 'mentee' : 'find';
     }
-    
+
+    // Pending/rejected mentor applicant: settings only
+    if (syncHasMentorProfile && syncMentorStatus && syncMentorStatus !== 'approved') {
+      return 'settings';
+    }
+
     // Fallback: find mentors
     return 'find';
-  }, [roleContext]);
-  
+  }, [roleContext, profile]);
+
+  // Tab guard: determine which tabs are allowed for this user.
+  // Uses auth.profile (synchronous, already loaded) instead of the async
+  // mentorProfile query to avoid flash-of-wrong-tab on initial render.
+  const allowedTabs = useMemo(() => {
+    const {
+      isDualRole,
+      hasMentorProfile,
+      isMenteeApproved,
+      mentorStatus,
+    } = roleContext;
+
+    // Prefer synchronous profile fields over async query results
+    const syncIsMentor = !!profile?.is_mentor;
+    const syncMentorStatus = profile?.mentor_status || null;
+    const syncMenteeStatus = profile?.mentee_status || null;
+    const syncRole = profile?.role || 'alumni';
+    const syncIsStudent = syncRole === 'student';
+    const syncApprovalStatus = profile?.approval_status || null;
+    const syncIsApproved = syncApprovalStatus === 'approved' || profile?.is_approved === true;
+
+    const syncIsMenteeApproved = syncIsApproved && (
+      syncIsStudent ||
+      syncMenteeStatus === 'approved' ||
+      syncMenteeStatus === 'pending' ||
+      !syncIsMentor
+    );
+
+    const syncHasMentorProfile = syncIsMentor && (syncMentorStatus === 'approved' || syncMentorStatus === 'pending' || syncMentorStatus === 'rejected');
+
+    // Dual role: both mentee-approved AND has mentor profile
+    if (syncIsMenteeApproved && syncHasMentorProfile && syncMentorStatus === 'approved') {
+      return ['find', 'mentee', 'mentor', 'requests', 'settings'];
+    }
+
+    // Mentor-only (approved)
+    if (syncHasMentorProfile && !syncIsMenteeApproved && syncMentorStatus === 'approved') {
+      return ['mentor', 'requests', 'settings'];
+    }
+
+    // Pending/rejected mentor applicant
+    if (syncHasMentorProfile && syncMentorStatus && syncMentorStatus !== 'approved') {
+      return ['settings'];
+    }
+
+    // Mentee-only (student or alumni mentee)
+    if (syncIsMenteeApproved && !syncHasMentorProfile) {
+      return ['find', 'mentee', 'requests', 'settings'];
+    }
+
+    // Fallback: anyone approved for mentorship can browse and use settings
+    return ['find', 'settings'];
+  }, [roleContext, profile]);
+
   const activeTab = tabParam || defaultTab;
-  
+
+  // Redirect unauthorized tabs to the default allowed tab
+  useEffect(() => {
+    if (tabParam && !allowedTabs.includes(tabParam)) {
+      const next = new URLSearchParams(searchParams);
+      next.set('tab', defaultTab);
+      setSearchParams(next, { replace: true });
+    }
+  }, [tabParam, allowedTabs, defaultTab, searchParams, setSearchParams]);
+
   // Render appropriate panel
   const renderPanel = () => {
-    switch (activeTab) {
+    // If current tab is not allowed, render the default panel instead
+    const effectiveTab = allowedTabs.includes(activeTab) ? activeTab : defaultTab;
+
+    switch (effectiveTab) {
       case 'find':
         return <FindMentorsPanel />;
-      
+
       case 'mentee':
         return (
-          <MyMentorsPanel 
+          <MyMentorsPanel
             highlightRelationshipId={highlightRelationshipId}
           />
         );
-      
+
       case 'mentor':
         return (
-          <MyMenteesPanel 
+          <MyMenteesPanel
             highlightRelationshipId={highlightRelationshipId}
           />
         );
-      
+
       case 'requests':
         return (
-          <RequestsPanel 
-            sub={sub || 'sent'} 
+          <RequestsPanel
+            sub={sub || 'sent'}
             highlightRequestId={highlightRequestId}
           />
         );
-      
+
       case 'settings':
         // If mode is explicitly set in URL, use it. Otherwise show the default
         // dual-option panel so users can choose mentor vs mentee settings.
@@ -99,12 +197,12 @@ export default function MentorshipHub() {
           const effectiveMode = mode || undefined;
           return <MentorshipSettingsPanel mode={effectiveMode} />;
         }
-      
+
       default:
         return <FindMentorsPanel />;
     }
   };
-  
+
   return (
     <div className="mentorship-hub">
       {renderPanel()}

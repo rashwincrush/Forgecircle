@@ -16,8 +16,6 @@ import {
 
 test.describe('02. Alumni / Mentee', () => {
   test.beforeEach(async ({ page }) => {
-    const hasData = await hasSeedData(page);
-    test.skip(!hasData, 'Seed data not found. Run: node scripts/seed-mentorship-e2e.js');
   });
 
   test.beforeEach(async ({ page }) => {
@@ -65,9 +63,16 @@ test.describe('02. Alumni / Mentee', () => {
   test('My Mentors and My Mentees tabs are separated when dual role', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'mentee');
+
+    const bodyText = await page.locator('body').textContent() || '';
+    const lowerBody = bodyText.toLowerCase();
+    // Dual-role user must NOT see Access Denied
+    expect(lowerBody).not.toContain('access denied');
     expect(await bodyContains(page, 'My Mentors')).toBe(true);
 
     await goToMentorshipTab(page, 'mentor');
+    const mentorBody = await page.locator('body').textContent() || '';
+    expect(mentorBody.toLowerCase()).not.toContain('access denied');
     expect(await bodyContains(page, 'My Mentees')).toBe(true);
   });
 
@@ -76,11 +81,11 @@ test.describe('02. Alumni / Mentee', () => {
     await goToMentorshipTab(page, 'requests');
 
     const bodyText = await page.locator('body').textContent() || '';
-    const hasSent = bodyText.toLowerCase().includes('sent') || bodyText.toLowerCase().includes('outgoing');
-    const hasReceived = bodyText.toLowerCase().includes('received') || bodyText.toLowerCase().includes('incoming');
-
-    // For dual role, both should be present or toggleable
-    expect(hasSent || hasReceived).toBe(true);
+    const lowerBody = bodyText.toLowerCase();
+    // Dual-role user must NOT see Access Denied on requests tab
+    expect(lowerBody).not.toContain('access denied');
+    // For dual role, requests view should be present
+    expect(lowerBody).toMatch(/request|pending|active/);
   });
 
   test('no data leakage between mentor-side and mentee-side panels', async ({ page }) => {
@@ -89,14 +94,20 @@ test.describe('02. Alumni / Mentee', () => {
     // Check My Mentors (mentee side)
     await goToMentorshipTab(page, 'mentee');
     const menteeBody = await page.locator('body').textContent() || '';
+    const menteeLower = menteeBody.toLowerCase();
 
     // Check My Mentees (mentor side)
     await goToMentorshipTab(page, 'mentor');
     const mentorBody = await page.locator('body').textContent() || '';
+    const mentorLower = mentorBody.toLowerCase();
+
+    // Dual-role user must NOT see Access Denied on either tab
+    expect(menteeLower).not.toContain('access denied');
+    expect(mentorLower).not.toContain('access denied');
 
     // The panels should show different headers and not duplicate data
-    expect(menteeBody.toLowerCase()).toContain('my mentors');
-    expect(mentorBody.toLowerCase()).toContain('my mentees');
+    expect(menteeLower).toContain('my mentors');
+    expect(mentorLower).toContain('my mentees');
   });
 
   test('request status survives page reload', async ({ page }) => {

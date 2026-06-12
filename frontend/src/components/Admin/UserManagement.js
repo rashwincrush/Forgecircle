@@ -34,7 +34,7 @@ import { getFriendlyErrorMessage } from '../../utils/errors';
 import UserDetailsModal from './UserDetailsModal';
 import EditUserModal from './EditUserModal';
 import RejectUserModal from './RejectUserModal';
-import MentorsTab from './MentorsTab';
+import { Link } from 'react-router-dom';
 import { ConfirmationDialog, DeleteConfirmationDialog } from '../../components/shared';
 
 const UserManagement = () => {
@@ -272,9 +272,6 @@ const UserManagement = () => {
         tabMatch = (status === 'pending');
       } else if (selectedTab === 'rejected') {
         tabMatch = (status === 'rejected');
-      } else if (selectedTab === 'mentors') {
-        // Delegated to MentorsTab component; this filter is not used when rendering MentorsTab
-        tabMatch = false;
       } else if (selectedTab === 'employers') {
         tabMatch = (user.role === 'employer' || user.is_employer);
       } else if (selectedTab === 'deleted') {
@@ -355,7 +352,6 @@ const UserManagement = () => {
     { name: 'All Users', id: 'all' },
     { name: 'Pending Approval', id: 'pending' },
     { name: 'Rejected', id: 'rejected' },
-    { name: 'Mentors', id: 'mentors' },
     { name: 'Employers', id: 'employers' },
     { name: 'Deleted Users', id: 'deleted' },
   ];
@@ -680,13 +676,7 @@ const UserManagement = () => {
             </nav>
           </div>
 
-          {/* Render Mentors sub-tab using dedicated MentorsTab */}
-          {selectedTab === 'mentors' ? (
-            <div className="mt-2">
-              <MentorsTab />
-            </div>
-          ) : (
-          /* Search and Filters */
+          {/* Search and Filters */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div className="md:col-span-2">
               <label htmlFor="search" className="sr-only">Search</label>
@@ -782,7 +772,6 @@ const UserManagement = () => {
           )}
 
           {/* Users Table */}
-          {selectedTab !== 'mentors' && (
           <div className="overflow-x-auto rounded-lg border border-gray-200">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -975,7 +964,6 @@ const UserManagement = () => {
           )}
 
           {/* Pagination */}
-          {selectedTab !== 'mentors' && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
               <p className="text-sm text-gray-600">
                 {totalCount != null && totalCount > 0 ? (
@@ -1020,7 +1008,6 @@ const UserManagement = () => {
                 </button>
               </div>
             </div>
-          )}
         </div>
       </div>
 

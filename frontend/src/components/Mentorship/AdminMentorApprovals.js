@@ -1,22 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ShieldCheck,
-  GraduationCap,
-  Clock,
-  MapPin,
-  Briefcase,
-  CheckCircle,
-  XCircle,
-  Loader2,
-  AlertCircle,
-  Inbox,
-  ChevronLeft,
-  Award,
-  Users,
-  BookOpen,
-  Timer,
-  Star,
+  ShieldCheck, GraduationCap, Clock, MapPin, Briefcase,
+  CheckCircle, XCircle, Loader2, AlertCircle, Inbox,
+  ChevronLeft, Award, Users, BookOpen, Timer, Star,
+  Search, ChevronRight, FileCheck, ListChecks,
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -25,37 +13,164 @@ import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 
 const TABS = [
-  { key: 'alumni', label: 'Alumni Applicants', icon: GraduationCap },
-  { key: 'admin', label: 'Admin Applicants', icon: ShieldCheck },
+  { key: 'alumni', label: 'Alumni', icon: GraduationCap },
+  { key: 'admin', label: 'Admin', icon: ShieldCheck },
 ];
+
+const SORT_OPTIONS = [
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'newest', label: 'Newest first' },
+];
+
+/* ---------- helpers ---------- */
 
 function formatWaitingTime(isoDate) {
   if (!isoDate) return '';
   const diff = Date.now() - new Date(isoDate).getTime();
   const hours = Math.floor(diff / (1000 * 60 * 60));
   if (hours < 1) return 'Just now';
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return hours + 'h';
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return days + 'd';
 }
 
-function Avatar({ src, alt, size = 48 }) {
-  const initials = alt
-    ? alt.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-    : '?';
+function formatWaitingTimeLong(isoDate) {
+  if (!isoDate) return '';
+  const diff = Date.now() - new Date(isoDate).getTime();
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  if (hours < 1) return 'Just now';
+  if (hours < 24) return hours + ' hour' + (hours !== 1 ? 's' : '') + ' ago';
+  const days = Math.floor(hours / 24);
+  if (days < 30) return days + ' day' + (days !== 1 ? 's' : '') + ' ago';
+  const months = Math.floor(days / 30);
+  return months + ' month' + (months !== 1 ? 's' : '') + ' ago';
+}
+
+function getApplicantDisplayName(applicant) {
+  if (!applicant) return 'Unknown';
+  const full = applicant.full_name?.trim();
+  if (full) return full;
+  const combined = (applicant.first_name || '') + ' ' + (applicant.last_name || '');
+  if (combined.trim()) return combined.trim();
+  return applicant.email || 'Unknown';
+}
+
+function getInitials(name) {
+  if (!name || name === 'Unknown') return '?';
+  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function Avatar({ src, alt, size = 40 }) {
   return (
     <div
-      className="rounded-full bg-ocean-100 flex items-center justify-center text-ocean-700 font-bold flex-shrink-0 overflow-hidden"
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
+      className="rounded-full bg-ocean-100 flex items-center justify-center text-ocean-700 font-bold flex-shrink-0 overflow-hidden border-2 border-white shadow-sm"
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
     >
       {src ? (
         <img src={src} alt={alt} className="w-full h-full object-cover" />
       ) : (
-        initials
+        getInitials(alt)
       )}
     </div>
   );
 }
+
+function ConfirmModal({ open, title, description, confirmLabel, confirmColor, onConfirm, onCancel, isLoading }) {
+  if (!open) return null;
+  const colorMap = {
+    green: 'bg-green-600 hover:bg-green-700 text-white',
+    red: 'bg-red-600 hover:bg-red-700 text-white',
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+         role="dialog" aria-modal="true">
+      <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <p className="text-sm text-gray-600 mt-2">{description}</p>
+        <div className="flex justify-end gap-2 mt-6">
+          <button
+            onClick={onCancel}
+            disabled={isLoading}
+            className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={isLoading}
+            className={'px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 ' + colorMap[confirmColor]}
+          >
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- checklist item ---------- */
+
+function CheckItem({ label, ok, detail }) {
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      {ok ? (
+        <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+      ) : (
+        <XCircle className="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0" />
+      )}
+      <div>
+        <span className={ok ? 'text-gray-700' : 'text-gray-400'}>{label}</span>
+        {detail && <span className="text-gray-400 text-xs ml-1">({detail})</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- action button bar ---------- */
+
+function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onApprove, onReject, position }) {
+  const isApproving = mutatingId === (applicantId + ':approved');
+  const isRejecting = mutatingId === (applicantId + ':rejected');
+  const busy = mutatingId !== null;
+
+  return (
+    <div className={'flex flex-col sm:flex-row items-stretch sm:items-center gap-2 ' + (position === 'header' ? 'sm:justify-end' : '')}>
+      <button
+        onClick={onApprove}
+        disabled={!canApprove || busy}
+        aria-label={'Approve ' + applicantName + ' as mentor'}
+        className={'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ' +
+          (isApproving
+            ? 'bg-green-100 text-green-700 cursor-wait'
+            : canApprove
+            ? 'bg-green-600 text-white hover:bg-green-700 active:bg-green-800 shadow-sm'
+            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+          )}
+      >
+        {isApproving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+        {isApproving ? 'Approving...' : 'Approve'}
+      </button>
+      <button
+        onClick={onReject}
+        disabled={!canApprove || busy}
+        aria-label={'Reject ' + applicantName + ' mentor application'}
+        className={'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors ' +
+          (isRejecting
+            ? 'bg-red-50 text-red-700 cursor-wait'
+            : canApprove
+            ? 'bg-white text-red-600 border-gray-300 hover:bg-red-50 hover:border-red-200 active:bg-red-100'
+            : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+          )}
+      >
+        {isRejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
+        {isRejecting ? 'Rejecting...' : 'Reject'}
+      </button>
+    </div>
+  );
+}
+
+/* ---------- main component ---------- */
 
 const AdminMentorApprovals = () => {
   const { userRole } = useAuth();
@@ -63,8 +178,13 @@ const AdminMentorApprovals = () => {
   const [error, setError] = useState('');
   const [pending, setPending] = useState([]);
   const [activeTab, setActiveTab] = useState('alumni');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState('oldest');
+  const [selectedId, setSelectedId] = useState(null);
   const [mutatingId, setMutatingId] = useState(null);
+  const [confirmModal, setConfirmModal] = useState(null);
 
+  /* ---- data fetch ---- */
   const fetchPending = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -97,329 +217,625 @@ const AdminMentorApprovals = () => {
     fetchPending();
   }, [fetchPending]);
 
+  /* ---- derived data ---- */
+  const alumniRequests = useMemo(
+    () => pending.filter((p) => !['admin', 'super_admin'].includes(p.applicant?.role)),
+    [pending]
+  );
+  const adminRequests = useMemo(
+    () => pending.filter((p) => ['admin', 'super_admin'].includes(p.applicant?.role)),
+    [pending]
+  );
+
+  const currentQueueRaw = activeTab === 'alumni' ? alumniRequests : adminRequests;
+
+  const filteredQueue = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let list = currentQueueRaw;
+    if (q) {
+      list = list.filter((row) => {
+        const a = row.applicant || {};
+        const name = getApplicantDisplayName(a).toLowerCase();
+        const email = (a.email || '').toLowerCase();
+        const company = (a.company_name || '').toLowerCase();
+        const expertise = (row.expertise || []).join(' ').toLowerCase();
+        return name.includes(q) || email.includes(q) || company.includes(q) || expertise.includes(q);
+      });
+    }
+    if (sortOrder === 'newest') {
+      list = [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    return list;
+  }, [currentQueueRaw, searchQuery, sortOrder]);
+
+  const selectedRecord = useMemo(
+    () => filteredQueue.find((r) => r.id === selectedId) || filteredQueue[0] || null,
+    [filteredQueue, selectedId]
+  );
+
+  useEffect(() => {
+    if (filteredQueue.length > 0 && !filteredQueue.find((r) => r.id === selectedId)) {
+      setSelectedId(filteredQueue[0].id);
+    }
+    if (filteredQueue.length === 0) {
+      setSelectedId(null);
+    }
+  }, [filteredQueue, selectedId]);
+
+  const totalPending = alumniRequests.length + adminRequests.length;
+  const oldestWaiting = pending.length > 0 ? formatWaitingTimeLong(pending[0].created_at) : null;
+
+  /* ---- actions ---- */
+  const canApprove = userRole === 'admin' || userRole === 'super_admin';
+
   const handleDecision = async (userId, decision) => {
-    setMutatingId(`${userId}:${decision}`);
+    setMutatingId(userId + ':' + decision);
+    setConfirmModal(null);
     try {
       await adminUpdateMentorStatus(userId, decision);
-      toast.success(`Mentor ${decision === 'approved' ? 'approved' : 'rejected'} successfully.`);
-      fetchPending();
+      toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
+      setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
     } catch (e) {
       const friendlyMessage = e?.message || 'Unknown error';
       logger.error('Mentor approval error:', e);
-      setError(`Failed to update: ${friendlyMessage}`);
-      toast.error(`Unable to update: ${friendlyMessage}`);
+      setError('Failed to update: ' + friendlyMessage);
+      toast.error('Unable to update: ' + friendlyMessage);
     } finally {
       setMutatingId(null);
     }
   };
 
-  const alumniRequests = pending.filter(
-    (p) => !['admin', 'super_admin'].includes(p.applicant?.role)
-  );
-  const adminRequests = pending.filter(
-    (p) => ['admin', 'super_admin'].includes(p.applicant?.role)
-  );
+  const openConfirm = (type, userId, userName) => {
+    setConfirmModal({ type, userId, userName });
+  };
 
-  const canApprove = userRole === 'admin' || userRole === 'super_admin';
-
-  const currentQueue = activeTab === 'alumni' ? alumniRequests : adminRequests;
-  const totalPending = alumniRequests.length + adminRequests.length;
-
+  /* ---- loading skeleton ---- */
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/3" />
-          <div className="h-4 bg-gray-200 rounded w-1/2" />
-          <div className="grid gap-4">
-            {[1, 2].map((i) => (
-              <div key={i} className="h-40 bg-gray-200 rounded-xl" />
-            ))}
+      <div className="bg-gray-50 min-h-screen">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-6 bg-gray-200 rounded w-1/4" />
+            <div className="h-4 bg-gray-200 rounded w-1/3" />
+            <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 mt-6">
+              <div className="space-y-3">
+                <div className="h-10 bg-gray-200 rounded-lg" />
+                <div className="h-20 bg-gray-200 rounded-xl" />
+                <div className="h-20 bg-gray-200 rounded-xl" />
+              </div>
+              <div className="space-y-3">
+                <div className="h-24 bg-gray-200 rounded-xl" />
+                <div className="h-40 bg-gray-200 rounded-xl" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
+  /* ---- error state ---- */
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
-          <div>
-            <p className="text-sm font-medium text-red-800">{error}</p>
-            <button
-              onClick={fetchPending}
-              className="mt-2 text-sm text-red-700 underline hover:text-red-900"
-            >
-              Try again
-            </button>
+      <div className="bg-gray-50 min-h-screen">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+          <div className="rounded-xl border border-red-200 bg-white p-6 flex items-start gap-3 shadow-sm">
+            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-red-800">{error}</p>
+              <button
+                onClick={fetchPending}
+                className="mt-2 text-sm text-red-700 underline hover:text-red-900"
+              >
+                Try again
+              </button>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
+  /* ---- main render ---- */
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-      {/* Header */}
-      <div className="mb-6">
-        <Link
-          to="/admin/settings"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-2"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Admin Settings
-        </Link>
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Mentor Approvals</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Review and approve mentor applications from alumni and admin staff.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-sm font-medium text-amber-700">
-              <Clock className="w-4 h-4" />
-              {totalPending} pending
-            </span>
+    <div className="bg-gray-50 min-h-screen">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        {/* Header */}
+        <div className="mb-5">
+          <Link
+            to="/admin/settings"
+            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-2 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Admin Settings
+          </Link>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">Mentor Approvals</h1>
+              <p className="text-sm text-gray-500">
+                Review mentor applications from alumni and admin staff.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-medium text-amber-700">
+                <Clock className="w-3.5 h-3.5" />
+                {totalPending} pending
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-medium text-blue-700">
+                <GraduationCap className="w-3.5 h-3.5" />
+                {alumniRequests.length} alumni
+              </span>
+              {adminRequests.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-xs font-medium text-purple-700">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {adminRequests.length} admin
+                </span>
+              )}
+              {oldestWaiting && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600">
+                  <Timer className="w-3.5 h-3.5" />
+                  Longest wait: {oldestWaiting}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Tabs */}
-      {adminRequests.length > 0 && (
-        <div className="flex gap-2 mb-6 border-b border-gray-200">
-          {TABS.map((tab) => {
-            const count =
-              tab.key === 'alumni' ? alumniRequests.length : adminRequests.length;
-            const isActive = activeTab === tab.key;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`
-                  flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors
-                  ${isActive
-                    ? 'border-ocean-500 text-ocean-700'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }
-                `}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-                {count > 0 && (
-                  <span
-                    className={`
-                      inline-flex items-center justify-center rounded-full text-xs font-bold min-w-[20px] h-5 px-1
-                      ${isActive ? 'bg-ocean-100 text-ocean-700' : 'bg-gray-100 text-gray-600'}
-                    `}
-                  >
+        {/* Tabs + Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4 bg-white rounded-xl border border-gray-200/80 p-2 shadow-sm">
+          <div className="flex gap-1">
+            {TABS.map((tab) => {
+              const count = tab.key === 'alumni' ? alumniRequests.length : adminRequests.length;
+              const isActive = activeTab === tab.key;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={'flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ' +
+                    (isActive
+                      ? 'bg-ocean-50 text-ocean-700 border border-ocean-200'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50 border border-transparent'
+                    )}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                  <span className={'ml-0.5 text-xs font-bold ' + (isActive ? 'text-ocean-600' : 'text-gray-400')}>
                     {count}
                   </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Queue content */}
-      {currentQueue.length === 0 ? (
-        <div className="text-center py-16">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-50 mb-4">
-            <Inbox className="w-8 h-8 text-green-500" />
+                </button>
+              );
+            })}
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">
-            All caught up!
-          </h3>
-          <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
-            No pending {activeTab} mentor applications. Check back later or review already approved mentors.
-          </p>
+
+          <div className="flex items-center gap-2 flex-1 sm:justify-end">
+            <div className="relative flex-1 sm:flex-initial sm:w-64">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search name, email, company..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-10 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-transparent bg-gray-50"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="pl-2 pr-8 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 bg-gray-50"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {currentQueue.map((row) => {
-            const applicant = row.applicant || {};
-            const displayName = applicant.full_name?.trim() || `${applicant.first_name || ''} ${applicant.last_name || ''}`.trim() || applicant.email || 'Unknown';
-            const waitingSince = formatWaitingTime(row.created_at);
-            const isProcessing = mutatingId !== null;
-            const processingThis =
-              mutatingId === `${applicant.id}:approved` ||
-              mutatingId === `${applicant.id}:rejected`;
 
-            return (
-              <div
-                key={row.id}
-                className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+        {/* Showing count */}
+        <p className="text-xs text-gray-500 mb-3 px-1">
+          Showing {filteredQueue.length} {activeTab} application{filteredQueue.length !== 1 ? 's' : ''}
+          {searchQuery && ' matching "' + searchQuery + '"'}
+        </p>
+
+        {/* Empty state */}
+        {filteredQueue.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-xl border border-gray-200/80 shadow-sm">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-green-50 mb-4">
+              <Inbox className="w-7 h-7 text-green-500" />
+            </div>
+            <h3 className="text-base font-semibold text-gray-900">All caught up!</h3>
+            <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
+              {searchQuery
+                ? 'No ' + activeTab + ' applications match your search.'
+                : 'No pending ' + activeTab + ' mentor applications. Applications are typically reviewed within 24-48 hours.'}
+            </p>
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="mt-3 text-sm text-ocean-600 hover:text-ocean-700 underline"
               >
-                {/* Card header */}
-                <div className="p-5 sm:p-6">
-                  <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                    {/* Avatar + basic info */}
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
-                      <Avatar src={applicant.avatar_url} alt={displayName} size={56} />
+                Clear search
+              </button>
+            )}
+          </div>
+        ) : (
+          /* Two-column layout */
+          <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5">
+            {/* Left: Queue */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-1 mb-1">
+                <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Queue</p>
+                <p className="text-xs text-gray-400">{filteredQueue.length} item{filteredQueue.length !== 1 ? 's' : ''}</p>
+              </div>
+              {filteredQueue.map((row) => {
+                const a = row.applicant || {};
+                const name = getApplicantDisplayName(a);
+                const isSelected = selectedRecord?.id === row.id;
+                const isProcessing = mutatingId !== null;
+
+                return (
+                  <button
+                    key={row.id}
+                    onClick={() => setSelectedId(row.id)}
+                    disabled={isProcessing}
+                    className={'group w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all relative overflow-hidden ' +
+                      (isSelected
+                        ? 'border-ocean-300 bg-white shadow-sm ring-1 ring-ocean-200/50'
+                        : 'border-gray-200/80 bg-white hover:border-gray-300 hover:shadow-sm'
+                      ) + ' ' +
+                      (isProcessing ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer')}
+                  >
+                    {/* Selected accent bar */}
+                    {isSelected && (
+                      <div className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ocean-400" />
+                    )}
+                    <div className={isSelected ? 'pl-1' : ''}>
+                      <Avatar src={a.avatar_url} alt={name} size={40} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={'text-sm font-medium truncate ' + (isSelected ? 'text-ocean-700' : 'text-gray-900')}>
+                          {name}
+                        </span>
+                        <span className="text-[10px] text-gray-400 flex-shrink-0 font-medium tabular-nums">
+                          {formatWaitingTime(row.created_at)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span className={'inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ' +
+                          (a.role === 'alumni'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                            : a.role === 'admin' || a.role === 'super_admin'
+                            ? 'bg-purple-50 text-purple-700 border border-purple-100'
+                            : 'bg-gray-50 text-gray-700 border border-gray-100'
+                          )}>
+                          {a.role || 'alumni'}
+                        </span>
+                      </div>
+                      {(a.current_job_title || a.company_name) && (
+                        <p className="text-xs text-gray-500 mt-1 truncate">
+                          {a.current_job_title}{a.current_job_title && a.company_name ? ' · ' : ''}{a.company_name}
+                        </p>
+                      )}
+                      {Array.isArray(row.expertise) && row.expertise.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {row.expertise.slice(0, 2).map((tag, i) => (
+                            <span key={i} className="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
+                              {tag}
+                            </span>
+                          ))}
+                          {row.expertise.length > 2 && (
+                            <span className="text-[10px] text-gray-400 self-center">+{row.expertise.length - 2}</span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className={'w-4 h-4 flex-shrink-0 mt-2 transition-colors ' + (isSelected ? 'text-ocean-400' : 'text-gray-300 group-hover:text-gray-400')} />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Detail Panel */}
+            {selectedRecord && (
+              <div className="min-h-[60vh]">
+                {/* Main detail card */}
+                <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
+                  {/* Header: Identity + Actions */}
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                      <Avatar src={selectedRecord.applicant?.avatar_url} alt={getApplicantDisplayName(selectedRecord.applicant)} size={64} />
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base font-semibold text-gray-900">
-                            {displayName}
-                          </h3>
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                              applicant.role === 'alumni'
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : applicant.role === 'admin'
-                                ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                                : 'bg-gray-50 text-gray-700 border border-gray-200'
-                            }`}
-                          >
-                            {applicant.role || 'alumni'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-medium text-amber-700">
-                            <Clock className="w-3 h-3" />
-                            {waitingSince}
-                          </span>
-                        </div>
-
-                        {/* Job / company / location */}
-                        <div className="flex items-center gap-3 mt-1.5 flex-wrap text-sm text-gray-500">
-                          {(applicant.current_job_title || applicant.company_name) && (
-                            <span className="flex items-center gap-1">
-                              <Briefcase className="w-3.5 h-3.5" />
-                              {applicant.current_job_title}
-                              {applicant.current_job_title && applicant.company_name && ' at '}
-                              {applicant.company_name}
-                            </span>
-                          )}
-                          {applicant.location && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" />
-                              {applicant.location}
-                            </span>
-                          )}
-                          {applicant.graduation_year && (
-                            <span className="flex items-center gap-1">
-                              <Award className="w-3.5 h-3.5" />
-                              Class of {applicant.graduation_year}
-                            </span>
-                          )}
-                          {applicant.degree_code && (
-                            <span>{applicant.degree_code}</span>
-                          )}
-                        </div>
-
-                        {/* Mentoring statement */}
-                        {row.mentoring_statement && (
-                          <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                            <p className="text-sm text-gray-700 italic">
-                              &ldquo;{row.mentoring_statement}&rdquo;
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Expertise chips */}
-                        {Array.isArray(row.expertise) && row.expertise.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {row.expertise.map((tag, i) => (
-                              <span
-                                key={i}
-                                className="inline-flex items-center rounded-full bg-ocean-50 border border-ocean-100 px-2.5 py-0.5 text-xs font-medium text-ocean-700"
-                              >
-                                <Star className="w-3 h-3 mr-1" />
-                                {tag}
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h2 className="text-lg font-bold text-gray-900">{getApplicantDisplayName(selectedRecord.applicant)}</h2>
+                              <span className={'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border ' +
+                                (selectedRecord.applicant?.role === 'alumni'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                  : selectedRecord.applicant?.role === 'admin' || selectedRecord.applicant?.role === 'super_admin'
+                                  ? 'bg-purple-50 text-purple-700 border-purple-200'
+                                  : 'bg-gray-50 text-gray-700 border-gray-200'
+                                )}>
+                                {selectedRecord.applicant?.role || 'alumni'}
                               </span>
-                            ))}
+                            </div>
+                            <p className="text-sm text-gray-500 mt-0.5">{selectedRecord.applicant?.email}</p>
+                            <div className="flex items-center gap-2 mt-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs text-amber-700 font-medium">
+                                <Clock className="w-3 h-3" />
+                                {formatWaitingTimeLong(selectedRecord.created_at)}
+                              </span>
+                              {selectedRecord.applicant?.is_approved && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-green-50 border border-green-200 px-2 py-0.5 text-xs text-green-700 font-medium">
+                                  <CheckCircle className="w-3 h-3" />
+                                  Account approved
+                                </span>
+                              )}
+                              {selectedRecord.applicant?.alumni_verification_status && (
+                                <span className={'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ' +
+                                  (selectedRecord.applicant.alumni_verification_status === 'approved'
+                                    ? 'bg-green-50 border-green-200 text-green-700'
+                                    : 'bg-amber-50 border-amber-200 text-amber-700'
+                                  )}>
+                                  <ShieldCheck className="w-3 h-3" />
+                                  Alumni: {selectedRecord.applicant.alumni_verification_status}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        )}
-
-                        {/* Mentoring details */}
-                        <div className="flex flex-wrap gap-4 mt-3 text-sm text-gray-600">
-                          {row.mentoring_experience_years !== null && (
-                            <span className="flex items-center gap-1">
-                              <BookOpen className="w-4 h-4 text-gray-400" />
-                              {row.mentoring_experience_years} years experience
-                            </span>
-                          )}
-                          {row.max_mentees !== null && (
-                            <span className="flex items-center gap-1">
-                              <Users className="w-4 h-4 text-gray-400" />
-                              Up to {row.max_mentees} mentees
-                            </span>
-                          )}
-                          {row.mentoring_capacity_hours_per_month !== null && (
-                            <span className="flex items-center gap-1">
-                              <Timer className="w-4 h-4 text-gray-400" />
-                              {row.mentoring_capacity_hours_per_month} hrs/month
-                            </span>
-                          )}
+                          {/* Desktop actions in header */}
+                          <div className="hidden sm:block">
+                            <ActionBar
+                              canApprove={canApprove}
+                              mutatingId={mutatingId}
+                              applicantId={selectedRecord.applicant?.id}
+                              applicantName={getApplicantDisplayName(selectedRecord.applicant)}
+                              onApprove={() => openConfirm('approve', selectedRecord.applicant?.id, getApplicantDisplayName(selectedRecord.applicant))}
+                              onReject={() => openConfirm('reject', selectedRecord.applicant?.id, getApplicantDisplayName(selectedRecord.applicant))}
+                              position="header"
+                            />
+                          </div>
                         </div>
-
-                        {/* Experience description */}
-                        {row.mentoring_experience_description && (
-                          <p className="text-sm text-gray-600 mt-2">
-                            {row.mentoring_experience_description}
-                          </p>
-                        )}
                       </div>
                     </div>
+                  </div>
 
-                    {/* Actions */}
-                    <div className="flex sm:flex-col gap-2 flex-shrink-0">
-                      <button
-                        onClick={() => handleDecision(applicant.id, 'approved')}
-                        disabled={!canApprove || isProcessing}
-                        className={`
-                          inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium
-                          transition-colors min-w-[100px]
-                          ${processingThis && mutatingId === `${applicant.id}:approved`
-                            ? 'bg-green-100 text-green-700 cursor-wait'
-                            : canApprove
-                            ? 'bg-green-600 text-white hover:bg-green-700 active:bg-green-800'
-                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          }
-                        `}
-                      >
-                        {processingThis && mutatingId === `${applicant.id}:approved` ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <CheckCircle className="w-4 h-4" />
-                        )}
-                        {processingThis && mutatingId === `${applicant.id}:approved`
-                          ? 'Approving...'
-                          : 'Approve'}
-                      </button>
-                      <button
-                        onClick={() => handleDecision(applicant.id, 'rejected')}
-                        disabled={!canApprove || isProcessing}
-                        className={`
-                          inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium
-                          border transition-colors min-w-[100px]
-                          ${processingThis && mutatingId === `${applicant.id}:rejected`
-                            ? 'bg-red-50 text-red-700 cursor-wait'
-                            : canApprove
-                            ? 'border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100'
-                            : 'border-gray-200 text-gray-400 cursor-not-allowed'
-                          }
-                        `}
-                      >
-                        {processingThis && mutatingId === `${applicant.id}:rejected` ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <XCircle className="w-4 h-4" />
-                        )}
-                        {processingThis && mutatingId === `${applicant.id}:rejected`
-                          ? 'Rejecting...'
-                          : 'Reject'}
-                      </button>
+                  {/* Review Summary */}
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 border-t border-gray-100">
+                    <div className="bg-gray-50/70 rounded-xl border border-gray-100 p-4 pt-5">
+                      <div className="flex items-center gap-2 mb-3">
+                        <ListChecks className="w-4 h-4 text-ocean-600" />
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Review Summary</h3>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6">
+                        <CheckItem
+                          label="Account approved"
+                          ok={!!selectedRecord.applicant?.is_approved}
+                        />
+                        <CheckItem
+                          label="Alumni verification"
+                          ok={selectedRecord.applicant?.alumni_verification_status === 'approved'}
+                          detail={selectedRecord.applicant?.alumni_verification_status || 'none'}
+                        />
+                        <CheckItem
+                          label="Expertise listed"
+                          ok={Array.isArray(selectedRecord.expertise) && selectedRecord.expertise.length > 0}
+                          detail={Array.isArray(selectedRecord.expertise) ? selectedRecord.expertise.length + ' tags' : 'none'}
+                        />
+                        <CheckItem
+                          label="Mentoring statement"
+                          ok={!!selectedRecord.mentoring_statement}
+                        />
+                        <CheckItem
+                          label="Capacity configured"
+                          ok={selectedRecord.max_mentees !== null || selectedRecord.mentoring_capacity_hours_per_month !== null}
+                        />
+                        <CheckItem
+                          label="Experience described"
+                          ok={!!selectedRecord.mentoring_experience_description}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sections */}
+                  <div className="border-t border-gray-100">
+                    {/* Professional */}
+                    {(selectedRecord.applicant?.current_job_title || selectedRecord.applicant?.company_name || selectedRecord.applicant?.location || selectedRecord.applicant?.graduation_year) && (
+                      <div className="p-5 sm:p-6 border-b border-gray-50">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Briefcase className="w-4 h-4 text-ocean-500" />
+                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Professional</h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                          {(selectedRecord.applicant?.current_job_title || selectedRecord.applicant?.company_name) && (
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                                <Briefcase className="w-4 h-4 text-gray-400" />
+                              </div>
+                              <div>
+                                <p className="font-medium text-gray-800">{selectedRecord.applicant?.current_job_title || '—'}</p>
+                                {selectedRecord.applicant?.company_name && (
+                                  <p className="text-gray-500">{selectedRecord.applicant.company_name}</p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                          {selectedRecord.applicant?.location && (
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                                <MapPin className="w-4 h-4 text-gray-400" />
+                              </div>
+                              <p className="text-gray-700 mt-1.5">{selectedRecord.applicant.location}</p>
+                            </div>
+                          )}
+                          {selectedRecord.applicant?.graduation_year && (
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                                <Award className="w-4 h-4 text-gray-400" />
+                              </div>
+                              <div>
+                                <p className="text-gray-700 mt-1.5">Class of {selectedRecord.applicant.graduation_year}</p>
+                                {selectedRecord.applicant?.degree_code && (
+                                  <p className="text-gray-500">{selectedRecord.applicant.degree_code}</p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Mentoring Statement */}
+                    {selectedRecord.mentoring_statement && (
+                      <div className="p-5 sm:p-6 border-b border-gray-50">
+                        <div className="flex items-center gap-2 mb-3">
+                          <FileCheck className="w-4 h-4 text-ocean-500" />
+                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Mentoring Statement</h3>
+                        </div>
+                        <div className="bg-ocean-50/40 rounded-xl border border-ocean-100/60 p-4 sm:p-5">
+                          <p className="text-sm text-gray-700 italic leading-relaxed">
+                            &ldquo;{selectedRecord.mentoring_statement}&rdquo;
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Expertise */}
+                    {Array.isArray(selectedRecord.expertise) && selectedRecord.expertise.length > 0 && (
+                      <div className="p-5 sm:p-6 border-b border-gray-50">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Star className="w-4 h-4 text-ocean-500" />
+                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Expertise</h3>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedRecord.expertise.map((tag, i) => (
+                            <span key={i} className="inline-flex items-center rounded-full bg-ocean-50 border border-ocean-100 px-3 py-1 text-xs font-medium text-ocean-700">
+                              <Star className="w-3 h-3 mr-1" />
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Capacity */}
+                    {(selectedRecord.mentoring_experience_years !== null ||
+                      selectedRecord.max_mentees !== null ||
+                      selectedRecord.mentoring_capacity_hours_per_month !== null) && (
+                      <div className="p-5 sm:p-6 border-b border-gray-50">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Users className="w-4 h-4 text-ocean-500" />
+                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Capacity</h3>
+                        </div>
+                        <div className={'grid gap-3 ' + (() => {
+                          const count = [
+                            selectedRecord.mentoring_experience_years !== null,
+                            selectedRecord.max_mentees !== null,
+                            selectedRecord.mentoring_capacity_hours_per_month !== null,
+                          ].filter(Boolean).length;
+                          if (count === 1) return 'grid-cols-1 sm:grid-cols-1';
+                          if (count === 2) return 'grid-cols-2 sm:grid-cols-2';
+                          return 'grid-cols-3 sm:grid-cols-3';
+                        })()}>
+                          {selectedRecord.mentoring_experience_years !== null && (
+                            <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
+                              <BookOpen className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <p className="text-xl font-bold text-gray-800">{selectedRecord.mentoring_experience_years}</p>
+                              <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Years</p>
+                            </div>
+                          )}
+                          {selectedRecord.max_mentees !== null && (
+                            <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
+                              <Users className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <p className="text-xl font-bold text-gray-800">{selectedRecord.max_mentees}</p>
+                              <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Max mentees</p>
+                            </div>
+                          )}
+                          {selectedRecord.mentoring_capacity_hours_per_month !== null && (
+                            <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
+                              <Timer className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <p className="text-xl font-bold text-gray-800">{selectedRecord.mentoring_capacity_hours_per_month}</p>
+                              <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Hrs/mo</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Experience description */}
+                    {selectedRecord.mentoring_experience_description && (
+                      <div className="p-5 sm:p-6 border-b border-gray-50">
+                        <div className="flex items-center gap-2 mb-3">
+                          <BookOpen className="w-4 h-4 text-ocean-500" />
+                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Experience</h3>
+                        </div>
+                        <p className="text-sm text-gray-700 leading-relaxed">{selectedRecord.mentoring_experience_description}</p>
+                      </div>
+                    )}
+
+                    {/* Bottom Actions */}
+                    <div className="p-5 sm:p-6 bg-gray-50/40">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div className="flex-1 hidden sm:block">
+                          <p className="text-xs text-gray-500">
+                            Review complete? Confirm your decision.
+                          </p>
+                        </div>
+                        <ActionBar
+                          canApprove={canApprove}
+                          mutatingId={mutatingId}
+                          applicantId={selectedRecord.applicant?.id}
+                          applicantName={getApplicantDisplayName(selectedRecord.applicant)}
+                          onApprove={() => openConfirm('approve', selectedRecord.applicant?.id, getApplicantDisplayName(selectedRecord.applicant))}
+                          onReject={() => openConfirm('reject', selectedRecord.applicant?.id, getApplicantDisplayName(selectedRecord.applicant))}
+                          position="footer"
+                        />
+                      </div>
+                      {!canApprove && (
+                        <p className="mt-3 text-xs text-gray-500 text-center">
+                          Admin privileges required to approve or reject mentors.
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+
+        {/* Confirmation Modals */}
+        <ConfirmModal
+          open={!!confirmModal && confirmModal?.type === 'approve'}
+          title="Approve mentor application?"
+          description={confirmModal?.userName ? 'Approve ' + confirmModal.userName + ' as a mentor. They will be visible to mentees immediately.' : ''}
+          confirmLabel="Approve"
+          confirmColor="green"
+          onConfirm={() => handleDecision(confirmModal?.userId, 'approved')}
+          onCancel={() => setConfirmModal(null)}
+          isLoading={mutatingId !== null}
+        />
+        <ConfirmModal
+          open={!!confirmModal && confirmModal?.type === 'reject'}
+          title="Reject mentor application?"
+          description={confirmModal?.userName ? 'Reject ' + confirmModal.userName + ' as mentor. This will close the application.' : ''}
+          confirmLabel="Reject"
+          confirmColor="red"
+          onConfirm={() => handleDecision(confirmModal?.userId, 'rejected')}
+          onCancel={() => setConfirmModal(null)}
+          isLoading={mutatingId !== null}
+        />
+      </div>
     </div>
   );
 };

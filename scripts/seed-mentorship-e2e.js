@@ -69,21 +69,24 @@ async function createAuthUser(email, metadata = {}) {
   return null;
 }
 
-async function updateProfile(userId, fields) {
-  const { ok, data } = await dbQuery('profiles', 'update', {
-    eq: { col: 'id', val: userId },
-    body: fields,
+async function ensureProfile(userId, fields) {
+  // First check if profile exists
+  const existing = await dbQuery('profiles', 'select', { eq: { col: 'id', val: userId }, limit: 1 });
+  if (existing.data?.length) {
+    // Update existing
+    const { ok, data } = await dbQuery('profiles', 'update', {
+      eq: { col: 'id', val: userId },
+      body: fields,
+    });
+    if (!ok) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
+    return ok;
+  }
+  // Insert new
+  const { ok, data } = await dbQuery('profiles', 'insert', {
+    body: { id: userId, ...fields },
   });
-  if (!ok) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
+  if (!ok) console.error(`Failed to insert profile ${userId}:`, JSON.stringify(data));
   return ok;
-}
-
-async function createMentorProfile(userId, fields) {
-  const { ok, data } = await dbQuery('mentors', 'insert', {
-    body: { user_id: userId, status: fields.status || 'pending', ...fields },
-  });
-  if (!ok) console.error(`Failed to create mentor profile ${userId}:`, JSON.stringify(data));
-  return data?.[0]?.id || null;
 }
 
 async function upsertMentorProfile(userId, fields) {
@@ -96,7 +99,11 @@ async function upsertMentorProfile(userId, fields) {
     if (!ok) console.error(`Failed to update mentor profile ${userId}:`, JSON.stringify(data));
     return existing.data[0].id;
   }
-  return createMentorProfile(userId, fields);
+  const { ok, data } = await dbQuery('mentors', 'insert', {
+    body: { user_id: userId, ...fields },
+  });
+  if (!ok) console.error(`Failed to create mentor profile ${userId}:`, JSON.stringify(data));
+  return data?.[0]?.id || null;
 }
 
 async function createMentorshipRequest(menteeId, mentorId, status = 'pending', overrides = {}) {
@@ -136,7 +143,8 @@ async function createSessionHistory(mentorId, menteeId, requestId, overrides = {
       mentorship_request_id: requestId,
       scheduled_start_time: overrides.scheduled_start_time || new Date().toISOString(),
       scheduled_end_time: overrides.scheduled_end_time || new Date(Date.now() + 3600000).toISOString(),
-      status: overrides.status || 'scheduled',
+      duration_minutes: overrides.duration_minutes || 60,
+      session_status: overrides.session_status || overrides.status || 'scheduled',
       ...overrides,
     },
   });
@@ -164,7 +172,6 @@ async function cleanupExistingTestData() {
     const { data: userData } = await adminApi('/users', 'GET');
     const user = userData?.users?.find(u => u.email === email);
     if (user?.id) {
-      // Delete related data first
       await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentor_id', val: user.id } });
       await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentee_id', val: user.id } });
       await dbQuery('mentorship_requests', 'delete', { eq: { col: 'mentee_id', val: user.id } });
@@ -189,15 +196,15 @@ async function seed() {
   // ─── 1. Student Mentee ───
   const studentId = await createAuthUser('student.mentee@test.local', { full_name: 'Student Mentee' });
   if (studentId) {
-    await updateProfile(studentId, {
+    await ensureProfile(studentId, {
+      email: 'student.mentee@test.local',
       role: 'student',
       approval_status: 'approved',
       is_approved: true,
-      is_rejected: false,
       is_active: true,
       full_name: 'Student Mentee',
-      is_mentee: true,
       mentee_status: 'approved',
+      primary_role: 'student',
     });
     accounts.studentMentee = { id: studentId, email: 'student.mentee@test.local' };
     console.log('Created: student.mentee@test.local');
@@ -206,17 +213,17 @@ async function seed() {
   // ─── 2. Alumni Mentee ───
   const alumniMenteeId = await createAuthUser('alumni.mentee@test.local', { full_name: 'Alumni Mentee' });
   if (alumniMenteeId) {
-    await updateProfile(alumniMenteeId, {
+    await ensureProfile(alumniMenteeId, {
+      email: 'alumni.mentee@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
-      is_rejected: false,
       is_active: true,
       full_name: 'Alumni Mentee',
       company_name: 'Test Corp',
-      job_title: 'Engineer',
-      is_mentee: true,
+      current_job_title: 'Engineer',
       mentee_status: 'approved',
+      primary_role: 'alumni',
     });
     accounts.alumniMentee = { id: alumniMenteeId, email: 'alumni.mentee@test.local' };
     console.log('Created: alumni.mentee@test.local');
@@ -225,14 +232,16 @@ async function seed() {
   // ─── 3. Alumni Mentor Applicant (Pending) ───
   const mentorPendingId = await createAuthUser('alumni.mentor.pending@test.local', { full_name: 'Pending Mentor Applicant' });
   if (mentorPendingId) {
-    await updateProfile(mentorPendingId, {
+    await ensureProfile(mentorPendingId, {
+      email: 'alumni.mentor.pending@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Pending Mentor Applicant',
       company_name: 'Maritime Solutions',
-      job_title: 'Senior Engineer',
+      current_job_title: 'Senior Engineer',
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(mentorPendingId, {
       status: 'pending',
@@ -247,14 +256,16 @@ async function seed() {
   // ─── 4. Alumni Mentor Applicant (Rejected) ───
   const mentorRejectedId = await createAuthUser('alumni.mentor.rejected@test.local', { full_name: 'Rejected Mentor Applicant' });
   if (mentorRejectedId) {
-    await updateProfile(mentorRejectedId, {
+    await ensureProfile(mentorRejectedId, {
+      email: 'alumni.mentor.rejected@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Rejected Mentor Applicant',
       company_name: 'Old Shipping',
-      job_title: 'Retired Captain',
+      current_job_title: 'Retired Captain',
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(mentorRejectedId, {
       status: 'rejected',
@@ -269,24 +280,25 @@ async function seed() {
   // ─── 5. Approved Mentor (Available) ───
   const mentorApprovedId = await createAuthUser('alumni.mentor.approved@test.local', { full_name: 'Approved Mentor' });
   if (mentorApprovedId) {
-    await updateProfile(mentorApprovedId, {
+    await ensureProfile(mentorApprovedId, {
+      email: 'alumni.mentor.approved@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Approved Mentor',
       company_name: 'NavalTech',
-      job_title: 'Principal Architect',
+      current_job_title: 'Principal Architect',
       is_mentor: true,
       mentor_status: 'approved',
       is_available_for_mentorship: true,
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(mentorApprovedId, {
       status: 'approved',
       mentoring_statement: 'Helping the next generation of engineers.',
       expertise: ['Naval Architecture', 'Career Guidance'],
       max_mentees: 5,
-      current_mentees_count: 0,
     });
     accounts.mentorApproved = { id: mentorApprovedId, email: 'alumni.mentor.approved@test.local' };
     console.log('Created: alumni.mentor.approved@test.local');
@@ -295,24 +307,25 @@ async function seed() {
   // ─── 6. Approved Mentor (At Capacity) ───
   const mentorCapacityId = await createAuthUser('alumni.mentor.capacity@test.local', { full_name: 'Capacity Mentor' });
   if (mentorCapacityId) {
-    await updateProfile(mentorCapacityId, {
+    await ensureProfile(mentorCapacityId, {
+      email: 'alumni.mentor.capacity@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Capacity Mentor',
       company_name: 'FullHouse Maritime',
-      job_title: 'Director',
+      current_job_title: 'Director',
       is_mentor: true,
       mentor_status: 'approved',
       is_available_for_mentorship: true,
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(mentorCapacityId, {
       status: 'approved',
       mentoring_statement: 'Very busy but committed.',
       expertise: ['Port Management'],
       max_mentees: 1,
-      current_mentees_count: 1,
     });
     accounts.mentorCapacity = { id: mentorCapacityId, email: 'alumni.mentor.capacity@test.local' };
     console.log('Created: alumni.mentor.capacity@test.local');
@@ -321,24 +334,25 @@ async function seed() {
   // ─── 7. Approved Mentor (Unavailable) ───
   const mentorUnavailableId = await createAuthUser('alumni.mentor.unavailable@test.local', { full_name: 'Unavailable Mentor' });
   if (mentorUnavailableId) {
-    await updateProfile(mentorUnavailableId, {
+    await ensureProfile(mentorUnavailableId, {
+      email: 'alumni.mentor.unavailable@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Unavailable Mentor',
       company_name: 'Sabbatical Inc',
-      job_title: 'Consultant',
+      current_job_title: 'Consultant',
       is_mentor: true,
       mentor_status: 'approved',
       is_available_for_mentorship: false,
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(mentorUnavailableId, {
       status: 'approved',
       mentoring_statement: 'On sabbatical.',
       expertise: ['Research'],
       max_mentees: 3,
-      current_mentees_count: 0,
     });
     accounts.mentorUnavailable = { id: mentorUnavailableId, email: 'alumni.mentor.unavailable@test.local' };
     console.log('Created: alumni.mentor.unavailable@test.local');
@@ -347,26 +361,26 @@ async function seed() {
   // ─── 8. Dual Role Alumni ───
   const dualId = await createAuthUser('alumni.dual@test.local', { full_name: 'Dual Role Alumni' });
   if (dualId) {
-    await updateProfile(dualId, {
+    await ensureProfile(dualId, {
+      email: 'alumni.dual@test.local',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Dual Role Alumni',
       company_name: 'DualTech',
-      job_title: 'Engineering Manager',
-      is_mentee: true,
+      current_job_title: 'Engineering Manager',
       mentee_status: 'approved',
       is_mentor: true,
       mentor_status: 'approved',
       is_available_for_mentorship: true,
+      primary_role: 'alumni',
     });
     await upsertMentorProfile(dualId, {
       status: 'approved',
       mentoring_statement: 'I mentor and am mentored.',
       expertise: ['Leadership', 'Technical Skills'],
       max_mentees: 3,
-      current_mentees_count: 0,
     });
     accounts.dual = { id: dualId, email: 'alumni.dual@test.local' };
     console.log('Created: alumni.dual@test.local');
@@ -375,12 +389,14 @@ async function seed() {
   // ─── 9. Admin ───
   const adminId = await createAuthUser('admin@test.local', { full_name: 'Test Admin' });
   if (adminId) {
-    await updateProfile(adminId, {
+    await ensureProfile(adminId, {
+      email: 'admin@test.local',
       role: 'admin',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Test Admin',
+      primary_role: 'admin',
     });
     accounts.admin = { id: adminId, email: 'admin@test.local' };
     console.log('Created: admin@test.local');
@@ -389,12 +405,14 @@ async function seed() {
   // ─── 10. Super Admin ───
   const superAdminId = await createAuthUser('superadmin@test.local', { full_name: 'Test Super Admin' });
   if (superAdminId) {
-    await updateProfile(superAdminId, {
+    await ensureProfile(superAdminId, {
+      email: 'superadmin@test.local',
       role: 'super_admin',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Test Super Admin',
+      primary_role: 'super_admin',
     });
     accounts.superAdmin = { id: superAdminId, email: 'superadmin@test.local' };
     console.log('Created: superadmin@test.local');
@@ -403,13 +421,15 @@ async function seed() {
   // ─── 11. Employer ───
   const employerId = await createAuthUser('employer@test.local', { full_name: 'Test Employer' });
   if (employerId) {
-    await updateProfile(employerId, {
+    await ensureProfile(employerId, {
+      email: 'employer@test.local',
       role: 'employer',
       approval_status: 'approved',
       is_approved: true,
       is_active: true,
       full_name: 'Test Employer',
       company_name: 'HireCo',
+      primary_role: 'employer',
     });
     accounts.employer = { id: employerId, email: 'employer@test.local' };
     console.log('Created: employer@test.local');
@@ -442,7 +462,7 @@ async function seed() {
     if (req) console.log('  Created: alumni mentee → approved mentor (pending)');
   }
 
-  // Student → Capacity Mentor (pending — should be blocked by capacity eventually)
+  // Student → Capacity Mentor (pending)
   if (accounts.studentMentee && accounts.mentorCapacity) {
     const req = await createMentorshipRequest(
       accounts.studentMentee.id,
@@ -476,7 +496,7 @@ async function seed() {
     if (req) {
       console.log('  Created: dual → approved mentor (accepted)');
       activeRelationship = await createRelationship(accounts.dual.id, accounts.mentorApproved.id, 'active', {
-        request_id: req.id,
+        mentorship_request_id: req.id,
       });
       if (activeRelationship) console.log('  Created: active relationship (dual as mentee, approved mentor)');
     }
@@ -484,7 +504,20 @@ async function seed() {
 
   // Approved Mentor → Student Mentee (accepted → active relationship, for My Mentees)
   let mentorStudentRel = null;
+  let mentorStudentReq = null;
   if (accounts.mentorApproved && accounts.studentMentee) {
+    // First create a pending request (for cancel-pending test)
+    const pendingReq = await createMentorshipRequest(
+      accounts.studentMentee.id,
+      accounts.mentorApproved.id,
+      'pending',
+      { message: 'Please mentor me', goals: 'Learn engineering' }
+    );
+    if (pendingReq) {
+      console.log('  Created: student → approved mentor (pending)');
+    }
+
+    // Then create an accepted request + active relationship (for session/schedule tests)
     const req = await createMentorshipRequest(
       accounts.studentMentee.id,
       accounts.mentorApproved.id,
@@ -493,8 +526,9 @@ async function seed() {
     );
     if (req) {
       console.log('  Created: student → approved mentor (accepted)');
+      mentorStudentReq = req;
       mentorStudentRel = await createRelationship(accounts.studentMentee.id, accounts.mentorApproved.id, 'active', {
-        request_id: req.id,
+        mentorship_request_id: req.id,
       });
       if (mentorStudentRel) console.log('  Created: active relationship (student mentee, approved mentor)');
     }
@@ -503,17 +537,51 @@ async function seed() {
   // ─── PHASE 3: SEED SESSIONS HISTORY ───
   console.log('\nSeeding sessions history...');
 
+  // Sessions for studentMentee → mentorApproved relationship
+  if (mentorStudentRel && accounts.mentorApproved && accounts.studentMentee && mentorStudentReq) {
+    // Scheduled session (for schedule/cancel tests)
+    const studentScheduledSession = await createSessionHistory(
+      accounts.mentorApproved.id,
+      accounts.studentMentee.id,
+      mentorStudentReq.id,
+      {
+        scheduled_start_time: new Date(Date.now() + 86400000).toISOString(),
+        scheduled_end_time: new Date(Date.now() + 86400000 + 3600000).toISOString(),
+        session_status: 'scheduled',
+        meeting_url: 'https://meet.google.com/test-student-scheduled',
+      }
+    );
+    if (studentScheduledSession) console.log('  Created: scheduled session (student mentee)');
+
+    // Completed session with feedback (for feedback/history tests)
+    const studentCompletedSession = await createSessionHistory(
+      accounts.mentorApproved.id,
+      accounts.studentMentee.id,
+      mentorStudentReq.id,
+      {
+        scheduled_start_time: new Date(Date.now() - 604800000).toISOString(),
+        scheduled_end_time: new Date(Date.now() - 604800000 + 3600000).toISOString(),
+        session_status: 'completed',
+        mentor_feedback: 'Excellent progress on design skills.',
+        mentor_rating: 5,
+        mentee_feedback: 'Great mentor, very helpful.',
+        mentee_rating: 5,
+      }
+    );
+    if (studentCompletedSession) console.log('  Created: completed session with feedback (student mentee)');
+  }
+
   if (activeRelationship && accounts.dual && accounts.mentorApproved) {
     // Scheduled session
     const scheduledSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
-      activeRelationship.request_id,
+      activeRelationship.mentorship_request_id,
       {
         scheduled_start_time: new Date(Date.now() + 86400000).toISOString(),
         scheduled_end_time: new Date(Date.now() + 86400000 + 3600000).toISOString(),
-        status: 'scheduled',
-        video_meeting_link: 'https://meet.google.com/test-scheduled',
+        session_status: 'scheduled',
+        meeting_url: 'https://meet.google.com/test-scheduled',
       }
     );
     if (scheduledSession) console.log('  Created: scheduled session');
@@ -522,12 +590,12 @@ async function seed() {
     const cancelledSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
-      activeRelationship.request_id,
+      activeRelationship.mentorship_request_id,
       {
         scheduled_start_time: new Date(Date.now() - 172800000).toISOString(),
         scheduled_end_time: new Date(Date.now() - 172800000 + 3600000).toISOString(),
-        status: 'cancelled',
-        cancellation_reason: 'Mentor had emergency',
+        session_status: 'cancelled',
+        completion_reason: 'Mentor had emergency',
       }
     );
     if (cancelledSession) console.log('  Created: cancelled session');
@@ -536,11 +604,11 @@ async function seed() {
     const completedSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
-      activeRelationship.request_id,
+      activeRelationship.mentorship_request_id,
       {
         scheduled_start_time: new Date(Date.now() - 604800000).toISOString(),
         scheduled_end_time: new Date(Date.now() - 604800000 + 3600000).toISOString(),
-        status: 'completed',
+        session_status: 'completed',
         mentor_feedback: 'Great session, very engaged.',
         mentor_rating: 5,
         mentee_feedback: 'Learned a lot about leadership.',
@@ -561,7 +629,7 @@ async function seed() {
     );
     if (req) {
       const rel = await createRelationship(accounts.alumniMentee.id, accounts.mentorApproved.id, 'terminated_by_user', {
-        request_id: req.id,
+        mentorship_request_id: req.id,
         start_date: new Date(Date.now() - 2592000000).toISOString(),
         end_date: new Date(Date.now() - 604800000).toISOString(),
         end_reason: 'Goals achieved, no longer needed',

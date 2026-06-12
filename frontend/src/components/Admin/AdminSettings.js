@@ -6,10 +6,10 @@ import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
 import { changeUserRole } from '../../utils/changeUserRole';
-import { Link } from 'react-router-dom';
 import ContentApproval from './ContentApproval';
 import CSVExport from './CSVExport';
 import AdminUsersPage from './users/AdminUsersPage';
+import { Link } from 'react-router-dom';
 import { 
   Cog6ToothIcon, 
   ShieldCheckIcon, 
@@ -19,9 +19,12 @@ import {
   WrenchScrewdriverIcon,
   ChatBubbleLeftRightIcon,
   CircleStackIcon,
+  NewspaperIcon,
 } from '@heroicons/react/24/outline';
+import AdminNewsPage from '../../pages/AdminNewsPage';
 import PermissionGate from '../PermissionGate';
 import SecurityCheck from './SecurityCheck';
+import MobileTabSheet from '../common/MobileTabSheet';
 
 // Reports component that includes CSV Export functionality and Feedback Report
 const Reports = () => {
@@ -300,6 +303,34 @@ const AdminSettings = () => {
       superAdminOnly: false,
     },
     {
+      name: 'News',
+      icon: NewspaperIcon,
+      component: <AdminNewsPage />,
+      permission: 'approve_content',
+      superAdminOnly: false,
+    },
+    {
+      name: 'Mentors',
+      icon: ShieldCheckIcon,
+      component: (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+          <ShieldCheckIcon className="w-10 h-10 text-ocean-500 mx-auto mb-3" />
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Mentor Approvals</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Review and approve mentor applications from alumni and admin staff.
+          </p>
+          <Link
+            to="/admin/mentor-approvals"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700 transition-colors"
+          >
+            Open Mentor Approvals
+          </Link>
+        </div>
+      ),
+      permission: 'access:all',
+      superAdminOnly: false,
+    },
+    {
       name: 'System',
       icon: WrenchScrewdriverIcon,
       component: <SystemAdministration />,
@@ -344,39 +375,56 @@ const AdminSettings = () => {
           </div>
 
           <div className="mt-3 sm:mt-4 relative">
-            <Tab.List
-              className="flex items-center gap-1 overflow-x-auto rounded-lg bg-ocean-50/60 p-1"
-              role="tablist"
-            >
-              {availableTabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <Tab
-                    key={tab.name}
-                    className={({ selected }) =>
-                      `flex-shrink-0 inline-flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
-                        selected
-                          ? 'bg-white text-ocean-700 shadow-sm border border-ocean-100'
-                          : 'bg-transparent text-slate-600 hover:bg-white/60 hover:text-ocean-800'
-                      }`
-                    }
-                  >
-                    {({ selected }) => (
-                      <>
-                        <Icon
-                          className={`h-4 w-4 sm:h-5 sm:w-5 ${
-                            selected ? 'text-ocean-600' : 'text-slate-400'
-                          }`}
-                        />
-                        <span className="whitespace-nowrap">{tab.name}</span>
-                      </>
-                    )}
-                  </Tab>
-                );
-              })}
-            </Tab.List>
-            {/* Subtle scroll affordance on mobile */}
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white/80 to-transparent sm:hidden" />
+            {/* Mobile: bottom-sheet tab switcher */}
+            <div className="md:hidden">
+              <MobileTabSheet
+                title="Admin Menu"
+                activeKey={String(selectedIndex)}
+                onChange={(key) => setSelectedIndex(Number(key))}
+                tabs={availableTabs.map((tab, idx) => {
+                  const Icon = tab.icon;
+                  return {
+                    key: String(idx),
+                    label: tab.name,
+                    icon: <Icon className="w-5 h-5" />,
+                  };
+                })}
+              />
+            </div>
+            {/* Desktop: scrollable pill tab bar */}
+            <div className="hidden md:block">
+              <Tab.List
+                className="flex items-center gap-1 overflow-x-auto rounded-lg bg-ocean-50/60 p-1"
+                role="tablist"
+              >
+                {availableTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <Tab
+                      key={tab.name}
+                      className={({ selected }) =>
+                        `flex-shrink-0 inline-flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                          selected
+                            ? 'bg-white text-ocean-700 shadow-sm border border-ocean-100'
+                            : 'bg-transparent text-slate-600 hover:bg-white/60 hover:text-ocean-800'
+                        }`
+                      }
+                    >
+                      {({ selected }) => (
+                        <>
+                          <Icon
+                            className={`h-4 w-4 sm:h-5 sm:w-5 ${
+                              selected ? 'text-ocean-600' : 'text-slate-400'
+                            }`}
+                          />
+                          <span className="whitespace-nowrap">{tab.name}</span>
+                        </>
+                      )}
+                    </Tab>
+                  );
+                })}
+              </Tab.List>
+            </div>
           </div>
         </div>
 

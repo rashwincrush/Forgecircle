@@ -29,8 +29,8 @@ export default function MentorshipTabs() {
     } = roleContext;
     
     const allTabs = [];
-    
-    // Mentee-only tabs (student or alumni mentee without mentor profile)
+
+    // Mentee-only tabs (student or alumni without an approved mentor profile)
     if (isMenteeApproved && !hasMentorProfile) {
       allTabs.push(
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
@@ -39,35 +39,44 @@ export default function MentorshipTabs() {
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
-    
-    // Mentor-only tabs (has mentor profile but not mentee-approved)
-    else if (hasMentorProfile && !isMenteeApproved) {
-      allTabs.push(
+
+    // Approved mentor (active status) — may be pure mentor or dual-role
+    else if (hasMentorProfile && roleContext.mentorStatus === 'approved') {
+      // Core mentor tabs always visible for approved mentors
+      const mentorTabs = [
         { key: 'mentor', label: 'My Mentees', icon: '🎓' },
         { key: 'requests', label: 'Requests', icon: '📨', sub: 'received' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
-      );
+      ];
+
+      // Dual-role: also show mentee tabs
+      if (isMenteeApproved) {
+        allTabs.push(
+          { key: 'find', label: 'Find Mentors', icon: '🔍' },
+          { key: 'mentee', label: 'My Mentors', icon: '👥' }
+        );
+        // Remove forced 'received' sub for dual-role so panel can default appropriately
+        mentorTabs[1] = { key: 'requests', label: 'Requests', icon: '📨' };
+      }
+
+      allTabs.push(...mentorTabs);
     }
-    
-    // Dual-role tabs (both mentee and mentor)
-    else if (isDualRole) {
+
+    // Pending or rejected mentor applicant — settings/status only
+    else if (hasMentorProfile) {
       allTabs.push(
-        { key: 'find', label: 'Find Mentors', icon: '🔍' },
-        { key: 'mentee', label: 'My Mentors', icon: '👥' },
-        { key: 'mentor', label: 'My Mentees', icon: '🎓' },
-        { key: 'requests', label: 'Requests', icon: '📨' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
-    
-    // Fallback: basic tabs for unapproved users
+
+    // Fallback: basic tabs for unapproved or edge-case users
     else {
       allTabs.push(
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
-    
+
     return allTabs;
   }, [roleContext]);
   
