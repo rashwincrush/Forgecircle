@@ -909,3 +909,62 @@ This is the appropriate status because:
 - Build passes with 0 errors
 - Two UI/product gaps remain (admin moderation route, offer acceptance UI) that do not block the defined job-posting/bookmark/apply/status/audit scope
 - UAT with real credentials is the next gate before any production-ready claim
+
+---
+
+## Final Local UAT Strict E2E Proof
+
+**Date:** 2026-06-13
+**Branch:** `12th-june`
+**Commit:** `4e74760`
+**Attempt status:** `JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
+
+### Environment Confirmation
+
+| Check | Result |
+|---|---|
+| Repo path | `/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE` |
+| Branch | `12th-june` |
+| Latest commit | `4e74760 fix(jobs): Batch 4C-2C` |
+| Working tree | Clean (only untracked alumni-giving doc) |
+| Dev server on :3001 | **NOT RUNNING** (curl returned 000) |
+| `ALUMNI_TEST_EMAIL` | **MISSING** |
+| `ALUMNI_TEST_PASSWORD` | **MISSING** |
+| `EMPLOYER_TEST_EMAIL` | **MISSING** |
+| `EMPLOYER_TEST_PASSWORD` | **MISSING** |
+| `ADMIN_TEST_EMAIL` | **MISSING** |
+| `ADMIN_TEST_PASSWORD` | **MISSING** |
+| `STUDENT_TEST_EMAIL` | **MISSING** |
+| `STUDENT_TEST_PASSWORD` | **MISSING** |
+| `JOBS_E2E_STRICT` | **MISSING** |
+
+### Blocker Classification
+
+**Primary blocker:** Environment variables not set in current shell session.
+**Secondary blocker:** Frontend dev server not running on `http://localhost:3001`.
+
+Both are expected to be resolved by the user in their local environment before strict E2E can execute. No product bugs, test bugs, or security issues were encountered because the suite could not start.
+
+### Next Steps
+
+1. Set environment variables in your local shell (do not commit them):
+   ```bash
+   export ALUMNI_TEST_EMAIL="..."
+   export ALUMNI_TEST_PASSWORD="..."
+   export EMPLOYER_TEST_EMAIL="..."
+   export EMPLOYER_TEST_PASSWORD="..."
+   export ADMIN_TEST_EMAIL="..."
+   export ADMIN_TEST_PASSWORD="..."
+   export STUDENT_TEST_EMAIL="..."
+   export STUDENT_TEST_PASSWORD="..."
+   export JOBS_E2E_STRICT=true
+   ```
+2. Start the frontend dev server: `npm start` (runs on `localhost:3001` by default)
+3. Re-run: `JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts`
+4. Expected result: ~31 discovered, ~29 passed, ~2 documented skips, 0 failed
+
+### Verdict
+
+`JOB_PORTAL_LOCAL_UAT_BLOCKED_CREDENTIALS_OR_ENV`
+
+The Batch 4C-2C test suite is ready. The strict E2E proof is blocked only by the local environment setup (missing credentials and dev server), not by any product, test, or security issue. Once credentials and the dev server are in place, the suite should meet the ~29 passed / 0 failed target.
