@@ -24,7 +24,10 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function EventModerationPanel() {
-  const { user } = useAuth();
+  const { user, isAdmin, getUserRole } = useAuth();
+  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
+  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
@@ -125,6 +128,17 @@ export default function EventModerationPanel() {
       setBusyId(null);
     }
   };
+
+  if (!canAccess) {
+    return (
+      <div className="max-w-5xl mx-auto p-6">
+        <div className="p-8 bg-white rounded-xl shadow text-center">
+          <h1 className="text-xl font-bold text-gray-900 mb-2">Access Denied</h1>
+          <p className="text-gray-600">You do not have permission to view this page.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return <div className="p-6">Loading pending events…</div>;

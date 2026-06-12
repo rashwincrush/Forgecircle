@@ -38,6 +38,14 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [viewingItem, setViewingItem] = useState(null);
+
+  useEffect(() => {
+    if (!viewingItem) return;
+    const onKey = (e) => { if (e.key === 'Escape') setViewingItem(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [viewingItem]);
+
   const formRef = useRef(null);
 
   // Categories

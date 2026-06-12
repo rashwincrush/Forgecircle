@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
@@ -45,6 +45,14 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
 
   const createMutation = useCreateCampaign();
   const [showCreate, setShowCreate] = useState(false);
+
+  useEffect(() => {
+    if (!showCreate) return;
+    const onKey = (e) => { if (e.key === 'Escape') setShowCreate(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showCreate]);
+
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -138,9 +146,15 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
 
       {/* Create Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-campaign-title"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowCreate(false); }}
+        >
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
-            <h4 className="text-lg font-bold mb-4">Create Campaign</h4>
+            <h4 id="create-campaign-title" className="text-lg font-bold mb-4">Create Campaign</h4>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>

@@ -187,7 +187,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
                   <button
                     onClick={() => handleDownload(resource)}
                     className="p-1.5 text-gray-500 hover:bg-gray-100 rounded"
-                    title="Open / Download"
+                    aria-label="Open or download resource"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </button>
@@ -199,14 +199,14 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
                           'p-1.5 rounded',
                           resource.is_pinned ? 'text-amber-600 hover:bg-amber-50' : 'text-gray-500 hover:bg-gray-100'
                         )}
-                        title={resource.is_pinned ? 'Unpin' : 'Pin'}
+                        aria-label={resource.is_pinned ? 'Unpin resource' : 'Pin resource'}
                       >
                         {resource.is_pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
                       </button>
                       <button
                         onClick={() => handleDelete(resource.id)}
                         className="p-1.5 text-red-500 hover:bg-red-50 rounded"
-                        title="Delete"
+                        aria-label="Delete resource"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -187,10 +187,10 @@ function PollCard({ poll, userId, isAdmin, onVote, onClose, onDelete, voting }) 
         </div>
         {canManage && !isClosed && (
           <div className="flex items-center gap-1 flex-shrink-0">
-            <button onClick={() => onClose(poll.id)} className="p-1.5 text-gray-500 hover:bg-gray-100 rounded" title="Close poll">
+            <button onClick={() => onClose(poll.id)} className="p-1.5 text-gray-500 hover:bg-gray-100 rounded" aria-label="Close poll">
               <Lock className="w-4 h-4" />
             </button>
-            <button onClick={() => onDelete(poll.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded" title="Delete poll">
+            <button onClick={() => onDelete(poll.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded" aria-label="Delete poll">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
