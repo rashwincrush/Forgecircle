@@ -262,13 +262,17 @@ const LandingPage = () => {
               </div>
             </div>
 
-            <div className="relative">
-              <img
-                src="https://images.unsplash.com/photo-1689785380577-93f35f4d6bf9?w=600&h=400&fit=crop"
-                alt="Alumni celebrating graduation"
-                className="rounded-2xl shadow-2xl w-full h-96 object-cover"
-              />
+            <div className="relative rounded-2xl shadow-2xl w-full h-96 bg-gradient-to-br from-ocean-100 to-ocean-200 flex items-center justify-center overflow-hidden">
               <div className="absolute inset-0 bg-ocean-gradient opacity-20 rounded-2xl"></div>
+              <div className="text-center z-10 px-6">
+                <div className="w-20 h-20 bg-white/30 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-10 h-10 text-ocean-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.514 5.84 50.552 50.552 0 00-2.658.813m-15.482 0a50.697 50.697 0 011.88-3.407 59.905 59.905 0 0110.514-5.84m0 0a50.552 50.552 0 012.658.813m-1.88 3.407a50.697 50.697 0 012.658-.813" />
+                  </svg>
+                </div>
+                <p className="text-ocean-800 font-semibold text-lg">Alumni Community</p>
+                <p className="text-ocean-600 text-sm mt-1">Connect. Grow. Succeed.</p>
+              </div>
             </div>
           </div>
         </div>

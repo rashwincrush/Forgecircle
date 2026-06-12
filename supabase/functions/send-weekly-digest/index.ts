@@ -33,8 +33,20 @@ interface EmailIntroResult {
 Deno.serve(async (req: Request) => {
   // Only allow POST requests
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), { 
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
       status: 405,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // AUTHORIZATION: Only callable by Supabase cron or with CRON_SECRET
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const reqSecret = req.headers.get('x-cron-secret') || '';
+  const isSupabaseCron = req.headers.get('x-supabase-cron') === '1';
+
+  if (!isSupabaseCron && (!cronSecret || reqSecret !== cronSecret)) {
+    return new Response(JSON.stringify({ error: 'Forbidden: cron-only endpoint' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }
@@ -54,8 +66,8 @@ Deno.serve(async (req: Request) => {
       .eq('is_active', true);
 
     if (usersError) {
-      console.error('Error fetching users with alerts:', usersError);
-      return new Response(JSON.stringify({ error: 'Failed to fetch users' }), { 
+      console.error('Error fetching users with alerts');
+      return new Response(JSON.stringify({ error: 'Failed to fetch users' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -63,7 +75,7 @@ Deno.serve(async (req: Request) => {
 
     if (!usersWithAlerts || usersWithAlerts.length === 0) {
       console.log('No users with active alerts');
-      return new Response(JSON.stringify({ message: 'No users to process', processed: 0 }), { 
+      return new Response(JSON.stringify({ message: 'No users to process', processed: 0 }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -90,7 +102,7 @@ Deno.serve(async (req: Request) => {
 
       // Fetch job notifications from the past week
       const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-      
+
       const { data: notifications } = await supabase
         .from('notifications')
         .select('*')
@@ -109,35 +121,35 @@ Deno.serve(async (req: Request) => {
 
       // Generate personalized email intro
       const introResult = await generateEmailIntro(profile, notifications);
-      
+
       // Build email content
       const emailContent = buildEmailContent(profile, notifications, introResult.intro);
 
       // Send email via Resend
       const emailSent = await sendEmail(profile.email, emailContent);
-      
+
       if (emailSent) {
         totalEmailsSent++;
-        console.log(`Weekly digest sent to ${profile.email}`);
+        console.log(`Weekly digest sent to user ${userId}`);
       } else {
-        console.error(`Failed to send email to ${profile.email}`);
+        console.error(`Failed to send email to user ${userId}`);
       }
     }
 
     console.log(`Weekly digest complete. Sent ${totalEmailsSent} emails.`);
 
-    return new Response(JSON.stringify({ 
+    return new Response(JSON.stringify({
       message: 'Weekly digest sent successfully',
       processed: uniqueUserIds.length,
       emails_sent: totalEmailsSent
-    }), { 
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
-    console.error('Error in send-weekly-digest:', error);
-    return new Response(JSON.stringify({ error: error.message }), { 
+    console.error('Error in send-weekly-digest');
+    return new Response(JSON.stringify({ error: 'Internal error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

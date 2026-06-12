@@ -12,6 +12,7 @@ import { getFriendlyErrorMessage } from '../../utils/errors';
 const CreateGroup = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [tagsInput, setTagsInput] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
@@ -43,6 +44,7 @@ const CreateGroup = () => {
       const id = await createGroup({
         name: nameToCheck,
         description: description.trim(),
+        category: category || null,
         isPrivate,
         tags,
       });
@@ -193,6 +195,26 @@ const CreateGroup = () => {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition h-32"
                   placeholder="What is this group about?"
                 />
+              </div>
+
+              <div>
+                <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
+                  Category
+                </label>
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition bg-white"
+                >
+                  <option value="">Select a category</option>
+                  <option value="Batch Chapter">Batch Chapter</option>
+                  <option value="Location Chapter">Location Chapter</option>
+                  <option value="Interest Group">Interest Group</option>
+                  <option value="Department">Department</option>
+                  <option value="Professional Network">Professional Network</option>
+                  <option value="Social & Cultural">Social & Cultural</option>
+                </select>
               </div>
 
               <div>

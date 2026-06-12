@@ -4,9 +4,10 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- Enable pg_net extension for HTTP requests (required for calling Edge Functions)
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
--- SECURITY NOTE: This migration previously contained a hardcoded service_role key.
--- Replace SERVICE_ROLE_KEY_PLACEHOLDER with your actual service_role key before running.
--- The service_role key should be rotated immediately in the Supabase dashboard.
+-- SECURITY NOTE: Store CRON_SECRET in Supabase Edge Function secrets.
+-- The service_role key has been removed from this migration.
+-- Edge functions now verify x-cron-secret header or x-supabase-cron header.
+-- Set CRON_SECRET in your Supabase project settings before running.
 
 -- Schedule job alerts processing every hour (0 * * * *)
 -- Calls the process-job-alerts-ai Edge Function to score and notify on job matches
@@ -18,7 +19,8 @@ SELECT cron.schedule(
       url := 'https://your-project.supabase.co/functions/v1/process-job-alerts-ai',
       headers := jsonb_build_object(
         'Authorization', 'Bearer SERVICE_ROLE_KEY_PLACEHOLDER',
-        'Content-Type', 'application/json'
+        'Content-Type', 'application/json',
+        'x-cron-secret', 'CRON_SECRET_PLACEHOLDER'
       ),
       body := '{}'::jsonb
     );
@@ -36,7 +38,8 @@ SELECT cron.schedule(
       url := 'https://your-project.supabase.co/functions/v1/send-weekly-digest',
       headers := jsonb_build_object(
         'Authorization', 'Bearer SERVICE_ROLE_KEY_PLACEHOLDER',
-        'Content-Type', 'application/json'
+        'Content-Type', 'application/json',
+        'x-cron-secret', 'CRON_SECRET_PLACEHOLDER'
       ),
       body := '{}'::jsonb
     );

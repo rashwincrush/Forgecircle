@@ -1,7 +1,7 @@
 import { supabase, ensureValidSession } from '../utils/supabase';
 
 // Create (pending) via SECURITY DEFINER RPC
-export async function createGroup({ name, description = '', isPrivate = false, tags = [] }) {
+export async function createGroup({ name, description = '', isPrivate = false, tags = [], category = null }) {
   await ensureValidSession();
   const { data, error } = await supabase.rpc('create_group_and_add_admin', {
     group_name: name.trim(),
@@ -11,6 +11,12 @@ export async function createGroup({ name, description = '', isPrivate = false, t
       (tags || '').split(',').map(t => t.trim()).filter(Boolean)
   });
   if (error) throw error;
+
+  // Update category if provided (RPC doesn't accept it yet)
+  if (category && data) {
+    await supabase.from('groups').update({ category }).eq('id', data);
+  }
+
   return data; // group_id
 }
 

@@ -85,8 +85,9 @@ export default function EventFeedbackPage() {
     );
   }
   
-  // Calculate feedback deadline (7 days after event)
-  const eventDate = new Date(event.date);
+  // Calculate feedback deadline (7 days after event end, or start if no end)
+  const effectiveEndDate = event.end_date || event.start_date;
+  const eventDate = new Date(effectiveEndDate);
   const feedbackDeadline = new Date(eventDate.getTime() + 7 * 24 * 60 * 60 * 1000);
   const now = new Date();
   const daysRemaining = Math.ceil((feedbackDeadline - now) / (24 * 60 * 60 * 1000));

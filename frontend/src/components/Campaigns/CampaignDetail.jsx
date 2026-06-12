@@ -43,7 +43,7 @@ export default function CampaignDetail() {
   const confirmMutation = useConfirmCampaignContribution();
 
   const [amount, setAmount] = useState('');
-  const [donorNote, setDonorNote] = useState('');
+  const [contributorNote, setContributorNote] = useState('');
   const [proofReference, setProofReference] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [showContribute, setShowContribute] = useState(false);
@@ -72,12 +72,12 @@ export default function CampaignDetail() {
         campaignId,
         amount: parseFloat(amount),
         isAnonymous,
-        donorNote,
+        contributorNote,
         proofReference,
       });
       toast.success('Contribution submitted for verification.');
       setAmount('');
-      setDonorNote('');
+      setContributorNote('');
       setProofReference('');
       setIsAnonymous(false);
       setShowContribute(false);
@@ -242,7 +242,7 @@ export default function CampaignDetail() {
           <p className="font-medium mb-1">Important Notice</p>
           <p>
             {campaign.compliance_disclaimer ||
-              'This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official donation receipt support are disabled unless separately enabled and legally approved by the institution.'}
+              'This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official contribution receipt support are disabled unless separately enabled and legally approved by the institution.'}
           </p>
         </div>
       </div>
@@ -269,8 +269,8 @@ export default function CampaignDetail() {
               <span className="text-xs text-gray-500">(Anonymous)</span>
             )}
           </div>
-          {myContribution.donor_note && (
-            <p className="text-sm text-gray-600 mt-2">Note: {myContribution.donor_note}</p>
+          {myContribution.contributor_note && (
+            <p className="text-sm text-gray-600 mt-2">Note: {myContribution.contributor_note}</p>
           )}
         </div>
       )}
@@ -318,8 +318,8 @@ export default function CampaignDetail() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Personal Note (optional)</label>
                 <textarea
                   rows={2}
-                  value={donorNote}
-                  onChange={(e) => setDonorNote(e.target.value)}
+                  value={contributorNote}
+                  onChange={(e) => setContributorNote(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="A short message with your contribution"
                 />

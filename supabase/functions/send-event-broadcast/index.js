@@ -1,57 +1,100 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
+const ALLOWED_ORIGINS = [
+  'https://circle.forgeash.in',
+  'https://app.forgecircle.com',
+  'http://localhost:3000',
+  'http://localhost:5173',
+];
+
+function getCors(req) {
+  const origin = req?.headers.get('origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS'
+  };
+}
 
 export default async function handler(req) {
+  const cors = getCors(req);
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: cors });
   }
 
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+    return new Response('Method not allowed', { status: 405, headers: cors });
+  }
+
+  // AUTHENTICATION: Require Bearer token
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return new Response(
+      JSON.stringify({ error: 'Authentication required' }),
+      { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Verify the user's session
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired session' }),
+        { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // AUTHORIZATION: Must be admin or event organizer
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
     const body = await req.json();
     const { event_id, test_mode = false } = body;
 
     if (!event_id) {
       return new Response(
         JSON.stringify({ error: 'Missing event_id' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
-
-    const supabaseUrl = Deno.env.get('PROJECT_URL') || Deno.env.get('SUPABASE_URL');
-    const supabaseKey = Deno.env.get('SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
-    if (!supabaseUrl || !supabaseKey) {
-      return new Response(
-        JSON.stringify({ error: 'Supabase credentials not configured' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Get event details
     const { data: event, error: eventError } = await supabase
       .from('events')
-      .select('*')
+      .select('*, created_by')
       .eq('id', event_id)
       .single();
 
     if (eventError || !event) {
       return new Response(
-        JSON.stringify({ error: 'Event not found', details: eventError }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'Event not found' }),
+        { status: 404, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
+
+    const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+    const isOrganizer = event.created_by === user.id;
+
+    if (!isAdmin && !isOrganizer) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: only admins or event organizers can broadcast' }),
+        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
     // Get all users (or just first 5 in test mode)
     let query = supabase
@@ -67,18 +110,18 @@ export default async function handler(req) {
 
     if (usersError) {
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch users', details: usersError }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'Failed to fetch users' }),
+        { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
 
     const recipients = [];
 
-    for (const user of users || []) {
-      if (!user.email) continue;
+    for (const recipient of users || []) {
+      if (!recipient.email) continue;
 
       const variables = {
-        recipient_name: user.full_name || 'Alumni',
+        recipient_name: recipient.full_name || 'Alumni',
         event_title: event.title,
         event_date: new Date(event.start_date).toLocaleDateString(),
         event_location: event.venue || 'Online',
@@ -96,14 +139,14 @@ export default async function handler(req) {
         },
         body: JSON.stringify({
           template_key: 'event_broadcast',
-          to: user.email,
+          to: recipient.email,
           variables
         })
       });
 
       recipients.push({
-        user_id: user.id,
-        email: user.email,
+        user_id: recipient.id,
+        email: recipient.email,
         sent: emailResult.ok
       });
     }
@@ -116,14 +159,14 @@ export default async function handler(req) {
         test_mode,
         recipients: test_mode ? recipients : undefined
       }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
     console.error('Event broadcast error:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: 'Failed to broadcast event' }),
+      { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
     );
   }
 }

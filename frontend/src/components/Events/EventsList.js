@@ -480,7 +480,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 4 }}>
         <Typography variant="h4" component="h1">
           {titleOverride || 'Events'}
         </Typography>

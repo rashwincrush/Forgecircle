@@ -16,12 +16,15 @@ import {
   ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
+import { AlertCircle } from 'lucide-react';
+import TimePicker from '../../components/common/TimePicker';
 import { supabase, ensureValidSession } from '../../utils/supabase';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings } from '../../api/payments';
+import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
 import { useFeatureFlags } from '../../hooks/usePayments';
 
 const CreateEvent = () => {
@@ -412,6 +415,14 @@ const CreateEvent = () => {
             refundPolicy: formData.refundPolicy || null,
           });
           logger.log('Event payment settings created');
+
+          // P0D: Bridge event payment to Alumni Giving hub (non-blocking)
+          try {
+            await ensureAlumniGivingItemForEventPayment(row.id);
+            logger.log('Event payment bridged to Alumni Giving hub');
+          } catch (bridgeError) {
+            logger.warn('Alumni Giving bridge failed for event:', bridgeError);
+          }
         } catch (paymentSettingsError) {
           logger.warn('Event payment settings creation failed:', paymentSettingsError);
           // Non-blocking: event is already created
@@ -459,6 +470,35 @@ const CreateEvent = () => {
         <p className="text-gray-600">Organize and manage events for the alumni community</p>
       </div>
 
+      {/* Error Summary Banner */}
+      {Object.keys(errors).length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-red-800 text-sm">Please fix the following errors:</p>
+              <ul className="mt-1 space-y-1">
+                {Object.entries(errors).filter(([_, msg]) => msg).map(([field, msg]) => (
+                  <li key={field} className="text-sm text-red-700">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const el = document.querySelector(`[name="${field}"]`);
+                        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el?.focus();
+                      }}
+                      className="underline hover:text-red-900 text-left"
+                    >
+                      {msg}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} data-testid="create-event-form" className="space-y-6">
         {/* Basic Information */}
         <div className="glass-card rounded-lg p-6">
@@ -487,6 +527,7 @@ const CreateEvent = () => {
               </label>
               <select
                 name="category"
+                data-testid="event-category-select"
                 value={formData.category}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
@@ -506,6 +547,7 @@ const CreateEvent = () => {
                   <input
                     type="radio"
                     name="type"
+                    data-testid="event-type-in-person"
                     value="in-person"
                     checked={formData.type === 'in-person'}
                     onChange={handleInputChange}
@@ -518,6 +560,7 @@ const CreateEvent = () => {
                   <input
                     type="radio"
                     name="type"
+                    data-testid="event-type-virtual"
                     value="virtual"
                     checked={formData.type === 'virtual'}
                     onChange={handleInputChange}
@@ -551,6 +594,7 @@ const CreateEvent = () => {
               </label>
               <textarea
                 name="longDescription"
+                data-testid="event-long-description-input"
                 value={formData.longDescription}
                 onChange={handleInputChange}
                 rows={6}
@@ -566,6 +610,7 @@ const CreateEvent = () => {
               <input
                 type="text"
                 name="tags"
+                data-testid="event-tags-input"
                 value={formData.tags}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
@@ -595,35 +640,27 @@ const CreateEvent = () => {
               {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Start Time *
-              </label>
-              <input
-                type="time"
-                name="startTime"
-                data-testid="event-start-time-input"
-                value={formData.startTime}
-                onChange={handleInputChange}
-                className={`form-input w-full px-3 py-2 rounded-lg ${errors.startTime ? 'border-red-500' : ''}`}
-              />
-              {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
-            </div>
+            <TimePicker
+              label="Start Time"
+              name="startTime"
+              value={formData.startTime}
+              onChange={handleInputChange}
+              required
+              error={!!errors.startTime}
+              testId="event-start-time-input"
+            />
+            {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                End Time *
-              </label>
-              <input
-                type="time"
-                name="endTime"
-                data-testid="event-end-time-input"
-                value={formData.endTime}
-                onChange={handleInputChange}
-                className={`form-input w-full px-3 py-2 rounded-lg ${errors.endTime ? 'border-red-500' : ''}`}
-              />
-              {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
-            </div>
+            <TimePicker
+              label="End Time"
+              name="endTime"
+              value={formData.endTime}
+              onChange={handleInputChange}
+              required
+              error={!!errors.endTime}
+              testId="event-end-time-input"
+            />
+            {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -632,6 +669,7 @@ const CreateEvent = () => {
               <input
                 type="date"
                 name="registrationDeadline"
+                data-testid="event-registration-deadline-input"
                 value={formData.registrationDeadline}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
@@ -687,6 +725,7 @@ const CreateEvent = () => {
                 <input
                   type="url"
                   name="virtualLink"
+                  data-testid="event-virtual-link-input"
                   value={formData.virtualLink}
                   onChange={handleInputChange}
                   className={`form-input w-full px-3 py-2 rounded-lg ${errors.virtualLink ? 'border-red-500' : ''}`}
@@ -726,6 +765,7 @@ const CreateEvent = () => {
               </label>
               <select
                 name="priceType"
+                data-testid="event-price-type-select"
                 value={formData.priceType}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
@@ -744,6 +784,7 @@ const CreateEvent = () => {
                   <input
                     type="number"
                     name="price"
+                    data-testid="event-price-input"
                     value={formData.price}
                     onChange={handleInputChange}
                     min="0"
@@ -761,6 +802,7 @@ const CreateEvent = () => {
                       </label>
                       <select
                         name="paymentMode"
+                        data-testid="event-payment-mode-select"
                         value={formData.paymentMode}
                         onChange={handleInputChange}
                         className="form-input w-full px-3 py-2 rounded-lg"
@@ -784,6 +826,7 @@ const CreateEvent = () => {
                           </label>
                           <textarea
                             name="manualInstructions"
+                            data-testid="event-manual-instructions-input"
                             value={formData.manualInstructions}
                             onChange={handleInputChange}
                             rows={2}
@@ -799,6 +842,7 @@ const CreateEvent = () => {
                           <input
                             type="text"
                             name="referenceLabel"
+                            data-testid="event-reference-label-input"
                             value={formData.referenceLabel}
                             onChange={handleInputChange}
                             className="form-input w-full px-3 py-2 rounded-lg"
@@ -811,6 +855,7 @@ const CreateEvent = () => {
                             type="checkbox"
                             id="requiresProof"
                             name="requiresProof"
+                            data-testid="event-requires-proof-checkbox"
                             checked={formData.requiresProof}
                             onChange={handleInputChange}
                             className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
@@ -826,6 +871,7 @@ const CreateEvent = () => {
                           </label>
                           <textarea
                             name="refundPolicy"
+                            data-testid="event-refund-policy-input"
                             value={formData.refundPolicy}
                             onChange={handleInputChange}
                             rows={2}
@@ -848,6 +894,7 @@ const CreateEvent = () => {
                 type="checkbox"
                 id="allowVolunteering"
                 name="allowVolunteering"
+                data-testid="event-allow-volunteering-checkbox"
                 checked={formData.allowVolunteering}
                 onChange={handleInputChange}
                 className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
@@ -868,6 +915,7 @@ const CreateEvent = () => {
             </label>
             <textarea
               name="sponsorInfo"
+              data-testid="event-sponsor-info-input"
               value={formData.sponsorInfo}
               onChange={handleInputChange}
               rows={2}
@@ -957,6 +1005,7 @@ const CreateEvent = () => {
               <input
                 type="tel"
                 name="organizerPhone"
+                data-testid="event-organizer-phone-input"
                 value={formData.organizerPhone}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
@@ -970,6 +1019,7 @@ const CreateEvent = () => {
         <div className="flex justify-end space-x-4">
           <button
             type="button"
+            data-testid="event-cancel-button"
             onClick={() => navigate('/events')}
             className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
           >
@@ -977,6 +1027,7 @@ const CreateEvent = () => {
           </button>
           <button
             type="submit"
+            data-testid="event-submit-button"
             disabled={isSubmitting}
             className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
           >

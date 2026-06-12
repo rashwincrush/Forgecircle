@@ -248,7 +248,7 @@ async function processSingle(item: any, smtpSettings: any) {
 
     // Alert on critical failures (priority 1-2 = urgent)
     if (isFinal && item.priority <= 2) {
-      console.error(`CRITICAL email failed [template:${item.template_key}] [to:${item.to_email}]:`, err.message);
+      console.error(`CRITICAL email failed [template:${item.template_key}] [queue_id:${item.id}]:`, err.message);
       
       // Send alert to admin notification system
       await supabase.from('notifications').insert({
@@ -477,7 +477,7 @@ async function sendViaCustomSMTP(
   
   // For now, we'll simulate sending and return a mock ID
   // This should be replaced with actual SMTP implementation
-  console.log(`Custom SMTP send to ${item.to_email} via ${smtpSettings.smtp_host}:${smtpSettings.smtp_port}`);
+  console.log(`Custom SMTP send [queue_id:${item.id}] via ${smtpSettings.smtp_host}:${smtpSettings.smtp_port}`);
   
   // TODO: Implement actual SMTP sending using a library or external service
   // For now, return a mock message ID

@@ -1,216 +1,669 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
+import {
+  BellIcon, EnvelopeIcon, ChatBubbleLeftRightIcon, ShieldCheckIcon,
+  UserGroupIcon, BriefcaseIcon, AcademicCapIcon, CalendarIcon,
+  ClockIcon, PaperAirplaneIcon, ExclamationTriangleIcon
+} from '@heroicons/react/24/outline';
 
-// Canonical notification preference groups aligned with normalized types
-const NOTIFICATION_GROUPS = [
+// ============================================================================
+// CATEGORY DEFINITIONS
+// ============================================================================
+
+const CATEGORIES = [
   {
-    id: 'connections',
-    label: 'Connections & Networking',
-    types: [
-      'connection',
-      'group',
-      'group_invite_received',
-      'group_invite_accepted',
-      'group_join_request',
-      'group_membership_approved',
-      'group_membership_rejected',
-    ],
+    id: 'account_security',
+    label: 'Account & Security',
+    description: 'Profile approvals, security alerts, system notifications',
+    icon: ShieldCheckIcon,
+    defaultPriority: 'critical',
+    defaultEmail: true,
+    defaultTelegram: false,
+    canDisableInApp: false,
   },
   {
     id: 'messages',
-    label: 'Messages & Chat',
-    types: ['message'], // Removed chat_message (normalized to message)
+    label: 'Messages',
+    description: 'Direct messages and chat notifications',
+    icon: ChatBubbleLeftRightIcon,
+    defaultPriority: 'normal',
+    defaultEmail: false,
+    defaultTelegram: false,
+    canDisableInApp: true,
   },
   {
-    id: 'jobs',
+    id: 'connections',
+    label: 'Connections',
+    description: 'Connection requests, group invites, memberships',
+    icon: UserGroupIcon,
+    defaultPriority: 'normal',
+    defaultEmail: false,
+    defaultTelegram: false,
+    canDisableInApp: true,
+  },
+  {
+    id: 'jobs_applications',
     label: 'Jobs & Applications',
-    types: ['job', 'job_posted', 'job_approved', 'job_applied', 'application', 'application_status'],
+    description: 'Job postings, applications, offer letters',
+    icon: BriefcaseIcon,
+    defaultPriority: 'important',
+    defaultEmail: true,
+    defaultTelegram: false,
+    canDisableInApp: true,
   },
   {
     id: 'mentorship',
     label: 'Mentorship',
-    types: ['mentorship'],
+    description: 'Mentorship requests, session reminders, status changes',
+    icon: AcademicCapIcon,
+    defaultPriority: 'important',
+    defaultEmail: true,
+    defaultTelegram: false,
+    canDisableInApp: true,
   },
   {
     id: 'events',
     label: 'Events',
-    types: ['event', 'event_created', 'event_published', 'event_updated'], // Added event_updated
+    description: 'Event invites, reminders, RSVPs, updates',
+    icon: CalendarIcon,
+    defaultPriority: 'normal',
+    defaultEmail: true,
+    defaultTelegram: false,
+    canDisableInApp: true,
   },
   {
-    id: 'system_alerts',
-    label: 'System Alerts',
-    types: ['alert', 'system', 'group_admin_risk', 'group_approved', 'group_rejected', 'group_deleted'], // include governance alerts
+    id: 'groups',
+    label: 'Groups',
+    description: 'Group join requests, admin alerts, approvals',
+    icon: UserGroupIcon,
+    defaultPriority: 'low',
+    defaultEmail: false,
+    defaultTelegram: false,
+    canDisableInApp: true,
+  },
+  {
+    id: 'admin_system',
+    label: 'Admin & System',
+    description: 'Content moderation, admin alerts (admin-only)',
+    icon: ExclamationTriangleIcon,
+    defaultPriority: 'critical',
+    defaultEmail: true,
+    defaultTelegram: false,
+    canDisableInApp: false,
   },
 ];
 
+const FREQUENCY_OPTIONS = [
+  { value: 'immediate', label: 'Immediately' },
+  { value: 'daily_digest', label: 'Daily Digest' },
+  { value: 'weekly_digest', label: 'Weekly Digest' },
+  { value: 'off', label: 'Off' },
+];
+
+// ============================================================================
+// MAIN COMPONENT
+// ============================================================================
+
 export default function NotificationSettings() {
-  const { user } = useAuth();
-  const [prefsByType, setPrefsByType] = useState({}); // type -> boolean (in_app_enabled)
+  const { user, profile } = useAuth();
+  const [prefs, setPrefs] = useState({});
+  const [quietHours, setQuietHours] = useState({ enabled: false, start: '22:00', end: '08:00', timezone: 'Asia/Kolkata' });
+  const [telegram, setTelegram] = useState({ connected: false, username: '', chatId: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [digestPreference, setDigestPreference] = useState('never');
-  const [digestSaving, setDigestSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState('channels');
+
+  // --------------------------------------------------------------------------
+  // LOAD PREFERENCES
+  // --------------------------------------------------------------------------
 
   useEffect(() => {
     if (!user) return;
     let mounted = true;
+
     const load = async () => {
       setLoading(true);
-      // Load notification type preferences
-      const { data, error } = await supabase
-        .from('v_notification_prefs')
-        .select('type,in_app_enabled')
-        .eq('user_id', user.id);
-      if (!mounted) return;
-      if (error) {
-        setPrefsByType({});
-      } else {
-        const map = {};
-        (data || []).forEach((r) => { map[r.type] = r.in_app_enabled; });
-        setPrefsByType(map);
+
+      // Load category preferences
+      const { data: prefData, error: prefError } = await supabase
+        .from('notification_preferences')
+        .select('category,in_app_enabled,email_enabled,telegram_enabled,frequency,priority')
+        .eq('user_id', user.id)
+        .is('notification_type', null);
+
+      if (mounted) {
+        if (!prefError && prefData) {
+          const map = {};
+          prefData.forEach((r) => {
+            if (r.category) map[r.category] = r;
+          });
+          setPrefs(map);
+        }
       }
-      
-      // Load digest preference
+
+      // Load quiet hours
+      const { data: emailPref } = await supabase
+        .from('email_preferences')
+        .select('quiet_hours_enabled,quiet_hours_start,quiet_hours_end,timezone')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (mounted && emailPref) {
+        setQuietHours({
+          enabled: emailPref.quiet_hours_enabled || false,
+          start: emailPref.quiet_hours_start || '22:00',
+          end: emailPref.quiet_hours_end || '08:00',
+          timezone: emailPref.timezone || 'Asia/Kolkata',
+        });
+      }
+
+      // Load telegram status
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('digest_preference')
+        .select('telegram_chat_id,telegram_username,telegram_connected_at')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
+
       if (mounted && profileData) {
-        setDigestPreference(profileData.digest_preference || 'never');
+        setTelegram({
+          connected: !!profileData.telegram_chat_id,
+          username: profileData.telegram_username || '',
+          chatId: profileData.telegram_chat_id || '',
+        });
       }
-      
+
       setLoading(false);
     };
+
     load();
     return () => { mounted = false; };
   }, [user?.id]);
 
-  const isGroupEnabled = (group) =>
-    group.types.every((t) => {
-      const value = prefsByType[t];
-      return value === undefined ? true : value;
-    });
+  // --------------------------------------------------------------------------
+  // SAVE CATEGORY PREFERENCE
+  // --------------------------------------------------------------------------
 
-  const handleToggleGroup = async (group) => {
+  const saveCategoryPref = useCallback(async (category, updates) => {
     if (!user) return;
-    const next = !isGroupEnabled(group);
-    setPrefsByType((prev) => {
-      const copy = { ...prev };
-      group.types.forEach((t) => {
-        copy[t] = next;
-      });
-      return copy;
-    });
     setSaving(true);
-    const payload = group.types.map((t) => ({
+
+    const current = prefs[category] || {};
+    const payload = {
       user_id: user.id,
-      notification_type: t,
-      in_app_enabled: next,
-    }));
+      category,
+      notification_type: null,
+      in_app_enabled: updates.in_app_enabled ?? current.in_app_enabled ?? true,
+      email_enabled: updates.email_enabled ?? current.email_enabled ?? false,
+      telegram_enabled: updates.telegram_enabled ?? current.telegram_enabled ?? false,
+      frequency: updates.frequency ?? current.frequency ?? 'immediate',
+      priority: updates.priority ?? current.priority ?? 'normal',
+    };
+
     const { error } = await supabase
       .from('notification_preferences')
-      .upsert(payload, { onConflict: 'user_id,notification_type' });
-    setSaving(false);
-    if (error) {
-      // revert on error
-      setPrefsByType((prev) => {
-        const copy = { ...prev };
-        group.types.forEach((t) => {
-          copy[t] = !next;
-        });
-        return copy;
-      });
+      .upsert(payload, { onConflict: 'user_id,category' });
+
+    if (!error) {
+      setPrefs((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], ...updates },
+      }));
     }
-  };
+
+    setSaving(false);
+  }, [user, prefs]);
+
+  // --------------------------------------------------------------------------
+  // SAVE QUIET HOURS
+  // --------------------------------------------------------------------------
+
+  const saveQuietHours = useCallback(async (updates) => {
+    if (!user) return;
+    setSaving(true);
+
+    const next = { ...quietHours, ...updates };
+    const payload = {
+      user_id: user.id,
+      quiet_hours_enabled: next.enabled,
+      quiet_hours_start: next.start,
+      quiet_hours_end: next.end,
+      timezone: next.timezone,
+    };
+
+    const { error } = await supabase
+      .from('email_preferences')
+      .upsert(payload, { onConflict: 'user_id' });
+
+    if (!error) {
+      setQuietHours(next);
+    }
+
+    setSaving(false);
+  }, [user, quietHours]);
+
+  // --------------------------------------------------------------------------
+  // RESTORE DEFAULTS
+  // --------------------------------------------------------------------------
 
   const restoreDefaults = async () => {
     if (!user) return;
     setSaving(true);
-    const allTypes = Array.from(new Set(NOTIFICATION_GROUPS.flatMap((g) => g.types)));
-    const payload = allTypes.map((t) => ({ user_id: user.id, notification_type: t, in_app_enabled: true }));
+
+    const payload = CATEGORIES.map((cat) => ({
+      user_id: user.id,
+      category: cat.id,
+      notification_type: null,
+      in_app_enabled: true,
+      email_enabled: cat.defaultEmail,
+      telegram_enabled: cat.defaultTelegram,
+      frequency: cat.defaultPriority === 'critical' ? 'immediate' : 'daily_digest',
+      priority: cat.defaultPriority,
+    }));
+
     const { error } = await supabase
       .from('notification_preferences')
-      .upsert(payload, { onConflict: 'user_id,notification_type' });
+      .upsert(payload, { onConflict: 'user_id,category' });
+
     if (!error) {
       const map = {};
-      allTypes.forEach((t) => { map[t] = true; });
-      setPrefsByType(map);
+      payload.forEach((p) => {
+        map[p.category] = {
+          in_app_enabled: p.in_app_enabled,
+          email_enabled: p.email_enabled,
+          telegram_enabled: p.telegram_enabled,
+          frequency: p.frequency,
+          priority: p.priority,
+        };
+      });
+      setPrefs(map);
     }
+
     setSaving(false);
   };
 
-  const handleDigestPreferenceChange = async (option) => {
-    if (!user) return;
-    setDigestSaving(true);
-    setDigestPreference(option);
-    const { error } = await supabase
-      .from('profiles')
-      .update({ digest_preference: option })
-      .eq('id', user.id);
-    setDigestSaving(false);
-    if (!error) {
-      // Could show toast here
-    }
+  // --------------------------------------------------------------------------
+  // RENDER HELPERS
+  // --------------------------------------------------------------------------
+
+  const getCategoryPref = (catId) => {
+    const cat = CATEGORIES.find((c) => c.id === catId);
+    const saved = prefs[catId] || {};
+    return {
+      in_app_enabled: saved.in_app_enabled ?? true,
+      email_enabled: saved.email_enabled ?? cat?.defaultEmail ?? false,
+      telegram_enabled: saved.telegram_enabled ?? cat?.defaultTelegram ?? false,
+      frequency: saved.frequency ?? 'immediate',
+      priority: saved.priority ?? cat?.defaultPriority ?? 'normal',
+    };
   };
 
-  return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-semibold mb-2">Notification Settings</h1>
-      <p className="text-sm text-gray-600 mb-6">Control which notifications you receive in the app. Defaults are enabled.</p>
+  // --------------------------------------------------------------------------
+  // RENDER
+  // --------------------------------------------------------------------------
 
-      {/* AI Digest Preference */}
-      <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-200 p-5 mb-6">
-        <h3 className="font-semibold text-gray-900 mb-2">AI Digest Frequency</h3>
-        <p className="text-sm text-gray-600 mb-3">
-          Get an AI-curated daily briefing of your most important notifications instead of scattered alerts.
-        </p>
-        <div className="flex gap-3">
-          {['daily', 'weekly', 'never'].map((option) => (
-            <button
-              key={option}
-              onClick={() => handleDigestPreferenceChange(option)}
-              disabled={digestSaving}
-              className={`px-4 py-2 rounded-lg text-sm font-medium border transition ${
-                digestPreference === option
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-gray-700 border-gray-300 hover:border-indigo-400'
-              }`}
-            >
-              {option.charAt(0).toUpperCase() + option.slice(1)}
-            </button>
-          ))}
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/3" />
+          <div className="h-4 bg-gray-200 rounded w-2/3" />
+          <div className="h-32 bg-gray-200 rounded" />
+          <div className="h-32 bg-gray-200 rounded" />
         </div>
-        {digestSaving && <span className="text-xs text-gray-500 mt-2 block">Saving…</span>}
       </div>
+    );
+  }
 
-      <div className="bg-white rounded-lg shadow border divide-y">
-        {NOTIFICATION_GROUPS.map((group) => (
-          <div key={group.id} className="flex items-center justify-between px-4 py-3">
-            <div>
-              <p className="font-medium text-gray-900">{group.label}</p>
-              <p className="text-xs text-gray-500">Includes: {group.types.join(', ')}</p>
-            </div>
-            <label className="inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                className="sr-only"
-                checked={isGroupEnabled(group)}
-                onChange={() => handleToggleGroup(group)}
-                aria-label={`Toggle ${group.label} notifications`}
-              />
-              <span className={`w-11 h-6 flex items-center bg-gray-200 rounded-full p-1 transition ${isGroupEnabled(group) ? 'bg-ocean-500' : 'bg-gray-300'}`}>
-                <span className={`bg-white w-4 h-4 rounded-full shadow transform transition ${isGroupEnabled(group) ? 'translate-x-5' : ''}`} />
-              </span>
-            </label>
-          </div>
+  const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+  const visibleCategories = isAdmin ? CATEGORIES : CATEGORIES.filter((c) => c.id !== 'admin_system');
+
+  return (
+    <div className="max-w-3xl mx-auto p-6">
+      <h1 className="text-2xl font-semibold mb-1">Notification Settings</h1>
+      <p className="text-sm text-gray-600 mb-6">
+        Control which notifications you receive and how they are delivered. In-app remains the primary source.
+      </p>
+
+      {/* Tabs */}
+      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg">
+        {[
+          { id: 'channels', label: 'Channels & Categories' },
+          { id: 'quiet', label: 'Quiet Hours' },
+          { id: 'telegram', label: 'Telegram' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition ${
+              activeTab === tab.id
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            {tab.label}
+          </button>
         ))}
       </div>
 
-      <div className="flex items-center gap-3 mt-6">
-        <button onClick={restoreDefaults} className="px-3 py-2 text-sm border rounded-md hover:bg-gray-50">Restore defaults</button>
-        {saving && <span className="text-xs text-gray-500">Saving…</span>}
+      {/* CHANNELS TAB */}
+      {activeTab === 'channels' && (
+        <div className="space-y-4">
+          {/* Header row */}
+          <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div className="col-span-4">Category</div>
+            <div className="col-span-2 text-center">In-App</div>
+            <div className="col-span-2 text-center">Email</div>
+            <div className="col-span-2 text-center">Telegram</div>
+            <div className="col-span-2 text-center">Frequency</div>
+          </div>
+
+          {visibleCategories.map((cat) => {
+            const p = getCategoryPref(cat.id);
+            const Icon = cat.icon;
+
+            return (
+              <div
+                key={cat.id}
+                className="bg-white rounded-lg border shadow-sm p-4 md:p-4"
+              >
+                {/* Mobile: stacked layout */}
+                <div className="md:hidden mb-3">
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-5 h-5 text-gray-600" />
+                    <div>
+                      <p className="font-medium text-gray-900">{cat.label}</p>
+                      <p className="text-xs text-gray-500">{cat.description}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desktop: grid layout */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  {/* Category info */}
+                  <div className="hidden md:flex md:col-span-4 items-center gap-3">
+                    <Icon className="w-5 h-5 text-gray-600 shrink-0" />
+                    <div>
+                      <p className="font-medium text-gray-900">{cat.label}</p>
+                      <p className="text-xs text-gray-500">{cat.description}</p>
+                    </div>
+                  </div>
+
+                  {/* In-App toggle */}
+                  <div className="md:col-span-2 flex md:justify-center items-center justify-between">
+                    <span className="md:hidden text-sm text-gray-600">In-App</span>
+                    <Toggle
+                      checked={p.in_app_enabled}
+                      onChange={() => {
+                        if (cat.canDisableInApp) {
+                          saveCategoryPref(cat.id, { in_app_enabled: !p.in_app_enabled });
+                        }
+                      }}
+                      disabled={!cat.canDisableInApp || saving}
+                    />
+                  </div>
+
+                  {/* Email toggle */}
+                  <div className="md:col-span-2 flex md:justify-center items-center justify-between">
+                    <span className="md:hidden text-sm text-gray-600">Email</span>
+                    <Toggle
+                      checked={p.email_enabled}
+                      onChange={() => saveCategoryPref(cat.id, { email_enabled: !p.email_enabled })}
+                      disabled={saving}
+                    />
+                  </div>
+
+                  {/* Telegram toggle */}
+                  <div className="md:col-span-2 flex md:justify-center items-center justify-between">
+                    <span className="md:hidden text-sm text-gray-600">Telegram</span>
+                    <Toggle
+                      checked={p.telegram_enabled && telegram.connected}
+                      onChange={() => {
+                        if (telegram.connected) {
+                          saveCategoryPref(cat.id, { telegram_enabled: !p.telegram_enabled });
+                        }
+                      }}
+                      disabled={!telegram.connected || saving}
+                    />
+                  </div>
+
+                  {/* Frequency selector */}
+                  <div className="md:col-span-2 flex md:justify-center items-center justify-between">
+                    <span className="md:hidden text-sm text-gray-600">Frequency</span>
+                    <select
+                      value={p.frequency}
+                      onChange={(e) => saveCategoryPref(cat.id, { frequency: e.target.value })}
+                      disabled={saving}
+                      className="text-sm border rounded-md px-2 py-1 bg-white"
+                    >
+                      {FREQUENCY_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="flex items-center gap-3 mt-4">
+            <button
+              onClick={restoreDefaults}
+              className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50 transition"
+              disabled={saving}
+            >
+              Restore Defaults
+            </button>
+            {saving && <span className="text-sm text-gray-500">Saving...</span>}
+          </div>
+        </div>
+      )}
+
+      {/* QUIET HOURS TAB */}
+      {activeTab === 'quiet' && (
+        <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-1">Quiet Hours</h3>
+            <p className="text-sm text-gray-600">
+              During quiet hours, non-critical email notifications will be held and delivered when quiet hours end.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <Toggle
+              checked={quietHours.enabled}
+              onChange={() => saveQuietHours({ enabled: !quietHours.enabled })}
+              disabled={saving}
+            />
+            <span className="text-sm text-gray-700">
+              {quietHours.enabled ? 'Quiet hours enabled' : 'Quiet hours disabled'}
+            </span>
+          </div>
+
+          {quietHours.enabled && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start</label>
+                <input
+                  type="time"
+                  value={quietHours.start}
+                  onChange={(e) => saveQuietHours({ start: e.target.value })}
+                  className="w-full border rounded-md px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End</label>
+                <input
+                  type="time"
+                  value={quietHours.end}
+                  onChange={(e) => saveQuietHours({ end: e.target.value })}
+                  className="w-full border rounded-md px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+                <select
+                  value={quietHours.timezone}
+                  onChange={(e) => saveQuietHours({ timezone: e.target.value })}
+                  className="w-full border rounded-md px-3 py-2 text-sm"
+                >
+                  <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                  <option value="America/New_York">America/New_York (EST)</option>
+                  <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+                  <option value="Europe/London">Europe/London (GMT)</option>
+                  <option value="Europe/Berlin">Europe/Berlin (CET)</option>
+                  <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                  <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+                  <option value="UTC">UTC</option>
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TELEGRAM TAB */}
+      {activeTab === 'telegram' && (
+        <TelegramPanel
+          telegram={telegram}
+          setTelegram={setTelegram}
+          user={user}
+          saving={saving}
+          setSaving={setSaving}
+        />
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// TOGGLE COMPONENT
+// ============================================================================
+
+function Toggle({ checked, onChange, disabled }) {
+  return (
+    <label className={`inline-flex items-center cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+      <input
+        type="checkbox"
+        className="sr-only"
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <span
+        className={`w-10 h-5 flex items-center rounded-full p-0.5 transition ${
+          checked ? 'bg-ocean-500' : 'bg-gray-300'
+        }`}
+      >
+        <span
+          className={`bg-white w-4 h-4 rounded-full shadow transform transition ${
+            checked ? 'translate-x-5' : ''
+          }`}
+        />
+      </span>
+    </label>
+  );
+}
+
+// ============================================================================
+// TELEGRAM PANEL
+// ============================================================================
+
+function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
+  const [botUrl, setBotUrl] = useState('');
+
+  useEffect(() => {
+    const botName = 'ForgeCircleBot'; // Replace with actual bot username
+    const startParam = user?.id || '';
+    setBotUrl(`https://t.me/${botName}?start=${startParam}`);
+  }, [user?.id]);
+
+  const handleDisconnect = async () => {
+    if (!user) return;
+    setSaving(true);
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        telegram_chat_id: null,
+        telegram_username: null,
+        telegram_connected_at: null,
+      })
+      .eq('id', user.id);
+
+    if (!error) {
+      setTelegram({ connected: false, username: '', chatId: '' });
+    }
+
+    setSaving(false);
+  };
+
+  return (
+    <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
+      <div>
+        <h3 className="font-semibold text-gray-900 mb-1">Telegram Notifications</h3>
+        <p className="text-sm text-gray-600">
+          Connect your Telegram account to receive notifications via Telegram. Telegram is opt-in only.
+        </p>
+      </div>
+
+      {telegram.connected ? (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+              <PaperAirplaneIcon className="w-5 h-5 text-green-600" />
+            </div>
+            <div>
+              <p className="font-medium text-green-900">Connected to Telegram</p>
+              {telegram.username && (
+                <p className="text-sm text-green-700">@{telegram.username}</p>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={handleDisconnect}
+            disabled={saving}
+            className="mt-3 px-4 py-2 text-sm border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition"
+          >
+            Disconnect Telegram
+          </button>
+        </div>
+      ) : (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+              <PaperAirplaneIcon className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <p className="font-medium text-blue-900">Connect Telegram</p>
+              <p className="text-sm text-blue-700">Receive notifications in Telegram</p>
+            </div>
+          </div>
+          <a
+            href={botUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+          >
+            <PaperAirplaneIcon className="w-4 h-4" />
+            Open Telegram Bot
+          </a>
+          <p className="text-xs text-blue-600 mt-2">
+            Click the button above, then tap Start in Telegram to link your account.
+          </p>
+        </div>
+      )}
+
+      <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+        <p className="font-medium text-gray-900 mb-2">How it works</p>
+        <ul className="space-y-1 list-disc list-inside">
+          <li>Click "Open Telegram Bot" and tap Start</li>
+          <li>Return here and refresh — your account will be linked</li>
+          <li>Use the Channels tab to choose which categories go to Telegram</li>
+          <li>Critical notifications (security, admin) always go to in-app</li>
+        </ul>
       </div>
     </div>
   );

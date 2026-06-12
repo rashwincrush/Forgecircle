@@ -8,7 +8,7 @@ import logger from './utils/logger';
 
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
-import { useFeatureFlags } from './hooks/usePayments';
+import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 
 // Common Components
 
@@ -106,9 +106,16 @@ import NotificationSettings from './pages/Settings/NotificationSettings';
 // FADOS V4: New feature pages
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import NewsPage from './pages/NewsPage';
+import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
 import PricingPage from './pages/PricingPage';
 import PlanUpgradePage from './pages/PlanUpgradePage';
+
+// P0B: Alumni Giving Hub pages
+import AlumniGivingPage from './pages/AlumniGivingPage';
+import AlumniGivingItemDetailPage from './pages/AlumniGivingItemDetailPage';
+import MyContributionsPage from './pages/MyContributionsPage';
+import AdminAlumniGivingPage from './pages/AdminAlumniGivingPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -129,7 +136,7 @@ const JobApplyRedirect = () => {
 
 function AppContent() {
   const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
+  const isEnabled = useFeatureFlagChecker();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -173,13 +180,6 @@ function AppContent() {
     
     // All other roles (alumni, student, employer) see AlumniDashboard
     return <AlumniDashboard user={profile || user} />;
-  };
-
-  // Feature flag helper: default to enabled if flags not yet loaded
-  const isEnabled = (flag) => {
-    if (!flag) return true;
-    if (featureFlags === undefined || featureFlags === null) return true;
-    return featureFlags[flag] !== false;
   };
 
   // Fallback for disabled feature routes
@@ -238,7 +238,7 @@ function AppContent() {
         <Header user={profile || user} />
         <main 
           id="main-content" 
-          className="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-4 sm:p-5 md:p-6 lg:p-8"
+          className="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-3 sm:p-4 md:p-6 lg:p-8"
           role="main"
           aria-label="Main content"
           tabIndex={-1}
@@ -272,9 +272,9 @@ function AppContent() {
               <>
                 <Route path="/events/*" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute></RequireCompleteProfile>} />
                 <Route path="/events/my-registrations" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
-                <Route path="/events/create" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/new" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
+                <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
                 <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
@@ -287,9 +287,9 @@ function AppContent() {
               <>
                 <Route path="/jobs" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:jobs"><JobListingsPage /></ProtectedRoute></RequireCompleteProfile>} />
                 <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobAlerts /></ProtectedRoute>} />
-                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJob /></ProtectedRoute>} />
-                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobSelection /></ProtectedRoute>} />
-                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni']} requiredPermission="post:jobs"><PostJobWithLink /></ProtectedRoute>} />
+                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><PostJob /></ProtectedRoute>} />
+                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><PostJobSelection /></ProtectedRoute>} />
+                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><PostJobWithLink /></ProtectedRoute>} />
                 {/* Legacy create route now redirects to canonical PostJob */}
                 <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
                 <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><ApplicationTracking /></ProtectedRoute>} />
@@ -427,6 +427,22 @@ function AppContent() {
             {!isEnabled('groups_enabled') && (
               <Route path="/groups/*" element={<FeatureUnavailable />} />
             )}
+
+            {/* P0B: Alumni Giving Hub routes */}
+            {isEnabled('alumni_giving_enabled') && (
+              <>
+                {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/super_admin, contributor-only for alumni) */}
+                <Route path="/alumni-giving" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><AlumniGivingPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving/:itemId" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><AlumniGivingItemDetailPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving/my-contributions" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><MyContributionsPage /></ProtectedRoute></RequireCompleteProfile>} />
+              </>
+            )}
+            {!isEnabled('alumni_giving_enabled') && (
+              <>
+                <Route path="/alumni-giving/*" element={<FeatureUnavailable />} />
+              </>
+            )}
+
             {isEnabled('messaging_enabled') && (
               <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
             )}
@@ -458,6 +474,8 @@ function AppContent() {
                 <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
                 <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
                 <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
+                <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
+                <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
                 <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminNewsPage /></ProtectedRoute>} />
@@ -467,7 +485,15 @@ function AppContent() {
               <Route path="/admin/*" element={<FeatureUnavailable />} />
             )}
             {/* FADOS V4: News Module */}
-            <Route path="/news" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute></RequireCompleteProfile>} />
+            {isEnabled('news_enabled') && (
+              <>
+                <Route path="/news" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/news/:slug" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsDetailPage /></ProtectedRoute></RequireCompleteProfile>} />
+              </>
+            )}
+            {!isEnabled('news_enabled') && (
+              <Route path="/news/*" element={<FeatureUnavailable />} />
+            )}
             {/* FADOS V4: Pricing & Plans */}
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/plan-upgrade" element={<PlanUpgradePage />} />

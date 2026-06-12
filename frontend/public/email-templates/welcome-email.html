@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Forgecircle</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f7fa;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 48px 32px;
+      text-align: center;
+    }
+    .header h1 {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.5px;
+    }
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      margin: 0;
+    }
+    .content {
+      padding: 40px 32px;
+    }
+    .greeting {
+      font-size: 20px;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0 0 16px 0;
+    }
+    .message {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #475569;
+      margin: 0 0 32px 0;
+    }
+    .highlight-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-left: 4px solid #0ea5e9;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin: 0 0 32px 0;
+    }
+    .highlight-box h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0369a1;
+      margin: 0 0 12px 0;
+    }
+    .highlight-box ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .cta-button {
+      display: inline-block;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+    }
+    .cta-wrapper {
+      text-align: center;
+      margin: 0 0 32px 0;
+    }
+    .footer {
+      background: #f8fafc;
+      padding: 24px 32px;
+      text-align: center;
+    }
+    .footer p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin: 0 0 8px 0;
+    }
+    .footer a {
+      color: #64748b;
+      text-decoration: none;
+    }
+    .social-links {
+      margin-top: 16px;
+    }
+    .social-links a {
+      display: inline-block;
+      margin: 0 8px;
+      color: #64748b;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+    <tr>
+      <td style="padding: 40px 16px;">
+        <div class="container">
+          <!-- Header -->
+          <div class="header">
+            <h1>Welcome to Forgecircle</h1>
+            <p>Your alumni network awaits</p>
+          </div>
+
+          <!-- Content -->
+          <div class="content">
+            <p class="greeting">Hello {{first_name}},</p>
+            <p class="message">
+              We're thrilled to have you join the Forgecircle alumni community! Your registration is complete and your profile is now live. You're now part of a vibrant network of maritime professionals, naval architects, and marine engineers shaping the future of the industry.
+            </p>
+
+            <div class="highlight-box">
+              <h3>What you can do next:</h3>
+              <ul>
+                <li>Complete your profile and add a professional photo</li>
+                <li>Browse the alumni directory and reconnect with batchmates</li>
+                <li>Explore mentorship opportunities or offer your guidance</li>
+                <li>Discover exclusive job leads and career opportunities</li>
+                <li>Join industry groups and stay updated on events</li>
+              </ul>
+            </div>
+
+            <div class="cta-wrapper">
+              <a href="{{dashboard_url}}" class="cta-button">Go to My Dashboard</a>
+            </div>
+
+            <p class="message" style="text-align: center; font-size: 14px; color: #64748b;">
+              If you have any questions, our support team is always here to help at <a href="mailto:support@forgecircle.com" style="color: #0284c7;">support@forgecircle.com</a>.
+            </p>
+          </div>
+
+          <!-- Footer -->
+          <div class="footer">
+            <div class="divider"></div>
+            <p style="font-weight: 600; color: #475569;">Forgecircle Alumni Network</p>
+            <p>Connecting maritime professionals worldwide</p>
+            <div class="social-links">
+              <a href="#">LinkedIn</a>
+              <a href="#">Twitter</a>
+              <a href="#">Website</a>
+            </div>
+            <p style="margin-top: 16px; font-size: 12px;">
+              You received this email because you registered on <a href="{{app_url}}">Forgecircle</a>.<br>
+              <a href="{{unsubscribe_url}}">Unsubscribe</a> from these emails.
+            </p>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

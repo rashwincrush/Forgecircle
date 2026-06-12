@@ -35,15 +35,14 @@ export default function NewsPage() {
       let query = supabase
         .from('news')
         .select(`
-          id, title, slug, excerpt, content, featured, view_count, published_at, created_at,
+          id, title, slug, excerpt, content, featured, view_count, featured_image_url, published_at, created_at,
           author:author_id(id, full_name, avatar_url),
           category:category_id(id, name, slug)
         `)
         .eq('status', 'published')
-        .lte('published_at', new Date().toISOString())
         .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
         .order('featured', { ascending: false })
-        .order('published_at', { ascending: false });
+        .order('created_at', { ascending: false });
 
       if (selectedCategory && selectedCategory !== 'all') {
         query = query.eq('category_id', selectedCategory);
@@ -204,53 +203,67 @@ export default function NewsPage() {
 
 function NewsCard({ item, featured = false }) {
   return (
-    <article
-      className={cn(
-        'bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow',
-        featured && 'border-ocean-200 bg-ocean-50/30'
-      )}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            {item.category && (
-              <span className="px-2 py-0.5 bg-ocean-100 text-ocean-700 text-xs font-medium rounded-full">
-                {item.category.name}
-              </span>
-            )}
-            {featured && (
-              <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">
-                Featured
-              </span>
-            )}
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 leading-tight">
-            {item.title}
-          </h3>
-          {item.excerpt && (
-            <p className="text-gray-600 text-sm mb-3 line-clamp-2">{item.excerpt}</p>
-          )}
-          <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
-            {item.author && (
-              <span className="flex items-center gap-1">
-                <User className="w-3 h-3" />
-                {item.author.full_name}
-              </span>
-            )}
-            {item.published_at && (
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3" />
-                {format(new Date(item.published_at), 'MMM d, yyyy')}
-              </span>
-            )}
-            <span className="flex items-center gap-1">
-              <Eye className="w-3 h-3" />
-              {item.view_count} views
-            </span>
-          </div>
+    <Link to={`/news/${item.slug}`} className="block">
+      <article
+        className={cn(
+          'bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer',
+          featured && 'border-ocean-200 bg-ocean-50/30'
+        )}
+      >
+      {item.featured_image_url && (
+        <div className={cn('w-full overflow-hidden', featured ? 'h-48' : 'h-40')}>
+          <img
+            src={item.featured_image_url}
+            alt={item.title}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         </div>
-        <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
+      )}
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              {item.category && (
+                <span className="px-2 py-0.5 bg-ocean-100 text-ocean-700 text-xs font-medium rounded-full">
+                  {item.category.name}
+                </span>
+              )}
+              {featured && (
+                <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">
+                  Featured
+                </span>
+              )}
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2 leading-tight">
+              {item.title}
+            </h3>
+            {item.excerpt && (
+              <p className="text-gray-600 text-sm mb-3 line-clamp-2">{item.excerpt}</p>
+            )}
+            <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
+              {item.author && (
+                <span className="flex items-center gap-1">
+                  <User className="w-3 h-3" />
+                  {item.author.full_name}
+                </span>
+              )}
+              {item.published_at && (
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  {format(new Date(item.published_at), 'MMM d, yyyy')}
+                </span>
+              )}
+              <span className="flex items-center gap-1">
+                <Eye className="w-3 h-3" />
+                {item.view_count} views
+              </span>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
+        </div>
       </div>
-    </article>
+      </article>
+    </Link>
   );
 }

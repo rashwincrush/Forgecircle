@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Box,
   ListItem,
@@ -40,13 +40,14 @@ import { computeEventTimelineFlags } from '../../utils/eventsStatus';
  * @param {Function} props.onNavigateToDetail - Callback to navigate to event detail
  * @param {Function} props.onNavigateToEdit - Callback to navigate to event edit (admin only)
  */
-const EventRow = ({ 
-  event, 
-  isAdmin = false, 
+const EventRow = ({
+  event,
+  isAdmin = false,
   attendeesCount = 0,
   onNavigateToDetail,
   onNavigateToEdit
 }) => {
+  const navigate = useNavigate();
   // Compute event status
   const { statusLabel } = computeEventTimelineFlags(event);
   
@@ -163,7 +164,7 @@ const EventRow = ({
             src={event.featured_image_url}
             alt={event.title}
             className="w-full h-full"
-            placeholderSrc="/default-avatar.svg"
+            placeholderSrc="/event-placeholder.svg"
             emptyMessage=""
             style={{ objectFit: 'cover', width: '100%', height: '100%' }}
           />
@@ -174,7 +175,7 @@ const EventRow = ({
       <ListItemText
         primary={
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-            <Typography variant="h6" component="span" sx={{ fontWeight: 600, flexGrow: 1, pr: 2 }}>
+            <Typography variant="h6" component="span" title={event.title} sx={{ fontWeight: 600, flexGrow: 1, pr: 2 }}>
               {event.title}
             </Typography>
             {isAdmin && (
@@ -207,16 +208,18 @@ const EventRow = ({
                 size="small"
                 sx={{ fontSize: '0.7rem', borderColor: 'grey.400', color: 'text.secondary' }}
               />
-              {isAdmin && approvalProps && approvalProps.label === 'Approved' && (
-                <Tooltip title="Approved" arrow>
-                  <CheckCircleIcon 
-                    sx={{ 
-                      fontSize: '1rem', 
-                      color: 'success.main', 
-                      alignSelf: 'center' 
-                    }} 
-                  />
-                </Tooltip>
+              {isAdmin && approvalProps && (
+                <Chip
+                  label={approvalProps.label}
+                  color={approvalProps.color}
+                  size="small"
+                  sx={{
+                    fontSize: '0.7rem',
+                    fontWeight: 500,
+                    bgcolor: approvalProps.label === 'Draft' ? 'warning.dark' : undefined,
+                    color: approvalProps.label === 'Draft' ? 'white' : undefined,
+                  }}
+                />
               )}
             </Box>
             
@@ -258,9 +261,24 @@ const EventRow = ({
         }
       />
       
-      {/* Right: CTA button */}
-      <Box sx={{ display: 'flex', alignItems: 'center', ml: 2 }}>
-        <Button 
+      {/* Right: CTA buttons */}
+      <Box sx={{ display: 'flex', alignItems: 'center', ml: 2, gap: 1 }}>
+        {statusLabel.toLowerCase() === 'past' && event.user_rsvp_status && (
+          <Button
+            variant="outlined"
+            size="small"
+            color="secondary"
+            aria-label={`Give feedback for ${event.title}`}
+            sx={{ textTransform: 'none', fontWeight: 500 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/events/${event.id}/feedback`);
+            }}
+          >
+            Feedback
+          </Button>
+        )}
+        <Button
           variant="contained"
           size="small"
           color="primary"

@@ -9,6 +9,7 @@ import toast from 'react-hot-toast'; // For error notifications
 import logger from '../../utils/logger';
 import MyGroupsWidget from './MyGroupsWidget';
 import ActivitiesWidget from './ActivitiesWidget';
+import NewsWidget from './NewsWidget';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
 import { 
   UsersIcon, 
@@ -330,6 +331,9 @@ const AlumniDashboard = () => {
             </div>
           </div>
         )}
+
+        {/* Latest Announcements */}
+        <NewsWidget />
 
         {/* Welcome Guide for first-time users - helps reduce cognitive load */}
         <WelcomeGuide className="mb-6" />

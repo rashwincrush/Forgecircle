@@ -19,7 +19,7 @@ const FEATURES = [
   { icon: CalendarIcon, title: 'Events', description: 'Event creation, RSVP, attendance tracking, and feedback collection.', bg: 'bg-orange-50', color: 'text-orange-600', to: '/events' },
   { icon: ChatBubbleLeftRightIcon, title: 'Groups', description: 'Interest-based communities with moderation and communication.', bg: 'bg-red-50', color: 'text-red-600', to: '/register' },
   { icon: ChatBubbleLeftRightIcon, title: 'Messaging', description: 'Real-time messaging between alumni and within groups.', bg: 'bg-sky-50', color: 'text-sky-600', to: '/register' },
-  { icon: HeartIcon, title: 'Donations', description: 'Integrated donation system with tax receipt automation.', bg: 'bg-pink-50', color: 'text-pink-600', to: '/register' },
+  { icon: HeartIcon, title: 'Alumni Giving', description: 'Community contribution system for institutional support.', bg: 'bg-pink-50', color: 'text-pink-600', to: '/register' },
   { icon: ChartBarIcon, title: 'Analytics', description: 'Real-time institutional analytics and engagement reporting.', bg: 'bg-gray-50', color: 'text-gray-600', to: '/register' },
 ];
 
@@ -95,7 +95,7 @@ const PRICING_FEATURES = [
   ['Events Management', true, true, true],
   ['Groups & Communities', true, true, true],
   ['Messaging', true, true, true],
-  ['Donation System', true, true, true],
+  ['Alumni Giving', true, true, true],
   ['Analytics', 'Basic', 'Advanced', 'Custom'],
   ['White-Label', false, true, true],
   ['Custom Domain', false, true, true],
@@ -106,7 +106,7 @@ const PRICING_FEATURES = [
 const BLOG_POSTS = [
   { title: 'How to Rebuild Your Alumni Network in 90 Days', cat: 'Guide', mins: 8, excerpt: 'Your alumni are scattered. Excel sheets don\'t cut it. Here\'s the strategic playbook to centralise, engage, and activate your alumni community.' },
   { title: '5 Ways Mentorship Improves Placement Rates', cat: 'Case Study', mins: 6, excerpt: 'Structured mentorship increased placements by 67% for our launch partner. Here\'s how — and how your institution can replicate it.' },
-  { title: 'Alumni Giving: The Complete Playbook', cat: 'Strategy', mins: 12, excerpt: 'How to convert alumni from passive observers to active donors — messaging, timing, transparency, impact reporting.' },
+  { title: 'Alumni Giving: The Complete Playbook', cat: 'Strategy', mins: 12, excerpt: 'How to convert alumni from passive observers to active contributors — messaging, timing, transparency, impact reporting.' },
   { title: 'Why Your Excel Sheet Isn\'t Enough for Alumni Management', cat: 'Opinion', mins: 5, excerpt: 'You\'re losing data. Missing relationships. Wasting time on manual work. Here\'s why you need a proper alumni platform.' },
   { title: 'International Alumni: Best Practices for Global Engagement', cat: 'Guide', mins: 10, excerpt: '40% of your alumni live abroad — but you\'re not engaging them. Here\'s how to maintain connections across timezones.' },
 ];
@@ -359,7 +359,7 @@ const HomePage = () => {
               {[
                 { icon: UsersIcon, color: 'text-blue-600', bg: 'bg-blue-50', title: 'Keep Alumni Connected', desc: 'Search alumni by batch, location, company. Message, share, reunite. Never lose touch again.' },
                 { icon: AcademicCapIcon, color: 'text-purple-600', bg: 'bg-purple-50', title: 'Enable Mentorship', desc: 'Structured mentor-mentee matching. Track progress. Build careers. Create impact.' },
-                { icon: HeartIcon, color: 'text-pink-600', bg: 'bg-pink-50', title: 'Empower Giving', desc: 'Easy donation system. Tax receipts. Track impact. Grow institutional support.' },
+                { icon: HeartIcon, color: 'text-pink-600', bg: 'bg-pink-50', title: 'Community Campaigns', desc: 'Group-based campaigns for community support and engagement.' },
               ].map(({ icon: Icon, color, bg, title, desc }) => (
                 <div key={title} className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
                   <div className={`${bg} ${color} w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5`}>
@@ -428,7 +428,7 @@ const HomePage = () => {
         <section id="features" aria-labelledby="features-heading" className="py-16 sm:py-20 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading id="features-heading" title="Everything You Need for Alumni Success"
-              sub="8 integrated modules, one platform. Manage alumni, careers, mentorship, events, groups, messaging, donations, and analytics." />
+              sub="8 integrated modules, one platform. Manage alumni, careers, mentorship, events, groups, messaging, campaigns, and analytics." />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {FEATURES.map(f => {
                 const Icon = f.icon;

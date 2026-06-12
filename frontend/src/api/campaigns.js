@@ -140,7 +140,7 @@ export async function submitCampaignContribution({
   campaignId,
   amount,
   isAnonymous = false,
-  donorNote,
+  contributorNote,
   proofReference,
   proofUploadUrl,
 }) {
@@ -148,7 +148,7 @@ export async function submitCampaignContribution({
     p_campaign_id: campaignId,
     p_amount: amount,
     p_is_anonymous: !!isAnonymous,
-    p_donor_note: donorNote?.trim() || null,
+    p_donor_note: contributorNote?.trim() || null,
     p_proof_reference: proofReference?.trim() || null,
     p_proof_upload_url: proofUploadUrl?.trim() || null,
   });

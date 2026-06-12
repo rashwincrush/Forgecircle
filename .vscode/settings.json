@@ -2,31 +2,26 @@
   "files.watcherExclude": {
     "**/.git/**": true,
     "**/node_modules/**": true,
-    "**/.next/**": true,
+    "**/frontend/node_modules/**": true,
     "**/build/**": true,
     "**/dist/**": true,
+    "**/.next/**": true,
     "**/coverage/**": true,
-    "**/test-results/**": true,
     "**/playwright-report/**": true,
-    "**/.cache/**": true,
-    "**/.turbo/**": true,
-    "**/.parcel-cache/**": true,
-    "**/project_archive/**": true,
-    "**/cleanup_review/**": true,
-    "**/supabase/.temp/**": true
+    "**/test-results/**": true,
+    "**/screenshots/**": true,
+    "**/traces/**": true,
+    "**/*.log": true
   },
   "search.exclude": {
-    "**/.git": true,
     "**/node_modules": true,
-    "**/.next": true,
+    "**/frontend/node_modules": true,
     "**/build": true,
     "**/dist": true,
     "**/coverage": true,
-    "**/test-results": true,
     "**/playwright-report": true,
-    "**/project_archive": true,
-    "**/cleanup_review": true,
-    "**/supabase/.temp": true
-  },
-  "typescript.tsserver.maxTsServerMemory": 4096
+    "**/test-results": true,
+    "**/screenshots": true,
+    "**/traces": true
+  }
 }

@@ -8,13 +8,18 @@ import { getNotificationLink, type Notification } from '../../api/notifications'
 const labelForType = (type?: string): string => {
   const t = (type || '').toLowerCase();
 
-  if (['connection', 'connection_request'].includes(t)) return 'Connections';
-  if (['message', 'chat_message'].includes(t)) return 'Messages';
-  if (['job', 'job_posted', 'job_approved', 'job_applied'].includes(t)) return 'Jobs';
-  if (['application', 'application_status'].includes(t)) return 'Applications';
-  if (t === 'mentorship') return 'Mentorship';
+  if (['connection', 'connection_request', 'connection_accepted'].includes(t)) return 'Connections';
+  if (['message', 'chat_message', 'new_message'].includes(t)) return 'Messages';
+  if (['job', 'job_posted', 'job_approved', 'job_applied', 'job_application', 'job_application_status_change', 'job_delete_request', 'job_approval'].includes(t)) return 'Jobs';
+  if (['application', 'application_status', 'application_withdrawn'].includes(t)) return 'Applications';
+  if (['offer_letter_received', 'offer_withdrawn', 'job_offer_response'].includes(t)) return 'Offers';
+  if (t === 'mentorship' || t.startsWith('mentorship_')) return 'Mentorship';
   if (t.startsWith('event')) return 'Events';
   if (t === 'group' || t.startsWith('group_')) return 'Groups';
+  if (['content_approved', 'content_rejected'].includes(t)) return 'Content';
+  if (['profile_approved', 'profile_rejected'].includes(t)) return 'Account';
+  if (['mentor_approved', 'mentor_rejected'].includes(t)) return 'Mentor';
+  if (t === 'resume') return 'Resume';
   if (['alert'].includes(t)) return 'Alerts';
   if (t === 'system') return 'System';
 

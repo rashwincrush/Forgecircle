@@ -10,31 +10,31 @@ import EventFeedbackDashboard from '../components/Events/EventFeedbackDashboard'
 
 const EventsPage = () => {
   const { user, hasPermission } = useAuth();
-  const isAdmin = hasPermission('events:create');
+  const canCreateEvents = hasPermission('events:create');
 
   return (
     <Routes>
-      <Route path="/" element={<EventsList isAdmin={isAdmin} />} />
-      <Route 
-        path="new" 
+      <Route path="/" element={<EventsList isAdmin={canCreateEvents} />} />
+      <Route
+        path="new"
         element={
-          isAdmin ? (
+          canCreateEvents ? (
             <CreateEvent />
           ) : (
             <Navigate to="/events" replace state={{ error: 'You do not have permission to create events' }} />
           )
-        } 
+        }
       />
-      <Route path=":id" element={<EventDetail isAdmin={isAdmin} />} />
-      <Route 
-        path=":id/edit" 
+      <Route path=":id" element={<EventDetail isAdmin={canCreateEvents} />} />
+      <Route
+        path=":id/edit"
         element={
-          isAdmin ? (
+          canCreateEvents ? (
             <EditEvent />
           ) : (
             <Navigate to="/events" replace state={{ error: 'You do not have permission to edit events' }} />
           )
-        } 
+        }
       />
       <Route 
         path=":id/feedback" 

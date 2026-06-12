@@ -186,7 +186,7 @@ const AlumniProfile = () => {
           company: data.company_name ?? 'Not specified',
           location,
           avatar: data.avatar_url || null,
-          coverImage: data.cover_image || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=300&fit=crop',
+          coverImage: data.cover_image || null,
           verified: data.is_verified || false,
           joinedDate: data.created_at
             ? new Date(data.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

@@ -129,16 +129,23 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
 
   // Custom event component
   const EventComponent = ({ event }) => (
-    <Tooltip title={`${event.title} - ${event.resource.location}`}>
-      <Box sx={{ p: 0.5, overflow: 'hidden' }}>
-        <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+    <Tooltip title={`${event.title} - ${event.resource.location}`} arrow>
+      <Box sx={{ p: 0.5, overflow: 'hidden', minWidth: 0 }}>
+        <Typography
+          variant="caption"
+          title={event.title}
+          sx={{ fontWeight: 'bold', display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', fontSize: '0.7rem' }}
+        >
           {event.title}
         </Typography>
-        <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', fontSize: '0.7rem' }}>
-          {event.resource.type === 'virtual' ? 
-            <PublicIcon fontSize="inherit" sx={{ mr: 0.5 }} /> : 
-            <LocationOnIcon fontSize="inherit" sx={{ mr: 0.5 }} />}
-          <span style={{ whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+        <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', fontSize: '0.65rem' }}>
+          {event.resource.type === 'virtual' ?
+            <PublicIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} /> :
+            <LocationOnIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} />}
+          <span
+            title={event.resource.location}
+            style={{ whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}
+          >
             {event.resource.location}
           </span>
         </Typography>

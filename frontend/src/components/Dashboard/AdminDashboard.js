@@ -17,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
+import NewsWidget from './NewsWidget';
 import { adminUsersUpdateProfileApproval } from '../../api/adminUsers';
 import { toast } from 'react-hot-toast';
 import {
@@ -355,6 +356,9 @@ const AdminDashboard = ({ user }) => {
       </div>
 
       <AdminNarrativeCard />
+
+      {/* Latest Announcements */}
+      <NewsWidget />
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

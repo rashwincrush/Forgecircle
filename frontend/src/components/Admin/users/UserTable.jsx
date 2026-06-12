@@ -325,13 +325,13 @@ export default function UserTable({
               <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                 Status
               </th>
-              <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                 Mentor Status
               </th>
-              <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                 Location
               </th>
-              <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                 Last Login
               </th>
               <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
@@ -410,16 +410,16 @@ export default function UserTable({
                       {statusMeta.label}
                     </span>
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="hidden md:table-cell py-4 px-4">
                     <StatusBadge value={deriveMentorStatus ? deriveMentorStatus(user) : user.mentor_status} />
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="hidden md:table-cell py-4 px-4">
                     <div className="flex items-center text-sm text-gray-600">
                       <MapPinIcon className="w-4 h-4 mr-1" />
                       {user.location || 'N/A'}
                     </div>
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="hidden md:table-cell py-4 px-4">
                     <span className="text-sm text-gray-600" title={user.last_sign_in_at || ''}>
                       {user.last_sign_in_at
                         ? new Date(user.last_sign_in_at).toLocaleString()

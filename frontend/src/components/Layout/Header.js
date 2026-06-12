@@ -10,7 +10,6 @@ import {
   PlusIcon,
   BriefcaseIcon,
   UserGroupIcon,
-  ShieldCheckIcon,
   AcademicCapIcon
 } from '@heroicons/react/24/outline';
 import { useMobileNav } from './MobileNavContext';
@@ -33,22 +32,6 @@ const RoleQuickAction = ({ userRole }) => {
       ariaLabel: 'Post a new job',
       onClick: () => navigate('/jobs/post'),
       className: 'bg-blue-600 hover:bg-blue-700 text-white',
-      show: true
-    },
-    admin: {
-      icon: ShieldCheckIcon,
-      label: 'Admin',
-      ariaLabel: 'Go to admin settings',
-      onClick: () => navigate('/admin/settings'),
-      className: 'bg-purple-600 hover:bg-purple-700 text-white',
-      show: true
-    },
-    super_admin: {
-      icon: ShieldCheckIcon,
-      label: 'Admin',
-      ariaLabel: 'Go to admin settings',
-      onClick: () => navigate('/admin/settings'),
-      className: 'bg-purple-600 hover:bg-purple-700 text-white',
       show: true
     },
     alumni: {
@@ -207,7 +190,7 @@ const Header = ({ user }) => {
           aria-controls="mobile-nav"
           aria-expanded={isNavOpen}
           onClick={() => setNavOpen(prev => !prev)}
-          className="md:hidden p-2 rounded-lg hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+          className="md:hidden p-2.5 rounded-lg hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 min-h-[44px] min-w-[44px] flex items-center justify-center tap-target"
         >
           {isNavOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
         </button>
@@ -235,15 +218,12 @@ const Header = ({ user }) => {
                   onClick={() => setShowUserMenu(prev => !prev)}
                   aria-expanded={showUserMenu}
                   aria-haspopup="menu"
-                  aria-label={`${displayName} - ${resolvedRoleLabel} menu`}
+                  aria-label={`${displayName} menu`}
                   className="flex items-center space-x-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 p-2 rounded-lg hover:bg-gray-100 min-h-[44px] disabled:opacity-50"
                   disabled={isLoggingOut}
                 >
                   <div className="text-right">
                     <p className="text-sm font-medium text-gray-900">{isLoading ? '…' : displayName}</p>
-                    <p className="text-xs text-ocean-600">
-                      {resolvedRoleLabel}
-                    </p>
                   </div>
                   {isLoading || isLoggingOut ? (
                     <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center" aria-hidden="true">
@@ -265,7 +245,7 @@ const Header = ({ user }) => {
                 {/* Dropdown Menu - positioned right below the user button */}
                 {showUserMenu && (
                   <div 
-                    className="absolute right-0 top-full mt-1 w-56 bg-white rounded-md shadow-lg z-50 border border-gray-200" 
+                    className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] bg-white rounded-md shadow-lg z-50 border border-gray-200" 
                     role="menu" 
                     aria-label="User menu"
                     onKeyDown={(e) => {

@@ -106,7 +106,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
   return (
     <div className="p-4 space-y-4">
       {/* Create Button */}
-      {(isMember || isAdmin) && (
+      {isAdmin && (
         <div className="flex justify-end">
           <button
             onClick={() => setShowCreate(true)}

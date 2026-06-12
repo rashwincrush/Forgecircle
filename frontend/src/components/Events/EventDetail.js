@@ -23,6 +23,7 @@ import {
   paymentStatusLabels,
   paymentStatusColors,
 } from '../../hooks/usePayments';
+import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -60,6 +61,7 @@ const EventDetail = () => {
   const [rsvpBanner, setRsvpBanner] = useState(false);
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [exportingVolunteers, setExportingVolunteers] = useState(false);
   const [volunteerInterest, setVolunteerInterest] = useState(false);
   const [volunteerSaving, setVolunteerSaving] = useState(false);
@@ -327,9 +329,13 @@ const EventDetail = () => {
       });
   }, [attendees]);
 
-  const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this event?')) return;
+  const handleDelete = () => {
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
     setLoading(true);
+    setShowDeleteModal(false);
     const { error } = await supabase.from('events').delete().eq('id', id);
     if (error) {
       logger.error('Error deleting event:', error);
@@ -731,7 +737,7 @@ const EventDetail = () => {
               src={event.featured_image_url}
               alt={event.title}
               className="w-full h-full object-cover"
-              placeholderSrc="/default-avatar.svg"
+              placeholderSrc="/event-placeholder.svg"
               emptyMessage="Event image to be uploaded"
             />
           </button>
@@ -1054,6 +1060,9 @@ const EventDetail = () => {
                   </div>
                 )}
 
+                {/* P0B: Alumni Giving Hub contextual widget */}
+                <LinkedGivingWidget entityType="event" entityId={id} compact />
+
                 {isOrganizerOrAdmin && (
                   <div className="bg-gray-50 p-4 rounded-lg border">
                     <h3 className="font-bold text-lg mb-3 text-center">Admin Actions</h3>
@@ -1088,7 +1097,7 @@ const EventDetail = () => {
             </div>
 
             <div className="mt-8 pt-6 border-t">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center"><Users className="w-6 h-6 mr-3"/>Attendees ({attendees.length})</h3>
                 <button onClick={() => setAttendeesOpen(true)} className="btn-ocean px-4 py-2 rounded-lg">View Attendees</button>
               </div>
@@ -1129,6 +1138,34 @@ const EventDetail = () => {
               </div>
             )}
 
+            {/* Delete Confirmation Modal */}
+            {showDeleteModal && (
+              <div role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" className="fixed inset-0 z-50 flex items-center justify-center">
+                <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setShowDeleteModal(false)} />
+                <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+                  <h3 id="delete-modal-title" className="text-lg font-bold text-gray-900 mb-2">Delete Event</h3>
+                  <p className="text-gray-600 mb-4">
+                    Are you sure you want to delete <strong>{event.title}</strong>? This action cannot be undone.
+                  </p>
+                  <div className="flex justify-end gap-3">
+                    <button
+                      onClick={() => setShowDeleteModal(false)}
+                      className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={confirmDelete}
+                      disabled={loading}
+                      className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50"
+                    >
+                      {loading ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Attendees Modal */}
             {attendeesOpen && (
               <div role="dialog" aria-modal="true" aria-labelledby="attendees-title" className="fixed inset-0 z-50 flex items-center justify-center">
@@ -1163,7 +1200,19 @@ const EventDetail = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-500">No attendees yet.</p>
+                    <div className="text-center py-8">
+                      <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <p className="text-gray-500 font-medium">No attendees yet</p>
+                      <p className="text-gray-400 text-sm mt-1">Be the first to register for this event!</p>
+                      {!iAmAttendee && !eventEnded && (
+                        <button
+                          onClick={() => setAttendeesOpen(false)}
+                          className="mt-4 px-4 py-2 text-sm font-medium text-white bg-ocean-600 rounded-lg hover:bg-ocean-700"
+                        >
+                          Register Now
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

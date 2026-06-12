@@ -44,14 +44,17 @@ const Login = () => {
       }
       
       if (error) {
+        // DEBUG: log raw Supabase error so devs can see the actual failure reason
+        logger.error('Supabase sign-in error:', error);
         setError(getFriendlyErrorMessage(error, 'Sign-in failed. Please try again.'));
+        setIsLoading(false);
         return;
       }
 
       if (data.user) {
         logger.log('Login successful, forcing redirect to dashboard...');
         // Force direct navigation to dashboard without waiting for AuthContext
-        setIsLoading(true); // Keep loading state while we redirect
+        // Keep loading state while we redirect; do NOT setIsLoading(false) here
         
         // Small timeout to ensure Supabase has time to save the session
         setTimeout(() => {
@@ -62,10 +65,7 @@ const Login = () => {
     } catch (err) {
       setError('An unexpected error occurred. Please try again.');
       logger.error('Login error:', err);
-    } finally {
-      if (!requiresTwoFactor) { // Don't disable loading if we're redirecting
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 

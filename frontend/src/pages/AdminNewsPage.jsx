@@ -6,7 +6,7 @@ import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import {
   Newspaper, Plus, CheckCircle, XCircle, Archive, Eye, Edit2, Trash2,
-  Search, Calendar, Save, X, Filter
+  Search, Calendar, Save, X, Filter, Image as ImageIcon
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
@@ -21,6 +21,7 @@ export default function AdminNewsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [error, setError] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(new Set());
 
   const fetchNews = useCallback(async () => {
     setLoading(true);
@@ -29,10 +30,11 @@ export default function AdminNewsPage() {
       let query = supabase
         .from('news')
         .select(`
-          id, title, slug, excerpt, status, featured, view_count,
+          id, title, slug, excerpt, status, featured, view_count, featured_image_url,
           published_at, expires_at, created_at, updated_at,
           author:author_id(id, full_name),
-          category:category_id(id, name)
+          category:category_id(id, name),
+          group:group_id(id, name)
         `)
         .order('created_at', { ascending: false });
 
@@ -96,9 +98,41 @@ export default function AdminNewsPage() {
       const { error } = await supabase.from('news').delete().eq('id', id);
       if (error) throw error;
       toast.success('News deleted');
+      setSelectedIds(prev => { const next = new Set(prev); next.delete(id); return next; });
       fetchNews();
     } catch (err) {
       toast.error('Failed to delete');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    if (!window.confirm(`Delete ${ids.length} selected item${ids.length > 1 ? 's' : ''}? This cannot be undone.`)) return;
+    try {
+      const { error } = await supabase.from('news').delete().in('id', ids);
+      if (error) throw error;
+      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} deleted`);
+      setSelectedIds(new Set());
+      fetchNews();
+    } catch (err) {
+      toast.error('Failed to delete selected items');
+    }
+  };
+
+  const toggleSelect = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = () => {
+    if (selectedIds.size === news.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(news.map(n => n.id)));
     }
   };
 
@@ -115,9 +149,7 @@ export default function AdminNewsPage() {
 
   const statusColors = {
     draft: 'bg-gray-100 text-gray-700',
-    pending: 'bg-amber-100 text-amber-700',
     published: 'bg-green-100 text-green-700',
-    archived: 'bg-red-100 text-red-700',
   };
 
   return (
@@ -164,7 +196,6 @@ export default function AdminNewsPage() {
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
-              <option value="pending">Pending</option>
               <option value="published">Published</option>
               <option value="archived">Archived</option>
             </select>
@@ -177,7 +208,6 @@ export default function AdminNewsPage() {
         {[
           { label: 'Total', count: news.length, color: 'bg-gray-100 text-gray-700' },
           { label: 'Published', count: news.filter(n => n.status === 'published').length, color: 'bg-green-100 text-green-700' },
-          { label: 'Pending', count: news.filter(n => n.status === 'pending').length, color: 'bg-amber-100 text-amber-700' },
           { label: 'Draft', count: news.filter(n => n.status === 'draft').length, color: 'bg-gray-100 text-gray-700' },
         ].map((stat) => (
           <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
@@ -207,13 +237,43 @@ export default function AdminNewsPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          {/* Bulk action bar */}
+          {selectedIds.size > 0 && (
+            <div className="flex items-center justify-between px-4 py-3 bg-ocean-50 border-b border-ocean-100">
+              <p className="text-sm font-medium text-ocean-800">{selectedIds.size} selected</p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedIds(new Set())}
+                  className="px-3 py-1.5 text-sm text-ocean-700 hover:bg-ocean-100 rounded-lg transition-colors"
+                >
+                  Clear
+                </button>
+                <button
+                  onClick={handleBulkDelete}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+              </div>
+            </div>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
+                  <th className="px-3 py-3">
+                    <input
+                      type="checkbox"
+                      checked={news.length > 0 && selectedIds.size === news.length}
+                      onChange={selectAll}
+                      className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
+                    />
+                  </th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Title</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Status</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Category</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700">Group</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Author</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Views</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Date</th>
@@ -222,10 +282,29 @@ export default function AdminNewsPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {news.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
+                  <tr key={item.id} className={cn('hover:bg-gray-50', selectedIds.has(item.id) && 'bg-ocean-50/40')}>
+                    <td className="px-3 py-3">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(item.id)}
+                        onChange={() => toggleSelect(item.id)}
+                        className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
+                      />
+                    </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900 max-w-xs truncate">{item.title}</div>
-                      {item.featured && <span className="text-xs text-amber-600 font-medium">Featured</span>}
+                      <div className="flex items-center gap-3">
+                        {item.featured_image_url ? (
+                          <img src={item.featured_image_url} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                            <ImageIcon className="w-4 h-4 text-gray-400" />
+                          </div>
+                        )}
+                        <div>
+                          <div className="font-medium text-gray-900 max-w-xs truncate">{item.title}</div>
+                          {item.featured && <span className="text-xs text-amber-600 font-medium">Featured</span>}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', statusColors[item.status])}>
@@ -233,6 +312,7 @@ export default function AdminNewsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-600">{item.category?.name || '-'}</td>
+                    <td className="px-4 py-3 text-gray-600">{item.group?.name || 'Global'}</td>
                     <td className="px-4 py-3 text-gray-600">{item.author?.full_name || '-'}</td>
                     <td className="px-4 py-3 text-gray-600">{item.view_count}</td>
                     <td className="px-4 py-3 text-gray-500 text-xs">
@@ -272,6 +352,7 @@ export default function AdminNewsPage() {
       {/* Create/Edit Modal */}
       {showCreateModal && (
         <NewsEditorModal
+          key={editingItem?.id || 'new'}
           item={editingItem}
           categories={categories}
           onClose={() => { setShowCreateModal(false); setEditingItem(null); }}
@@ -292,6 +373,42 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
   const [featured, setFeatured] = useState(item?.featured || false);
   const [expiresAt, setExpiresAt] = useState(item?.expires_at ? item.expires_at.split('T')[0] : '');
   const [saving, setSaving] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(item?.featured_image_url || '');
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be under 5MB');
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const uploadNewsImage = async (newsId, file) => {
+    const BUCKET = 'news-images';
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const objectPath = `${authorId}/${newsId}/${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(objectPath, file, {
+        upsert: true,
+        contentType: file.type || `image/${ext}`,
+        cacheControl: '31536000',
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
+    return { publicUrl: pub?.publicUrl || '', path: objectPath };
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -313,15 +430,38 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
         expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
       };
 
+      if (status === 'published' && (!item || !item.published_at)) {
+        payload.published_at = new Date().toISOString();
+      }
+
+      let newsId = item?.id;
       if (item) {
         const { error } = await supabase.from('news').update(payload).eq('id', item.id);
         if (error) throw error;
+        newsId = item.id;
         toast.success('News updated');
       } else {
-        const { error } = await supabase.from('news').insert({ ...payload, author_id: authorId });
+        const { data: inserted, error } = await supabase.from('news').insert({ ...payload, author_id: authorId }).select('id').single();
         if (error) throw error;
+        newsId = inserted.id;
         toast.success('News created');
       }
+
+      // Upload image if selected
+      if (imageFile && newsId) {
+        const { publicUrl, path } = await uploadNewsImage(newsId, imageFile);
+        const { error: imgErr } = await supabase.from('news').update({ featured_image_url: publicUrl, featured_image_path: path }).eq('id', newsId);
+        if (imgErr) {
+          // rollback upload to avoid orphan
+          await supabase.storage.from('news-images').remove([path]);
+          throw imgErr;
+        }
+        // Best-effort cleanup of old image
+        if (item?.featured_image_path && item.featured_image_path !== path) {
+          await supabase.storage.from('news-images').remove([item.featured_image_path]);
+        }
+      }
+
       onSave();
     } catch (err) {
       toast.error(err.message || 'Failed to save');
@@ -363,11 +503,37 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
                 <option value="draft">Draft</option>
-                <option value="pending">Pending Review</option>
                 <option value="published">Published</option>
-                <option value="archived">Archived</option>
               </select>
             </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+            <div className="flex items-center gap-4">
+              {imagePreview ? (
+                <div className="relative">
+                  <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-lg object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => { setImageFile(null); setImagePreview(''); }}
+                    className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="w-24 h-24 rounded-lg bg-gray-100 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
+                  <ImageIcon className="w-6 h-6 mb-1" />
+                  <span className="text-xs">No image</span>
+                </div>
+              )}
+              <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
+                <Plus className="w-4 h-4" />
+                {imagePreview ? 'Change Image' : 'Add Image'}
+                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+              </label>
+            </div>
+            <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP or GIF (max 5MB)</p>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>

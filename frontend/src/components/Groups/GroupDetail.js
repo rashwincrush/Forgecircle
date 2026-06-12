@@ -46,14 +46,17 @@ import {
   BarChart3,
   Link2,
   HeartHandshake,
+  Megaphone,
 } from 'lucide-react';
 import ShareButtons from '../common/ShareButtons';
 import ImageWithFallback from '../common/ImageWithFallback';
+import MobileTabSheet from '../common/MobileTabSheet';
 import { format } from 'date-fns';
 import CommentsThread from './CommentsThread';
 import GroupPollsTab from './GroupPollsTab';
 import GroupResourcesTab from './GroupResourcesTab';
 import GroupCampaignsTab from './GroupCampaignsTab';
+import GroupAnnouncementsTab from './GroupAnnouncementsTab';
 import { joinGroupRpc, withdrawJoinRequest, leaveGroupRpc, deleteGroupRpc, updateGroupAvatarRpc, listPendingMembers, approveGroupMember, rejectGroupMember } from '../../api/groups';
 import { ROLE_LABELS } from '../../utils/roles';
 import { canPostToGroup, canJoinGroup, getGroupStatus, isEmployer, canViewGroupContent } from '../../utils/acl';
@@ -89,6 +92,7 @@ const GroupDetail = () => {
   const [pendingMembers, setPendingMembers] = useState([]);
   const [pendingMembersLoading, setPendingMembersLoading] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
+  const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [newPostContent, setNewPostContent] = useState('');
@@ -212,7 +216,7 @@ const GroupDetail = () => {
           }
         }
         
-        if (results[2]?.role === 'admin') adminCheck = true;
+        if (['admin', 'owner'].includes(results[2]?.role)) adminCheck = true;
         
         // Pending check (result[3])
         const pendingResult = results[3];
@@ -1326,6 +1330,12 @@ const GroupDetail = () => {
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${group.is_private ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'}`}>
                     {group.is_private ? 'Private' : 'Public'}
                   </span>
+                  {/* Category badge */}
+                  {group.category && (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-ocean-50 text-ocean-700 border border-ocean-200">
+                      {group.category}
+                    </span>
+                  )}
                   {/* Alumni-only badge */}
                   {(group.alumni_only === true || (Array.isArray(group.tags) && group.tags.some(t => String(t).toLowerCase() === 'alumni-only'))) && (
                     <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
@@ -1355,7 +1365,7 @@ const GroupDetail = () => {
               </div>
             </div>
             
-            <div className="flex-shrink-0 mt-4 md:mt-0 md:ml-4 flex items-center gap-3">
+            <div className="flex-shrink-0 mt-4 md:mt-0 md:ml-4 flex flex-wrap items-center gap-3">
               {headerShowJoin && !joinPending && (
                 <button
                   onClick={handleMembership}
@@ -1444,23 +1454,54 @@ const GroupDetail = () => {
           )}
         </div>
 
-        {/* Tabs */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-          <nav className="flex" aria-label="Group content tabs" role="tablist">
-            <button 
+        {/* Tabs — Mobile: bottom-sheet switcher. Desktop: scrollable tab bar. */}
+        <div className="md:hidden">
+          <MobileTabSheet
+            title="Group Menu"
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key)}
+            tabs={[
+              { key: 'posts', label: 'Posts', icon: <MessageSquare className="w-5 h-5" /> },
+              { key: 'announcements', label: 'Announcements', icon: <Megaphone className="w-5 h-5" />, badge: announcementsCount },
+              { key: 'members', label: 'Members', icon: <Users className="w-5 h-5" />, badge: memberCount || members?.length || 0 },
+              { key: 'about', label: 'About', icon: <Info className="w-5 h-5" /> },
+              { key: 'polls', label: 'Polls', icon: <BarChart3 className="w-5 h-5" /> },
+              { key: 'resources', label: 'Resources', icon: <Link2 className="w-5 h-5" /> },
+              { key: 'campaigns', label: 'Campaigns', icon: <HeartHandshake className="w-5 h-5" /> },
+            ]}
+          />
+        </div>
+        <div className="hidden md:block bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+          <nav className="flex flex-nowrap overflow-x-auto" aria-label="Group content tabs" role="tablist">
+            <button
               id="tab-posts"
-              onClick={() => setActiveTab('posts')} 
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'posts' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              onClick={() => setActiveTab('posts')}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'posts' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'posts'}
               aria-controls="tabpanel-posts"
             >
               <MessageSquare className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Posts
             </button>
-            <button 
+            <button
+              id="tab-announcements"
+              onClick={() => setActiveTab('announcements')}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'announcements' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              role="tab"
+              aria-selected={activeTab === 'announcements'}
+              aria-controls="tabpanel-announcements"
+            >
+              <Megaphone className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Announcements
+              {announcementsCount > 0 && (
+                <span className="ml-1 px-2 py-0.5 bg-gray-200 text-gray-700 rounded-full text-xs font-bold" aria-label={`${announcementsCount} announcements`}>
+                  {announcementsCount}
+                </span>
+              )}
+            </button>
+            <button
               id="tab-members"
-              onClick={() => setActiveTab('members')} 
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'members' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              onClick={() => setActiveTab('members')}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'members' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'members'}
               aria-controls="tabpanel-members"
@@ -1473,7 +1514,7 @@ const GroupDetail = () => {
             <button
               id="tab-about"
               onClick={() => setActiveTab('about')}
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'about' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'about' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'about'}
               aria-controls="tabpanel-about"
@@ -1483,7 +1524,7 @@ const GroupDetail = () => {
             <button
               id="tab-polls"
               onClick={() => setActiveTab('polls')}
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'polls' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'polls' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'polls'}
               aria-controls="tabpanel-polls"
@@ -1493,7 +1534,7 @@ const GroupDetail = () => {
             <button
               id="tab-resources"
               onClick={() => setActiveTab('resources')}
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'resources' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'resources' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'resources'}
               aria-controls="tabpanel-resources"
@@ -1503,7 +1544,7 @@ const GroupDetail = () => {
             <button
               id="tab-campaigns"
               onClick={() => setActiveTab('campaigns')}
-              className={`flex-1 py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'campaigns' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+              className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'campaigns' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
               role="tab"
               aria-selected={activeTab === 'campaigns'}
               aria-controls="tabpanel-campaigns"
@@ -1831,6 +1872,14 @@ const GroupDetail = () => {
                       {group.is_private ? 'Private' : 'Public'}
                     </dd>
                   </div>
+                  {group.category && (
+                    <div className="flex items-center gap-2">
+                      <dt className="font-semibold text-gray-900">Category:</dt>
+                      <dd className="px-2.5 py-1 rounded-full text-xs font-semibold bg-ocean-50 text-ocean-700 border border-ocean-200">
+                        {group.category}
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2">
                     <dt className="font-semibold text-gray-900">Created:</dt>
                     <dd className="text-gray-600">{format(new Date(group.created_at), 'PPP')}</dd>
@@ -1876,6 +1925,16 @@ const GroupDetail = () => {
               <GroupCampaignsTab
                 groupId={id}
                 isAdmin={isAdmin}
+              />
+            </div>
+          )}
+          {activeTab === 'announcements' && (
+            <div id="tabpanel-announcements" role="tabpanel" aria-labelledby="tab-announcements">
+              <GroupAnnouncementsTab
+                groupId={id}
+                isMember={isMember}
+                isAdmin={isAdmin}
+                onCountChange={setAnnouncementsCount}
               />
             </div>
           )}

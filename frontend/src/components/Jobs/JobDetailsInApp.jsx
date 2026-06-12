@@ -97,7 +97,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
           </div>
 
           <div className="flex-1">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold text-gray-900">{job.title}</h1>
               <span className="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 In-app
@@ -120,7 +120,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {canEdit && (
               <Link to={`/jobs/${job.id}/edit`} className="px-3 py-2 rounded-lg border text-sm hover:bg-gray-50">
                 Edit job

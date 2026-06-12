@@ -11,6 +11,7 @@ const JobAdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
   const isMountedRef = useRef(true);
 
@@ -92,8 +93,14 @@ const JobAdminPanel = () => {
     }
   };
 
-  const handleDelete = async (jobId) => {
-    if (!window.confirm('Are you sure you want to delete this job permanently?')) return;
+  const openDeleteDialog = (job) => {
+    setSelectedJob(job);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    const jobId = selectedJob?.id;
+    if (!jobId) return;
     try {
       const { error } = await supabase.rpc('admin_delete_job', {
         p_job_id: jobId,
@@ -102,6 +109,7 @@ const JobAdminPanel = () => {
       if (error) throw error;
 
       toast.success('Job deleted successfully!');
+      setDeleteDialogOpen(false);
       fetchJobs();
     } catch (err) {
       logger.error('Error deleting job via admin_delete_job:', err);
@@ -176,7 +184,7 @@ const JobAdminPanel = () => {
                   {job.is_verified ? 'Un-verify' : 'Verify'}
                 </Button>
                 <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => openEditDialog(job)}>Edit</Button>
-                <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />} onClick={() => handleDelete(job.id)}>Delete</Button>
+                <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />} onClick={() => openDeleteDialog(job)}>Delete</Button>
               </Box>
             </Paper>
           </Grid>
@@ -190,6 +198,16 @@ const JobAdminPanel = () => {
           onSubmit={handleEditSubmit}
         />
       )}
+      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to permanently delete <strong>{selectedJob?.title}</strong>?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteDialogOpen(false)} color="primary">Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained">Delete</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

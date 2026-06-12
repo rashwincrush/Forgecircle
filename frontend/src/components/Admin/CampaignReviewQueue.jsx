@@ -8,6 +8,7 @@ import {
   campaignStatusLabels,
   campaignStatusColors,
 } from '../../hooks/useCampaigns';
+import { ensureAlumniGivingItemForGroupCampaign } from '../../api/alumniGiving';
 import { format } from 'date-fns';
 import {
   CheckCircle,
@@ -84,6 +85,14 @@ export default function CampaignReviewQueue() {
         return;
       }
       toast.success(`Campaign ${actionDecision}d successfully`);
+
+      // P0D: Bridge campaign status to Alumni Giving hub (non-blocking)
+      try {
+        await ensureAlumniGivingItemForGroupCampaign(actionCampaign.id);
+      } catch {
+        // Non-blocking: bridge failure should not break campaign review
+      }
+
       closeActionModal();
     } catch (err) {
       toast.error(err?.message || 'Action failed');
@@ -107,7 +116,7 @@ export default function CampaignReviewQueue() {
           <p className="font-medium mb-1">Compliance Notice</p>
           <p>
             Campaigns are institution/community records inside ForgeCircle. Tax benefit, 80G, FCRA,
-            foreign contribution, and official donation receipt support are disabled unless separately
+            foreign contribution, and official contribution receipt support are disabled unless separately
             enabled and legally approved by the institution.
           </p>
         </div>

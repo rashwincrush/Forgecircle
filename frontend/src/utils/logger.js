@@ -25,7 +25,8 @@ const REDACT_PATTERNS = [
   /(Bearer\s+[A-Za-z0-9-_.]+)/gi,                                         // Authorization headers
   /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi,    // UUIDs
   /[\w.+-]+@[\w.-]+\.[A-Za-z]+/g,                                         // Emails
-  /(password|secret|token|key|auth)['":\s]*['"]?[^'",\s}]{4,}/gi,        // Secrets in strings
+  /(password|secret|token|key)['":\s]*['"]?[^'",\s}]{4,}/gi,             // Generic secrets
+  /auth(_token|_key|_secret|orization)['":\s]*['"]?[^'",\s}]{4,}/gi,     // Auth-specific secrets (but NOT class names like AuthApiError)
 ];
 
 /**

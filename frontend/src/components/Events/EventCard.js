@@ -177,7 +177,7 @@ const EventCard = ({
           src={event.featured_image_url}
           alt={event.title}
           className="w-full h-full"
-          placeholderSrc="/default-avatar.svg"
+          placeholderSrc="/event-placeholder.svg"
           emptyMessage=""
           style={{ objectFit: 'cover', width: '100%', height: '100%' }}
         />
@@ -215,16 +215,18 @@ const EventCard = ({
                 color: 'rgba(255,255,255,0.85)'
               }}
             />
-            {isAdmin && approvalProps && approvalProps.label === 'Approved' && (
-              <Tooltip title="Approved" arrow>
-                <CheckCircleIcon 
-                  sx={{ 
-                    fontSize: '1rem', 
-                    color: 'success.main',
-                    opacity: 0.9,
-                  }} 
-                />
-              </Tooltip>
+            {isAdmin && approvalProps && (
+              <Chip
+                label={approvalProps.label}
+                color={approvalProps.color}
+                size="small"
+                sx={{
+                  fontWeight: 500,
+                  fontSize: '0.75rem',
+                  bgcolor: approvalProps.label === 'Draft' ? 'warning.dark' : undefined,
+                  color: approvalProps.label === 'Draft' ? 'white' : undefined,
+                }}
+              />
             )}
           </Box>
         </Box>
@@ -243,11 +245,12 @@ const EventCard = ({
       >
         {/* Header Row: Title + Edit Icon (admin only) */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-          <Typography 
-            variant="h6" 
-            component="h3" 
-            sx={{ 
-              fontWeight: 600, 
+          <Typography
+            variant="h6"
+            component="h3"
+            title={event.title}
+            sx={{
+              fontWeight: 600,
               fontSize: '1.2rem',
               lineHeight: 1.3,
               display: '-webkit-box',

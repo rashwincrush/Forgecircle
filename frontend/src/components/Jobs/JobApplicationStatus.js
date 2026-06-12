@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { Link } from 'react-router-dom';
 import logger from '../../utils/logger';
@@ -29,6 +30,8 @@ const getResumePathFromValue = (value) => {
 
 const JobApplicationStatus = () => {
   const { user } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const offerLettersEnabled = featureFlags?.offer_letters === true;
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -201,7 +204,7 @@ const JobApplicationStatus = () => {
                     )}
 
                     {/* Offer Letter Banner for Offered Status */}
-                    {normalizeStatus(app.status) === 'offered' && offerLetters[app.id] && (
+                    {offerLettersEnabled && normalizeStatus(app.status) === 'offered' && offerLetters[app.id] && (
                       <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                           <div>
@@ -268,7 +271,7 @@ const JobApplicationStatus = () => {
       )}
 
       {/* Offer Letter Modal */}
-      <OfferLetterView
+      {offerLettersEnabled && <OfferLetterView
         offer={selectedOffer}
         isOpen={showOfferModal}
         onClose={() => setShowOfferModal(false)}
@@ -281,7 +284,7 @@ const JobApplicationStatus = () => {
             }));
           }
         }}
-      />
+      />}
     </div>
   );
 };

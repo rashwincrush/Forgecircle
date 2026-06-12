@@ -39,7 +39,7 @@ const Navigation = () => {
     { path: '/jobs', label: 'Job Portal', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled' },
     { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
     { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
-    { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: null },
+    { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
     { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
     // Admin Settings is the only admin entry in the sidebar
     // All other admin pages are accessible through Admin Settings
@@ -151,7 +151,7 @@ const Navigation = () => {
         className={`fixed inset-0 z-50 md:hidden ${open ? '' : 'pointer-events-none'}`}
       >
         <div
-          className={`absolute inset-0 bg-black/40 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`}
           onClick={() => setOpen(false)}
         />
         <div
@@ -160,7 +160,7 @@ const Navigation = () => {
         >
           <div className="h-14 flex items-center justify-between px-3 border-b">
             <span className="font-semibold">Menu</span>
-            <button aria-label="Close menu" className="p-2 rounded-md hover:bg-gray-100" onClick={() => setOpen(false)}>
+            <button aria-label="Close menu" className="p-2.5 rounded-md hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center tap-target" onClick={() => setOpen(false)}>
               <XMarkIcon className="h-6 w-6" />
             </button>
           </div>

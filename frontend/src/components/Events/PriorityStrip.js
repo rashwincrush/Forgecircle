@@ -65,7 +65,7 @@ export default function PriorityStrip({ events = [], loading = false }) {
                     src={ev.featured_image_url}
                     alt={ev.title}
                     className="w-full h-full"
-                    placeholderSrc="/default-avatar.svg"
+                    placeholderSrc="/event-placeholder.svg"
                     emptyMessage="Event image to be uploaded"
                   />
                 </Box>

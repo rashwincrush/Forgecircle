@@ -4,8 +4,20 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 Deno.serve(async (req: Request) => {
   // Only allow POST requests
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), { 
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
       status: 405,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // AUTHORIZATION: Only callable by Supabase cron or with CRON_SECRET
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const reqSecret = req.headers.get('x-cron-secret') || '';
+  const isSupabaseCron = req.headers.get('x-supabase-cron') === '1';
+
+  if (!isSupabaseCron && (!cronSecret || reqSecret !== cronSecret)) {
+    return new Response(JSON.stringify({ error: 'Forbidden: cron-only endpoint' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }
@@ -23,7 +35,7 @@ Deno.serve(async (req: Request) => {
 
     if (error) {
       console.error('Error calling send_event_reminders function:', error);
-      return new Response(JSON.stringify({ error: error.message }), { 
+      return new Response(JSON.stringify({ error: 'Failed to process event reminders' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
       });
@@ -31,17 +43,17 @@ Deno.serve(async (req: Request) => {
 
     console.log('Event reminders processed successfully');
 
-    return new Response(JSON.stringify({ 
+    return new Response(JSON.stringify({
       success: true,
       message: 'Event reminders processed successfully'
-    }), { 
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
     console.error('Error in send-event-reminders:', error);
-    return new Response(JSON.stringify({ error: error.message }), { 
+    return new Response(JSON.stringify({ error: 'Internal error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

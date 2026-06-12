@@ -112,7 +112,7 @@ const EventDetails = () => {
       degree: 'B.Tech Architecture',
       currentRole: 'Senior Engineer',
       company: 'Ocean Shipping Ltd.',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face'
+      avatar: null
     },
     {
       id: 2,
@@ -121,7 +121,7 @@ const EventDetails = () => {
       degree: 'B.Tech Engineering',
       currentRole: 'Architect',
       company: 'Solutions Inc.',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b77c?w=50&h=50&fit=crop&crop=face'
+      avatar: null
     },
     {
       id: 3,
@@ -130,7 +130,7 @@ const EventDetails = () => {
       degree: 'MBA Management',
       currentRole: 'Port Operations Manager',
       company: 'Indian Ports Authority',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face'
+      avatar: null
     },
     // Add more mock attendees...
   ];

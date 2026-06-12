@@ -8,6 +8,7 @@ import {
   campaignStatusLabels,
   campaignStatusColors,
 } from '../../hooks/useCampaigns';
+import { ensureAlumniGivingItemForGroupCampaign } from '../../api/alumniGiving';
 import { toast } from 'react-hot-toast';
 import {
   Plus,
@@ -18,6 +19,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 
 export default function GroupCampaignsTab({ groupId, isAdmin }) {
   const { user } = useAuth();
@@ -56,7 +58,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
   const handleCreate = async (e) => {
     e.preventDefault();
     try {
-      await createMutation.mutateAsync({
+      const data = await createMutation.mutateAsync({
         groupId,
         title: form.title,
         description: form.description,
@@ -66,9 +68,19 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
         allowAnonymous: form.allowAnonymous,
         complianceDisclaimer:
           form.complianceDisclaimer ||
-          'This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official donation receipt support are disabled unless separately enabled and legally approved by the institution.',
+          'This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official contribution receipt support are disabled unless separately enabled and legally approved by the institution.',
       });
       toast.success('Campaign created as draft.');
+
+      // P0D: Bridge campaign to Alumni Giving hub (non-blocking)
+      if (data?.id) {
+        try {
+          await ensureAlumniGivingItemForGroupCampaign(data.id);
+        } catch {
+          // Non-blocking: bridge failure should not break campaign creation
+        }
+      }
+
       setShowCreate(false);
       setForm({
         title: '',
@@ -189,7 +201,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
                   onChange={(e) => setForm((f) => ({ ...f, complianceDisclaimer: e.target.value }))}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                   placeholder="Legal disclaimer shown to contributors..."
-                  defaultValue="This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official donation receipt support are disabled unless separately enabled and legally approved by the institution."
+                  defaultValue="This campaign is an institution/community campaign record inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and official contribution receipt support are disabled unless separately enabled and legally approved by the institution."
                 />
               </div>
               <div className="flex gap-3 pt-2">
@@ -222,7 +234,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
           <p className="text-gray-900 font-medium mb-1">No campaigns yet</p>
           <p className="text-gray-500 text-sm">
             {isAdmin
-              ? 'Create a campaign to start fundraising for your group.'
+              ? 'Create a campaign to support your group\'s goals.'
               : 'Check back later for active campaigns.'}
           </p>
         </div>
@@ -301,6 +313,11 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
           })}
         </div>
       )}
+
+      {/* P0B: Alumni Giving Hub contextual widget */}
+      <div className="mt-6">
+        <LinkedGivingWidget entityType="group" entityId={groupId} />
+      </div>
     </div>
   );
 }

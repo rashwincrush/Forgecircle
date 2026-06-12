@@ -455,7 +455,7 @@ export default function DirectoryPage() {
         <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
         
-        <div className="relative p-8 sm:p-12">
+        <div className="relative p-5 sm:p-8 lg:p-12">
         {/* Centered title */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
           <div className="flex-1">

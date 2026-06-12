@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 
 const STAT_CARDS = [
   {
@@ -116,7 +117,7 @@ export default function AdminNarrativeCard() {
       ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('alumni_verification_status', 'pending').eq('is_deleted', false),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('is_approved', false).eq('is_deleted', false),
         supabase.from('jobs').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending'),
         supabase.from('events').select('*', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthAhead),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
@@ -131,7 +132,7 @@ export default function AdminNarrativeCard() {
         newThisWeek: newThisWeek ?? 0,
       });
     } catch (err) {
-      console.error('Failed to load admin stats:', err);
+      logger.error('Failed to load admin stats:', err);
       // Stats stay null; component will show loading state for stats
     } finally {
       setStatsLoading(false);
@@ -149,7 +150,7 @@ export default function AdminNarrativeCard() {
       setNarrative(data);
       setNarrativeState('done');
     } catch (err) {
-      console.warn('Admin narrative fetch failed:', err);
+      logger.warn('Admin narrative fetch failed:', err);
       setNarrativeState('error');
     }
   };

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -6,7 +6,7 @@ import { coalesceAppUrl, isQuickLink, computeJobApplyState, getJobLogoUrl, getJo
 import logger from '../../utils/logger';
 import { requestConnectionForJob } from '../../utils/connections';
 import ImageWithFallback from '../common/ImageWithFallback';
-import { supabase } from '../../utils/supabase';
+import { disableJob } from '../../services/jobService';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
 export default function JobDetailsQuickLink({ job, companyName, companyLogo, isOwner, isAdmin }) {
@@ -30,6 +30,23 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
 
   const applyState = computeJobApplyState(job);
   const { canApplyExternally, isClosed, disabledReason } = applyState;
+
+  const [confirmDisable, setConfirmDisable] = useState(false);
+  const [disabling, setDisabling] = useState(false);
+
+  const handleDisable = async () => {
+    if (disabling) return;
+    setDisabling(true);
+    const result = await disableJob(job.id, 'Owner disabled from quick-link details');
+    setDisabling(false);
+    setConfirmDisable(false);
+    if (!result.success) {
+      logger.error('Disable failed:', result.error);
+      toast.error('We could not disable this listing. Please try again.');
+    } else {
+      toast.success('Quick link disabled.');
+    }
+  };
 
   // Unified display helpers (must be declared before any early return)
   const resolvedCompanyName = useMemo(() => {
@@ -115,8 +132,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
             <button
               onClick={() => {
                 if (!externalUrl) return;
-                const ok = window.confirm("External listing. You will be redirected to the employer's site to apply. Continue?");
-                if (ok) window.open(externalUrl, '_blank', 'noopener');
+                window.open(externalUrl, '_blank', 'noopener');
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white hover:bg-ocean-700"
             >
@@ -163,27 +179,32 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
             </button>
           )}
 
-          {canEdit && (
+          {canEdit && !confirmDisable && (
             <button
-              onClick={async () => {
-                const ok = window.confirm('Disable this external job? Applicants will no longer see apply options for this listing.');
-                if (!ok) return;
-                try {
-                  const { error } = await supabase
-                    .from('jobs')
-                    .update({ is_active: false })
-                    .eq('id', job.id);
-                  if (error) throw error;
-                  toast.success('Quick link disabled.');
-                } catch (e) {
-                  logger.error('Disable Quick Link failed', e);
-                  toast.error('We could not disable this listing. Please try again.');
-                }
-              }}
+              onClick={() => setConfirmDisable(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50"
             >
               Disable
             </button>
+          )}
+          {canEdit && confirmDisable && (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-sm">
+              <span>Disable this listing?</span>
+              <button
+                onClick={handleDisable}
+                disabled={disabling}
+                className={`px-2 py-1 rounded bg-red-600 text-white text-xs ${disabling ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                {disabling ? 'Disabling…' : 'Confirm'}
+              </button>
+              <button
+                onClick={() => setConfirmDisable(false)}
+                disabled={disabling}
+                className="px-2 py-1 rounded border text-xs"
+              >
+                Cancel
+              </button>
+            </div>
           )}
         </div>
 

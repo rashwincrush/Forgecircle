@@ -16,11 +16,15 @@ import {
   ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
+import { AlertCircle } from 'lucide-react';
+import TimePicker from '../../components/common/TimePicker';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
+import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
+import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { useFeatureFlags } from '../../hooks/usePayments';
 
 const EditEvent = () => {
@@ -385,6 +389,14 @@ const EditEvent = () => {
             refundPolicy: formData.refundPolicy || null,
           });
           logger.log('Event payment settings updated');
+
+          // P0D: Bridge event payment to Alumni Giving hub (non-blocking)
+          try {
+            await ensureAlumniGivingItemForEventPayment(id);
+            logger.log('Event payment bridged to Alumni Giving hub');
+          } catch (bridgeError) {
+            logger.warn('Alumni Giving bridge failed for event:', bridgeError);
+          }
         } catch (paymentSettingsError) {
           logger.warn('Event payment settings update failed:', paymentSettingsError);
         }
@@ -392,48 +404,12 @@ const EditEvent = () => {
 
       // Handle image upload if a new image was selected
       if (formData.image && formData.image instanceof File) {
-        const BUCKET = 'event-images';
-        const ext = (formData.image.name.split('.').pop() || 'avif').toLowerCase();
-        const objectPath = `${id}-${Date.now()}.${ext}`;
-
-        // Fetch existing image path for cleanup later
-        const { data: existing } = await supabase
-          .from('events')
-          .select('featured_image_path')
-          .eq('id', id)
-          .single();
-        const oldPath = existing?.featured_image_path || null;
-
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from(BUCKET)
-          .upload(objectPath, formData.image, {
-            upsert: true,
-            contentType: formData.image.type || `image/${ext}`,
-            cacheControl: '31536000',
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { data: pub } = supabase.storage
-          .from(BUCKET)
-          .getPublicUrl(objectPath);
-        const publicUrl = pub?.publicUrl || '';
-
-        const { error: imageUpdateError } = await supabase
-          .from('events')
-          .update({ featured_image_url: publicUrl, featured_image_path: objectPath })
-          .eq('id', id);
-
-        if (imageUpdateError) {
-          // rollback new upload to avoid orphan
-          await supabase.storage.from(BUCKET).remove([objectPath]);
-          throw imageUpdateError;
-        }
-
-        // Best-effort cleanup of the old image
-        if (oldPath && oldPath !== objectPath) {
-          await supabase.storage.from(BUCKET).remove([oldPath]);
-        }
+        await saveEventImage({
+          supabase,
+          eventId: id,
+          file: formData.image,
+          oldPath: formData.featured_image_path || null,
+        });
       }
 
       queryClient.invalidateQueries({ queryKey: ['event', id] });
@@ -478,6 +454,35 @@ const EditEvent = () => {
         <p className="text-gray-600">Update your event details below</p>
       </div>
       
+      {/* Error Summary Banner */}
+      {Object.keys(errors).length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-red-800 text-sm">Please fix the following errors:</p>
+              <ul className="mt-1 space-y-1">
+                {Object.entries(errors).filter(([_, msg]) => msg).map(([field, msg]) => (
+                  <li key={field} className="text-sm text-red-700">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const el = document.querySelector(`[name="${field}"]`);
+                        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el?.focus();
+                      }}
+                      className="underline hover:text-red-900 text-left"
+                    >
+                      {msg}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Basic Information */}
         <div className="glass-card rounded-lg p-6">
@@ -691,33 +696,25 @@ const EditEvent = () => {
               {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Start Time *
-              </label>
-              <input
-                type="time"
-                name="startTime"
-                value={formData.startTime}
-                onChange={handleInputChange}
-                className={`form-input w-full px-3 py-2 rounded-lg ${errors.startTime ? 'border-red-500' : ''}`}
-              />
-              {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
-            </div>
+            <TimePicker
+              label="Start Time"
+              name="startTime"
+              value={formData.startTime}
+              onChange={handleInputChange}
+              required
+              error={!!errors.startTime}
+            />
+            {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                End Time *
-              </label>
-              <input
-                type="time"
-                name="endTime"
-                value={formData.endTime}
-                onChange={handleInputChange}
-                className={`form-input w-full px-3 py-2 rounded-lg ${errors.endTime ? 'border-red-500' : ''}`}
-              />
-              {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
-            </div>
+            <TimePicker
+              label="End Time"
+              name="endTime"
+              value={formData.endTime}
+              onChange={handleInputChange}
+              required
+              error={!!errors.endTime}
+            />
+            {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

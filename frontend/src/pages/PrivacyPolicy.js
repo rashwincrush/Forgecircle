@@ -106,7 +106,7 @@ const PrivacyPolicy = () => {
                 <h3 className="text-xl font-medium mb-2">D. Alumni Contributions</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
                   <li>Voluntary financial contributions, endowments, and sponsorships.</li>
-                  <li>Non-financial contributions, including mentoring, networking, equipment donations, and industry linkages.</li>
+                  <li>Non-financial contributions, including mentoring, networking, equipment contributions, and industry linkages.</li>
                   <li>Recognition of contributors through university events and publications.</li>
                 </ul>
               </div>

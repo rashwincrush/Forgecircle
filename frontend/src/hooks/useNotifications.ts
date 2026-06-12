@@ -24,6 +24,7 @@ import {
   type NotificationType,
 } from '../api/notifications.ts';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotification } from './useNotification';
 
 dayjs.extend(relativeTime);
 
@@ -94,14 +95,49 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
   // unread count derived from all loaded
   const unreadCount = useMemo(() => all.filter((n) => !n.is_read).length, [all]);
 
+  const { showInfo } = useNotification();
+
+  // Types that should trigger a toast when they arrive via realtime
+  const toastWorthyTypes = useMemo(() => new Set([
+    'alert',
+    'profile_approved',
+    'profile_rejected',
+    'mentorship_request',
+    'mentorship_request_accepted',
+    'mentorship_request_rejected',
+    'job_application',
+    'job_applied',
+    'application_status',
+    'offer_letter_received',
+    'group_join_request',
+    'connection_request',
+    'connection_accepted',
+  ]), []);
+
   // realtime subscription
   useEffect(() => {
     if (!user?.id) return;
-    return subscribeToNotifications(user.id, () => {
+    return subscribeToNotifications(user.id, (payload) => {
       qc.invalidateQueries({ queryKey: ['notifications', user.id] });
       qc.invalidateQueries({ queryKey: ['bell-unread-count', user.id] });
+
+      // Selective toast: only for critical / action-required notifications
+      if (payload?.eventType === 'INSERT' && payload?.new) {
+        const n = payload.new as any;
+        const type = n.type as string;
+        const metadata = n.metadata || {};
+        const title = n.title || 'New notification';
+
+        const isActionRequired = metadata.action_required === true;
+        const isToastWorthy = toastWorthyTypes.has(type);
+        const isCriticalAlert = type === 'alert' && ['critical', 'warning'].includes(metadata.severity);
+
+        if (isActionRequired || isToastWorthy || isCriticalAlert) {
+          showInfo(title);
+        }
+      }
     });
-  }, [user?.id, qc]);
+  }, [user?.id, qc, showInfo, toastWorthyTypes]);
 
   // pagination: load more (12 items per page, max 50 total)
   const loadMore = async () => {

@@ -74,7 +74,7 @@ serve(async (req) => {
     ] = await Promise.all([
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('alumni_verification_status', 'pending').eq('is_deleted', false),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('is_approved', false).eq('is_deleted', false),
       supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
       supabase.from('events').select('id', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthStart),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),

@@ -1,0 +1,140 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+};
+
+interface EmailPayload {
+  template_key: string;
+  to: string;
+  variables?: Record<string, string>;
+}
+
+export default async function handler(req: Request) {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  if (req.method !== 'POST') {
+    return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+  }
+
+  try {
+    // 1. Parse body
+    const body = await req.json() as EmailPayload;
+    const { template_key, to, variables = {} } = body;
+
+    if (!template_key || !to) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields: template_key, to' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 2. Verify the request has a valid auth token (prevent anonymous abuse)
+    const authHeader = req.headers.get('authorization');
+    const apikey = req.headers.get('apikey');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ error: 'Authentication required' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 3. Initialize Supabase service client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!resendApiKey) {
+      return new Response(
+        JSON.stringify({ error: 'RESEND_API_KEY not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // 4. Fetch template from DB
+    const { data: template, error: templateErr } = await supabase
+      .from('email_templates')
+      .select('*')
+      .eq('template_key', template_key)
+      .eq('is_active', true)
+      .single();
+
+    if (templateErr || !template) {
+      return new Response(
+        JSON.stringify({ error: 'Template not found or inactive' }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 5. Render template
+    let subject = template.subject;
+    let html = template.html_body;
+    let text = template.text_body || '';
+
+    for (const [key, value] of Object.entries(variables)) {
+      const regex = new RegExp(`{{\\s*${key}\\s*}}`, 'g');
+      const safeValue = String(value).replace(/[\r\n\0]/g, '').substring(0, 998);
+      const htmlSafe = String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;');
+
+      subject = subject.replace(regex, safeValue);
+      html = html.replace(regex, htmlSafe);
+      text = text.replace(regex, value as string);
+    }
+
+    // 6. Send via Resend
+    const resendResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `${template.from_name} <${template.from_email}>`,
+        to: [to],
+        subject,
+        html,
+        text: text || undefined,
+      }),
+    });
+
+    const result = await resendResponse.json();
+
+    if (!resendResponse.ok) {
+      console.error('Resend error:', result);
+      return new Response(
+        JSON.stringify({ error: 'Failed to send email', details: result }),
+        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({ success: true, message_id: result.id }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+
+  } catch (error) {
+    console.error('Send templated email error:', error);
+    return new Response(
+      JSON.stringify({ error: (error as Error).message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+}

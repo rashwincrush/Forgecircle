@@ -1,56 +1,84 @@
+// @ts-nocheck
+// Supabase Edge Function — runs on Deno runtime, not Node.js.
+// IDE TypeScript errors for Deno/jsr imports are expected false positives.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+// Service-role client for internal ops (analytics, lookups without RLS)
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+};
 
 // Rate limiting: 10 requests per user per minute
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 
 Deno.serve(async (req: Request) => {
+  // Handle CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        'Access-Control-Max-Age': '86400',
+      }
+    });
+  }
+
   // Only POST allowed
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
       status: 405,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
   }
 
   try {
-    // Validate JWT
+    // Validate JWT — create a user-scoped client with the request's auth header
     const authHeader = req.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
+    const supabaseUser = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
+
     if (authError || !user) {
       return new Response(JSON.stringify({ success: false, error: 'Invalid token' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
-    // Check role (employer or admin only)
-    const { data: profile } = await supabase
+    // Check role (employer, admin, or super_admin allowed)
+    const { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('role, is_admin')
       .eq('id', user.id)
       .single();
 
-    if (!profile || (profile.role !== 'employer' && !profile.is_admin)) {
+    const allowedRoles = ['employer', 'admin', 'super_admin'];
+    if (!profile || (!allowedRoles.includes(profile.role) && !profile.is_admin)) {
       return new Response(JSON.stringify({ success: false, error: 'Only employers and admins can use this feature' }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
@@ -65,7 +93,7 @@ Deno.serve(async (req: Request) => {
       } else if (userRateLimit.count >= 10) {
         return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Please try again in a moment.' }), {
           status: 429,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
       } else {
         userRateLimit.count++;
@@ -81,28 +109,28 @@ Deno.serve(async (req: Request) => {
     if (!jobText || typeof jobText !== 'string') {
       return new Response(JSON.stringify({ success: false, error: 'jobText is required' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
     if (jobText.length > 8000) {
       return new Response(JSON.stringify({ success: false, error: 'Job description too long (max 8000 characters)' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
     if (jobText.trim().length < 50) {
       return new Response(JSON.stringify({ success: false, error: 'Add more details — role, location, requirements — for AI to work with.' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
     if (!GROQ_API_KEY) {
       return new Response(JSON.stringify({ success: false, error: 'AI service not configured' }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
@@ -219,7 +247,7 @@ Required JSON schema:
     if (!content) {
       return new Response(JSON.stringify({ success: false, error: 'No response from AI' }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
@@ -236,44 +264,46 @@ Required JSON schema:
     ).length;
     const missingFieldsCount = suggestions.missing_fields?.length || 0;
 
-    supabase.from('ai_usage_logs').insert({
-      feature_name: 'ai-job-post-assistant',
-      user_id: user.id,
-      action: 'extract',
-      input_length: jobText.length,
-      fields_extracted: fieldsExtracted,
-      missing_fields_count: missingFieldsCount,
-      readiness_status: suggestions.readiness_status,
-      latency_ms: latency,
-      model_used: 'llama-3.3-70b-versatile'
-    }).catch((err: unknown) => {
-      // Log error but don't fail the request
+    // Log usage analytics (fire and forget, don't block response)
+    try {
+      await supabaseAdmin.from('ai_usage_logs').insert({
+        feature_name: 'ai-job-post-assistant',
+        user_id: user.id,
+        action: 'extract',
+        input_length: jobText.length,
+        fields_extracted: fieldsExtracted,
+        missing_fields_count: missingFieldsCount,
+        readiness_status: suggestions.readiness_status,
+        latency_ms: latency,
+        model_used: 'llama-3.3-70b-versatile'
+      });
+    } catch (err: unknown) {
       console.error('Failed to log AI usage:', err);
-    });
+    }
 
     return new Response(JSON.stringify({ success: true, suggestions }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
 
   } catch (error: unknown) {
     if (error instanceof Error && error.name === 'AbortError') {
       return new Response(JSON.stringify({ success: false, error: 'Request took too long. Try a shorter description.' }), {
         status: 408,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
     if (error instanceof SyntaxError) {
       return new Response(JSON.stringify({ success: false, error: 'Unexpected AI response. Please try again.' }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
     return new Response(JSON.stringify({ success: false, error: error instanceof Error ? error.message : 'Failed to process request' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
   }
 });

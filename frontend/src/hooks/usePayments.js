@@ -123,7 +123,16 @@ export function useFeatureFlags() {
     queryKey: ['featureFlags'],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_feature_flags');
-      if (error) throw error;
+      // Silently return empty flags on auth errors (e.g. unauthenticated public pages)
+      // to avoid 401 network noise. Authenticated users still get real flags.
+      if (error) {
+        const status = String(error?.status ?? '');
+        const code = String(error?.code ?? '').toLowerCase();
+        if (status === '401' || code === '42501' || /permission denied|not authenticated|jwt/i.test(code)) {
+          return {};
+        }
+        throw error;
+      }
       const map = {};
       (data || []).forEach((row) => {
         map[row.key] = row.enabled;

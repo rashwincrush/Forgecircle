@@ -10,23 +10,55 @@ import { supabase } from '../utils/supabase';
 // ============================================================================
 
 export const CANONICAL_NOTIFICATION_TYPES = [
+  // Core
   'system',
-  'connection',
   'message',
+  'new_message',
+  // Connections
+  'connection',
+  'connection_request',
+  'connection_accepted',
+  // Events
   'event',
   'event_created',
   'event_published',
   'event_updated',
+  'event_reminder',
+  // Jobs
   'job',
   'job_posted',
   'job_approved',
   'job_applied',
+  'job_application',
+  'job_application_status_change',
+  'job_delete_request',
+  'job_approval',
+  // Applications / Offers
   'application',
   'application_status',
+  'application_withdrawn',
+  'offer_letter_received',
+  'offer_withdrawn',
+  'job_offer_response',
+  // Mentorship
   'mentorship',
-  // Group / governance related
+  'mentorship_request',
+  'mentorship_accepted',
+  'mentorship_request_accepted',
+  'mentorship_request_rejected',
+  'mentorship_request_expired',
+  'mentorship_request_created',
+  'mentorship_request_confirmation',
+  'mentorship_request_cancelled_by_user',
+  'mentorship_relationship_started',
+  'mentorship_relationship_completed',
+  'mentorship_relationship_terminated',
+  'mentorship_capacity_full',
+  // Groups
   'group',
   'group_join_request',
+  'group_join_approved',
+  'group_join_rejected',
   'group_membership_approved',
   'group_membership_rejected',
   'group_admin_risk',
@@ -35,7 +67,16 @@ export const CANONICAL_NOTIFICATION_TYPES = [
   'group_approved',
   'group_rejected',
   'group_deleted',
+  // Content moderation
+  'content_approved',
+  'content_rejected',
+  // Profile / misc
+  'resume',
   'alert',
+  'profile_approved',
+  'profile_rejected',
+  'mentor_approved',
+  'mentor_rejected',
 ] as const;
 
 export type NotificationType = typeof CANONICAL_NOTIFICATION_TYPES[number];

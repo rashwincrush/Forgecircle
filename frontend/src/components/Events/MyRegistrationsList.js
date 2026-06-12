@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useMyRegistrations } from '../../hooks/useEventData';
 import { useMyEventPayments, paymentStatusLabels, paymentStatusColors } from '../../hooks/usePayments';
 import LoadingSpinner from '../common/LoadingSpinner';
+import ImageWithFallback from '../common/ImageWithFallback';
 import { Calendar, MapPin } from 'lucide-react';
 
 const MyRegistrationsList = () => {
@@ -106,13 +107,14 @@ const MyRegistrationsList = () => {
                       )}
                     </div>
                   </div>
-                  {ev.featured_image_url && (
-                    <img
-                      src={ev.featured_image_url}
-                      alt={ev.title}
-                      className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-                    />
-                  )}
+                  <ImageWithFallback
+                    src={ev.featured_image_url}
+                    alt={ev.title}
+                    className="w-20 h-20 rounded-lg flex-shrink-0"
+                    placeholderSrc="/event-placeholder.svg"
+                    emptyMessage=""
+                    style={{ objectFit: 'cover' }}
+                  />
                 </div>
               </Link>
             );

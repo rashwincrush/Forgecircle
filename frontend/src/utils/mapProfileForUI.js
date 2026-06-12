@@ -117,7 +117,7 @@ export function mapProfileForUI(row) {
     avatar_url,
     // Backwards-compatible alias for existing UI that still expects `avatar`
     avatar: avatar_url,
-    coverImage: row.cover_image || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=300&fit=crop',
+    coverImage: row.cover_image || null,
     verified: !!row.is_verified,
     joinedDate: row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '',
     about,

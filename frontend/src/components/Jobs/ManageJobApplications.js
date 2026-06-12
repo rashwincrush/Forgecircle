@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
@@ -124,6 +125,8 @@ const ManageJobApplications = () => {
   const { jobId, id } = useParams();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const offerLettersEnabled = featureFlags?.offer_letters === true;
   const [applications, setApplications] = useState([]);
   const [savingIds, setSavingIds] = useState(new Set());
   const [job, setJob] = useState(null);
@@ -1267,7 +1270,7 @@ const ManageJobApplications = () => {
                           <div className="text-xs text-gray-400 mt-1" aria-live="polite">Saving…</div>
                         )}
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline text-sm">View Profile</Link>
                         {(canMessage(app.applicant_id) || canMessageApplicant(app)) ? (
                           <button 
@@ -1280,7 +1283,7 @@ const ManageJobApplications = () => {
                         ) : (
                           <button onClick={() => handleRequestConnection(app.applicant_id)} className="text-green-600 hover:underline text-sm">Request Connection</button>
                         )}
-                        {canSendOffer(app.status) && !isWithdrawn(app.status) && (
+                        {offerLettersEnabled && canSendOffer(app.status) && !isWithdrawn(app.status) && (
                           <button 
                             onClick={() => { setOfferModalApp(app); setOfferModalOpen(true); }}
                             className="text-purple-600 hover:underline text-sm font-medium"
@@ -1419,7 +1422,7 @@ const ManageJobApplications = () => {
                           ) : (
                             <button onClick={() => handleRequestConnection(app.applicant_id)} className="text-green-600 hover:underline">Request Connection</button>
                           )}
-                          {canSendOffer(app.status) && !isWithdrawn(app.status) && (
+                          {offerLettersEnabled && canSendOffer(app.status) && !isWithdrawn(app.status) && (
                             <button 
                               onClick={() => { setOfferModalApp(app); setOfferModalOpen(true); }}
                               className="text-purple-600 hover:underline font-medium"
@@ -1487,7 +1490,7 @@ const ManageJobApplications = () => {
       )}
 
       {/* Offer Letter Modal */}
-      {offerModalOpen && offerModalApp && (
+      {offerLettersEnabled && offerModalOpen && offerModalApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">

@@ -130,7 +130,14 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
         <p className="text-gray-600 text-sm mb-3 line-clamp-2 h-10">
           {group.description || 'No description provided.'}
         </p>
-        
+
+        {/* Category */}
+        {group.category && (
+          <span className="inline-block bg-ocean-50 text-ocean-700 text-xs font-medium px-2.5 py-1 rounded-full mb-3">
+            {group.category}
+          </span>
+        )}
+
         {/* Tags */}
         {group.tags && group.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
@@ -337,7 +344,7 @@ const GroupsList = () => {
         if (!data || data.length === 0) {
           const { data: legacy, error: legacyError } = await supabase
             .from('groups')
-            .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,tags,created_at,alumni_only')
+            .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,category,tags,created_at,alumni_only')
             .order('created_at', { ascending: false })
             .range(0, itemsPerPage - 1);
           if (legacyError) {

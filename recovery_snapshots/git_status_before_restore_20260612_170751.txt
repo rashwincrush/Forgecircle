@@ -1,0 +1,298 @@
+ D .devin/rules/fados-core.md
+ M .vscode/settings.json
+ D .windsurf/rules/fados-core.md
+ D AGENTS.md
+ D FADOS_V4_CLEANUP_REPORT.md
+ D FADOS_V4_REPO_AUDIT_COMPLETE_20260609.md
+ D FINAL_CLEAN_RESCUE_BUILD_VERIFICATION.md
+ D IMPLEMENTATION_PLAN_Mentorship_Enterprise_Audit_Grade.md
+ D LOCAL_ENV_RESTORE_AND_DEV_SERVER_REPORT.md
+ D LOCAL_ENV_RESTORE_AND_LOGIN_DEBUG_REPORT.md
+ D LOCAL_INSTANCE_ARCHIVE_REPORT.md
+ D LOCAL_INSTANCE_DISCOVERY_INVENTORY.md
+ D MENTORSHIP_DISCOVERY_DOCS/ADMIN_MENTORSHIP_DISCOVERY_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/ALUMNI_MENTEE_MENTORSHIP_GAP_MAP.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_1_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_2A_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_2B_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_3A_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_4_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_5_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_6_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/FIX_BATCH_7_HANDOFF.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_360_E2E_COMPLETE_BUILD_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_360_PLAYWRIGHT_COVERAGE_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_ALUMNI_MENTOR_APPLICANT_GAP_MAP.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_APPROVED_MENTOR_GAP_MAP.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_BATCH_10_SMOKE_GREEN_GATE_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_BATCH_8_ROLE_ACCESS_FIX_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_BATCH_9_LEGACY_ADMIN_PATH_FIX_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_ENTERPRISE_GAP_MAP.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_MODULE_FINAL_PRODUCTION_READINESS_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/MENTORSHIP_ROLE_PERMISSION_REFLECTION_QA_REPORT.md
+ D MENTORSHIP_DISCOVERY_DOCS/STUDENT_MENTEE_MENTORSHIP_GAP_MAP.md
+ D MENTORSHIP_DISCOVERY_DOCS/SUPER_ADMIN_MENTORSHIP_GAP_MAP.md
+ D PR_READINESS_REPORT.md
+ D README.md
+ D RESCUE_PRODUCT_SNAPSHOT_REPORT.md
+ D SSOT_FINALIZATION_AND_PR_REPORT.md
+ D docs/CI_E2E_SECRETS.md
+ D docs/payments/PAYMENT_CAMPAIGN_KNOWN_GAPS_AND_PRE_PRODUCTION_BLOCKERS.md
+ D docs/payments/PAYMENT_CAMPAIGN_MERGE_READINESS_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_P0_P1_BLOCKER_CLOSURE.md
+ D docs/payments/PAYMENT_CAMPAIGN_P0_P1_RETEST_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_PERSONA_UAT_GATE.md
+ D docs/payments/PAYMENT_CAMPAIGN_POST_MERGE_VERIFICATION.md
+ D docs/payments/PAYMENT_CAMPAIGN_REMOTE_STAGING_PRE_PUSH_APPROVAL_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_REMOTE_STAGING_PUSH_GATE_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_REMOTE_STAGING_PUSH_PLAN.md
+ D docs/payments/PAYMENT_CAMPAIGN_SINGLE_REMOTE_DEMO_BROWSER_UAT_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_SINGLE_REMOTE_DEMO_MANUAL_BROWSER_UAT_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_SINGLE_REMOTE_DEMO_PSQL_APPLY_GATE_REPORT.md
+ D docs/payments/PAYMENT_CAMPAIGN_STAGING_DB_PUSH_GATE.md
+ D docs/payments/PAYMENT_FOUNDATION_DISCOVERY.md
+ D docs/payments/PAYMENT_FOUNDATION_IMPLEMENTATION_PLAN.md
+ D docs/payments/PAYMENT_SECURITY_360.md
+ D docs/payments/PHASE1_COMPLETION_REPORT.md
+ D docs/payments/PHASE1_VERIFICATION_REPORT.md
+ D docs/payments/PHASE2A_EVENT_PAYMENTS_UI_REPORT.md
+ D docs/payments/PHASE2A_VERIFICATION_REPORT.md
+ D docs/payments/PHASE2B_PAYMENT_SECURITY_HARDENING_REPORT.md
+ D docs/payments/PHASE2B_REENTRY_REVIEW.md
+ D docs/payments/PHASE2C_PAYMENT_SECURITY_CLOSURE_REPORT.md
+ D docs/payments/PHASE3A_GROUP_CAMPAIGNS_UI_REPORT.md
+ D docs/payments/PHASE3A_SAFE_CLEANUP_REPORT.md
+ D docs/payments/PHASE3B_CAMPAIGN_SECURITY_COMPLIANCE_REPORT.md
+ D docs/payments/PHASE3C_FULL_PAYMENT_CAMPAIGN_REGRESSION_REPORT.md
+ D docs/release/ACTIVITY_LOGS_AND_JOB_LEAD_POLICY_FOUNDATION_REPORT.md
+ D docs/release/CORE_RPC_NOTIFICATION_ACTIVITY_LOG_REGRESSION_REPORT.md
+ D docs/release/EVENT_GROUP_CAMPAIGN_MANUAL_TEST_REPORT.md
+ D docs/release/FEATURE_FLAG_COVERAGE_MATRIX.md
+ D docs/release/FORGECIRCLE_FULL_PRODUCT_READINESS_CONSOLIDATION_REPORT.md
+ D docs/release/FOUNDATION_FINALIZATION_BEFORE_FOUNDER_UAT_REPORT.md
+ D docs/release/FOUNDER_MANUAL_BROWSER_UAT_REPORT.md
+ D docs/release/FOUNDER_MANUAL_TESTING_P0_P1_BLOCKER_CLOSURE_REPORT.md
+ D docs/release/FOUNDER_MANUAL_UAT_READINESS_GATE.md
+ D docs/release/FOUNDER_MANUAL_UAT_TEST_ACCOUNT_INDEX.md
+ D docs/release/FROZEN_REQUIREMENT_PRODUCTION_ENTERPRISE_READINESS_20260610.md
+ D docs/release/JOB_LEAD_APPROVAL_MESSAGE_ALUMNI_AND_REMAINING_ACTIVITY_LOGS_COMPLETION_REPORT.md
+ D docs/release/JOB_LEAD_BROWSER_PRE_UAT_VERIFICATION_REPORT.md
+ D docs/release/LOCAL_FOUNDER_UAT_ENVIRONMENT_READY_REPORT.md
+ D docs/release/LOCAL_PRODUCTION_CLONE_AND_FOUNDER_UAT_SEED_REPORT.md
+ D docs/release/PRODUCTION_ENTERPRISE_READINESS_PROGRESS_BAR.md
+ D docs/release/ROLE_MODULE_LIFECYCLE_PROGRESS_MATRIX.md
+ D docs/release/TEST_ACCOUNT_AND_MOCK_DATA_SETUP_GATE_REPORT.md
+ D docs/testing/11_CROSS_ROLE_RLS_SECURITY_REGRESSION.md
+ D docs/testing/LIVE_UAT_READINESS_AND_APPROVAL_GATE.md
+ D docs/testing/PERSONA_TESTING_EXECUTION_ORDER.md
+ D docs/testing/PERSONA_UAT_MASTER_FINDINGS_REGISTER.md
+ D docs/testing/personas/00_TEST_BED_PREFLIGHT.md
+ D docs/testing/personas/01_ADMIN_SETUP_CONTROL.md
+ D docs/testing/personas/02_VISITOR_UAT.md
+ D docs/testing/personas/03_PENDING_USER_UAT.md
+ D docs/testing/personas/04_REJECTED_USER_UAT.md
+ D docs/testing/personas/05_STUDENT_UAT.md
+ D docs/testing/personas/06_ALUMNI_UAT.md
+ D docs/testing/personas/07_EMPLOYER_UAT.md
+ D docs/testing/personas/08_MENTOR_UAT.md
+ D docs/testing/personas/09_ADMIN_UAT.md
+ D docs/testing/personas/10_SUPER_ADMIN_UAT.md
+ M frontend/public/index.html
+ M frontend/src/App.js
+ M frontend/src/api/campaigns.js
+ M frontend/src/api/groups.js
+ M frontend/src/api/notifications.ts
+ M frontend/src/components/Admin/AdminNarrativeCard.jsx
+ M frontend/src/components/Admin/Analytics.js
+ M frontend/src/components/Admin/CampaignReviewQueue.jsx
+ M frontend/src/components/Admin/users/UserTable.jsx
+ M frontend/src/components/Auth/EnhancedRegister.js
+ M frontend/src/components/Auth/Login.js
+ M frontend/src/components/Campaigns/CampaignDetail.jsx
+ M frontend/src/components/Dashboard/AdminDashboard.js
+ M frontend/src/components/Dashboard/AlumniDashboard.js
+ M frontend/src/components/Directory/AlumniProfile.js
+ M frontend/src/components/Directory/DirectoryPage.jsx
+ M frontend/src/components/Events/CreateEvent.js
+ M frontend/src/components/Events/EditEvent.js
+ M frontend/src/components/Events/EventCalendar.js
+ M frontend/src/components/Events/EventCard.js
+ M frontend/src/components/Events/EventDetail.js
+ M frontend/src/components/Events/EventDetails.js
+ M frontend/src/components/Events/EventFeedbackPage.jsx
+ M frontend/src/components/Events/EventRow.js
+ M frontend/src/components/Events/EventsList.js
+ M frontend/src/components/Events/MyRegistrationsList.js
+ M frontend/src/components/Events/PriorityStrip.js
+ M frontend/src/components/Groups/CreateGroup.js
+ M frontend/src/components/Groups/GroupCampaignsTab.jsx
+ M frontend/src/components/Groups/GroupDetail.js
+ M frontend/src/components/Groups/GroupPollsTab.jsx
+ M frontend/src/components/Groups/GroupResourcesTab.jsx
+ M frontend/src/components/Groups/GroupsList.js
+ M frontend/src/components/Jobs/ApplicationTracking.js
+ M frontend/src/components/Jobs/JobApplicationStatus.js
+ M frontend/src/components/Jobs/JobDetailsInApp.jsx
+ M frontend/src/components/Jobs/JobListingsPage.js
+ M frontend/src/components/Jobs/ManageJobApplications.js
+ M frontend/src/components/Landing/HomePage.js
+ M frontend/src/components/Landing/LandingPage.js
+ M frontend/src/components/Layout/Header.js
+ M frontend/src/components/Layout/Navigation.js
+ M frontend/src/components/Notifications/NotificationIcons.tsx
+ M frontend/src/components/Notifications/NotificationItem.tsx
+ M frontend/src/components/common/ShareButtons.js
+ M frontend/src/components/common/SocialShareButtons.js
+ M frontend/src/hooks/useNotifications.ts
+ M frontend/src/hooks/usePayments.js
+ M frontend/src/index.css
+ M frontend/src/pages/AdminNewsPage.jsx
+ M frontend/src/pages/EventsPage.js
+ M frontend/src/pages/NewsPage.jsx
+ M frontend/src/pages/PrivacyPolicy.js
+ M frontend/src/pages/Settings/NotificationSettings.jsx
+ M frontend/src/shared/utils/saveEventImage.js
+ M frontend/src/utils/errors.js
+ M frontend/src/utils/logger.js
+ M frontend/src/utils/mapProfileForUI.js
+ D prompts/FADOS_V4/00_FADOS_CORE_CONTRACT.md
+ D prompts/FADOS_V4/00_START_HERE_NAVIGATION.md
+ D prompts/FADOS_V4/01_FOUNDER_LEADERSHIP_OS_MASTER.md
+ D prompts/FADOS_V4/02_PRODUCT_DESIGN_UIUX_MASTER.md
+ D prompts/FADOS_V4/03_PRODUCT_DEV_ARCHITECTURE_MASTER.md
+ D prompts/FADOS_V4/04_SALES_POSITIONING_MASTER.md
+ D prompts/FADOS_V4/05_FINANCIAL_OPS_MASTER.md
+ D prompts/FADOS_V4/06_LEGAL_COMPLIANCE_MASTER.md
+ D prompts/FADOS_V4/07_SPECIALIST_PERSONAS_MASTER.md
+ D prompts/FADOS_V4/08_CODE_VALIDATION_MASTER.md
+ D prompts/FADOS_V4/09_OPERATIONAL_STRATEGY_MASTER.md
+ D prompts/FADOS_V4/10_PROJECT_HANDOVER_MASTER.md
+ D prompts/FADOS_V4/11_EMAIL_COMMUNICATION_MASTER.md
+ D prompts/FADOS_V4/12_CREDIBILITY_AUDIT_MASTER.md
+ D prompts/FADOS_V4/13_REFERENCE_UTILITIES_MASTER.md
+ D prompts/FADOS_V4/14_MCP_LIVE_DATA_WIRING_GUIDE.md
+ D prompts/FADOS_V4/15_FADOS_50_OS_COMPLETE.md
+ D prompts/FADOS_V4/15_FADOS_50_OS_PERSONA_EXPANSION.md
+ D prompts/FADOS_V4/16_VALIDATION_GATE_HANDOFF_PROTOCOL.md
+ D prompts/FADOS_V4/17_DEEP_SECURITY_DEBUG_PLAYBOOK.md
+ D prompts/FADOS_V4/18_CONTEXT_MEMORY_THREAD_SCANNING_PROTOCOL.md
+ D prompts/FADOS_V4/19_DATA_SANITIZATION_AND_PRIVACY_PROTOCOL.md
+ D prompts/FADOS_V4/20_PROMPT_COMPILER_AND_DIST_GUIDE.md
+ D prompts/FADOS_V4/21_VERSION_GOVERNANCE_AND_CHANGE_CONTROL.md
+ D prompts/FADOS_V4/22_CONTEXT_BUDGETING_RULES.md
+ D prompts/FADOS_V4/23_MCP_TOOL_COMMAND_EXAMPLES.md
+ D prompts/FADOS_V4/24_PERSONA_ACTIVATION_LIMITS.md
+ D prompts/FADOS_V4/DEVIN_WINDSURF_USAGE_GUIDE.md
+ D prompts/FADOS_V4/DUPLICATE_AND_OVERLAP_REPORT.md
+ D prompts/FADOS_V4/ENVIRONMENT_SPECIFIC_EDITIONS.md
+ D prompts/FADOS_V4/FADOS_QUICK_START_5MIN.md
+ D prompts/FADOS_V4/MANIFEST.md
+ D prompts/FADOS_V4/PROMPT_EVALUATION_HARNESS.md
+ D prompts/FADOS_V4/PROMPT_UPGRADE_CHANGELOG.md
+ D prompts/FADOS_V4/QUICK_ACCESS_INDEX.md
+ D prompts/FADOS_V4/README_FOR_ASHWIN.md
+ D prompts/FADOS_V4/SOURCE_PROMPT_MAPPING_MATRIX.md
+ D prompts/FADOS_V4/V2_FEEDBACK_IMPLEMENTATION_REPORT.md
+ D prompts/FADOS_V4/V3_THREAD_AWARE_IMPLEMENTATION_REPORT.md
+ D repo_consolidation_audit/00_EXECUTIVE_SUMMARY.md
+ D repo_consolidation_audit/01_LOCAL_INSTANCE_INVENTORY.md
+ D repo_consolidation_audit/02_FEATURE_INVENTORY_BY_INSTANCE.md
+ D repo_consolidation_audit/03_CROSS_INSTANCE_FEATURE_MATRIX.md
+ D repo_consolidation_audit/04_ROLE_FEATURE_LIFECYCLE_AUDIT.md
+ D repo_consolidation_audit/05_SOURCE_HARVEST_PLAN.md
+ D repo_consolidation_audit/06_ARCHIVE_DELETE_PLAN.md
+ D repo_consolidation_audit/07_CANONICAL_REPO_PROTECTION_PLAN.md
+ D repo_consolidation_audit/10_BATCH_1_JOB_OFFER_HARVEST_REPORT.md
+ D repo_consolidation_audit/11_BATCH_2_GROUP_POLLS_RESOURCES_VERIFICATION_REPORT.md
+ D repo_consolidation_audit/12_REMAINING_CANDIDATES_REALITY_AUDIT.md
+ D repo_consolidation_audit/13_POST_HARVEST_CLOSEOUT_AND_MERGE_READINESS.md
+ D repo_consolidation_audit/14_LANDING_PAGE_BUILD_FIX_REPORT.md
+ D repo_consolidation_audit/15_GITHUB_ACTIONS_CI_FIX_REPORT.md
+ D repo_consolidation_audit/ALL_LOCAL_INSTANCE_PATHS.txt
+ D repo_consolidation_audit/ALUMNI_LOCAL_FEATURE_HARVEST_PLAN.md
+ D repo_consolidation_audit/MIGRATION_SEMANTIC_PORTABILITY_AUDIT.md
+ D repo_consolidation_audit/RUNTIME_SMOKE_TEST_PLAN.md
+ D repo_consolidation_audit/SECURITY_RLS_STORAGE_FINAL_GAP_AUDIT.md
+ D repo_consolidation_audit/STANDALONE_PRODUCT_CAPABILITY_MAP.md
+ D repo_consolidation_audit/TEST_COVERAGE_HARVEST_AUDIT.md
+ D repo_consolidation_audit/ULTIMATE_SINGLE_SOURCE_OF_TRUTH_DECISION_REPORT.md
+ M supabase/config.toml
+ M supabase/functions/_shared/cors.ts
+ M supabase/functions/admin-narrative/index.ts
+ M supabase/functions/ai-job-post-assistant/index.ts
+ M supabase/functions/email-worker/index.ts
+ M supabase/functions/send-event-broadcast/index.js
+ M supabase/functions/send-event-reminders/index.ts
+ M supabase/functions/send-job-notification/index.js
+ M supabase/functions/send-mentorship-notification/index.js
+ D supabase/functions/send-resend-email/index.js
+ M supabase/functions/send-weekly-digest/index.ts
+ M supabase/migrations/20250429_pg_cron_job_alerts_and_digest.sql
+ D supabase/migrations/database_verification.sql
+?? "All Md files to status check/"
+?? CHANGES_2026-06-10_7PM_TO_NOW.md
+?? SESSION_HANDOFF_ALUMNI_REGISTRATION_WELCOME_EMAIL_20260611.md
+?? docs/MENTORSHIP_DISCOVERY_DOCS/
+?? docs/alumni-giving/
+?? docs/events/
+?? docs/jobs/BATCH_1A_IMPLEMENTATION_REPORT.md
+?? docs/notifications/
+?? frontend/playwright.config.ts
+?? frontend/public/email-templates/
+?? frontend/public/event-placeholder.svg
+?? frontend/scripts/create-production-event.ts
+?? frontend/src/api/alumniGiving.js
+?? frontend/src/components/AlumniGiving/
+?? frontend/src/components/Dashboard/NewsWidget.jsx
+?? frontend/src/components/Groups/GroupAnnouncementsTab.jsx
+?? frontend/src/components/common/MobileTabSheet.jsx
+?? frontend/src/components/common/TimePicker.jsx
+?? frontend/src/hooks/useAlumniGiving.js
+?? frontend/src/hooks/useAnnouncementReads.js
+?? frontend/src/hooks/useFeatureFlag.js
+?? frontend/src/pages/AdminAlumniGivingPage.js
+?? frontend/src/pages/AlumniGivingItemDetailPage.js
+?? frontend/src/pages/AlumniGivingPage.js
+?? frontend/src/pages/MyContributionsPage.js
+?? frontend/src/pages/NewsDetailPage.jsx
+?? frontend/tests/e2e/check-alumni-login.spec.ts
+?? frontend/tests/e2e/check-login.spec.ts
+?? frontend/tests/e2e/check-signup-random.spec.ts
+?? frontend/tests/e2e/create-event-admin.spec.ts
+?? frontend/tests/e2e/create-event-mock.spec.ts
+?? frontend/tests/e2e/notification-overhaul.spec.ts
+?? frontend/tests/e2e/register-alumni-ui.spec.ts
+?? frontend/tests/e2e/register-forgeash-alumni.spec.ts
+?? frontend/tests/e2e/register-student-forgeash.spec.ts
+?? npm
+?? package-lock.json
+?? recovery_snapshots/
+?? scripts/production_wipe_keep_admin.sql
+?? scripts/production_wipe_keep_admin_v2.sql
+?? scripts/production_wipe_keep_admin_v3.sql
+?? scripts/production_wipe_keep_admin_v5.sql
+?? supabase/functions/send-resend-email/index.ts
+?? supabase/functions/send-telegram-notification/
+?? supabase/functions/send-templated-email/
+?? supabase/migrations/20250611_add_group_news.sql
+?? supabase/migrations/20250611_add_news_images.sql
+?? supabase/migrations/20260610232325_harden_group_polls_resources_rls.sql
+?? supabase/migrations/20260611000000_fix_event_images_rls.sql
+?? supabase/migrations/20260611000100_update_event_images_upload_policy.sql
+?? supabase/migrations/20260611160000_add_degrees_departments_catalog.sql
+?? supabase/migrations/20260611_batch5_rls_verification.sql
+?? supabase/migrations/20260611_bootstrap_registration_schema.sql
+?? supabase/migrations/20260611_fix_profiles_and_trigger.sql
+?? supabase/migrations/20260611_production_email_and_auth_trigger.sql
+?? supabase/migrations/20260611_sessions_history_feedback_rls_trigger.sql
+?? supabase/migrations/20260611_super_admin_audit_unification.sql
+?? supabase/migrations/20260612_alumni_giving_hub_rls.sql
+?? supabase/migrations/20260612_alumni_giving_hub_rpc.sql
+?? supabase/migrations/20260612_alumni_giving_hub_tables.sql
+?? supabase/migrations/20260612_alumni_giving_legacy_security_patch.sql
+?? supabase/migrations/20260612_alumni_giving_p0c_stats_and_admin_rpc.sql
+?? supabase/migrations/20260612_alumni_giving_p0d_event_group_bridge.sql
+?? supabase/migrations/20260612_alumni_giving_p0e_backfill_dry_run.sql
+?? supabase/migrations/20260612_fix_registration_rpc_and_auth_trigger_defensive.sql
+?? supabase/migrations/20260612_notification_preference_overhaul.sql
+?? supabase/migrations/database_verification_backup.sql

@@ -64,6 +64,32 @@ export function getFriendlyErrorMessage(err, fallback = 'Something went wrong. P
     return 'There was a problem handling your file. Please try again.';
   }
 
+  // Auth / sign-in errors (Supabase auth)
+  if (code === 'invalid_credentials' || /invalid_credentials|invalid login credentials|invalid_grant|wrong password|incorrect password/i.test(full)) {
+    return 'Incorrect email or password.';
+  }
+  if (/email not confirmed|not confirmed|confirmation required|verify your email/i.test(full)) {
+    return 'Please verify your email before signing in. Check your inbox for the confirmation link.';
+  }
+  if (/user not found|no user|account not found|user banned|user disabled/i.test(full)) {
+    return 'No account found with this email. Please check your email or sign up.';
+  }
+  if (/weak password|password too short|password strength/i.test(full)) {
+    return 'Your password does not meet the security requirements. Please use a stronger password.';
+  }
+  if (/same password|cannot reuse|previously used/i.test(full)) {
+    return 'You cannot reuse a previous password. Please choose a new one.';
+  }
+  if (/otp|token.*expired|code.*expired|verification.*expired/i.test(full)) {
+    return 'Your verification code has expired. Please request a new one.';
+  }
+  if (/invalid.*token|invalid.*code|wrong.*code/i.test(full)) {
+    return 'Invalid verification code. Please try again.';
+  }
+  if (/auth.*api.*error|auth.*request.*error|forbidden/i.test(full)) {
+    return 'Authentication service error. Please try again later.';
+  }
+
   return fallback;
 }
 

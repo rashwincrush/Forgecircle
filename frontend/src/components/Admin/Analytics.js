@@ -45,8 +45,8 @@ const Analytics = () => {
     {
       title: 'Total Alumni',
       value: '—',
-      change: '+12%',
-      trend: 'up',
+      change: '',
+      trend: '',
       icon: UsersIcon,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100'
@@ -54,8 +54,8 @@ const Analytics = () => {
     {
       title: 'Active Users',
       value: analyticsLoading ? '—' : (activeUsers ?? 0).toLocaleString(),
-      change: '+8%',
-      trend: 'up',
+      change: '',
+      trend: '',
       icon: EyeIcon,
       color: 'text-green-600',
       bgColor: 'bg-green-100'
@@ -63,8 +63,8 @@ const Analytics = () => {
     {
       title: 'Events Published',
       value: analyticsLoading ? '—' : (eventsPublished ?? 0).toLocaleString(),
-      change: '+3',
-      trend: 'up',
+      change: '',
+      trend: '',
       icon: CalendarIcon,
       color: 'text-purple-600',
       bgColor: 'bg-purple-100'
@@ -72,8 +72,8 @@ const Analytics = () => {
     {
       title: 'Job Postings',
       value: analyticsLoading ? '—' : (jobsPosted ?? 0).toLocaleString(),
-      change: '+15%',
-      trend: 'up',
+      change: '',
+      trend: '',
       icon: BriefcaseIcon,
       color: 'text-orange-600',
       bgColor: 'bg-orange-100'
@@ -88,12 +88,7 @@ const Analytics = () => {
     return { ...stat, value };
   });
 
-  const userEngagementData = [
-    { month: 'Jan', logins: 1200, profileViews: 3400, messages: 890 },
-    { month: 'Feb', logins: 1350, profileViews: 3800, messages: 1020 },
-    { month: 'Mar', logins: 1180, profileViews: 3200, messages: 950 },
-    { month: 'Apr', logins: 1420, profileViews: 4100, messages: 1150 }
-  ];
+  const userEngagementData = []; // Filled from real API when available
 
   const [eventMetrics, setEventMetrics] = useState([
     {
@@ -210,25 +205,25 @@ const Analytics = () => {
     {
       title: 'Job Postings',
       value: analyticsLoading ? '—' : (jobsPosted ?? 0).toLocaleString(),
-      change: '+15%',
+      change: '',
       description: 'Active job listings'
     },
     {
       title: 'Applications (30d)',
       value: analyticsLoading ? '—' : (applications30d ?? 0).toLocaleString(),
-      change: '+22%',
+      change: '',
       description: 'Applications in last 30 days'
     },
     {
       title: 'Success Rate',
-      value: '34%',
-      change: '+8%',
+      value: '—',
+      change: '',
       description: 'Applications to hire ratio'
     },
     {
       title: 'Avg. Time to Fill',
-      value: '18 days',
-      change: '-3 days',
+      value: '—',
+      change: '',
       description: 'Days to fill position'
     }
   ];
@@ -237,59 +232,30 @@ const Analytics = () => {
     {
       title: 'Active Mentorships',
       value: analyticsLoading ? '—' : (mentorshipsActive ?? 0).toLocaleString(),
-      change: '+12%',
+      change: '',
       description: 'Currently active mentorships'
     },
     {
       title: 'Mentorship Requests',
-      value: '123',
-      change: '+28%',
+      value: '—',
+      change: '',
       description: 'Total requests this month'
     },
     {
       title: 'Success Rate',
-      value: '85%',
-      change: '+7%',
+      value: '—',
+      change: '',
       description: 'Completed mentorships'
     },
     {
       title: 'Avg. Session Rating',
-      value: '4.8/5',
-      change: '+0.2',
+      value: '—',
+      change: '',
       description: 'Mentor session rating'
     }
   ];
 
-  const topContent = [
-    {
-      title: 'Alumni Meetup 2024',
-      type: 'Event',
-      views: 1234,
-      engagement: '89%',
-      category: 'Events'
-    },
-    {
-      title: 'Senior Software Engineer - Tech Solutions',
-      type: 'Job',
-      views: 892,
-      engagement: '76%',
-      category: 'Jobs'
-    },
-    {
-      title: 'Captain Rajesh Kumar - Mentorship',
-      type: 'Profile',
-      views: 756,
-      engagement: '82%',
-      category: 'Mentorship'
-    },
-    {
-      title: 'Engineering Alumni Mumbai Group',
-      type: 'Group',
-      views: 645,
-      engagement: '71%',
-      category: 'Networking'
-    }
-  ];
+  const topContent = []; // Populated from real API when available
 
   // Helper to get icon and color for activity type
   const getActivityIcon = (activityType) => {
@@ -368,12 +334,12 @@ const Analytics = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="glass-card rounded-lg p-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Analytics Dashboard</h1>
             <p className="text-gray-600">Monitor platform performance and user engagement</p>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-3">
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
@@ -420,7 +386,7 @@ const Analytics = () => {
       {/* Tabs */}
       <div className="glass-card rounded-lg">
         <div className="border-b border-gray-200">
-          <nav className="flex">
+          <nav className="flex flex-wrap">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -470,6 +436,7 @@ const Analytics = () => {
                             <Icon className={`w-6 h-6 ${stat.color}`} />
                           </div>
                         </div>
+                        {stat.change && (
                         <div className="mt-4 flex items-center">
                           {stat.trend === 'up' ? (
                             <ArrowTrendingUpIcon className="w-4 h-4 text-green-500 mr-1" />
@@ -483,6 +450,7 @@ const Analytics = () => {
                           </span>
                           <span className="text-sm text-gray-500 ml-1">vs last period</span>
                         </div>
+                        )}
                       </div>
                     );
                   })}
@@ -496,9 +464,9 @@ const Analytics = () => {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">User Engagement</h3>
                   <div className="space-y-4">
                     {userEngagementData.map((data, index) => (
-                      <div key={index} className="flex items-center justify-between">
+                      <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <span className="text-sm font-medium text-gray-600">{data.month}</span>
-                        <div className="flex items-center space-x-4 text-sm">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                           <div className="flex items-center">
                             <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
                             <span>Logins: {data.logins}</span>
@@ -522,12 +490,12 @@ const Analytics = () => {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Content</h3>
                   <div className="space-y-4">
                     {topContent.map((content, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div className="flex-1">
+                      <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-gray-50 rounded-lg gap-2">
+                        <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-gray-900 text-sm">{content.title}</h4>
                           <p className="text-xs text-gray-600">{content.type} • {content.category}</p>
                         </div>
-                        <div className="text-right">
+                        <div className="text-left sm:text-right">
                           <p className="text-sm font-medium text-gray-900">{content.views} views</p>
                           <p className="text-xs text-green-600">{content.engagement} engagement</p>
                         </div>

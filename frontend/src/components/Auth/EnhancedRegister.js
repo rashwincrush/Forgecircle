@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon, CheckIcon, ArrowLeftIcon, XMarkIcon } from '@heroicons/react/24/outline'; 
 import { supabase, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
 import { saveProfileSocialLinks } from '../../services/socialLinks';
+import { sendWelcomeEmail } from '../../utils/emailService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
@@ -728,6 +729,11 @@ const EnhancedRegister = () => {
         stage2.company_size = formData.companySize || null;
         stage2.company_website = formData.companyWebsite?.trim() || null;
       }
+      // Optional fields: send through auth metadata so server-side trigger can persist them
+      stage2.about = formData.bio?.trim() || null;
+      stage2.linkedin_url = formData.linkedinProfile?.trim() || null;
+      stage2.facebook_id = formData.facebookId?.trim() || null;
+      stage2.website = formData.websiteUrl?.trim() || null;
 
       logger.log('[Register] Email about to sign up:', formData.email);
       const { data: signUpData, error } = await supabase.auth.signUp({
@@ -748,162 +754,88 @@ const EnhancedRegister = () => {
 
       didSignUp = true;
 
+      const signupUser = signUpData?.user;
+      if (!signupUser?.id) {
+        throw new Error('Signup succeeded but no user ID returned. Please try again.');
+      }
+      const userId = signupUser.id;
+
       // Try to hydrate the session/user; if confirmation required, user may be null
       const { data: { user: hydratedUser } } = await supabase.auth.getUser();
 
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
 
-      if (!hydratedUser?.id) {
-        // Email confirmation required: redirect to verify email page
-        navigate('/verify-email', { 
-          replace: true, 
-          state: { email: formData.email.trim().toLowerCase() } 
-        });
-        return;
-      }
-
-      // Session present immediately → single write to public.profiles
       const isAlumni = selectedRole === 'alumni';
       const isStudent = selectedRole === 'student';
       const isEmployerRole = selectedRole === 'employer';
-      
-      // Use centralized helper for year fields
-      const yearValueForUpsert = isStudent ? formData.expectedGraduationYear : formData.graduationYear;
-      const yearFieldsForUpsert = getProfileYearWriteFields(selectedRole, yearValueForUpsert);
-      
-      const profilePayloadRaw = {
-        id: hydratedUser.id,
-        email: hydratedUser.email?.toLowerCase() || formData.email.trim().toLowerCase(),
-        first_name: formData.firstName.trim() || null,
-        last_name: formData.lastName.trim() || null,
-        phone: normalizePhoneForDb(formData.phone),
-        role: selectedRole,
-        location: formData.currentLocation?.trim() || formData.location?.trim() || null,
-        ...yearFieldsForUpsert, // Apply graduation_year and/or expected_graduation_year
-        degree_code: (isAlumni || isStudent) ? (formData.degree_code || null) : null,
-        department_id: (isAlumni || isStudent) ? (formData.department_id || null) : null,
-        student_id: isStudent ? (formData.studentId?.trim() || null) : null,
-        company_name: (isAlumni || isEmployerRole) ? (formData.companyName?.trim() || null) : null,
-        current_job_title: (isAlumni || isEmployerRole) ? (formData.jobTitle?.trim() || null) : null,
-        industry: isEmployerRole ? (formData.industry?.trim() || null) : null,
-        company_size: isEmployerRole ? (formData.companySize || null) : null,
-        company_website: isEmployerRole ? (formData.companyWebsite?.trim() || null) : null,
-        // Optional registration fields persisted into profile so they appear in Edit Profile
-        about: formData.bio?.trim() || null,
-        experience: formData.experienceYears && String(formData.experienceYears).trim()
-          ? String(formData.experienceYears).trim()
-          : null,
-        skills: Array.isArray(formData.skills) && formData.skills.length ? formData.skills : null,
-        interests: Array.isArray(formData.interests) && formData.interests.length ? formData.interests : null,
-        linkedin_url: formData.linkedinProfile?.trim() || null,
-        facebook_id: formData.facebookId?.trim() || null,
-        website: formData.websiteUrl?.trim() || null,
-      };
-      const profilePayload = pickSafeProfileFields(profilePayloadRaw);
 
-      // eslint-disable-next-line no-console
-      logger.log('[Register] Upserting profile with Stage-2 payload:', profilePayload);
-      const { data: upsertedProfile, error: upsertErr } = await supabase
-        .from('profiles')
-        .upsert(profilePayload, { onConflict: 'id' })
-        .select()
-        .single();
-      if (upsertErr) {
-        // Friendly messages
-        if (String(upsertErr.message).toLowerCase().includes('foreign key') || upsertErr.code === '23503') {
-          toast.error('Please select a valid Degree from the list.');
+      // ── SESSION PRESENT (mailer_autoconfirm = true / email confirmation OFF) ──
+      if (hydratedUser?.id) {
+        // Trigger already created the full profile from raw_user_meta_data.
+        // Do a lightweight refresh to ensure frontend cache is warm.
+        await refreshProfile(userId).catch(() => undefined);
+
+        // Send welcome email (non-fatal)
+        try {
+          logger.log('[Register] Sending welcome email to:', formData.email);
+          const welcomeResult = await sendWelcomeEmail({
+            email: formData.email.trim().toLowerCase(),
+            first_name: formData.firstName.trim(),
+          });
+          if (welcomeResult.success) {
+            logger.log('[Register] Welcome email sent successfully');
+          } else {
+            logger.warn('[Register] Welcome email failed:', welcomeResult.error);
+          }
+        } catch (e) {
+          logger.warn('[Register] Welcome email exception (non-fatal):', e);
         }
-        if (upsertErr.code === '42501' || upsertErr.code === 'P0001') {
-          toast.error('No permission to update this profile.');
-        } else {
-          toast.error(`Profile save failed: ${getFriendlyErrorMessage(upsertErr, 'Unable to save profile.')}`);
+
+        // Seed social_links with optional URLs
+        try {
+          await saveProfileSocialLinks(userId, {
+            linkedin: formData.linkedinProfile || null,
+            facebook: formData.facebookId || null,
+            website: formData.websiteUrl || null,
+          });
+        } catch (e) {
+          logger.warn('Failed to seed social links during registration:', e);
         }
-        throw upsertErr;
+
+        // Ensure server-side role is set and JWT refreshed
+        try {
+          const endpoint = process.env.REACT_APP_SUPABASE_URL
+            ? `${process.env.REACT_APP_SUPABASE_URL}/functions/v1/set-role`
+            : '/functions/v1/set-role';
+          const { data: sess } = await supabase.auth.getSession();
+          await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(sess?.session?.access_token ? { 'Authorization': `Bearer ${sess.session.access_token}` } : {}),
+              ...(process.env.REACT_APP_SUPABASE_KEY ? { 'apikey': process.env.REACT_APP_SUPABASE_KEY } : {}),
+            },
+            body: JSON.stringify({ role: selectedRole }),
+          }).catch(() => undefined);
+          await supabase.auth.refreshSession().catch(() => undefined);
+        } catch (_) { /* ignore */ }
+
+        setShowCompletionBanner(true);
+        setTimeout(() => {
+          navigate(REDIRECT_AFTER_REGISTER, { replace: true });
+        }, BANNER_DURATION_MS);
+        return;
       }
 
-      if (!upsertedProfile) {
-        throw new Error('Profile save failed: no data returned from database.');
-      }
-
-      // Defensive check: ensure critical core fields we just collected actually persisted.
-      // Note: location is allowed to be null/optional at DB level and is validated per-role earlier,
-      // so it is not treated as a hard-fail core field here.
-      const coreMissing = [];
-      if (!upsertedProfile.first_name) coreMissing.push('first_name');
-      if (!upsertedProfile.last_name) coreMissing.push('last_name');
-      if (!upsertedProfile.email) coreMissing.push('email');
-      if (!upsertedProfile.phone) coreMissing.push('phone');
-
-      if (isAlumni || isStudent) {
-        if (!upsertedProfile.degree_code) coreMissing.push('degree_code');
-        if (!upsertedProfile.department_id) coreMissing.push('department_id');
-      }
-
-      if (isAlumni) {
-        if (!upsertedProfile.graduation_year && !upsertedProfile.expected_graduation_year) {
-          coreMissing.push('graduation_year/expected_graduation_year');
-        }
-      }
-
-      if (isStudent) {
-        if (!upsertedProfile.expected_graduation_year) {
-          coreMissing.push('expected_graduation_year');
-        }
-      }
-
-      if (isAlumni || isEmployerRole) {
-        if (!upsertedProfile.company_name) coreMissing.push('company_name');
-        if (!upsertedProfile.current_job_title) coreMissing.push('current_job_title');
-      }
-
-      if (coreMissing.length > 0) {
-        logger.error('[Register] Profile upsert missing core fields after registration:', {
-          userId: hydratedUser.id,
-          role: selectedRole,
-          coreMissing,
-          upsertedProfile,
-        });
-        throw new Error('Profile save failed. Please try again or contact support.');
-      }
-
-      // Seed social_links with optional URLs captured during registration so Profile Settings sees them
-      try {
-        await saveProfileSocialLinks(hydratedUser.id, {
-          linkedin: formData.linkedinProfile || null,
-          facebook: formData.facebookId || null,
-          website: formData.websiteUrl || null,
-        });
-      } catch (e) {
-        // Non-fatal: profile is created even if social links upsert fails
-        // eslint-disable-next-line no-console
-        logger.warn('Failed to seed social links during registration:', e);
-      }
-
-      // Ensure server-side role is set and JWT refreshed so UI shows correct role immediately
-      try {
-        const endpoint = process.env.REACT_APP_SUPABASE_URL
-          ? `${process.env.REACT_APP_SUPABASE_URL}/functions/v1/set-role`
-          : '/functions/v1/set-role';
-
-        const { data: sess } = await supabase.auth.getSession();
-        await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(sess?.session?.access_token ? { 'Authorization': `Bearer ${sess.session.access_token}` } : {}),
-            ...(process.env.REACT_APP_SUPABASE_KEY ? { 'apikey': process.env.REACT_APP_SUPABASE_KEY } : {}),
-          },
-          body: JSON.stringify({ role: selectedRole }),
-        }).catch(() => undefined);
-        await supabase.auth.refreshSession().catch(() => undefined);
-      } catch (_) { /* ignore */ }
-
-      // Refresh context cache and show banner with redirect
-      await refreshProfile(hydratedUser.id).catch(() => undefined);
-      setShowCompletionBanner(true);
-      setTimeout(() => {
-        navigate(REDIRECT_AFTER_REGISTER, { replace: true });
-      }, BANNER_DURATION_MS);
+      // ── NO SESSION (mailer_autoconfirm = false / email confirmation ON) ──
+      // The auth trigger (handle_new_user) has already created the full profile
+      // from raw_user_meta_data. No frontend upsert is attempted because there
+      // is no active session and RLS would block it.
+      toast.success('Account created. Please check your email to verify your account.');
+      navigate('/verify-email', {
+        replace: true,
+        state: { email: formData.email.trim().toLowerCase() }
+      });
       return;
 
     } catch (err) {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
@@ -47,6 +48,8 @@ const getResumePathFromValue = (value) => {
 
 const ApplicationTracking = () => {
   const { user, userRole } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const offerLettersEnabled = featureFlags?.offer_letters === true;
   const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -455,7 +458,7 @@ const ApplicationTracking = () => {
                     <ApplicationTimeline status={application.status} />
 
                     {/* Offer Letter Banner for Offered Status */}
-                    {normalizeStatus(application.status) === 'offered' && offerLetters[application.id] && (
+                    {offerLettersEnabled && normalizeStatus(application.status) === 'offered' && offerLetters[application.id] && (
                       <div className="mt-3 mb-3 p-4 bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded-lg">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -595,7 +598,7 @@ const ApplicationTracking = () => {
       )}
 
       {/* Offer Letter Modal */}
-      <OfferLetterView
+      {offerLettersEnabled && <OfferLetterView
         offer={selectedOffer}
         isOpen={showOfferModal}
         onClose={() => setShowOfferModal(false)}
@@ -608,7 +611,7 @@ const ApplicationTracking = () => {
             }));
           }
         }}
-      />
+      />}
     </div>
   );
 };

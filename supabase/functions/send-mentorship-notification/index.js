@@ -1,28 +1,83 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': req => {
+    const origin = req?.headers.get('origin') || '';
+    if (['https://circle.forgeash.in', 'https://app.forgecircle.com', 'http://localhost:3000', 'http://localhost:5173'].includes(origin)) return origin;
+    return 'https://circle.forgeash.in';
+  },
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
+function getCors(req) {
+  const origin = typeof corsHeaders['Access-Control-Allow-Origin'] === 'function'
+    ? corsHeaders['Access-Control-Allow-Origin'](req)
+    : corsHeaders['Access-Control-Allow-Origin'];
+  return { ...corsHeaders, 'Access-Control-Allow-Origin': origin };
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// XSS-safe HTML escaping
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}
+
 export default async function handler(req) {
+  const cors = getCors(req);
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: cors });
   }
 
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+    return new Response('Method not allowed', { status: 405, headers: cors });
+  }
+
+  // AUTHENTICATION: Require Bearer token
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return new Response(
+      JSON.stringify({ error: 'Authentication required' }),
+      { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!
+    );
+
+    // Verify the user's session
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired session' }),
+        { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const body = await req.json();
     const { type, mentorId, menteeId, requestId, status, message, ...data } = body;
 
     if (!type) {
       return new Response(
         JSON.stringify({ error: 'Missing required field: type' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -30,7 +85,7 @@ export default async function handler(req) {
     if (!resendApiKey) {
       return new Response(
         JSON.stringify({ error: 'RESEND_API_KEY not configured' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -69,12 +124,17 @@ export default async function handler(req) {
         );
     }
 
-    if (!to) {
+    if (!to || !isValidEmail(to)) {
       return new Response(
-        JSON.stringify({ error: 'Recipient email not found' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'Invalid or missing recipient email' }),
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Sanitize all template variables before passing to HTML generator
+    const safeVars = Object.fromEntries(
+      Object.entries(variables).map(([k, v]) => [k, escapeHtml(v)])
+    );
 
     const resendResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -85,8 +145,8 @@ export default async function handler(req) {
       body: JSON.stringify({
         from: 'Forgecircle <noreply@circle.forgeash.in>',
         to: [to],
-        subject: getSubject(templateKey, variables),
-        html: generateHtml(templateKey, variables),
+        subject: getSubject(templateKey, safeVars),
+        html: generateHtml(templateKey, safeVars),
       }),
     });
 
@@ -99,13 +159,13 @@ export default async function handler(req) {
 
     return new Response(
       JSON.stringify({ success: true, id: result.id, templateKey, type }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } }
     );
   } catch (err) {
     console.error('Function error:', err);
     return new Response(
-      JSON.stringify({ error: err.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: 'Failed to send notification' }),
+      { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
     );
   }
 }
@@ -136,7 +196,7 @@ function generateHtml(templateKey, vars) {
 </body>
 </html>`;
   }
-  
+
   return `<!DOCTYPE html>
 <html>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
