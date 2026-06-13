@@ -14,7 +14,8 @@ import {
   DocumentTextIcon,
   TagIcon,
   ExclamationTriangleIcon,
-  ArrowLeftIcon
+  ArrowLeftIcon,
+  InformationCircleIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
@@ -25,6 +26,7 @@ import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../ut
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
+import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { useFeatureFlags } from '../../hooks/usePayments';
 
@@ -35,6 +37,8 @@ const EditEvent = () => {
   const { user, hasPermission, profile } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const eventPaymentsEnabled = !!featureFlags?.event_payments_enabled;
+  const { data: linkedGivingItems } = useAlumniGivingItemsForEntity('event', id);
+  const hasLinkedGivingItem = linkedGivingItems && linkedGivingItems.length > 0;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
@@ -455,7 +459,29 @@ const EditEvent = () => {
         <h1 className="text-2xl font-bold text-gray-900">Edit Event</h1>
         <p className="text-gray-600">Update your event details below. Changes are saved when you click Update Event.</p>
       </div>
-      
+
+      {/* Section Navigation */}
+      <nav aria-label="Form sections" className="hidden md:flex items-center gap-2 overflow-x-auto pb-2 mb-2 sticky top-0 z-10 bg-gray-50/80 backdrop-blur-sm py-2 -mx-4 px-4">
+        {[
+          { id: 'basics', label: 'Basics' },
+          { id: 'schedule', label: 'Schedule' },
+          { id: 'media', label: 'Media' },
+          { id: 'organizer', label: 'Organizer' },
+        ].map((section) => (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => {
+              const el = document.getElementById(`section-${section.id}`);
+              el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 hover:shadow-sm transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+          >
+            {section.label}
+          </button>
+        ))}
+      </nav>
+
       {/* Error Summary Banner */}
       {Object.keys(errors).length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
@@ -487,7 +513,7 @@ const EditEvent = () => {
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Basic Information */}
-        <div className="glass-card rounded-lg p-6">
+        <div id="section-basics" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -571,88 +597,29 @@ const EditEvent = () => {
                 </div>
 
                 {eventPaymentsEnabled && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Payment Mode
-                      </label>
-                      <select
-                        name="paymentMode"
-                        value={formData.paymentMode}
-                        onChange={handleInputChange}
-                        className="form-select w-full px-3 py-2 rounded-lg"
-                      >
-                        <option value="none">None</option>
-                        <option value="manual">Manual Payment</option>
-                        {process.env.NODE_ENV !== 'production' && (
-                          <option value="mock">Mock Payment (Test Only)</option>
-                        )}
-                      </select>
-                      <p className="text-xs text-gray-600 mt-1">
-                        Manual = collect offline; Mock = simulate payment (non-prod only).
-                      </p>
+                  <div className="md:col-span-3">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+                      <InformationCircleIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <div className="text-sm text-blue-800">
+                        <p className="font-medium mb-1">Paid events are managed through Alumni Giving</p>
+                        <p>
+                          When you save this event, a contribution item is created in the Alumni Giving hub. Attendees contribute through the Alumni Giving flow. Advanced payment settings are managed in Alumni Giving.
+                        </p>
+                      </div>
                     </div>
 
-                    {formData.paymentMode !== 'none' && (
-                      <>
-                        <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Manual Payment Instructions
-                          </label>
-                          <textarea
-                            name="manualInstructions"
-                            value={formData.manualInstructions}
-                            onChange={handleInputChange}
-                            rows={2}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="e.g., Pay via UPI to organizer@upi. Include event name in note."
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Reference Label
-                          </label>
-                          <input
-                            type="text"
-                            name="referenceLabel"
-                            value={formData.referenceLabel}
-                            onChange={handleInputChange}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="Transaction Reference / UTR"
-                          />
-                        </div>
-
-                        <div className="flex items-center">
-                          <input
-                            type="checkbox"
-                            id="requiresProof"
-                            name="requiresProof"
-                            checked={formData.requiresProof}
-                            onChange={handleInputChange}
-                            className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
-                          />
-                          <label htmlFor="requiresProof" className="ml-2 block text-sm text-gray-700">
-                            Require payment proof/reference from attendees
-                          </label>
-                        </div>
-
-                        <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Refund Policy (optional)
-                          </label>
-                          <textarea
-                            name="refundPolicy"
-                            value={formData.refundPolicy}
-                            onChange={handleInputChange}
-                            rows={2}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="Describe your refund policy (optional)"
-                          />
-                        </div>
-                      </>
+                    {hasLinkedGivingItem && (
+                      <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-4">
+                        <p className="text-sm font-medium text-green-800 mb-1">Linked Alumni Giving Item</p>
+                        <p className="text-sm text-green-700">
+                          This event is linked to: <span className="font-semibold">{linkedGivingItems[0].title}</span>
+                        </p>
+                        <p className="text-xs text-green-600 mt-1">
+                          Status: {linkedGivingItems[0].status} | Amount: {linkedGivingItems[0].currency === 'INR' ? '₹' : linkedGivingItems[0].currency} {linkedGivingItems[0].goal_amount}
+                        </p>
+                      </div>
                     )}
-                  </>
+                  </div>
                 )}
               </>
             )}
@@ -680,7 +647,7 @@ const EditEvent = () => {
         </div>
 
         {/* Date & Time */}
-        <div className="glass-card rounded-lg p-6">
+        <div id="section-schedule" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Date & Time</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -788,7 +755,7 @@ const EditEvent = () => {
         </div>
 
         {/* Event Image */}
-        <div className="glass-card rounded-lg p-6">
+        <div id="section-media" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Event Image</h2>
           
           <div>
@@ -845,7 +812,7 @@ const EditEvent = () => {
         </div>
 
         {/* Sponsors / Partners / Additional Notes */}
-        <div className="glass-card rounded-lg p-6">
+        <div id="section-sponsors" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Sponsors / Partners / Additional Notes</h2>
           <p className="text-sm text-gray-500 mb-4">Optional public notes about sponsors or partners.</p>
           
@@ -862,7 +829,7 @@ const EditEvent = () => {
         </div>
 
         {/* Organizer Information */}
-        <div className="glass-card rounded-lg p-6">
+        <div id="section-organizer" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Organizer Information</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -14,7 +14,8 @@ import {
   DocumentTextIcon,
   TagIcon,
   ExclamationTriangleIcon,
-  ArrowLeftIcon
+  ArrowLeftIcon,
+  InformationCircleIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
@@ -61,12 +62,6 @@ const CreateEvent = () => {
     maxAttendees: '',
     price: '',
     priceType: 'free',
-    hasCost: false, // New: Event has associated costs
-    paymentMode: 'none',
-    manualInstructions: '',
-    referenceLabel: 'Transaction Reference / UTR',
-    requiresProof: true,
-    refundPolicy: '',
     requiresApproval: false,
     allowWaitingList: true,
     allowVolunteering: false, // New: Allow volunteering signups
@@ -365,7 +360,7 @@ const CreateEvent = () => {
         max_attendees: !isNaN(parseInt(formData.maxAttendees, 10)) ? parseInt(formData.maxAttendees, 10) : null,
         cost: formData.priceType === 'free' ? '0' : (!isNaN(parseFloat(formData.price)) ? formData.price.toString() : '0'),
         // New cost flag
-        has_cost: formData.hasCost || formData.priceType === 'paid',
+        has_cost: formData.priceType === 'paid',
         // Sponsor information (new field)
         sponsor_info: formData.sponsorInfo || null,
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(t => t),
@@ -401,19 +396,19 @@ const CreateEvent = () => {
         throw new Error('Event was not created successfully. You may not have permission to view it.');
       }
 
-      // Create payment settings if event is paid and payment mode is selected and feature is enabled
-      if (row?.id && eventPaymentsEnabled && formData.priceType === 'paid' && formData.paymentMode && formData.paymentMode !== 'none') {
+      // Create payment settings if event is paid and feature is enabled
+      if (row?.id && eventPaymentsEnabled && formData.priceType === 'paid') {
         try {
           await upsertEventPaymentSettings({
             eventId: row.id,
-            paymentMode: formData.paymentMode,
+            paymentMode: 'manual',
             amount: parseFloat(formData.price) || 0,
             currency: 'INR',
-            manualInstructions: formData.manualInstructions || null,
-            referenceLabel: formData.referenceLabel || 'Transaction Reference / UTR',
-            requiresProof: !!formData.requiresProof,
-            isRefundable: !!(formData.refundPolicy && formData.refundPolicy.trim()),
-            refundPolicy: formData.refundPolicy || null,
+            manualInstructions: null,
+            referenceLabel: 'Transaction Reference / UTR',
+            requiresProof: true,
+            isRefundable: false,
+            refundPolicy: null,
           });
           logger.log('Event payment settings created');
 
@@ -481,7 +476,7 @@ const CreateEvent = () => {
       </div>
 
       {/* Section Navigation */}
-      <nav aria-label="Form sections" className="hidden md:flex items-center gap-2 overflow-x-auto pb-1">
+      <nav aria-label="Form sections" className="hidden md:flex items-center gap-2 overflow-x-auto pb-2 mb-2 sticky top-0 z-10 bg-gray-50/80 backdrop-blur-sm py-2 -mx-4 px-4">
         {[
           { id: 'basics', label: 'Basics' },
           { id: 'schedule', label: 'Schedule' },
@@ -497,7 +492,7 @@ const CreateEvent = () => {
               const el = document.getElementById(`section-${section.id}`);
               el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
-            className="px-3 py-1.5 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-700 hover:border-ocean-400 hover:text-ocean-600 transition-colors whitespace-nowrap"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 hover:shadow-sm transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
           >
             {section.label}
           </button>
@@ -833,93 +828,17 @@ const CreateEvent = () => {
                 </div>
 
                 {eventPaymentsEnabled && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Payment Mode
-                      </label>
-                      <select
-                        name="paymentMode"
-                        data-testid="event-payment-mode-select"
-                        value={formData.paymentMode}
-                        onChange={handleInputChange}
-                        className="form-input w-full px-3 py-2 rounded-lg"
-                      >
-                        <option value="none">None</option>
-                        <option value="manual">Manual Payment</option>
-                        {process.env.NODE_ENV !== 'production' && (
-                          <option value="mock">Mock Payment (Test Only)</option>
-                        )}
-                      </select>
-                      <p className="text-xs text-gray-600 mt-1">
-                        Manual = collect offline; Mock = simulate payment (non-prod only).
-                      </p>
+                  <div className="md:col-span-3">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+                      <InformationCircleIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <div className="text-sm text-blue-800">
+                        <p className="font-medium mb-1">Paid events automatically create an Alumni Giving item</p>
+                        <p>
+                          When you save this event, a contribution item will be created in the Alumni Giving hub. Attendees will contribute through the Alumni Giving flow. Advanced payment settings are managed in Alumni Giving.
+                        </p>
+                      </div>
                     </div>
-
-                    {formData.paymentMode !== 'none' && (
-                      <>
-                        <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Manual Payment Instructions
-                          </label>
-                          <textarea
-                            name="manualInstructions"
-                            data-testid="event-manual-instructions-input"
-                            value={formData.manualInstructions}
-                            onChange={handleInputChange}
-                            rows={2}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="e.g., Pay via UPI to organizer@upi. Include event name in note."
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Reference Label
-                          </label>
-                          <input
-                            type="text"
-                            name="referenceLabel"
-                            data-testid="event-reference-label-input"
-                            value={formData.referenceLabel}
-                            onChange={handleInputChange}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="Transaction Reference / UTR"
-                          />
-                        </div>
-
-                        <div className="flex items-center">
-                          <input
-                            type="checkbox"
-                            id="requiresProof"
-                            name="requiresProof"
-                            data-testid="event-requires-proof-checkbox"
-                            checked={formData.requiresProof}
-                            onChange={handleInputChange}
-                            className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
-                          />
-                          <label htmlFor="requiresProof" className="ml-2 block text-sm text-gray-700">
-                            Require payment proof/reference from attendees
-                          </label>
-                        </div>
-
-                        <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Refund Policy (optional)
-                          </label>
-                          <textarea
-                            name="refundPolicy"
-                            data-testid="event-refund-policy-input"
-                            value={formData.refundPolicy}
-                            onChange={handleInputChange}
-                            rows={2}
-                            className="form-input w-full px-3 py-2 rounded-lg"
-                            placeholder="Describe your refund policy (optional)"
-                          />
-                        </div>
-                      </>
-                    )}
-                  </>
+                  </div>
                 )}
               </>
             )}
