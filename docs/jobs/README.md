@@ -1,6 +1,6 @@
 # Job Portal Documentation
 
-**Current verdict:** `JOB_PORTAL_E2E_STRICT_FULL_PASS_29_2_0`
+**Current verdict:** `JOB_PORTAL_LOCAL_UAT_STRICT_E2E_GREEN_PENDING_DEPLOY_REVIEW`
 
 **Latest evidence:** [`evidence/20260613_051919/`](evidence/20260613_051919/INDEX.md)
 
