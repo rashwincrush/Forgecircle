@@ -307,7 +307,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             isAdmin={['admin', 'super_admin'].includes(userRole)}
             isEmployer={userRole === 'employer'}
           />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 relative z-10">
             <button onClick={() => shareJob(job)} className="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2" aria-label="Share job">
               <ShareIcon className="w-4 h-4 text-gray-500" />
             </button>
@@ -1635,15 +1635,16 @@ const JobListingsPage = () => {
       {/* View + Sort */}
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center space-x-1 bg-gray-200 p-1 rounded-lg">
-          <button onClick={() => setViewMode('grid')} className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'grid' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('grid')} aria-label="Grid view" className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'grid' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
             <Squares2X2Icon className="w-5 h-5" />
           </button>
-          <button onClick={() => setViewMode('list')} className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'list' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('list')} aria-label="List view" className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'list' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
             <ListBulletIcon className="w-5 h-5" />
           </button>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
+            aria-label="Refresh job listings"
             className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${isRefreshing ? 'opacity-50 cursor-not-allowed' : 'text-gray-600 hover:bg-white hover:shadow'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}
             title="Refresh job listings"
           >
