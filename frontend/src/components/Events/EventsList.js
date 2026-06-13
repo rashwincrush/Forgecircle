@@ -20,6 +20,7 @@ import {
   ToggleButtonGroup,
   List,
   Chip,
+  Tooltip,
 } from '@mui/material';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { 
@@ -28,7 +29,9 @@ import {
   Search as SearchIcon,
   Add as AddIcon,
   ViewModule as ViewModuleIcon,
-  ViewList as ViewListIcon
+  ViewList as ViewListIcon,
+  FilterListOff as FilterListOffIcon,
+  ArrowBack as ArrowBackIcon,
 } from '@mui/icons-material';
 import PriorityStrip from './PriorityStrip';
 import EventCard from './EventCard';
@@ -37,6 +40,86 @@ import { utcToZonedTime } from 'date-fns-tz';
 import { useAuth } from '../../contexts/AuthContext';
 
 const EventCalendar = lazy(() => import('./EventCalendar'));
+
+const isValidDate = (d) => d instanceof Date && !isNaN(d.getTime());
+
+const safeCalendarNormalize = (baseEvents) => {
+  const istZone = 'Asia/Kolkata';
+  const toIST = (iso) => utcToZonedTime(new Date(iso), istZone);
+  const normalizeCategory = (category, eventType) => {
+    const primary = (category || '').trim().toLowerCase();
+    const fallback = (eventType || '').trim().toLowerCase();
+    const buckets = [
+      'networking', 'workshop', 'seminar', 'reunion', 'sports',
+      'cultural', 'career', 'technical', 'social',
+    ];
+    if (buckets.includes(primary)) return primary;
+    if (buckets.includes(fallback)) return fallback;
+    return 'other';
+  };
+  const buildLocation = (ev) => {
+    const isVirtual = ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual');
+    if (isVirtual) return 'Online Event';
+    const parts = [ev.venue, ev.address].filter(Boolean);
+    return parts.length ? parts.join(', ') : (ev.location || 'Location not specified');
+  };
+
+  const normalized = [];
+  (baseEvents || []).forEach((ev) => {
+    const rawStart = ev.start_date;
+    const rawEnd = ev.end_date;
+
+    let start;
+    try {
+      start = rawStart ? toIST(rawStart) : new Date(NaN);
+    } catch {
+      start = new Date(NaN);
+    }
+
+    let end;
+    try {
+      end = rawEnd ? toIST(rawEnd) : null;
+    } catch {
+      end = null;
+    }
+
+    if (!isValidDate(start)) {
+      if (process.env.NODE_ENV === 'development') {
+        logger.warn('EventsList skipping invalid start_date for calendar:', { id: ev.id, start_date: rawStart });
+      }
+      return;
+    }
+
+    if (!isValidDate(end)) {
+      end = new Date(start.getTime() + 60 * 60 * 1000);
+    }
+
+    // Ensure end is not before start
+    if (end < start) {
+      end = new Date(start.getTime() + 60 * 60 * 1000);
+    }
+
+    const isVirtual = !!(ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual'));
+    const category = normalizeCategory(ev.category, ev.event_type);
+
+    normalized.push({
+      id: ev.id,
+      title: ev.title,
+      start,
+      end,
+      allDay: false,
+      resource: {
+        ...ev,
+        type: isVirtual ? 'virtual' : 'in-person',
+        category,
+        location: buildLocation(ev),
+        attendees: ev.attendees_count || 0,
+      }
+    });
+  });
+
+  return normalized;
+};
 
 // Category options for calendar view; values must align with EventCalendar filtering.
 // TODO: DRY with EventCalendar category map if we move this to a shared config.
@@ -139,56 +222,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
     if (Array.isArray(eventsOverride)) {
       const base = eventsOverride || [];
       setEvents(base);
-
-      const istZone = 'Asia/Kolkata';
-      const toIST = (iso) => utcToZonedTime(new Date(iso), istZone);
-      const normalizeCategory = (category, eventType) => {
-        const primary = (category || '').trim().toLowerCase();
-        const fallback = (eventType || '').trim().toLowerCase();
-        const buckets = [
-          'networking',
-          'workshop',
-          'seminar',
-          'reunion',
-          'sports',
-          'cultural',
-          'career',
-          'technical',
-          'social',
-        ];
-        if (buckets.includes(primary)) return primary;
-        if (buckets.includes(fallback)) return fallback;
-        return 'other';
-      };
-      const buildLocation = (ev) => {
-        const isVirtual = ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual');
-        if (isVirtual) return 'Online Event';
-        const parts = [ev.venue, ev.address].filter(Boolean);
-        return parts.length ? parts.join(', ') : (ev.location || 'Location not specified');
-      };
-
-      const normalizedForCalendar = base.map(ev => {
-        const isVirtual = !!(ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual'));
-        const category = normalizeCategory(ev.category, ev.event_type);
-        const start = ev.start_date ? toIST(ev.start_date) : new Date();
-        const end = ev.end_date ? toIST(ev.end_date) : start;
-        return {
-          id: ev.id,
-          title: ev.title,
-          start,
-          end,
-          allDay: false,
-          resource: {
-            ...ev,
-            type: isVirtual ? 'virtual' : 'in-person',
-            category,
-            location: buildLocation(ev),
-            attendees: ev.attendees_count || 0,
-          }
-        };
-      });
-
-      setCalendarEvents(normalizedForCalendar);
+      setCalendarEvents(safeCalendarNormalize(base));
       setLoading(false);
 
       return () => {
@@ -346,58 +380,9 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
           attendees_count: counts[ev.id] || 0,
         }));
 
-        // Calendar normalization (unchanged)
-        const istZone = 'Asia/Kolkata';
-        const normalizeCategory = (category, eventType) => {
-          const primary = (category || '').trim().toLowerCase();
-          const fallback = (eventType || '').trim().toLowerCase();
-          const buckets = [
-            'networking',
-            'workshop',
-            'seminar',
-            'reunion',
-            'sports',
-            'cultural',
-            'career',
-            'technical',
-            'social',
-          ];
-          if (buckets.includes(primary)) return primary;
-          if (buckets.includes(fallback)) return fallback;
-          return 'other';
-        };
-        const buildLocation = (ev) => {
-          const isVirtual = ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual');
-          if (isVirtual) return 'Online Event';
-          const parts = [ev.venue, ev.address].filter(Boolean);
-          return parts.length ? parts.join(', ') : (ev.location || 'Location not specified');
-        };
-        const toIST = (iso) => utcToZonedTime(new Date(iso), istZone);
-
-        const normalizedForCalendar = eventsWithCounts.map(ev => {
-          const isVirtual = !!(ev.is_virtual || (ev.event_type && ev.event_type.toLowerCase() === 'virtual'));
-          const category = normalizeCategory(ev.category, ev.event_type);
-          const start = toIST(ev.start_date);
-          const end = toIST(ev.end_date || ev.start_date);
-          return {
-            id: ev.id,
-            title: ev.title,
-            start,
-            end,
-            allDay: false,
-            resource: {
-              ...ev,
-              type: isVirtual ? 'virtual' : 'in-person',
-              category,
-              location: buildLocation(ev),
-              attendees: ev.attendees_count || 0,
-            }
-          };
-        });
-
         if (!isMountedRef.current) return;
         setEvents(eventsWithCounts);
-        setCalendarEvents(normalizedForCalendar);
+        setCalendarEvents(safeCalendarNormalize(eventsWithCounts));
       } else {
         if (!isMountedRef.current) return;
         setEvents([]);
@@ -478,39 +463,65 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
     );
   }
 
+  const hasActiveFilters = searchTerm || activeCategory !== 'all' || sortBy !== 'upcoming';
+
+  const clearAllFilters = () => {
+    setSearchTerm('');
+    setActiveCategory('all');
+    setSortBy('upcoming');
+  };
+
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 4 }}>
-        <Typography variant="h4" component="h1">
-          {titleOverride || 'Events'}
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <ToggleButtonGroup
-            value={viewMode}
-            exclusive
-            onChange={handleViewModeChange}
-            aria-label="view mode"
-          >
-            <ToggleButton value="grid" aria-label="grid view">
-              <ViewModuleIcon />
-            </ToggleButton>
-            <ToggleButton value="list" aria-label="list view">
-              <ViewListIcon />
-            </ToggleButton>
-            <ToggleButton value="calendar" aria-label="calendar view">
-              <CalendarIcon />
-            </ToggleButton>
-          </ToggleButtonGroup>
-          {showCreateButton && (
-            <Button
-              onClick={() => navigate('/events/new')}
-              variant="contained"
-              color="primary"
-              startIcon={<AddIcon />}
+      {/* Page Header */}
+      <Box sx={{ mb: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 0.5 }}>
+              {titleOverride || 'Events'}
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              {isAdmin
+                ? 'Create, review, and manage institutional events.'
+                : 'Discover, manage, and track alumni events.'}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
+            <ToggleButtonGroup
+              value={viewMode}
+              exclusive
+              onChange={handleViewModeChange}
+              aria-label="Event view mode"
+              size="small"
             >
-              Create Event
-            </Button>
-          )}
+              <Tooltip title="Grid view">
+                <ToggleButton value="grid" aria-label="Grid view" aria-pressed={viewMode === 'grid'}>
+                  <ViewModuleIcon fontSize="small" />
+                </ToggleButton>
+              </Tooltip>
+              <Tooltip title="List view">
+                <ToggleButton value="list" aria-label="List view" aria-pressed={viewMode === 'list'}>
+                  <ViewListIcon fontSize="small" />
+                </ToggleButton>
+              </Tooltip>
+              <Tooltip title="Calendar view">
+                <ToggleButton value="calendar" aria-label="Calendar view" aria-pressed={viewMode === 'calendar'}>
+                  <CalendarIcon fontSize="small" />
+                </ToggleButton>
+              </Tooltip>
+            </ToggleButtonGroup>
+            {showCreateButton && (
+              <Button
+                onClick={() => navigate('/events/new')}
+                variant="contained"
+                color="primary"
+                size="small"
+                startIcon={<AddIcon />}
+              >
+                Create Event
+              </Button>
+            )}
+          </Box>
         </Box>
       </Box>
 
@@ -518,26 +529,27 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
       <PriorityStrip events={featuredEvents} loading={featuredLoading} />
 
       {/* Filter and Search Controls */}
-      <Paper elevation={0} sx={{ p: 2, mb: 4, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+      <Paper elevation={0} sx={{ p: { xs: 2, md: 2.5 }, mb: 4, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={6}>
+          <Grid item xs={12} md={5}>
             <TextField
               fullWidth
               variant="outlined"
+              size="small"
               placeholder="Search events by title, description, or location..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon color="action" />
+                    <SearchIcon color="action" fontSize="small" />
                   </InputAdornment>
                 ),
               }}
             />
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth variant="outlined">
+            <FormControl fullWidth variant="outlined" size="small">
               <InputLabel id="events-category-filter-label">Category</InputLabel>
               <Select
                 labelId="events-category-filter-label"
@@ -553,19 +565,34 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth variant="outlined">
+          <Grid item xs={12} sm={6} md={2.5}>
+            <FormControl fullWidth variant="outlined" size="small">
               <InputLabel>Sort By</InputLabel>
               <Select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 label="Sort By"
               >
-                <MenuItem value="oldest">By Oldest</MenuItem>
-                <MenuItem value="upcoming">By Upcoming</MenuItem>
-                <MenuItem value="closed">Closed/Expired Events</MenuItem>
+                <MenuItem value="upcoming">Upcoming</MenuItem>
+                <MenuItem value="oldest">Oldest First</MenuItem>
+                <MenuItem value="closed">Closed/Expired</MenuItem>
               </Select>
             </FormControl>
+          </Grid>
+          <Grid item xs={12} md={1.5} sx={{ display: 'flex', justifyContent: { xs: 'flex-start', md: 'flex-end' } }}>
+            {hasActiveFilters && (
+              <Button
+                size="small"
+                variant="text"
+                color="inherit"
+                startIcon={<FilterListOffIcon fontSize="small" />}
+                onClick={clearAllFilters}
+                aria-label="Clear all filters"
+                sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}
+              >
+                Reset
+              </Button>
+            )}
           </Grid>
         </Grid>
 
@@ -576,14 +603,17 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
               <Typography variant="subtitle2" color="text.secondary" sx={{ mr: 1 }}>
                 Quick category filter
               </Typography>
-              <Button
-                size="small"
-                variant="text"
-                color="primary"
-                onClick={() => setActiveCategory('all')}
-              >
-                Clear category
-              </Button>
+              {activeCategory !== 'all' && (
+                <Button
+                  size="small"
+                  variant="text"
+                  color="primary"
+                  onClick={() => setActiveCategory('all')}
+                  aria-label="Clear category filter"
+                >
+                  Clear
+                </Button>
+              )}
             </Box>
             <Box
               sx={{
@@ -603,6 +633,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
                   onClick={() => setActiveCategory(category.value)}
                   color={activeCategory === category.value ? 'primary' : 'default'}
                   variant={activeCategory === category.value ? 'filled' : 'outlined'}
+                  sx={{ cursor: 'pointer' }}
                 />
               ))}
             </Box>
@@ -611,22 +642,37 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
       </Paper>
 
       {processedEvents.length === 0 ? (
-        <Paper elevation={0} sx={{ p: 4, textAlign: 'center' }}>
-          <EventIcon sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
-          <Typography variant="h6" color="textSecondary" gutterBottom>
-            No events found
+        <Paper elevation={0} sx={{ p: { xs: 4, md: 6 }, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+          <EventIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
+          <Typography variant="h5" color="text.secondary" gutterBottom sx={{ fontWeight: 600 }}>
+            {searchTerm ? 'No matching events' : 'No events yet'}
           </Typography>
-          <Typography color="textSecondary" paragraph>
-            {searchTerm ? 'Try adjusting your search'
-              : 'Check back later for events'}
+          <Typography color="text.secondary" paragraph sx={{ maxWidth: 400, mx: 'auto', mb: 2 }}>
+            {searchTerm
+              ? 'Try adjusting your search terms or clearing filters to see more results.'
+              : viewMode === 'calendar'
+                ? 'There are no events with valid dates to display on the calendar.'
+                : 'Check back later for upcoming alumni events, or create the first one if you have permission.'}
           </Typography>
-          {searchTerm && (
-            <Button 
-              variant="outlined" 
+          {hasActiveFilters && (
+            <Button
+              variant="outlined"
               color="primary"
-              onClick={() => setSearchTerm('')}
+              startIcon={<FilterListOffIcon fontSize="small" />}
+              onClick={clearAllFilters}
+              aria-label="Clear all filters"
             >
               Clear all filters
+            </Button>
+          )}
+          {showCreateButton && !hasActiveFilters && (
+            <Button
+              variant="contained"
+              color="primary"
+              startIcon={<AddIcon />}
+              onClick={() => navigate('/events/new')}
+            >
+              Create Event
             </Button>
           )}
         </Paper>

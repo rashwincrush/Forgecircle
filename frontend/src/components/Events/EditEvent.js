@@ -13,7 +13,8 @@ import {
   ClockIcon,
   DocumentTextIcon,
   TagIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
+  ArrowLeftIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
@@ -440,18 +441,19 @@ const EditEvent = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 py-8 pb-20">
       <div className="mb-6">
         <button
           type="button"
           onClick={() => navigate(`/events/${id}`)}
           className="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 mb-2"
+          aria-label="Back to event detail"
         >
-          <span className="mr-1">&larr;</span>
+          <ArrowLeftIcon className="w-4 h-4 mr-1" />
           Back to Event
         </button>
         <h1 className="text-2xl font-bold text-gray-900">Edit Event</h1>
-        <p className="text-gray-600">Update your event details below</p>
+        <p className="text-gray-600">Update your event details below. Changes are saved when you click Update Event.</p>
       </div>
       
       {/* Error Summary Banner */}
@@ -842,14 +844,12 @@ const EditEvent = () => {
           </div>
         </div>
 
-        {/* Sponsor Information */}
+        {/* Sponsors / Partners / Additional Notes */}
         <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Sponsor Information</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Sponsors / Partners / Additional Notes</h2>
+          <p className="text-sm text-gray-500 mb-4">Optional public notes about sponsors or partners.</p>
           
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sponsor Information
-            </label>
             <textarea
               name="sponsorInfo"
               value={formData.sponsorInfo}
@@ -912,31 +912,33 @@ const EditEvent = () => {
           </div>
         </div>
 
-        {/* Submit Button */}
-        <div className="flex justify-end space-x-4">
-          <button
-            type="button"
-            onClick={() => navigate(`/events/${id}`)}
-            className="btn-ocean-outline px-6 py-2 rounded-lg"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-ocean px-6 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? (
-              <div className="flex items-center">
-                <div className="loading-wave"></div>
-                <div className="loading-wave"></div>
-                <div className="loading-wave"></div>
-                <span className="ml-2">Updating Event...</span>
-              </div>
-            ) : (
-              'Update Event'
-            )}
-          </button>
+        {/* Sticky Save Bar */}
+        <div className="sticky bottom-0 z-10 bg-white/90 backdrop-blur-sm border-t border-gray-200 -mx-4 px-4 py-3 md:rounded-lg md:border md:mx-0">
+          <div className="flex justify-end space-x-3 max-w-5xl mx-auto">
+            <button
+              type="button"
+              onClick={() => navigate(`/events/${id}`)}
+              className="btn-ocean-outline px-5 py-2 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn-ocean px-5 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? (
+                <div className="flex items-center">
+                  <div className="loading-wave"></div>
+                  <div className="loading-wave"></div>
+                  <div className="loading-wave"></div>
+                  <span className="ml-2">Updating Event...</span>
+                </div>
+              ) : (
+                'Update Event'
+              )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

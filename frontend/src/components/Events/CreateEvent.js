@@ -13,7 +13,8 @@ import {
   ClockIcon,
   DocumentTextIcon,
   TagIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
+  ArrowLeftIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
@@ -463,12 +464,45 @@ const CreateEvent = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 pb-8">
       {/* Header */}
       <div className="glass-card rounded-lg p-6">
+        <button
+          type="button"
+          onClick={() => navigate('/events')}
+          className="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 mb-3"
+          aria-label="Back to Events"
+        >
+          <ArrowLeftIcon className="w-4 h-4 mr-1" />
+          Back to Events
+        </button>
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Create New Event</h1>
-        <p className="text-gray-600">Organize and manage events for the alumni community</p>
+        <p className="text-gray-600">Set up a new event for the alumni community. Fields marked with * are required.</p>
       </div>
+
+      {/* Section Navigation */}
+      <nav aria-label="Form sections" className="hidden md:flex items-center gap-2 overflow-x-auto pb-1">
+        {[
+          { id: 'basics', label: 'Basics' },
+          { id: 'schedule', label: 'Schedule' },
+          { id: 'location', label: 'Location' },
+          { id: 'attendance', label: 'Attendance' },
+          { id: 'media', label: 'Media' },
+          { id: 'organizer', label: 'Organizer' },
+        ].map((section) => (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => {
+              const el = document.getElementById(`section-${section.id}`);
+              el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="px-3 py-1.5 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-700 hover:border-ocean-400 hover:text-ocean-600 transition-colors whitespace-nowrap"
+          >
+            {section.label}
+          </button>
+        ))}
+      </nav>
 
       {/* Error Summary Banner */}
       {Object.keys(errors).length > 0 && (
@@ -501,8 +535,9 @@ const CreateEvent = () => {
 
       <form onSubmit={handleSubmit} data-testid="create-event-form" className="space-y-6">
         {/* Basic Information */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
+        <div id="section-basics" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Basic Information</h2>
+          <p className="text-sm text-gray-500 mb-4">What is this event about?</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
@@ -621,8 +656,9 @@ const CreateEvent = () => {
         </div>
 
         {/* Date & Time */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Date & Time</h2>
+        <div id="section-schedule" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Schedule</h2>
+          <p className="text-sm text-gray-500 mb-4">When does the event take place?</p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -680,8 +716,9 @@ const CreateEvent = () => {
         </div>
 
         {/* Location */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Location</h2>
+        <div id="section-location" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Location</h2>
+          <p className="text-sm text-gray-500 mb-4">Where will the event be held?</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -738,8 +775,9 @@ const CreateEvent = () => {
         </div>
 
         {/* Attendance & Pricing */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Attendance & Pricing</h2>
+        <div id="section-attendance" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Attendance</h2>
+          <p className="text-sm text-gray-500 mb-4">Who can attend and how much does it cost?</p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -908,11 +946,14 @@ const CreateEvent = () => {
             </p>
           </div>
 
-          {/* Sponsor Information */}
+          {/* Sponsors / Partners / Additional Notes */}
           <div className="mt-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sponsor Information
+              Sponsors / Partners / Additional Notes
             </label>
+            <p className="text-xs text-gray-500 mb-2">
+              Optional. Use this for sponsor names, partner organizations, or any extra public notes.
+            </p>
             <textarea
               name="sponsorInfo"
               data-testid="event-sponsor-info-input"
@@ -926,18 +967,20 @@ const CreateEvent = () => {
         </div>
 
         {/* Event Image */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Event Image</h2>
+        <div id="section-media" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Media</h2>
+          <p className="text-sm text-gray-500 mb-4">Add a cover image. Ideal aspect ratio is 16:9.</p>
           
           <div className="space-y-4">
             <div className="flex items-center justify-center w-full">
-              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+              <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <PhotoIcon className="w-8 h-8 mb-2 text-gray-400" />
-                  <p className="mb-2 text-sm text-gray-500">
+                  <p className="mb-1 text-sm text-gray-500">
                     <span className="font-semibold">Click to upload</span> event cover image
                   </p>
                   <p className="text-xs text-gray-500">PNG, JPG or JPEG (MAX. 3MB)</p>
+                  <p className="text-xs text-gray-400 mt-1">Recommended 16:9 aspect ratio for best results</p>
                 </div>
                 <input
                   type="file"
@@ -962,8 +1005,9 @@ const CreateEvent = () => {
         </div>
 
         {/* Organizer Information */}
-        <div className="glass-card rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Organizer Information</h2>
+        <div id="section-organizer" className="glass-card rounded-lg p-6 scroll-mt-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Organizer</h2>
+          <p className="text-sm text-gray-500 mb-4">Who is responsible for this event?</p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -1015,33 +1059,35 @@ const CreateEvent = () => {
           </div>
         </div>
 
-        {/* Submit Button */}
-        <div className="flex justify-end space-x-4">
-          <button
-            type="button"
-            data-testid="event-cancel-button"
-            onClick={() => navigate('/events')}
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            data-testid="event-submit-button"
-            disabled={isSubmitting}
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-          >
-            {isSubmitting ? (
-              <div className="flex items-center">
-                <div className="loading-wave"></div>
-                <div className="loading-wave"></div>
-                <div className="loading-wave"></div>
-                <span className="ml-2">Creating Event...</span>
-              </div>
-            ) : (
-              'Create Event'
-            )}
-          </button>
+        {/* Sticky Submit Bar */}
+        <div className="sticky bottom-0 z-10 bg-white/90 backdrop-blur-sm border-t border-gray-200 -mx-4 px-4 py-3 md:rounded-lg md:border md:mx-0">
+          <div className="flex justify-end space-x-3 max-w-4xl mx-auto">
+            <button
+              type="button"
+              data-testid="event-cancel-button"
+              onClick={() => navigate('/events')}
+              className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              data-testid="event-submit-button"
+              disabled={isSubmitting}
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+            >
+              {isSubmitting ? (
+                <div className="flex items-center">
+                  <div className="loading-wave"></div>
+                  <div className="loading-wave"></div>
+                  <div className="loading-wave"></div>
+                  <span className="ml-2">Creating Event...</span>
+                </div>
+              ) : (
+                'Create Event'
+              )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

@@ -28,7 +28,8 @@ import {
   ChevronRight as ChevronRightIcon,
   LocationOn as LocationOnIcon,
   People as PeopleIcon,
-  Public as PublicIcon
+  Public as PublicIcon,
+  EventBusy as EventBusyIcon
 } from '@mui/icons-material';
 
 const locales = {
@@ -43,6 +44,60 @@ const localizer = dateFnsLocalizer({
   locales,
 });
 
+// Defensive: validate that a value is a real Date object and not Invalid Date
+const isValidDate = (d) => d instanceof Date && !isNaN(d.getTime());
+
+// Safe format wrapper for custom calendar formatters
+const safeFormat = (dateArg, fmt, fallback = '') => {
+  try {
+    const d = dateArg instanceof Date ? dateArg : new Date(dateArg);
+    if (!isValidDate(d)) return fallback;
+    return format(d, fmt);
+  } catch (e) {
+    return fallback;
+  }
+};
+
+// Local error boundary to prevent calendar crashes from destroying the whole Events page
+class CalendarErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error, errorInfo) {
+    if (process.env.NODE_ENV === 'development') {
+      logger.error('EventCalendar render error:', error, errorInfo);
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Box sx={{ p: 4, textAlign: 'center' }} role="alert" aria-live="assertive">
+          <EventBusyIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            Calendar view is temporarily unavailable
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            We encountered an issue loading the calendar. Please try the list or grid view, or refresh the page.
+          </Typography>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => this.setState({ hasError: false })}
+            aria-label="Retry loading calendar"
+          >
+            Retry
+          </Button>
+        </Box>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -51,11 +106,41 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
   const [view, setView] = useState('month');
   const [legendOpen, setLegendOpen] = useState(false);
 
-  const formatLocation = (venue, address) => {
-    if (venue && venue.toLowerCase() === 'online') return 'Online Event';
-    if (venue && address) return `${venue}, ${address}`;
-    return venue || address || 'Location not specified';
-  };
+  // Defensively normalize and filter out any events with invalid dates
+  const safeEvents = useMemo(() => {
+    const base = Array.isArray(events) ? events : [];
+    const valid = [];
+    base.forEach((ev, idx) => {
+      const start = ev?.start instanceof Date ? ev.start : new Date(ev?.start);
+      const endRaw = ev?.end instanceof Date ? ev.end : (ev?.end ? new Date(ev.end) : null);
+      let end = endRaw;
+
+      // If end is missing or invalid, default to start + 1 hour
+      if (!isValidDate(end)) {
+        end = isValidDate(start) ? new Date(start.getTime() + 60 * 60 * 1000) : null;
+      }
+
+      if (!isValidDate(start)) {
+        if (process.env.NODE_ENV === 'development') {
+          logger.warn('Skipping calendar event with invalid start date:', { id: ev?.id, title: ev?.title, start: ev?.start });
+        }
+        return;
+      }
+
+      // Ensure end is not before start
+      if (end < start) {
+        end = new Date(start.getTime() + 60 * 60 * 1000);
+      }
+
+      valid.push({
+        ...ev,
+        start,
+        end,
+        resource: ev?.resource || {},
+      });
+    });
+    return valid;
+  }, [events]);
 
   const eventTypeColors = {
     workshop: theme.palette.success.main,
@@ -78,19 +163,16 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
     })),
   ];
 
-  // Accept pre-normalized calendar events from container
-  const baseEvents = useMemo(() => Array.isArray(events) ? events : [], [events]);
-
   // Filter events based on active category from parent (EventsList)
   useEffect(() => {
     if (activeCategory === 'all') {
-      setFilteredEvents(baseEvents);
+      setFilteredEvents(safeEvents);
     } else if (activeCategory === 'virtual' || activeCategory === 'in-person') {
-      setFilteredEvents(baseEvents.filter(e => e.resource?.type === activeCategory));
+      setFilteredEvents(safeEvents.filter(e => e.resource?.type === activeCategory));
     } else {
-      setFilteredEvents(baseEvents.filter(e => e.resource?.category === activeCategory));
+      setFilteredEvents(safeEvents.filter(e => e.resource?.category === activeCategory));
     }
-  }, [baseEvents, activeCategory]);
+  }, [safeEvents, activeCategory]);
 
   const handleNavigate = (newDate) => {
     setDate(newDate);
@@ -109,7 +191,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
   const eventStyleGetter = (event) => {
     let backgroundColor = theme.palette.primary.main; // Default color
     
-    const category = categories.find(c => c.value === event.resource.category);
+    const category = categories.find(c => c.value === event?.resource?.category);
     if (category) {
       backgroundColor = category.color;
     }
@@ -128,36 +210,39 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
   };
 
   // Custom event component
-  const EventComponent = ({ event }) => (
-    <Tooltip title={`${event.title} - ${event.resource.location}`} arrow>
-      <Box sx={{ p: 0.5, overflow: 'hidden', minWidth: 0 }}>
-        <Typography
-          variant="caption"
-          title={event.title}
-          sx={{ fontWeight: 'bold', display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', fontSize: '0.7rem' }}
-        >
-          {event.title}
-        </Typography>
-        <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', fontSize: '0.65rem' }}>
-          {event.resource.type === 'virtual' ?
-            <PublicIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} /> :
-            <LocationOnIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} />}
-          <span
-            title={event.resource.location}
-            style={{ whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}
+  const EventComponent = ({ event }) => {
+    const location = event?.resource?.location || 'Location not specified';
+    const isVirtual = event?.resource?.type === 'virtual';
+    return (
+      <Tooltip title={`${event?.title || 'Event'} - ${location}`} arrow>
+        <Box sx={{ p: 0.5, overflow: 'hidden', minWidth: 0 }}>
+          <Typography
+            variant="caption"
+            title={event?.title}
+            sx={{ fontWeight: 'bold', display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', fontSize: '0.7rem' }}
           >
-            {event.resource.location}
-          </span>
-        </Typography>
-      </Box>
-    </Tooltip>
-  );
+            {event?.title}
+          </Typography>
+          <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', fontSize: '0.65rem' }}>
+            {isVirtual ?
+              <PublicIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} /> :
+              <LocationOnIcon fontSize="inherit" sx={{ mr: 0.5, flexShrink: 0 }} />}
+            <span
+              title={location}
+              style={{ whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}
+            >
+              {location}
+            </span>
+          </Typography>
+        </Box>
+      </Tooltip>
+    );
+  };
 
   // Handle navigation errors by wrapping the default navigation with error handling
   const handleSafeNavigate = (action) => {
     try {
       if (action === 'PREV') {
-        // Move back one unit (month/week/day depending on current view)
         const newDate = new Date(date);
         if (view === 'month') {
           newDate.setMonth(date.getMonth() - 1);
@@ -168,7 +253,6 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
         }
         setDate(newDate);
       } else if (action === 'NEXT') {
-        // Move forward one unit
         const newDate = new Date(date);
         if (view === 'month') {
           newDate.setMonth(date.getMonth() + 1);
@@ -179,12 +263,10 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
         }
         setDate(newDate);
       } else if (action === 'TODAY') {
-        // Return to today
         setDate(new Date());
       }
     } catch (e) {
       logger.error('Error in calendar navigation:', e);
-      // Fallback to today's date if there's an error
       setDate(new Date());
     }
   };
@@ -222,7 +304,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
           }}
         >
           <Tooltip title="Previous">
-            <IconButton onClick={() => handleSafeNavigate('PREV')} aria-label="Previous">
+            <IconButton onClick={() => handleSafeNavigate('PREV')} aria-label="Previous month">
               <ChevronLeftIcon />
             </IconButton>
           </Tooltip>
@@ -236,7 +318,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
             Today
           </Button>
           <Tooltip title="Next">
-            <IconButton onClick={() => handleSafeNavigate('NEXT')} aria-label="Next">
+            <IconButton onClick={() => handleSafeNavigate('NEXT')} aria-label="Next month">
               <ChevronRightIcon />
             </IconButton>
           </Tooltip>
@@ -277,6 +359,43 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
     </Box>
   );
 
+  // Empty state when no valid calendar events exist
+  if (filteredEvents.length === 0) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 1.5, md: 2 },
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: 2,
+        }}
+      >
+        <Box sx={{ p: 4, textAlign: 'center' }} role="status" aria-live="polite">
+          <CalendarIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            No calendar events
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {safeEvents.length === 0
+              ? 'There are no events with valid dates to display on the calendar.'
+              : 'No events match the selected category filter.'}
+          </Typography>
+          {safeEvents.length > 0 && onCategoryChange && (
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => onCategoryChange('all')}
+              aria-label="Clear category filter"
+            >
+              Clear filter
+            </Button>
+          )}
+        </Box>
+      </Paper>
+    );
+  }
+
   return (
     <Paper
       elevation={0}
@@ -287,53 +406,54 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
         borderRadius: 2,
       }}
     >
-      <Box sx={{ position: 'relative', pointerEvents: 'auto' }}>
-        <Calendar
-            localizer={localizer}
-            events={filteredEvents}
-            startAccessor="start"
-            endAccessor="end"
-            style={{ 
-              height: 'clamp(420px, 80vh, 720px)',
-            }}
-            date={date}
-            view={view}
-            views={['month','week','day']}
-            onNavigate={date => setDate(date)}
-            onView={handleView}
-            onDoubleClickEvent={handleSelectEvent}
-            eventPropGetter={eventStyleGetter}
-            components={{
-              event: EventComponent,
-              toolbar: CustomToolbar
-            }}
-            onSelectEvent={handleSelectEvent}
-            popup
-            formats={{
-              timeGutterFormat: 'HH:mm',
-              eventTimeRangeFormat: ({start, end}) => {
-                return `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`;
-              },
-              dayHeaderFormat: (date) => {
-                // More compact format on small screens
-                const isMobile = window.innerWidth < 600;
-                return format(date, isMobile ? 'MMM d' : 'EEEE, MMMM d');
-              }
-            }}
-            messages={{
-              today: 'Today',
-              previous: 'Back',
-              next: 'Next',
-              month: 'Month',
-              week: 'Week', 
-              day: 'Day',
-              date: 'Date',
-              time: 'Time',
-              event: 'Event',
-              noEventsInRange: 'No events in this range.'
-            }}
-        />
-      </Box>
+      <CalendarErrorBoundary>
+        <Box sx={{ position: 'relative', pointerEvents: 'auto' }}>
+          <Calendar
+              localizer={localizer}
+              events={filteredEvents}
+              startAccessor="start"
+              endAccessor="end"
+              style={{ 
+                height: 'clamp(420px, 80vh, 720px)',
+              }}
+              date={date}
+              view={view}
+              views={['month','week','day']}
+              onNavigate={date => setDate(date)}
+              onView={handleView}
+              onDoubleClickEvent={handleSelectEvent}
+              eventPropGetter={eventStyleGetter}
+              components={{
+                event: EventComponent,
+                toolbar: CustomToolbar
+              }}
+              onSelectEvent={handleSelectEvent}
+              popup
+              formats={{
+                timeGutterFormat: 'HH:mm',
+                eventTimeRangeFormat: ({start, end}) => {
+                  return `${safeFormat(start, 'HH:mm', '--:--')} - ${safeFormat(end, 'HH:mm', '--:--')}`;
+                },
+                dayHeaderFormat: (date) => {
+                  const isMobile = typeof window !== 'undefined' && window.innerWidth < 600;
+                  return safeFormat(date, isMobile ? 'MMM d' : 'EEEE, MMMM d', '');
+                }
+              }}
+              messages={{
+                today: 'Today',
+                previous: 'Back',
+                next: 'Next',
+                month: 'Month',
+                week: 'Week', 
+                day: 'Day',
+                date: 'Date',
+                time: 'Time',
+                event: 'Event',
+                noEventsInRange: 'No events in this range.'
+              }}
+          />
+        </Box>
+      </CalendarErrorBoundary>
 
       {/* Compact stats row below calendar */}
       <Box sx={{ mt: 2 }}>
@@ -373,11 +493,13 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
           variant="text"
           color="primary"
           onClick={() => setLegendOpen((open) => !open)}
+          aria-expanded={legendOpen}
+          aria-controls="calendar-category-legend"
         >
           {legendOpen ? 'Hide category legend ▲' : 'Show category legend ▼'}
         </Button>
         <Collapse in={legendOpen} timeout="auto" unmountOnExit>
-          <Box sx={{ mt: 1.5 }}>
+          <Box sx={{ mt: 1.5 }} id="calendar-category-legend">
             <Grid container spacing={2}>
               {categories.filter(c => c.value !== 'all').map((category) => (
                 <Grid item xs={6} sm={4} md={3} lg={2} key={category.value}>

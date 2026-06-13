@@ -243,41 +243,25 @@ const EventCard = ({
           gap: 1.25,
         }}
       >
-        {/* Header Row: Title + Edit Icon (admin only) */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+        {/* Header Row: Title */}
+        <Box>
           <Typography
             variant="h6"
             component="h3"
             title={event.title}
             sx={{
               fontWeight: 600,
-              fontSize: '1.2rem',
+              fontSize: '1.15rem',
               lineHeight: 1.3,
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              flexGrow: 1
             }}
           >
             {event.title}
           </Typography>
-          {isAdmin && (
-            <Tooltip title={`Edit event: ${event.title}`} arrow>
-              <IconButton 
-                size="small"
-                aria-label={`Edit event ${event.title}`}
-                sx={{ 
-                  color: 'text.secondary',
-                  '&:hover': { color: 'primary.main', bgcolor: 'action.hover' }
-                }}
-                onClick={handleEditClick}
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
         </Box>
 
         {/* Meta Row: Date & Time */}
@@ -317,20 +301,15 @@ const EventCard = ({
               {attendeesCount || 0} attending
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             {/* Show "Give Feedback" button for past events the user attended */}
             {statusLabel.toLowerCase() === 'past' && event.user_rsvp_status && (
-              <Button 
-                size="medium"
+              <Button
+                size="small"
                 variant="outlined"
                 color="secondary"
                 aria-label={`Give feedback for ${event.title}`}
-                sx={{ 
-                  textTransform: 'none',
-                  fontWeight: 500,
-                  px: 2,
-                  minHeight: 36
-                }}
+                sx={{ textTransform: 'none', fontWeight: 500, minHeight: 32 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   navigate(`/events/${event.id}/feedback`);
@@ -339,17 +318,24 @@ const EventCard = ({
                 Feedback
               </Button>
             )}
-            <Button 
-              size="medium"
+            {isAdmin && (
+              <Tooltip title={`Edit event: ${event.title}`} arrow>
+                <IconButton
+                  size="small"
+                  aria-label={`Edit event ${event.title}`}
+                  sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'action.hover' } }}
+                  onClick={handleEditClick}
+                >
+                  <EditIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Button
+              size="small"
               variant="contained"
               color="primary"
               aria-label={`View details for ${event.title}`}
-              sx={{ 
-                textTransform: 'none',
-                fontWeight: 500,
-                px: 2.5,
-                minHeight: 36
-              }}
+              sx={{ textTransform: 'none', fontWeight: 500, px: 2, minHeight: 32 }}
               onClick={handleViewDetailsClick}
             >
               View details
