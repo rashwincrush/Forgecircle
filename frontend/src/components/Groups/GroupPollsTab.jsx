@@ -150,7 +150,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
 
       {polls.length === 0 ? (
         <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-          <BarChart3 className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+          <BarChart3 className="w-10 h-10 text-gray-400 mx-auto mb-2" />
           <h3 className="text-base font-medium text-gray-900">No polls yet</h3>
           <p className="text-sm text-gray-500">Create a poll to gather opinions from group members</p>
         </div>

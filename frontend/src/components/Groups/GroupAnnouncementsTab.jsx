@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -45,16 +46,14 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
 
   const viewingModalRef = useRef(null);
 
+  useFocusTrap(viewingModalRef, !!viewingItem, () => setViewingItem(null));
+
   useEffect(() => {
     if (!viewingItem) return;
-    const onKey = (e) => { if (e.key === 'Escape') setViewingItem(null); };
-    document.addEventListener('keydown', onKey);
-    // Focus close button when modal opens
     requestAnimationFrame(() => {
       const closeBtn = viewingModalRef.current?.querySelector('button[aria-label="Close announcement"]');
       if (closeBtn) closeBtn.focus();
     });
-    return () => document.removeEventListener('keydown', onKey);
   }, [viewingItem]);
 
   const formRef = useRef(null);
@@ -256,7 +255,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   if (!isMember && !isAdmin) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
-        <Lock className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+        <Lock className="w-10 h-10 text-gray-400 mx-auto mb-3" />
         <p className="text-gray-600 font-medium">Join this group to see announcements.</p>
       </div>
     );
@@ -646,7 +645,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
             </>
           ) : (
             <>
-              <Newspaper className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+              <Newspaper className="w-10 h-10 text-gray-400 mx-auto mb-3" />
               <h3 className="text-base font-medium text-gray-900">No announcements yet</h3>
               <p className="text-gray-500 text-sm mt-1">Check back later for updates from group admins.</p>
             </>
@@ -711,7 +710,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
               </div>
             ) : (
               <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 w-full aspect-[16/9] flex items-center justify-center">
-                <Megaphone className="w-12 h-12 text-gray-300" />
+                <Megaphone className="w-12 h-12 text-gray-400" />
                 <button
                   onClick={() => setViewingItem(null)}
                   className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur rounded-full shadow-sm hover:bg-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"

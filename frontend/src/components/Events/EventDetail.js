@@ -340,12 +340,12 @@ const EventDetail = () => {
   const confirmDelete = async () => {
     setLoading(true);
     setShowDeleteModal(false);
-    const { error } = await supabase.from('events').delete().eq('id', id);
+    const { error } = await supabase.rpc('delete_event_safe', { p_event_id: id });
     if (error) {
       logger.error('Error deleting event:', error);
       const msg = String(error.message || '');
       if (!isMountedRef.current) return;
-      if (msg.toLowerCase().includes('permission denied')) {
+      if (msg.toLowerCase().includes('permission')) {
         setError('You do not have permission to delete this event.');
       } else {
         setError('Failed to delete event.');
@@ -1217,7 +1217,7 @@ const EventDetail = () => {
                     </div>
                   ) : (
                     <div className="text-center py-8">
-                      <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <Users className="w-12 h-12 text-gray-400 mx-auto mb-3" />
                       <p className="text-gray-500 font-medium">No attendees yet</p>
                       <p className="text-gray-400 text-sm mt-1">Be the first to register for this event!</p>
                       {!iAmAttendee && !eventEnded && (

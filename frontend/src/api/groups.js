@@ -110,12 +110,6 @@ export async function setArchived(groupId, on) {
   if (error) throw error;
 }
 
-// Approve (site admin only)
-export async function approveGroup(groupId) {
-  const { error } = await supabase.from('groups').update({ is_approved: true, approval_status: 'approved' }).eq('id', groupId);
-  if (error) throw error;
-}
-
 // Posts (respect admin-only + archived in UI; RLS enforces anyway)
 export async function createPost(groupId, content, userId) {
   const { error } = await supabase.from('group_posts').insert({ group_id: groupId, user_id: userId, content, status: 'approved' });

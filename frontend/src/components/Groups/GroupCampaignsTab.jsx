@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
 import {
@@ -47,16 +48,14 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
   const [showCreate, setShowCreate] = useState(false);
   const modalRef = useRef(null);
 
+  useFocusTrap(modalRef, showCreate, () => setShowCreate(false));
+
   useEffect(() => {
     if (!showCreate) return;
-    const onKey = (e) => { if (e.key === 'Escape') setShowCreate(false); };
-    document.addEventListener('keydown', onKey);
-    // Focus first input when modal opens
     requestAnimationFrame(() => {
       const firstInput = modalRef.current?.querySelector('input, textarea, select, button');
       if (firstInput) firstInput.focus();
     });
-    return () => document.removeEventListener('keydown', onKey);
   }, [showCreate]);
 
   const [form, setForm] = useState({
@@ -162,10 +161,12 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
         >
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
             <h4 id="create-campaign-title" className="text-lg font-bold mb-4">Create Campaign</h4>
-            <form onSubmit={handleCreate} className="space-y-4">
+            <form onSubmit={handleCreate} className="space-y-4" aria-describedby="campaign-form-error">
+              <div aria-live="polite" id="campaign-form-error" className="sr-only" />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+                <label htmlFor="campaign-title" className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
                 <input
+                  id="campaign-title"
                   required
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
