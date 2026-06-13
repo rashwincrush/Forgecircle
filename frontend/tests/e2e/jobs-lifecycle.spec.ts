@@ -54,7 +54,9 @@ const DUMMY_PDF_BUFFER = Buffer.from(
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
 async function attemptLogin(page: any, email: string, password: string): Promise<boolean> {
-  await page.goto(`${BASE_URL}/login`);
+  // Use test-mode query param to prevent Login component from auto-redirecting
+  // already-authenticated users, ensuring the form is always reachable.
+  await page.goto(`${BASE_URL}/login?test-mode=1`);
   await page.waitForLoadState('networkidle');
   await page.locator('[data-testid="login-email-input"], input[type="email"]').first().fill(email);
   await page.locator('[data-testid="login-password-input"], input[type="password"]').first().fill(password);
@@ -76,8 +78,18 @@ async function loginOrFail(page: any, email: string, password: string) {
 }
 
 async function logout(page: any) {
-  await page.goto(`${BASE_URL}/logout`);
-  await page.waitForTimeout(1000);
+  // Clear all browser storage to ensure clean auth state between tests.
+  // The app does not expose a /logout route, so we must clear state manually.
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.cookie.split(';').forEach((cookie) => {
+      const [name] = cookie.split('=');
+      document.cookie = `${name.trim()}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    });
+  });
+  await page.goto(`${BASE_URL}/login`);
+  await page.waitForLoadState('networkidle');
 }
 
 // ─── A. Public / Unauthenticated Access ───────────────────────────────────
