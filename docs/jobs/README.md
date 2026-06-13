@@ -50,21 +50,59 @@ JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts
 
 ---
 
+## E2E Result (STRICT mode, with credentials — 2026-06-13)
+
+```
+JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts
+  22 passed
+  1 skipped (documented/data-conditional)
+  8 failed
+```
+
+### Failure Classification
+
+| # | Test | Failure Type | Root Cause |
+|---|------|-------------|------------|
+| 1 | B. grid/list view toggle works | **UI/Interaction** | Click selector or timing issue |
+| 2 | B. refresh button exists and is clickable | **UI/Interaction** | Click selector or timing issue |
+| 3 | B. alumni can bookmark and unbookmark a job | **UI/Interaction** | Element intercepted by company link overlay |
+| 4 | C. alumni can create an alert and it appears in the list | **UI/Interaction** | Selector or timing issue |
+| 5 | D. employer can change application status | **UI/Interaction** | Selector or timing issue |
+| 6 | D. employer offer letter flow respects feature flag | **Seed Data** | `E2E_TEST_IN_APP_JOB_APPLY` seed job not visible in listing |
+| 7 | E. admin can approve and reject a job via RPC | **Database Constraint** | `chk_jobs_ready_when_active` check constraint violated when creating test job via RPC |
+| 8 | H. full job lifecycle smoke | **UI/Interaction** | Element intercepted by company link overlay (120s timeout) |
+
+**Summary:**
+- 6 of 8 failures are **UI/Interaction** issues (selectors, timing, element overlays)
+- 1 failure is **Seed Data** (missing E2E seed job in active DB)
+- 1 failure is **Database Constraint** (`chk_jobs_ready_when_active` on admin job creation)
+- Zero auth/session/login failures remain
+
+### Progress vs Baseline
+
+| Metric | Before Fix | After Fix | Change |
+|--------|-----------|-----------|--------|
+| Passed | 6 | 22 | +16 |
+| Failed | 25 | 8 | -17 |
+| Skipped | 0 | 1 | +1 |
+
+---
+
 ## Next Required Action
 
-1. Export test account credentials in the shell environment:
-   ```bash
-   export ALUMNI_TEST_EMAIL="..."
-   export ALUMNI_TEST_PASSWORD="..."
-   export EMPLOYER_TEST_EMAIL="..."
-   export EMPLOYER_TEST_PASSWORD="..."
-   export ADMIN_TEST_EMAIL="..."
-   export ADMIN_TEST_PASSWORD="..."
-   export STUDENT_TEST_EMAIL="..."
-   export STUDENT_TEST_PASSWORD="..."
-   ```
-2. Ensure test accounts exist in the local Supabase database (`supabase/migrations/20260613_seed_jobs_e2e_data.sql` seeds `employer@test.local` and `alumni.dual@test.local`).
-3. Apply migration `20260613_add_missing_admin_job_rpc_functions.sql` if not yet applied to the active Supabase project.
+1. **Seed the E2E test data** into the active Supabase project:
+   - Run `supabase/migrations/20260613_seed_jobs_e2e_data.sql`
+   - Verify `E2E_TEST_IN_APP_JOB_APPLY` job appears in the job listing
+2. **Fix the admin RPC test job creation**:
+   - The `admin_insert_job` RPC or test helper must populate all fields required by `chk_jobs_ready_when_active`
+   - Or relax the constraint for test-context inserts
+3. **Fix UI interaction selectors**:
+   - Bookmark button: add `pointer-events-none` to overlapping company link, or use `force: true` click
+   - Grid/list toggle: verify selector matches actual DOM after data loads
+   - Refresh button: add explicit wait for data load before click
+   - Alert creation: verify form submission flow and list refresh timing
+   - Employer application status: verify selector and wait states
+   - Full lifecycle smoke: same bookmark overlay fix
 4. Re-run `JOBS_E2E_STRICT=true npx playwright test tests/e2e/jobs-lifecycle.spec.ts`
 5. Target: ~31 discovered, ~29 passed, ~2 documented skips, 0 failed
 
