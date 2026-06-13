@@ -43,10 +43,17 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   const [imagePreview, setImagePreview] = useState('');
   const [viewingItem, setViewingItem] = useState(null);
 
+  const viewingModalRef = useRef(null);
+
   useEffect(() => {
     if (!viewingItem) return;
     const onKey = (e) => { if (e.key === 'Escape') setViewingItem(null); };
     document.addEventListener('keydown', onKey);
+    // Focus close button when modal opens
+    requestAnimationFrame(() => {
+      const closeBtn = viewingModalRef.current?.querySelector('button[aria-label="Close announcement"]');
+      if (closeBtn) closeBtn.focus();
+    });
     return () => document.removeEventListener('keydown', onKey);
   }, [viewingItem]);
 
@@ -682,6 +689,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
       {/* Detail Modal — full announcement view */}
       {viewingItem && (
         <div
+          ref={viewingModalRef}
           className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"

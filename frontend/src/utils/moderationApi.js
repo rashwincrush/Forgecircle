@@ -1,33 +1,14 @@
 // Frontend API helpers for Events moderation
-// Uses single column approval_status with reviewed_by and reviewed_at audit fields
+// Uses SECURITY DEFINER RPCs with admin guard, state validation, and audit logging
 
 import { supabase } from './supabase';
 
-export async function approveEvent(id, userId) {
-  return supabase
-    .from('events')
-    .update({
-      approval_status: 'approved',
-      reviewed_by: userId,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .select('*')
-    .single();
+export async function approveEvent(id, _userId) {
+  return supabase.rpc('admin_approve_event', { p_event_id: id });
 }
 
-export async function rejectEvent(id, userId, reason = null) {
-  return supabase
-    .from('events')
-    .update({
-      approval_status: 'rejected',
-      rejection_reason: reason || null,
-      reviewed_by: userId,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .select('*')
-    .single();
+export async function rejectEvent(id, _userId, reason = null) {
+  return supabase.rpc('admin_reject_event', { p_event_id: id, p_reason: reason });
 }
 
 export async function fetchPendingEvents() {

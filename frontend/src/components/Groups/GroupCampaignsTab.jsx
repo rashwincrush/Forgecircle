@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
@@ -45,11 +45,17 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
 
   const createMutation = useCreateCampaign();
   const [showCreate, setShowCreate] = useState(false);
+  const modalRef = useRef(null);
 
   useEffect(() => {
     if (!showCreate) return;
     const onKey = (e) => { if (e.key === 'Escape') setShowCreate(false); };
     document.addEventListener('keydown', onKey);
+    // Focus first input when modal opens
+    requestAnimationFrame(() => {
+      const firstInput = modalRef.current?.querySelector('input, textarea, select, button');
+      if (firstInput) firstInput.focus();
+    });
     return () => document.removeEventListener('keydown', onKey);
   }, [showCreate]);
 
@@ -147,6 +153,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
       {/* Create Modal */}
       {showCreate && (
         <div
+          ref={modalRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           role="dialog"
           aria-modal="true"

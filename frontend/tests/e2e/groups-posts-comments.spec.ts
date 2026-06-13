@@ -66,7 +66,7 @@ test.describe('Groups Posts & Comments', () => {
       return;
     }
 
-    const firstGroupLink = page.locator('a[href^="/groups/"]').first();
+    const firstGroupLink = page.locator('a[href^="/groups/"]:not([href="/groups/new"])').first();
     const count = await firstGroupLink.count();
     if (count === 0) {
       console.log('SKIP: No group links found on list page');
@@ -104,7 +104,7 @@ test.describe('Groups Posts & Comments', () => {
     await page.goto(`${BASE_URL}/groups`);
     await page.waitForTimeout(3000);
 
-    const firstGroupLink = page.locator('a[href^="/groups/"]').first();
+    const firstGroupLink = page.locator('a[href^="/groups/"]:not([href="/groups/new"])').first();
     if (await firstGroupLink.count() === 0) {
       console.log('SKIP: No groups found');
       expect(true).toBe(true);

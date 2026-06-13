@@ -121,7 +121,8 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
         if (e) throw e;
       } else if (content_type === 'event') {
-        await supabase.from('events').update({ approval_status: 'approved', rejection_reason: null, reviewed_by: profile?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+        const { error: e } = await supabase.rpc('admin_approve_event', { p_event_id: id });
+        if (e) throw e;
       } else {
         await supabase.from('content_approvals').update({ status: 'approved', reviewer_id: profile?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
       }
@@ -141,7 +142,7 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
         if (e) throw e;
       } else if (content_type === 'event') {
-        const { error: e } = await supabase.from('events').update({ approval_status: 'rejected', rejection_reason: reason || null, reviewed_by: profile?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+        const { error: e } = await supabase.rpc('admin_reject_event', { p_event_id: id, p_reason: reason || null });
         if (e) throw e;
       } else {
         const { error: e } = await supabase.from('content_approvals').update({ status: 'rejected', reviewer_id: profile?.id, reviewed_at: new Date().toISOString(), rejection_reason: reason || null }).eq('id', id);
