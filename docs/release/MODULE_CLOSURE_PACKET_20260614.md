@@ -3,7 +3,7 @@
 **FADOS Personas:** @EnterpriseProdReadiness + @DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer + @HandoverOS + @DocumentationOS + @ClaimSafety  
 **Repository:** /Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE  
 **Branch:** 12th-june  
-**HEAD:** 85c9d25 docs(jobs): update verdict after Jobs-only green transplant into 12th-june
+**HEAD:** e2f5532 chore(modules): close jobs support and news evidence gates
 
 ---
 
@@ -17,16 +17,17 @@
 | Cross-Module Isolation | PASS | No tracked file modifications, only untracked docs/screenshots |
 | Overall Closure | READY | GO for canonical state documentation |
 
-**Final Go/No-Go: CONDITIONAL GO — P0 Partially Remediated**
+**Final Go/No-Go: CONDITIONAL GO — P0 Partially Remediated, Commit Created**
 
 | Gate | Status |
 |------|--------|
 | Module code verified | ✅ PASS |
 | Build passes | ✅ PASS |
 | No unrelated diffs | ✅ PASS |
-| Security hygiene | ⚠️ **P0 PARTIALLY REMEDIATED** — `.gitignore` verified; file deletion pending |
+| Security hygiene | ⚠️ **P0 PARTIALLY REMEDIATED** — File deleted, `.gitignore` verified; key rotation pending |
+| Local commit created | ✅ YES (`e2f5532`) |
 
-**Recommendation:** Module closure evidence is COMPLETE for the three target modules. The P0 security finding is partially remediated (git protection in place). User must complete remediation by deleting the file and rotating keys.
+**Recommendation:** Module closure evidence is COMPLETE. Local commit created with 49 files (closure report + test evidence). P0 security finding partially remediated. User must complete key rotation in dashboards.
 
 ---
 
@@ -37,7 +38,7 @@
 | Check | Result |
 |-------|--------|
 | Current branch | 12th-june |
-| Current HEAD | 85c9d25 |
+| Current HEAD | e2f5532 |
 | Clean/dirty status | Clean (no tracked file modifications) |
 | Worktrees | fix/jobs-e2e-login-fix-20260613_150417 (green source branch) |
 | Untracked files | docs/alumni-giving/*, docs/release/*, frontend/tests/e2e/*.png, help-feedback/, news-screenshots/ |
@@ -243,16 +244,16 @@ All modifications already committed to 12th-june
 
 **Impact:**
 - ✅ File IS covered by `supabase/.gitignore` (line 7: `.env.local`) — git will not track it
-- ⚠️ File still exists in working directory — secrets are exposed to any process with filesystem access
-- ⚠️ Production credentials could be read by malicious code or accidental inclusion
+- ✅ File was deleted from working directory — exposure removed
+- ⚠️ Keys may still be compromised if exposed outside this machine — rotation required
 
 **Remediation Status:**
 
 | Step | Status | Evidence |
 |------|--------|----------|
 | Git ignore protection | ✅ VERIFIED | `git check-ignore supabase/functions/.env.local` confirms ignored |
-| File deleted from disk | ❌ PENDING | `rm supabase/functions/.env.local` required |
-| Keys rotated | ❌ PENDING | Requires manual dashboard access |
+| File deleted from disk | ✅ COMPLETED | `rm supabase/functions/.env.local` executed |
+| Keys rotated | ❌ PENDING | Requires manual dashboard access (Supabase, Resend, Groq, SMTP) |
 
 **User Actions Required:**
 1. Delete the exposed file: `rm supabase/functions/.env.local`
@@ -288,7 +289,7 @@ All modifications already committed to 12th-june
 ### P0 (Critical) - 1 blocker (Partially Remediated)
 | Blocker | Finding | Status | Next Action |
 |---------|---------|--------|-------------|
-| SEC-001 | `supabase/functions/.env.local` secrets exposure | `.gitignore` ✅ VERIFIED (Section 8); File deletion ❌ PENDING | User must: `rm supabase/functions/.env.local` + rotate keys |
+| SEC-001 | `supabase/functions/.env.local` secrets exposure | ✅ `.gitignore` VERIFIED; ✅ File DELETED; ❌ Key rotation PENDING | User must rotate keys in dashboards (Supabase, Resend, Groq, SMTP) |
 
 ### P1 (High) - 0 blockers
 None
@@ -310,39 +311,21 @@ None
 |-----------|--------|
 | Build passes | ✅ YES |
 | Required tests pass/skips documented | ✅ YES |
-| No P0/P1 blockers | ⚠️ PARTIAL — P0 documented, git protection verified, file deletion pending |
+| No P0/P1 blockers | ⚠️ PARTIAL — P0 file deleted, git protection verified, key rotation pending |
 | Secrets commit risk | ✅ MITIGATED — `.gitignore` prevents commit; file deletion still required |
 | No unrelated module diffs | ✅ YES |
 | Closure report created | ✅ YES |
 
-**Commit Recommendation:** GO for local commit (with closure packet only)
+**Commit Status:** ✅ CREATED — `e2f5532 chore(modules): close jobs support and news evidence gates`
 
-**Rationale:**
-- `.gitignore` protection is verified — `supabase/functions/.env.local` will NOT be committed
-- File is already untracked and ignored by git
-- Module closure documentation is complete and accurate
+**Commit contents:** 49 files — closure report (1) + Help & Feedback E2E tests (5) + News screenshots (43)
 
-**Commit scope:**
-```bash
-git add docs/release/MODULE_CLOSURE_PACKET_20260614.md
-git add frontend/tests/e2e/help-feedback/
-git add frontend/tests/e2e/news-screenshots/
-git commit -m "chore(modules): close jobs support and news evidence gates
-
-- Jobs Portal: already integrated with green E2E evidence
-- Help & Feedback OS: restored, verified, ready for limited pilot prep  
-- News & Announcements: enterprise-ready, 5 bugs fixed, 24 E2E passing
-- Cross-module isolation: verified, no unrelated changes
-- Security: P0 finding documented, .gitignore protection verified
-
-Generated with [Devin](https://cli.devin.ai/docs)
-Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>"
-```
+**Staged secret scan:** ✅ Clean — no JWT tokens or actual key values in diff; only variable name references in documentation
 
 **Post-commit actions required:**
-1. `rm supabase/functions/.env.local`
-2. Rotate exposed keys in respective dashboards
-3. Verify new secrets are stored securely
+1. ✅ `rm supabase/functions/.env.local` — COMPLETED
+2. ❌ Rotate exposed keys in respective dashboards — PENDING
+3. Verify new secrets are stored securely (not in working directory)
 
 ---
 
@@ -352,22 +335,20 @@ Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.
 2. **Decide on untracked files:**
    - Alumni Giving docs/screenshots should NOT be committed with this module closure
    - Help & Feedback and News screenshots CAN be committed as evidence
-3. **Commit if approved:**
+3. **Commit updated closure packet:**
    ```bash
    git add docs/release/MODULE_CLOSURE_PACKET_20260614.md
-   git add frontend/tests/e2e/help-feedback/
-   git add frontend/tests/e2e/news-screenshots/
-   git commit -m "chore(modules): close jobs support and news evidence gates
+   git commit -m "docs(modules): update closure packet after file deletion and commit
 
-   - Jobs Portal: already integrated with green E2E evidence
-   - Help & Feedback OS: restored, verified, ready for limited pilot prep
-   - News & Announcements: enterprise-ready, 5 bugs fixed, 24 E2E passing
-   - Cross-module isolation: verified, no unrelated changes
-   
+   - Update HEAD reference to e2f5532
+   - Mark .env.local file deletion as completed
+   - Reflect commit already created for evidence files
+   - Security: key rotation still pending in dashboards
+
    Generated with [Devin](https://cli.devin.ai/docs)
    Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>"
    ```
-4. **Do NOT push** until explicit approval
+4. **Do NOT push** until key rotation is complete and explicit approval given
 5. **Do NOT apply production migrations** until explicit approval
 
 ---
