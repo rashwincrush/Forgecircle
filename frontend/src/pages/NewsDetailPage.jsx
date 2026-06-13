@@ -2,22 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../utils/supabase';
+import { useAuth } from '../contexts/AuthContext';
 import { Skeleton } from '../components/ui/skeleton';
 import {
-  ArrowLeft, Calendar, Eye, User, Share2, Heart
+  ArrowLeft, Calendar, Eye, Share2
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { cn } from '../lib/utils';
 
 export default function NewsDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [liked, setLiked] = useState(false);
 
   useEffect(() => {
+    // Wait for auth to hydrate before fetching — prevents anon-role RLS miss
+    if (authLoading) return;
+
     const fetchArticle = async () => {
       setLoading(true);
       setError(null);
@@ -46,8 +49,14 @@ export default function NewsDetailPage() {
         }
         setArticle(row);
 
-        // Increment view count (best-effort)
-        supabase.from('news').update({ view_count: (row.view_count || 0) + 1 }).eq('id', row.id).catch(() => {});
+        // Track view via news_views (RLS allows insert for authenticated users)
+        if (user?.id) {
+          supabase
+            .from('news_views')
+            .insert({ news_id: row.id, user_id: user.id })
+            .then(() => {}) // deduplicated by UNIQUE constraint; ignore conflict
+            .catch(() => {});
+        }
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('NewsDetail catch:', err);
@@ -58,7 +67,7 @@ export default function NewsDetailPage() {
     };
 
     if (slug) fetchArticle();
-  }, [slug]);
+  }, [slug, user?.id, authLoading]);
 
   const handleShare = async () => {
     try {
@@ -168,16 +177,6 @@ export default function NewsDetailPage() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setLiked((l) => !l)}
-            className={cn(
-              'p-2 rounded-lg transition-colors',
-              liked ? 'text-red-500 bg-red-50' : 'text-gray-400 hover:bg-gray-100'
-            )}
-            title="Like"
-          >
-            <Heart className={cn('w-5 h-5', liked && 'fill-current')} />
-          </button>
           <button
             onClick={handleShare}
             className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"

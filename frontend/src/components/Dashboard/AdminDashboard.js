@@ -18,6 +18,7 @@ import {
 import useRoleCounts from '../../hooks/useRoleCounts';
 import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
 import NewsWidget from './NewsWidget';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { adminUsersUpdateProfileApproval } from '../../api/adminUsers';
 import { toast } from 'react-hot-toast';
 import {
@@ -79,6 +80,7 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading
 
 const AdminDashboard = ({ user }) => {
   const { displayCounts, loading: countsLoading } = useRoleCounts();
+  const newsEnabled = useFeatureFlag('news_enabled');
   const [metrics, setMetrics] = useState(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
   const [pendingUsers, setPendingUsers] = useState([]);
@@ -357,8 +359,8 @@ const AdminDashboard = ({ user }) => {
 
       <AdminNarrativeCard />
 
-      {/* Latest Announcements */}
-      <NewsWidget />
+      {/* Latest Announcements — only when feature flag is enabled */}
+      {newsEnabled && <NewsWidget />}
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

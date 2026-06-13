@@ -10,6 +10,7 @@ import logger from '../../utils/logger';
 import MyGroupsWidget from './MyGroupsWidget';
 import ActivitiesWidget from './ActivitiesWidget';
 import NewsWidget from './NewsWidget';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
 import { 
   UsersIcon, 
@@ -66,6 +67,7 @@ const AlumniDashboard = () => {
   const { showInfo } = useNotification();
   const { user, profile, loading: authLoading, userRole, getUserRole, approvalStatus: authApprovalStatus, isFullyApproved } = useAuth();
   const { loading: approvalLoading, isPending, approvalStatus, isAdminLike, approvalFlags } = useApproval();
+  const newsEnabled = useFeatureFlag('news_enabled');
   const location = useLocation();
   const navigate = useNavigate();
   const [dashboardData, setDashboardData] = useState({
@@ -332,8 +334,8 @@ const AlumniDashboard = () => {
           </div>
         )}
 
-        {/* Latest Announcements */}
-        <NewsWidget />
+        {/* Latest Announcements — only when feature flag is enabled */}
+        {newsEnabled && <NewsWidget />}
 
         {/* Welcome Guide for first-time users - helps reduce cognitive load */}
         <WelcomeGuide className="mb-6" />

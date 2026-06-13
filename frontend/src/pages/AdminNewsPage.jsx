@@ -150,6 +150,7 @@ export default function AdminNewsPage() {
   const statusColors = {
     draft: 'bg-gray-100 text-gray-700',
     published: 'bg-green-100 text-green-700',
+    archived: 'bg-yellow-100 text-yellow-700',
   };
 
   return (
@@ -209,6 +210,7 @@ export default function AdminNewsPage() {
           { label: 'Total', count: news.length, color: 'bg-gray-100 text-gray-700' },
           { label: 'Published', count: news.filter(n => n.status === 'published').length, color: 'bg-green-100 text-green-700' },
           { label: 'Draft', count: news.filter(n => n.status === 'draft').length, color: 'bg-gray-100 text-gray-700' },
+          { label: 'Archived', count: news.filter(n => n.status === 'archived').length, color: 'bg-yellow-100 text-yellow-700' },
         ].map((stat) => (
           <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
             <p className="text-2xl font-bold text-gray-900">{stat.count}</p>
@@ -504,6 +506,7 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
+                <option value="archived">Archived</option>
               </select>
             </div>
           </div>
