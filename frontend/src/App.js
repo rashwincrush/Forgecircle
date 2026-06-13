@@ -19,6 +19,7 @@ import HomePage from './components/Landing/HomePage';
 import NotificationsPage from './components/Notifications/NotificationsPage';
 import { NotificationProvider } from './components/common/NotificationCenter';
 import FeedbackWidget from './components/common/FeedbackWidget';
+import SupportWidget from './components/support/SupportWidget';
 
 // Layout Components
 import Navigation from './components/Layout/Navigation';
@@ -92,6 +93,7 @@ import PaymentVerificationQueue from './components/Admin/PaymentVerificationQueu
 import CampaignReviewQueue from './components/Admin/CampaignReviewQueue.jsx';
 import EmailTemplateManager from './components/Admin/email/EmailTemplateManager';
 import EmailTemplateEditor from './components/Admin/email/EmailTemplateEditor';
+import { AdminSupportQueue, AdminSupportTicketDetail } from './components/Admin/support';
 import TermsOfService from './pages/TermsOfService';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import AboutPage from './pages/AboutPage';
@@ -478,6 +480,8 @@ function AppContent() {
                 <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
                 <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/support" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSupportQueue /></ProtectedRoute>} />
+                <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSupportTicketDetail /></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminNewsPage /></ProtectedRoute>} />
               </>
             )}
@@ -534,6 +538,14 @@ function AppContent() {
   );
 }
 
+function SupportWidgetGate() {
+  const isEnabled = useFeatureFlagChecker();
+  if (isEnabled('support_assistant_enabled')) {
+    return <SupportWidget />;
+  }
+  return <FeedbackWidget />;
+}
+
 function App() {
   return (
     <Router>
@@ -545,7 +557,7 @@ function App() {
               <ErrorBoundary>
                 <AppContent />
               </ErrorBoundary>
-              <FeedbackWidget />
+              <SupportWidgetGate />
               <Toaster 
                 position="top-right"
                 toastOptions={{
