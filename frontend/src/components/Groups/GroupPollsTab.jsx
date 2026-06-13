@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
+import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
 import {
   BarChart3, Plus, X, Check, Loader2, Lock, Clock,
   Users, Vote, Trash2, AlertCircle
@@ -16,6 +17,16 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [votingPollId, setVotingPollId] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pollToDelete, setPollToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  useEffect(() => {
+    if (!showCreate) return;
+    const onKey = (e) => { if (e.key === 'Escape') setShowCreate(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showCreate]);
 
   const fetchPolls = useCallback(async () => {
     setLoading(true);
@@ -77,15 +88,25 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
     }
   };
 
-  const handleDeletePoll = async (pollId) => {
-    if (!window.confirm('Delete this poll and all votes?')) return;
+  const handleDeletePoll = (pollId) => {
+    setPollToDelete(pollId);
+    setDeleteDialogOpen(true);
+  };
+
+  const doDeletePoll = async () => {
+    if (!pollToDelete) return;
+    setDeleteLoading(true);
     try {
-      const { error } = await supabase.from('group_polls').delete().eq('id', pollId);
+      const { error } = await supabase.from('group_polls').delete().eq('id', pollToDelete);
       if (error) throw error;
       toast.success('Poll deleted');
       fetchPolls();
     } catch (err) {
       toast.error('Failed to delete');
+    } finally {
+      setDeleteLoading(false);
+      setDeleteDialogOpen(false);
+      setPollToDelete(null);
     }
   };
 
@@ -147,6 +168,15 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
           />
         ))
       )}
+
+      <DeleteConfirmationDialog
+        isOpen={deleteDialogOpen}
+        onClose={() => { setDeleteDialogOpen(false); setPollToDelete(null); }}
+        onConfirm={doDeletePoll}
+        itemType="Poll"
+        itemName=""
+        loading={deleteLoading}
+      />
     </div>
   );
 }

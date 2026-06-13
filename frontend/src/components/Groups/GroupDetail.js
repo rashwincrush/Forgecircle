@@ -602,7 +602,7 @@ const GroupDetail = () => {
       setShowReportModal(false);
       setReportPostId(null);
       setReportReason('');
-      alert('Report sent to admins.');
+      toast.success('Report sent to admins.');
     } catch (err) {
       logger.error('Error reporting post:', err);
       setError('Failed to submit report.');
@@ -690,7 +690,7 @@ const GroupDetail = () => {
       const file = e.target.files[0];
       if (file) {
         if (file.size > 5 * 1024 * 1024) { // 5MB limit
-          alert('File is too large. Please select a file smaller than 5MB.');
+          toast.error('File is too large. Please select a file smaller than 5MB.');
           return;
         }
         setPostImage(file);
@@ -717,7 +717,7 @@ const GroupDetail = () => {
   // Handle group avatar upload (PNG/JPG only, 2MB, upsert true)
   const handleAvatarChange = async (e) => {
     if (!user) {
-      alert('You must be logged in to change the group avatar.');
+      toast.error('You must be logged in to change the group avatar.');
       return;
     }
     const file = e.target.files && e.target.files[0];
@@ -726,11 +726,11 @@ const GroupDetail = () => {
     const ACCEPT = ['image/png', 'image/jpeg'];
     const MAX = 2 * 1024 * 1024; // 2MB
     if (!ACCEPT.includes(file.type)) {
-      alert('Only PNG or JPG images are allowed.');
+      toast.error('Only PNG or JPG images are allowed.');
       return;
     }
     if (file.size > MAX) {
-      alert('Image must be 2 MB or smaller.');
+      toast.error('Image must be 2 MB or smaller.');
       return;
     }
 
@@ -775,7 +775,7 @@ const GroupDetail = () => {
   // Create post with optional image
   const handleCreatePost = async (e) => {
     if (!user) {
-      alert('You must be logged in to create a post.');
+      toast.error('You must be logged in to create a post.');
       return;
     }
     if (!isUserApproved) {

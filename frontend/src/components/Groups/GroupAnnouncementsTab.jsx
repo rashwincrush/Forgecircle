@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAnnouncementReads } from '../../hooks/useAnnouncementReads';
 import { Skeleton } from '../ui/skeleton';
+import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
 import {
   Newspaper, Plus, X, Loader2, Trash2, AlertCircle, Megaphone, Star, Clock, Lock,
   Image as ImageIcon, Edit2, MoreHorizontal, Eye, EyeOff, Sparkles, ChevronRight
@@ -26,6 +27,9 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   const [editingItem, setEditingItem] = useState(null);
   const [saving, setSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const menuRef = useRef(null);
 
   // Form state
@@ -207,14 +211,29 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
     finally { setSaving(false); }
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm('Delete this announcement?')) return;
+  const handleDelete = (item) => {
+    setItemToDelete(item);
+    setDeleteDialogOpen(true);
+  };
+
+  const doDelete = async () => {
+    if (!itemToDelete) return;
+    setDeleteLoading(true);
     try {
-      if (item.featured_image_path) await supabase.storage.from('news-images').remove([item.featured_image_path]);
-      const { error } = await supabase.from('news').delete().eq('id', item.id);
+      if (itemToDelete.featured_image_path) {
+        await supabase.storage.from('news-images').remove([itemToDelete.featured_image_path]);
+      }
+      const { error } = await supabase.from('news').delete().eq('id', itemToDelete.id);
       if (error) throw error;
-      toast.success('Announcement deleted'); fetchAnnouncements();
-    } catch { toast.error('Failed to delete'); }
+      toast.success('Announcement deleted');
+      fetchAnnouncements();
+    } catch {
+      toast.error('Failed to delete');
+    } finally {
+      setDeleteLoading(false);
+      setDeleteDialogOpen(false);
+      setItemToDelete(null);
+    }
   };
 
   const handleToggleFeatured = async (item) => {
@@ -761,6 +780,15 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
           </div>
         </div>
       )}
+
+      <DeleteConfirmationDialog
+        isOpen={deleteDialogOpen}
+        onClose={() => { setDeleteDialogOpen(false); setItemToDelete(null); }}
+        onConfirm={doDelete}
+        itemType="Announcement"
+        itemName={itemToDelete?.title || ''}
+        loading={deleteLoading}
+      />
     </div>
   );
 }

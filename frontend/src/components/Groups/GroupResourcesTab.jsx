@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
+import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
 import {
   Link2, FileText, Image, Video, MoreHorizontal, Pin, PinOff,
   ExternalLink, Download, Trash2, Plus, X, Loader2, File
@@ -31,6 +32,16 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [resourceToDelete, setResourceToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  useEffect(() => {
+    if (!showCreate) return;
+    const onKey = (e) => { if (e.key === 'Escape') setShowCreate(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showCreate]);
 
   const fetchResources = useCallback(async () => {
     setLoading(true);
@@ -74,15 +85,25 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this resource?')) return;
+  const handleDelete = (id) => {
+    setResourceToDelete(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const doDelete = async () => {
+    if (!resourceToDelete) return;
+    setDeleteLoading(true);
     try {
-      const { error } = await supabase.from('group_resources').delete().eq('id', id);
+      const { error } = await supabase.from('group_resources').delete().eq('id', resourceToDelete);
       if (error) throw error;
       toast.success('Resource deleted');
       fetchResources();
     } catch (err) {
       toast.error('Failed to delete');
+    } finally {
+      setDeleteLoading(false);
+      setDeleteDialogOpen(false);
+      setResourceToDelete(null);
     }
   };
 
@@ -218,6 +239,15 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
           })}
         </div>
       )}
+
+      <DeleteConfirmationDialog
+        isOpen={deleteDialogOpen}
+        onClose={() => { setDeleteDialogOpen(false); setResourceToDelete(null); }}
+        onConfirm={doDelete}
+        itemType="Resource"
+        itemName=""
+        loading={deleteLoading}
+      />
     </div>
   );
 }
