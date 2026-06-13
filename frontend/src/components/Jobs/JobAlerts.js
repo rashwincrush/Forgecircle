@@ -75,6 +75,7 @@ const JobAlerts = () => {
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
+  const [alertToDelete, setAlertToDelete] = useState(null);
   const [formData, setFormData] = useState({
     alert_name: '',
     keywords: '',
@@ -354,12 +355,15 @@ const JobAlerts = () => {
     setShowCreateForm(true);
   };
 
-  const handleDelete = async (alertId) => {
-    if (!window.confirm('Are you sure you want to delete this alert?')) return;
+  const handleDelete = (alertId) => {
+    setAlertToDelete(alertId);
+  };
 
+  const confirmDelete = async () => {
+    if (!alertToDelete) return;
     try {
-      setDeletingId(alertId);
-      const result = await deleteJobAlert(alertId);
+      setDeletingId(alertToDelete);
+      const result = await deleteJobAlert(alertToDelete);
       if (!result.success) throw new Error(result.error);
 
       showSuccess('Job alert deleted successfully!');
@@ -369,7 +373,12 @@ const JobAlerts = () => {
       logger.error('Error deleting job alert:', error);
     } finally {
       setDeletingId(null);
+      setAlertToDelete(null);
     }
+  };
+
+  const cancelDelete = () => {
+    setAlertToDelete(null);
   };
 
   const toggleAlert = async (alert) => {
@@ -955,13 +964,15 @@ const JobAlerts = () => {
                       
                       <button
                         onClick={() => handleEdit(alert)}
+                        aria-label="Edit alert"
                         className="p-2 text-gray-400 hover:text-ocean-600 rounded-lg hover:bg-ocean-100"
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
-                      
+
                       <button
                         onClick={() => handleDelete(alert.id)}
+                        aria-label="Delete alert"
                         disabled={deletingId === alert.id}
                         className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
@@ -1200,6 +1211,38 @@ const JobAlerts = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {alertToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="delete-alert-title">
+          <div className="glass-card rounded-lg p-6 max-w-md w-full">
+            <h2 id="delete-alert-title" className="text-xl font-semibold text-gray-900 mb-4">
+              Delete Alert
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete this alert? This action cannot be undone.
+            </p>
+            <div className="flex justify-end space-x-3">
+              <button
+                type="button"
+                onClick={cancelDelete}
+                className="btn-ocean-outline px-4 py-2 rounded-lg"
+                disabled={deletingId === alertToDelete}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                className="btn-danger px-4 py-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={deletingId === alertToDelete}
+              >
+                {deletingId === alertToDelete ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
           </div>
         </div>
       )}
