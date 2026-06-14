@@ -12,6 +12,8 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 const BASE_URL = process.env.EVENTS_E2E_BASE_URL || 'http://127.0.0.1:3001';
 const ALUMNI_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
 const ALUMNI_PASSWORD = CANONICAL_PASSWORD;
+const PENDING_EMAIL = CANONICAL_ACCOUNTS.alumniPending.email;
+const PENDING_PASSWORD = CANONICAL_PASSWORD;
 const ADMIN_EMAIL = CANONICAL_ACCOUNTS.alumniAdmin.email;
 const ADMIN_PASSWORD = CANONICAL_PASSWORD;
 const STUDENT_EMAIL = CANONICAL_ACCOUNTS.student.email;
@@ -83,16 +85,18 @@ test.describe('Events Role Guards', () => {
       expect(true).toBe(true);
       return;
     }
-    // If no pending test credentials, skip gracefully
-    if (!ALUMNI_EMAIL || !ALUMNI_PASSWORD) {
+    // Use canonical pending account if available
+    const pendingEmail = PENDING_EMAIL || ALUMNI_EMAIL;
+    const pendingPassword = PENDING_PASSWORD || ALUMNI_PASSWORD;
+    if (!pendingEmail || !pendingPassword) {
       console.warn('SKIP: no pending test credentials configured');
       expect(true).toBe(true);
       return;
     }
     try {
-      await login(page, ALUMNI_EMAIL, ALUMNI_PASSWORD);
+      await login(page, pendingEmail, pendingPassword);
     } catch {
-      console.warn('SKIP: login failed');
+      console.warn('SKIP: login failed for pending account');
       expect(true).toBe(true);
       return;
     }
@@ -102,7 +106,7 @@ test.describe('Events Role Guards', () => {
     const profileBody = ((await page.locator('body').textContent()) || '').toLowerCase();
     const isApproved = !profileBody.includes('pending approval') && !profileBody.includes('rejected');
     if (isApproved) {
-      console.warn('SKIP: alumni test account is approved, not pending — no pending account available');
+      console.warn('SKIP: test account is approved, not pending — no pending account available');
       expect(true).toBe(true);
       return;
     }

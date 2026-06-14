@@ -367,6 +367,8 @@ const CreateEvent = () => {
         featured_image_url: null,
         agenda: JSON.stringify(formData.agenda.filter(item => item.time && item.activity)),
         is_published: true,
+        is_public: true,
+        approval_status: userRole === 'admin' || userRole === 'super_admin' ? 'approved' : 'pending',
         // Organizer identity + display fields
         organizer_id: user.id,
         creator_id: user.id,

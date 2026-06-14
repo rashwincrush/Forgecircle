@@ -258,11 +258,11 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
     };
   }, [handleEventsUpdate, handleAttendanceUpdate, eventsOverride]);
 
-  // Refetch when sort selection or admin status changes (only when not using overrides)
+  // Refetch when sort selection, category, or admin status changes (only when not using overrides)
   useEffect(() => {
     if (Array.isArray(eventsOverride)) return;
     fetchEvents();
-  }, [sortBy, isAdmin, eventsOverride]);
+  }, [sortBy, activeCategory, isAdmin, eventsOverride]);
 
   const fetchEvents = async () => {
     try {
@@ -293,6 +293,11 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
       // Role gating (same for everyone except admins)
       if (!isAdmin) {
         query = query.eq('is_published', true).eq('approval_status', 'approved');
+      }
+
+      // Category filter (wire to DB for actual categories; virtual/in-person remain client-side)
+      if (activeCategory !== 'all' && activeCategory !== 'virtual' && activeCategory !== 'in-person') {
+        query = query.eq('category', activeCategory);
       }
 
       // Apply sort/filter mode
