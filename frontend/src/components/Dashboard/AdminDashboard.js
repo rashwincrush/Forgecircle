@@ -88,6 +88,8 @@ const AdminDashboard = ({ user }) => {
   const [pendingUsersLoading, setPendingUsersLoading] = useState(true);
   const [pendingJobs, setPendingJobs] = useState([]);
   const [pendingEvents, setPendingEvents] = useState([]);
+  const [pendingJobsTotal, setPendingJobsTotal] = useState(0);
+  const [pendingEventsTotal, setPendingEventsTotal] = useState(0);
   const [pendingContentLoading, setPendingContentLoading] = useState(true);
   const [recentActivity, setRecentActivity] = useState([]);
   const [activityLoading, setActivityLoading] = useState(true);
@@ -141,17 +143,23 @@ const AdminDashboard = ({ user }) => {
   const fetchPendingContent = async () => {
     try {
       setPendingContentLoading(true);
-      const [jobsRes, eventsRes] = await Promise.all([
+      const [jobsRes, eventsRes, jobsCountRes, eventsCountRes] = await Promise.all([
         supabase.from('jobs').select('id, title, created_at').eq('approval_status', 'pending').order('created_at', { ascending: false }).limit(5),
         supabase.from('events').select('id, title, created_at').eq('approval_status', 'pending').order('created_at', { ascending: false }).limit(5),
+        supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+        supabase.from('events').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
       ]);
       setPendingJobs(jobsRes.data || []);
       setPendingEvents(eventsRes.data || []);
+      setPendingJobsTotal(jobsCountRes.count || 0);
+      setPendingEventsTotal(eventsCountRes.count || 0);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.warn('Pending content fetch failed:', err?.message || err);
       setPendingJobs([]);
       setPendingEvents([]);
+      setPendingJobsTotal(0);
+      setPendingEventsTotal(0);
     } finally {
       setPendingContentLoading(false);
     }
@@ -309,7 +317,7 @@ const AdminDashboard = ({ user }) => {
 
   const quickActions = [
     { title: 'User Management', icon: UsersIcon, link: '/admin/users', color: 'bg-blue-500' },
-    { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings', color: 'bg-amber-500' },
+    { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings?tab=content', color: 'bg-amber-500' },
     { title: 'Email Templates', icon: EnvelopeIcon, link: '/admin/email-templates', color: 'bg-indigo-500' },
   ];
 
@@ -379,7 +387,7 @@ const AdminDashboard = ({ user }) => {
                 <p className="text-sm text-gray-500">Review and approve new registrations</p>
               </div>
               <Link
-                to="/admin/users"
+                to="/admin/users?status=pending"
                 className="text-sm font-medium text-ocean-600 hover:text-ocean-700"
               >
                 View all →
@@ -518,9 +526,16 @@ const AdminDashboard = ({ user }) => {
           {/* Pending Jobs */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Latest Pending Jobs</h3>
+              <div>
+                <h3 className="font-semibold text-gray-900">Latest Pending Jobs</h3>
+                {!pendingContentLoading && pendingJobsTotal > 0 && (
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Showing {Math.min(pendingJobs.length, 5)} of {pendingJobsTotal} pending
+                  </p>
+                )}
+              </div>
               <Link
-                to="/admin/settings"
+                to="/admin/settings?tab=content&type=jobs&status=pending"
                 className="text-xs font-medium text-ocean-600 hover:text-ocean-700"
               >
                 Moderate →
@@ -535,7 +550,7 @@ const AdminDashboard = ({ user }) => {
                 {pendingJobs.map(job => (
                   <Link
                     key={job.id}
-                    to="/admin/settings"
+                    to="/admin/settings?tab=content&type=jobs&status=pending"
                     className="block px-5 py-3 hover:bg-gray-50 transition-colors"
                   >
                     <p className="text-sm font-medium text-gray-900 truncate">{job.title}</p>
@@ -549,7 +564,14 @@ const AdminDashboard = ({ user }) => {
           {/* Pending Events */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Latest Pending Events</h3>
+              <div>
+                <h3 className="font-semibold text-gray-900">Latest Pending Events</h3>
+                {!pendingContentLoading && pendingEventsTotal > 0 && (
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Showing {Math.min(pendingEvents.length, 5)} of {pendingEventsTotal} pending
+                  </p>
+                )}
+              </div>
               <Link
                 to="/admin/events/moderation"
                 className="text-xs font-medium text-ocean-600 hover:text-ocean-700"

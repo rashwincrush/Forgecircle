@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage, toFriendlyToast } from '../../utils/errors';
@@ -20,6 +20,7 @@ const ContentApproval = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { profile } = useAuth();
+  const [searchParams] = useSearchParams();
 
   const [pendingJobs, setPendingJobs] = useState([]);
   const [pendingEvents, setPendingEvents] = useState([]);
@@ -30,6 +31,18 @@ const ContentApproval = () => {
   const [filter, setFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('pending');
   const [viewMode, setViewMode] = useState('list');
+
+  // Deep-link support: read ?type= and ?status= from URL on mount
+  useEffect(() => {
+    const typeParam = searchParams.get('type');
+    const statusParam = searchParams.get('status');
+    if (typeParam && ['all', 'job', 'event', 'group'].includes(typeParam)) {
+      setFilter(typeParam);
+    }
+    if (statusParam && ['pending', 'approved', 'rejected'].includes(statusParam)) {
+      setStatusFilter(statusParam);
+    }
+  }, []); // run once on mount only
 
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [confirmDialog, setConfirmDialog] = useState(null);

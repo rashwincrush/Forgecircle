@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Tab } from '@headlessui/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
@@ -9,7 +9,7 @@ import { changeUserRole } from '../../utils/changeUserRole';
 import ContentApproval from './ContentApproval';
 import CSVExport from './CSVExport';
 import AdminUsersPage from './users/AdminUsersPage';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Cog6ToothIcon, 
   ShieldCheckIcon, 
@@ -282,6 +282,7 @@ const AdminSettings = () => {
   const { getUserRole, hasPermission, isAdminFn } = useAuth();
   const userRole = getUserRole();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [searchParams] = useSearchParams();
   const isSuperAdmin = userRole === 'super_admin';
   const isAdminLike = isAdminFn();
 
@@ -358,6 +359,17 @@ const AdminSettings = () => {
   }
 
   const availableTabs = tabs; // All tabs visible except Reports gated above
+
+  // Deep-link support: read ?tab= from URL and set initial selected index
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam) {
+      const idx = availableTabs.findIndex(t => t.name.toLowerCase() === tabParam.toLowerCase());
+      if (idx >= 0) {
+        setSelectedIndex(idx);
+      }
+    }
+  }, []); // run once on mount only
 
   return (
     <main id="main-content" className="space-y-6">

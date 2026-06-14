@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../../utils/errors';
@@ -37,11 +38,20 @@ export default function AdminUsersPage() {
   const canHardDelete = role === 'super_admin';
   const canPurge = role === 'super_admin';
   const canSoftDelete = role === 'admin' || role === 'super_admin';
+  const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filters, setFilters] = useState({ role: 'all', status: 'all', mentorStatus: 'all' });
   const [page, setPage] = useState(1);
+
+  // Deep-link support: read ?status= from URL on mount
+  useEffect(() => {
+    const statusParam = searchParams.get('status');
+    if (statusParam && ['pending', 'approved', 'rejected', 'deleted', 'all'].includes(statusParam)) {
+      setFilters(prev => ({ ...prev, status: statusParam }));
+    }
+  }, []); // run once on mount only
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [roleEditUser, setRoleEditUser] = useState(null);
