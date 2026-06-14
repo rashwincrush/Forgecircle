@@ -107,7 +107,7 @@ export default function AlumniGivingItemDetailPage() {
 
   if (itemLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-10">
+      <div className="max-w-4xl mx-auto px-4 py-10" aria-live="polite" aria-busy="true" role="status" data-testid="item-detail-loading">
         <div className="animate-pulse space-y-4">
           <div className="h-6 bg-gray-200 rounded w-1/2" />
           <div className="h-4 bg-gray-200 rounded w-2/3" />
@@ -119,12 +119,13 @@ export default function AlumniGivingItemDetailPage() {
 
   if (!item) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-10">
+      <div className="max-w-4xl mx-auto px-4 py-10" data-testid="item-not-found">
         <button
           onClick={() => navigate('/alumni-giving')}
           className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-4"
+          aria-label="Back to Alumni Giving"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Alumni Giving
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Alumni Giving
         </button>
         <p className="text-gray-600">Giving item not found or no longer active.</p>
       </div>
@@ -140,12 +141,13 @@ export default function AlumniGivingItemDetailPage() {
   const statusClass = contributionStatusColors[myContribution?.status] || 'bg-gray-100 text-gray-800';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-4 py-10" data-testid="item-detail-page">
       <button
         onClick={() => navigate('/alumni-giving')}
         className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-4"
+        aria-label="Back to Alumni Giving"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Alumni Giving
+        <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Alumni Giving
       </button>
 
       <div className="bg-white rounded-lg border shadow-sm p-6 mb-6">
@@ -154,7 +156,7 @@ export default function AlumniGivingItemDetailPage() {
             {itemPurposeTypeLabels[item.purpose_type] || item.purpose_type}
           </span>
         </div>
-        <h1 className="text-2xl font-bold text-gray-900">{item.title}</h1>
+        <h1 className="text-2xl font-bold text-gray-900" id="item-detail-title">{item.title}</h1>
         {item.description && (
           <p className="text-gray-600 mt-2 whitespace-pre-wrap">{item.description}</p>
         )}
@@ -168,7 +170,15 @@ export default function AlumniGivingItemDetailPage() {
               </span>
               <span>{pct}% raised</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2.5">
+            <div
+              className="w-full bg-gray-200 rounded-full h-2.5"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Funding progress: ${pct}%`}
+              data-testid="item-progress"
+            >
               <div
                 className="bg-blue-600 h-2.5 rounded-full transition-all"
                 style={{ width: `${pct}%` }}
@@ -183,9 +193,9 @@ export default function AlumniGivingItemDetailPage() {
 
       {/* My Contribution Status */}
       {myContribution && (
-        <div className="bg-white rounded-lg border shadow-sm p-5 mb-6">
+        <div className="bg-white rounded-lg border shadow-sm p-5 mb-6" data-testid="my-contribution-status" aria-live="polite">
           <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-blue-600" />
+            <CheckCircle className="w-4 h-4 text-blue-600" aria-hidden="true" />
             My Contribution
           </h2>
           <div className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${statusClass}`}>
@@ -233,12 +243,13 @@ export default function AlumniGivingItemDetailPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" data-testid="contribution-form" aria-busy={submitting}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="contribution-amount" className="block text-sm font-medium text-gray-700 mb-1">
                 Amount ({item.currency === 'INR' ? '₹' : item.currency}) *
               </label>
               <input
+                id="contribution-amount"
                 type="number"
                 min="1"
                 step="0.01"
@@ -247,28 +258,32 @@ export default function AlumniGivingItemDetailPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter amount"
                 required
+                aria-required="true"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="contribution-reference" className="block text-sm font-medium text-gray-700 mb-1">
                 {item.reference_label || 'Transaction Reference / UTR'} *
               </label>
               <input
+                id="contribution-reference"
                 type="text"
                 value={proofReference}
                 onChange={(e) => setProofReference(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter reference number"
                 required
+                aria-required="true"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="contribution-note" className="block text-sm font-medium text-gray-700 mb-1">
                 Personal Note (optional)
               </label>
               <textarea
+                id="contribution-note"
                 rows={2}
                 value={contributorNote}
                 onChange={(e) => setContributorNote(e.target.value)}
@@ -311,10 +326,12 @@ export default function AlumniGivingItemDetailPage() {
               type="submit"
               disabled={submitting || !acknowledged}
               className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              aria-label={submitting ? 'Submitting contribution, please wait' : 'Submit contribution'}
+              data-testid="submit-contribution-btn"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   Submitting...
                 </>
               ) : (

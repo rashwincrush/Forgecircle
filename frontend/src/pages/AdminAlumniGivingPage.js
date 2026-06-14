@@ -293,12 +293,16 @@ export default function AdminAlumniGivingPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-1 mb-6 border-b">
+      <div className="flex items-center gap-1 mb-6 border-b" role="tablist" aria-label="Admin giving tabs">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={'px-4 py-2 text-sm font-medium border-b-2 transition-colors ' + (activeTab === tab.key ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700')}
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            aria-controls={`tab-panel-${tab.key}`}
+            id={`tab-${tab.key}`}
           >
             {tab.label}
           </button>
@@ -312,6 +316,8 @@ export default function AdminAlumniGivingPage() {
             <button
               onClick={() => setShowCreate(true)}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+              aria-label="Create new giving item"
+              data-testid="create-item-btn"
             >
               <Plus className="w-4 h-4" />
               Create Item
@@ -659,15 +665,15 @@ export default function AdminAlumniGivingPage() {
           </div>
 
           {queueLoading ? (
-            <div className="text-center py-12 text-gray-500">Loading queue...</div>
+            <div className="text-center py-12 text-gray-500" aria-live="polite" aria-busy="true" role="status" data-testid="queue-loading">Loading queue...</div>
           ) : !queue || queue.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg border">
-              <ClipboardCheck className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+            <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg border" data-testid="queue-empty">
+              <ClipboardCheck className="w-10 h-10 text-gray-400 mx-auto mb-3" aria-hidden="true" />
               <p>No contributions in the queue.</p>
               <p className="text-sm mt-1">All caught up!</p>
             </div>
           ) : (
-            <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border shadow-sm overflow-hidden" data-testid="admin-queue-table">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">

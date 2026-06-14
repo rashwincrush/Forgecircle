@@ -33,10 +33,10 @@ export default function AlumniGivingPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
+    <div className="max-w-5xl mx-auto px-4 py-10" data-testid="alumni-giving-page">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Alumni Giving</h1>
+          <h1 className="text-2xl font-bold text-gray-900" id="alumni-giving-heading">Alumni Giving</h1>
           <p className="text-gray-600 mt-1">
             {isAdminLike
               ? 'Manage giving campaigns and verify contributions.'
@@ -47,16 +47,20 @@ export default function AlumniGivingPage() {
           <Link
             to="/alumni-giving/my-contributions"
             className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+            aria-label="My Contributions"
+            data-testid="my-contributions-link"
           >
-            My Contributions <ArrowRight className="w-4 h-4" />
+            My Contributions <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         )}
         {isAdminLike && (
           <Link
             to="/admin/alumni-giving"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+            aria-label="Admin: Giving and Contributions"
+            data-testid="admin-giving-link"
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             Giving & Contributions
           </Link>
         )}
@@ -96,7 +100,7 @@ export default function AlumniGivingPage() {
 
       {/* Items list */}
       {isLoading ? (
-        <div className="space-y-4">
+        <div className="space-y-4" aria-live="polite" aria-busy="true" role="status" data-testid="giving-items-loading">
           {[1, 2].map((i) => (
             <div key={i} className="bg-white rounded-lg border shadow-sm p-5 animate-pulse">
               <div className="h-5 bg-gray-200 rounded w-1/3 mb-2" />
@@ -105,8 +109,8 @@ export default function AlumniGivingPage() {
           ))}
         </div>
       ) : !items || items.length === 0 ? (
-        <div className="bg-white rounded-lg border shadow-sm p-10 text-center">
-          <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+        <div className="bg-white rounded-lg border shadow-sm p-10 text-center" data-testid="giving-items-empty">
+          <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" aria-hidden="true" />
           <p className="text-gray-900 font-medium mb-1">No active giving campaigns</p>
           <p className="text-gray-500 text-sm">
             Check back later for new opportunities to contribute to your institution.
@@ -132,7 +136,7 @@ export default function AlumniGivingPage() {
                       </span>
                       {item.ends_at && new Date(item.ends_at) < new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && (
                         <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700">
-                          <Calendar className="w-3 h-3" />
+                          <Calendar className="w-3 h-3" aria-hidden="true" />
                           Ends soon
                         </span>
                       )}
@@ -150,7 +154,15 @@ export default function AlumniGivingPage() {
                           </span>
                           <span>{pct}%</span>
                         </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div
+                          className="w-full bg-gray-200 rounded-full h-2"
+                          role="progressbar"
+                          aria-valuenow={pct}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`Funding progress: ${pct}%`}
+                          data-testid={`progress-${item.id}`}
+                        >
                           <div
                             className="bg-blue-600 h-2 rounded-full transition-all"
                             style={{ width: `${pct}%` }}
@@ -175,14 +187,16 @@ export default function AlumniGivingPage() {
                           ? 'bg-blue-600 text-white hover:bg-blue-700'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
+                      aria-label={isEligibleContributor ? `Contribute to ${item.title}` : `View details for ${item.title}`}
+                      data-testid={`item-action-${item.id}`}
                     >
                       {isEligibleContributor ? (
                         <>
-                          Contribute <ArrowRight className="w-4 h-4" />
+                          Contribute <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </>
                       ) : (
                         <>
-                          <Eye className="w-4 h-4" /> View Details
+                          <Eye className="w-4 h-4" aria-hidden="true" /> View Details
                         </>
                       )}
                     </Link>
