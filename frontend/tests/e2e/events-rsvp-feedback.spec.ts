@@ -95,14 +95,15 @@ test.describe('Events RSVP & Feedback', () => {
     await page.goto(`${BASE_URL}/events`);
     await page.waitForTimeout(3000);
 
-    const firstEventLink = page.locator('a[href^="/events/"]').first();
-    if (await firstEventLink.count() === 0) {
+    // Event cards use onClick handlers, not <a> links; look for article cards
+    const firstEventCard = page.locator('article[aria-label^="Event:"]').first();
+    if (await firstEventCard.count() === 0) {
       console.log('SKIP: No events found on list page');
       expect(true).toBe(true);
       return;
     }
 
-    await firstEventLink.click();
+    await firstEventCard.click();
     await page.waitForTimeout(3000);
 
     const url = page.url();
