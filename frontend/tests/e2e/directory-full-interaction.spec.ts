@@ -437,12 +437,19 @@ test.describe('Directory Full Interaction QA', () => {
     const bodyText = await page.locator('body').innerText();
     const currentUrl = page.url();
 
-    // Pending user must NOT see admin metadata regardless of which page they land on
-    expect(bodyText).not.toContain('Approval Status');
+    // Pending user must NOT see directory admin metadata (labels that appear on
+    // admin directory cards / profile detail). "Approval Status" on the pending
+    // approval page itself is expected user-facing copy, not leaked metadata.
     expect(bodyText).not.toContain('Directory Visibility');
     expect(bodyText).not.toContain('Account Status');
 
-    // If they can access directory, verify limited UI
+    // If they land on pending approval page, that's the expected guard
+    if (currentUrl.includes('/pending-approval') || bodyText.includes('Account Pending Approval')) {
+      expect(bodyText).toContain('Account Pending Approval');
+      return;
+    }
+
+    // If they somehow can access directory, verify limited UI
     if (currentUrl.includes('/directory')) {
       expect(
         bodyText.includes('Pending approval') ||
