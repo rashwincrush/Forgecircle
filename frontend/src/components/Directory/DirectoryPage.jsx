@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import ChipBar from './ChipBar';
 import DirectoryGrid from './DirectoryGrid';
@@ -24,6 +24,7 @@ export default function DirectoryPage() {
   // Sort & Filters
   const [sortBy, setSortBy] = useState('full_name,asc');
   const [showFilters, setShowFilters] = useState(false);
+  const filterButtonRef = useRef<HTMLButtonElement | null>(null);
   const [filters, setFilters] = useState({
     graduation_year: '',
     department: '',
@@ -267,6 +268,18 @@ export default function DirectoryPage() {
     return () => clearTimeout(t);
   }, [searchTerm]);
 
+  // Close filter drawer on Escape key and return focus to trigger button
+  useEffect(() => {
+    if (!showFilters) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeFilters();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [showFilters]);
+
   // Reset pagination when tab changes; also reload profiles
   useEffect(() => {
     setCurrentPage(1);
@@ -289,6 +302,13 @@ export default function DirectoryPage() {
 
   const handleFilterChange = useCallback((nextFilter) => {
     setActiveFilter(nextFilter);
+  }, []);
+
+  const closeFilters = useCallback(() => {
+    setShowFilters(false);
+    setTimeout(() => {
+      filterButtonRef.current?.focus();
+    }, 0);
   }, []);
 
   // Merge profiles with relationship state
@@ -506,6 +526,7 @@ export default function DirectoryPage() {
 
             <div className="flex items-center gap-3">
               <button
+                ref={filterButtonRef}
                 type="button"
                 onClick={() => setShowFilters(true)}
                 className="inline-flex items-center justify-center gap-2 min-h-[52px] rounded-xl border-2 border-white/40 bg-white/95 backdrop-blur-sm px-5 py-3 text-sm font-semibold text-slate-700 shadow-lg hover:bg-white hover:border-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-600"
@@ -720,15 +741,15 @@ export default function DirectoryPage() {
       {/* Filters drawer */}
       {showFilters && (
         <>
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40" onClick={() => setShowFilters(false)} aria-hidden="true"></div>
-          <div className="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl z-50 overflow-hidden">
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40" onClick={closeFilters} aria-hidden="true"></div>
+          <div data-testid="filter-drawer" className="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl z-50 overflow-hidden">
             <div className="flex h-full flex-col">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-slate-200 p-4">
                 <h2 className="text-xl font-semibold text-slate-900">Filter directory</h2>
-                <button 
+                <button
                   type="button"
-                  onClick={() => setShowFilters(false)} 
+                  onClick={closeFilters}
                   className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                   aria-label="Close filters"
                 >
@@ -825,7 +846,7 @@ export default function DirectoryPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setShowFilters(false); setCurrentPage(1); }}
+                    onClick={() => { closeFilters(); setCurrentPage(1); }}
                     className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-medium shadow-sm hover:from-ocean-600 hover:to-ocean-700 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                   >
                     Apply Filters

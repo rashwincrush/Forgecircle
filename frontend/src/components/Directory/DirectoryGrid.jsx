@@ -60,8 +60,9 @@ function DirectoryGrid({ items = [], meId, currentTab = 'all', onChanged, compac
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 page-enter">
       {items.map((profile, index) => (
-        <div 
-          key={profile.id} 
+        <div
+          key={profile.id}
+          data-testid="directory-card"
           className={`card-enter stagger-${Math.min(index + 1, 8)}`}
           style={{ animationFillMode: 'forwards', opacity: 0 }}
         >

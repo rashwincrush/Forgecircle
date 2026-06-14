@@ -298,14 +298,15 @@ test.describe('Directory Full Interaction QA', () => {
     await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
     await goToDirectory(page);
 
-    // Wait for cards to load
-    await page.waitForTimeout(1500);
-    const viewButtons = await page.locator('button[aria-label*="View"]').all();
-    if (viewButtons.length === 0) {
+    // Wait for cards to load using data-testid
+    await page.waitForSelector('[data-testid="directory-card"]', { timeout: 5000 });
+    const cards = await page.locator('[data-testid="directory-card"]').all();
+    if (cards.length === 0) {
       test.skip(true, 'No directory cards found');
       return;
     }
-    await viewButtons[0].click();
+    // Click the first card to open profile detail
+    await cards[0].click();
     await page.waitForTimeout(1000);
 
     // On profile detail, look for Connect, Message, or Pending button
@@ -380,10 +381,23 @@ test.describe('Directory Full Interaction QA', () => {
     await goToDirectory(page);
 
     await page.locator('[aria-label="Open filters"]').click();
-    await expect(page.locator('[aria-label="Close filters"]')).toBeVisible();
+    await expect(page.locator('[data-testid="filter-drawer"]')).toBeVisible();
     await page.locator('[aria-label="Close filters"]').click();
     await page.waitForTimeout(500);
-    await expect(page.locator('[aria-label="Close filters"]')).toBeHidden();
+    await expect(page.locator('[data-testid="filter-drawer"]')).toBeHidden();
+  });
+
+  test('filter drawer closes on Escape key', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
+    await goToDirectory(page);
+
+    await page.locator('[aria-label="Open filters"]').click();
+    await expect(page.locator('[data-testid="filter-drawer"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    await expect(page.locator('[data-testid="filter-drawer"]')).toBeHidden();
   });
 
   test('loading state has role=status', async ({ page }) => {
