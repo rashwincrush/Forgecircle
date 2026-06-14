@@ -1,0 +1,3 @@
+# .fados/runs/ folder
+# This file ensures the runs/ directory exists in git.
+# Run artifacts are gitignored; only this .keep file is committed.

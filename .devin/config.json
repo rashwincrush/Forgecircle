@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(.fados/**)",
+      "Exec(git status)",
+      "Exec(git diff)",
+      "Exec(npm run build)",
+      "Exec(npx playwright test)"
+    ],
+    "deny": [
+      "Write(**/.env*)",
+      "Write(**/*.lock)",
+      "Write(frontend/tests/e2e/_canonical-accounts.ts)",
+      "Write(frontend/src/**)",
+      "Write(supabase/migrations/**)",
+      "Exec(rm -rf*)",
+      "Exec(git push*)",
+      "Exec(git reset*)",
+      "Exec(git checkout -f*)",
+      "Exec(git clean)",
+      "Exec(git checkout --)",
+      "Exec(git restore)",
+      "Exec(git stash)",
+      "Exec(supabase)",
+      "Exec(psql)",
+      "Exec(vercel)",
+      "Exec(gh)",
+      "Exec(sudo)"
+    ],
+    "ask": [
+      "Write(frontend/src/**)",
+      "Write(supabase/migrations/**)",
+      "Exec(git commit*)",
+      "Exec(npm install)",
+      "Exec(pnpm install)",
+      "Exec(yarn install)",
+      "Exec(npm update)",
+      "Exec(pnpm update)",
+      "Exec(yarn upgrade)"
+    ]
+  }
+}
