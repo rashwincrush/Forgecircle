@@ -29,7 +29,17 @@ const Navigation = () => {
   const location = useLocation();
   const { signOut, getUserRole, profile, hasPermission, isAdmin } = useAuth();
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isActive = (path) => {
+    if (location.pathname === path || location.pathname.startsWith(path + '/')) return true;
+    // Orphan route mappings for sidebar highlight
+    if (path === '/jobs' && location.pathname === '/my-applications') return true;
+    if (path === '/profile' && (
+      location.pathname === '/profile' ||
+      location.pathname.startsWith('/profile/') ||
+      location.pathname === '/settings/notifications'
+    )) return true;
+    return false;
+  };
 
   const { data: featureFlags } = useFeatureFlags();
 
@@ -44,8 +54,10 @@ const Navigation = () => {
     { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
     { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
     { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
-    // Admin Settings is the only admin entry in the sidebar
-    // All other admin pages are accessible through Admin Settings
+    { path: '/profile', label: 'Profile Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null, section: 'bottom' },
+    { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: null, section: 'bottom', adminOnly: true },
+    { path: '/admin/support', label: 'Support Queue', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: null, section: 'bottom', adminOnly: true },
+    { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'alumni_giving_enabled', section: 'bottom', adminOnly: true },
   ];
 
   // Filter menu items based on user's permissions and feature flags
@@ -55,6 +67,11 @@ const Navigation = () => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
       if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(role)) return false;
       if (item.flag && !featureFlags?.[item.flag]) return false;
+      if (item.adminOnly) {
+        if (!isAdmin) return false;
+        // Preserve existing behavior: hide admin settings when admin_console_enabled is explicitly false
+        if ((item.path === '/admin/settings' || item.path === '/admin/support') && featureFlags?.admin_console_enabled === false) return false;
+      }
       return hasPermission(item.permission);
     });
   };
@@ -92,7 +109,7 @@ const Navigation = () => {
         </div>
 
         <nav aria-label="Main navigation" data-testid="desktop-main-nav" className="flex-1 px-4 py-6 space-y-1">
-          {getMenuItems().map((item) => {
+          {getMenuItems().filter(item => !item.section).map((item) => {
             const Icon = item.icon;
             return (
               <Link
@@ -117,45 +134,28 @@ const Navigation = () => {
         </nav>
 
         <div className="p-4 border-t border-ocean-200">
-          {hasPermission('access:profile_settings') && (
-            <Link
-              to="/profile"
-              className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-            >
-              <CogIcon className="w-5 h-5 mr-3" />
-              Profile Settings
-            </Link>
-          )}
-          {isAdmin && featureFlags?.admin_console_enabled !== false && (
-            <>
+          {getMenuItems().filter(item => item.section === 'bottom').map((item) => {
+            const Icon = item.icon;
+            return (
               <Link
-                to="/admin/settings"
-                data-testid="nav-admin-settings"
-                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                key={item.path}
+                to={item.path}
+                data-testid={item.testId}
+                aria-current={isActive(item.path) ? 'page' : undefined}
+                className={`
+                  group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 relative min-h-[44px] mb-2
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
+                  ${isActive(item.path)
+                    ? 'nav-active text-white'
+                    : 'text-gray-700 hover:bg-ocean-50 hover:text-ocean-700'
+                  }
+                `}
               >
-                <ShieldCheckIcon className="w-5 h-5 mr-3" />
-                Admin Settings
+                <Icon className="w-5 h-5 mr-3 flex-shrink-0" />
+                {item.label}
               </Link>
-              <Link
-                to="/admin/support"
-                data-testid="nav-admin-support"
-                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-              >
-                <TicketIcon className="w-5 h-5 mr-3" />
-                Support Queue
-              </Link>
-            </>
-          )}
-          {isAdmin && featureFlags?.alumni_giving_enabled && (
-            <Link
-              to="/admin/alumni-giving"
-              data-testid="nav-admin-alumni-giving"
-              className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-            >
-              <ClipboardDocumentCheckIcon className="w-5 h-5 mr-3" />
-              Giving & Contributions
-            </Link>
-          )}
+            );
+          })}
           <button
             onClick={handleLogout}
             data-testid="desktop-logout-button"
@@ -194,7 +194,7 @@ const Navigation = () => {
             <Logo className="h-12 w-auto" alt="Forgecircle" />
           </div>
           <nav aria-label="Main navigation" data-testid="mobile-main-nav" className="flex-1 overflow-y-auto p-3 space-y-1">
-            {getMenuItems().map((item) => {
+            {getMenuItems().filter(item => !item.section).map((item) => {
               const Icon = item.icon;
               return (
                 <Link
@@ -213,49 +213,24 @@ const Navigation = () => {
             })}
           </nav>
           <div className="p-4 border-t space-y-2">
-            {hasPermission('access:profile_settings') && (
-              <Link
-                to="/profile"
-                onClick={() => setOpen(false)}
-                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
-              >
-                <CogIcon className="w-5 h-5 mr-3" />
-                Profile Settings
-              </Link>
-            )}
-            {isAdmin && featureFlags?.admin_console_enabled !== false && (
-              <>
+            {getMenuItems().filter(item => item.section === 'bottom').map((item) => {
+              const Icon = item.icon;
+              return (
                 <Link
-                  to="/admin/settings"
-                  data-testid="nav-admin-settings"
+                  key={item.path}
+                  to={item.path}
+                  data-testid={item.testId}
                   onClick={() => setOpen(false)}
-                  className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
+                  aria-current={isActive(item.path) ? 'page' : undefined}
+                  className={`block rounded-md px-3 py-2 min-h-[44px] ${isActive(item.path) ? 'bg-ocean-50 text-ocean-700' : 'hover:bg-gray-50'}`}
                 >
-                  <ShieldCheckIcon className="w-5 h-5 mr-3" />
-                  Admin Settings
+                  <div className="flex items-center">
+                    <Icon className="w-5 h-5 mr-3" />
+                    <span>{item.label}</span>
+                  </div>
                 </Link>
-                <Link
-                  to="/admin/support"
-                  data-testid="nav-admin-support"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
-                >
-                  <TicketIcon className="w-5 h-5 mr-3" />
-                  Support Queue
-                </Link>
-              </>
-            )}
-            {isAdmin && featureFlags?.alumni_giving_enabled && (
-              <Link
-                to="/admin/alumni-giving"
-                data-testid="nav-mobile-admin-alumni-giving"
-                onClick={() => setOpen(false)}
-                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
-              >
-                <ClipboardDocumentCheckIcon className="w-5 h-5 mr-3" />
-                Giving & Contributions
-              </Link>
-            )}
+              );
+            })}
             <button
               onClick={() => { setOpen(false); handleLogout(); }}
               data-testid="mobile-logout-button"

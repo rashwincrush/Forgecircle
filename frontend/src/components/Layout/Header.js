@@ -23,6 +23,10 @@ import { PRODUCT_TAGLINE } from '../../constants/branding';
  */
 const RoleQuickAction = ({ userRole }) => {
   const navigate = useNavigate();
+  const { isBlocked, isReadOnlyAccount } = useAuth();
+
+  // Hide quick actions for blocked or read-only users
+  if (isBlocked || isReadOnlyAccount) return null;
 
   // Define role-specific quick actions
   const quickActions = {

@@ -200,6 +200,24 @@ function AppContent() {
     </div>
   );
 
+  // Employer-restricted route notice
+  const EmployerRestrictedNotice = ({ feature, redirectTo, redirectLabel }) => (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center bg-gradient-to-br from-ocean-50 to-ocean-100 p-6">
+      <div className="max-w-md w-full px-6 py-8 bg-white shadow-md rounded-lg text-center">
+        <h2 className="text-2xl font-bold text-gray-900">{feature} Not Available</h2>
+        <p className="mt-2 text-gray-600">
+          This feature is not available for employer accounts. Explore the areas of the platform designed for your role.
+        </p>
+        <button
+          onClick={() => navigate(redirectTo, { replace: true })}
+          className="mt-6 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ocean-500"
+        >
+          {redirectLabel}
+        </button>
+      </div>
+    </div>
+  );
+
   // Check if user is rejected - if so, we'll only render the RejectionPage
   const { isRejected } = rejectionStatus;
   const showReadOnlyBanner = !loading && !!profile && isReadOnlyAccount;
@@ -359,7 +377,7 @@ function AppContent() {
                   path="/mentorship"
                   element={
                     getUserRole() === 'employer'
-                      ? <Navigate to="/jobs" replace />
+                      ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" />
                       : (
                         <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
                           <MentorshipLayout />
@@ -371,7 +389,7 @@ function AppContent() {
                   path="/mentorship/info"
                   element={
                     getUserRole() === 'employer'
-                      ? <Navigate to="/jobs" replace />
+                      ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" />
                       : (
                         <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
                           <MentorshipInfo />
@@ -387,10 +405,10 @@ function AppContent() {
                 <Route path="/mentorship/me" element={<Navigate to="/mentorship?tab=mentee" replace />} />
                 <Route path="/mentorship/my-mentorships" element={<Navigate to="/mentorship?tab=mentee" replace />} />
                 {/* Standalone mentor profile routes (outside hub) */}
-                <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
-                <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentee" replace />} />
-                <Route path="/mentorship/mentor/:id" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute>} />
-                <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <Navigate to="/jobs" replace /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
+                <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
+                <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentee" replace />} />
+                <Route path="/mentorship/mentor/:id" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute>} />
+                <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
               </>
             )}
             {!isEnabled('mentorship_enabled') && (
@@ -402,7 +420,7 @@ function AppContent() {
                   path="/groups/*"
                   element={
                     getUserRole() === 'employer'
-                      ? <Navigate to="/events" replace />
+                      ? <EmployerRestrictedNotice feature="Groups" redirectTo="/events" redirectLabel="Go to Events" />
                       : (
                           <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
                             <GroupsPage />
@@ -414,7 +432,7 @@ function AppContent() {
                   path="/groups/:id/manage"
                   element={
                     getUserRole() === 'employer'
-                      ? <Navigate to="/events" replace />
+                      ? <EmployerRestrictedNotice feature="Groups" redirectTo="/events" redirectLabel="Go to Events" />
                       : (
                           <ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
                             <RequireGroupAdmin>

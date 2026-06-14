@@ -202,10 +202,8 @@
    COMPONENTS LAYER
    ============================================ */
 @layer components {
-  /* Navigation active state */
-  .nav-active {
-    @apply bg-ocean-600 text-white font-semibold;
-  }
+  /* Navigation active state — consolidated in App.css for gradient + left border */
+  /* .nav-active definition removed from here to avoid conflict with App.css */
 
   /* Typography */
   .h1-fluid { @apply text-fluid-h1 font-semibold text-gray-900; }

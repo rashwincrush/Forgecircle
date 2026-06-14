@@ -131,6 +131,7 @@
 .nav-active {
   background: linear-gradient(135deg, var(--ocean-500), var(--ocean-600));
   color: white;
+  font-weight: 600;
 }
 
 .nav-active::before {
