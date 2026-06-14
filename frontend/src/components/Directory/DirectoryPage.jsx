@@ -24,7 +24,7 @@ export default function DirectoryPage() {
   // Sort & Filters
   const [sortBy, setSortBy] = useState('full_name,asc');
   const [showFilters, setShowFilters] = useState(false);
-  const filterButtonRef = useRef<HTMLButtonElement | null>(null);
+  const filterButtonRef = useRef(null);
   const [filters, setFilters] = useState({
     graduation_year: '',
     department: '',
@@ -271,7 +271,7 @@ export default function DirectoryPage() {
   // Close filter drawer on Escape key and return focus to trigger button
   useEffect(() => {
     if (!showFilters) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         closeFilters();
       }
