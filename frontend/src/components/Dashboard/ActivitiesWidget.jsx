@@ -1,20 +1,22 @@
 import { useEffect, useState, memo } from "react";
 import { supabase } from "../../utils/supabase";
-import { 
-  CalendarIcon, 
-  BriefcaseIcon, 
-  UserGroupIcon, 
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  CalendarIcon,
+  BriefcaseIcon,
+  UserGroupIcon,
   AcademicCapIcon,
   ClockIcon
 } from '@heroicons/react/24/outline';
 
 function ActivitiesWidget() {
+  const { user } = useAuth();
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
-    
+
     const refetch = async () => {
       const { data, error } = await supabase.rpc('get_recent_activity', { p_limit: 5 });
       if (!isMounted) return;
@@ -32,30 +34,45 @@ function ActivitiesWidget() {
 
     refetch();
 
-    const tables = [
-      "event_attendees",
-      "job_applications",
-      "connections",
-      "group_members",
-      "mentorships",
-    ];
+    // Row-level realtime filters where the user column is unambiguous.
+    // connections (requester_id/recipient_id) and mentorships (mentor_id/mentee_id)
+    // are omitted from row filters because they require OR-logic that a single
+    // realtime filter cannot express. The RPC itself is safely scoped to auth.uid().
+    const uid = user?.id;
+    const channels = [];
 
-    const channels = tables.map((t) =>
-      supabase
-        .channel(`realtime:${t}`)
+    const subscribe = (table, filter) => {
+      const ch = supabase
+        .channel(`realtime:${table}${uid ? ':' + uid.slice(0, 8) : ''}`)
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: t },
+          { event: "*", schema: "public", table, filter },
           () => refetch()
         )
-        .subscribe()
-    );
+        .subscribe();
+      channels.push(ch);
+    };
+
+    if (uid) {
+      subscribe("event_attendees", `user_id=eq.${uid}`);
+      subscribe("job_applications", `applicant_id=eq.${uid}`);
+      subscribe("group_members", `user_id=eq.${uid}`);
+      // connections and mentorships left unfiltered due to dual-sided ownership;
+      // the RPC already enforces auth.uid() scoping.
+      subscribe("connections", undefined);
+      subscribe("mentorships", undefined);
+    } else {
+      // Fallback: subscribe without filters if no user id (should not happen in practice)
+      ["event_attendees", "job_applications", "connections", "group_members", "mentorships"].forEach((t) =>
+        subscribe(t, undefined)
+      );
+    }
 
     return () => {
       isMounted = false;
       channels.forEach((ch) => supabase.removeChannel(ch));
     };
-  }, []);
+  }, [user?.id]);
 
   const getActivityConfig = (type) => {
     const configs = {

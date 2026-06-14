@@ -267,7 +267,7 @@ export function WelcomeGuide({ className = '' }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-              <span className="text-lg">👋</span>
+              <span className="text-lg" role="img" aria-label="Waving hand">👋</span>
             </div>
             <div>
               <h2 className="font-semibold text-lg">Complete your profile</h2>
