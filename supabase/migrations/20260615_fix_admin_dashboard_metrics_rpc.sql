@@ -16,6 +16,12 @@ DECLARE
   v_jobs_posted_this_month bigint;
   v_pending_job_approvals bigint;
   v_new_alumni_this_week bigint;
+  -- Backward-compatible keys for useAnalytics.js
+  v_active_users bigint;
+  v_jobs_posted bigint;
+  v_applications_30d bigint;
+  v_events_published bigint;
+  v_groups_public bigint;
   v_result json;
 BEGIN
   -- Admin role check
@@ -66,7 +72,37 @@ BEGIN
     AND created_at > now() - interval '7 days'
     AND is_deleted = false;
 
+  -- 7. Backward-compatible: Active Users (online or seen in last 30 min)
+  SELECT COUNT(DISTINCT id) INTO v_active_users
+  FROM public.profiles
+  WHERE is_online = true
+  OR last_seen > now() - interval '30 minutes';
+
+  -- 8. Backward-compatible: Jobs Posted (active + approved)
+  SELECT COUNT(*) INTO v_jobs_posted
+  FROM public.jobs
+  WHERE status = 'active'
+    AND approval_status = 'approved';
+
+  -- 9. Backward-compatible: Applications (last 30 days)
+  SELECT COUNT(*) INTO v_applications_30d
+  FROM public.job_applications
+  WHERE created_at > now() - interval '30 days';
+
+  -- 10. Backward-compatible: Events Published (approved)
+  SELECT COUNT(*) INTO v_events_published
+  FROM public.events
+  WHERE status = 'published'
+    AND approval_status = 'approved';
+
+  -- 11. Backward-compatible: Public Groups (approved)
+  SELECT COUNT(*) INTO v_groups_public
+  FROM public.groups
+  WHERE visibility = 'public'
+    AND approval_status = 'approved';
+
   -- Build result JSON with keys matching AdminDashboard.js exactly
+  -- PLUS backward-compatible keys for useAnalytics.js
   v_result := json_build_object(
     'total_alumni', v_total_alumni,
     'pending_user_approvals', v_pending_user_approvals,
@@ -74,6 +110,14 @@ BEGIN
     'jobs_posted_this_month', v_jobs_posted_this_month,
     'pending_job_approvals', v_pending_job_approvals,
     'new_alumni_this_week', v_new_alumni_this_week,
+    -- Backward-compatible keys
+    'active_users', v_active_users,
+    'jobs_posted', v_jobs_posted,
+    'applications_30d', v_applications_30d,
+    'events_published', v_events_published,
+    'groups_public', v_groups_public,
+    'mentorships_active', v_active_mentorships,
+    'user_approvals_pending', v_pending_user_approvals,
     'fetched_at', now()
   );
 
