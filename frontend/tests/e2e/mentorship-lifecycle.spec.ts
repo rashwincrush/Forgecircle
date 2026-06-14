@@ -14,7 +14,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 
 // Test account credentials (override via env in CI)
 // NOTE: The remote dev DB only has one active account (ashwinproject2024@gmail.com)

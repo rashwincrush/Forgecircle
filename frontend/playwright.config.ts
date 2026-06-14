@@ -20,6 +20,14 @@ export default defineConfig({
   workers: 1,
   reporter: 'line',
   globalSetup: require.resolve('./tests/e2e/mentorship/global-setup.ts'),
+  webServer: !process.env.PRODUCTION_E2E_BASE_URL
+    ? {
+        command: 'npm run start',
+        url: 'http://localhost:3000',
+        reuseExistingServer: true,
+        timeout: 120000,
+      }
+    : undefined,
   use: {
     baseURL,
     trace: 'on-first-retry',
