@@ -20,6 +20,8 @@ export const CANONICAL_ACCOUNTS = {
   alumniTwo:   { email: 'forgeashtech924@gmail.com',        role: 'alumni',      label: 'Alumni Two' },
   studentTwo:  { email: 'forgeashtechnologies@gmail.com',   role: 'student',     label: 'Student Two' },
   alumniAdmin: { email: 'rashwin.kumar0120@gmail.com',      role: 'admin',       label: 'Alumni three - Admin' },
+  alumniPending: { email: 'alumni.pending@forgecircle.in',   role: 'alumni',      label: 'Alumni Pending' },
+  alumniRejected: { email: 'alumni.rejected@forgecircle.in',  role: 'alumni',      label: 'Alumni Rejected' },
 } as const;
 
 /** Resend-configured domain for additional test accounts */

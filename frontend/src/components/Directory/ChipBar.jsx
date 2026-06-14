@@ -67,6 +67,7 @@ export default function ChipBar({ counts, active, onChange, showEmployers = fals
       <div className="relative inline-flex items-stretch">
         <button
           type="button"
+          data-testid={`chip-${groupId}`}
           aria-pressed={isActive}
           aria-expanded={isOpen}
           className={`min-h-[40px] px-5 py-2 rounded-xl border-2 font-semibold text-sm flex items-center gap-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-600 ${baseClasses}`}

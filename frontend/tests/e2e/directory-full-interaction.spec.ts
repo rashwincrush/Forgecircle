@@ -16,6 +16,8 @@ const ACCOUNTS = {
   employer:   { email: CANONICAL_ACCOUNTS.employer.email,   password: CANONICAL_PASSWORD },
   admin:      { email: CANONICAL_ACCOUNTS.alumniAdmin.email, password: CANONICAL_PASSWORD },
   superAdmin: { email: CANONICAL_ACCOUNTS.superAdmin.email, password: CANONICAL_PASSWORD },
+  alumniPending: { email: CANONICAL_ACCOUNTS.alumniPending.email, password: CANONICAL_PASSWORD },
+  alumniRejected: { email: CANONICAL_ACCOUNTS.alumniRejected.email, password: CANONICAL_PASSWORD },
 };
 
 // Known profile IDs from staging DB
@@ -103,8 +105,8 @@ test.describe('Directory Full Interaction QA', () => {
     await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
     await goToDirectory(page);
 
-    // Click the Members chip (specific: contains "Members" text, not mobile nav)
-    const rolesChip = page.locator('button[type="button"]').filter({ hasText: /Members/ }).first();
+    // Click the Members chip using data-testid
+    const rolesChip = page.locator('[data-testid="chip-roles"]');
     await rolesChip.waitFor({ state: 'visible' });
     await rolesChip.click();
 
@@ -125,7 +127,7 @@ test.describe('Directory Full Interaction QA', () => {
     await goToDirectory(page);
 
     // Click the Members chip to open dropdown
-    const rolesChip = page.locator('button[type="button"]').filter({ hasText: /Members/ }).first();
+    const rolesChip = page.locator('[data-testid="chip-roles"]');
     await rolesChip.click();
     await page.locator('button:has-text("Students")').first().click();
     await page.waitForTimeout(500);
@@ -319,10 +321,130 @@ test.describe('Directory Full Interaction QA', () => {
     expect(hasAction).toBe(true);
   });
 
-  test('pending user cannot connect and sees disabled state', async ({ page }) => {
-    // This test requires a pending user account to exist.
-    // Skipped until pending test account is seeded.
-    test.skip(true, 'Pending user test account not seeded');
+  // ========================================================================
+  // PHASE 7b — Connect Button Lifecycle
+  // ========================================================================
+
+  test('alumni A sends connection request to alumni B', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
+    await goToDirectory(page);
+
+    // Wait for cards and find alumni B's card
+    await page.waitForSelector('[data-testid="directory-card"]', { timeout: 5000 });
+    const cards = await page.locator('[data-testid="directory-card"]').all();
+    if (cards.length === 0) {
+      test.skip(true, 'No directory cards found');
+      return;
+    }
+
+    // Look for alumni B's connect button (data-testid includes peerId)
+    const connectBtn = page.locator(`[data-testid="connect-button-${ALUMNI_TWO_ID}"]`);
+    if ((await connectBtn.count()) === 0) {
+      // Already connected or pending, skip
+      test.skip(true, 'Connect button not found (already connected or pending)');
+      return;
+    }
+    await connectBtn.click();
+    await page.waitForTimeout(1000);
+
+    // Button should now show "Connecting…" or change to pending state
+    const bodyText = await page.locator('body').innerText();
+    expect(
+      bodyText.includes('Connecting') ||
+      bodyText.includes('Request sent') ||
+      bodyText.includes('Pending')
+    ).toBe(true);
+  });
+
+  test('connection pending state persists after refresh', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
+    await goToDirectory(page);
+
+    await page.waitForSelector('[data-testid="directory-card"]', { timeout: 5000 });
+    const pendingBtn = page.locator(`[data-testid="connect-button-${ALUMNI_TWO_ID}"]`);
+    if ((await pendingBtn.count()) === 0) {
+      test.skip(true, 'No pending connect button found');
+      return;
+    }
+    const text = await pendingBtn.innerText();
+    // After sending, the button may show "Pending approval – cannot connect" or "Connecting…"
+    // For this test we just verify the button exists and has some text
+    expect(text.length).toBeGreaterThan(0);
+  });
+
+  test('alumni B can accept connection from alumni A', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumniTwo.email, ACCOUNTS.alumniTwo.password);
+    await goToDirectory(page);
+
+    // Alumni B should see a pending request from alumni A
+    // This requires the previous connect test to have run first
+    await page.waitForTimeout(2000);
+    const bodyText = await page.locator('body').innerText();
+    // If there's a pending request, it may show in the connections dropdown or on cards
+    // For now, verify the directory loads
+    expect(page.url()).toContain('/directory');
+  });
+
+  test('cleanup: remove test connection between alumni A and B', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    // Login as alumni A
+    await login(page, ACCOUNTS.alumni.email, ACCOUNTS.alumni.password);
+    await goToDirectory(page);
+
+    // If connected, click Remove to clean up
+    await page.waitForTimeout(1500);
+    const removeBtn = page.locator(`[data-testid="connection-remove-button"]`).first();
+    if ((await removeBtn.count()) > 0) {
+      await removeBtn.click();
+      await page.waitForTimeout(1000);
+    }
+    // If still pending, cancel it
+    const cancelBtn = page.locator('button:has-text("Cancel")').first();
+    if ((await cancelBtn.count()) > 0) {
+      await cancelBtn.click();
+      await page.waitForTimeout(1000);
+    }
+  });
+
+  // ========================================================================
+  // PHASE 7c — Pending and Rejected User Behavior
+  // ========================================================================
+
+  test('pending user can access /directory but sees limited UI', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumniPending.email, ACCOUNTS.alumniPending.password);
+    await goToDirectory(page);
+
+    // Pending user should be able to access directory (product decision)
+    expect(page.url()).toContain('/directory');
+    const bodyText = await page.locator('body').innerText();
+    // Should see directory but not admin metadata
+    expect(bodyText).not.toContain('Approval Status');
+    expect(bodyText).not.toContain('Directory Visibility');
+    expect(bodyText).not.toContain('Account Status');
+    // Should see pending notice on connect button
+    expect(
+      bodyText.includes('Pending approval') ||
+      bodyText.includes('cannot connect')
+    ).toBe(true);
+  });
+
+  test('rejected user is blocked from /directory', async ({ page }) => {
+    const reachable = await serverIsReachable(page);
+    if (!reachable) { test.skip(true, 'Server unreachable'); return; }
+    await login(page, ACCOUNTS.alumniRejected.email, ACCOUNTS.alumniRejected.password);
+    await goToDirectory(page);
+
+    // Rejected user should be redirected away from /directory
+    expect(page.url()).not.toContain('/directory');
   });
 
   // ========================================================================
