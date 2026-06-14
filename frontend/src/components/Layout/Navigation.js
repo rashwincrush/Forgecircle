@@ -117,13 +117,15 @@ const Navigation = () => {
         </nav>
 
         <div className="p-4 border-t border-ocean-200">
-          <Link
-            to="/profile"
-            className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-          >
-            <CogIcon className="w-5 h-5 mr-3" />
-            Profile Settings
-          </Link>
+          {hasPermission('access:profile_settings') && (
+            <Link
+              to="/profile"
+              className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 mb-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            >
+              <CogIcon className="w-5 h-5 mr-3" />
+              Profile Settings
+            </Link>
+          )}
           {isAdmin && featureFlags?.admin_console_enabled !== false && (
             <>
               <Link
