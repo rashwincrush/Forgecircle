@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useApproval } from '../hooks/useApproval';
@@ -13,6 +13,7 @@ import {
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
 import { toast } from 'react-hot-toast';
+import { captureException } from '../utils/sentry';
 import {
   ArrowLeft,
   HeartHandshake,
@@ -43,6 +44,8 @@ export default function AlumniGivingItemDetailPage() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const lastSubmitRef = useRef(0);
+  const SUBMIT_COOLDOWN_MS = 5000;
 
   const myContribution = (myContributions || []).find(
     (c) => c.giving_item_id === itemId
@@ -72,6 +75,13 @@ export default function AlumniGivingItemDetailPage() {
       return;
     }
 
+    const now = Date.now();
+    if (now - lastSubmitRef.current < SUBMIT_COOLDOWN_MS) {
+      toast.error('Please wait a few seconds before submitting again.');
+      return;
+    }
+    lastSubmitRef.current = now;
+
     setSubmitting(true);
     try {
       await submitMutation.mutateAsync({
@@ -88,6 +98,11 @@ export default function AlumniGivingItemDetailPage() {
       setIsAnonymous(false);
       setAcknowledged(false);
     } catch (err) {
+      captureException(err, {
+        component: 'AlumniGivingItemDetailPage',
+        action: 'handleSubmit',
+        extra: { itemId, amount: parseFloat(amount || 0) },
+      });
       toast.error(err?.message || 'Failed to submit contribution.');
     } finally {
       setSubmitting(false);

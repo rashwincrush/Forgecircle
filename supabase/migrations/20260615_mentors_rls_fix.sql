@@ -65,27 +65,30 @@ BEGIN
 END
 $$;
 
--- Prevent non-admins from updating status column via RLS
--- Note: The admin_update_mentor_status RPC uses SECURITY DEFINER and bypasses RLS.
--- This policy ensures direct UPDATEs to status are admin-only.
-DO $$
+-- Prevent non-admins from updating status column
+-- PostgreSQL does not support FOR COLUMN in RLS, so we use a trigger.
+CREATE OR REPLACE FUNCTION public.mentors_enforce_status_admin_only()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE schemaname = 'public'
-      AND tablename = 'mentors'
-      AND policyname = 'mentors_status_admin_only'
-  ) THEN
-    CREATE POLICY "mentors_status_admin_only"
-      ON public.mentors
-      FOR UPDATE
-      TO authenticated
-      USING (public.is_site_admin())
-      WITH CHECK (public.is_site_admin())
-      FOR COLUMN (status);
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    IF NOT public.is_site_admin() THEN
+      RAISE EXCEPTION 'Only admins can update mentor status'
+        USING ERRCODE = 'insufficient_privilege';
+    END IF;
   END IF;
-END
+  RETURN NEW;
+END;
 $$;
+
+DROP TRIGGER IF EXISTS mentors_status_guard ON public.mentors;
+CREATE TRIGGER mentors_status_guard
+  BEFORE UPDATE ON public.mentors
+  FOR EACH ROW
+  EXECUTE FUNCTION public.mentors_enforce_status_admin_only();
 
 -- Prevent deletes (admin handles status changes, not deletion)
 DO $$

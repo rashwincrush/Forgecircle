@@ -228,7 +228,7 @@ test.describe('04. Approved Mentor', () => {
   test('cannot access unrelated mentee data', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
     // Attempt to view another mentor's mentee data
-    await page.goto('http://localhost:3001/mentorship?tab=mentor&highlightRelationshipId=00000000-0000-0000-0000-000000000001');
+    await page.goto('http://localhost:3000/mentorship?tab=mentor&highlightRelationshipId=00000000-0000-0000-0000-000000000001');
     await page.waitForLoadState('networkidle');
     const bodyText = await page.locator('body').textContent() || '';
     expect(bodyText.toLowerCase()).not.toMatch(/other user|unauthorized data/i);

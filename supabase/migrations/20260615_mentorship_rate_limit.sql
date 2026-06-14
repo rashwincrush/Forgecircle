@@ -77,10 +77,12 @@ BEGIN
       USING ERRCODE = 'exclusion_violation';
   END IF;
 
-  -- Call the original request creation logic
-  -- If mentorship_request_create exists as an RPC, call it;
-  -- otherwise inline the insert logic here.
-  PERFORM public.mentorship_request_create(p_mentor_id, p_message, p_goals);
+  -- Inline the request creation logic (original RPC does not exist as standalone)
+  INSERT INTO public.mentorship_requests (
+    mentor_id, mentee_id, status, message, goals
+  ) VALUES (
+    p_mentor_id, v_user_id, 'pending', p_message, p_goals
+  );
 
   -- Increment counter
   INSERT INTO public.mentorship_rate_limits (user_id, request_count, window_start)

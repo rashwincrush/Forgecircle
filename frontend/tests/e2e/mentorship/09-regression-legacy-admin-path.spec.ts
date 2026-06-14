@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import { loginAs, logout } from './_helpers';
 
-const ADMIN_MENTOR_APPROVALS_URL = 'http://localhost:3001/admin/mentor-approvals';
+const ADMIN_MENTOR_APPROVALS_URL = 'http://localhost:3000/admin/mentor-approvals';
 
 test.describe('09. Regression — Legacy Admin Path Removal', () => {
   test.beforeEach(async ({ page }) => {
@@ -30,17 +30,17 @@ test.describe('09. Regression — Legacy Admin Path Removal', () => {
 
   test('legacy /admin/mentors route is not the workbench', async ({ page }) => {
     await loginAs(page, 'admin');
-    await page.goto('http://localhost:3001/admin/mentors');
+    await page.goto('http://localhost:3000/admin/mentors');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
     // Should not stay on the exact legacy URL
-    expect(url).not.toBe('http://localhost:3001/admin/mentors');
+    expect(url).not.toBe('http://localhost:3000/admin/mentors');
   });
 
   test('admin settings page links to canonical mentor approvals route', async ({ page }) => {
     await loginAs(page, 'admin');
-    await page.goto('http://localhost:3001/admin/settings');
+    await page.goto('http://localhost:3000/admin/settings');
     await page.waitForLoadState('networkidle');
 
     // Find and click the Mentors tab
@@ -69,7 +69,7 @@ test.describe('09. Regression — Legacy Admin Path Removal', () => {
     await loginAs(page, 'mentorApproved');
 
     // Mentor-only user trying to access mentee-only tab
-    await page.goto('http://localhost:3001/mentorship?tab=find');
+    await page.goto('http://localhost:3000/mentorship?tab=find');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
@@ -81,7 +81,7 @@ test.describe('09. Regression — Legacy Admin Path Removal', () => {
 
   test('student cannot land on mentor-only tab via URL manipulation', async ({ page }) => {
     await loginAs(page, 'studentMentee');
-    await page.goto('http://localhost:3001/mentorship?tab=mentor');
+    await page.goto('http://localhost:3000/mentorship?tab=mentor');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();

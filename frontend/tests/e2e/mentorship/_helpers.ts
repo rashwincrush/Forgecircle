@@ -7,7 +7,7 @@
 import { Page, expect } from '@playwright/test';
 import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from '../_canonical-accounts';
 
-export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 export const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 export const ACCOUNTS = {
@@ -163,6 +163,22 @@ export async function fillTextarea(page: Page, placeholderPattern: string | RegE
 /**
  * Common mentorship UI selectors / actions.
  */
+/**
+ * Check if seed data exists by attempting login with studentMentee.
+ * Returns true if login succeeds and mentor list is visible.
+ */
+export async function hasSeedData(page: Page): Promise<boolean> {
+  try {
+    await loginAs(page, 'studentMentee');
+    await goToMentorshipTab(page, 'find');
+    const bodyText = await page.locator('body').textContent() || '';
+    await logout(page);
+    return bodyText.toLowerCase().includes('find mentors') || bodyText.toLowerCase().includes('mentor');
+  } catch {
+    return false;
+  }
+}
+
 export const MENTORSHIP_SELECTORS = {
   navMentorship: '[data-testid="nav-mentorship"]',
   findMentorsTab: 'text=Find Mentors',

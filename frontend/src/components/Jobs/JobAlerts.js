@@ -76,6 +76,26 @@ const JobAlerts = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
   const [alertToDelete, setAlertToDelete] = useState(null);
+
+  // Accessibility: close modal on Escape key
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        if (showCreateForm) {
+          setShowCreateForm(false);
+          setEditingAlert(null);
+        }
+        if (alertToDelete) {
+          setAlertToDelete(null);
+        }
+      }
+    };
+    if (showCreateForm || alertToDelete) {
+      document.addEventListener('keydown', handleEsc);
+      return () => document.removeEventListener('keydown', handleEsc);
+    }
+  }, [showCreateForm, alertToDelete]);
+
   const [formData, setFormData] = useState({
     alert_name: '',
     keywords: '',
@@ -988,18 +1008,25 @@ const JobAlerts = () => {
       )}
       
       {showCreateForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-edit-alert-title"
+        >
           <div className="glass-card rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-gray-900">
+              <h2 id="create-edit-alert-title" className="text-xl font-semibold text-gray-900">
                 {editingAlert ? 'Edit Job Alert' : 'Create Job Alert'}
               </h2>
-              <button 
+              <button
+                type="button"
                 onClick={() => {
                   setShowCreateForm(false);
                   setEditingAlert(null);
                 }}
                 className="text-gray-400 hover:text-gray-600"
+                aria-label="Close dialog"
               >
                 ✕
               </button>

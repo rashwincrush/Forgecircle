@@ -37,6 +37,8 @@ const decisionButtons = [
   { key: 'cancel', label: 'Cancel', icon: Ban, color: 'bg-gray-600 hover:bg-gray-700 text-white', requiresNotes: true },
 ];
 
+const HIGH_VALUE_THRESHOLD = 10000;
+
 const tabs = [
   { key: 'items', label: 'Giving Items' },
   { key: 'queue', label: 'Verification Queue' },
@@ -68,7 +70,7 @@ const transitionableStatus = {
 export default function AdminAlumniGivingPage() {
   const { isAdmin, getUserRole, user } = useAuth();
   const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+  const canAccess = userRole === 'admin' || userRole === 'super_admin';
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const currentUserId = user?.id;
 
@@ -130,6 +132,18 @@ export default function AdminAlumniGivingPage() {
     };
     fetchData();
   }, [canAccess, showLink]);
+
+  // High-value contribution alert
+  useEffect(() => {
+    if (!queue || queue.length === 0) return;
+    const highValueCount = queue.filter((c) => parseFloat(c.amount) >= HIGH_VALUE_THRESHOLD).length;
+    if (highValueCount > 0) {
+      toast(
+        `${highValueCount} high-value contribution(s) in queue (>= ₹${HIGH_VALUE_THRESHOLD}). Review carefully.`,
+        { icon: '⚠️', duration: 5000 }
+      );
+    }
+  }, [queue]);
 
   if (!canAccess) {
     return (
@@ -330,8 +344,9 @@ export default function AdminAlumniGivingPage() {
                 <h4 className="text-lg font-bold mb-4">Create Giving Item</h4>
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+                    <label htmlFor="create-item-title" className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
                     <input
+                      id="create-item-title"
                       required
                       value={createForm.title}
                       onChange={(e) => setCreateForm((f) => ({ ...f, title: e.target.value }))}
@@ -340,8 +355,9 @@ export default function AdminAlumniGivingPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <label htmlFor="create-item-description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
                     <textarea
+                      id="create-item-description"
                       rows={3}
                       value={createForm.description}
                       onChange={(e) => setCreateForm((f) => ({ ...f, description: e.target.value }))}
@@ -657,6 +673,7 @@ export default function AdminAlumniGivingPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Filter queue by status"
             >
               {statusFilters.map((f) => (
                 <option key={f.key} value={f.key}>{f.label}</option>
@@ -678,13 +695,13 @@ export default function AdminAlumniGivingPage() {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contributor</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contributor</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -715,7 +732,14 @@ export default function AdminAlumniGivingPage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-900">
-                            {c.currency === 'INR' ? '₹' : c.currency} {c.amount}
+                            <span className="flex items-center gap-1.5">
+                              {c.currency === 'INR' ? '₹' : c.currency} {c.amount}
+                              {parseFloat(c.amount) >= HIGH_VALUE_THRESHOLD && (
+                                <span className="inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200" aria-label="High value contribution">
+                                  High Value
+                                </span>
+                              )}
+                            </span>
                           </td>
                           <td className="px-4 py-3">
                             <span className={statusClass}>

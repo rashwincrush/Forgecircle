@@ -157,7 +157,7 @@ test.describe('01. Student / Mentee', () => {
   test('cannot see another user’s mentorship data', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     // Try to access another user's mentorship via URL manipulation
-    await page.goto('http://localhost:3001/mentorship?tab=mentee&highlightRelationshipId=00000000-0000-0000-0000-000000000001');
+    await page.goto('http://localhost:3000/mentorship?tab=mentee&highlightRelationshipId=00000000-0000-0000-0000-000000000001');
     await page.waitForLoadState('networkidle');
     // Should not show other user's relationship details
     const bodyText = await page.locator('body').textContent() || '';

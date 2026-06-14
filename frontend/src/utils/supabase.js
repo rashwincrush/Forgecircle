@@ -1163,8 +1163,8 @@ export const updateGroupDetails = async (groupId, updates) => {
   return { data, error };
 };
 
-// Local helper to guard employer role for group mutations
-async function guardEmployers() {
+// Helper to guard employer role for group mutations
+export async function guardEmployers() {
   try {
     const { data: auth } = await supabase.auth.getUser();
     const uid = auth?.user?.id;

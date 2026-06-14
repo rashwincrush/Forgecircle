@@ -118,6 +118,8 @@ const GroupDetail = () => {
   const [showReportModal, setShowReportModal] = useState(false);
   // Paging
   const [hasMore, setHasMore] = useState(true);
+  const [postsCursor, setPostsCursor] = useState(null);
+  const [postsLoadingMore, setPostsLoadingMore] = useState(false);
   // Comments per post: { [postId]: { open, loading, items: [], input: '' } }
   const [comments, setComments] = useState({});
   const [memberSearch, setMemberSearch] = useState('');
@@ -180,14 +182,15 @@ const GroupDetail = () => {
         parallelPromises.push(checkMemberPresence(supabase, id, userId));
         // 3. Get my membership role
         parallelPromises.push(getMyMembership(supabase, id));
-        // 4. Check pending join request
+        // 4. Check pending join request via canonical group_members table
         parallelPromises.push(
           supabase
-            .from('group_memberships')
+            .from('group_members')
             .select('status')
             .eq('group_id', id)
             .eq('user_id', userId)
             .eq('status', 'pending')
+            .maybeSingle()
         );
       }
       
@@ -218,9 +221,9 @@ const GroupDetail = () => {
         
         if (['admin', 'owner'].includes(results[2]?.role)) adminCheck = true;
         
-        // Pending check (result[3])
+        // Pending check (result[3]) — maybeSingle returns object|null
         const pendingResult = results[3];
-        if (!pendingResult?.error && (pendingResult?.data?.length ?? 0) > 0) {
+        if (!pendingResult?.error && pendingResult?.data?.status === 'pending') {
           pendingCheck = true;
         }
       }
@@ -245,7 +248,11 @@ const GroupDetail = () => {
           if (postsFetchError) throw postsFetchError;
           if (isMountedRef.current) {
             setPosts(postsData || []);
-            setHasMore((postsData || []).length === 10);
+            const rows = postsData || [];
+            setHasMore(rows.length === 10);
+            if (rows.length > 0) {
+              setPostsCursor({ created_at: rows[rows.length - 1].created_at });
+            }
           }
         } catch (postErr) {
           if (isMountedRef.current) {
@@ -610,17 +617,24 @@ const GroupDetail = () => {
   };
 
   const loadMorePosts = async () => {
-    if (!posts.length) return;
+    if (!posts.length || postsLoadingMore) return;
     const last = posts[posts.length - 1];
+    setPostsLoadingMore(true);
     try {
       const { data, error } = await fetchGroupPosts(id, { cursor: { created_at: last.created_at }, limit: 10 });
       if (error) throw error;
       if (isMountedRef.current) {
         setPosts(prev => [...prev, ...(data || [])]);
-        setHasMore((data || []).length === 10);
+        const rows = data || [];
+        setHasMore(rows.length === 10);
+        if (rows.length > 0) {
+          setPostsCursor({ created_at: rows[rows.length - 1].created_at });
+        }
       }
     } catch (err) {
       logger.error('Error loading more posts:', err);
+    } finally {
+      setPostsLoadingMore(false);
     }
   };
   
@@ -1697,11 +1711,12 @@ const GroupDetail = () => {
                     )}
                     {hasMore && (
                       <div className="text-center">
-                        <button 
-                          onClick={loadMorePosts} 
-                          className="px-4 py-2.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 min-h-[44px]"
+                        <button
+                          onClick={loadMorePosts}
+                          disabled={postsLoadingMore}
+                          className="px-4 py-2.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 min-h-[44px] disabled:opacity-50"
                         >
-                          Load more posts
+                          {postsLoadingMore ? 'Loading...' : 'Load more posts'}
                         </button>
                       </div>
                     )}

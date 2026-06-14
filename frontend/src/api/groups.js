@@ -1,7 +1,9 @@
-import { supabase, ensureValidSession } from '../utils/supabase';
+import { supabase, ensureValidSession, guardEmployers } from '../utils/supabase';
+import { sanitizeText } from '../utils/sanitize';
 
 // Create (pending) via SECURITY DEFINER RPC
 export async function createGroup({ name, description = '', isPrivate = false, tags = [], category = null }) {
+  await guardEmployers();
   await ensureValidSession();
   const { data, error } = await supabase.rpc('create_group_and_add_admin', {
     group_name: name.trim(),
@@ -97,6 +99,7 @@ export async function setMemberRole(groupId, userId, role) {
 
 // Toggle admin-only posts (creator/group-admin/site-admin) via RPC
 export async function setAdminOnlyPosts(groupId, on) {
+	await guardEmployers();
 	const { error } = await supabase.rpc('set_group_admin_only_posts', {
 		p_group_id: groupId,
 		p_on: !!on,
@@ -106,34 +109,41 @@ export async function setAdminOnlyPosts(groupId, on) {
 
 // Archive/unarchive (site admin OR group admin)
 export async function setArchived(groupId, on) {
+  await guardEmployers();
   const { error } = await supabase.rpc('archive_group', { p_group_id: groupId });
   if (error) throw error;
 }
 
 // Posts (respect admin-only + archived in UI; RLS enforces anyway)
 export async function createPost(groupId, content, userId) {
-  const { error } = await supabase.from('group_posts').insert({ group_id: groupId, user_id: userId, content, status: 'approved' });
+  await guardEmployers();
+  const { error } = await supabase.from('group_posts').insert({ group_id: groupId, user_id: userId, content: sanitizeText(content), status: 'approved' });
   if (error) throw error;
 }
 export async function updatePost(postId, content) {
-  const { error } = await supabase.from('group_posts').update({ content }).eq('id', postId);
+  await guardEmployers();
+  const { error } = await supabase.from('group_posts').update({ content: sanitizeText(content) }).eq('id', postId);
   if (error) throw error;
 }
 export async function deletePost(postId) {
+  await guardEmployers();
   const { error } = await supabase.from('group_posts').delete().eq('id', postId);
   if (error) throw error;
 }
 
 // Comments: use group_comments (canonical) — table has (post_id, author_id, content, ...)
 export async function createComment(postId, _groupId, content, userId) {
-  const { error } = await supabase.from('group_comments').insert({ post_id: postId, author_id: userId, content });
+  await guardEmployers();
+  const { error } = await supabase.from('group_comments').insert({ post_id: postId, author_id: userId, content: sanitizeText(content) });
   if (error) throw error;
 }
 export async function updateComment(id, content) {
-  const { error } = await supabase.from('group_comments').update({ content }).eq('id', id);
+  await guardEmployers();
+  const { error } = await supabase.from('group_comments').update({ content: sanitizeText(content) }).eq('id', id);
   if (error) throw error;
 }
 export async function deleteComment(id) {
+  await guardEmployers();
   const { error } = await supabase.from('group_comments').delete().eq('id', id);
   if (error) throw error;
 }
@@ -142,6 +152,7 @@ export async function deleteComment(id) {
 // Join a group using the hardened join_group RPC.
 // Returns a membership state string: 'active' | 'pending'.
 export async function joinGroup(groupId) {
+  await guardEmployers();
   const { data, error } = await supabase.rpc('join_group', { p_group_id: groupId });
   if (error) throw error;
   return data; // expected to be 'active' or 'pending'
@@ -153,6 +164,7 @@ export async function joinGroupRpc(groupId) {
 }
 
 export async function inviteMemberByEmail(groupId, email) {
+  await guardEmployers();
   const { error } = await supabase.rpc('invite_member_by_email', { p_group_id: groupId, p_email: String(email || '').toLowerCase() });
   if (error) throw error;
 }
@@ -164,37 +176,44 @@ export async function listPendingMembers(groupId) {
 }
 
 export async function approveGroupMember(groupId, userId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('approve_group_member', { p_group_id: groupId, p_user_id: userId });
   if (error) throw error;
 }
 
 export async function rejectGroupMember(groupId, userId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('reject_group_member', { p_group_id: groupId, p_user_id: userId });
   if (error) throw error;
 }
 
 export async function setMemberRoleRpc(groupId, userId, role) {
+  await guardEmployers();
   const { error } = await supabase.rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role });
   if (error) throw error;
 }
 
 export async function removeMemberRpc(groupId, userId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId });
   if (error) throw error;
 }
 
 export async function leaveGroupRpc(groupId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('leave_group', { p_group_id: groupId });
   if (error) throw error;
 }
 
 // Lifecycle RPC helpers matching TS API
 export async function approveGroupRpc(groupId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('approve_group', { p_group_id: groupId });
   if (error) throw error;
 }
 
 export async function rejectGroupRpc(groupId, reason) {
+  await guardEmployers();
   const { error } = await supabase.rpc('reject_group', {
     p_group_id: groupId,
     p_reason: reason || null,
@@ -203,11 +222,13 @@ export async function rejectGroupRpc(groupId, reason) {
 }
 
 export async function archiveGroupRpc(groupId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('archive_group', { p_group_id: groupId });
   if (error) throw error;
 }
 
 export async function setAlumniOnly(groupId, alumniOnly) {
+	await guardEmployers();
 	const { error } = await supabase.rpc('set_group_alumni_only', {
 		p_group_id: groupId,
 		p_on: !!alumniOnly,
@@ -217,6 +238,7 @@ export async function setAlumniOnly(groupId, alumniOnly) {
 
 // Update group avatar URL (used after uploading to storage)
 export async function updateGroupAvatarRpc(groupId, url) {
+	await guardEmployers();
 	const { error } = await supabase.rpc('update_group_avatar', {
 		p_group_id: groupId,
 		p_url: url || null,
@@ -225,18 +247,15 @@ export async function updateGroupAvatarRpc(groupId, url) {
 }
 
 // Allow a user to withdraw their own pending join request for a group.
-// This assumes a SECURITY DEFINER RPC cancel_group_join_request(p_group_id uuid)
-// that deletes or updates the caller's row in group_memberships where status = 'pending'.
 export async function withdrawJoinRequest(groupId) {
+	await guardEmployers();
 	const { error } = await supabase.rpc('cancel_group_join_request', { p_group_id: groupId });
 	if (error) throw error;
 }
 
 // Accept a pending group invite or join request for the current user.
-// This calls the accept_group_invite(p_group_id uuid) RPC, which promotes the
-// membership row in group_memberships from 'pending' to 'approved' and relies
-// on triggers to sync to group_members.
 export async function acceptGroupInvite(groupId) {
+  await guardEmployers();
   const { data, error } = await supabase.rpc('accept_group_invite', { p_group_id: groupId });
   if (error) throw error;
   return data;
@@ -244,6 +263,7 @@ export async function acceptGroupInvite(groupId) {
 
 // Reject/decline a pending group invite for the current user.
 export async function rejectGroupInvite(groupId) {
+  await guardEmployers();
   const { data, error } = await supabase.rpc('reject_group_invite', { p_group_id: groupId });
   if (error) throw error;
   return data;
@@ -251,14 +271,15 @@ export async function rejectGroupInvite(groupId) {
 
 // Cancel a group invite (by inviter or group admin).
 export async function cancelGroupInvite(inviteId) {
+  await guardEmployers();
   const { data, error } = await supabase.rpc('cancel_group_invite', { p_invite_id: inviteId });
   if (error) throw error;
   return data;
 }
 
 // Delete a group permanently (super_admin only).
-// Uses the hardened delete_group_secure RPC.
 export async function deleteGroupRpc(groupId) {
+  await guardEmployers();
   const { error } = await supabase.rpc('delete_group_secure', { p_group_id: groupId });
   if (error) throw error;
 }

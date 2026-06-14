@@ -13,6 +13,7 @@ import { handleBlockedUserError } from '../../utils/blockedUserError';
 import { hasApplied as hasAppliedHelper } from '../../utils/jobApplications';
 import ImageWithFallback from '../common/ImageWithFallback';
 import FitScoreCard from './FitScoreCard';
+import AIErrorBoundary from '../common/AIErrorBoundary';
 
 export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner, isAdmin }) {
   const { user, userRole, isBlocked } = useAuth();
@@ -386,7 +387,9 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
             {/* Career Fit Copilot */}
             {!isOwner && !isAdmin && user?.id && (
               <div className="mt-4 pt-4 border-t border-gray-100">
-                <FitScoreCard jobId={job.id} />
+                <AIErrorBoundary>
+                  <FitScoreCard jobId={job.id} />
+                </AIErrorBoundary>
               </div>
             )}
 

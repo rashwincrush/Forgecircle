@@ -48,6 +48,9 @@ import {
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
 import { getAccountStatus } from '../../utils/accountStatus';
 import { generateProfileCompletionSuggestions } from '../../services/groqService';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import ProfileViewToggle from '../Profile/ProfileViewToggle';
+import PublicProfilePreview from '../Profile/PublicProfilePreview';
 
 // Normalize phone to strict E.164 (+digits, 7-15 digits) or null to satisfy DB constraint chk_phone_e164
 const normalizePhone = (raw) => {
@@ -136,6 +139,26 @@ const Profile = () => {
   const [aiSuggestions, setAiSuggestions] = useState(null);
   const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
   const [showAiSuggestions, setShowAiSuggestions] = useState(false);
+
+  // Profile Preview feature: view mode toggle (only for approved alumni)
+  const [viewMode, setViewMode] = useState('my'); // 'my' | 'public'
+  const isViewProfileAsEnabled = useFeatureFlag('viewProfileAsPreview');
+
+  // Analytics: log when user switches to public view
+  useEffect(() => {
+    if (viewMode === 'public' && isViewProfileAsEnabled && profile?.id) {
+      logger.info('[ProfilePreview] User viewed public profile preview', {
+        userId: profile.id,
+        isApproved: profile.is_approved,
+      });
+    }
+  }, [viewMode, isViewProfileAsEnabled, profile?.id, profile?.is_approved]);
+
+  // Handle view mode change
+  const handleViewModeChange = (newMode) => {
+    if (newMode === viewMode) return;
+    setViewMode(newMode);
+  };
 
   // Achievements for this profile (used in read-only Skills & Achievements card)
   const { achievements: achievementsList = [] } = useProfileAchievements();
@@ -1123,6 +1146,14 @@ const Profile = () => {
           </div>
           
           <div className="flex items-center gap-3">
+            {isViewProfileAsEnabled && profile?.is_approved && (
+              <ProfileViewToggle
+                mode={viewMode}
+                onChange={handleViewModeChange}
+                disabled={isEditing}
+              />
+            )}
+
             <button
               type="button"
               onClick={() => navigate('/update-password')}
@@ -1133,9 +1164,10 @@ const Profile = () => {
               Password Configuration
             </button>
 
-            <button 
+            <button
               onClick={() => setIsEditing(!isEditing)}
               className="btn-ocean px-4 py-2 rounded-lg flex items-center transition-all hover:scale-105"
+              disabled={viewMode === 'public'}
             >
               <PencilIcon className="w-4 h-4 mr-2" />
               {isEditing ? 'Cancel Editing' : 'Edit Profile'}
@@ -1144,7 +1176,14 @@ const Profile = () => {
         </div>
       </div>
 
-      {isEditing ? (
+      {/* Public Profile Preview */}
+      {viewMode === 'public' && isViewProfileAsEnabled && profile?.is_approved && (
+        <div className="mt-6">
+          <PublicProfilePreview userId={profile.id} />
+        </div>
+      )}
+
+      {isEditing && viewMode !== 'public' ? (
         <div className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
           {/* Personal Information Section */}
@@ -1509,7 +1548,7 @@ const Profile = () => {
           </div>
           </form>
         </div>
-      ) : (
+      ) : viewMode === 'my' ? (
         <div className="space-y-6">
           {/* Read-only Profile View */}
           {hasValue(formData.about) && (
@@ -1717,7 +1756,7 @@ const Profile = () => {
           {/* Resume Management (read-only surface, edit via dedicated controls inside) */}
           <ProfileResume />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

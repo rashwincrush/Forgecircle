@@ -46,7 +46,16 @@ async function serverIsReachable(page: any): Promise<boolean> {
   }
 }
 
+async function logoutIfNeeded(page: any) {
+  const logoutBtn = page.locator('[data-testid="logout-btn"], button:has-text("Logout"), a:has-text("Logout")').first();
+  if (await logoutBtn.isVisible().catch(() => false)) {
+    await logoutBtn.click();
+    await page.waitForTimeout(2000);
+  }
+}
+
 async function login(page: any, email: string, password: string) {
+  await logoutIfNeeded(page);
   await page.goto(`${BASE_URL}/login`);
   await page.waitForLoadState('networkidle');
   const emailInput = page.locator('input[name="email"], input[type="email"]').first();

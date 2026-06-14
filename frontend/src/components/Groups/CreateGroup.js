@@ -269,7 +269,7 @@ const CreateGroup = () => {
                   onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
                 />
-                <p className="text-xs text-gray-500 mt-1">PNG or JPG up to 5 MB.</p>
+                <p className="text-xs text-gray-500 mt-1">PNG or JPG up to 2 MB.</p>
               </div>
 
               <div className="pt-4">

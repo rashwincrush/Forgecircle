@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { retryWithBackoff } from '../../utils/retryWithBackoff';
 
 const TIERS = [
   { min: 80, label: 'Strong match', color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200', bar: 'bg-green-500' },
@@ -23,9 +24,25 @@ export default function FitScoreCard({ jobId }) {
     setState('loading');
     setErrorMsg('');
     try {
-      const { data, error } = await supabase.functions.invoke('check-job-fit', {
-        body: { jobId, userId: user.id },
-      });
+      const { data, error } = await retryWithBackoff(
+        () => supabase.functions.invoke('check-job-fit', {
+          body: { jobId, userId: user.id },
+        }),
+        {
+          maxRetries: 2,
+          baseDelay: 600,
+          shouldRetry: (err) => {
+            // Don't retry auth errors
+            if (err?.status === 401 || err?.status === 403) return false;
+            // Retry rate limits, network errors, 5xx
+            if (err?.status === 429) return true;
+            if (err?.name === 'AbortError' || err?.name === 'TypeError') return true;
+            if (err?.message && /network|timeout|fetch|failed/i.test(err.message)) return true;
+            if (err?.status >= 500) return true;
+            return false;
+          },
+        }
+      );
       if (error) throw error;
       if (data?.fallback) {
         setErrorMsg(data.message || 'Could not analyse fit. You can still apply.');

@@ -452,9 +452,9 @@ function AppContent() {
             {isEnabled('alumni_giving_enabled') && (
               <>
                 {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/super_admin, contributor-only for alumni) */}
-                <Route path="/alumni-giving" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><AlumniGivingPage /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/:itemId" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><AlumniGivingItemDetailPage /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/my-contributions" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><MyContributionsPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving/:itemId" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving/my-contributions" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
               </>
             )}
             {!isEnabled('alumni_giving_enabled') && (
@@ -494,7 +494,7 @@ function AppContent() {
                 <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
                 <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
                 <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
-                <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
+                <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
                 <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />

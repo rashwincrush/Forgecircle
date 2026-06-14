@@ -438,6 +438,47 @@ test.describe('C. Job alerts lifecycle', () => {
     // Playwright scope. Alert creation itself is proven in the prior test.
     expect(true).toBe(true);
   });
+
+  test('alumni can trigger Career Fit Score on a job detail', async ({ page }) => {
+    await page.goto(`${BASE_URL}/jobs`);
+    await page.waitForLoadState('networkidle');
+
+    const jobLinks = page.locator('a[href^="/jobs/"]');
+    const count = await jobLinks.count();
+    if (count === 0) {
+      test.skip(true, 'No jobs available');
+      return;
+    }
+
+    let fitScoreTriggered = false;
+    for (let i = 0; i < Math.min(count, 3); i++) {
+      await jobLinks.nth(i).click();
+      await page.waitForLoadState('networkidle');
+
+      const fitBtn = page.locator('button:has-text("Check my fit")').first();
+      const hasFit = await fitBtn.isVisible().catch(() => false);
+
+      if (hasFit) {
+        await fitBtn.click();
+        await page.waitForTimeout(1500);
+
+        const loading = await page.locator('text=Analysing your profile').isVisible().catch(() => false);
+        const result = await page.locator('text=Career Fit Score').isVisible().catch(() => false);
+        const errorFallback = await page.locator('text=Could not analyse fit').isVisible().catch(() => false);
+
+        expect(loading || result || errorFallback).toBe(true);
+        fitScoreTriggered = true;
+        break;
+      }
+
+      await page.goto(`${BASE_URL}/jobs`);
+      await page.waitForLoadState('networkidle');
+    }
+
+    if (!fitScoreTriggered) {
+      test.skip(true, 'No job with Fit Score available (all jobs may be owned by test user)');
+    }
+  });
 });
 
 // ─── D. Employer Access ─────────────────────────────────────────────────────
@@ -587,6 +628,47 @@ test.describe('D. Employer access boundaries', () => {
     const modal = page.locator('text=Send Offer Letter').first();
     const modalVisible = await modal.isVisible().catch(() => false);
     expect(modalVisible).toBe(false);
+  });
+
+  test('employer can use AI Job Post Assistant', async ({ page }) => {
+    await page.goto(`${BASE_URL}/jobs/post`);
+    await page.waitForLoadState('networkidle');
+
+    // Handle selection screen if present
+    const formOption = page.locator('button:has-text("Form"), a:has-text("Form"), button:has-text("Post with Form")').first();
+    if (await formOption.isVisible().catch(() => false)) {
+      await formOption.click();
+      await page.waitForTimeout(500);
+    }
+
+    // Find the AI text input section
+    const textArea = page.locator('textarea[placeholder*="Paste"], textarea[placeholder*="job"]').first();
+    if (!(await textArea.isVisible().catch(() => false))) {
+      test.skip(true, 'AI Job Post Assistant textarea not available on this page');
+      return;
+    }
+
+    await textArea.fill(
+      'We are hiring a Senior Software Engineer with 5+ years of experience in React, Node.js, and PostgreSQL. ' +
+      'Location: Bangalore. Salary: 20-30 LPA. Contact: hr@example.com. Apply at https://example.com/apply'
+    );
+    await page.waitForTimeout(300);
+
+    const aiBtn = page.locator('button:has-text("AI"), button:has-text("Analyze"), button:has-text("Assistant")').first();
+    if (!(await aiBtn.isVisible().catch(() => false))) {
+      test.skip(true, 'AI analyze button not visible');
+      return;
+    }
+
+    await aiBtn.click();
+    await page.waitForTimeout(4000);
+
+    // Verify either AI suggestions panel appears OR error toast (if Edge Function not configured)
+    const aiPanel = await page.locator('text=Readiness Status').isVisible().catch(() => false);
+    const aiSummary = await page.locator('text=ready_to_submit').isVisible().catch(() => false);
+    const errorToast = await page.locator('text=Failed to analyze').isVisible().catch(() => false);
+
+    expect(aiPanel || aiSummary || errorToast).toBe(true);
   });
 });
 

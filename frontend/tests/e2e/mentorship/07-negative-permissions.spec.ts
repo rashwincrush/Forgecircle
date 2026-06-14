@@ -24,7 +24,7 @@ test.describe('07. Negative Permissions', () => {
 
   test('employer cannot access mentorship', async ({ page }) => {
     await loginAs(page, 'employer');
-    await page.goto('http://localhost:3001/mentorship');
+    await page.goto('http://localhost:3000/mentorship');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
@@ -44,7 +44,7 @@ test.describe('07. Negative Permissions', () => {
   test('unapproved user cannot use mentorship', async ({ page }) => {
     // Use a user that exists but is not approved (rejected alumni)
     await loginAs(page, 'mentorRejected');
-    await page.goto('http://localhost:3001/mentorship');
+    await page.goto('http://localhost:3000/mentorship');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';
@@ -77,7 +77,7 @@ test.describe('07. Negative Permissions', () => {
   test('non-participant cannot read request/relationship/session data', async ({ page }) => {
     await loginAs(page, 'employer');
     // Try to directly access mentorship data via URL params
-    await page.goto('http://localhost:3001/mentorship?tab=requests&sub=received');
+    await page.goto('http://localhost:3000/mentorship?tab=requests&sub=received');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';

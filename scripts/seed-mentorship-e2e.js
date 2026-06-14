@@ -4,7 +4,10 @@
  * Requires: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars
  *
  * Creates deterministic test accounts and mentorship data for 360° Playwright testing.
- * Safe for local/dev DB only. NEVER run against production.
+ * Safe for staging/dev DB. NEVER run against production.
+ *
+ * NOTE: Uses exact email addresses from frontend/tests/e2e/mentorship/_helpers.ts
+ * to ensure test consistency.
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -15,7 +18,7 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || 'TestPass123!';
+const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || process.env.CANONICAL_TEST_PASSWORD || 'TestPass123!';
 
 async function adminApi(path, method, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin${path}`, {
@@ -70,10 +73,8 @@ async function createAuthUser(email, metadata = {}) {
 }
 
 async function ensureProfile(userId, fields) {
-  // First check if profile exists
   const existing = await dbQuery('profiles', 'select', { eq: { col: 'id', val: userId }, limit: 1 });
   if (existing.data?.length) {
-    // Update existing
     const { ok, data } = await dbQuery('profiles', 'update', {
       eq: { col: 'id', val: userId },
       body: fields,
@@ -81,7 +82,6 @@ async function ensureProfile(userId, fields) {
     if (!ok) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
     return ok;
   }
-  // Insert new
   const { ok, data } = await dbQuery('profiles', 'insert', {
     body: { id: userId, ...fields },
   });
@@ -144,7 +144,7 @@ async function createSessionHistory(mentorId, menteeId, requestId, overrides = {
       scheduled_start_time: overrides.scheduled_start_time || new Date().toISOString(),
       scheduled_end_time: overrides.scheduled_end_time || new Date(Date.now() + 3600000).toISOString(),
       duration_minutes: overrides.duration_minutes || 60,
-      session_status: overrides.session_status || overrides.status || 'scheduled',
+      session_status: overrides.session_status || overrides.status || 'completed',
       ...overrides,
     },
   });
@@ -152,33 +152,53 @@ async function createSessionHistory(mentorId, menteeId, requestId, overrides = {
   return data?.[0] || null;
 }
 
+async function deleteAllMentorshipDataForUser(userId) {
+  await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentor_id', val: userId } });
+  await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentee_id', val: userId } });
+  await dbQuery('mentorship_requests', 'delete', { eq: { col: 'mentee_id', val: userId } });
+  await dbQuery('mentorship_requests', 'delete', { eq: { col: 'mentor_id', val: userId } });
+  await dbQuery('sessions_history', 'delete', { eq: { col: 'mentor_id', val: userId } });
+  await dbQuery('sessions_history', 'delete', { eq: { col: 'mentee_id', val: userId } });
+  await dbQuery('mentors', 'delete', { eq: { col: 'user_id', val: userId } });
+}
+
 async function cleanupExistingTestData() {
   console.log('Cleaning up existing mentorship E2E test data...');
-  const testEmails = [
-    'student.mentee@test.local',
-    'alumni.mentee@test.local',
-    'alumni.mentor.pending@test.local',
-    'alumni.mentor.rejected@test.local',
-    'alumni.mentor.approved@test.local',
-    'alumni.mentor.capacity@test.local',
-    'alumni.mentor.unavailable@test.local',
-    'alumni.dual@test.local',
-    'admin@test.local',
-    'superadmin@test.local',
-    'employer@test.local',
+
+  // Canonical real accounts — only delete mentorship data, NEVER delete auth user
+  const canonicalEmails = [
+    'forgeashtech@gmail.com',
+    'forgeash320@gmail.com',
+    'rashwin.kumar0120@gmail.com',
+    'ashwinproject2024@gmail.com',
+    'forgeash83@gmail.com',
   ];
 
-  for (const email of testEmails) {
-    const { data: userData } = await adminApi('/users', 'GET');
-    const user = userData?.users?.find(u => u.email === email);
+  // @forgecircle.in test accounts — safe to fully delete and recreate
+  const testEmails = [
+    'mentor.pending@forgecircle.in',
+    'mentor.rejected@forgecircle.in',
+    'mentor.approved@forgecircle.in',
+    'mentor.capacity@forgecircle.in',
+    'mentor.unavailable@forgecircle.in',
+    'alumni.dual@forgecircle.in',
+  ];
+
+  const { data: userData } = await adminApi('/users', 'GET');
+  const allUsers = userData?.users || [];
+
+  for (const email of canonicalEmails) {
+    const user = allUsers.find(u => u.email === email);
     if (user?.id) {
-      await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentor_id', val: user.id } });
-      await dbQuery('mentorship_relationships', 'delete', { eq: { col: 'mentee_id', val: user.id } });
-      await dbQuery('mentorship_requests', 'delete', { eq: { col: 'mentee_id', val: user.id } });
-      await dbQuery('mentorship_requests', 'delete', { eq: { col: 'mentor_id', val: user.id } });
-      await dbQuery('sessions_history', 'delete', { eq: { col: 'mentor_id', val: user.id } });
-      await dbQuery('sessions_history', 'delete', { eq: { col: 'mentee_id', val: user.id } });
-      await dbQuery('mentors', 'delete', { eq: { col: 'user_id', val: user.id } });
+      await deleteAllMentorshipDataForUser(user.id);
+      console.log(`  Cleaned up mentorship data for: ${email}`);
+    }
+  }
+
+  for (const email of testEmails) {
+    const user = allUsers.find(u => u.email === email);
+    if (user?.id) {
+      await deleteAllMentorshipDataForUser(user.id);
       await dbQuery('profiles', 'delete', { eq: { col: 'id', val: user.id } });
       await adminApi(`/users/${user.id}`, 'DELETE');
       console.log(`  Cleaned up: ${email}`);
@@ -193,47 +213,63 @@ async function seed() {
 
   const accounts = {};
 
-  // ─── 1. Student Mentee ───
-  const studentId = await createAuthUser('student.mentee@test.local', { full_name: 'Student Mentee' });
-  if (studentId) {
-    await ensureProfile(studentId, {
-      email: 'student.mentee@test.local',
-      role: 'student',
-      approval_status: 'approved',
-      is_approved: true,
-      is_active: true,
-      full_name: 'Student Mentee',
-      mentee_status: 'approved',
-      primary_role: 'student',
-    });
-    accounts.studentMentee = { id: studentId, email: 'student.mentee@test.local' };
-    console.log('Created: student.mentee@test.local');
-  }
+  // ─── CANONICAL ACCOUNTS (real Gmail — only update profiles) ───
 
-  // ─── 2. Alumni Mentee ───
-  const alumniMenteeId = await createAuthUser('alumni.mentee@test.local', { full_name: 'Alumni Mentee' });
-  if (alumniMenteeId) {
-    await ensureProfile(alumniMenteeId, {
-      email: 'alumni.mentee@test.local',
-      role: 'alumni',
-      approval_status: 'approved',
-      is_approved: true,
-      is_active: true,
-      full_name: 'Alumni Mentee',
-      company_name: 'Test Corp',
-      current_job_title: 'Engineer',
-      mentee_status: 'approved',
-      primary_role: 'alumni',
-    });
-    accounts.alumniMentee = { id: alumniMenteeId, email: 'alumni.mentee@test.local' };
-    console.log('Created: alumni.mentee@test.local');
-  }
+  const createOrUpdate = async (email, role, profileFields, mentorFields = null) => {
+    const id = await createAuthUser(email, { full_name: profileFields.full_name });
+    if (id) {
+      await ensureProfile(id, { email, role, approval_status: 'approved', is_approved: true, is_active: true, ...profileFields });
+      if (mentorFields) {
+        await upsertMentorProfile(id, mentorFields);
+      }
+      accounts[email] = { id, email };
+      console.log(`Created/Updated: ${email}`);
+    }
+    return id;
+  };
 
-  // ─── 3. Alumni Mentor Applicant (Pending) ───
-  const mentorPendingId = await createAuthUser('alumni.mentor.pending@test.local', { full_name: 'Pending Mentor Applicant' });
+  // 1. Student Mentee
+  await createOrUpdate('forgeashtech@gmail.com', 'student', {
+    full_name: 'Student Mentee',
+    mentee_status: 'approved',
+    primary_role: 'student',
+  });
+
+  // 2. Alumni Mentee
+  await createOrUpdate('forgeash320@gmail.com', 'alumni', {
+    full_name: 'Alumni Mentee',
+    company_name: 'Test Corp',
+    current_job_title: 'Engineer',
+    mentee_status: 'approved',
+    primary_role: 'alumni',
+  });
+
+  // 3. Admin
+  await createOrUpdate('rashwin.kumar0120@gmail.com', 'admin', {
+    full_name: 'Test Admin',
+    primary_role: 'admin',
+  });
+
+  // 4. Super Admin
+  await createOrUpdate('ashwinproject2024@gmail.com', 'super_admin', {
+    full_name: 'Test Super Admin',
+    primary_role: 'super_admin',
+  });
+
+  // 5. Employer
+  await createOrUpdate('forgeash83@gmail.com', 'employer', {
+    full_name: 'Test Employer',
+    company_name: 'HireCo',
+    primary_role: 'employer',
+  });
+
+  // ─── @FORGECIRCLE.IN TEST ACCOUNTS (safe to create/delete) ───
+
+  // 6. Mentor Pending
+  const mentorPendingId = await createAuthUser('mentor.pending@forgecircle.in', { full_name: 'Pending Mentor Applicant' });
   if (mentorPendingId) {
     await ensureProfile(mentorPendingId, {
-      email: 'alumni.mentor.pending@test.local',
+      email: 'mentor.pending@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -249,15 +285,14 @@ async function seed() {
       expertise: ['Marine Engineering', 'Leadership'],
       max_mentees: 3,
     });
-    accounts.mentorPending = { id: mentorPendingId, email: 'alumni.mentor.pending@test.local' };
-    console.log('Created: alumni.mentor.pending@test.local');
+    accounts.mentorPending = { id: mentorPendingId, email: 'mentor.pending@forgecircle.in' };
   }
 
-  // ─── 4. Alumni Mentor Applicant (Rejected) ───
-  const mentorRejectedId = await createAuthUser('alumni.mentor.rejected@test.local', { full_name: 'Rejected Mentor Applicant' });
+  // 7. Mentor Rejected
+  const mentorRejectedId = await createAuthUser('mentor.rejected@forgecircle.in', { full_name: 'Rejected Mentor Applicant' });
   if (mentorRejectedId) {
     await ensureProfile(mentorRejectedId, {
-      email: 'alumni.mentor.rejected@test.local',
+      email: 'mentor.rejected@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -273,15 +308,14 @@ async function seed() {
       expertise: ['Ship Operations'],
       max_mentees: 2,
     });
-    accounts.mentorRejected = { id: mentorRejectedId, email: 'alumni.mentor.rejected@test.local' };
-    console.log('Created: alumni.mentor.rejected@test.local');
+    accounts.mentorRejected = { id: mentorRejectedId, email: 'mentor.rejected@forgecircle.in' };
   }
 
-  // ─── 5. Approved Mentor (Available) ───
-  const mentorApprovedId = await createAuthUser('alumni.mentor.approved@test.local', { full_name: 'Approved Mentor' });
+  // 8. Mentor Approved
+  const mentorApprovedId = await createAuthUser('mentor.approved@forgecircle.in', { full_name: 'Approved Mentor' });
   if (mentorApprovedId) {
     await ensureProfile(mentorApprovedId, {
-      email: 'alumni.mentor.approved@test.local',
+      email: 'mentor.approved@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -300,15 +334,14 @@ async function seed() {
       expertise: ['Naval Architecture', 'Career Guidance'],
       max_mentees: 5,
     });
-    accounts.mentorApproved = { id: mentorApprovedId, email: 'alumni.mentor.approved@test.local' };
-    console.log('Created: alumni.mentor.approved@test.local');
+    accounts.mentorApproved = { id: mentorApprovedId, email: 'mentor.approved@forgecircle.in' };
   }
 
-  // ─── 6. Approved Mentor (At Capacity) ───
-  const mentorCapacityId = await createAuthUser('alumni.mentor.capacity@test.local', { full_name: 'Capacity Mentor' });
+  // 9. Mentor Capacity
+  const mentorCapacityId = await createAuthUser('mentor.capacity@forgecircle.in', { full_name: 'Capacity Mentor' });
   if (mentorCapacityId) {
     await ensureProfile(mentorCapacityId, {
-      email: 'alumni.mentor.capacity@test.local',
+      email: 'mentor.capacity@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -327,15 +360,14 @@ async function seed() {
       expertise: ['Port Management'],
       max_mentees: 1,
     });
-    accounts.mentorCapacity = { id: mentorCapacityId, email: 'alumni.mentor.capacity@test.local' };
-    console.log('Created: alumni.mentor.capacity@test.local');
+    accounts.mentorCapacity = { id: mentorCapacityId, email: 'mentor.capacity@forgecircle.in' };
   }
 
-  // ─── 7. Approved Mentor (Unavailable) ───
-  const mentorUnavailableId = await createAuthUser('alumni.mentor.unavailable@test.local', { full_name: 'Unavailable Mentor' });
+  // 10. Mentor Unavailable
+  const mentorUnavailableId = await createAuthUser('mentor.unavailable@forgecircle.in', { full_name: 'Unavailable Mentor' });
   if (mentorUnavailableId) {
     await ensureProfile(mentorUnavailableId, {
-      email: 'alumni.mentor.unavailable@test.local',
+      email: 'mentor.unavailable@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -354,15 +386,14 @@ async function seed() {
       expertise: ['Research'],
       max_mentees: 3,
     });
-    accounts.mentorUnavailable = { id: mentorUnavailableId, email: 'alumni.mentor.unavailable@test.local' };
-    console.log('Created: alumni.mentor.unavailable@test.local');
+    accounts.mentorUnavailable = { id: mentorUnavailableId, email: 'mentor.unavailable@forgecircle.in' };
   }
 
-  // ─── 8. Dual Role Alumni ───
-  const dualId = await createAuthUser('alumni.dual@test.local', { full_name: 'Dual Role Alumni' });
+  // 11. Dual Role Alumni
+  const dualId = await createAuthUser('alumni.dual@forgecircle.in', { full_name: 'Dual Role Alumni' });
   if (dualId) {
     await ensureProfile(dualId, {
-      email: 'alumni.dual@test.local',
+      email: 'alumni.dual@forgecircle.in',
       role: 'alumni',
       approval_status: 'approved',
       is_approved: true,
@@ -382,106 +413,72 @@ async function seed() {
       expertise: ['Leadership', 'Technical Skills'],
       max_mentees: 3,
     });
-    accounts.dual = { id: dualId, email: 'alumni.dual@test.local' };
-    console.log('Created: alumni.dual@test.local');
+    accounts.dual = { id: dualId, email: 'alumni.dual@forgecircle.in' };
   }
 
-  // ─── 9. Admin ───
-  const adminId = await createAuthUser('admin@test.local', { full_name: 'Test Admin' });
-  if (adminId) {
-    await ensureProfile(adminId, {
-      email: 'admin@test.local',
-      role: 'admin',
-      approval_status: 'approved',
-      is_approved: true,
-      is_active: true,
-      full_name: 'Test Admin',
-      primary_role: 'admin',
-    });
-    accounts.admin = { id: adminId, email: 'admin@test.local' };
-    console.log('Created: admin@test.local');
-  }
+  console.log(`\n=== ${Object.keys(accounts).length} accounts ready ===\n`);
 
-  // ─── 10. Super Admin ───
-  const superAdminId = await createAuthUser('superadmin@test.local', { full_name: 'Test Super Admin' });
-  if (superAdminId) {
-    await ensureProfile(superAdminId, {
-      email: 'superadmin@test.local',
-      role: 'super_admin',
-      approval_status: 'approved',
-      is_approved: true,
-      is_active: true,
-      full_name: 'Test Super Admin',
-      primary_role: 'super_admin',
-    });
-    accounts.superAdmin = { id: superAdminId, email: 'superadmin@test.local' };
-    console.log('Created: superadmin@test.local');
-  }
-
-  // ─── 11. Employer ───
-  const employerId = await createAuthUser('employer@test.local', { full_name: 'Test Employer' });
-  if (employerId) {
-    await ensureProfile(employerId, {
-      email: 'employer@test.local',
-      role: 'employer',
-      approval_status: 'approved',
-      is_approved: true,
-      is_active: true,
-      full_name: 'Test Employer',
-      company_name: 'HireCo',
-      primary_role: 'employer',
-    });
-    accounts.employer = { id: employerId, email: 'employer@test.local' };
-    console.log('Created: employer@test.local');
-  }
-
-  console.log(`\n=== ${Object.keys(accounts).length} accounts created ===\n`);
+  // Map to easier names for data creation
+  const studentMentee = accounts['forgeashtech@gmail.com'];
+  const alumniMentee = accounts['forgeash320@gmail.com'];
+  const admin = accounts['rashwin.kumar0120@gmail.com'];
+  const superAdmin = accounts['ashwinproject2024@gmail.com'];
+  const employer = accounts['forgeash83@gmail.com'];
 
   // ─── PHASE 2: SEED MENTORSHIP REQUESTS ───
+  // Create ABUNDANT redundant data so sequential tests don't exhaust shared state.
   console.log('Seeding mentorship requests...');
 
-  // Student → Approved Mentor (pending)
-  if (accounts.studentMentee && accounts.mentorApproved) {
-    const req = await createMentorshipRequest(
-      accounts.studentMentee.id,
-      accounts.mentorApproved.id,
-      'pending',
-      { message: 'I want to learn naval architecture', goals: 'Transition to design role' }
-    );
-    if (req) console.log('  Created: student → approved mentor (pending)');
+  // Student → Approved Mentor (pending) x3 for redundancy
+  if (studentMentee && accounts.mentorApproved) {
+    for (let i = 0; i < 3; i++) {
+      const req = await createMentorshipRequest(
+        studentMentee.id,
+        accounts.mentorApproved.id,
+        'pending',
+        { message: `Redundant pending ${i + 1}: naval architecture`, goals: 'Transition to design role' }
+      );
+      if (req) console.log(`  Created: student → approved mentor (pending ${i + 1})`);
+    }
   }
 
-  // Alumni Mentee → Approved Mentor (pending)
-  if (accounts.alumniMentee && accounts.mentorApproved) {
-    const req = await createMentorshipRequest(
-      accounts.alumniMentee.id,
-      accounts.mentorApproved.id,
-      'pending',
-      { message: 'Looking for career advice', goals: 'Grow into management' }
-    );
-    if (req) console.log('  Created: alumni mentee → approved mentor (pending)');
+  // Alumni Mentee → Approved Mentor (pending) x3 for redundancy
+  if (alumniMentee && accounts.mentorApproved) {
+    for (let i = 0; i < 3; i++) {
+      const req = await createMentorshipRequest(
+        alumniMentee.id,
+        accounts.mentorApproved.id,
+        'pending',
+        { message: `Redundant pending ${i + 1}: career advice`, goals: 'Grow into management' }
+      );
+      if (req) console.log(`  Created: alumni mentee → approved mentor (pending ${i + 1})`);
+    }
   }
 
-  // Student → Capacity Mentor (pending)
-  if (accounts.studentMentee && accounts.mentorCapacity) {
-    const req = await createMentorshipRequest(
-      accounts.studentMentee.id,
-      accounts.mentorCapacity.id,
-      'pending',
-      { message: 'Interested in port management', goals: 'Learn operations' }
-    );
-    if (req) console.log('  Created: student → capacity mentor (pending)');
+  // Student → Capacity Mentor (pending) x2
+  if (studentMentee && accounts.mentorCapacity) {
+    for (let i = 0; i < 2; i++) {
+      const req = await createMentorshipRequest(
+        studentMentee.id,
+        accounts.mentorCapacity.id,
+        'pending',
+        { message: `Redundant pending ${i + 1}: port management`, goals: 'Learn operations' }
+      );
+      if (req) console.log(`  Created: student → capacity mentor (pending ${i + 1})`);
+    }
   }
 
-  // Alumni Mentee → Unavailable Mentor (pending)
-  if (accounts.alumniMentee && accounts.mentorUnavailable) {
-    const req = await createMentorshipRequest(
-      accounts.alumniMentee.id,
-      accounts.mentorUnavailable.id,
-      'pending',
-      { message: 'Research collaboration request', goals: 'Publish paper together' }
-    );
-    if (req) console.log('  Created: alumni mentee → unavailable mentor (pending)');
+  // Alumni Mentee → Unavailable Mentor (pending) x2
+  if (alumniMentee && accounts.mentorUnavailable) {
+    for (let i = 0; i < 2; i++) {
+      const req = await createMentorshipRequest(
+        alumniMentee.id,
+        accounts.mentorUnavailable.id,
+        'pending',
+        { message: `Redundant pending ${i + 1}: research collaboration`, goals: 'Publish paper together' }
+      );
+      if (req) console.log(`  Created: alumni mentee → unavailable mentor (pending ${i + 1})`);
+    }
   }
 
   // Dual Role → Approved Mentor (accepted → active relationship)
@@ -505,10 +502,10 @@ async function seed() {
   // Approved Mentor → Student Mentee (accepted → active relationship, for My Mentees)
   let mentorStudentRel = null;
   let mentorStudentReq = null;
-  if (accounts.mentorApproved && accounts.studentMentee) {
+  if (accounts.mentorApproved && studentMentee) {
     // First create a pending request (for cancel-pending test)
     const pendingReq = await createMentorshipRequest(
-      accounts.studentMentee.id,
+      studentMentee.id,
       accounts.mentorApproved.id,
       'pending',
       { message: 'Please mentor me', goals: 'Learn engineering' }
@@ -519,7 +516,7 @@ async function seed() {
 
     // Then create an accepted request + active relationship (for session/schedule tests)
     const req = await createMentorshipRequest(
-      accounts.studentMentee.id,
+      studentMentee.id,
       accounts.mentorApproved.id,
       'accepted',
       { message: 'Please mentor me', goals: 'Learn engineering' }
@@ -527,7 +524,7 @@ async function seed() {
     if (req) {
       console.log('  Created: student → approved mentor (accepted)');
       mentorStudentReq = req;
-      mentorStudentRel = await createRelationship(accounts.studentMentee.id, accounts.mentorApproved.id, 'active', {
+      mentorStudentRel = await createRelationship(studentMentee.id, accounts.mentorApproved.id, 'active', {
         mentorship_request_id: req.id,
       });
       if (mentorStudentRel) console.log('  Created: active relationship (student mentee, approved mentor)');
@@ -537,26 +534,10 @@ async function seed() {
   // ─── PHASE 3: SEED SESSIONS HISTORY ───
   console.log('\nSeeding sessions history...');
 
-  // Sessions for studentMentee → mentorApproved relationship
-  if (mentorStudentRel && accounts.mentorApproved && accounts.studentMentee && mentorStudentReq) {
-    // Scheduled session (for schedule/cancel tests)
-    const studentScheduledSession = await createSessionHistory(
-      accounts.mentorApproved.id,
-      accounts.studentMentee.id,
-      mentorStudentReq.id,
-      {
-        scheduled_start_time: new Date(Date.now() + 86400000).toISOString(),
-        scheduled_end_time: new Date(Date.now() + 86400000 + 3600000).toISOString(),
-        session_status: 'scheduled',
-        meeting_url: 'https://meet.google.com/test-student-scheduled',
-      }
-    );
-    if (studentScheduledSession) console.log('  Created: scheduled session (student mentee)');
-
-    // Completed session with feedback (for feedback/history tests)
+  if (mentorStudentRel && accounts.mentorApproved && studentMentee && mentorStudentReq) {
     const studentCompletedSession = await createSessionHistory(
       accounts.mentorApproved.id,
-      accounts.studentMentee.id,
+      studentMentee.id,
       mentorStudentReq.id,
       {
         scheduled_start_time: new Date(Date.now() - 604800000).toISOString(),
@@ -572,7 +553,6 @@ async function seed() {
   }
 
   if (activeRelationship && accounts.dual && accounts.mentorApproved) {
-    // Scheduled session
     const scheduledSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
@@ -586,7 +566,6 @@ async function seed() {
     );
     if (scheduledSession) console.log('  Created: scheduled session');
 
-    // Cancelled session
     const cancelledSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
@@ -600,7 +579,6 @@ async function seed() {
     );
     if (cancelledSession) console.log('  Created: cancelled session');
 
-    // Completed session with feedback
     const completedSession = await createSessionHistory(
       accounts.mentorApproved.id,
       accounts.dual.id,
@@ -620,15 +598,15 @@ async function seed() {
 
   // ─── PHASE 4: ENDED RELATIONSHIP ───
   console.log('\nSeeding ended relationship...');
-  if (accounts.alumniMentee && accounts.mentorApproved) {
+  if (alumniMentee && accounts.mentorApproved) {
     const req = await createMentorshipRequest(
-      accounts.alumniMentee.id,
+      alumniMentee.id,
       accounts.mentorApproved.id,
       'accepted',
       { message: 'Short term mentorship', goals: 'Quick advice' }
     );
     if (req) {
-      const rel = await createRelationship(accounts.alumniMentee.id, accounts.mentorApproved.id, 'terminated_by_user', {
+      const rel = await createRelationship(alumniMentee.id, accounts.mentorApproved.id, 'terminated_by_user', {
         mentorship_request_id: req.id,
         start_date: new Date(Date.now() - 2592000000).toISOString(),
         end_date: new Date(Date.now() - 604800000).toISOString(),
@@ -640,17 +618,17 @@ async function seed() {
 
   console.log('\n=== Mentorship E2E seed complete ===');
   console.log('\nTest Accounts:');
-  console.log('  student.mentee@test.local        (Student, approved mentee)');
-  console.log('  alumni.mentee@test.local          (Alumni, approved mentee)');
-  console.log('  alumni.mentor.pending@test.local  (Alumni, pending mentor applicant)');
-  console.log('  alumni.mentor.rejected@test.local (Alumni, rejected mentor applicant)');
-  console.log('  alumni.mentor.approved@test.local (Alumni, approved available mentor)');
-  console.log('  alumni.mentor.capacity@test.local(Alumni, approved mentor at capacity)');
-  console.log('  alumni.mentor.unavailable@test.local (Alumni, approved unavailable mentor)');
-  console.log('  alumni.dual@test.local            (Alumni, dual role mentee+mentor)');
-  console.log('  admin@test.local                 (Admin)');
-  console.log('  superadmin@test.local              (Super Admin)');
-  console.log('  employer@test.local                (Employer)');
+  console.log('  forgeashtech@gmail.com              (Student, approved mentee)');
+  console.log('  forgeash320@gmail.com               (Alumni, approved mentee)');
+  console.log('  mentor.pending@forgecircle.in       (Alumni, pending mentor applicant)');
+  console.log('  mentor.rejected@forgecircle.in      (Alumni, rejected mentor applicant)');
+  console.log('  mentor.approved@forgecircle.in      (Alumni, approved available mentor)');
+  console.log('  mentor.capacity@forgecircle.in      (Alumni, approved mentor at capacity)');
+  console.log('  mentor.unavailable@forgecircle.in   (Alumni, approved unavailable mentor)');
+  console.log('  alumni.dual@forgecircle.in          (Alumni, dual role mentee+mentor)');
+  console.log('  rashwin.kumar0120@gmail.com         (Admin)');
+  console.log('  ashwinproject2024@gmail.com         (Super Admin)');
+  console.log('  forgeash83@gmail.com                (Employer)');
   console.log(`\nPassword for all: ${TEST_PASSWORD}`);
   console.log('\nRun Playwright with:');
   console.log('  cd frontend && npx playwright test tests/e2e/mentorship --headed');

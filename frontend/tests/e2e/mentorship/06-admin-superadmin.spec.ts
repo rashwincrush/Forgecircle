@@ -13,7 +13,7 @@ import {
   assertToast,
 } from './_helpers';
 
-const ADMIN_MENTOR_APPROVALS_URL = 'http://localhost:3001/admin/mentor-approvals';
+const ADMIN_MENTOR_APPROVALS_URL = 'http://localhost:3000/admin/mentor-approvals';
 
 test.describe('06. Admin / Super Admin', () => {
   test.beforeEach(async ({ page }) => {
@@ -150,12 +150,12 @@ test.describe('06. Admin / Super Admin', () => {
 
   test('legacy /admin/mentors route is removed or redirected', async ({ page }) => {
     await loginAs(page, 'admin');
-    await page.goto('http://localhost:3001/admin/mentors');
+    await page.goto('http://localhost:3000/admin/mentors');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
     // Should NOT stay on /admin/mentors (legacy route removed)
-    expect(url).not.toBe('http://localhost:3001/admin/mentors');
+    expect(url).not.toBe('http://localhost:3000/admin/mentors');
   });
 
   test('admin mentor status update writes to audit log', async ({ page }) => {

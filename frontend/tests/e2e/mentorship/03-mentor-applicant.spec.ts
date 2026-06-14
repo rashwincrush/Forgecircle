@@ -74,7 +74,7 @@ test.describe('03. Alumni Mentor Applicant', () => {
 
   test('receives approval/rejection notification', async ({ page }) => {
     await loginAs(page, 'mentorPending');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';

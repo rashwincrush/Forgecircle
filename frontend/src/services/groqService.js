@@ -16,43 +16,55 @@
 // const GROQ_API_KEY = process.env.REACT_APP_GROQ_API_KEY; // NEVER expose in frontend
 // const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
+import { supabase } from '../utils/supabase';
+
 /**
- * Generates job alert suggestions using Groq AI
+ * Generates job alert suggestions using secure Edge Function
  * @param {object} userProfile - User's profile data from Supabase
  * @param {string} userDescription - User's plain English description
  * @returns {Promise<{ success: boolean, suggestions?: object, error?: string }>}
  */
 export async function generateJobAlertSuggestions(userProfile, userDescription) {
-  // SECURITY: Direct Groq API call removed. Returns safe fallback based on user input.
   try {
     if (!userDescription || userDescription.trim().length === 0) {
       return { success: false, error: 'Please describe what you are looking for' };
     }
 
-    // Extract simple keywords from user description (safe fallback)
-    const words = userDescription.toLowerCase().split(/\s+/);
-    const commonJobWords = words.filter(w => 
-      ['developer', 'engineer', 'manager', 'analyst', 'designer', 'consultant', 
-       'marketing', 'sales', 'product', 'data', 'software', 'hardware'].includes(w)
-    );
-    
-    const keywords = commonJobWords.length > 0 
-      ? commonJobWords.slice(0, 5)
-      : ['software engineer', 'developer', 'analyst'];
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
 
-    return { 
-      success: true, 
-      suggestions: {
-        keywords,
-        experience_level: 'entry',
-        min_salary: null,
-        max_salary: null,
-        job_type: 'full-time',
-        location: null
+    if (!token) {
+      return { success: false, error: 'Authentication required' };
+    }
+
+    const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || 'https://sjksibkuxvduuuvakwqx.supabase.co';
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/generate-alert-suggestions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
-      _meta: { source: 'fallback', note: 'AI suggestions temporarily unavailable' }
-    };
+      body: JSON.stringify({
+        description: userDescription.trim(),
+        profile: userProfile || {},
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      return {
+        success: false,
+        error: errorData.error || `Edge Function error: ${response.status}`
+      };
+    }
+
+    const data = await response.json();
+    return data;
+
   } catch (error) {
+    if (error.name === 'AbortError') {
+      return { success: false, error: 'Request took too long. Try a shorter description.' };
+    }
     return { success: false, error: error.message || 'Failed to generate suggestions' };
   }
 }

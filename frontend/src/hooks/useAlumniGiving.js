@@ -21,6 +21,7 @@ import {
   backfillLegacyGroupCampaigns,
   validateBackfillStatus,
 } from '../api/alumniGiving';
+import { captureException } from '../utils/sentry';
 
 // ============================================================================
 // Status Labels and Colors
@@ -180,6 +181,13 @@ export function useSubmitAlumniGivingContribution() {
       if (variables?.givingItemId) {
         queryClient.invalidateQueries({ queryKey: ['alumniGivingItemStats', variables.givingItemId] });
       }
+    },
+    onError: (error, variables) => {
+      captureException(error, {
+        component: 'useSubmitAlumniGivingContribution',
+        action: 'submit_contribution',
+        extra: { givingItemId: variables?.givingItemId, amount: variables?.amount },
+      });
     },
   });
 }

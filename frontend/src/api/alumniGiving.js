@@ -135,15 +135,17 @@ export async function getAlumniGivingItemById(itemId) {
 }
 
 export async function getAlumniGivingItemStats(itemId) {
-  const { data, error } = await supabase
-    .from('alumni_giving_contributions')
-    .select('amount, contributor_id')
-    .eq('giving_item_id', itemId)
-    .in('status', ['admin_verified', 'confirmed']);
+  const { data, error } = await supabase.rpc('get_alumni_giving_item_stats', {
+    p_item_id: itemId,
+  });
   if (error) throw error;
-  const totalRaised = (data || []).reduce((sum, c) => sum + parseFloat(c.amount || 0), 0);
-  const contributorCount = new Set((data || []).map((c) => c.contributor_id)).size;
-  return { totalRaised, contributorCount };
+  if (!data || data.length === 0) {
+    return { totalRaised: 0, contributorCount: 0 };
+  }
+  return {
+    totalRaised: parseFloat(data[0].total_raised || 0),
+    contributorCount: parseInt(data[0].contributor_count || 0, 10),
+  };
 }
 
 // ============================================================================

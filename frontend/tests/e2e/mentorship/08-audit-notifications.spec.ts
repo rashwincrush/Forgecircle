@@ -39,7 +39,7 @@ test.describe('08. Audit & Notifications', () => {
 
   test('mentor receives New mentorship request notification (seeded)', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // The seeded data inserted 6 requests; each triggers a notification to the mentor.
@@ -50,7 +50,7 @@ test.describe('08. Audit & Notifications', () => {
 
   test('mentee receives Mentorship request sent confirmation (seeded)', async ({ page }) => {
     await loginAs(page, 'studentMentee');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // The seed created a request from studentMentee → mentorApproved
@@ -60,7 +60,7 @@ test.describe('08. Audit & Notifications', () => {
 
   test('dual role user receives both request and relationship notifications (seeded)', async ({ page }) => {
     await loginAs(page, 'dual');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // Dual user has both sent requests and active relationships.
@@ -71,7 +71,7 @@ test.describe('08. Audit & Notifications', () => {
 
   test('mentee in active relationship sees Mentorship started notification (seeded)', async ({ page }) => {
     await loginAs(page, 'studentMentee');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // The seed created an active relationship for studentMentee → mentorApproved
@@ -115,7 +115,7 @@ test.describe('08. Audit & Notifications', () => {
 
     // Step 2: Mentor checks notifications
     await loginAs(page, 'mentorUnavailable');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';
@@ -128,7 +128,7 @@ test.describe('08. Audit & Notifications', () => {
   test('real-time: admin approve mentor applicant creates approval notification', async ({ page }) => {
     // Step 1: Admin approves the pending mentor applicant
     await loginAs(page, 'admin');
-    await page.goto('http://localhost:3001/admin/mentors');
+    await page.goto('http://localhost:3000/admin/mentors');
     await page.waitForLoadState('networkidle');
 
     // Look for the pending applicant and approve
@@ -146,7 +146,7 @@ test.describe('08. Audit & Notifications', () => {
 
     // Step 2: Applicant checks for approval notification
     await loginAs(page, 'mentorPending');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // trg_notify_mentor_applicant creates "Mentor Application Approved" on status change
@@ -165,7 +165,7 @@ test.describe('08. Audit & Notifications', () => {
     // This test documents the audit requirement.
     // The audit is verified at DB level; here we verify the admin action succeeds.
     await loginAs(page, 'admin');
-    await page.goto('http://localhost:3001/admin/mentors');
+    await page.goto('http://localhost:3000/admin/mentors');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';
@@ -174,7 +174,7 @@ test.describe('08. Audit & Notifications', () => {
 
   test('audit: super admin can access audit-related admin views', async ({ page }) => {
     await loginAs(page, 'superAdmin');
-    await page.goto('http://localhost:3001/admin/mentors');
+    await page.goto('http://localhost:3000/admin/mentors');
     await page.waitForLoadState('networkidle');
 
     const bodyText = await page.locator('body').textContent() || '';
@@ -195,7 +195,7 @@ test.describe('08. Audit & Notifications', () => {
     // the in-app notification was created (which is the prerequisite).
 
     await loginAs(page, 'studentMentee');
-    await page.goto('http://localhost:3001/notifications');
+    await page.goto('http://localhost:3000/notifications');
     await page.waitForLoadState('networkidle');
 
     // If in-app notifications exist, the trigger chain is working
