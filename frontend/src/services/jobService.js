@@ -21,7 +21,7 @@ export async function fetchJobAlerts(userId) {
 
     const { data, error } = await supabase
       .from('job_alerts')
-      .select('*')
+      .select('id, alert_name, keywords, location, job_type, experience_level, min_salary, max_salary, frequency, is_active, created_at, last_sent_at')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
 

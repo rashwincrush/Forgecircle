@@ -62,7 +62,7 @@ const JobApplyForm = () => {
           resume_url: uploadedResumeUrl,
           cover_letter: coverLetter
         }
-      ]).select('*').single();
+      ]).select('id, job_id, applicant_id, resume_url, cover_letter, status, created_at, updated_at').single();
       if (insertError) throw insertError;
       
       // Send confirmation email to applicant

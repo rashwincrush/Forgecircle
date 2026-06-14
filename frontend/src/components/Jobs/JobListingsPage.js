@@ -1117,7 +1117,7 @@ const JobListingsPage = () => {
         logger.warn('RPC get_jobs_public_v5 failed, falling back to v_jobs_feed_inr view');
         const { data: viewData, error: viewError } = await supabase
           .from('v_jobs_feed_inr')
-          .select('*')
+          .select('id, title, created_at, updated_at, location, job_type, experience_level, salary_min, salary_max, application_deadline, is_active, is_approved, application_url, company_id, company_name, company_logo_url, applicant_count, salary_range, salary_display, salary_display_inr, description')
           .order(sortCol, { ascending: sortDir === 'asc' })
           .range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
         if (viewError) {

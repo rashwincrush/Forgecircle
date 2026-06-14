@@ -83,9 +83,18 @@ const JobDetails = () => {
         let contact = {};
         let logoExtras = {};
         try {
+          const isOwner = !!(user?.id && row && (
+            [row?.posted_by, row?.created_by, row?.user_id].some(v => v === user.id)
+          ));
+          const isAdminLike = ['admin', 'super_admin'].includes(getUserRole?.() || userRole);
+          const canSeeAdminMeta = isOwner || isAdminLike;
+
+          const safeFields = 'contact_name, contact_email, contact_phone, logo_url, shared_by_profile_id, job_origin, external_apply_url, application_instructions, sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)';
+          const adminFields = canSeeAdminMeta ? ', approval_status, is_rejected, rejection_reason' : '';
+
           const { data: contactRow } = await supabase
             .from('jobs')
-            .select('contact_name, contact_email, contact_phone, logo_url, shared_by_profile_id, job_origin, approval_status, is_rejected, rejection_reason, external_apply_url, application_instructions, sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)')
+            .select(`${safeFields}${adminFields}`)
             .eq('id', id)
             .maybeSingle();
           if (contactRow) {

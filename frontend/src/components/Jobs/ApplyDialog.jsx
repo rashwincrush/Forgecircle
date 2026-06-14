@@ -89,7 +89,7 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
     try {
       const { data: jobRow, error: jobErr } = await supabase
         .from('jobs')
-        .select('*')
+        .select('application_url, external_url, status, is_active, is_approved, is_rejected, deadline, application_deadline, expires_at')
         .eq('id', jobId)
         .single();
 
