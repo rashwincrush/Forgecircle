@@ -277,7 +277,7 @@ function AppContent() {
                 <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
                 <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
+                <Route path="/events/:id/feedback" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute></RequireCompleteProfile>} />
                 <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
               </>

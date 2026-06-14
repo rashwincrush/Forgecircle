@@ -3,7 +3,9 @@ import { supabase } from '../utils/supabase';
 
 /**
  * Fetches upcoming events for the public landing page (no auth required).
- * Filters to event_date >= today so no past-dated events ever show.
+ * Filters to start_date >= today so no past-dated events ever show.
+ * RLS policy events_select_public_anon ensures only approved/published/public
+ * events are returned for anonymous users.
  */
 export default function usePublicEvents({ limit = 3 } = {}) {
   const [events, setEvents] = useState([]);
@@ -16,9 +18,9 @@ export default function usePublicEvents({ limit = 3 } = {}) {
     const today = new Date().toISOString();
     supabase
       .from('events')
-      .select('id, title, description, event_date, location, max_attendees, current_attendees')
-      .gte('event_date', today)
-      .order('event_date', { ascending: true })
+      .select('id, title, description, start_date, location, max_attendees')
+      .gte('start_date', today)
+      .order('start_date', { ascending: true })
       .limit(limit)
       .then(({ data, error: err }) => {
         if (cancelled) return;
