@@ -29,7 +29,6 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
   const { groups } = useAcademicsCatalog();
   const [eduFromView, setEduFromView] = useState(null);
   const rel = useMemo(() => profile?.rel || { status: null, pending_side: null }, [profile?.rel]);
-  const raw = profile?._raw || {};
 
   // Load education from v_profile_degrees_education if not provided on the profile row
   useEffect(() => {
@@ -114,13 +113,13 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
   let statusBadge = null;
   if (isAdmin) {
     const hasApprovalFields =
-      raw.approval_status !== undefined ||
-      raw.alumni_verification_status !== undefined ||
-      raw.is_approved !== undefined ||
-      raw.is_deleted !== undefined;
+      profile.approval_status !== undefined ||
+      profile.alumni_verification_status !== undefined ||
+      profile.is_approved !== undefined ||
+      profile.is_deleted !== undefined;
 
     if (hasApprovalFields) {
-      const status = getAccountStatus(raw);
+      const status = getAccountStatus(profile);
 
       if (status.code === 'deleted') {
         statusBadge = (

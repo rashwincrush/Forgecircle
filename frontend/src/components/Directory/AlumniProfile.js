@@ -110,7 +110,7 @@ const AlumniProfile = () => {
         }
         const data = row;
 
-        logger.log('Fetched alumni profile:', data);
+        logger.log('Fetched alumni profile for id:', data?.id);
 
         // Experience data comes from the directory view as work_experience (with
         // a possible legacy fallback to experience). Normalize it once so the
