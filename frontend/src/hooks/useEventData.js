@@ -103,7 +103,9 @@ export function useMyRegistrations(userId) {
       const { data: events, error: eventsError } = await supabase
         .from('events')
         .select('*')
-        .in('id', eventIds);
+        .in('id', eventIds)
+        .eq('approval_status', 'approved')
+        .eq('is_published', true);
 
       if (eventsError) throw eventsError;
 
