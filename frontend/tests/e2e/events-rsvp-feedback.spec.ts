@@ -36,7 +36,7 @@ async function loginAsApprovedAlumni(page: any) {
   await page.locator('input[name="password"], input[type="password"]').first().fill(TEST_PASSWORD);
   const loginBtn = page.locator('button:has-text("Sign In"), button:has-text("Login"), button:has-text("Log in"), button[type="submit"]').first();
   await loginBtn.click();
-  await page.waitForTimeout(3000);
+  await page.waitForURL((url: URL) => !url.pathname.includes('login'), { timeout: 15000 });
 }
 
 test.describe('Events RSVP & Feedback', () => {

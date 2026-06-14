@@ -16,7 +16,7 @@ async function login(page: any, email: string, password: string) {
   await emailInput.fill(email);
   await page.locator('input[name="password"], input[type="password"]').first().fill(password);
   await page.locator('button[type="submit"]').first().click();
-  await page.waitForTimeout(3000);
+  await page.waitForURL((url: URL) => !url.pathname.includes('login'), { timeout: 15000 });
 }
 
 test.describe('Events UI — Tags and Admin Panel', () => {
