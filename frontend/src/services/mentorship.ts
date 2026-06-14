@@ -162,12 +162,11 @@ export async function toggleMentorAvailability(next: boolean) {
 }
 
 // Admin-only helper for forcing a mentor unavailable in emergencies.
-// This still writes directly to profiles but is centralized here so usage is easy to audit.
+// Uses backend RPC with admin guard and audit logging.
 export async function adminForceMentorUnavailable(userId: string) {
-  const { error } = await supabase
-    .from('profiles')
-    .update({ is_available_for_mentorship: false })
-    .eq('id', userId);
+  const { error } = await supabase.rpc('admin_force_mentor_unavailable', {
+    p_user_id: userId,
+  });
 
   if (error) throw error;
 }

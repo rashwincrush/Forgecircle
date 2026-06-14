@@ -815,7 +815,8 @@ export const AuthProvider = ({ children }) => {
       async (payload) => {
         logger.log('Realtime profile update received:', payload.eventType);
         try {
-          await fetchUserProfile(user.id);
+          // Force refresh to bypass the profileFetchedRef early-return guard
+          await fetchUserProfile(user.id, true);
         } catch (err) {
           logger.error('Failed to refresh profile after realtime update:', err);
         }

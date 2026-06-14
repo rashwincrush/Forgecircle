@@ -36,6 +36,24 @@ export default function MentorshipHub() {
   const highlightRequestId = searchParams.get('highlightRequestId');
   const highlightRelationshipId = searchParams.get('highlightRelationshipId');
 
+  // Defensive fix: if async roleContext shows approved mentor but sync profile
+  // fields are stale (e.g., after admin approval without realtime refresh),
+  // trigger a profile refresh so the tab guard becomes consistent.
+  useEffect(() => {
+    const syncIsMentor = !!profile?.is_mentor;
+    const syncMentorStatus = profile?.mentor_status || null;
+    const asyncHasMentorProfile = roleContext.hasMentorProfile;
+    const asyncMentorStatus = roleContext.mentorStatus;
+
+    const asyncSaysApproved = asyncHasMentorProfile && asyncMentorStatus === 'approved';
+    const syncSaysApproved = syncIsMentor && syncMentorStatus === 'approved';
+
+    if (asyncSaysApproved && !syncSaysApproved && auth?.refreshProfile && auth?.user?.id) {
+      // Stale profile detected — force refresh once
+      auth.refreshProfile(auth.user.id);
+    }
+  }, [profile?.is_mentor, profile?.mentor_status, roleContext.hasMentorProfile, roleContext.mentorStatus, auth]);
+
   // Determine default tab based on role when tab param is missing.
   // Uses synchronous profile fields for role checks; async summary counts
   // for request/relationship prioritization only.

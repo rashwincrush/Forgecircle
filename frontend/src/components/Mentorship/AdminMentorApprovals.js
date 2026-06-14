@@ -76,19 +76,56 @@ function Avatar({ src, alt, size = 40 }) {
 }
 
 function ConfirmModal({ open, title, description, confirmLabel, confirmColor, onConfirm, onCancel, isLoading }) {
+  const modalRef = React.useRef(null);
+  const cancelBtnRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    // Auto-focus cancel button for safety
+    cancelBtnRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Tab') return;
+      const focusable = modalRef.current?.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
   if (!open) return null;
   const colorMap = {
     green: 'bg-green-600 hover:bg-green-700 text-white',
     red: 'bg-red-600 hover:bg-red-700 text-white',
   };
+  const titleId = 'confirm-modal-title-' + confirmColor;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
-         role="dialog" aria-modal="true">
+    <div ref={modalRef}
+         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+         role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900">{title}</h3>
         <p className="text-sm text-gray-600 mt-2">{description}</p>
         <div className="flex justify-end gap-2 mt-6">
           <button
+            ref={cancelBtnRef}
             onClick={onCancel}
             disabled={isLoading}
             className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
@@ -430,6 +467,7 @@ const AdminMentorApprovals = () => {
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
+              aria-label="Sort mentor applications"
               className="pl-2 pr-8 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 bg-gray-50"
             >
               {SORT_OPTIONS.map((opt) => (

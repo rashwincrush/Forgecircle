@@ -746,6 +746,8 @@ function MentorshipProgress({ relationshipId, role }) {
   const [loading, setLoading] = useState(false);
   const [newGoalText, setNewGoalText] = useState('');
   const [showAddGoal, setShowAddGoal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [feedbackText, setFeedbackText] = useState('');
 
   useEffect(() => {
     fetchProgress();
@@ -816,19 +818,20 @@ function MentorshipProgress({ relationshipId, role }) {
   };
 
   const submitFeedback = async () => {
-    const feedback = prompt('Enter your feedback for this mentorship:');
-    if (!feedback?.trim()) return;
-    
+    if (!feedbackText.trim()) return;
+
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc('submit_mentorship_feedback', {
         p_relationship_id: relationshipId,
-        p_feedback: feedback.trim()
+        p_feedback: feedbackText.trim()
       });
-      
+
       if (error) throw error;
       if (data?.success) {
         await fetchProgress();
+        setShowFeedbackModal(false);
+        setFeedbackText('');
         toast.success(data.auto_completed ? 'Feedback submitted! Relationship auto-completed.' : 'Feedback submitted!');
       }
     } catch (err) {
@@ -939,7 +942,7 @@ function MentorshipProgress({ relationshipId, role }) {
             </span>
             {!isMentor && !progress.mentee_feedback_submitted && (
               <button
-                onClick={submitFeedback}
+                onClick={() => setShowFeedbackModal(true)}
                 disabled={loading}
                 className="text-sm bg-purple-100 text-purple-700 px-3 py-1 rounded hover:bg-purple-200"
               >
@@ -948,7 +951,7 @@ function MentorshipProgress({ relationshipId, role }) {
             )}
             {isMentor && !progress.mentor_feedback_submitted && (
               <button
-                onClick={submitFeedback}
+                onClick={() => setShowFeedbackModal(true)}
                 disabled={loading}
                 className="text-sm bg-purple-100 text-purple-700 px-3 py-1 rounded hover:bg-purple-200"
               >
@@ -961,6 +964,48 @@ function MentorshipProgress({ relationshipId, role }) {
               🎉 All goals achieved! Leave feedback to complete the mentorship.
             </p>
           )}
+        </div>
+      )}
+
+      {/* Feedback Modal — replaces window.prompt() for accessibility */}
+      {showFeedbackModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feedback-modal-title"
+        >
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <h3 id="feedback-modal-title" className="text-lg font-semibold text-gray-900">
+              Leave Feedback
+            </h3>
+            <p className="text-sm text-gray-600 mt-2">
+              Share your thoughts on this mentorship experience.
+            </p>
+            <textarea
+              value={feedbackText}
+              onChange={(e) => setFeedbackText(e.target.value)}
+              placeholder="What went well? What could improve?"
+              rows={4}
+              className="w-full mt-4 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                onClick={() => { setShowFeedbackModal(false); setFeedbackText(''); }}
+                disabled={loading}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={submitFeedback}
+                disabled={loading || !feedbackText.trim()}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50"
+              >
+                {loading ? 'Submitting...' : 'Submit Feedback'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

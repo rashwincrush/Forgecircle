@@ -11,6 +11,7 @@ import { getMentorCapacityState } from '../../../utils/mentorshipStatus';
 import MentorCapacityPill from '../MentorCapacityPill';
 import { toast } from 'react-hot-toast';
 import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
+import { MentorCardSkeleton } from '../MentorshipSkeleton';
 
 /**
  * Panel for browsing and requesting mentors.
@@ -215,12 +216,9 @@ export default function FindMentorsPanel() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
-          <div className="flex flex-col items-center gap-3">
-            <div className="spinner spinner-lg" aria-hidden="true" />
-            <p className="text-sm text-slate-500 font-medium">Finding mentors...</p>
-            <span className="sr-only">Loading mentors...</span>
-          </div>
+        <div role="status" aria-live="polite">
+          <span className="sr-only">Loading mentors...</span>
+          <MentorCardSkeleton count={4} />
         </div>
       )}
 

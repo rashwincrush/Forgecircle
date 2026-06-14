@@ -10,6 +10,7 @@ import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
 import MentorshipRequestCard from '../cards/MentorshipRequestCard';
 import { toast } from 'react-hot-toast';
 import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
+import { RequestCardSkeleton } from '../MentorshipSkeleton';
 
 /**
  * Panel showing mentorship requests (sent and received).
@@ -175,12 +176,9 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       
       {/* Loading State */}
       {isLoading && (
-        <div className="flex items-center justify-center py-12" role="status" aria-live="polite">
-          <div className="flex flex-col items-center gap-3">
-            <div className="spinner spinner-lg" aria-hidden="true" />
-            <p className="text-sm text-slate-500 font-medium">Loading requests...</p>
-            <span className="sr-only">Loading requests...</span>
-          </div>
+        <div role="status" aria-live="polite">
+          <span className="sr-only">Loading requests...</span>
+          <RequestCardSkeleton count={3} />
         </div>
       )}
       
