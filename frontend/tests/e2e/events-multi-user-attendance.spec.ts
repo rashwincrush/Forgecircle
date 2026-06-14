@@ -26,11 +26,24 @@ async function login(page: any, email: string, password: string) {
   await page.waitForURL((url: URL) => !url.pathname.includes('login'), { timeout: 15000 });
 }
 
+async function waitForAppLoaded(page: any) {
+  await page.waitForLoadState('networkidle');
+  try {
+    await page.waitForSelector('main[aria-label="Loading application"]', { state: 'detached', timeout: 15000 });
+  } catch {
+    // Already loaded or no spinner
+  }
+}
+
 async function findFirstEventUrl(page: any): Promise<string | null> {
+  try {
+    await page.waitForSelector('article[aria-label^="Event:"]', { timeout: 15000 });
+  } catch {
+    return null;
+  }
   const firstCard = page.locator('article[aria-label^="Event:"]').first();
-  if (await firstCard.count() === 0) return null;
   await firstCard.click();
-  await page.waitForTimeout(2000);
+  await waitForAppLoaded(page);
   const url = page.url();
   const match = url.match(/\/events\/([a-f0-9-]+)/);
   return match ? `/events/${match[1]}` : null;
@@ -57,8 +70,7 @@ test.describe('Events Multi-User Attendance', () => {
 
   test('multiple real accounts RSVP and attending count reflects correctly', async ({ browser }) => {
     if (!CANONICAL_PASSWORD) {
-      console.warn('SKIP: CANONICAL_TEST_PASSWORD env var not set');
-      test.skip();
+      throw new Error('CANONICAL_TEST_PASSWORD env var is not set');
     }
 
     const accounts = [
@@ -77,33 +89,34 @@ test.describe('Events Multi-User Attendance', () => {
       try {
         await login(page, account.email, CANONICAL_PASSWORD);
         await page.goto(`${BASE_URL}/events`);
-        await page.waitForTimeout(2000);
+        await waitForAppLoaded(page);
 
         if (!eventUrl) {
           eventUrl = await findFirstEventUrl(page);
           if (!eventUrl) {
-            console.warn('SKIP: No events found on list page');
-            await context.close();
-            test.skip();
+            throw new Error('No events found on /events page. Ensure create-event-admin.spec.ts runs first.');
           }
         }
 
         await page.goto(`${BASE_URL}${eventUrl}`);
-        await page.waitForTimeout(2000);
+        await waitForAppLoaded(page);
 
         const rsvped = await rsvpToEvent(page);
         if (!rsvped) {
-          console.warn(`SKIP: ${account.label} could not RSVP (event may be at capacity or ended)`);
-          await context.close();
-          test.skip();
+          throw new Error(`${account.label} could not RSVP to event`);
         }
+
+        // Wait for RSVP confirmation to render
+        await page.waitForFunction(
+          () => {
+            const text = document.body.innerText.toLowerCase();
+            return text.includes('you are going') || text.includes('attendance is confirmed');
+          },
+          { timeout: 10000 }
+        );
 
         // Screenshot after RSVP
         await page.screenshot({ path: `test-results/e2e-rsvp-${account.label}.png` });
-
-        // Verify "You are going!" or attendance confirmed message
-        const body = await page.locator('body').textContent();
-        expect(body?.toLowerCase()).toMatch(/you are going|attendance is confirmed|going!/);
 
         console.log(`PASS: ${account.label} RSVPd to ${eventUrl}`);
       } finally {
@@ -117,12 +130,20 @@ test.describe('Events Multi-User Attendance', () => {
     try {
       await login(verifyPage, accounts[0].email, CANONICAL_PASSWORD);
       await verifyPage.goto(`${BASE_URL}${eventUrl}`);
-      await verifyPage.waitForTimeout(2000);
-      const bodyText = await verifyPage.locator('body').textContent();
-      const attendeeMatch = bodyText?.match(/Attendees\s*\((\d+)\)/);
-      const count = attendeeMatch ? parseInt(attendeeMatch[1], 10) : 0;
+      await waitForAppLoaded(verifyPage);
+
+      // Poll for attendee count to reflect DB update
+      let count = 0;
+      await expect.poll(
+        async () => {
+          const bodyText = await verifyPage.locator('body').textContent();
+          const match = bodyText?.match(/Attendees\s*\((\d+)\)/);
+          count = match ? parseInt(match[1], 10) : 0;
+          return count;
+        },
+        { timeout: 15000, intervals: [500, 500, 1000, 1000, 2000] }
+      ).toBeGreaterThanOrEqual(1);
       console.log(`INFO: Attendee count after 3 RSVP attempts: ${count}`);
-      expect(count).toBeGreaterThanOrEqual(1);
     } finally {
       await verifyContext.close();
     }

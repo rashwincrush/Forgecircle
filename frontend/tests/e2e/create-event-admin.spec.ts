@@ -221,7 +221,7 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
 
     // Should navigate to /events
     await page.waitForURL(/.*events.*/, { timeout: 10000 });
-    await expect(page.locator('h1:has-text("Events")')).toBeVisible();
+    await expect(page.locator('h1:has-text("Events")')).toBeVisible({ timeout: 10000 });
 
     // Go back to create event and test virtual type
     await page.goto(`${BASE_URL}/events/create`);

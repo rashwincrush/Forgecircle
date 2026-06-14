@@ -81,56 +81,33 @@ test.describe('Events Role Guards', () => {
   test('pending user cannot bypass profile check to feedback route', async ({ page }) => {
     const reachable = await serverIsReachable(page);
     if (!reachable) {
-      console.warn('SKIP: server unreachable');
-      expect(true).toBe(true);
-      return;
+      test.skip(true, 'Server unreachable');
     }
-    // Use canonical pending account if available
-    const pendingEmail = PENDING_EMAIL || ALUMNI_EMAIL;
-    const pendingPassword = PENDING_PASSWORD || ALUMNI_PASSWORD;
-    if (!pendingEmail || !pendingPassword) {
-      console.warn('SKIP: no pending test credentials configured');
-      expect(true).toBe(true);
-      return;
+
+    // Canonical pending account is required for Stage 1
+    if (!PENDING_EMAIL || !PENDING_PASSWORD) {
+      throw new Error('Canonical pending account credentials are missing (CANONICAL_TEST_PASSWORD or alumniPending email not configured)');
     }
-    try {
-      await login(page, pendingEmail, pendingPassword);
-    } catch {
-      console.warn('SKIP: login failed for pending account');
-      expect(true).toBe(true);
-      return;
-    }
-    // After login, check if pending user was redirected to /pending-approval
-    await page.waitForTimeout(2000);
+
+    // Login must succeed; any failure is a real test failure
+    await login(page, PENDING_EMAIL, PENDING_PASSWORD);
+
+    // After login, wait for redirect to pending-approval (or rejection)
+    await page.waitForURL(
+      (url: URL) => url.pathname.includes('/pending-approval') || url.pathname.includes('/rejection'),
+      { timeout: 10000 }
+    );
+
     const lowerUrl = page.url().toLowerCase();
-
-    // If still on login page, the canonical password does not match this account
-    if (lowerUrl.includes('/login')) {
-      console.warn('SKIP: canonical password does not match pending account — password reset required');
-      expect(true).toBe(true);
-      return;
-    }
-
     const onPendingPage = lowerUrl.includes('/pending-approval');
     const onRejectionPage = lowerUrl.includes('/rejection');
+    expect(onPendingPage || onRejectionPage, 'Pending user should be redirected to pending-approval or rejection page after login').toBe(true);
 
-    if (!onPendingPage && !onRejectionPage) {
-      await page.goto(`${BASE_URL}/profile`);
-      await page.waitForTimeout(2000);
-    }
-
-    const profileBody = ((await page.locator('body').textContent()) || '').toLowerCase();
-    const isApproved = !profileBody.includes('pending approval') && !profileBody.includes('rejected') && !lowerUrl.includes('/pending-approval');
-    if (isApproved) {
-      console.warn('SKIP: test account is approved, not pending — no pending account available');
-      expect(true).toBe(true);
-      return;
-    }
+    // Try to access feedback route directly while pending
     await page.goto(`${BASE_URL}/events/00000000-0000-0000-0000-000000000000/feedback`);
     await page.waitForTimeout(2000);
     const url = page.url();
     const lowerBody = ((await page.locator('body').textContent()) || '').toLowerCase();
-    // Should redirect to pending-approval, rejection, login, or show access denied
     const isBlocked = url.includes('/pending-approval') || url.includes('/rejection') || url.includes('/login') || lowerBody.includes('access denied') || lowerBody.includes('unauthorized');
     expect(isBlocked, 'Pending/rejected user should not reach feedback route directly').toBe(true);
     console.log('PASS: feedback route guard works for non-approved user');

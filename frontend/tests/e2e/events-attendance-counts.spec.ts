@@ -19,11 +19,24 @@ async function login(page: any, email: string, password: string) {
   await page.waitForURL((url: URL) => !url.pathname.includes('login'), { timeout: 15000 });
 }
 
+async function waitForAppLoaded(page: any) {
+  await page.waitForLoadState('networkidle');
+  try {
+    await page.waitForSelector('main[aria-label="Loading application"]', { state: 'detached', timeout: 15000 });
+  } catch {
+    // Already loaded or no spinner
+  }
+}
+
 async function findFirstEventUrl(page: any): Promise<string | null> {
+  try {
+    await page.waitForSelector('article[aria-label^="Event:"]', { timeout: 15000 });
+  } catch {
+    return null;
+  }
   const firstCard = page.locator('article[aria-label^="Event:"]').first();
-  if (await firstCard.count() === 0) return null;
   await firstCard.click();
-  await page.waitForTimeout(2000);
+  await waitForAppLoaded(page);
   const url = page.url();
   const match = url.match(/\/events\/([a-f0-9-]+)/);
   return match ? `/events/${match[1]}` : null;
@@ -61,7 +74,9 @@ test.describe('Events Attendance Counts', () => {
   test.setTimeout(300000);
 
   test('RSVP flow: going, duplicate prevention, and cancel', async ({ browser }) => {
-    if (!CANONICAL_PASSWORD) { console.warn('SKIP: CANONICAL_TEST_PASSWORD not set'); test.skip(); }
+    if (!CANONICAL_PASSWORD) {
+      throw new Error('CANONICAL_TEST_PASSWORD env var is not set');
+    }
 
     const accounts = [
       { label: 'alumni', email: CANONICAL_ACCOUNTS.alumni.email },
@@ -75,12 +90,14 @@ test.describe('Events Attendance Counts', () => {
     try {
       await login(p1, accounts[0].email, CANONICAL_PASSWORD);
       await p1.goto(`${BASE_URL}/events`);
-      await p1.waitForTimeout(2000);
+      await waitForAppLoaded(p1);
       eventUrl = await findFirstEventUrl(p1);
-      if (!eventUrl) { console.warn('SKIP: No events found'); await ctx1.close(); test.skip(); }
+      if (!eventUrl) {
+        throw new Error('No events found on /events page. Ensure create-event-admin.spec.ts runs first and creates at least one public event.');
+      }
 
       await p1.goto(`${BASE_URL}${eventUrl}`);
-      await p1.waitForTimeout(2000);
+      await waitForAppLoaded(p1);
 
       // If already going, cancel first for clean baseline
       if (await cancelRsvp(p1)) {
@@ -90,11 +107,18 @@ test.describe('Events Attendance Counts', () => {
 
       // Alumni RSVPs
       const rsvped = await rsvpToEvent(p1);
-      if (!rsvped) { console.warn('SKIP: alumni could not RSVP'); await ctx1.close(); test.skip(); }
+      if (!rsvped) {
+        throw new Error('Alumni could not RSVP to event');
+      }
+      // Wait for RSVP confirmation to render (not just button click)
+      await p1.waitForFunction(
+        () => {
+          const text = document.body.innerText.toLowerCase();
+          return text.includes('you are going') || text.includes('attendance is confirmed');
+        },
+        { timeout: 10000 }
+      );
       await p1.screenshot({ path: 'test-results/e2e-count-alumni-rsvp.png' });
-
-      const body1 = await p1.locator('body').textContent();
-      expect(body1?.toLowerCase()).toMatch(/you are going|attendance is confirmed/);
       console.log('STEP 1: Alumni RSVP confirmed');
     } finally { await ctx1.close(); }
 
@@ -104,14 +128,21 @@ test.describe('Events Attendance Counts', () => {
     try {
       await login(p2, accounts[1].email, CANONICAL_PASSWORD);
       await p2.goto(`${BASE_URL}${eventUrl}`);
-      await p2.waitForTimeout(2000);
+      await waitForAppLoaded(p2);
 
       const rsvped2 = await rsvpToEvent(p2);
-      if (!rsvped2) { console.warn('SKIP: student could not RSVP'); await ctx2.close(); test.skip(); }
+      if (!rsvped2) {
+        throw new Error('Student could not RSVP to event');
+      }
+      // Wait for RSVP confirmation to render
+      await p2.waitForFunction(
+        () => {
+          const text = document.body.innerText.toLowerCase();
+          return text.includes('you are going') || text.includes('attendance is confirmed');
+        },
+        { timeout: 10000 }
+      );
       await p2.screenshot({ path: 'test-results/e2e-count-student-rsvp.png' });
-
-      const body2 = await p2.locator('body').textContent();
-      expect(body2?.toLowerCase()).toMatch(/you are going|attendance is confirmed/);
       console.log('STEP 2: Student RSVP confirmed');
     } finally { await ctx2.close(); }
 
@@ -121,7 +152,7 @@ test.describe('Events Attendance Counts', () => {
     try {
       await login(p3, accounts[0].email, CANONICAL_PASSWORD);
       await p3.goto(`${BASE_URL}${eventUrl}`);
-      await p3.waitForTimeout(2000);
+      await waitForAppLoaded(p3);
 
       // Should already be going; rsvpToEvent will detect this and return true
       const dupRsvp = await rsvpToEvent(p3);
@@ -135,7 +166,7 @@ test.describe('Events Attendance Counts', () => {
     try {
       await login(p4, accounts[0].email, CANONICAL_PASSWORD);
       await p4.goto(`${BASE_URL}${eventUrl}`);
-      await p4.waitForTimeout(2000);
+      await waitForAppLoaded(p4);
 
       const cancelled = await cancelRsvp(p4);
       if (cancelled) {

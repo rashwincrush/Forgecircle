@@ -23,16 +23,17 @@ test.describe('Events UI — Tags and Admin Panel', () => {
   test.setTimeout(120000);
 
   test.beforeEach(async () => {
-    if (!CANONICAL_PASSWORD) { console.warn('SKIP: CANONICAL_TEST_PASSWORD not set'); test.skip(); }
+    if (!CANONICAL_PASSWORD) {
+      throw new Error('CANONICAL_TEST_PASSWORD env var is not set');
+    }
   });
 
   test('event detail tags are compact and clean', async ({ page }) => {
     await login(page, CANONICAL_ACCOUNTS.alumni.email, CANONICAL_PASSWORD);
     await page.goto(`${BASE_URL}/events`);
-    await page.waitForTimeout(2000);
+    await page.waitForSelector('article[aria-label^="Event:"]', { timeout: 10000 });
 
     const firstCard = page.locator('article[aria-label^="Event:"]').first();
-    if (await firstCard.count() === 0) { console.warn('SKIP: No events'); test.skip(); }
     await firstCard.click();
     await page.waitForTimeout(2000);
 
@@ -50,10 +51,9 @@ test.describe('Events UI — Tags and Admin Panel', () => {
   test('admin panel actions render cleanly for admin', async ({ page }) => {
     await login(page, CANONICAL_ACCOUNTS.alumniAdmin.email, CANONICAL_PASSWORD);
     await page.goto(`${BASE_URL}/events`);
-    await page.waitForTimeout(2000);
+    await page.waitForSelector('article[aria-label^="Event:"]', { timeout: 10000 });
 
     const firstCard = page.locator('article[aria-label^="Event:"]').first();
-    if (await firstCard.count() === 0) { console.warn('SKIP: No events'); test.skip(); }
     await firstCard.click();
     await page.waitForTimeout(2000);
 
@@ -68,10 +68,9 @@ test.describe('Events UI — Tags and Admin Panel', () => {
   test('attendee list does not expose sensitive profile data', async ({ page }) => {
     await login(page, CANONICAL_ACCOUNTS.alumni.email, CANONICAL_PASSWORD);
     await page.goto(`${BASE_URL}/events`);
-    await page.waitForTimeout(2000);
+    await page.waitForSelector('article[aria-label^="Event:"]', { timeout: 10000 });
 
     const firstCard = page.locator('article[aria-label^="Event:"]').first();
-    if (await firstCard.count() === 0) { console.warn('SKIP: No events'); test.skip(); }
     await firstCard.click();
     await page.waitForTimeout(2000);
 
