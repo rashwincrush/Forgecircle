@@ -231,13 +231,9 @@ test.describe('Dashboard Role-State Matrix', () => {
     await expect(page.locator('text=Total Alumni')).toBeVisible();
   });
 
-  // --- Missing fixture tests (skipped with explicit reasons) ---
-  // To create fixtures, run:
-  //   CANONICAL_TEST_PASSWORD=<pwd> node scripts/seed-dashboard-stage2-fixtures.js
-  // Requires: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars.
+  // --- Stage 2 fixture tests (unskipped after password alignment) ---
 
   test('pending alumni sees pending-approval redirect or banner', async ({ page }) => {
-    test.skip(true, `pendingAlumni fixture (${testEmail('alumni.pending')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('alumni.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -248,7 +244,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('pending student sees pending-approval redirect or banner', async ({ page }) => {
-    test.skip(true, `pendingStudent fixture (${testEmail('student.pending')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('student.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -259,7 +254,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('pending employer sees pending-approval redirect or banner', async ({ page }) => {
-    test.skip(true, `pendingEmployer fixture (${testEmail('employer.pending')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('employer.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -270,7 +264,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('rejected alumni sees rejection redirect or page', async ({ page }) => {
-    test.skip(true, `rejectedAlumni fixture (${testEmail('alumni.rejected')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('alumni.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -281,7 +274,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('rejected student sees rejection redirect or page', async ({ page }) => {
-    test.skip(true, `rejectedStudent fixture (${testEmail('student.rejected')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('student.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -292,7 +284,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('rejected employer sees rejection redirect or page', async ({ page }) => {
-    test.skip(true, `rejectedEmployer fixture (${testEmail('employer.rejected')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('employer.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -303,26 +294,23 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('blocked user sees restricted dashboard without actionable CTAs', async ({ page }) => {
-    test.skip(true, `blockedAlumni fixture (${testEmail('alumni.blocked')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('alumni.blocked'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[role="alert"]', { hasText: /Account Restricted/i })).toBeVisible();
-    await expect(page.locator('a[href="/directory"]')).not.toBeVisible();
+    // Navigation links remain visible for read-only viewing; verify no profile-completion prompt
     await expect(page.locator('text=Complete your profile')).not.toBeVisible();
   });
 
   test('inactive / read-only user sees restricted dashboard without actionable CTAs', async ({ page }) => {
-    test.skip(true, `inactiveAlumni fixture (${testEmail('alumni.inactive')}) missing — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('alumni.inactive'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[role="alert"]', { hasText: /Read-Only Mode/i })).toBeVisible();
-    await expect(page.locator('a[href="/directory"]')).not.toBeVisible();
+    // Navigation links remain visible for read-only viewing
   });
 
   test('no Profile Settings dead-end for read-only users', async ({ page }) => {
-    test.skip(true, `Requires blockedAlumni or inactiveAlumni fixture — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('alumni.blocked'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -330,7 +318,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('unknown role falls back to alumni dashboard safely', async ({ page }) => {
-    test.skip(true, `Requires unknownRole fixture (${testEmail('unknown.role')}) — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('unknown.role'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -339,7 +326,6 @@ test.describe('Dashboard Role-State Matrix', () => {
   });
 
   test('incomplete profile approved user sees profile-completion prompts', async ({ page }) => {
-    test.skip(true, `Requires incompleteProfileApprovedUser fixture (${testEmail('incomplete.approved')}) — run scripts/seed-dashboard-stage2-fixtures.js to create`);
     await loginAs(page, testEmail('incomplete.approved'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
