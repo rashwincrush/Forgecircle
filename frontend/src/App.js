@@ -172,8 +172,8 @@ function AppContent() {
       lastPathRef.current = nextPath;
     }
     
-    // Get user role from profile or user metadata
-    const userRole = profile?.role || user?.user_metadata?.role;
+    // Get user role from profile or user metadata; default to 'alumni' for safety
+    const userRole = profile?.role || user?.user_metadata?.role || 'alumni';
     
     // Admin and super_admin users see AdminDashboard
     if (userRole === 'admin' || userRole === 'super_admin') {
@@ -309,7 +309,7 @@ function AppContent() {
                 <Route
                   path="/jobs/:jobId/applicants/:id"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications">
                       <AlumniProfile />
                     </ProtectedRoute>
                   }
