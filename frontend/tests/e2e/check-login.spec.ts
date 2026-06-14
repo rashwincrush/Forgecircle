@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Check if alumni account exists by attempting login', async ({ page }) => {
   test.setTimeout(30000);
-  await page.goto('http://127.0.0.1:3001/login');
+  await page.goto('http://localhost:3000/login');
   await page.waitForLoadState('networkidle');
 
   await page.locator('input[name="email"], input[type="email"]').first().fill('forgeash320@gmail.com');
@@ -22,7 +22,7 @@ test('Check if alumni account exists by attempting login', async ({ page }) => {
   const hasSignInFailed = lowerBody.includes('sign-in failed') || lowerBody.includes('sign in failed');
   const hasInvalidCreds = lowerBody.includes('invalid login credentials');
   const hasNotConfirmed = lowerBody.includes('not confirmed') || lowerBody.includes('email not confirmed');
-  const isDashboard = url.includes('dashboard') || url === 'http://127.0.0.1:3001/' || url === 'http://127.0.0.1:3001';
+  const isDashboard = url.includes('dashboard') || url === 'http://localhost:3000/' || url === 'http://localhost:3000';
 
   if (isDashboard) {
     console.log('Login SUCCESS — account exists and is confirmed.');

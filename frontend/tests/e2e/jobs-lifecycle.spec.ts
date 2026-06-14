@@ -4,7 +4,7 @@
  * grid/list toggle, refresh, and role-based access boundaries.
  *
  * PREREQUISITES:
- * 1. Frontend dev server running on http://localhost:3001
+ * 1. Frontend dev server running on http://localhost:3000
  * 2. Supabase project with jobs module enabled
  * 3. Test accounts must be supplied via environment variables
  *
@@ -27,7 +27,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 const STRICT = process.env.JOBS_E2E_STRICT === 'true';
 
 // ─── Credential loading ─────────────────────────────────────────────────────

@@ -9,7 +9,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * Set CANONICAL_TEST_PASSWORD in your environment or .env.e2e (gitignored).
  */
 
-const BASE_URL = process.env.EVENTS_E2E_BASE_URL || 'http://127.0.0.1:3001';
+const BASE_URL = process.env.EVENTS_E2E_BASE_URL || 'http://localhost:3000';
 const ALUMNI_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
 const ALUMNI_PASSWORD = CANONICAL_PASSWORD;
 const PENDING_EMAIL = CANONICAL_ACCOUNTS.alumniPending.email;

@@ -7,7 +7,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * for the Job Portal module across all roles.
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 const STRICT = process.env.JOBS_E2E_STRICT === 'true';
 
 const ALUMNI_EMAIL = process.env.ALUMNI_TEST_EMAIL || CANONICAL_ACCOUNTS.alumni.email;

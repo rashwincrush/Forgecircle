@@ -9,7 +9,7 @@
 
 import { chromium } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 
 const SUPER_ADMIN = {
   email: process.env.ADMIN_TEST_EMAIL || 'ashwinproject2024@gmail.com',

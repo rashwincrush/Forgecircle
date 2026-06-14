@@ -20,7 +20,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from './_canonical-
  *   - blockedAlumni, inactiveAlumni, pendingAlumni, rejectedAlumni, unknownRoleUser
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 async function loginAs(page: any, email: string, password: string = TEST_PASSWORD) {

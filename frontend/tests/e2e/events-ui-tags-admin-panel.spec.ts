@@ -6,7 +6,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * Verifies compact tags render and admin panel is clean.
  */
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 
 async function login(page: any, email: string, password: string) {
   await page.goto(`${BASE_URL}/login`);

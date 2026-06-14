@@ -7,7 +7,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * connect lifecycle, accessibility, and mobile responsive behavior.
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 const ACCOUNTS = {
   alumni:     { email: CANONICAL_ACCOUNTS.alumni.email,     password: CANONICAL_PASSWORD },

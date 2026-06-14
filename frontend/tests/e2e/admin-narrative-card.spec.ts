@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * Run: npx playwright test tests/e2e/admin-narrative-card.spec.ts --headed
  */
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 const EMAIL = 'ashwinproject2024@gmail.com';
 const PASSWORD = 'Ashwin@12345';
 

@@ -24,7 +24,7 @@ test.describe('Help & Feedback OS — Admin Workflow', () => {
     await loginAs(page, 'admin');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('http://localhost:3001/admin/support');
+    await page.goto('http://localhost:3000/admin/support');
     await page.waitForLoadState('networkidle');
 
     const heading = page.locator(SUPPORT_SELECTORS.adminQueueHeading).first();
@@ -35,7 +35,7 @@ test.describe('Help & Feedback OS — Admin Workflow', () => {
     await loginAs(page, 'superAdmin');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('http://localhost:3001/admin/support');
+    await page.goto('http://localhost:3000/admin/support');
     await page.waitForLoadState('networkidle');
 
     const heading = page.locator(SUPPORT_SELECTORS.adminQueueHeading).first();
@@ -46,7 +46,7 @@ test.describe('Help & Feedback OS — Admin Workflow', () => {
     await loginAs(page, 'approvedStudent');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('http://localhost:3001/admin/support');
+    await page.goto('http://localhost:3000/admin/support');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
@@ -57,7 +57,7 @@ test.describe('Help & Feedback OS — Admin Workflow', () => {
     await loginAs(page, 'approvedAlumni');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('http://localhost:3001/admin/support');
+    await page.goto('http://localhost:3000/admin/support');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();
@@ -68,7 +68,7 @@ test.describe('Help & Feedback OS — Admin Workflow', () => {
     await loginAs(page, 'approvedEmployer');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('http://localhost:3001/admin/support');
+    await page.goto('http://localhost:3000/admin/support');
     await page.waitForLoadState('networkidle');
 
     const url = page.url();

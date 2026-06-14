@@ -17,7 +17,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * - Event verification in list
  */
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 const EMAIL = CANONICAL_ACCOUNTS.superAdmin.email;
 const PASSWORD = CANONICAL_PASSWORD;
 

@@ -3,7 +3,7 @@
  * Verifies SupportWidget / Support Queue visibility for different roles when flag is ON.
  *
  * PREREQUISITES:
- * 1. Frontend dev server running on http://localhost:3001
+ * 1. Frontend dev server running on http://localhost:3000
  * 2. Remote Supabase project with support_assistant_enabled = true
  * 3. Seed test accounts exist (see _helpers.ts)
  *

@@ -16,7 +16,7 @@ import * as path from 'path';
  * - Event appearance in events list
  */
 
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = 'http://localhost:3000';
 const EMAIL = 'ashwinproject2024@gmail.com';
 const PASSWORD = 'Ashwin@12345';
 

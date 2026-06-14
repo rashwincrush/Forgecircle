@@ -3,7 +3,7 @@
  * Full user-role lifecycle: request, accept, schedule, cancel, feedback, end.
  *
  * PREREQUISITES:
- * 1. Frontend dev server running on http://localhost:3001
+ * 1. Frontend dev server running on http://localhost:3000
  * 2. Supabase project with mentorship module enabled
  * 3. Test accounts exist:
  *    - MENTEE_EMAIL / MENTEE_PASSWORD: approved alumni or student

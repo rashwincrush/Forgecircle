@@ -7,7 +7,7 @@
 import { Page, expect } from '@playwright/test';
 import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from '../_canonical-accounts';
 
-export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 export const TEST_PASSWORD = process.env.HELP_FEEDBACK_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 export const ACCOUNTS = {

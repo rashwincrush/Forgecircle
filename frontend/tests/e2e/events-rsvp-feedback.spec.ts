@@ -6,7 +6,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * Verifies event list, detail, RSVP controls, and feedback route handling.
  */
 
-const BASE_URL = 'http://127.0.0.1:3001';
+const BASE_URL = 'http://localhost:3000';
 const TEST_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
 const TEST_PASSWORD = CANONICAL_PASSWORD;
 

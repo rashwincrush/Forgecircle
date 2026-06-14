@@ -12,7 +12,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * making this test repeatable.
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 const ALUMNI_TWO_EMAIL = process.env.ALUMNI_TWO_TEST_EMAIL || CANONICAL_ACCOUNTS.alumniTwo.email;
 const ALUMNI_TWO_PASSWORD = process.env.ALUMNI_TWO_TEST_PASSWORD || CANONICAL_PASSWORD;

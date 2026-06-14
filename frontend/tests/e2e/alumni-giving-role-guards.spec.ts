@@ -18,7 +18,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
  * - rejected alumni can browse but cannot contribute
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 const ALUMNI_EMAIL = process.env.ALUMNI_TEST_EMAIL || CANONICAL_ACCOUNTS.alumni.email;
 const ALUMNI_PASSWORD = process.env.ALUMNI_TEST_PASSWORD || CANONICAL_PASSWORD;

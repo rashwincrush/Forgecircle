@@ -8,7 +8,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 const TEST_PASSWORD = process.env.TEST_PASSWORD || 'TestPass123!';
 
 const ACCOUNTS = {

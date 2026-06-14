@@ -9,7 +9,7 @@ import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from './_canonical-
  * Stage 1 canonical accounts + @forgecircle.in for Resend log inspection.
  */
 
-const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
+const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 // Env-first credentials (loaded from .env.e2e.local), fallback to canonical fixtures
 const ALUMNI_EMAIL = process.env.ALUMNI_TEST_EMAIL || CANONICAL_ACCOUNTS.alumni.email;
