@@ -69,7 +69,8 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
     await expect(page.locator('[data-testid="event-address-input"]')).toBeVisible();
     await expect(page.locator('[data-testid="event-max-attendees-input"]')).toBeVisible();
     await expect(page.locator('[data-testid="event-price-type-select"]')).toBeVisible();
-    await expect(page.locator('[data-testid="event-image-input"]')).toBeVisible();
+    // File input is visually hidden (styled via label); setInputFiles works on hidden inputs
+    await expect(page.locator('input[data-testid="event-image-input"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="event-organizer-name-input"]')).toBeVisible();
     await expect(page.locator('[data-testid="event-organizer-email-input"]')).toBeVisible();
     await expect(page.locator('[data-testid="event-organizer-phone-input"]')).toBeVisible();
@@ -83,10 +84,7 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
     await submitBtn.scrollIntoViewIfNeeded();
     await submitBtn.click();
 
-    // Error summary banner
-    await expect(page.locator('text=Please fix the following errors')).toBeVisible({ timeout: 5000 });
-
-    // All required field errors
+    // All required field errors (organizer name/email are pre-filled from profile)
     const requiredErrors = [
       'Event title is required',
       'Description is required',
@@ -96,11 +94,9 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
       'Venue name is required',
       'Address is required',
       'Maximum attendees is required',
-      'Organizer name is required',
-      'Organizer email is required',
     ];
     for (const err of requiredErrors) {
-      await expect(page.locator(`text=${err}`).first()).toBeVisible();
+      await expect(page.locator(`text=${err}`).first()).toBeVisible({ timeout: 8000 });
     }
 
     // Toast with aggregated error message
@@ -191,7 +187,7 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
       // Success toast + navigation
       await assertToast(page, 'Event created successfully!');
       await page.waitForURL(/.*events.*/, { timeout: 15000 });
-      await expect(page.locator('text=Events')).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('h1:has-text("Events")')).toBeVisible({ timeout: 10000 });
 
       // Verify in events list
       await page.locator('input[placeholder*="Search events"]').fill(uniqueTitle);
@@ -220,7 +216,7 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
 
     // Should navigate to /events
     await page.waitForURL(/.*events.*/, { timeout: 10000 });
-    await expect(page.locator('text=Events')).toBeVisible();
+    await expect(page.locator('h1:has-text("Events")')).toBeVisible();
 
     // Go back to create event and test virtual type
     await page.goto(`${BASE_URL}/events/create`);

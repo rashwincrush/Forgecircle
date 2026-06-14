@@ -528,7 +528,7 @@ const CreateEvent = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} data-testid="create-event-form" className="space-y-6">
+      <form onSubmit={handleSubmit} data-testid="create-event-form" className="space-y-6" noValidate>
         {/* Basic Information */}
         <div id="section-basics" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Basic Information</h2>
