@@ -211,14 +211,16 @@ const Navigation = () => {
             })}
           </nav>
           <div className="p-4 border-t space-y-2">
-            <Link
-              to="/profile"
-              onClick={() => setOpen(false)}
-              className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
-            >
-              <CogIcon className="w-5 h-5 mr-3" />
-              Profile Settings
-            </Link>
+            {hasPermission('access:profile_settings') && (
+              <Link
+                to="/profile"
+                onClick={() => setOpen(false)}
+                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-ocean-50 hover:text-ocean-700 transition-all duration-200 min-h-[44px]"
+              >
+                <CogIcon className="w-5 h-5 mr-3" />
+                Profile Settings
+              </Link>
+            )}
             {isAdmin && featureFlags?.admin_console_enabled !== false && (
               <>
                 <Link
