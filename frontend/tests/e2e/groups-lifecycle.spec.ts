@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * Requires local dev server running at BASE_URL.
  */
 
-const BASE_URL = 'http://127.0.0.1:3001';
+const BASE_URL = 'http://localhost:3000';
 const TEST_EMAIL = 'forgeash320@gmail.com';
 const TEST_PASSWORD = 'Ashwin@12345';
 

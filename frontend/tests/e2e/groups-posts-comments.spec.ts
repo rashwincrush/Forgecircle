@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * Verifies group detail rendering, tabs, and non-member states.
  */
 
-const BASE_URL = 'http://127.0.0.1:3001';
+const BASE_URL = 'http://localhost:3000';
 const TEST_EMAIL = 'forgeash320@gmail.com';
 const TEST_PASSWORD = 'Ashwin@12345';
 
