@@ -344,7 +344,7 @@ const EventDetail = () => {
           profile.full_name ||
           [profile.first_name, profile.last_name].filter(Boolean).join(' ') ||
           'Attendee';
-        const role = profile.role || profile.current_position || '';
+        const role = '';
         const avatar = profile.avatar_url;
 
         return {
@@ -867,13 +867,13 @@ const EventDetail = () => {
                 {event.category && <div className="flex items-center text-gray-600 mb-2"><BarChart2 className="w-5 h-5 mr-3 text-purple-500"/><span>Category: {event.category}</span></div>}
 
                 {event.tags && event.tags.length > 0 && (
-                  <div className="flex items-center text-gray-600 flex-wrap">
-                    <Tag className="w-5 h-5 mr-3 text-gray-500"/>
+                  <div className="flex items-center text-gray-600 flex-wrap gap-1.5">
+                    <Tag className="w-4 h-4 mr-1 text-gray-400 shrink-0"/>
                     {event.tags.map(tag => (
-                      <Link 
-                        to={`/events?tag=${encodeURIComponent(tag)}`} 
-                        key={tag} 
-                        className="bg-gray-200 text-gray-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full hover:bg-blue-100 hover:text-blue-800 cursor-pointer transition-colors"
+                      <Link
+                        to={`/events?tag=${encodeURIComponent(tag)}`}
+                        key={tag}
+                        className="inline-flex items-center bg-slate-50 text-slate-600 text-[11px] font-medium px-2 py-0.5 rounded-md border border-slate-200 hover:bg-ocean-50 hover:text-ocean-600 hover:border-ocean-200 cursor-pointer transition-all duration-200"
                       >
                         {tag}
                       </Link>
@@ -913,10 +913,12 @@ const EventDetail = () => {
                         {organizer?.graduation_year && <div className="text-xs text-gray-400">Batch of {organizer.graduation_year}</div>}
                       </div>
                     </div>
-                    <div className="mt-3 space-y-1">
-                      {(organizer?.email || event.organizer_email) && <a className="text-sm text-blue-600 hover:underline" href={`mailto:${organizer?.email || event.organizer_email}`}>{organizer?.email || event.organizer_email}</a>}
-                      {(organizer?.phone || event.organizer_phone) && <a className="block text-sm text-blue-600 hover:underline" href={`tel:${organizer?.phone || event.organizer_phone}`}>{organizer?.phone || event.organizer_phone}</a>}
-                    </div>
+                    {(isOrganizerOrAdmin) && (
+                      <div className="mt-3 space-y-1">
+                        {(organizer?.email || event.organizer_email) && <a className="text-sm text-blue-600 hover:underline" href={`mailto:${organizer?.email || event.organizer_email}`}>{organizer?.email || event.organizer_email}</a>}
+                        {(organizer?.phone || event.organizer_phone) && <a className="block text-sm text-blue-600 hover:underline" href={`tel:${organizer?.phone || event.organizer_phone}`}>{organizer?.phone || event.organizer_phone}</a>}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1137,33 +1139,33 @@ const EventDetail = () => {
                 <LinkedGivingWidget entityType="event" entityId={id} compact />
 
                 {isOrganizerOrAdmin && (
-                  <div className="bg-gray-50 p-4 rounded-lg border">
-                    <h3 className="font-bold text-lg mb-3 text-center">{isAdmin ? 'Admin Actions' : 'Organizer Actions'}</h3>
-                    <div className="flex flex-col space-y-2">
+                  <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">{isAdmin ? 'Admin Actions' : 'Organizer Actions'}</h3>
+                    <div className="flex flex-col gap-1.5">
                       {isAdmin && (
-                        <Link to={`/events/edit/${id}`} className="flex items-center justify-center w-full bg-yellow-500 text-white font-bold py-2 px-4 rounded hover:bg-yellow-600 transition duration-200">
-                          <Edit className="w-4 h-4 mr-2"/> Edit
+                        <Link to={`/events/edit/${id}`} className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                          <Edit className="w-4 h-4 text-amber-500"/> Edit event
                         </Link>
                       )}
-                      <button onClick={handleDelete} disabled={loading} className="flex items-center justify-center w-full bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 disabled:bg-gray-400 transition duration-200">
-                        <Trash2 className="w-4 h-4 mr-2"/> Delete
+                      <button onClick={handleDelete} disabled={loading} className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-40">
+                        <Trash2 className="w-4 h-4 text-red-500"/> Delete event
                       </button>
                       <button
                         type="button"
                         onClick={handleExportVolunteers}
                         disabled={exportingVolunteers}
-                        className="flex items-center justify-center w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded hover:bg-indigo-700 disabled:bg-gray-400 transition duration-200"
+                        className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors disabled:opacity-40"
                       >
-                        {exportingVolunteers ? 'Exporting Volunteers…' : 'Download volunteers (CSV)'}
+                        <Users className="w-4 h-4 text-indigo-500"/> {exportingVolunteers ? 'Exporting…' : 'Export volunteers'}
                       </button>
                       {canViewFeedback ? (
-                        <Link to={isAdmin ? `/admin/events/${id}/feedback` : `/events/${id}/feedback-dashboard`} className="flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2">
-                          <BarChart2 className="w-4 h-4 mr-2"/> View Feedback
+                        <Link to={isAdmin ? `/admin/events/${id}/feedback` : `/events/${id}/feedback-dashboard`} className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2 rounded-lg hover:bg-ocean-50 hover:text-ocean-600 transition-colors">
+                          <BarChart2 className="w-4 h-4 text-ocean-500"/> View feedback
                         </Link>
                       ) : (
-                        <button aria-disabled className="flex items-center justify-center w-full bg-gray-300 text-gray-600 font-bold py-2 px-4 rounded cursor-not-allowed" title="Feedback available after event ends">
-                          <BarChart2 className="w-4 h-4 mr-2"/> View Feedback
-                        </button>
+                        <span className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-400 px-3 py-2 cursor-not-allowed" title="Feedback available after event ends">
+                          <BarChart2 className="w-4 h-4 text-gray-300"/> View feedback
+                        </span>
                       )}
                     </div>
                   </div>
