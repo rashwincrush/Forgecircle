@@ -65,7 +65,7 @@ const formatEventDateTime = (dateString, timeString) => {
 
 const AlumniDashboard = () => {
   const { showInfo } = useNotification();
-  const { user, profile, loading: authLoading, userRole, getUserRole, approvalStatus: authApprovalStatus, isFullyApproved } = useAuth();
+  const { user, profile, loading: authLoading, userRole, getUserRole, approvalStatus: authApprovalStatus, isFullyApproved, isReadOnlyAccount, isBlocked } = useAuth();
   const { loading: approvalLoading, isPending, approvalStatus, isAdminLike, approvalFlags } = useApproval();
   const newsEnabled = useFeatureFlag('news_enabled');
   const location = useLocation();
@@ -91,6 +91,7 @@ const AlumniDashboard = () => {
   const isAdmin = role === 'admin' || role === 'super_admin';
   const effectiveApprovalStatus = authApprovalStatus || approvalFlags?.approvalStatus || approvalStatus;
   const isTrulyPending = effectiveApprovalStatus === 'pending';
+  const isRestricted = isReadOnlyAccount || isBlocked;
   const isMountedRef = useRef(true);
   
   useEffect(() => {
@@ -334,14 +335,37 @@ const AlumniDashboard = () => {
           </div>
         )}
 
+        {/* Restricted account banner for blocked or read-only users */}
+        {isRestricted && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-red-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-red-800">
+                  {isBlocked ? 'Account Restricted' : 'Account in Read-Only Mode'}
+                </h3>
+                <p className="mt-1 text-sm text-red-700">
+                  {isBlocked
+                    ? 'Your account has been restricted by an administrator. You can view your past activity, but you cannot perform new actions. Contact support if you believe this is a mistake.'
+                    : 'Your account is currently in read-only mode. You can view your past activity, but you cannot perform new actions. Contact your administrator for more information.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Latest Announcements — only when feature flag is enabled */}
         {newsEnabled && <NewsWidget />}
 
-        {/* Welcome Guide for first-time users - helps reduce cognitive load */}
-        <WelcomeGuide className="mb-6" />
+        {/* Welcome Guide for first-time users — hidden for restricted accounts */}
+        {!isRestricted && <WelcomeGuide className="mb-6" />}
 
-        {/* Quick Actions - simplified primary actions (max 3) */}
-        <QuickActions className="mb-6 md:hidden" />
+        {/* Quick Actions — hidden for restricted accounts */}
+        {!isRestricted && <QuickActions className="mb-6 md:hidden" />}
 
         {loading ? (
           <div className="flex items-center justify-center py-8 mb-6" role="status">
@@ -370,7 +394,7 @@ const AlumniDashboard = () => {
                       <ClipboardDocumentCheckIcon className="w-6 h-6 text-green-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Total Applications</p>
+                      <p className="text-sm text-gray-600">Alumni Network</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
                     </div>
                   </div>
@@ -380,7 +404,7 @@ const AlumniDashboard = () => {
                       <DocumentIcon className="w-6 h-6 text-amber-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Pending Review</p>
+                      <p className="text-sm text-gray-600">Your Connections</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
                     </div>
                   </div>
@@ -575,9 +599,10 @@ const AlumniDashboard = () => {
         )}
       </div> {/* This closes the main grid <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> */}
       
-      {/* Quick Action Buttons - Role-Gated */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {(() => {
+      {/* Quick Action Buttons - Role-Gated — hidden for restricted accounts */}
+      {!isRestricted && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {(() => {
           // Define all possible quick actions with role requirements
           const ALL_QUICK_ACTIONS = [
             // Alumni + Student
@@ -625,6 +650,7 @@ const AlumniDashboard = () => {
           });
         })()}
       </div>
+      )}
     </main>
   );
 };

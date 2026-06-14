@@ -1,20 +1,23 @@
 /**
  * Shared helpers for Help & Feedback OS Playwright E2E tests
+ *
+ * Stage 1 canonical accounts + @forgecircle.in for Resend log inspection.
  */
 
 import { Page, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from '../_canonical-accounts';
 
 export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
-export const TEST_PASSWORD = process.env.HELP_FEEDBACK_TEST_PASSWORD || 'TestPass123!';
+export const TEST_PASSWORD = process.env.HELP_FEEDBACK_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 export const ACCOUNTS = {
-  approvedStudent:  { email: 'student.mentee@test.local',   password: TEST_PASSWORD, role: 'student',     approval: 'approved' },
-  approvedAlumni:   { email: 'alumni.mentee@test.local',    password: TEST_PASSWORD, role: 'alumni',      approval: 'approved' },
-  approvedEmployer: { email: 'employer@test.local',         password: TEST_PASSWORD, role: 'employer',    approval: 'approved' },
-  admin:            { email: 'admin@test.local',            password: TEST_PASSWORD, role: 'admin',       approval: 'approved' },
-  superAdmin:       { email: 'superadmin@test.local',         password: TEST_PASSWORD, role: 'super_admin', approval: 'approved' },
-  pendingAlumni:    { email: 'alumni.pending.p0htest@test.local', password: TEST_PASSWORD, role: 'alumni', approval: 'pending' },
-  rejectedAlumni:   { email: 'alumni.rejected.p0htest@test.local', password: TEST_PASSWORD, role: 'alumni', approval: 'rejected' },
+  approvedStudent:  { email: CANONICAL_ACCOUNTS.student.email,     password: TEST_PASSWORD, role: 'student',     approval: 'approved' },
+  approvedAlumni:   { email: CANONICAL_ACCOUNTS.alumni.email,      password: TEST_PASSWORD, role: 'alumni',      approval: 'approved' },
+  approvedEmployer: { email: CANONICAL_ACCOUNTS.employer.email,    password: TEST_PASSWORD, role: 'employer',    approval: 'approved' },
+  admin:            { email: CANONICAL_ACCOUNTS.alumniAdmin.email, password: TEST_PASSWORD, role: 'admin',       approval: 'approved' },
+  superAdmin:       { email: CANONICAL_ACCOUNTS.superAdmin.email,  password: TEST_PASSWORD, role: 'super_admin', approval: 'approved' },
+  pendingAlumni:    { email: testEmail('alumni.pending'),          password: TEST_PASSWORD, role: 'alumni',      approval: 'pending' },
+  rejectedAlumni:   { email: testEmail('alumni.rejected'),         password: TEST_PASSWORD, role: 'alumni',      approval: 'rejected' },
 } as const;
 
 export type AccountKey = keyof typeof ACCOUNTS;

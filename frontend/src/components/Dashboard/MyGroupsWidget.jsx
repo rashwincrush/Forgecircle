@@ -7,7 +7,7 @@ import { acceptGroupInvite, rejectGroupInvite } from '../../api/groups';
 import toast from 'react-hot-toast';
 
 function MyGroupsWidget() {
-  const { user } = useAuth();
+  const { user, isReadOnlyAccount } = useAuth();
   const [rows, setRows] = useState(null); // null => loading
   const [err, setErr] = useState(null);
 
@@ -118,16 +118,18 @@ function MyGroupsWidget() {
                 <button
                   type="button"
                   onClick={handleAccept}
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-ocean-600 text-white text-xs font-medium hover:bg-ocean-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-                  aria-label={`Accept invitation to join ${g.name}`}
+                  disabled={isReadOnlyAccount}
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-md bg-ocean-600 text-white text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 ${isReadOnlyAccount ? 'opacity-50 cursor-not-allowed' : 'hover:bg-ocean-700'}`}
+                  aria-label={`Accept invitation to join ${g.name}${isReadOnlyAccount ? ' (disabled)' : ''}`}
                 >
                   Accept
                 </button>
                 <button
                   type="button"
                   onClick={handleDecline}
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2"
-                  aria-label={`Decline invitation to join ${g.name}`}
+                  disabled={isReadOnlyAccount}
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 ${isReadOnlyAccount ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-200'}`}
+                  aria-label={`Decline invitation to join ${g.name}${isReadOnlyAccount ? ' (disabled)' : ''}`}
                 >
                   Decline
                 </button>

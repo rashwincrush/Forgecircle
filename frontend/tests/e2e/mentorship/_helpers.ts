@@ -1,24 +1,27 @@
 /**
  * Shared helpers for Mentorship 360° Playwright E2E tests
+ *
+ * Stage 1 canonical accounts + @forgecircle.in for Resend log inspection.
  */
 
 import { Page, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS, testEmail } from '../_canonical-accounts';
 
 export const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3001';
-export const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || 'TestPass123!';
+export const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 export const ACCOUNTS = {
-  studentMentee:    { email: 'student.mentee@test.local',     password: TEST_PASSWORD, role: 'student', mentee: true, mentor: false },
-  alumniMentee:     { email: 'alumni.mentee@test.local',      password: TEST_PASSWORD, role: 'alumni',  mentee: true, mentor: false },
-  mentorPending:    { email: 'alumni.mentor.pending@test.local',  password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'pending' },
-  mentorRejected:   { email: 'alumni.mentor.rejected@test.local', password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'rejected' },
-  mentorApproved:   { email: 'alumni.mentor.approved@test.local', password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'approved' },
-  mentorCapacity:   { email: 'alumni.mentor.capacity@test.local', password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'approved' },
-  mentorUnavailable:{ email: 'alumni.mentor.unavailable@test.local', password: TEST_PASSWORD, role: 'alumni', mentee: false, mentor: 'approved' },
-  dual:             { email: 'alumni.dual@test.local',          password: TEST_PASSWORD, role: 'alumni',  mentee: true, mentor: 'approved' },
-  admin:            { email: 'admin@test.local',                password: TEST_PASSWORD, role: 'admin',   mentee: false, mentor: false },
-  superAdmin:       { email: 'superadmin@test.local',             password: TEST_PASSWORD, role: 'super_admin', mentee: false, mentor: false },
-  employer:         { email: 'employer@test.local',               password: TEST_PASSWORD, role: 'employer',mentee: false, mentor: false },
+  studentMentee:    { email: CANONICAL_ACCOUNTS.student.email,      password: TEST_PASSWORD, role: 'student', mentee: true, mentor: false },
+  alumniMentee:     { email: CANONICAL_ACCOUNTS.alumni.email,       password: TEST_PASSWORD, role: 'alumni',  mentee: true, mentor: false },
+  mentorPending:    { email: testEmail('mentor.pending'),           password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'pending' },
+  mentorRejected:   { email: testEmail('mentor.rejected'),          password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'rejected' },
+  mentorApproved:   { email: testEmail('mentor.approved'),          password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'approved' },
+  mentorCapacity:   { email: testEmail('mentor.capacity'),           password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'approved' },
+  mentorUnavailable:{ email: testEmail('mentor.unavailable'),        password: TEST_PASSWORD, role: 'alumni',  mentee: false, mentor: 'approved' },
+  dual:             { email: testEmail('alumni.dual'),               password: TEST_PASSWORD, role: 'alumni',  mentee: true, mentor: 'approved' },
+  admin:            { email: CANONICAL_ACCOUNTS.alumniAdmin.email,  password: TEST_PASSWORD, role: 'admin',   mentee: false, mentor: false },
+  superAdmin:       { email: CANONICAL_ACCOUNTS.superAdmin.email,   password: TEST_PASSWORD, role: 'super_admin', mentee: false, mentor: false },
+  employer:         { email: CANONICAL_ACCOUNTS.employer.email,     password: TEST_PASSWORD, role: 'employer',mentee: false, mentor: false },
 } as const;
 
 export type AccountKey = keyof typeof ACCOUNTS;
