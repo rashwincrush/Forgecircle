@@ -23,7 +23,7 @@ import { format } from 'date-fns';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 
-export default function GroupCampaignsTab({ groupId, isAdmin }) {
+export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data: featureFlags } = useFeatureFlags();
@@ -78,7 +78,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
   }
 
   const visibleCampaigns = (campaigns || []).filter((c) => {
-    if (isAdmin) return true;
+    if (isAdmin || isModerator) return true;
     if (c.created_by === user?.id) return true;
     return ['active', 'completed'].includes(c.status);
   });
@@ -138,7 +138,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
           <HeartHandshake className="w-5 h-5 text-blue-600" />
           Campaigns
         </h3>
-        {isAdmin && (
+        {(isAdmin || isModerator) && (
           <button
             onClick={() => setShowCreate(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -270,7 +270,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin }) {
           <HeartHandshake className="w-12 h-12 text-gray-400 mx-auto mb-3" />
           <p className="text-gray-900 font-medium mb-1">No campaigns yet</p>
           <p className="text-gray-500 text-sm">
-            {isAdmin
+            {(isAdmin || isModerator)
               ? 'Create a campaign to support your group\'s goals.'
               : 'Check back later for active campaigns.'}
           </p>

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
-import { getMyMentorProfile, upsertMentor } from '../../services/mentors';
+import { getMyMentorProfile, upsertMentor, updateMentorProfile } from '../../services/mentors';
 import logger from '../../utils/logger';
 import { useNotification } from '../common/NotificationCenter';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext';
@@ -150,7 +150,7 @@ const MentorRegistrationForm = () => {
     notification.showSuccess('Form cleared. You can now enter new information.');
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e, forceStatus) => {
     e.preventDefault();
     if (!user) {
       notification.showError('User session not found. Please log in again.');
@@ -190,7 +190,7 @@ const MentorRegistrationForm = () => {
       max_mentees: parseNumeric(formData.max_mentees),
       mentoring_experience_description:
         formData.mentoring_experience_description || null,
-      status: existingMentorStatus || 'pending',
+      status: forceStatus || existingMentorStatus || 'pending',
     };
 
     try {
@@ -204,6 +204,52 @@ const MentorRegistrationForm = () => {
         if (data?.status) {
           setExistingMentorStatus(data.status);
         }
+        setTimeout(() => navigate('/mentorship/me'), 800);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleResubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      notification.showError('User session not found. Please log in again.');
+      return;
+    }
+    // Validation (reuse the same checks as handleSubmit)
+    if (!formData.expertise || formData.expertise.length === 0) {
+      notification.showError('Please select at least one area of expertise.');
+      return;
+    }
+    if (!formData.mentoring_preferences || !formData.mentoring_preferences.communication || !formData.mentoring_preferences.format || !formData.mentoring_preferences.duration) {
+      notification.showError('Please complete all mentoring preference fields.');
+      return;
+    }
+    if (!formData.mentoring_statement || formData.mentoring_statement.trim().length < 20) {
+      notification.showError('Mentoring statement must be at least 20 characters.');
+      return;
+    }
+    const parseNumeric = (val) => {
+      const n = Number(val);
+      return isNaN(n) ? null : n;
+    };
+    const mentorData = {
+      mentoring_capacity_hours_per_month: parseNumeric(formData.mentoring_capacity_hours_per_month),
+      expertise: formData.expertise,
+      mentoring_preferences: formData.mentoring_preferences,
+      mentoring_experience_years: parseNumeric(formData.mentoring_experience_years),
+      mentoring_statement: formData.mentoring_statement,
+      max_mentees: parseNumeric(formData.max_mentees),
+      mentoring_experience_description: formData.mentoring_experience_description || null,
+    };
+    setSaving(true);
+    try {
+      const { data, error } = await updateMentorProfile(mentorData);
+      if (error) {
+        notification.showError(`Failed to save profile: ${error}`);
+      } else {
+        notification.showSuccess('Updated profile saved. An admin will review your resubmission.');
         setTimeout(() => navigate('/mentorship/me'), 800);
       }
     } finally {
@@ -318,6 +364,29 @@ const MentorRegistrationForm = () => {
                   Fill out the form below to get started. You can always come back and
                   edit these details later.
                 </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {existingMentorStatus === 'rejected' && (
+          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-8 rounded-r-lg shadow">
+            <div className="flex items-start gap-3">
+              <div className="text-xl" aria-hidden="true">⚠️</div>
+              <div className="flex-1">
+                <p className="font-bold">Your previous application was not approved.</p>
+                <p className="text-sm mt-1">
+                  Update your details below and resubmit for review.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResubmit}
+                  disabled={saving || loading}
+                  data-testid="mentor-resubmit-btn"
+                  className="mt-3 inline-flex items-center justify-center rounded-md bg-red-600 text-white px-4 py-2 text-sm font-semibold hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-red-600 disabled:opacity-50"
+                >
+                  {saving ? 'Resubmitting...' : 'Resubmit Application'}
+                </button>
               </div>
             </div>
           </div>

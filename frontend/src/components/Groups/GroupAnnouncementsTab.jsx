@@ -18,7 +18,7 @@ import { format } from 'date-fns';
 /*  featured sticky section, welcome template.                        */
 /* ------------------------------------------------------------------ */
 
-export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCountChange }) {
+export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isModerator, onCountChange }) {
   const { user } = useAuth();
   const { isRead, isNew, markAsRead, markAllAsRead, updateLastVisit } = useAnnouncementReads(user?.id);
   const [announcements, setAnnouncements] = useState([]);
@@ -98,8 +98,8 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   }, [groupId, onCountChange]);
 
   useEffect(() => {
-    if (isMember || isAdmin) fetchAnnouncements();
-  }, [fetchAnnouncements, isMember, isAdmin]);
+    if (isMember || isAdmin || isModerator) fetchAnnouncements();
+  }, [fetchAnnouncements, isMember, isAdmin, isModerator]);
 
   // Fetch categories
   useEffect(() => {
@@ -115,10 +115,10 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
 
   // Track visit time for "New" label
   useEffect(() => {
-    if (!loading && (isMember || isAdmin)) {
+    if (!loading && (isMember || isAdmin || isModerator)) {
       updateLastVisit();
     }
-  }, [loading, isMember, isAdmin, updateLastVisit]);
+  }, [loading, isMember, isAdmin, isModerator, updateLastVisit]);
 
   // Close overflow menu on outside click / Escape
   useEffect(() => {
@@ -252,7 +252,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
   };
 
   /* ------------------------ Render guards -------------------------- */
-  if (!isMember && !isAdmin) {
+  if (!isMember && !isAdmin && !isModerator) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
         <Lock className="w-10 h-10 text-gray-400 mx-auto mb-3" />
@@ -373,7 +373,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
                 {read ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
 
-              {isAdmin && (
+              {(isAdmin || isModerator) && (
                 <div className="relative" ref={menuOpen ? menuRef : null}>
                   <button
                     onClick={() => setOpenMenuId(menuOpen ? null : item.id)}
@@ -460,7 +460,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
       {/* Header — always show New Announcement when no form is open */}
       <div className="flex items-center justify-between">
         <div />
-        {isAdmin && !formOpen && (
+        {(isAdmin || isModerator) && !formOpen && (
           <button
             onClick={() => {
               resetForm();
@@ -502,7 +502,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
       )}
 
       {/* Create / Edit form — AT THE TOP */}
-      {formOpen && isAdmin && (
+      {formOpen && (isAdmin || isModerator) && (
         <div ref={formRef} className={cn(
           'bg-white rounded-xl border p-5 space-y-4',
           editingItem ? 'border-ocean-300 shadow-md' : 'border-gray-200'
@@ -615,7 +615,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, onCo
       {/* Empty state with welcome template */}
       {announcements.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center">
-          {isAdmin ? (
+          {(isAdmin || isModerator) ? (
             <>
               <div className="w-16 h-16 bg-ocean-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-8 h-8 text-ocean-500" />

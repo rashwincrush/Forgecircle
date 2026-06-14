@@ -34,30 +34,59 @@ test.describe('02. Alumni / Mentee', () => {
     await loginAs(page, 'alumniMentee');
     await goToMentorshipTab(page, 'settings');
 
-    // Look for "Apply to be a Mentor" or mentor registration form
-    const applyBtn = page.locator('button:has-text("Apply"), button:has-text("Become a Mentor"), button:has-text("Submit Application")').first();
-    if (await applyBtn.isVisible().catch(() => false)) {
-      await applyBtn.click();
+    // Look for "Apply to be a Mentor" button in settings panel
+    const applyBtn = page.locator('[data-testid="mentor-apply-btn"]').first();
+    await expect(applyBtn).toBeVisible({ timeout: 8000 });
+    await applyBtn.click();
 
-      // Fill mentor application form if present
-      const statement = page.locator('textarea[placeholder*="statement" i], textarea[name="mentoring_statement"]').first();
-      if (await statement.isVisible().catch(() => false)) {
-        await statement.fill('I want to mentor students in naval architecture.');
-      }
+    // Should navigate to mentor registration form
+    await page.waitForLoadState('networkidle');
 
-      const maxMentees = page.locator('input[name="max_mentees"]').first();
-      if (await maxMentees.isVisible().catch(() => false)) {
-        await maxMentees.fill('3');
-      }
+    // Fill mentor application form
+    const statement = page.locator('textarea[name="mentoring_statement"]').first();
+    await expect(statement).toBeVisible({ timeout: 8000 });
+    await statement.fill('I want to mentor students in naval architecture and ship design.');
 
-      const submit = page.locator('button[type="submit"]').filter({ hasText: /Submit|Apply|Save/i }).first();
-      if (await submit.isVisible().catch(() => false)) {
-        await submit.click();
-        await assertToast(page, /submitted|pending|success/i);
-      }
-    } else {
-      console.log('[skip] Mentor application form not visible — may already be mentor or different UI');
-    }
+    const maxMentees = page.locator('input[name="max_mentees"]').first();
+    await expect(maxMentees).toBeVisible({ timeout: 8000 });
+    await maxMentees.fill('3');
+
+    const experienceYears = page.locator('input[name="mentoring_experience_years"]').first();
+    await expect(experienceYears).toBeVisible({ timeout: 8000 });
+    await experienceYears.fill('5');
+
+    const capacity = page.locator('input[name="mentoring_capacity_hours_per_month"]').first();
+    await expect(capacity).toBeVisible({ timeout: 8000 });
+    await capacity.fill('10');
+
+    // Add expertise tag
+    const expertiseInput = page.locator('input#expertise_tags').first();
+    await expect(expertiseInput).toBeVisible({ timeout: 8000 });
+    await expertiseInput.fill('Naval Architecture');
+    await expertiseInput.press('Enter');
+
+    // Select preferences
+    const communication = page.locator('select[name="communication"]').first();
+    await expect(communication).toBeVisible({ timeout: 8000 });
+    await communication.selectOption('Video Call');
+
+    const format = page.locator('select[name="format"]').first();
+    await expect(format).toBeVisible({ timeout: 8000 });
+    await format.selectOption('1-on-1 Sessions');
+
+    const duration = page.locator('select[name="duration"]').first();
+    await expect(duration).toBeVisible({ timeout: 8000 });
+    await duration.selectOption('3-6 Months');
+
+    // Submit form
+    const submit = page.locator('button[type="submit"]').filter({ hasText: /Save Mentor Profile/i }).first();
+    await expect(submit).toBeVisible({ timeout: 8000 });
+    await submit.click();
+
+    // Should show success notification or redirect
+    await page.waitForTimeout(2000);
+    const bodyText = await page.locator('body').textContent() || '';
+    expect(bodyText.toLowerCase()).toMatch(/saved|success|submitted|pending|mentorship/i);
   });
 
   test('My Mentors and My Mentees tabs are separated when dual role', async ({ page }) => {

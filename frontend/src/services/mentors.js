@@ -128,9 +128,48 @@ export const upsertMentor = async (payload) => {
   try {
     const { data, error } = await supabase.rpc('save_mentor_profile', rpcPayload);
     if (error) throw error;
-    return { data, error: null };
+    // PostgREST may return RPC results as an array; normalize to a single object
+    const normalizedData = Array.isArray(data) ? data[0] : data;
+    return { data: normalizedData, error: null };
   } catch (error) {
     logger.error('Error saving mentor profile via RPC:', error);
+    return { data: null, error: handlePostgrestError(error) };
+  }
+};
+
+/**
+ * Updates an existing mentor profile directly via REST (bypasses the RPC).
+ * Does NOT change the status column, which avoids the admin-only status trigger.
+ * Use this for "resubmit" flows where the user updates their data but
+ * an admin must later change the status.
+ * @param {object} payload - The mentor data to update.
+ * @returns {Promise<{data: object|null, error: string|null}>}
+ */
+export const updateMentorProfile = async (payload) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { data: null, error: 'User not authenticated.' };
+
+  const updateData = {
+    mentoring_capacity_hours_per_month: payload.mentoring_capacity_hours_per_month ?? null,
+    expertise: payload.expertise ?? [],
+    mentoring_preferences: payload.mentoring_preferences ?? null,
+    mentoring_experience_years: payload.mentoring_experience_years ?? null,
+    mentoring_statement: payload.mentoring_statement ?? null,
+    max_mentees: payload.max_mentees ?? null,
+    mentoring_experience_description: payload.mentoring_experience_description ?? null,
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('mentors')
+      .update(updateData)
+      .eq('user_id', user.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    logger.error('Error updating mentor profile:', handlePostgrestError(error));
     return { data: null, error: handlePostgrestError(error) };
   }
 };

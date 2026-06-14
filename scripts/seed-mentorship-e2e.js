@@ -307,6 +307,9 @@ async function seed() {
       mentoring_statement: 'I have experience to share.',
       expertise: ['Ship Operations'],
       max_mentees: 2,
+      mentoring_capacity_hours_per_month: 8,
+      mentoring_experience_years: 10,
+      mentoring_preferences: { communication: 'Email', format: '1-on-1 Sessions', duration: '3-6 Months' },
     });
     accounts.mentorRejected = { id: mentorRejectedId, email: 'mentor.rejected@forgecircle.in' };
   }

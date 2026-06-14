@@ -11,7 +11,7 @@ import {
 import { cn } from '../../lib/utils';
 import { format, isPast } from 'date-fns';
 
-export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
+export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator }) {
   const { user } = useAuth();
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,8 +51,8 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
   }, [groupId]);
 
   useEffect(() => {
-    if (isMember || isAdmin) fetchPolls();
-  }, [fetchPolls, isMember, isAdmin]);
+    if (isMember || isAdmin || isModerator) fetchPolls();
+  }, [fetchPolls, isMember, isAdmin, isModerator]);
 
   const handleVote = async (pollId, optionId) => {
     setVotingPollId(pollId);
@@ -127,7 +127,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
   return (
     <div className="p-4 space-y-4">
       {/* Create Button */}
-      {isAdmin && (
+      {(isAdmin || isModerator) && (
         <div className="flex justify-end">
           <button
             onClick={() => setShowCreate(true)}
@@ -160,7 +160,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin }) {
             key={poll.id}
             poll={poll}
             userId={user?.id}
-            isAdmin={isAdmin}
+            isAdmin={isAdmin || isModerator}
             onVote={handleVote}
             onClose={handleClosePoll}
             onDelete={handleDeletePoll}

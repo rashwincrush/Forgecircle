@@ -1126,14 +1126,14 @@ export const updateGroupPost = async (postId, updates) => {
   return { data, error };
 };
 
-// Report a group post
-export const reportGroupPost = async ({ post_id, reason, reporter_id }) => {
+// Report a group post (via RPC with rate limiting and RLS)
+export const reportGroupPost = async ({ post_id, reason }) => {
   await guardEmployers();
-  const { data, error } = await supabase
-    .from('group_post_reports')
-    .insert([{ post_id, reason, reporter_id }])
-    .select()
-    .single();
+  await ensureValidSession();
+  const { data, error } = await supabase.rpc('report_group_post', {
+    p_post_id: post_id,
+    p_reason: reason,
+  });
   return { data, error };
 };
 
@@ -1165,18 +1165,24 @@ export const updateGroupDetails = async (groupId, updates) => {
 
 // Helper to guard employer role for group mutations
 export async function guardEmployers() {
-  try {
-    const { data: auth } = await supabase.auth.getUser();
-    const uid = auth?.user?.id;
-    if (!uid) return;
-    const { data: prof } = await supabase.from('profiles').select('role').eq('id', uid).maybeSingle();
-    if (prof?.role === 'employer') {
-      const err = new Error('Employers cannot perform this action.');
-      err.code = 'EMPLOYER_POLICY';
-      throw err;
-    }
-  } catch (_) {
-    // If profile fetch fails, do not block
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
+  const uid = auth?.user?.id;
+  if (!uid) {
+    const err = new Error('Not authenticated');
+    err.code = 'AUTH_REQUIRED';
+    throw err;
+  }
+  const { data: prof, error: profError } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', uid)
+    .maybeSingle();
+  if (profError) throw profError;
+  if (prof?.role === 'employer') {
+    const err = new Error('Employers cannot perform this action.');
+    err.code = 'EMPLOYER_POLICY';
+    throw err;
   }
 }
 

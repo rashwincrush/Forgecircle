@@ -27,7 +27,7 @@ const RESOURCE_COLORS = {
   other: 'text-gray-600 bg-gray-50',
 };
 
-export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
+export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModerator }) {
   const { user } = useAuth();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -68,8 +68,8 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
   }, [groupId]);
 
   useEffect(() => {
-    if (isMember || isAdmin) fetchResources();
-  }, [fetchResources, isMember, isAdmin]);
+    if (isMember || isAdmin || isModerator) fetchResources();
+  }, [fetchResources, isMember, isAdmin, isModerator]);
 
   const handlePinToggle = async (id, currentPinned) => {
     try {
@@ -137,7 +137,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
 
   return (
     <div className="p-4 space-y-4">
-      {isAdmin && (
+      {(isAdmin || isModerator) && (
         <div className="flex justify-end">
           <button
             onClick={() => setShowCreate(true)}
@@ -169,7 +169,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin }) {
           {resources.map((resource) => {
             const Icon = RESOURCE_ICONS[resource.resource_type] || File;
             const colorClass = RESOURCE_COLORS[resource.resource_type] || RESOURCE_COLORS.other;
-            const canManage = isAdmin || resource.uploader?.id === user?.id;
+            const canManage = isAdmin || isModerator || resource.uploader?.id === user?.id;
 
             return (
               <div

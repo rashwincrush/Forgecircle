@@ -223,8 +223,44 @@ export async function rejectGroupRpc(groupId, reason) {
 
 export async function archiveGroupRpc(groupId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('archive_group', { p_group_id: groupId });
+  const { error } = await supabase.rpc('archive_group', { p_group_id: groupId, p_archived: true });
   if (error) throw error;
+}
+
+export async function unarchiveGroupRpc(groupId) {
+  await guardEmployers();
+  const { error } = await supabase.rpc('archive_group', { p_group_id: groupId, p_archived: false });
+  if (error) throw error;
+}
+
+// ── Emoji Reactions ──
+
+export async function saveReaction(postId, reaction) {
+  await guardEmployers();
+  const { error } = await supabase
+    .from('group_post_reactions')
+    .insert({ post_id: postId, reaction });
+  if (error) throw error;
+}
+
+export async function deleteReaction(postId, reaction) {
+  await guardEmployers();
+  const { error } = await supabase
+    .from('group_post_reactions')
+    .delete()
+    .eq('post_id', postId)
+    .eq('reaction', reaction);
+  if (error) throw error;
+}
+
+export async function fetchReactions(postIds) {
+  if (!postIds?.length) return [];
+  const { data, error } = await supabase
+    .from('group_post_reactions')
+    .select('post_id, reaction, user_id')
+    .in('post_id', postIds);
+  if (error) throw error;
+  return data || [];
 }
 
 export async function setAlumniOnly(groupId, alumniOnly) {

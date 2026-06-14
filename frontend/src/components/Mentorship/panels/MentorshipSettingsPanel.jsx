@@ -5,6 +5,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useToggleMentorAvailability } from '../../../hooks/useMentorshipMutations';
 import logger from '../../../utils/logger';
 import MentorRegistrationForm from '../MentorRegistrationForm';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * Panel for mentorship settings (mentee goals and mentor profile).
@@ -18,7 +19,10 @@ export default function MentorshipSettingsPanel({ mode }) {
   const [isAvailable, setIsAvailable] = useState(false);
   const [loadingAvailability, setLoadingAvailability] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [mentorStatus, setMentorStatus] = useState(null);
+  const [loadingMentorStatus, setLoadingMentorStatus] = useState(true);
   const toggleAvailabilityMutation = useToggleMentorAvailability();
+  const navigate = useNavigate();
 
   // Read initial availability from profiles for the current user
   useEffect(() => {
@@ -60,6 +64,33 @@ export default function MentorshipSettingsPanel({ mode }) {
       isCancelled = true;
     };
   }, [user?.id, profile?.is_available_for_mentorship]);
+
+  // Fetch mentor profile status for the default view
+  useEffect(() => {
+    let cancelled = false;
+    const fetchMentorStatus = async () => {
+      if (!user?.id || isMenteeMode || isMentorMode) {
+        setLoadingMentorStatus(false);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('mentors')
+          .select('status')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (!cancelled) {
+          if (!error && data) setMentorStatus(data.status);
+        }
+      } catch (err) {
+        logger.error('Failed to load mentor status', err);
+      } finally {
+        if (!cancelled) setLoadingMentorStatus(false);
+      }
+    };
+    fetchMentorStatus();
+    return () => { cancelled = true; };
+  }, [user?.id, isMenteeMode, isMentorMode]);
 
   const handleToggleAvailability = async (next) => {
     if (!user?.id) return;
@@ -160,24 +191,57 @@ export default function MentorshipSettingsPanel({ mode }) {
           Choose how you want to participate in the mentorship program
         </p>
       </div>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-1 gap-6 max-w-xl">
-        {/* Become a Mentor */}
+        {/* Become a Mentor / Resubmit */}
         {!isStudent ? (
           <div className="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow">
             <div className="text-4xl mb-4">👨‍🏫</div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
-              Become a Mentor
-            </h3>
-            <p className="text-slate-600 mb-4">
-              Share your experience and guide students or younger alumni
-            </p>
-            <a
-              href="/mentorship?tab=settings&mode=mentor"
-              className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
-            >
-              Set up mentor profile
-            </a>
+            {loadingMentorStatus ? (
+              <div className="h-24 bg-slate-100 rounded animate-pulse" />
+            ) : mentorStatus === 'pending' ? (
+              <>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Mentor Application Pending</h3>
+                <p className="text-slate-600 mb-4">
+                  Your mentor application is under review. You can update your profile while waiting.
+                </p>
+                <button
+                  onClick={() => navigate('/mentorship?tab=settings&mode=mentor')}
+                  data-testid="mentor-apply-btn"
+                  className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+                >
+                  Edit mentor profile
+                </button>
+              </>
+            ) : mentorStatus === 'rejected' ? (
+              <>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Mentor Application Rejected</h3>
+                <p className="text-slate-600 mb-4">
+                  Your previous application was not approved. You can review and resubmit with updated information.
+                </p>
+                <button
+                  onClick={() => navigate('/mentorship?tab=settings&mode=mentor')}
+                  data-testid="mentor-apply-btn"
+                  className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+                >
+                  Resubmit Application
+                </button>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Become a Mentor</h3>
+                <p className="text-slate-600 mb-4">
+                  Share your experience and guide students or younger alumni
+                </p>
+                <button
+                  onClick={() => navigate('/mentorship?tab=settings&mode=mentor')}
+                  data-testid="mentor-apply-btn"
+                  className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+                >
+                  Apply to be a Mentor
+                </button>
+              </>
+            )}
           </div>
         ) : (
           renderStudentRestrictionCard()

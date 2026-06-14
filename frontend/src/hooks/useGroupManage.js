@@ -18,6 +18,7 @@ import {
   approveGroupRpc,
   rejectGroupRpc,
   archiveGroupRpc,
+  unarchiveGroupRpc,
   setAlumniOnly,
 } from '../api/groups';
 import { sendGroupInviteEmail } from '../utils/emailService';
@@ -33,6 +34,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
   const [pending, setPending] = useState([]);
   const [isSiteAdmin, setIsSiteAdmin] = useState(false);
   const [isGroupAdmin, setIsGroupAdmin] = useState(false);
+  const [isGroupModerator, setIsGroupModerator] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [authMessage, setAuthMessage] = useState('You are not authorized to manage this group.');
 
@@ -61,11 +63,16 @@ export function useGroupManage(groupId, profile, user, userRole) {
     return memberList.filter((m) => m.role === 'admin').length;
   }, []);
 
+  const computeModeratorCount = useCallback((memberList) => {
+    return memberList.filter((m) => m.role === 'moderator').length;
+  }, []);
+
   const computeMemberCount = useCallback((memberList) => {
-    return memberList.filter((m) => m.role !== 'admin').length;
+    return memberList.filter((m) => m.role === 'member').length;
   }, []);
 
   const adminCount = useMemo(() => computeAdminCount(members), [members, computeAdminCount]);
+  const moderatorCount = useMemo(() => computeModeratorCount(members), [members, computeModeratorCount]);
   const memberCount = useMemo(() => computeMemberCount(members), [members, computeMemberCount]);
 
   const load = useCallback(async () => {
@@ -86,6 +93,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
       let isGroupAdminLocal = false;
       let message = 'You are not authorized to manage this group.';
 
+      let isGroupModeratorLocal = false;
       if (siteAdminFlag) {
         canManage = true;
       } else if (user) {
@@ -93,8 +101,11 @@ export function useGroupManage(groupId, profile, user, userRole) {
         if (!membershipError && myMembership && ['admin', 'owner'].includes(myMembership.role)) {
           canManage = true;
           isGroupAdminLocal = true;
+        } else if (!membershipError && myMembership && myMembership.role === 'moderator') {
+          canManage = true;
+          isGroupModeratorLocal = true;
         } else {
-          message = 'Only group admins and site administrators can manage this group.';
+          message = 'Only group admins, moderators, and site administrators can manage this group.';
         }
       }
 
@@ -125,6 +136,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
       setPending(pendingData || []);
       setIsSiteAdmin(siteAdminFlag);
       setIsGroupAdmin(isGroupAdminLocal);
+      setIsGroupModerator(isGroupModeratorLocal);
       setAuthorized(true);
       setName(groupData?.name || '');
       setDescription(groupData?.description || '');
@@ -228,10 +240,23 @@ export function useGroupManage(groupId, profile, user, userRole) {
     setSaving(true);
     try {
       await archiveGroupRpc(groupId);
-      showSuccess('Group archived');
+      showSuccess('Group archived. It will be permanently deleted in 30 days unless unarchived.');
       await load();
     } catch (err) {
       showError(getFriendlyErrorMessage(err, 'Failed to archive group'));
+    } finally {
+      setSaving(false);
+    }
+  }, [groupId, load]);
+
+  const handleUnarchive = useCallback(async () => {
+    setSaving(true);
+    try {
+      await unarchiveGroupRpc(groupId);
+      showSuccess('Group restored. The deletion countdown has been cancelled.');
+      await load();
+    } catch (err) {
+      showError(getFriendlyErrorMessage(err, 'Failed to unarchive group'));
     } finally {
       setSaving(false);
     }
@@ -264,6 +289,34 @@ export function useGroupManage(groupId, profile, user, userRole) {
     } catch (err) {
       showError(getFriendlyErrorMessage(err, 'Failed to promote member'));
       setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'error', message: 'Failed to promote' } }));
+    }
+  }, [groupId, load]);
+
+  // Promote member → moderator (admin only)
+  const handlePromoteToModerator = useCallback(async (member) => {
+    setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'loading' } }));
+    try {
+      await setMemberRoleRpc(groupId, member.user.id, 'moderator');
+      showSuccess(`${member.user.full_name} appointed as moderator`);
+      setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'success', message: 'Appointed as moderator' } }));
+      await load();
+    } catch (err) {
+      showError(getFriendlyErrorMessage(err, 'Failed to appoint moderator'));
+      setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'error', message: 'Failed' } }));
+    }
+  }, [groupId, load]);
+
+  // Demote moderator → member (admin only)
+  const handleDemoteModerator = useCallback(async (member) => {
+    setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'loading' } }));
+    try {
+      await setMemberRoleRpc(groupId, member.user.id, 'member');
+      showSuccess(`${member.user.full_name} returned to member`);
+      setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'success', message: 'Returned to member' } }));
+      await load();
+    } catch (err) {
+      showError(getFriendlyErrorMessage(err, 'Failed to demote moderator'));
+      setActionStatus((prev) => ({ ...prev, [member.user.id]: { type: 'error', message: 'Failed' } }));
     }
   }, [groupId, load]);
 
@@ -362,19 +415,20 @@ export function useGroupManage(groupId, profile, user, userRole) {
   return {
     // State
     loading, saving, group, members, pending,
-    isSiteAdmin, isGroupAdmin, authorized, authMessage,
+    isSiteAdmin, isGroupAdmin, isGroupModerator, authorized, authMessage,
     name, setName, description, setDescription, tags, setTags,
     isPrivate, setIsPrivate, approvalStatus,
     actionStatus, setActionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
     // Computed
-    adminCount, memberCount,
+    adminCount, moderatorCount, memberCount,
     // Actions
     load, doRefresh,
     saveBasics, savePrivacy,
-    handleApprove, handleReject, handleArchive, handleLeave,
+    handleApprove, handleReject, handleArchive, handleUnarchive, handleLeave,
     handlePromote, handleDemote, handleRemove,
+    handlePromoteToModerator, handleDemoteModerator,
     handleApprovePending, handleRejectPending,
     handleInvite,
   };

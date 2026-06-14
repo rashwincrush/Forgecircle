@@ -19,6 +19,7 @@ import {
   acceptGroupInvitation,
   rejectGroupInvitation,
 } from '../../utils/supabase';
+import { saveReaction, deleteReaction, fetchReactions } from '../../api/groups';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 import { 
@@ -47,6 +48,7 @@ import {
   Link2,
   HeartHandshake,
   Megaphone,
+  Flag,
 } from 'lucide-react';
 import ShareButtons from '../common/ShareButtons';
 import ImageWithFallback from '../common/ImageWithFallback';
@@ -88,6 +90,7 @@ const GroupDetail = () => {
   const [posts, setPosts] = useState([]);
   const [isMember, setIsMember] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
   const [members, setMembers] = useState([]);
   const [pendingMembers, setPendingMembers] = useState([]);
   const [pendingMembersLoading, setPendingMembersLoading] = useState(false);
@@ -114,8 +117,11 @@ const GroupDetail = () => {
   const [editText, setEditText] = useState('');
   const [showEditModal, setShowEditModal] = useState(false);
   const [reportPostId, setReportPostId] = useState(null);
+  const [reportCategory, setReportCategory] = useState('');
   const [reportReason, setReportReason] = useState('');
   const [showReportModal, setShowReportModal] = useState(false);
+  // Emoji reactions: { [postId]: { [emoji]: count, myReaction: emoji|null } }
+  const [reactions, setReactions] = useState({});
   // Paging
   const [hasMore, setHasMore] = useState(true);
   const [postsCursor, setPostsCursor] = useState(null);
@@ -220,7 +226,13 @@ const GroupDetail = () => {
         }
         
         if (['admin', 'owner'].includes(results[2]?.role)) adminCheck = true;
+        const isModeratorRole = results[2]?.role === 'moderator';
         
+        // Fetch pending members for admins and moderators
+        if (isModeratorRole) {
+          fetchPendingMembers(id);
+        }
+
         // Pending check (result[3]) — maybeSingle returns object|null
         const pendingResult = results[3];
         if (!pendingResult?.error && pendingResult?.data?.status === 'pending') {
@@ -231,6 +243,7 @@ const GroupDetail = () => {
       if (isMountedRef.current) {
         setIsMember(memberCheck);
         setIsAdmin(adminCheck);
+        setIsModerator(results[2]?.role === 'moderator');
         setJoinPending(pendingCheck);
         // Group and membership are ready; we can render the shell.
         setLoading(false);
@@ -376,13 +389,12 @@ const GroupDetail = () => {
     buildSrc();
   }, [id, group?.group_avatar_url, group?.updated_at]);
 
-  // Load members when Members tab is active (admins only)
+  // Load members when Members tab is active
   useEffect(() => {
     if (activeTab !== 'members') return;
-    // Allow any member (or admin) to see the members list
-    if (!isMember && !isAdmin) return;
+    if (!isMember && !isAdmin && !isModerator) return;
     fetchMembers(id);
-  }, [activeTab, id, isAdmin, isMember, fetchMembers]);
+  }, [activeTab, id, isAdmin, isModerator, isMember, fetchMembers]);
 
   const handleMembership = async () => {
     try {
@@ -411,7 +423,7 @@ const GroupDetail = () => {
       const isApproved = group.is_approved === true;
       const isPrivate = group.is_private === true;
       const showJoin = !isMember && isApproved && !isPrivate;
-      const showLeave = isMember && !isAdmin; // isAdmin here means group/site admin
+      const showLeave = isMember && !isAdmin; // Admins have separate leave logic; moderators can leave freely
       // Last-admin guard: if current user is an admin trying to leave, ensure another admin exists
       if (isMember && isAdmin) {
         const { count, error } = await supabase
@@ -596,23 +608,101 @@ const GroupDetail = () => {
   };
 
   // Report post modal handlers
+  const REPORT_CATEGORIES = [
+    { id: 'spam', label: 'Spam / Scams', desc: 'Unwanted promotion or fraudulent content' },
+    { id: 'harassment', label: 'Harassment', desc: 'Bullying, threats, or targeted abuse' },
+    { id: 'misinformation', label: 'Misinformation', desc: 'False or misleading information' },
+    { id: 'inappropriate', label: 'Inappropriate', desc: 'Offensive, explicit, or harmful content' },
+    { id: 'other', label: 'Other', desc: 'Something else not listed above' },
+  ];
+
   const openReportModal = (postId) => {
     setReportPostId(postId);
+    setReportCategory('');
     setReportReason('');
     setShowReportModal(true);
   };
   const submitReportPost = async () => {
-    if (!reportPostId || !reportReason.trim()) return;
+    if (!reportPostId || !reportCategory) return;
+    const fullReason = reportCategory + (reportReason.trim() ? `: ${reportReason.trim()}` : '');
     try {
-      const { error } = await reportGroupPost({ post_id: reportPostId, reason: reportReason.slice(0, 240), reporter_id: user.id });
+      const { error } = await reportGroupPost({ post_id: reportPostId, reason: fullReason.slice(0, 240) });
       if (error) throw error;
       setShowReportModal(false);
       setReportPostId(null);
+      setReportCategory('');
       setReportReason('');
-      toast.success('Report sent to admins.');
+      toast.success('Report sent to admins. Thank you for keeping the community safe.');
     } catch (err) {
       logger.error('Error reporting post:', err);
-      setError('Failed to submit report.');
+      setError('Failed to submit report. Please try again.');
+    }
+  };
+
+  // Emoji reactions — synced to DB with optimistic UI
+  const REACTION_EMOJIS = [
+    { emoji: '👍', label: 'Like' },
+    { emoji: '🎉', label: 'Celebrate' },
+    { emoji: '💡', label: 'Insightful' },
+    { emoji: '❤️', label: 'Love' },
+    { emoji: '🤝', label: 'Support' },
+  ];
+
+  // Load reactions when posts change
+  useEffect(() => {
+    if (!posts?.length || !user?.id) return;
+    const postIds = posts.map(p => p.id);
+    fetchReactions(postIds).then(rows => {
+      const map = {};
+      for (const r of rows) {
+        if (!map[r.post_id]) map[r.post_id] = {};
+        map[r.post_id][r.reaction] = (map[r.post_id][r.reaction] || 0) + 1;
+        if (r.user_id === user.id) map[r.post_id].myReaction = r.reaction;
+      }
+      setReactions(map);
+    }).catch(() => {});
+  }, [posts.map(p => p.id).join(','), user?.id]);
+
+  const toggleReaction = async (postId, emoji) => {
+    const current = reactions[postId]?.myReaction;
+    // Optimistic update
+    setReactions(prev => {
+      const postReactions = { ...prev[postId] };
+      if (current === emoji) {
+        postReactions[emoji] = Math.max(0, (postReactions[emoji] || 1) - 1);
+        postReactions.myReaction = null;
+      } else {
+        if (current) postReactions[current] = Math.max(0, (postReactions[current] || 1) - 1);
+        postReactions[emoji] = (postReactions[emoji] || 0) + 1;
+        postReactions.myReaction = emoji;
+      }
+      return { ...prev, [postId]: postReactions };
+    });
+    // Sync to DB
+    try {
+      if (current === emoji) {
+        await deleteReaction(postId, emoji);
+      } else {
+        if (current) await deleteReaction(postId, current);
+        await saveReaction(postId, emoji);
+      }
+    } catch (err) {
+      // Revert on error
+      setReactions(prev => {
+        const postReactions = { ...prev[postId] };
+        if (current === emoji) {
+          postReactions[emoji] = (postReactions[emoji] || 0) + 1;
+          postReactions.myReaction = emoji;
+        } else {
+          if (current) {
+            postReactions[current] = (postReactions[current] || 0) + 1;
+            postReactions.myReaction = current;
+          }
+          postReactions[emoji] = Math.max(0, (postReactions[emoji] || 1) - 1);
+        }
+        return { ...prev, [postId]: postReactions };
+      });
+      toast.error('Failed to update reaction');
     }
   };
 
@@ -1032,7 +1122,7 @@ const GroupDetail = () => {
   // Header CTA state: join/leave/manage/invite-only
   const headerIsApproved = group.is_approved === true;
   const headerIsPrivate = group.is_private === true;
-  const headerShowManage = isAdmin && !group.is_archived;
+  const headerShowManage = (isAdmin || isModerator) && !group.is_archived;
   const headerShowJoin = userRole !== 'employer' && !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
   const headerShowLeave = !group.is_archived && isMember && !isAdmin;
   const headerShowRequest = userRole !== 'employer' && !group.is_archived && !isMember && headerIsPrivate && !isAdmin;
@@ -1154,39 +1244,70 @@ const GroupDetail = () => {
           role="presentation"
         >
           <div 
-            className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full"
+            className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full"
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-post-title"
-            aria-describedby="report-post-desc"
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setShowReportModal(false);
-            }}
+            onKeyDown={(e) => { if (e.key === 'Escape') setShowReportModal(false); }}
             tabIndex={-1}
           >
-            <h3 id="report-post-title" className="text-lg font-bold mb-4">Report Post</h3>
-            <p id="report-post-desc" className="text-sm text-gray-600 mb-2">Please describe the issue (max 240 characters).</p>
-            <label htmlFor="report-reason" className="sr-only">Report reason</label>
-            <textarea
-              id="report-reason"
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              maxLength={240}
-              rows={3}
-            />
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-2.5 bg-red-100 rounded-full">
+                <Flag className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <h3 id="report-post-title" className="text-base font-semibold text-gray-900">Report Post</h3>
+                <p className="text-xs text-gray-500">Help keep this community safe and respectful</p>
+              </div>
+            </div>
+
+            <p className="text-sm font-medium text-gray-700 mb-3">What's the issue?</p>
+            <div className="space-y-2 mb-4">
+              {REPORT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setReportCategory(cat.label)}
+                  className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                    reportCategory === cat.label
+                      ? 'border-red-400 bg-red-50 text-red-800'
+                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700'
+                  }`}
+                >
+                  <p className="text-sm font-medium">{cat.label}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{cat.desc}</p>
+                </button>
+              ))}
+            </div>
+
+            {reportCategory && (
+              <div className="mb-4">
+                <label htmlFor="report-detail" className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Additional details <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <textarea
+                  id="report-detail"
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                  maxLength={200}
+                  rows={2}
+                  placeholder="Provide any helpful context..."
+                />
+              </div>
+            )}
+
             <div className="flex justify-end gap-3">
               <button 
                 onClick={() => setShowReportModal(false)} 
-                className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 min-h-[44px]"
+                className="px-4 py-2.5 border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
               >
                 Cancel
               </button>
               <button 
                 onClick={submitReportPost} 
-                disabled={!reportReason.trim()} 
-                className="px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 min-h-[44px]"
+                disabled={!reportCategory} 
+                className="px-4 py-2.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
               >
                 Submit Report
               </button>
@@ -1576,7 +1697,7 @@ const GroupDetail = () => {
               const adminOnlyPost = group.is_admin_only_posts === true;
               const publicApproved = (group.is_private === false && group.is_approved === true);
               const canViewPosts = (isMember || publicApproved) && !group.is_archived;
-              const canPost = !group.is_archived && isMember && (isAdmin || !adminOnlyPost);
+              const canPost = !group.is_archived && isMember && (isAdmin || isModerator || !adminOnlyPost);
               if (!canViewPosts) {
                 if (group.is_archived) return <p className="text-center text-gray-600">This group is archived.</p>;
                 if (group.is_private && !isMember) {
@@ -1613,8 +1734,8 @@ const GroupDetail = () => {
                     {group.is_archived && (
                       <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">This group is archived; posting is disabled.</div>
                     )}
-                    {adminOnlyPost && !isAdmin && !group.is_archived && (
-                      <div className="mb-3 text-sm text-purple-700 bg-purple-50 border border-purple-200 rounded p-2">Only group admins can post in this group.</div>
+                    {adminOnlyPost && !isAdmin && !isModerator && !group.is_archived && (
+                      <div className="mb-3 text-sm text-purple-700 bg-purple-50 border border-purple-200 rounded p-2">Only group admins and moderators can post in this group.</div>
                     )}
                     <form onSubmit={handleCreatePost}>
                       <label htmlFor="new-post-content" className="sr-only">Write your post</label>
@@ -1673,7 +1794,7 @@ const GroupDetail = () => {
                                 <Edit size={18} aria-hidden="true" />
                               </button>
                             )}
-                            {(isAdmin || post.user_id === user.id) && (
+                            {(isAdmin || isModerator || post.user_id === user.id) && (
                               <button
                                 onClick={() => showConfirm('deletePost', post.id)}
                                 className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -1682,7 +1803,17 @@ const GroupDetail = () => {
                                 <Trash2 size={18} aria-hidden="true" />
                               </button>
                             )}
-                            {/* Report post option removed */}
+                            {/* Report button — only visible to members who didn't author the post */}
+                            {isMember && post.user_id !== user?.id && (
+                              <button
+                                onClick={() => openReportModal(post.id)}
+                                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
+                                aria-label="Report this post"
+                                title="Report post"
+                              >
+                                <Flag size={16} aria-hidden="true" />
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -1695,6 +1826,33 @@ const GroupDetail = () => {
                               alt="Post attachment"
                               className="max-h-96 rounded border max-w-full"
                             />
+                          </div>
+                        )}
+
+                        {/* Emoji Reaction Bar */}
+                        {isMember && (
+                          <div className="flex items-center gap-1 pt-2 pb-1 border-t border-gray-100 mt-2">
+                            {REACTION_EMOJIS.map(({ emoji, label }) => {
+                              const postReactions = reactions[post.id] || {};
+                              const count = postReactions[emoji] || 0;
+                              const isActive = postReactions.myReaction === emoji;
+                              return (
+                                <button
+                                  key={emoji}
+                                  onClick={() => toggleReaction(post.id, emoji)}
+                                  title={label}
+                                  aria-label={`${label} reaction${count > 0 ? `, ${count}` : ''}`}
+                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 ${
+                                    isActive
+                                      ? 'bg-blue-100 text-blue-700 font-medium'
+                                      : 'hover:bg-gray-100 text-gray-500'
+                                  }`}
+                                >
+                                  <span>{emoji}</span>
+                                  {count > 0 && <span className="text-xs">{count}</span>}
+                                </button>
+                              );
+                            })}
                           </div>
                         )}
 
@@ -1729,8 +1887,8 @@ const GroupDetail = () => {
 
           {activeTab === 'members' && (
             <div id="tabpanel-members" role="tabpanel" aria-labelledby="tab-members">
-              {/* Pending Members Section (Admin Only) */}
-              {isAdmin && pendingMembers.length > 0 && (
+              {/* Pending Members Section (Admin and Moderator) */}
+              {(isAdmin || isModerator) && pendingMembers.length > 0 && (
                 <div className="mb-8">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                     <span className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
@@ -1816,10 +1974,11 @@ const GroupDetail = () => {
                         </p>
                       </div>
                       
-                      {/* Admin actions (admin only, can't act on self) */}
-                      {isAdmin && member.user.id !== user.id && (
+                      {/* Member actions: admins can promote/demote/remove; moderators can only remove non-admins */}
+                      {(isAdmin || isModerator) && member.user.id !== user.id && (
                         <div className="mt-3 text-center space-y-2">
-                          {member.role !== 'admin' ? (
+                          {/* Role changes: admin only */}
+                          {isAdmin && member.role !== 'admin' && (
                             <button
                               onClick={async () => {
                                 try {
@@ -1837,7 +1996,8 @@ const GroupDetail = () => {
                               <ArrowUp size={14} className="mr-1" aria-hidden="true" />
                               Promote to Admin
                             </button>
-                          ) : (
+                          )}
+                          {isAdmin && member.role === 'admin' && (
                             <button
                               onClick={async () => {
                                 try {
@@ -1856,6 +2016,7 @@ const GroupDetail = () => {
                               Demote to Member
                             </button>
                           )}
+                          {/* Remove: admins can remove anyone except other admins; moderators can remove non-admins */}
                           {member.role !== 'admin' && (
                             <button
                               onClick={() => showConfirm('removeMember', member.user.id)}
@@ -1922,6 +2083,7 @@ const GroupDetail = () => {
                 groupId={id}
                 isMember={isMember}
                 isAdmin={isAdmin}
+                isModerator={isModerator}
               />
             </div>
           )}
@@ -1932,6 +2094,7 @@ const GroupDetail = () => {
                 groupId={id}
                 isMember={isMember}
                 isAdmin={isAdmin}
+                isModerator={isModerator}
               />
             </div>
           )}
@@ -1940,6 +2103,7 @@ const GroupDetail = () => {
               <GroupCampaignsTab
                 groupId={id}
                 isAdmin={isAdmin}
+                isModerator={isModerator}
               />
             </div>
           )}
@@ -1949,6 +2113,7 @@ const GroupDetail = () => {
                 groupId={id}
                 isMember={isMember}
                 isAdmin={isAdmin}
+                isModerator={isModerator}
                 onCountChange={setAnnouncementsCount}
               />
             </div>

@@ -7,7 +7,7 @@ import {
   ArrowLeft, Shield, AlertTriangle, Users, CheckCircle, XCircle,
   Search, ArrowDown, Trash2, Loader2,
   ChevronDown, Eye, EyeOff, Settings, UserPlus,
-  LayoutDashboard, Bell, X, Mail, RefreshCw
+  LayoutDashboard, Bell, X, Mail, RefreshCw, ShieldCheck, Archive
 } from 'lucide-react';
 import { LeaveConfirmationDialog } from '../components/shared';
 import { ROLE_LABELS } from '../utils/roles';
@@ -99,6 +99,14 @@ const RoleBadge = ({ role }) => {
       </span>
     );
   }
+  if (role === 'moderator') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full border border-purple-100">
+        <ShieldCheck className="w-3 h-3" />
+        Moderator
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-50 text-gray-600 text-xs font-medium rounded-full border border-gray-100">
       <Users className="w-3 h-3" />
@@ -118,7 +126,7 @@ const EmptyState = ({ icon: Icon, title, message, action }) => (
 
 // ── Tab Components ──
 
-function OverviewTab({ group, adminCount, memberCount, pendingCount, isGroupAdmin, isPrivate, approvalStatus, onInviteClick }) {
+function OverviewTab({ group, adminCount, moderatorCount, memberCount, pendingCount, isGroupAdmin, isPrivate, approvalStatus, onInviteClick }) {
   const isPending = approvalStatus === "pending";
   const isRejected = approvalStatus === "rejected";
 
@@ -155,6 +163,12 @@ function OverviewTab({ group, adminCount, memberCount, pendingCount, isGroupAdmi
           <Shield className="w-5 h-5 text-gray-400" />
           <span className="text-2xl font-semibold text-gray-900">{adminCount}</span>
           <span className="text-sm text-gray-500">Admins</span>
+        </div>
+        <div className="w-px h-8 bg-gray-200" />
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-5 h-5 text-purple-400" />
+          <span className="text-2xl font-semibold text-gray-900">{moderatorCount}</span>
+          <span className="text-sm text-gray-500">Moderators</span>
         </div>
         <div className="w-px h-8 bg-gray-200" />
         <div className="flex items-center gap-2">
@@ -232,12 +246,17 @@ function OverviewTab({ group, adminCount, memberCount, pendingCount, isGroupAdmi
 }
 
 function MembersTab({
-  members, adminCount, isSiteAdmin, isGroupAdmin,
+  members, adminCount, isSiteAdmin, isGroupAdmin, isGroupModerator,
   memberSearch, setMemberSearch, roleFilter, setRoleFilter, displayLimit, setDisplayLimit,
-  avatarUrls, actionStatus, handlePromote, handleDemote, handleRemove,
+  avatarUrls, actionStatus,
+  handlePromote, handleDemote, handleRemove,
+  handlePromoteToModerator, handleDemoteModerator,
   onInviteClick
 }) {
   const [confirmDialog, setConfirmDialog] = useState(null);
+  const canManageMembers = isSiteAdmin || isGroupAdmin || isGroupModerator;
+  // Only admins (not moderators) can change roles
+  const canChangeRoles = isSiteAdmin || isGroupAdmin;
 
   const filtered = useMemo(() => {
     return members.filter((m) => {
@@ -251,18 +270,17 @@ function MembersTab({
   }, [members, memberSearch, roleFilter]);
 
   const admins = useMemo(() => filtered.filter((m) => m.role === "admin"), [filtered]);
-  const regularMembers = useMemo(() => filtered.filter((m) => m.role !== "admin"), [filtered]);
+  const moderators = useMemo(() => filtered.filter((m) => m.role === "moderator"), [filtered]);
+  const regularMembers = useMemo(() => filtered.filter((m) => m.role === "member"), [filtered]);
 
+  const totalDisplayed = admins.length + moderators.length + regularMembers.length;
   const showLoadMore = filtered.length > displayLimit;
-  const displayedAdmins = admins.slice(0, displayLimit);
-  const remainingSlots = Math.max(0, displayLimit - admins.length);
-  const displayedMembers = regularMembers.slice(0, remainingSlots);
 
   const clearFilters = () => { setMemberSearch(""); setRoleFilter("all"); setDisplayLimit(20); };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {(isSiteAdmin || isGroupAdmin) && (
+      {canManageMembers && (
         <div className="flex justify-end">
           <button onClick={onInviteClick} className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
             <UserPlus className="w-4 h-4" /> Invite Member
@@ -283,6 +301,7 @@ function MembersTab({
             data-testid="role-filter">
             <option value="all">All Roles</option>
             <option value="admin">Admins Only</option>
+            <option value="moderator">Moderators Only</option>
             <option value="member">Members Only</option>
           </select>
           {(memberSearch || roleFilter !== "all") && (
@@ -300,7 +319,8 @@ function MembersTab({
           action={<button onClick={clearFilters} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">Clear Filters</button>} />
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          {displayedAdmins.length > 0 && (
+          {/* Admins section */}
+          {admins.length > 0 && (
             <div>
               <div className="px-6 py-3 bg-blue-50/50 border-b border-blue-100">
                 <h4 className="text-xs font-semibold text-blue-700 uppercase tracking-wide flex items-center gap-2">
@@ -308,17 +328,37 @@ function MembersTab({
                 </h4>
               </div>
               <div className="divide-y divide-gray-100">
-                {displayedAdmins.map((m) => (
+                {admins.map((m) => (
                   <MemberTableRow key={m.user.id} member={m} avatarUrl={avatarUrls[m.user.id] || m.user.avatar_url}
-                    actionStatus={actionStatus[m.user.id]} isAdmin canManage={isSiteAdmin || isGroupAdmin}
+                    actionStatus={actionStatus[m.user.id]} canManage={canManageMembers} canChangeRoles={canChangeRoles}
                     adminCount={adminCount} onDemote={() => setConfirmDialog({ type: "demote", member: m })} />
                 ))}
               </div>
             </div>
           )}
-          {displayedMembers.length > 0 && (
+          {/* Moderators section */}
+          {moderators.length > 0 && (
             <div>
-              {displayedAdmins.length > 0 && (
+              <div className="px-6 py-3 bg-purple-50/50 border-b border-purple-100">
+                <h4 className="text-xs font-semibold text-purple-700 uppercase tracking-wide flex items-center gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Moderators ({moderators.length})
+                </h4>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {moderators.map((m) => (
+                  <MemberTableRow key={m.user.id} member={m} avatarUrl={avatarUrls[m.user.id] || m.user.avatar_url}
+                    actionStatus={actionStatus[m.user.id]} canManage={canManageMembers} canChangeRoles={canChangeRoles}
+                    isModerator
+                    onDemoteModerator={() => setConfirmDialog({ type: "demoteModerator", member: m })}
+                    onRemove={() => setConfirmDialog({ type: "remove", member: m })} />
+                ))}
+              </div>
+            </div>
+          )}
+          {/* Members section */}
+          {regularMembers.length > 0 && (
+            <div>
+              {(admins.length > 0 || moderators.length > 0) && (
                 <div className="px-6 py-3 bg-gray-50 border-b border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                     <Users className="w-3.5 h-3.5" /> Members ({regularMembers.length})
@@ -326,10 +366,11 @@ function MembersTab({
                 </div>
               )}
               <div className="divide-y divide-gray-100">
-                {displayedMembers.map((m) => (
+                {regularMembers.map((m) => (
                   <MemberTableRow key={m.user.id} member={m} avatarUrl={avatarUrls[m.user.id] || m.user.avatar_url}
-                    actionStatus={actionStatus[m.user.id]} isAdmin={false} canManage={isSiteAdmin || isGroupAdmin}
+                    actionStatus={actionStatus[m.user.id]} canManage={canManageMembers} canChangeRoles={canChangeRoles}
                     onPromote={() => setConfirmDialog({ type: "promote", member: m })}
+                    onPromoteToModerator={() => setConfirmDialog({ type: "promoteToModerator", member: m })}
                     onRemove={() => setConfirmDialog({ type: "remove", member: m })} />
                 ))}
               </div>
@@ -350,7 +391,9 @@ function MembersTab({
           onConfirm={() => {
             const { type, member } = confirmDialog;
             if (type === "promote") handlePromote(member);
+            else if (type === "promoteToModerator") handlePromoteToModerator(member);
             else if (type === "demote") handleDemote(member);
+            else if (type === "demoteModerator") handleDemoteModerator(member);
             else if (type === "remove") handleRemove(member);
             setConfirmDialog(null);
           }} />
@@ -359,9 +402,14 @@ function MembersTab({
   );
 }
 
-function MemberTableRow({ member, avatarUrl, actionStatus, isAdmin, canManage, adminCount, onPromote, onDemote, onRemove }) {
+function MemberTableRow({
+  member, avatarUrl, actionStatus, canManage, canChangeRoles,
+  isModerator, adminCount,
+  onPromote, onPromoteToModerator, onDemote, onDemoteModerator, onRemove
+}) {
   const { user, role } = member;
   const status = actionStatus;
+  const isAdmin = role === 'admin';
 
   return (
     <div className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50/50 transition-colors">
@@ -387,17 +435,46 @@ function MemberTableRow({ member, avatarUrl, actionStatus, isAdmin, canManage, a
       {canManage && (
         <div className="flex items-center gap-2 flex-shrink-0">
           {isAdmin ? (
-            <button onClick={onDemote} disabled={adminCount <= 1 || status?.type === "loading"}
-              title={adminCount <= 1 ? "Cannot demote the last admin" : "Demote to member"}
-              className="text-xs px-3 py-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors">
-              Demote
-            </button>
-          ) : (
-            <>
-              <button onClick={onPromote} disabled={status?.type === "loading"}
-                className="text-xs px-3 py-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 disabled:opacity-40 transition-colors">
-                Promote
+            /* Admin row: only admins can demote */
+            canChangeRoles && (
+              <button onClick={onDemote} disabled={adminCount <= 1 || status?.type === "loading"}
+                title={adminCount <= 1 ? "Cannot demote the last admin" : "Demote to member"}
+                className="text-xs px-3 py-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors">
+                Demote
               </button>
+            )
+          ) : isModerator ? (
+            /* Moderator row: admins can demote back to member; all can remove */
+            <>
+              {canChangeRoles && (
+                <button onClick={onDemoteModerator} disabled={status?.type === "loading"}
+                  title="Return to member"
+                  className="text-xs px-3 py-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors">
+                  Remove Mod
+                </button>
+              )}
+              <button onClick={onRemove} disabled={status?.type === "loading"}
+                className="text-xs px-3 py-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-40 transition-colors">
+                Remove
+              </button>
+            </>
+          ) : (
+            /* Member row: admins can promote to admin or mod; all can remove */
+            <>
+              {canChangeRoles && (
+                <>
+                  <button onClick={onPromoteToModerator} disabled={status?.type === "loading"}
+                    title="Appoint as moderator"
+                    className="text-xs px-3 py-1.5 rounded-md bg-purple-50 text-purple-600 hover:bg-purple-100 disabled:opacity-40 transition-colors">
+                    Make Mod
+                  </button>
+                  <button onClick={onPromote} disabled={status?.type === "loading"}
+                    title="Promote to admin"
+                    className="text-xs px-3 py-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 disabled:opacity-40 transition-colors">
+                    Make Admin
+                  </button>
+                </>
+              )}
               <button onClick={onRemove} disabled={status?.type === "loading"}
                 className="text-xs px-3 py-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-40 transition-colors">
                 Remove
@@ -413,29 +490,69 @@ function MemberTableRow({ member, avatarUrl, actionStatus, isAdmin, canManage, a
 function ConfirmDialog({ dialog, adminCount, onCancel, onConfirm }) {
   if (!dialog) return null;
   const { type, member } = dialog;
-  const isRemove = type === "remove";
-  const isDemote = type === "demote";
 
-  if (isDemote && adminCount <= 1) { onCancel(); return null; }
+  if (type === "demote" && adminCount <= 1) { onCancel(); return null; }
+
+  const configs = {
+    promote: {
+      icon: <Shield className="w-6 h-6 text-blue-600" />,
+      bg: "bg-blue-100",
+      title: `Promote ${member.user.full_name} to Admin?`,
+      desc: "They will have full access to manage members, settings, and group content.",
+      btnClass: "bg-blue-600 hover:bg-blue-700",
+      btnLabel: "Make Admin",
+    },
+    promoteToModerator: {
+      icon: <ShieldCheck className="w-6 h-6 text-purple-600" />,
+      bg: "bg-purple-100",
+      title: `Appoint ${member.user.full_name} as Moderator?`,
+      desc: "They can delete posts/comments, remove members, and approve join requests. They cannot change group settings or promote to admin.",
+      btnClass: "bg-purple-600 hover:bg-purple-700",
+      btnLabel: "Appoint Moderator",
+    },
+    demote: {
+      icon: <ArrowDown className="w-6 h-6 text-amber-600" />,
+      bg: "bg-amber-100",
+      title: `Demote ${member.user.full_name}?`,
+      desc: "They will no longer have admin access and will become a regular member.",
+      btnClass: "bg-amber-600 hover:bg-amber-700",
+      btnLabel: "Demote to Member",
+    },
+    demoteModerator: {
+      icon: <ArrowDown className="w-6 h-6 text-amber-600" />,
+      bg: "bg-amber-100",
+      title: `Remove moderator role from ${member.user.full_name}?`,
+      desc: "They will return to being a regular member without moderation permissions.",
+      btnClass: "bg-amber-600 hover:bg-amber-700",
+      btnLabel: "Remove Mod Role",
+    },
+    remove: {
+      icon: <Trash2 className="w-6 h-6 text-red-600" />,
+      bg: "bg-red-100",
+      title: `Remove ${member.user.full_name}?`,
+      desc: "They will lose access to all group content and will need to be re-invited.",
+      btnClass: "bg-red-600 hover:bg-red-700",
+      btnLabel: "Remove Member",
+    },
+  };
+
+  const cfg = configs[type];
+  if (!cfg) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onCancel}>
       <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-4 mb-5">
-          <div className={`p-3 rounded-full ${isRemove ? "bg-red-100" : "bg-amber-100"}`}>
-            {isRemove ? <Trash2 className="w-6 h-6 text-red-600" /> : <ArrowDown className="w-6 h-6 text-amber-600" />}
-          </div>
+          <div className={`p-3 rounded-full ${cfg.bg}`}>{cfg.icon}</div>
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">{isRemove ? `Remove ${member.user.full_name}?` : `Demote ${member.user.full_name}?`}</h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {isRemove ? "They will lose access to all group content and will need to be re-invited." : "They will no longer be able to manage members or change group settings."}
-            </p>
+            <h3 className="text-lg font-semibold text-gray-900">{cfg.title}</h3>
+            <p className="text-sm text-gray-600 mt-1">{cfg.desc}</p>
           </div>
         </div>
         <div className="flex gap-3 justify-end">
           <button onClick={onCancel} className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">Cancel</button>
-          <button onClick={onConfirm} className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${isRemove ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"}`}>
-            {isRemove ? "Remove Member" : "Demote to Member"}
+          <button onClick={onConfirm} className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${cfg.btnClass}`}>
+            {cfg.btnLabel}
           </button>
         </div>
       </div>
@@ -443,7 +560,7 @@ function ConfirmDialog({ dialog, adminCount, onCancel, onConfirm }) {
   );
 }
 
-function PendingTab({ pending, actionStatus, handleApprovePending, handleRejectPending, isSiteAdmin, isGroupAdmin }) {
+function PendingTab({ pending, actionStatus, handleApprovePending, handleRejectPending, isSiteAdmin, isGroupAdmin, isGroupModerator }) {
   if (pending.length === 0) {
     return <EmptyState icon={CheckCircle} title="All Caught Up!" message="No pending join requests" />;
   }
@@ -473,7 +590,7 @@ function PendingTab({ pending, actionStatus, handleApprovePending, handleRejectP
               </div>
             )}
 
-            {(isSiteAdmin || isGroupAdmin) && !status && (
+            {(isSiteAdmin || isGroupAdmin || isGroupModerator) && !status && (
               <div className="flex gap-2">
                 <button onClick={() => handleApprovePending(p.user_id)} className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1.5">
                   <CheckCircle className="w-4 h-4" /> Approve
@@ -559,30 +676,77 @@ function SettingsTab({
   );
 }
 
-function AdvancedTab({ saving, leaving, handleArchive, handleLeave }) {
+function ArchiveCountdownBanner({ archivedAt, ttlDays }) {
+  if (!archivedAt) return null;
+  const archiveDate = new Date(archivedAt);
+  const deleteDate = new Date(archiveDate.getTime() + (ttlDays || 30) * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const daysLeft = Math.max(0, Math.ceil((deleteDate - now) / (1000 * 60 * 60 * 24)));
+  const isUrgent = daysLeft <= 7;
+
+  return (
+    <div className={`rounded-xl border p-4 flex items-start gap-3 ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
+      <Archive className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isUrgent ? 'text-red-500' : 'text-amber-500'}`} />
+      <div>
+        <p className={`text-sm font-medium ${isUrgent ? 'text-red-800' : 'text-amber-800'}`}>
+          {daysLeft === 0 ? 'This group will be deleted today' : `This group will be permanently deleted in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`}
+        </p>
+        <p className={`text-xs mt-0.5 ${isUrgent ? 'text-red-700' : 'text-amber-700'}`}>
+          Scheduled deletion: {deleteDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}.
+          Unarchive the group to cancel deletion.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function AdvancedTab({ group, saving, leaving, handleArchive, handleUnarchive, handleLeave }) {
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+  const isArchived = group?.is_archived;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <div className="bg-red-50 border border-red-100 rounded-xl p-4 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm font-medium text-red-800">Proceed with caution</p>
-          <p className="text-xs text-red-700 mt-0.5">These actions are irreversible or significantly impact the group.</p>
+      {isArchived && (
+        <ArchiveCountdownBanner archivedAt={group?.archived_at} ttlDays={group?.archive_ttl_days} />
+      )}
+
+      {!isArchived && (
+        <div className="bg-red-50 border border-red-100 rounded-xl p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-medium text-red-800">Proceed with caution</p>
+            <p className="text-xs text-red-700 mt-0.5">These actions are irreversible or significantly impact the group.</p>
+          </div>
         </div>
-      </div>
+      )}
 
       <SectionCard className="border-red-200">
         <div className="space-y-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
-              <h4 className="text-sm font-medium text-gray-900 mb-1">Archive Group</h4>
-              <p className="text-sm text-gray-600">Archiving will disable new posts and hide the group from listings. This can be reversed by a site administrator.</p>
+              {isArchived ? (
+                <>
+                  <h4 className="text-sm font-medium text-gray-900 mb-1">Unarchive Group</h4>
+                  <p className="text-sm text-gray-600">Restore this group to active status. New posts, invites, and member activity will resume. The deletion countdown will be cancelled.</p>
+                </>
+              ) : (
+                <>
+                  <h4 className="text-sm font-medium text-gray-900 mb-1">Archive Group</h4>
+                  <p className="text-sm text-gray-600">Archiving will disable new posts and hide the group from listings. The group will be permanently deleted after 30 days unless unarchived.</p>
+                </>
+              )}
             </div>
-            <button onClick={handleArchive} disabled={saving}
-              className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 flex-shrink-0">
-              {saving ? "Archiving..." : "Archive Group"}
-            </button>
+            {isArchived ? (
+              <button onClick={handleUnarchive} disabled={saving}
+                className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 flex-shrink-0">
+                {saving ? "Restoring..." : "Unarchive Group"}
+              </button>
+            ) : (
+              <button onClick={handleArchive} disabled={saving}
+                className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 flex-shrink-0">
+                {saving ? "Archiving..." : "Archive Group"}
+              </button>
+            )}
           </div>
 
           <div className="border-t border-gray-100 pt-6">
@@ -621,17 +785,18 @@ export default function GroupManage() {
 
   const {
     loading, saving, group, members, pending,
-    isSiteAdmin, isGroupAdmin, authorized, authMessage,
+    isSiteAdmin, isGroupAdmin, isGroupModerator, authorized, authMessage,
     name, setName, description, setDescription, tags, setTags,
     isPrivate, approvalStatus,
     actionStatus, setActionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
-    adminCount, memberCount,
+    adminCount, moderatorCount, memberCount,
     doRefresh,
     saveBasics, savePrivacy,
-    handleApprove, handleReject, handleArchive, handleLeave,
+    handleApprove, handleReject, handleArchive, handleUnarchive, handleLeave,
     handlePromote, handleDemote, handleRemove,
+    handlePromoteToModerator, handleDemoteModerator,
     handleApprovePending, handleRejectPending,
     handleInvite,
   } = useGroupManage(id, profile, user, userRole);
@@ -697,7 +862,7 @@ export default function GroupManage() {
       case "overview":
         return (
           <OverviewTab
-            group={group} adminCount={adminCount} memberCount={memberCount}
+            group={group} adminCount={adminCount} moderatorCount={moderatorCount} memberCount={memberCount}
             pendingCount={pending.length} isGroupAdmin={isGroupAdmin}
             isPrivate={isPrivate} approvalStatus={approvalStatus}
             onInviteClick={() => setInviteModalOpen(true)}
@@ -706,12 +871,14 @@ export default function GroupManage() {
       case "members":
         return (
           <MembersTab
-            members={members} adminCount={adminCount} isSiteAdmin={isSiteAdmin} isGroupAdmin={isGroupAdmin}
+            members={members} adminCount={adminCount}
+            isSiteAdmin={isSiteAdmin} isGroupAdmin={isGroupAdmin} isGroupModerator={isGroupModerator}
             memberSearch={memberSearch} setMemberSearch={setMemberSearch}
             roleFilter={roleFilter} setRoleFilter={setRoleFilter}
             displayLimit={displayLimit} setDisplayLimit={setDisplayLimit}
             avatarUrls={avatarUrls} actionStatus={actionStatus}
             handlePromote={handlePromote} handleDemote={handleDemote} handleRemove={handleRemove}
+            handlePromoteToModerator={handlePromoteToModerator} handleDemoteModerator={handleDemoteModerator}
             onInviteClick={() => setInviteModalOpen(true)}
           />
         );
@@ -720,7 +887,7 @@ export default function GroupManage() {
           <PendingTab
             pending={pending} actionStatus={actionStatus}
             handleApprovePending={handleApprovePending} handleRejectPending={handleRejectPending}
-            isSiteAdmin={isSiteAdmin} isGroupAdmin={isGroupAdmin}
+            isSiteAdmin={isSiteAdmin} isGroupAdmin={isGroupAdmin} isGroupModerator={isGroupModerator}
           />
         );
       case "settings":
@@ -737,8 +904,8 @@ export default function GroupManage() {
       case "advanced":
         return (
           <AdvancedTab
-            saving={saving} leaving={leaving}
-            handleArchive={handleArchive} handleLeave={handleLeave}
+            group={group} saving={saving} leaving={leaving}
+            handleArchive={handleArchive} handleUnarchive={handleUnarchive} handleLeave={handleLeave}
           />
         );
       default:
