@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Playwright E2E: Super Admin creates events with full field coverage
@@ -17,8 +18,8 @@ import * as path from 'path';
  */
 
 const BASE_URL = 'http://localhost:3001';
-const EMAIL = 'ashwinproject2024@gmail.com';
-const PASSWORD = 'Ashwin@12345';
+const EMAIL = CANONICAL_ACCOUNTS.superAdmin.email;
+const PASSWORD = CANONICAL_PASSWORD;
 
 function createTestImage(): string {
   const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -46,6 +47,10 @@ test.describe('Admin Create Event - Full Atom Coverage', () => {
   test.setTimeout(120000);
 
   test.beforeEach(async ({ page }) => {
+    if (!PASSWORD) {
+      console.warn('SKIP: CANONICAL_TEST_PASSWORD env var not set');
+      test.skip();
+    }
     await login(page);
   });
 

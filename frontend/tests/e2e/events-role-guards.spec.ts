@@ -1,26 +1,23 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Events Module Role Guard E2E
  * Verifies route-level access control for the Events module across all roles.
  *
- * Required env vars (optional — tests skip gracefully if missing or server down):
- *   EVENTS_E2E_BASE_URL          default: http://127.0.0.1:3001
- *   ALUMNI_TEST_EMAIL / ALUMNI_TEST_PASSWORD
- *   ADMIN_TEST_EMAIL  / ADMIN_TEST_PASSWORD
- *   STUDENT_TEST_EMAIL / STUDENT_TEST_PASSWORD
- *   EMPLOYER_TEST_EMAIL / EMPLOYER_TEST_PASSWORD
+ * Uses canonical Stage 1 E2E accounts from ./_canonical-accounts.ts.
+ * Set CANONICAL_TEST_PASSWORD in your environment or .env.e2e (gitignored).
  */
 
 const BASE_URL = process.env.EVENTS_E2E_BASE_URL || 'http://127.0.0.1:3001';
-const ALUMNI_EMAIL = process.env.ALUMNI_TEST_EMAIL || '';
-const ALUMNI_PASSWORD = process.env.ALUMNI_TEST_PASSWORD || '';
-const ADMIN_EMAIL = process.env.ADMIN_TEST_EMAIL || '';
-const ADMIN_PASSWORD = process.env.ADMIN_TEST_PASSWORD || '';
-const STUDENT_EMAIL = process.env.STUDENT_TEST_EMAIL || '';
-const STUDENT_PASSWORD = process.env.STUDENT_TEST_PASSWORD || '';
-const EMPLOYER_EMAIL = process.env.EMPLOYER_TEST_EMAIL || '';
-const EMPLOYER_PASSWORD = process.env.EMPLOYER_TEST_PASSWORD || '';
+const ALUMNI_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+const ALUMNI_PASSWORD = CANONICAL_PASSWORD;
+const ADMIN_EMAIL = CANONICAL_ACCOUNTS.alumniAdmin.email;
+const ADMIN_PASSWORD = CANONICAL_PASSWORD;
+const STUDENT_EMAIL = CANONICAL_ACCOUNTS.student.email;
+const STUDENT_PASSWORD = CANONICAL_PASSWORD;
+const EMPLOYER_EMAIL = CANONICAL_ACCOUNTS.employer.email;
+const EMPLOYER_PASSWORD = CANONICAL_PASSWORD;
 
 async function serverIsReachable(page: any): Promise<boolean> {
   try {
@@ -42,6 +39,17 @@ async function login(page: any, email: string, password: string) {
   await page.locator('input[name="password"], input[type="password"]').first().fill(password);
   await page.locator('button[type="submit"]').first().click();
   await page.waitForTimeout(3000);
+}
+
+async function verifyRole(page: any, expectedRole: string): Promise<boolean> {
+  try {
+    await page.goto(`${BASE_URL}/profile`);
+    await page.waitForTimeout(2000);
+    const body = (await page.locator('body').textContent()) || '';
+    return body.toLowerCase().includes(expectedRole.toLowerCase().replace('_', ''));
+  } catch {
+    return false;
+  }
 }
 
 test.describe('Events Role Guards', () => {

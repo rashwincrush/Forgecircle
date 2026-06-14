@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Events RSVP & Feedback E2E
@@ -6,8 +7,8 @@ import { test, expect } from '@playwright/test';
  */
 
 const BASE_URL = 'http://127.0.0.1:3001';
-const TEST_EMAIL = 'forgeash320@gmail.com';
-const TEST_PASSWORD = 'Ashwin@12345';
+const TEST_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+const TEST_PASSWORD = CANONICAL_PASSWORD;
 
 async function serverIsReachable(page: any): Promise<boolean> {
   try {
@@ -19,6 +20,9 @@ async function serverIsReachable(page: any): Promise<boolean> {
 }
 
 async function loginAsApprovedAlumni(page: any) {
+  if (!TEST_PASSWORD) {
+    throw new Error('CANONICAL_TEST_PASSWORD env var not set — cannot login.');
+  }
   await page.goto(`${BASE_URL}/login`);
   await page.waitForLoadState('networkidle');
 
