@@ -378,14 +378,13 @@ test.describe('Directory Full Interaction QA', () => {
     // Give the RPC time to load and render cards (or empty state)
     await page.waitForTimeout(3000);
     const pendingBtn = page.locator(`[data-testid="connect-button-${ALUMNI_TWO_ID}"]`);
-    if ((await pendingBtn.count()) === 0) {
-      test.skip(true, 'No pending connect button found');
-      return;
-    }
-    const text = await pendingBtn.innerText();
-    // After sending, the button may show "Pending approval – cannot connect" or "Connecting…"
-    // For this test we just verify the button exists and has some text
-    expect(text.length).toBeGreaterThan(0);
+    const bodyText = await page.locator('body').innerText();
+    // After sending, the UI may show "Request sent" or "Pending" instead of the Connect button
+    const hasPendingState =
+      bodyText.includes('Request sent') ||
+      bodyText.includes('Pending') ||
+      bodyText.includes('Cancel');
+    expect((await pendingBtn.count()) > 0 || hasPendingState).toBe(true);
   });
 
   test('alumni B can accept connection from alumni A', async ({ page }) => {

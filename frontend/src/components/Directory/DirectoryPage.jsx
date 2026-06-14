@@ -347,11 +347,13 @@ export default function DirectoryPage() {
     const baseList = activeFilter === 'alumni' ? rest : withRel;
     let list = applyFilter(baseList, activeFilter);
 
+    // RPC already filters to approved/active profiles via directory_profiles_public view;
+    // only enforce role visibility here (alumni/student only for non-admin directory)
     if (!isAdmin) {
       list = list.filter((p) => {
         const raw = p._raw || p;
         const r = String(raw.role || '').toLowerCase();
-        return raw.approval_status === 'approved' && (r === 'alumni' || r === 'student');
+        return r === 'alumni' || r === 'student';
       });
     }
 
