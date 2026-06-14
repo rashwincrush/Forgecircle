@@ -66,6 +66,7 @@ const EventDetail = () => {
   const [exportingVolunteers, setExportingVolunteers] = useState(false);
   const [volunteerInterest, setVolunteerInterest] = useState(false);
   const [volunteerSaving, setVolunteerSaving] = useState(false);
+  const [isAtCapacity, setIsAtCapacity] = useState(false);
 
   // Payment state
   const [paymentReference, setPaymentReference] = useState('');
@@ -101,7 +102,8 @@ const EventDetail = () => {
   const rsvpStatusVal = myRsvp?.attendance_status?.toLowerCase() || '';
   const iAmAttendee = ['going', 'attended', 'checked_in', 'attending'].includes(rsvpStatusVal);
   const canShowFeedback = eventEnded && iAmAttendee && !myFeedback;
-  const isOrganizerOrAdmin = user?.id === event?.organizer_id || !!isAdmin;
+  const isOrganizer = user?.id === event?.organizer_id;
+  const isOrganizerOrAdmin = isOrganizer || !!isAdmin;
 
   const eventStatus = useMemo(() => {
     if (!startISO || !endISO) {
@@ -310,6 +312,28 @@ const EventDetail = () => {
     setRsvpBanner(iAmAttendee && !eventStarted);
   }, [iAmAttendee, eventStarted]);
 
+  // Check capacity when event or attendee list changes
+  useEffect(() => {
+    const check = async () => {
+      if (!event?.max_attendees || iAmAttendee) {
+        setIsAtCapacity(false);
+        return;
+      }
+      const { count, error } = await supabase
+        .from('event_attendees')
+        .select('*', { count: 'exact', head: true })
+        .eq('event_id', id)
+        .eq('attendance_status', 'going');
+      if (error) {
+        logger.error('Capacity check error:', error);
+        setIsAtCapacity(false);
+        return;
+      }
+      setIsAtCapacity((count || 0) >= event.max_attendees);
+    };
+    check();
+  }, [event?.max_attendees, attendees.length, id, iAmAttendee]);
+
   const normalizedAttendees = useMemo(() => {
     return (attendees || [])
       .filter((a) => a && (a.user_id || a.profiles))
@@ -408,6 +432,21 @@ const EventDetail = () => {
     }
   };
   
+  // Capacity check helper
+  const checkCapacity = async () => {
+    if (!event?.max_attendees) return true; // no limit
+    const { count, error } = await supabase
+      .from('event_attendees')
+      .select('*', { count: 'exact', head: true })
+      .eq('event_id', id)
+      .eq('attendance_status', 'going');
+    if (error) {
+      logger.error('Error checking capacity:', error);
+      return false; // fail safe
+    }
+    return (count || 0) < event.max_attendees;
+  };
+
   // Update RSVP status
   const updateRsvpStatus = async (status) => {
     if (!user) return setShowLoginPrompt(true);
@@ -415,6 +454,19 @@ const EventDetail = () => {
     if (!isApproved && status === 'going') {
       setError('Your account is pending approval. You can browse events but cannot register until approved.');
       return;
+    }
+    
+    if (status === 'going' && eventEnded) {
+      setError('This event has already ended. Registration is closed.');
+      return;
+    }
+    
+    if (status === 'going') {
+      const hasCapacity = await checkCapacity();
+      if (!hasCapacity) {
+        setError('This event is full. Registration is closed.');
+        return;
+      }
     }
     
     setRsvpLoading(true);
@@ -870,6 +922,11 @@ const EventDetail = () => {
 
                 <div className="bg-gray-50 p-4 rounded-lg border">
                   <h3 className="font-bold text-lg mb-3 text-center">Register for this event</h3>
+                  {event?.max_attendees > 0 && (
+                    <div className="text-center text-sm text-gray-600 mb-2">
+                      Capacity: {attendees.length} / {event.max_attendees} registered
+                    </div>
+                  )}
                   {error && <div className="text-center p-2 mb-3 bg-red-100 text-red-700 rounded">{error}</div>}
                   {rsvpBanner && (
                     <div className="mb-3 rounded-md border p-3 bg-blue-50 text-blue-800 text-center">
@@ -896,10 +953,10 @@ const EventDetail = () => {
                     <button 
                       data-testid="event-rsvp-button"
                       onClick={handleRsvp('going')} 
-                      disabled={rsvpLoading || eventStarted} 
+                      disabled={rsvpLoading || eventStarted || isAtCapacity} 
                       className="inline-flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {rsvpLoading ? 'Processing...' : 'Attend Event'}
+                      {rsvpLoading ? 'Processing...' : isAtCapacity ? 'Event Full' : 'Attend Event'}
                     </button>
                   )}
                   <div className="mt-4 pt-4 border-t text-left">
@@ -1081,11 +1138,13 @@ const EventDetail = () => {
 
                 {isOrganizerOrAdmin && (
                   <div className="bg-gray-50 p-4 rounded-lg border">
-                    <h3 className="font-bold text-lg mb-3 text-center">Admin Actions</h3>
+                    <h3 className="font-bold text-lg mb-3 text-center">{isAdmin ? 'Admin Actions' : 'Organizer Actions'}</h3>
                     <div className="flex flex-col space-y-2">
-                      <Link to={`/events/edit/${id}`} className="flex items-center justify-center w-full bg-yellow-500 text-white font-bold py-2 px-4 rounded hover:bg-yellow-600 transition duration-200">
-                        <Edit className="w-4 h-4 mr-2"/> Edit
-                      </Link>
+                      {isAdmin && (
+                        <Link to={`/events/edit/${id}`} className="flex items-center justify-center w-full bg-yellow-500 text-white font-bold py-2 px-4 rounded hover:bg-yellow-600 transition duration-200">
+                          <Edit className="w-4 h-4 mr-2"/> Edit
+                        </Link>
+                      )}
                       <button onClick={handleDelete} disabled={loading} className="flex items-center justify-center w-full bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 disabled:bg-gray-400 transition duration-200">
                         <Trash2 className="w-4 h-4 mr-2"/> Delete
                       </button>
@@ -1098,7 +1157,7 @@ const EventDetail = () => {
                         {exportingVolunteers ? 'Exporting Volunteers…' : 'Download volunteers (CSV)'}
                       </button>
                       {canViewFeedback ? (
-                        <Link to={`/admin/events/${id}/feedback`} className="flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2">
+                        <Link to={isAdmin ? `/admin/events/${id}/feedback` : `/events/${id}/feedback-dashboard`} className="flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2">
                           <BarChart2 className="w-4 h-4 mr-2"/> View Feedback
                         </Link>
                       ) : (

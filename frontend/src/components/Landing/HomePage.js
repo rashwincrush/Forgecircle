@@ -524,7 +524,7 @@ const HomePage = () => {
                     <div key={ev.id} className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-sm transition-shadow">
                       <p className="font-semibold text-gray-900 truncate">{ev.title}</p>
                       <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                        {ev.event_date && <span className="flex items-center gap-1"><CalendarIcon className="w-3 h-3" aria-hidden="true" />{fmtDate(ev.event_date)}</span>}
+                        {ev.start_date && <span className="flex items-center gap-1"><CalendarIcon className="w-3 h-3" aria-hidden="true" />{fmtDate(ev.start_date)}</span>}
                         {ev.location && <span className="flex items-center gap-1"><MapPinIcon className="w-3 h-3" aria-hidden="true" />{ev.location}</span>}
                       </div>
                     </div>
