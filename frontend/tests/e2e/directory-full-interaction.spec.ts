@@ -573,7 +573,10 @@ test.describe('Directory Full Interaction QA', () => {
 
     // Perform a search
     await page.locator('[data-testid="directory-search-input"]').fill('Ashwin');
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(1500);
+
+    // Clean up route handler before assertions to avoid browser-close race
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
 
     if (!rpcBody) {
       test.skip(true, 'RPC not captured');
