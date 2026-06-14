@@ -13,7 +13,8 @@ import {
   XMarkIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
-  MinusIcon
+  MinusIcon,
+  DocumentCheckIcon
 } from '@heroicons/react/24/outline';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
@@ -308,7 +309,7 @@ const AdminDashboard = ({ user }) => {
 
   const quickActions = [
     { title: 'User Management', icon: UsersIcon, link: '/admin/users', color: 'bg-blue-500' },
-    { title: 'User Approval', icon: CheckCircleIcon, link: '/admin/users', color: 'bg-amber-500' },
+    { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings', color: 'bg-amber-500' },
     { title: 'Email Templates', icon: EnvelopeIcon, link: '/admin/email-templates', color: 'bg-indigo-500' },
   ];
 
@@ -517,10 +518,13 @@ const AdminDashboard = ({ user }) => {
           {/* Pending Jobs */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Pending Jobs</h3>
-              <span className="bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5 rounded-full">
-                {pendingJobs.length}
-              </span>
+              <h3 className="font-semibold text-gray-900">Latest Pending Jobs</h3>
+              <Link
+                to="/admin/settings"
+                className="text-xs font-medium text-ocean-600 hover:text-ocean-700"
+              >
+                Moderate →
+              </Link>
             </div>
             {pendingContentLoading ? (
               <div className="p-5 text-sm text-gray-400">Loading…</div>
@@ -529,10 +533,14 @@ const AdminDashboard = ({ user }) => {
             ) : (
               <div className="divide-y divide-gray-50">
                 {pendingJobs.map(job => (
-                  <div key={job.id} className="px-5 py-3 hover:bg-gray-50 transition-colors">
+                  <Link
+                    key={job.id}
+                    to="/admin/settings"
+                    className="block px-5 py-3 hover:bg-gray-50 transition-colors"
+                  >
                     <p className="text-sm font-medium text-gray-900 truncate">{job.title}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{formatRelativeTime(job.created_at)}</p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -541,10 +549,13 @@ const AdminDashboard = ({ user }) => {
           {/* Pending Events */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Pending Events</h3>
-              <span className="bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5 rounded-full">
-                {pendingEvents.length}
-              </span>
+              <h3 className="font-semibold text-gray-900">Latest Pending Events</h3>
+              <Link
+                to="/admin/events/moderation"
+                className="text-xs font-medium text-ocean-600 hover:text-ocean-700"
+              >
+                Moderate →
+              </Link>
             </div>
             {pendingContentLoading ? (
               <div className="p-5 text-sm text-gray-400">Loading…</div>
@@ -553,10 +564,14 @@ const AdminDashboard = ({ user }) => {
             ) : (
               <div className="divide-y divide-gray-50">
                 {pendingEvents.map(event => (
-                  <div key={event.id} className="px-5 py-3 hover:bg-gray-50 transition-colors">
+                  <Link
+                    key={event.id}
+                    to="/admin/events/moderation"
+                    className="block px-5 py-3 hover:bg-gray-50 transition-colors"
+                  >
                     <p className="text-sm font-medium text-gray-900 truncate">{event.title}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{formatRelativeTime(event.created_at)}</p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -564,8 +579,14 @@ const AdminDashboard = ({ user }) => {
 
           {/* Recent Activity */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100">
+            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-semibold text-gray-900">Recent Activity</h3>
+              <Link
+                to="/admin/activity-logs"
+                className="text-xs font-medium text-ocean-600 hover:text-ocean-700"
+              >
+                View all →
+              </Link>
             </div>
             {activityLoading ? (
               <div className="p-5 text-sm text-gray-400">Loading…</div>

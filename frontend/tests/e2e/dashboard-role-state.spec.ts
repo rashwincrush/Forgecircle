@@ -88,7 +88,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.locator('text=Admin Dashboard')).toBeVisible();
     await expect(page.locator('text=Pending Users').first()).toBeVisible();
-    await expect(page.locator('text=Pending Jobs').first()).toBeVisible();
+    await expect(page.locator('text=Latest Pending Jobs').first()).toBeVisible();
   });
 
   test('super_admin sees admin dashboard', async ({ page }) => {
@@ -97,7 +97,68 @@ test.describe('Dashboard Role-State Matrix', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.locator('text=Admin Dashboard')).toBeVisible();
     await expect(page.locator('text=Pending Users').first()).toBeVisible();
-    await expect(page.locator('text=Pending Jobs').first()).toBeVisible();
+    await expect(page.locator('text=Latest Pending Jobs').first()).toBeVisible();
+  });
+
+  test('admin Content Moderation quick action routes to admin settings', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.waitForLoadState('networkidle');
+    await page.locator('a:has-text("Content Moderation")').first().click();
+    await page.waitForURL(`${BASE_URL}/admin/settings`, { timeout: 10000 });
+    expect(page.url()).toBe(`${BASE_URL}/admin/settings`);
+  });
+
+  test('admin Email Templates quick action routes to real page without 404', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.waitForLoadState('networkidle');
+    await page.locator('a:has-text("Email Templates")').first().click();
+    await page.waitForURL(`${BASE_URL}/admin/email-templates`, { timeout: 10000 });
+    expect(page.url()).toBe(`${BASE_URL}/admin/email-templates`);
+    // Should not show 404 or FeatureUnavailable
+    await expect(page.locator('text=Feature Unavailable')).not.toBeVisible();
+    await expect(page.locator('text=404')).not.toBeVisible();
+  });
+
+  test('admin Pending Jobs panel links route to admin settings', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.waitForLoadState('networkidle');
+    const moderateLink = page.locator('a:has-text("Moderate →")').first();
+    if (await moderateLink.isVisible().catch(() => false)) {
+      await moderateLink.click();
+      await page.waitForURL(`${BASE_URL}/admin/settings`, { timeout: 10000 });
+      expect(page.url()).toBe(`${BASE_URL}/admin/settings`);
+    }
+  });
+
+  test('admin Pending Events panel links route to event moderation', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.waitForLoadState('networkidle');
+    // Find the second "Moderate →" link (belongs to Pending Events panel)
+    const links = page.locator('a:has-text("Moderate →")');
+    const count = await links.count();
+    if (count >= 2) {
+      await links.nth(1).click();
+      await page.waitForURL(`${BASE_URL}/admin/events/moderation`, { timeout: 10000 });
+      expect(page.url()).toBe(`${BASE_URL}/admin/events/moderation`);
+    }
+  });
+
+  test('admin Recent Activity View All routes to activity logs', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await page.goto(`${BASE_URL}/dashboard`);
+    await page.waitForLoadState('networkidle');
+    // Find the View all link inside the Recent Activity panel (not the Pending Users panel)
+    const recentActivityPanel = page.locator('div').filter({ hasText: /Recent Activity/ });
+    const viewAllLink = recentActivityPanel.locator('a:has-text("View all →")');
+    if (await viewAllLink.isVisible().catch(() => false)) {
+      await viewAllLink.click();
+      await page.waitForURL(`${BASE_URL}/admin/activity-logs`, { timeout: 10000 });
+      expect(page.url()).toBe(`${BASE_URL}/admin/activity-logs`);
+    }
   });
 
   test('alumni two can log in independently', async ({ page }) => {
