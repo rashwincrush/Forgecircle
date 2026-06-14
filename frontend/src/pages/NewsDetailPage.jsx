@@ -50,12 +50,29 @@ export default function NewsDetailPage() {
         setArticle(row);
 
         // Track view via news_views (RLS allows insert for authenticated users)
+        // Rate-limited to once per article per 5 minutes per device
         if (user?.id) {
-          supabase
-            .from('news_views')
-            .insert({ news_id: row.id, user_id: user.id })
-            .then(() => {}) // deduplicated by UNIQUE constraint; ignore conflict
-            .catch(() => {});
+          try {
+            const throttleKey = `news_view_${row.id}`;
+            const lastView = localStorage.getItem(throttleKey);
+            const now = Date.now();
+            const FIVE_MINUTES = 5 * 60 * 1000;
+            if (!lastView || now - parseInt(lastView, 10) > FIVE_MINUTES) {
+              localStorage.setItem(throttleKey, String(now));
+              supabase
+                .from('news_views')
+                .insert({ news_id: row.id, user_id: user.id })
+                .then(() => {}) // deduplicated by UNIQUE constraint; ignore conflict
+                .catch(() => {});
+            }
+          } catch {
+            // localStorage may be unavailable in some contexts; fire-and-forget fallback
+            supabase
+              .from('news_views')
+              .insert({ news_id: row.id, user_id: user.id })
+              .then(() => {})
+              .catch(() => {});
+          }
         }
       } catch (err) {
         // eslint-disable-next-line no-console

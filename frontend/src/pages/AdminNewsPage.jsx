@@ -1,18 +1,32 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../utils/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
+import TiptapEditor from '../components/ui/TiptapEditor';
 import {
   Newspaper, Plus, CheckCircle, XCircle, Archive, Eye, Edit2, Trash2,
-  Search, Calendar, Save, X, Filter, Image as ImageIcon
+  Search, Calendar, Save, X, Filter, Image as ImageIcon, ChevronDown, MonitorPlay
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
+import {
+  fetchAllNews,
+  fetchNewsCategories,
+  changeNewsStatus,
+  toggleNewsFeatured,
+  deleteNewsArticle,
+  bulkDeleteNewsArticles,
+  createNewsArticle,
+  updateNewsArticle,
+  updateNewsImage,
+  validateNewsImage,
+} from '../api/news';
+
+const AUTOSAVE_KEY = 'forgecircle_news_draft';
 
 export default function AdminNewsPage() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [news, setNews] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,32 +36,23 @@ export default function AdminNewsPage() {
   const [editingItem, setEditingItem] = useState(null);
   const [error, setError] = useState(null);
   const [selectedIds, setSelectedIds] = useState(new Set());
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const searchTimeoutRef = useRef(null);
 
-  const fetchNews = useCallback(async () => {
+  const fetchNews = useCallback(async (append = false, offset = 0) => {
     setLoading(true);
     setError(null);
     try {
-      let query = supabase
-        .from('news')
-        .select(`
-          id, title, slug, excerpt, status, featured, view_count, featured_image_url,
-          published_at, expires_at, created_at, updated_at,
-          author:author_id(id, full_name),
-          category:category_id(id, name),
-          group:group_id(id, name)
-        `)
-        .order('created_at', { ascending: false });
-
-      if (statusFilter && statusFilter !== 'all') {
-        query = query.eq('status', statusFilter);
-      }
-      if (searchQuery.trim()) {
-        query = query.or(`title.ilike.%${searchQuery}%,excerpt.ilike.%${searchQuery}%`);
-      }
-
-      const { data, error: fetchError } = await query.limit(100);
-      if (fetchError) throw fetchError;
-      setNews(data || []);
+      const result = await fetchAllNews({
+        status: statusFilter,
+        search: searchQuery,
+        offset,
+        limit: 25,
+      });
+      setNews((prev) => (append ? [...prev, ...result.items] : result.items));
+      setHasMore(result.count ? offset + result.items.length < result.count : false);
+      if (!append) setPage(1);
     } catch (err) {
       setError(err.message);
       toast.error('Failed to load news');
@@ -58,12 +63,8 @@ export default function AdminNewsPage() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from('news_categories')
-        .select('id, name, slug')
-        .order('name');
-      if (error) throw error;
-      setCategories(data || []);
+      const data = await fetchNewsCategories();
+      setCategories(data);
     } catch (err) {
       toast.error('Failed to load categories');
     }
@@ -74,19 +75,27 @@ export default function AdminNewsPage() {
   }, [fetchCategories]);
 
   useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
+    fetchNews(false, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]);
+
+  // Debounced search
+  useEffect(() => {
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchNews(false, 0);
+    }, 350);
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const updates = { status: newStatus };
-      if (newStatus === 'published') {
-        updates.published_at = new Date().toISOString();
-      }
-      const { error } = await supabase.from('news').update(updates).eq('id', id);
-      if (error) throw error;
+      await changeNewsStatus(id, newStatus);
       toast.success(`News ${newStatus}`);
-      fetchNews();
+      fetchNews(false, 0);
     } catch (err) {
       toast.error('Failed to update status');
     }
@@ -95,11 +104,11 @@ export default function AdminNewsPage() {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this news item? This cannot be undone.')) return;
     try {
-      const { error } = await supabase.from('news').delete().eq('id', id);
-      if (error) throw error;
+      const itemToDelete = news.find((n) => n.id === id);
+      await deleteNewsArticle(id, itemToDelete?.featured_image_path);
       toast.success('News deleted');
-      setSelectedIds(prev => { const next = new Set(prev); next.delete(id); return next; });
-      fetchNews();
+      setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
+      fetchNews(false, 0);
     } catch (err) {
       toast.error('Failed to delete');
     }
@@ -110,18 +119,17 @@ export default function AdminNewsPage() {
     if (ids.length === 0) return;
     if (!window.confirm(`Delete ${ids.length} selected item${ids.length > 1 ? 's' : ''}? This cannot be undone.`)) return;
     try {
-      const { error } = await supabase.from('news').delete().in('id', ids);
-      if (error) throw error;
+      await bulkDeleteNewsArticles(ids, news);
       toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} deleted`);
       setSelectedIds(new Set());
-      fetchNews();
+      fetchNews(false, 0);
     } catch (err) {
       toast.error('Failed to delete selected items');
     }
   };
 
   const toggleSelect = (id) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
@@ -132,16 +140,15 @@ export default function AdminNewsPage() {
     if (selectedIds.size === news.length) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(news.map(n => n.id)));
+      setSelectedIds(new Set(news.map((n) => n.id)));
     }
   };
 
   const handleToggleFeatured = async (id, current) => {
     try {
-      const { error } = await supabase.from('news').update({ featured: !current }).eq('id', id);
-      if (error) throw error;
+      await toggleNewsFeatured(id, current);
       toast.success(current ? 'Removed from featured' : 'Marked as featured');
-      fetchNews();
+      fetchNews(false, 0);
     } catch (err) {
       toast.error('Failed to update');
     }
@@ -195,7 +202,7 @@ export default function AdminNewsPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 bg-white"
             >
-              <option value="all">All Status</option>
+              <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
               <option value="published">Published</option>
               <option value="archived">Archived</option>
@@ -208,9 +215,9 @@ export default function AdminNewsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         {[
           { label: 'Total', count: news.length, color: 'bg-gray-100 text-gray-700' },
-          { label: 'Published', count: news.filter(n => n.status === 'published').length, color: 'bg-green-100 text-green-700' },
-          { label: 'Draft', count: news.filter(n => n.status === 'draft').length, color: 'bg-gray-100 text-gray-700' },
-          { label: 'Archived', count: news.filter(n => n.status === 'archived').length, color: 'bg-yellow-100 text-yellow-700' },
+          { label: 'Published', count: news.filter((n) => n.status === 'published').length, color: 'bg-green-100 text-green-700' },
+          { label: 'Draft', count: news.filter((n) => n.status === 'draft').length, color: 'bg-gray-100 text-gray-700' },
+          { label: 'Archived', count: news.filter((n) => n.status === 'archived').length, color: 'bg-yellow-100 text-yellow-700' },
         ].map((stat) => (
           <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
             <p className="text-2xl font-bold text-gray-900">{stat.count}</p>
@@ -229,7 +236,7 @@ export default function AdminNewsPage() {
       ) : error ? (
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
           <p className="text-red-700 mb-3">{error}</p>
-          <button onClick={fetchNews} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm">Retry</button>
+          <button onClick={() => fetchNews(false, 0)} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm">Retry</button>
         </div>
       ) : news.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
@@ -348,6 +355,22 @@ export default function AdminNewsPage() {
               </tbody>
             </table>
           </div>
+          {hasMore && (
+            <div className="p-4 border-t border-gray-200 text-center">
+              <button
+                onClick={() => {
+                  const nextPage = page + 1;
+                  setPage(nextPage);
+                  fetchNews(true, (nextPage - 1) * 25);
+                }}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-ocean-600 hover:bg-ocean-50 rounded-lg transition-colors disabled:opacity-50"
+              >
+                <ChevronDown className="w-4 h-4" />
+                Load more
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -358,7 +381,7 @@ export default function AdminNewsPage() {
           item={editingItem}
           categories={categories}
           onClose={() => { setShowCreateModal(false); setEditingItem(null); }}
-          onSave={() => { setShowCreateModal(false); setEditingItem(null); fetchNews(); }}
+          onSave={() => { setShowCreateModal(false); setEditingItem(null); fetchNews(false, 0); }}
           authorId={user?.id}
         />
       )}
@@ -377,39 +400,56 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
   const [saving, setSaving] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(item?.featured_image_url || '');
+  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'preview'
+  const autosaveTimerRef = useRef(null);
+
+  // ─── Autosave ──────────────────────────────────────────────────────────────
+  const draftKey = item?.id ? `${AUTOSAVE_KEY}_${item.id}` : `${AUTOSAVE_KEY}_new`;
+
+  useEffect(() => {
+    // Restore draft on mount
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw && !item) {
+        const draft = JSON.parse(raw);
+        if (draft.title) setTitle(draft.title);
+        if (draft.excerpt) setExcerpt(draft.excerpt);
+        if (draft.content) setContent(draft.content);
+        if (draft.categoryId) setCategoryId(draft.categoryId);
+        if (draft.status) setStatus(draft.status);
+        if (draft.featured !== undefined) setFeatured(draft.featured);
+        if (draft.expiresAt) setExpiresAt(draft.expiresAt);
+      }
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => {
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ title, excerpt, content, categoryId, status, featured, expiresAt }));
+      } catch { /* ignore */ }
+    }, 2000);
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    };
+  }, [title, excerpt, content, categoryId, status, featured, expiresAt, draftKey]);
+
+  const clearDraft = () => {
+    try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+  };
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be under 5MB');
+    const validation = validateNewsImage(file);
+    if (!validation.valid) {
+      toast.error(validation.error);
       return;
     }
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
-  };
-
-  const uploadNewsImage = async (newsId, file) => {
-    const BUCKET = 'news-images';
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const objectPath = `${authorId}/${newsId}/${Date.now()}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET)
-      .upload(objectPath, file, {
-        upsert: true,
-        contentType: file.type || `image/${ext}`,
-        cacheControl: '31536000',
-      });
-
-    if (uploadError) throw uploadError;
-
-    const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
-    return { publicUrl: pub?.publicUrl || '', path: objectPath };
   };
 
   const handleSubmit = async (e) => {
@@ -420,50 +460,35 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
     }
     setSaving(true);
     try {
-      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const payload = {
-        title: title.trim(),
-        slug: `${slug}-${Date.now()}`,
-        excerpt: excerpt.trim() || title.trim(),
-        content: content.trim(),
-        category_id: categoryId || null,
-        status,
-        featured,
-        expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
-      };
-
-      if (status === 'published' && (!item || !item.published_at)) {
-        payload.published_at = new Date().toISOString();
-      }
-
-      let newsId = item?.id;
       if (item) {
-        const { error } = await supabase.from('news').update(payload).eq('id', item.id);
-        if (error) throw error;
-        newsId = item.id;
+        await updateNewsArticle(item.id, {
+          title,
+          excerpt,
+          content,
+          categoryId,
+          status,
+          featured,
+          expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+          publishedAt: status === 'published' && !item.published_at ? new Date().toISOString() : undefined,
+        });
+        if (imageFile) {
+          await updateNewsImage(item.id, imageFile, authorId, item.featured_image_path);
+        }
         toast.success('News updated');
       } else {
-        const { data: inserted, error } = await supabase.from('news').insert({ ...payload, author_id: authorId }).select('id').single();
-        if (error) throw error;
-        newsId = inserted.id;
+        await createNewsArticle({
+          title,
+          excerpt: excerpt.trim() || title.trim(),
+          content,
+          categoryId,
+          status,
+          expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+          imageFile,
+          userId: authorId,
+        });
         toast.success('News created');
       }
-
-      // Upload image if selected
-      if (imageFile && newsId) {
-        const { publicUrl, path } = await uploadNewsImage(newsId, imageFile);
-        const { error: imgErr } = await supabase.from('news').update({ featured_image_url: publicUrl, featured_image_path: path }).eq('id', newsId);
-        if (imgErr) {
-          // rollback upload to avoid orphan
-          await supabase.storage.from('news-images').remove([path]);
-          throw imgErr;
-        }
-        // Best-effort cleanup of old image
-        if (item?.featured_image_path && item.featured_image_path !== path) {
-          await supabase.storage.from('news-images').remove([item.featured_image_path]);
-        }
-      }
-
+      clearDraft();
       onSave();
     } catch (err) {
       toast.error(err.message || 'Failed to save');
@@ -480,81 +505,146 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
           <h2 className="text-lg font-semibold">{item ? 'Edit News' : 'Create News'}</h2>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5" /></button>
         </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Excerpt</label>
-            <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Content *</label>
-            <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={6} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" required />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+
+        {/* Tabs */}
+        <div className="flex border-b border-gray-200">
+          <button
+            type="button"
+            onClick={() => setActiveTab('edit')}
+            className={`flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'edit' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            <Edit2 className="w-4 h-4" />
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('preview')}
+            className={`flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'preview' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            <MonitorPlay className="w-4 h-4" />
+            Preview
+          </button>
+        </div>
+
+        {activeTab === 'edit' ? (
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
-                <option value="">None</option>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Excerpt</label>
+              <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" />
             </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
-            <div className="flex items-center gap-4">
-              {imagePreview ? (
-                <div className="relative">
-                  <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-lg object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => { setImageFile(null); setImagePreview(''); }}
-                    className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ) : (
-                <div className="w-24 h-24 rounded-lg bg-gray-100 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
-                  <ImageIcon className="w-6 h-6 mb-1" />
-                  <span className="text-xs">No image</span>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Content *</label>
+              <TiptapEditor value={content} onChange={setContent} placeholder="Write your article content..." />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                  <option value="">None</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+              <div className="flex items-center gap-4">
+                {imagePreview ? (
+                  <div className="relative">
+                    <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-lg object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => { setImageFile(null); setImagePreview(''); }}
+                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-24 h-24 rounded-lg bg-gray-100 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
+                    <ImageIcon className="w-6 h-6 mb-1" />
+                    <span className="text-xs">No image</span>
+                  </div>
+                )}
+                <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
+                  <Plus className="w-4 h-4" />
+                  {imagePreview ? 'Change Image' : 'Add Image'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
+                </label>
+              </div>
+              <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP, GIF or SVG (max 5MB)</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Expires At</label>
+                <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+              </div>
+              <div className="flex items-center gap-2 pt-6">
+                <input type="checkbox" id="featured" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 text-ocean-600 rounded" />
+                <label htmlFor="featured" className="text-sm text-gray-700">Featured on homepage</label>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 pt-4">
+              <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm hover:bg-ocean-700 disabled:opacity-50">
+                {saving ? 'Saving...' : (item ? 'Update' : 'Create')}
+              </button>
+            </div>
+          </form>
+        ) : (
+          /* Preview Tab */
+          <div className="p-6">
+            <div className="max-w-none">
+              {imagePreview && (
+                <div className="w-full h-64 rounded-xl overflow-hidden mb-6">
+                  <img src={imagePreview} alt={title} className="w-full h-full object-cover" />
                 </div>
               )}
-              <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
-                <Plus className="w-4 h-4" />
-                {imagePreview ? 'Change Image' : 'Add Image'}
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-              </label>
+              <div className="flex items-center gap-2 flex-wrap mb-3">
+                {categoryId && categories.find((c) => c.id === categoryId) && (
+                  <span className="px-2.5 py-1 bg-ocean-100 text-ocean-700 text-xs font-medium rounded-full">
+                    {categories.find((c) => c.id === categoryId)?.name}
+                  </span>
+                )}
+                {featured && (
+                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Featured</span>
+                )}
+              </div>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4 leading-tight">{title || 'Untitled Article'}</h1>
+              <div className="flex items-center gap-3 pb-6 border-b border-gray-200 mb-6">
+                <div className="text-xs text-gray-500">
+                  {status === 'published' ? (
+                    <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(), 'MMM d, yyyy')}</span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">{status}</span>
+                  )}
+                </div>
+              </div>
+              {excerpt && (
+                <p className="text-lg text-gray-600 font-medium mb-6 leading-relaxed">{excerpt}</p>
+              )}
+              <div
+                className="prose prose-gray max-w-none text-gray-800 text-base leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: content || '<p class="text-gray-400 italic">No content yet...</p>' }}
+              />
             </div>
-            <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP or GIF (max 5MB)</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Expires At</label>
-              <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-            </div>
-            <div className="flex items-center gap-2 pt-6">
-              <input type="checkbox" id="featured" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 text-ocean-600 rounded" />
-              <label htmlFor="featured" className="text-sm text-gray-700">Featured on homepage</label>
-            </div>
-          </div>
-          <div className="flex justify-end gap-3 pt-4">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={saving} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm hover:bg-ocean-700 disabled:opacity-50">
-              {saving ? 'Saving...' : (item ? 'Update' : 'Create')}
-            </button>
-          </div>
-        </form>
+        )}
       </div>
     </div>
   );

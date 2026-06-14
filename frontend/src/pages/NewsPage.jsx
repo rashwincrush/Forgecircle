@@ -1,48 +1,52 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../utils/supabase';
-import { useAuth } from '../contexts/AuthContext';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import {
   Newspaper,
   Calendar,
   User,
-  Clock,
   ChevronRight,
   Search,
   Filter,
   Tag,
-  Eye
+  Eye,
+  ChevronDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 
 export default function NewsPage() {
-  const { user, profile } = useAuth();
   const [news, setNews] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const searchTimeoutRef = useRef(null);
 
-  const fetchNews = useCallback(async () => {
+  const fetchNews = useCallback(async (append = false, offset = 0) => {
     setLoading(true);
     setError(null);
     try {
+      const limit = 20;
+
       let query = supabase
         .from('news')
         .select(`
           id, title, slug, excerpt, content, featured, view_count, featured_image_url, published_at, created_at,
           author:author_id(id, full_name, avatar_url),
           category:category_id(id, name, slug)
-        `)
+        `, { count: 'exact' })
         .eq('status', 'published')
         .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
         .order('featured', { ascending: false })
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
 
       if (selectedCategory && selectedCategory !== 'all') {
         query = query.eq('category_id', selectedCategory);
@@ -52,9 +56,12 @@ export default function NewsPage() {
         query = query.or(`title.ilike.%${searchQuery}%,excerpt.ilike.%${searchQuery}%`);
       }
 
-      const { data, error: fetchError } = await query.limit(50);
+      const { data, error: fetchError, count } = await query;
       if (fetchError) throw fetchError;
-      setNews(data || []);
+      const fetched = data || [];
+      setNews(prev => append ? [...prev, ...fetched] : fetched);
+      setHasMore(count ? offset + fetched.length < count : false);
+      if (!append) setPage(1);
     } catch (err) {
       setError(err.message);
       toast.error('Failed to load news');
@@ -81,12 +88,25 @@ export default function NewsPage() {
   }, [fetchCategories]);
 
   useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
+    fetchNews(false, 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory]);
+
+  // Debounced search
+  useEffect(() => {
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchNews(false, 0);
+    }, 350);
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchNews();
+    fetchNews(false, 0);
   };
 
   const featuredNews = news.filter((n) => n.featured);
@@ -195,6 +215,24 @@ export default function NewsPage() {
               <NewsCard key={item.id} item={item} />
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Load More */}
+      {!loading && hasMore && (
+        <div className="mt-6 text-center">
+          <button
+            onClick={() => {
+              const nextPage = page + 1;
+              setPage(nextPage);
+              fetchNews(true, (nextPage - 1) * 20);
+            }}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+          >
+            <ChevronDown className="w-4 h-4" />
+            Load more
+          </button>
         </div>
       )}
     </div>
