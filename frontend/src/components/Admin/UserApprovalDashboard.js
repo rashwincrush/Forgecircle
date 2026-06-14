@@ -18,13 +18,13 @@ const UserApprovalDashboard = () => {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
 
-  const fetchPendingEmployers = async () => {
+  const fetchPendingUsers = async () => {
     setFetchLoading(true);
     setFetchError(null);
     try {
       const rows = await adminListProfilesForApproval({
         status: 'pending',
-        role: 'employer',
+        role: null, // All roles: alumni, student, employer
         search: null,
         limit: 50,
         offset: 0,
@@ -43,8 +43,8 @@ const UserApprovalDashboard = () => {
 
       setUsers(formattedData);
     } catch (error) {
-      logger.error('Error fetching pending employers:', error);
-      setFetchError('Failed to load pending employer approvals');
+      logger.error('Error fetching pending users:', error);
+      setFetchError('Failed to load pending user approvals');
       toast.error('Failed to load pending approvals');
     } finally {
       setFetchLoading(false);
@@ -57,7 +57,7 @@ const UserApprovalDashboard = () => {
       toast.error('You do not have permission to access this page');
       return;
     }
-    fetchPendingEmployers();
+    fetchPendingUsers();
   }, [getUserRole]);
 
   const handleApprovalAction = async (userId, newStatus) => {

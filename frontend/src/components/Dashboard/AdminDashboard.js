@@ -105,9 +105,7 @@ const AdminDashboard = ({ user }) => {
   const fetchMetrics = async () => {
     try {
       setMetricsLoading(true);
-      const { data, error } = await supabase.rpc('get_admin_dashboard_metrics', {
-        p_admin_id: user?.id
-      });
+      const { data, error } = await supabase.rpc('get_admin_dashboard_metrics');
       if (error) throw error;
       setMetrics(data);
     } catch (err) {
