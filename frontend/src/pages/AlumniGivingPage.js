@@ -7,7 +7,27 @@ import {
   useActiveAlumniGivingItems,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
-import { HeartHandshake, ArrowRight, Target, Calendar, ShieldCheck, Eye } from 'lucide-react';
+import { HeartHandshake, ArrowRight, Target, ShieldCheck, Eye, Clock, RotateCcw } from 'lucide-react';
+import { useCountdown } from '../hooks/useCountdown';
+
+function CountdownBadge({ endsAt }) {
+  const timeLeft = useCountdown(endsAt);
+  if (!timeLeft || timeLeft.isExpired) return null;
+
+  const label =
+    timeLeft.days > 0
+      ? `${timeLeft.days}d ${timeLeft.hours}h left`
+      : timeLeft.hours > 0
+      ? `${timeLeft.hours}h ${timeLeft.minutes}m left`
+      : `${timeLeft.minutes}m ${timeLeft.seconds}s left`;
+
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 animate-pulse">
+      <Clock className="w-3 h-3" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
 
 export default function AlumniGivingPage() {
   const { user, profile } = useAuth();
@@ -44,14 +64,25 @@ export default function AlumniGivingPage() {
           </p>
         </div>
         {isEligibleContributor && (
-          <Link
-            to="/alumni-giving/my-contributions"
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-            aria-label="My Contributions"
-            data-testid="my-contributions-link"
-          >
-            My Contributions <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              to="/alumni-giving/my-contributions"
+              className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+              aria-label="My Contributions"
+              data-testid="my-contributions-link"
+            >
+              My Contributions <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/alumni-giving/recurring"
+              className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 hover:text-emerald-700"
+              aria-label="Recurring Contributions"
+              data-testid="recurring-schedules-link"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              Recurring
+            </Link>
+          </div>
         )}
         {isAdminLike && (
           <Link
@@ -111,10 +142,19 @@ export default function AlumniGivingPage() {
       ) : !items || items.length === 0 ? (
         <div className="bg-white rounded-lg border shadow-sm p-10 text-center" data-testid="giving-items-empty">
           <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-gray-900 font-medium mb-1">No active giving campaigns</p>
-          <p className="text-gray-500 text-sm">
-            Check back later for new opportunities to contribute to your institution.
+          <p className="text-gray-900 font-medium mb-1">No active giving campaigns right now</p>
+          <p className="text-gray-500 text-sm mb-4">
+            New fundraising opportunities will appear here as they become available.
           </p>
+          {isAdminLike && (
+            <Link
+              to="/admin/alumni-giving"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              Create a Campaign
+            </Link>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -135,10 +175,7 @@ export default function AlumniGivingPage() {
                         {itemPurposeTypeLabels[item.purpose_type] || item.purpose_type}
                       </span>
                       {item.ends_at && new Date(item.ends_at) < new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700">
-                          <Calendar className="w-3 h-3" aria-hidden="true" />
-                          Ends soon
-                        </span>
+                        <CountdownBadge endsAt={item.ends_at} />
                       )}
                     </div>
                     <h2 className="text-lg font-semibold text-gray-900">{item.title}</h2>

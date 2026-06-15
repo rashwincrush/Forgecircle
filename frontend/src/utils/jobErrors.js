@@ -42,32 +42,34 @@ export function mapJobError(error) {
   const code = error?.code || '';
   const details = error?.details || '';
 
+  const lowerMessage = message.toLowerCase();
+
   // Check for specific error patterns
-  if (message.includes('rate limit') || message.includes('Rate limit')) {
+  if (lowerMessage.includes('rate limit')) {
     return JOB_ERROR_CODES.RATE_LIMIT_EXCEEDED;
   }
 
-  if (message.includes('blocked') || message.includes('Blocked')) {
+  if (lowerMessage.includes('blocked')) {
     return JOB_ERROR_CODES.BLOCKED_USER;
   }
 
-  if (message.includes('not found') || code === 'PGRST116') {
+  if (lowerMessage.includes('not found') || code === 'PGRST116') {
     return JOB_ERROR_CODES.JOB_NOT_FOUND;
   }
 
-  if (message.includes('permission') || message.includes('authorized') || code === '42501') {
+  if (lowerMessage.includes('permission') || lowerMessage.includes('authorized') || code === '42501') {
     return JOB_ERROR_CODES.NOT_AUTHORIZED;
   }
 
-  if (message.includes('URL') || message.includes('url')) {
+  if (lowerMessage.includes('url')) {
     return JOB_ERROR_CODES.INVALID_URL;
   }
 
-  if (message.includes('salary')) {
+  if (lowerMessage.includes('salary')) {
     return JOB_ERROR_CODES.INVALID_SALARY;
   }
 
-  if (message.includes('already applied') || message.includes('duplicate')) {
+  if (lowerMessage.includes('already applied') || lowerMessage.includes('duplicate')) {
     return JOB_ERROR_CODES.ALREADY_APPLIED;
   }
 
@@ -82,7 +84,7 @@ export function mapJobError(error) {
   }
 
   // Return the original message if it's user-friendly enough
-  if (message && message.length < 200 && !message.includes('SQL') && !message.includes('pg_')) {
+  if (message && message.length < 200 && !lowerMessage.includes('sql') && !lowerMessage.includes('pg_')) {
     return message;
   }
 
@@ -106,12 +108,12 @@ export function isRetryableError(error) {
   }
 
   // Rate limit errors are retryable after waiting
-  if (message.includes('rate limit')) {
+  if (message.toLowerCase().includes('rate limit')) {
     return true;
   }
 
   // Timeout errors are retryable
-  if (message.includes('timeout') || code === 'ETIMEDOUT') {
+  if (message.toLowerCase().includes('timeout') || code === 'ETIMEDOUT') {
     return true;
   }
 
@@ -134,23 +136,25 @@ export function getErrorStatusCode(error) {
   const code = error?.code || '';
   const message = error?.message || '';
 
-  if (code === '42501' || message.includes('permission') || message.includes('authorized')) {
+  const lowerMessage = message.toLowerCase();
+
+  if (code === '42501' || lowerMessage.includes('permission') || lowerMessage.includes('authorized')) {
     return 403;
   }
 
-  if (code === 'PGRST116' || message.includes('not found')) {
+  if (code === 'PGRST116' || lowerMessage.includes('not found')) {
     return 404;
   }
 
-  if (code === '23505' || message.includes('duplicate')) {
+  if (code === '23505' || lowerMessage.includes('duplicate')) {
     return 409;
   }
 
-  if (message.includes('rate limit')) {
+  if (lowerMessage.includes('rate limit')) {
     return 429;
   }
 
-  if (message.includes('validation') || code === '23514') {
+  if (lowerMessage.includes('validation') || code === '23514') {
     return 400;
   }
 

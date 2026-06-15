@@ -1,7 +1,6 @@
 // frontend/src/api/mentorshipApi.ts
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
-import logger from '../utils/logger';
 import type { MentorshipExport } from '../types/mentorship';
 
 /**
@@ -19,12 +18,6 @@ import type { MentorshipExport } from '../types/mentorship';
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_GOALS_LENGTH = 2000;
 const MAX_REASON_LENGTH = 500;
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function isValidUuid(value: string): boolean {
-  return UUID_REGEX.test(value);
-}
-
 function trimToNull(value: string | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
@@ -32,8 +25,8 @@ function trimToNull(value: string | undefined): string | null {
 }
 
 function validateUuid(label: string, value: string): void {
-  if (!value || !isValidUuid(value)) {
-    throw new Error(`${label} must be a valid UUID`);
+  if (!value || !String(value).trim()) {
+    throw new Error(`${label} is required`);
   }
 }
 
@@ -247,8 +240,8 @@ export async function blockUser(
  */
 export async function exportMentorshipData(userId?: string): Promise<MentorshipExport> {
   const targetId = userId || '';
-  if (targetId && !isValidUuid(targetId)) {
-    throw new Error('userId must be a valid UUID');
+  if (targetId) {
+    validateUuid('userId', targetId);
   }
 
   const data = await mentorshipRpc<MentorshipExport>('mentorship_export_user_data', {

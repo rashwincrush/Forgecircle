@@ -9,7 +9,8 @@ import {
   contributionStatusColors,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
-import { ArrowLeft, HeartHandshake, AlertCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, AlertCircle, ShieldCheck, Download } from 'lucide-react';
+import { downloadContributionReceipt } from '../utils/generateContributionReceipt';
 
 export default function MyContributionsPage() {
   const { user } = useAuth();
@@ -123,16 +124,27 @@ export default function MyContributionsPage() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-2 text-xs text-gray-500 space-y-0.5">
-                  {c.proof_reference && (
-                    <p>Reference: {c.proof_reference}</p>
-                  )}
-                  {c.submitted_at && (
-                    <p>Submitted: {new Date(c.submitted_at).toLocaleDateString()}</p>
-                  )}
-                  {c.verified_at && (
-                    <p>Verified: {new Date(c.verified_at).toLocaleDateString()}</p>
-                  )}
+                <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="text-xs text-gray-500 space-y-0.5">
+                    {c.proof_reference && (
+                      <p>Reference: {c.proof_reference}</p>
+                    )}
+                    {c.submitted_at && (
+                      <p>Submitted: {new Date(c.submitted_at).toLocaleDateString()}</p>
+                    )}
+                    {c.verified_at && (
+                      <p>Verified: {new Date(c.verified_at).toLocaleDateString()}</p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => downloadContributionReceipt(c)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-md transition-colors"
+                    aria-label={`Download receipt for contribution to ${c.item_title}`}
+                    data-testid={`download-receipt-${c.contribution_id}`}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download Receipt
+                  </button>
                 </div>
               </div>
             );

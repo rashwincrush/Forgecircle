@@ -22,6 +22,10 @@ import {
   validateBackfillStatus,
   exportAlumniGivingAuditEvents,
   exportAlumniGivingAnalytics,
+  createRecurringSchedule,
+  getMyRecurringSchedules,
+  cancelRecurringSchedule,
+  advanceRecurringSchedule,
 } from '../api/alumniGiving';
 import { captureException } from '../utils/sentry';
 
@@ -275,5 +279,46 @@ export function useExportAlumniGivingAuditEvents() {
 export function useExportAlumniGivingAnalytics() {
   return useMutation({
     mutationFn: exportAlumniGivingAnalytics,
+  });
+}
+
+// ============================================================================
+// Recurring Contribution Schedules
+// ============================================================================
+
+export function useMyRecurringSchedules() {
+  return useQuery({
+    queryKey: ['myRecurringSchedules'],
+    queryFn: getMyRecurringSchedules,
+  });
+}
+
+export function useCreateRecurringSchedule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createRecurringSchedule,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myRecurringSchedules'] });
+    },
+  });
+}
+
+export function useCancelRecurringSchedule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelRecurringSchedule,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myRecurringSchedules'] });
+    },
+  });
+}
+
+export function useAdvanceRecurringSchedule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: advanceRecurringSchedule,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myRecurringSchedules'] });
+    },
   });
 }

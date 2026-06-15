@@ -954,13 +954,10 @@ const AdminMentorApprovals = () => {
           onCancel={() => setConfirmModal(null)}
           isLoading={mutatingId !== null}
         />
-        <ConfirmModal
+        <RejectionReasonModal
           open={!!confirmModal && confirmModal?.type === 'reject'}
-          title="Reject mentor application?"
-          description={confirmModal?.userName ? 'Reject ' + confirmModal.userName + ' as mentor. This will close the application.' : ''}
-          confirmLabel="Reject"
-          confirmColor="red"
-          onConfirm={() => handleDecision(confirmModal?.userId, 'rejected')}
+          userName={confirmModal?.userName}
+          onConfirm={(reason) => handleDecision(confirmModal?.userId, 'rejected', reason)}
           onCancel={() => setConfirmModal(null)}
           isLoading={mutatingId !== null}
         />

@@ -32,7 +32,8 @@ describe('mentorshipApi.cancelMentorshipSession (Batch 3A)', () => {
   });
 
   it('throws on RPC error', async () => {
-    mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'not_authorized' } });
+    // Use mockResolvedValue (not Once) because withRetry may call the RPC multiple times
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'not_authorized' } });
 
     await expect(cancelMentorshipSession('req-1', 'Reason')).rejects.toEqual(
       expect.objectContaining({ message: 'not_authorized' })

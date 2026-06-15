@@ -35,7 +35,7 @@
 | 4 | Job Portal | Module 4 | 89–117 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 5 | Events | Module 5 | 120–144 | ✅ Updated | 2026-06-15 | Added Waiting List; RPC hardening (create/update via SECURITY DEFINER); Sentry observability; 29 unit tests |
 | 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 7 | Mentorship | Module 7 | 162–183 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 7 | Mentorship | Module 7 | 162–183 | ✅ Updated | 2026-06-15 | Added GDPR Export, Analytics, Admin Rejection Reason, Session Reschedule/Cancel, Rate Limiting, Audit Pagination, Soft Delete, Input Validation, Retry Logic |
 | 8 | Messaging | Module 8 | 186–201 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 9 | News | Module 9 | 204–213 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 10 | Alumni Giving | Module 10 | 216–231 | ✅ Updated | 2026-06-15 | Added plan column + user_subscriptions + get_user_plan(); tier enforcement in useFeatureFlag; new flags: analytics_export, audit_siem_export, recurring, white_label; admin Cancel/Refund buttons; audit export RPC + analytics export RPC; backend rate limiting; secure RPCs for item detail + list active |
@@ -194,8 +194,15 @@
 | Mentorship | **Session Scheduling** | Calendar integration | ❌ | ✅ | ✅ | `mentorship_scheduling_enabled` | — | NEW FLAG 🔴 |
 | Mentorship | **Session Notes** | Private notes per session | ❌ | ✅ | ✅ | `mentorship_notes_enabled` | — | NEW FLAG 🔴 |
 | Mentorship | Admin Approvals | Mentor review queue | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Mentorship | **Admin Rejection Reason** | Mandatory reason on reject | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Mentorship | **GDPR Data Export** | Self-service mentorship data download | ❌ | ✅ | ✅ | `data_export_enabled` | — | MODERATE |
+| Mentorship | **Mentorship Analytics** | Request/relationship/session telemetry | ❌ | ❌ | ✅ | `analytics_enabled` | **Advanced Analytics** | MODERATE |
+| Mentorship | **Rate Limiting** | Anti-spam on request creation | ❌ | ✅ | ✅ | `mentorship_enabled` | — | LOW NEED |
+| Mentorship | **Audit Log Pagination** | Paginated audit history for admins | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Mentorship | **Soft Delete** | Safe request deletion with audit | ❌ | ✅ | ✅ | `mentorship_enabled` | — | LOW NEED |
+| Mentorship | **Input Validation & Retry** | Client-side validation + network resilience | ❌ | ✅ | ✅ | `mentorship_enabled` | — | LOW NEED |
 
-**Recommendation:** Mentorship = **THE** Plus differentiator. This is the #1 conversion driver. AI mentor match = AI Pack or Enterprise. Session scheduling/notes = Plus (productivity).
+**Recommendation:** Mentorship = **THE** Plus differentiator. This is the #1 conversion driver. AI mentor match = AI Pack or Enterprise. Session scheduling/notes = Plus (productivity). GDPR export = Plus/Enterprise (trust signal). Analytics = Enterprise add-on.
 
 ---
 

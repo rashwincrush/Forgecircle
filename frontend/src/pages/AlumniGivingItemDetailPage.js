@@ -8,6 +8,7 @@ import {
   useAlumniGivingItemStats,
   useSubmitAlumniGivingContribution,
   useMyAlumniGivingContributions,
+  useCreateRecurringSchedule,
   contributionStatusLabels,
   contributionStatusColors,
   itemPurposeTypeLabels,
@@ -24,6 +25,7 @@ import {
   Loader2,
   ShieldCheck,
   ClipboardCheck,
+  RotateCcw,
 } from 'lucide-react';
 
 export default function AlumniGivingItemDetailPage() {
@@ -32,17 +34,21 @@ export default function AlumniGivingItemDetailPage() {
   const { user, profile } = useAuth();
   const { role, isApproved, isRejected, isPending, isBlocked } = useApproval();
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
+  const recurringEnabled = useFeatureFlag('alumni_giving_recurring_enabled');
 
   const { data: item, isLoading: itemLoading } = useAlumniGivingItem(itemId);
   const { data: stats } = useAlumniGivingItemStats(itemId);
   const { data: myContributions } = useMyAlumniGivingContributions();
   const submitMutation = useSubmitAlumniGivingContribution();
+  const createRecurringMutation = useCreateRecurringSchedule();
 
   const [amount, setAmount] = useState('');
   const [proofReference, setProofReference] = useState('');
   const [contributorNote, setContributorNote] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [setupRecurring, setSetupRecurring] = useState(false);
+  const [recurringFrequency, setRecurringFrequency] = useState('monthly');
   const [submitting, setSubmitting] = useState(false);
   const lastSubmitRef = useRef(0);
   const SUBMIT_COOLDOWN_MS = 5000;
@@ -91,6 +97,23 @@ export default function AlumniGivingItemDetailPage() {
         contributorNote: contributorNote.trim() || null,
         isAnonymous,
       });
+
+      // Create recurring schedule if requested
+      if (setupRecurring && recurringEnabled) {
+        try {
+          await createRecurringMutation.mutateAsync({
+            givingItemId: itemId,
+            amount: parseFloat(amount),
+            currency: item?.currency || 'INR',
+            frequency: recurringFrequency,
+          });
+          toast.success('Recurring schedule created.');
+        } catch (recurringErr) {
+          toast.error(recurringErr?.message || 'Failed to create recurring schedule.');
+        }
+        setSetupRecurring(false);
+      }
+
       toast.success('Contribution submitted for verification.');
       setAmount('');
       setProofReference('');
@@ -320,6 +343,42 @@ export default function AlumniGivingItemDetailPage() {
                   <EyeOff className="w-4 h-4" />
                   Keep my contribution anonymous
                 </label>
+              </div>
+            )}
+
+            {recurringEnabled && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="setup-recurring"
+                    checked={setupRecurring}
+                    onChange={(e) => setSetupRecurring(e.target.checked)}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
+                  <label htmlFor="setup-recurring" className="text-sm text-gray-700 flex items-center gap-1">
+                    <RotateCcw className="w-4 h-4" />
+                    Set up recurring contribution
+                  </label>
+                </div>
+                {setupRecurring && (
+                  <div className="ml-6">
+                    <label htmlFor="recurring-frequency" className="block text-xs font-medium text-gray-600 mb-1">
+                      Frequency
+                    </label>
+                    <select
+                      id="recurring-frequency"
+                      value={recurringFrequency}
+                      onChange={(e) => setRecurringFrequency(e.target.value)}
+                      className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="quarterly">Quarterly</option>
+                      <option value="yearly">Yearly</option>
+                    </select>
+                  </div>
+                )}
               </div>
             )}
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import logger from '../../utils/logger';
 import { StarIcon } from '@heroicons/react/24/outline';
 import { StarIcon as SolidStarIcon } from '@heroicons/react/24/solid';
@@ -34,6 +35,12 @@ const PinButton = ({ jobId, isPinned, handlePin }) => {
       )}
     </button>
   );
+};
+
+PinButton.propTypes = {
+  jobId: PropTypes.string.isRequired,
+  isPinned: PropTypes.bool.isRequired,
+  handlePin: PropTypes.func.isRequired,
 };
 
 export default PinButton;

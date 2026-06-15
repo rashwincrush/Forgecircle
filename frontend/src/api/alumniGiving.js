@@ -236,6 +236,45 @@ export async function exportAlumniGivingAnalytics({
 }
 
 // ============================================================================
+// Recurring Contribution Schedules
+// ============================================================================
+
+export async function createRecurringSchedule({ givingItemId, amount, currency, frequency, endDate, maxReminders }) {
+  const { data, error } = await supabase.rpc('create_recurring_schedule', {
+    p_giving_item_id: givingItemId,
+    p_amount: amount,
+    p_currency: currency || 'INR',
+    p_frequency: frequency || 'monthly',
+    p_end_date: endDate || null,
+    p_max_reminders: maxReminders || 12,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function getMyRecurringSchedules() {
+  const { data, error } = await supabase.rpc('get_my_recurring_schedules');
+  if (error) throw error;
+  return data || [];
+}
+
+export async function cancelRecurringSchedule(scheduleId) {
+  const { data, error } = await supabase.rpc('cancel_recurring_schedule', {
+    p_schedule_id: scheduleId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function advanceRecurringSchedule(scheduleId) {
+  const { data, error } = await supabase.rpc('advance_recurring_schedule', {
+    p_schedule_id: scheduleId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// ============================================================================
 // Item Links (direct table access for linking items to entities)
 // ============================================================================
 

@@ -1,7 +1,9 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { getDeadline, computeJobApplyState, coalesceAppUrl } from '../../utils/jobs';
 import { isAdmin } from '../../utils/roles';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 import dayjs from 'dayjs';
 
 export default function JobCard({ row, role }) {
@@ -87,3 +89,17 @@ export default function JobCard({ row, role }) {
     </article>
   );
 }
+
+JobCard.propTypes = {
+  row: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    title: PropTypes.string.isRequired,
+    company_name: PropTypes.string,
+    location: PropTypes.string,
+    description: PropTypes.string,
+    posted_by: PropTypes.string,
+    created_by: PropTypes.string,
+    __auth_user_id: PropTypes.string,
+  }).isRequired,
+  role: PropTypes.string.isRequired,
+};

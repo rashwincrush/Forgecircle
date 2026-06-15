@@ -6,6 +6,7 @@
 import { supabase } from '../utils/supabase';
 import { mapJobError, isRetryableError } from '../utils/jobErrors';
 import { sanitizeUrl, sanitizeText } from '../utils/sanitize';
+import { withRetry } from '../utils/withRetry';
 import logger from '../utils/logger';
 
 /**
@@ -76,9 +77,10 @@ export async function createJob(jobData) {
       logo_url: jobData.logo_url,
     };
 
-    const { data, error } = await supabase.rpc('create_job_validated', {
-      p_job_data: payload,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('create_job_validated', { p_job_data: payload }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[createJob] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('createJob RPC error:', error);
@@ -142,10 +144,10 @@ export async function updateJob(jobId, jobData) {
     if (jobData.contact_phone !== undefined) payload.contact_phone = jobData.contact_phone;
     if (jobData.logo_url !== undefined) payload.logo_url = jobData.logo_url;
 
-    const { data, error } = await supabase.rpc('update_job_validated', {
-      p_job_id: jobId,
-      p_job_data: payload,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('update_job_validated', { p_job_id: jobId, p_job_data: payload }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[updateJob] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('updateJob RPC error:', error);
@@ -209,10 +211,10 @@ export async function disableJob(jobId, reason = null) {
       return { success: false, error: 'Job ID is required' };
     }
 
-    const { error } = await supabase.rpc('disable_job_secure', {
-      p_job_id: jobId,
-      p_reason: reason,
-    });
+    const { error } = await withRetry(
+      () => supabase.rpc('disable_job_secure', { p_job_id: jobId, p_reason: reason }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[disableJob] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('disableJob RPC error:', error);
@@ -281,7 +283,10 @@ export async function fetchJobs(options = {}) {
       };
     }
 
-    const { data, error } = await supabase.rpc(rpcName, params);
+    const { data, error } = await withRetry(
+      () => supabase.rpc(rpcName, params),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchJobs] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('fetchJobs RPC error:', error);
@@ -315,9 +320,10 @@ export async function fetchJobById(jobId) {
       return { data: null, error: 'Job ID is required' };
     }
 
-    const { data, error } = await supabase.rpc('get_job_details', {
-      p_id: jobId,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('get_job_details', { p_id: jobId }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchJobById] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('fetchJobById RPC error:', error);
@@ -342,9 +348,10 @@ export async function fetchJobForEdit(jobId) {
       return { data: null, error: 'Job ID is required' };
     }
 
-    const { data, error } = await supabase.rpc('get_job_for_edit', {
-      p_job_id: jobId,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('get_job_for_edit', { p_job_id: jobId }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchJobForEdit] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('fetchJobForEdit RPC error:', error);
@@ -365,17 +372,20 @@ export async function fetchJobForEdit(jobId) {
  */
 export async function createJobAlert(alertData) {
   try {
-    const { data, error } = await supabase.rpc('create_job_alert', {
-      p_alert_name: sanitizeText(alertData.alert_name),
-      p_keywords: alertData.keywords?.map(k => sanitizeText(k)).filter(Boolean) || null,
-      p_location: sanitizeText(alertData.location),
-      p_job_type: alertData.job_type,
-      p_experience_level: alertData.experience_level,
-      p_min_salary: alertData.min_salary ? parseInt(alertData.min_salary, 10) : null,
-      p_max_salary: alertData.max_salary ? parseInt(alertData.max_salary, 10) : null,
-      p_frequency: alertData.frequency || 'weekly',
-      p_is_active: alertData.is_active !== false,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('create_job_alert', {
+        p_alert_name: sanitizeText(alertData.alert_name),
+        p_keywords: alertData.keywords?.map(k => sanitizeText(k)).filter(Boolean) || null,
+        p_location: sanitizeText(alertData.location),
+        p_job_type: alertData.job_type,
+        p_experience_level: alertData.experience_level,
+        p_min_salary: alertData.min_salary ? parseInt(alertData.min_salary, 10) : null,
+        p_max_salary: alertData.max_salary ? parseInt(alertData.max_salary, 10) : null,
+        p_frequency: alertData.frequency || 'weekly',
+        p_is_active: alertData.is_active !== false,
+      }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[createJobAlert] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('createJobAlert RPC error:', error);
@@ -405,18 +415,21 @@ export async function updateJobAlert(alertId, alertData) {
       return { success: false, error: 'Alert ID is required' };
     }
 
-    const { error } = await supabase.rpc('update_job_alert', {
-      p_id: alertId,
-      p_alert_name: alertData.alert_name ? sanitizeText(alertData.alert_name) : null,
-      p_keywords: alertData.keywords?.map(k => sanitizeText(k)).filter(Boolean) || null,
-      p_location: alertData.location ? sanitizeText(alertData.location) : null,
-      p_job_type: alertData.job_type || null,
-      p_experience_level: alertData.experience_level || null,
-      p_min_salary: alertData.min_salary ? parseInt(alertData.min_salary, 10) : null,
-      p_max_salary: alertData.max_salary ? parseInt(alertData.max_salary, 10) : null,
-      p_frequency: alertData.frequency || null,
-      p_is_active: alertData.is_active,
-    });
+    const { error } = await withRetry(
+      () => supabase.rpc('update_job_alert', {
+        p_id: alertId,
+        p_alert_name: alertData.alert_name ? sanitizeText(alertData.alert_name) : null,
+        p_keywords: alertData.keywords?.map(k => sanitizeText(k)).filter(Boolean) || null,
+        p_location: alertData.location ? sanitizeText(alertData.location) : null,
+        p_job_type: alertData.job_type || null,
+        p_experience_level: alertData.experience_level || null,
+        p_min_salary: alertData.min_salary ? parseInt(alertData.min_salary, 10) : null,
+        p_max_salary: alertData.max_salary ? parseInt(alertData.max_salary, 10) : null,
+        p_frequency: alertData.frequency || null,
+        p_is_active: alertData.is_active,
+      }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[updateJobAlert] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('updateJobAlert RPC error:', error);
@@ -441,9 +454,10 @@ export async function deleteJobAlert(alertId) {
       return { success: false, error: 'Alert ID is required' };
     }
 
-    const { error } = await supabase.rpc('delete_job_alert', {
-      p_id: alertId,
-    });
+    const { error } = await withRetry(
+      () => supabase.rpc('delete_job_alert', { p_id: alertId }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[deleteJobAlert] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('deleteJobAlert RPC error:', error);
@@ -474,11 +488,14 @@ export async function applyToJob(jobId, resumePath, coverLetter = null) {
       return { success: false, error: 'Resume is required' };
     }
 
-    const { data, error } = await supabase.rpc('job_apply', {
-      p_job_id: jobId,
-      p_resume_path: resumePath,
-      p_cover_letter: coverLetter ? sanitizeText(coverLetter) : null,
-    });
+    const { data, error } = await withRetry(
+      () => supabase.rpc('job_apply', {
+        p_job_id: jobId,
+        p_resume_path: resumePath,
+        p_cover_letter: coverLetter ? sanitizeText(coverLetter) : null,
+      }),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[applyToJob] retrying...', err?.message) }
+    );
 
     if (error) {
       logger.error('applyToJob RPC error:', error);

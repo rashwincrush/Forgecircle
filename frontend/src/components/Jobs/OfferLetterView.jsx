@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
@@ -166,6 +167,20 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
       </div>
     </div>
   );
+};
+
+OfferLetterView.propTypes = {
+  offer: PropTypes.shape({
+    id: PropTypes.string,
+    file_path: PropTypes.string,
+    file_name: PropTypes.string,
+    notes: PropTypes.string,
+    status: PropTypes.string,
+    created_at: PropTypes.string,
+  }).isRequired,
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onViewed: PropTypes.func,
 };
 
 export default OfferLetterView;

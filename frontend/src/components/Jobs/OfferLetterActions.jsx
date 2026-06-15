@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
@@ -200,6 +201,13 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
       )}
     </>
   );
+};
+
+OfferLetterActions.propTypes = {
+  applicationId: PropTypes.string.isRequired,
+  offerStatus: PropTypes.string.isRequired,
+  onRespond: PropTypes.func,
+  disabled: PropTypes.bool,
 };
 
 export default OfferLetterActions;

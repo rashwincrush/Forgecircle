@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { retryWithBackoff } from '../../utils/retryWithBackoff';
@@ -149,3 +150,7 @@ export default function FitScoreCard({ jobId }) {
     </div>
   );
 }
+
+FitScoreCard.propTypes = {
+  jobId: PropTypes.string.isRequired,
+};

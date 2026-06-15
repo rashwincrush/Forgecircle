@@ -19,7 +19,7 @@ jest.mock('../../utils/supabase', () => ({
 }));
 
 jest.mock('../../utils/withRetry', () => ({
-  withRetry: jest.fn((fn: any) => fn()),
+  withRetry: jest.fn((fn) => fn()),
 }));
 
 const mockRpc = supabase.rpc as jest.Mock;
@@ -51,8 +51,8 @@ describe('mentorshipApi — gap closure (enterprise readiness)', () => {
       });
     });
 
-    it('throws on invalid UUID', async () => {
-      await expect(blockUser('not-a-uuid')).rejects.toThrow('must be a valid UUID');
+    it('throws on missing id', async () => {
+      await expect(blockUser('')).rejects.toThrow('is required');
       expect(mockRpc).not.toHaveBeenCalled();
     });
 
@@ -83,8 +83,8 @@ describe('mentorshipApi — gap closure (enterprise readiness)', () => {
       );
     });
 
-    it('throws on invalid UUID', async () => {
-      await expect(openMentorshipChat('bad-uuid')).rejects.toThrow('must be a valid UUID');
+    it('throws on missing id', async () => {
+      await expect(openMentorshipChat('')).rejects.toThrow('is required');
     });
   });
 
@@ -98,8 +98,8 @@ describe('mentorshipApi — gap closure (enterprise readiness)', () => {
       });
     });
 
-    it('throws on invalid UUID', async () => {
-      await expect(endAllMentorshipsWithUser('bad')).rejects.toThrow('must be a valid UUID');
+    it('throws on missing id', async () => {
+      await expect(endAllMentorshipsWithUser('')).rejects.toThrow('is required');
     });
   });
 
@@ -113,8 +113,8 @@ describe('mentorshipApi — gap closure (enterprise readiness)', () => {
       });
     });
 
-    it('throws on invalid UUID', async () => {
-      await expect(fullDisconnectFromUser('bad')).rejects.toThrow('must be a valid UUID');
+    it('throws on missing id', async () => {
+      await expect(fullDisconnectFromUser('')).rejects.toThrow('is required');
     });
   });
 
@@ -148,14 +148,21 @@ describe('mentorshipApi — gap closure (enterprise readiness)', () => {
       });
     });
 
-    it('throws on invalid UUID', async () => {
-      await expect(exportMentorshipData('bad-uuid')).rejects.toThrow('must be a valid UUID');
+    it('self-exports when userId is empty', async () => {
+      mockRpc.mockResolvedValue({
+        data: { user_id: '', exported_at: '', requests_sent: [] },
+        error: null,
+      });
+      await exportMentorshipData('');
+      expect(mockRpc).toHaveBeenCalledWith('mentorship_export_user_data', {
+        p_user_id: null,
+      });
     });
   });
 
   describe('createMentorshipRequest — validation', () => {
-    it('throws on invalid mentorId', async () => {
-      await expect(createMentorshipRequest('bad-id', 'Hello')).rejects.toThrow('must be a valid UUID');
+    it('throws on missing mentorId', async () => {
+      await expect(createMentorshipRequest('', 'Hello')).rejects.toThrow('is required');
     });
 
     it('throws on message exceeding max length', async () => {
