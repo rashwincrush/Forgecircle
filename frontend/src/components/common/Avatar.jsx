@@ -5,7 +5,7 @@ import logger from '../../utils/logger';
 /**
  * Universal Avatar Component
  * Handles user avatars and company logos with fallbacks, loading states, and badges
- * 
+ *
  * @param {object} props
  * @param {string} props.src - Image URL
  * @param {string} props.alt - Alt text (required for accessibility)
@@ -16,13 +16,13 @@ import logger from '../../utils/logger';
  * @param {string} props.className - Additional CSS classes
  * @param {string|number} props.version - Cache-buster version
  */
-const Avatar = ({ 
-  src, 
-  alt, 
-  size = 40, 
-  rounded = 'full', 
-  badge = null, 
-  square = false, 
+const Avatar = ({
+  src,
+  alt,
+  size = 40,
+  rounded = 'full',
+  badge = null,
+  square = false,
   className = '',
   version = null,
   loading: loadingStrategy = 'lazy'
@@ -35,13 +35,13 @@ const Avatar = ({
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
   const prefersReducedMotion = mql ? mql.matches : false;
-  
+
   const sizeClasses = getAvatarSizeClasses(size);
   const roundedClass = getRoundedClass(rounded, square);
   const initials = getInitials(alt);
   const rawSrc = src && typeof src === 'string' ? src.trim() : src;
   const imageUrl = version ? getCacheBustedUrl(rawSrc, version) : rawSrc;
-  
+
   // Reset state when src changes
   useEffect(() => {
     if (rawSrc) {
@@ -58,7 +58,7 @@ const Avatar = ({
       setShowSkeleton(false);
     }
   }, [rawSrc]);
-  
+
   const handleImageLoad = () => {
     setImageState('loaded');
     setHasAttemptedLoad(true);
@@ -69,7 +69,7 @@ const Avatar = ({
       logger.log('[Avatar] image load success', rawSrc);
     }
   };
-  
+
   const handleImageError = () => {
     // Only attempt fallback once to avoid infinite loops
     if (!hasAttemptedLoad) {
@@ -87,7 +87,7 @@ const Avatar = ({
       }
     }
   };
-  
+
   const containerClasses = `
     ${sizeClasses.container}
     ${roundedClass}
@@ -101,22 +101,22 @@ const Avatar = ({
     ring-slate-200
     ${className}
   `.trim().replace(/\s+/g, ' ');
-  
+
   return (
-    <div 
+    <div
       className={containerClasses}
       role="img"
       aria-label={alt}
     >
       {/* Loading skeleton - keep visible until load/error; stop animation after 500ms (except when eagerly loading) */}
       {imageState === 'loading' && rawSrc && showSkeleton && !prefersReducedMotion && loadingStrategy !== 'eager' && (
-        <div 
+        <div
           className={`absolute inset-0 ${roundedClass} bg-slate-200 ${skeletonAnimated ? 'animate-pulse' : ''}`}
           aria-hidden="true"
           data-testid="avatar-skeleton"
         />
       )}
-      
+
       {/* Image */}
       {rawSrc && imageState !== 'error' && (
         <img
@@ -136,10 +136,10 @@ const Avatar = ({
           onError={handleImageError}
         />
       )}
-      
+
       {/* Initials fallback - show only when no src or after an actual image error */}
       {(!src || imageState === 'error') && (
-        <div 
+        <div
           className={`
             ${sizeClasses.container}
             ${roundedClass}
@@ -159,10 +159,10 @@ const Avatar = ({
           {initials}
         </div>
       )}
-      
+
       {/* Role badge */}
       {badge && (
-        <span 
+        <span
           className={`
             absolute
             bottom-0

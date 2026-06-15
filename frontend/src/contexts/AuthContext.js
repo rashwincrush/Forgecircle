@@ -101,7 +101,6 @@ const BASE_PERMISSIONS = {
     'manage:company_profile',
     'access:events',
     'access:news',
-    'message:users',        // allow messaging entry and gated chat
     'access:profile_settings',
   ],
   admin: [
@@ -201,7 +200,7 @@ export const AuthProvider = ({ children }) => {
   const [rejectionStatus, setRejectionStatus] = useState({ isRejected: false, reason: null });
   const [approvalFlags, setApprovalFlags] = useState(null);
   const [updatingProfile, setUpdatingProfile] = useState(false);
-  
+
   // Use refs that survive hot reloads but also window.ALUMNI_AUTH for strict mode
   const initializedRef = useRef(window.ALUMNI_AUTH.initialized);
   const profileFetchedRef = useRef(window.ALUMNI_AUTH.profileFetched);
@@ -222,7 +221,7 @@ export const AuthProvider = ({ children }) => {
       window.ALUMNI_AUTH.pendingFetch = userId;
       return;
     }
-    
+
     // CRITICAL: Detect when user ID changes during session
     const previousUserId = window.ALUMNI_AUTH.currentUserId;
     if (previousUserId && previousUserId !== userId) {
@@ -230,7 +229,7 @@ export const AuthProvider = ({ children }) => {
       // Clear all state before proceeding with new user
       setProfile(null);
     }
-    
+
     // Prevent multiple fetches for the same user
     if (profileFetchedRef.current === userId && !force) {
       logger.log(`Profile already fetched for userId: ${userId}, skipping fetch`);
@@ -238,10 +237,10 @@ export const AuthProvider = ({ children }) => {
     }
 
     logger.log(`Fetching profile for userId: ${userId}`);
-    
+
     // Set operation in progress flag to prevent race conditions
     window.ALUMNI_AUTH.authInProgress = true;
-    
+
     // Store in both ref and window for Strict Mode and HMR survival
     profileFetchedRef.current = userId;
     window.ALUMNI_AUTH.profileFetched = userId;
@@ -259,7 +258,7 @@ export const AuthProvider = ({ children }) => {
 
       // Debug what we actually got
       logger.log('Profile fetch result:', { profileData, hasData: !!profileData, dataKeys: profileData ? Object.keys(profileData) : 'null' });
-      
+
       // Check rejection status
       if (profileData && profileData.alumni_verification_status === 'rejected') {
         logger.log('User account is rejected');
@@ -415,7 +414,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       // Clear auth operation flag to allow subsequent operations
       window.ALUMNI_AUTH.authInProgress = false;
-      
+
       // Check for any pending fetch operations that were deferred
       if (window.ALUMNI_AUTH.pendingFetch && window.ALUMNI_AUTH.pendingFetch !== userId) {
         const pendingUserId = window.ALUMNI_AUTH.pendingFetch;
@@ -424,7 +423,7 @@ export const AuthProvider = ({ children }) => {
         // Schedule the deferred fetch after a small delay to avoid state conflicts
         setTimeout(() => fetchUserProfile(pendingUserId), 50);
       }
-      
+
       setLoading(false);
     }
   }, []);
@@ -475,26 +474,26 @@ export const AuthProvider = ({ children }) => {
 
   const signOut = useCallback(async () => {
     logger.log('Signing out user');
-    
+
     // Record the current session ID before clearing state
     const currentSessionId = session?.access_token;
-    
+
     // Reset all auth state
     setProfile(null);
     setUser(null);
     setSession(null);
     setApprovalFlags(null);
-    
+
     // Clear stored auth data
     profileFetchedRef.current = null;
     window.ALUMNI_AUTH.profileFetched = null;
     window.ALUMNI_AUTH.currentUserId = null;
     window.ALUMNI_AUTH.authInProgress = false; // Clear any stuck flags
     window.ALUMNI_AUTH.lastSessionId = null;   // Clear session tracking
-    
+
     // Sign out from Supabase
     await supabase.auth.signOut();
-    
+
     // Clear any legacy localStorage items
     window.localStorage.removeItem('supabase.auth.token');
     for (const key in window.localStorage) {
@@ -502,7 +501,7 @@ export const AuthProvider = ({ children }) => {
         window.localStorage.removeItem(key);
       }
     }
-    
+
     // Track that we've explicitly signed out this session
     if (currentSessionId) {
       // Remember this session was explicitly logged out to prevent auto-login
@@ -527,10 +526,10 @@ export const AuthProvider = ({ children }) => {
 
   const updateProfile = useCallback(async (updates) => {
     if (!user) throw new Error('No authenticated user');
-    
-    const updatesToApply = { 
-      ...updates, 
-      updated_at: new Date().toISOString() 
+
+    const updatesToApply = {
+      ...updates,
+      updated_at: new Date().toISOString()
     };
 
     const { data, error } = await supabase
@@ -548,7 +547,7 @@ export const AuthProvider = ({ children }) => {
         ...prevProfile,
         ...data
       }));
-      
+
       // If avatar_url was updated, also update user object
       if (data.avatar_url) {
         setUser(prevUser => ({
@@ -569,12 +568,12 @@ export const AuthProvider = ({ children }) => {
    */
   const handleOAuthProfileData = async (userData, provider) => {
     if (!userData || !provider) return;
-    
+
     try {
       // Map OAuth data to profile fields
       const mappedData = mapOAuthToProfileData(provider, userData);
       logger.log('Mapped OAuth profile data:', mappedData);
-      
+
       if (Object.keys(mappedData).length > 0) {
         // Check if profile exists first
         const { data: existingProfile } = await supabase
@@ -582,19 +581,19 @@ export const AuthProvider = ({ children }) => {
           .select('*')
           .eq('id', userData.id)
           .single();
-        
+
         if (existingProfile) {
           // Update existing profile with OAuth data
           // Only update fields that aren't already set
           const updatesNeeded = {};
-          
+
           Object.entries(mappedData).forEach(([key, value]) => {
             // Only update if the field is empty or null in the existing profile
             if (value && (!existingProfile[key] || existingProfile[key] === '')) {
               updatesNeeded[key] = value;
             }
           });
-          
+
           if (Object.keys(updatesNeeded).length > 0) {
             logger.log('Updating profile with OAuth data:', updatesNeeded);
             await updateProfile(updatesNeeded);
@@ -623,7 +622,7 @@ export const AuthProvider = ({ children }) => {
       }
     });
   }, []);
-  
+
   // Initialize auth once and set up listener
   useEffect(() => {
     // Only run once - check both ref and window global
@@ -646,11 +645,11 @@ export const AuthProvider = ({ children }) => {
       })();
       return;
     }
-    
+
     // Mark as initialized in both places
     initializedRef.current = true;
     window.ALUMNI_AUTH.initialized = true;
-    
+
     logger.log('Initializing AuthContext...');
 
     // Purge legacy localStorage keys that might cache stale names
@@ -659,7 +658,7 @@ export const AuthProvider = ({ children }) => {
         if (localStorage.getItem(k)) localStorage.removeItem(k);
       });
     } catch (_) { /* ignore */ }
-    
+
     // Single emergency timeout that completely overrides the loading state
     // This is the final fallback if everything else fails
     timeoutRef.current.emergency = setTimeout(() => {
@@ -674,14 +673,14 @@ export const AuthProvider = ({ children }) => {
       // Log auth events and track them to help debug double invocations
       logger.log(`Auth state changed: ${event}`, newSession?.user?.id || 'no user');
       window.ALUMNI_AUTH.lastAuthEvent = event;
-      
+
       // Debug OAuth profile data if available
       if (event === 'SIGNED_IN' && newSession?.user?.app_metadata?.provider) {
         const provider = newSession.user.app_metadata.provider;
         logger.log(`OAuth sign-in detected from provider: ${provider}`);
         logger.log('User metadata:', newSession.user.user_metadata);
         logger.log('App metadata:', newSession.user.app_metadata);
-        
+
         // Seed-only: derive a seed and upsert fill-only (never overwrite user edits)
         try {
           const m = newSession.user?.user_metadata || {};
@@ -699,22 +698,22 @@ export const AuthProvider = ({ children }) => {
         // Map and update profile with OAuth data (fill-only at field level)
         handleOAuthProfileData(newSession.user, provider);
       }
-      
+
       // Check for explicitly logged-out sessions to prevent auto-login conflicts
       if (event === 'SIGNED_IN' && newSession?.access_token) {
         const loggedOutSessions = JSON.parse(localStorage.getItem('alumni_logged_out_sessions') || '[]');
         const fingerprint = fingerprintToken(newSession.access_token);
         const wasExplicitlyLoggedOut = fingerprint && loggedOutSessions.some(s => s.id === fingerprint);
-        
+
         if (wasExplicitlyLoggedOut) {
           logger.log('⚠️ Ignoring auto-login attempt for previously logged out session');
           return; // Don't process this auth event
         }
-        
+
         // Store current session for tracking
         window.ALUMNI_AUTH.lastSessionId = newSession.access_token;
       }
-      
+
       // We only care about these events
       if (['SIGNED_IN', 'SIGNED_OUT', 'INITIAL_SESSION', 'USER_UPDATED'].includes(event)) {
         // Update session state
@@ -776,7 +775,7 @@ export const AuthProvider = ({ children }) => {
       window.location.href = '/rejection';
     }
   }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus]);
-  
+
   // Monitor profile updates
   useEffect(() => {
     if (profile) {
@@ -825,7 +824,7 @@ export const AuthProvider = ({ children }) => {
 
     return () => { /* registry manages channel lifecycle */ };
   }, [user?.id, fetchUserProfile]);
-  
+
   // Monitor loading state changes
   useEffect(() => {
     logger.log(`Loading state changed to: ${loading}`);
@@ -911,7 +910,7 @@ export const AuthProvider = ({ children }) => {
   }, [getEffectivePermissions]);
 
   const isReadOnlyAccount = !!profile && (profile.is_deleted === true || profile.is_active === false);
-  
+
   // Blocked user state (is_active=false with blocked_at set)
   const isBlocked = !!profile && profile.is_active === false && !!profile.blocked_at;
   const blockedReason = isBlocked ? profile.blocked_reason : null;

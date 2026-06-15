@@ -34,10 +34,10 @@ export default function NotificationItem({ n, onToggleRead, onNavigate }: Props)
   const unread = !n.is_read;
   const title = n.title || 'New activity';
   const message = n.message || '';
-  
+
   // Use secure link getter (sanitizes and derives safe links)
   const safeLink = getNotificationLink(n);
-  
+
   const open = () => {
     // When opening an unread notification from the list, mark it as read
     if (onToggleRead && !n.is_read) {

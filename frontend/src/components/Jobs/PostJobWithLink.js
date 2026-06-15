@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotification } from '../../hooks/useNotification';
-import { LinkIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 const PostJobWithLink = () => {
   const [title, setTitle] = useState('');
@@ -22,7 +22,8 @@ const PostJobWithLink = () => {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      // eslint-disable-next-line no-unused-vars
+      const { data: _data, error } = await supabase
         .from('jobs')
         .insert([
           {

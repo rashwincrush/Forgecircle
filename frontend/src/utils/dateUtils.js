@@ -6,19 +6,19 @@
  */
 export const formatDate = (date, options = {}) => {
   if (!date) return 'N/A';
-  
+
   const dateObj = new Date(date);
   if (isNaN(dateObj.getTime())) return 'N/A';
-  
-  const defaultOptions = { 
-    year: 'numeric', 
-    month: 'short', 
+
+  const defaultOptions = {
+    year: 'numeric',
+    month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hour12: true
   };
-  
+
   return dateObj.toLocaleString(undefined, { ...defaultOptions, ...options });
 };
 
@@ -28,10 +28,10 @@ export const formatDate = (date, options = {}) => {
  * @returns {string} Formatted date string or 'N/A' if invalid
  */
 export const formatDateOnly = (date) => {
-  return formatDate(date, { 
-    hour: undefined, 
-    minute: undefined, 
-    hour12: false 
+  return formatDate(date, {
+    hour: undefined,
+    minute: undefined,
+    hour12: false
   });
 };
 
@@ -42,9 +42,9 @@ export const formatDateOnly = (date) => {
  */
 export const formatTimeOnly = (date) => {
   if (!date) return 'N/A';
-  
+
   const dateObj = new Date(date);
   if (isNaN(dateObj.getTime())) return 'N/A';
-  
+
   return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };

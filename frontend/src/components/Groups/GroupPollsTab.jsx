@@ -6,7 +6,7 @@ import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
 import {
   BarChart3, Plus, X, Check, Loader2, Lock, Clock,
-  Users, Vote, Trash2, AlertCircle
+  Vote, Trash2
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format, isPast } from 'date-fns';

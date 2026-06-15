@@ -1,21 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../utils/supabase';
-import { 
-  Box, 
-  Typography, 
-  Paper, 
-  Button, 
-  Chip, 
-  Grid, 
-  CircularProgress, 
-  Alert, 
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  TextField,
-  IconButton
+import {
+  Box,
+  Typography,
+  Paper,
+  Button,
+  Chip,
+  Grid,
+  CircularProgress,
+  Alert
 } from '@mui/material';
 import { useAuth } from '../../contexts/AuthContext';
 import { Link } from 'react-router-dom';
@@ -163,7 +156,7 @@ const MentorshipRequestsDashboard = () => {
     try {
       // Get the request data before updating
       const requestData = requests.find(r => r.id === id);
-      
+
       if (status === 'accepted') {
         await acceptMentorshipRequest(id);
       } else if (status === 'rejected') {
@@ -172,7 +165,7 @@ const MentorshipRequestsDashboard = () => {
         throw new Error('Invalid status transition');
       }
       setSuccess(`Request ${status}`);
-      
+
       // Send email notification to mentee
       if (requestData?.mentee?.email) {
         try {
@@ -187,7 +180,7 @@ const MentorshipRequestsDashboard = () => {
           logger.warn('Failed to send mentorship response email:', emailErr);
         }
       }
-      
+
       fetchRequests();
     } catch (err) {
       logger.error('Error updating request:', err);
@@ -267,9 +260,9 @@ const MentorshipRequestsDashboard = () => {
                   )}
                   {/* Schedule button for accepted requests */}
                   {mentorshipSchedulingEnabled && (isAdmin || user.id === req.mentor_id || user.id === req.mentee_id) && req.status === 'accepted' && !req.is_video_session_scheduled && (
-                    <Button 
-                      variant="contained" 
-                      color="primary" 
+                    <Button
+                      variant="contained"
+                      color="primary"
                       onClick={() => handleScheduleClick(req)}
                       sx={{ mt: 1 }}
                     >
@@ -284,7 +277,7 @@ const MentorshipRequestsDashboard = () => {
       )}
       {success && <Alert severity="success" sx={{ mt: 2 }}>{success}</Alert>}
       {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
-      
+
       <ScheduleSession
         open={scheduleDialogOpen}
         onClose={() => setScheduleDialogOpen(false)}

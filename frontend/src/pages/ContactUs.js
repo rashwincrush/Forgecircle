@@ -57,11 +57,11 @@ Subject: ${formValues.subject}
 
 Message:
 ${formValues.message}`;
-      
+
       // Open WhatsApp with pre-filled message
       const whatsappUrl = `https://wa.me/916382111569?text=${encodeURIComponent(message)}`;
       window.open(whatsappUrl, '_blank');
-      
+
       setSubmitted(true);
     } finally {
       setSubmitting(false);

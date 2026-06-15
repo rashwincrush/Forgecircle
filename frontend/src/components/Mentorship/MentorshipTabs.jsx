@@ -13,9 +13,9 @@ export default function MentorshipTabs() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
-  
+
   const tabParam = searchParams.get('tab');
-  
+
   // Build role-aware tab configuration
   const tabs = useMemo(() => {
     const {
@@ -27,7 +27,7 @@ export default function MentorshipTabs() {
       menteeRequestsSentCount,
       menteeRequestsReceivedCount,
     } = roleContext;
-    
+
     const allTabs = [];
 
     // Mentee-only tabs (student or alumni without an approved mentor profile)
@@ -79,7 +79,7 @@ export default function MentorshipTabs() {
 
     return allTabs;
   }, [roleContext]);
-  
+
   // Mirror MentorshipHub defaultTab logic so the highlighted tab
   // always matches the rendered panel when no explicit ?tab= is set.
   const defaultTab = useMemo(() => {
@@ -113,24 +113,24 @@ export default function MentorshipTabs() {
   }, [roleContext]);
 
   const activeTab = tabParam || defaultTab;
-  
+
   const handleTabClick = (tab) => {
     const params = new URLSearchParams();
     params.set('tab', tab.key);
-    
+
     // Add sub-param if specified
     if (tab.sub) {
       params.set('sub', tab.sub);
     }
-    
+
     // Add mode-param if specified
     if (tab.mode) {
       params.set('mode', tab.mode);
     }
-    
+
     navigate(`/mentorship?${params.toString()}`);
   };
-  
+
   const handleKeyDown = (event, index) => {
     if (!tabs || tabs.length === 0) return;
 
@@ -144,7 +144,7 @@ export default function MentorshipTabs() {
       }
     }
   };
-  
+
   if (tabs.length === 0) return null;
 
   return (
@@ -184,7 +184,6 @@ export default function MentorshipTabs() {
                   onClick={() => handleTabClick(tab)}
                   role="tab"
                   aria-selected={isActive}
-                  aria-controls={`${tab.key}-panel`}
                   tabIndex={isActive ? 0 : -1}
                   onKeyDown={(event) => handleKeyDown(event, index)}
                   className={clsx(

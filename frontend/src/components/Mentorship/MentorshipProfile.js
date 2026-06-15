@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
-import { Box, Typography, Paper, Avatar, Chip, Button, CircularProgress, Alert } from '@mui/material';
+import { Box, Typography, Paper, Avatar, Button, CircularProgress, Alert } from '@mui/material';
 import { useAuth } from '../../contexts/AuthContext';
 import { createMentorshipRequest, mapMentorshipError } from '../../services/mentorship';
 import { sendMentorshipNotification } from '../../utils/emailService';
@@ -9,7 +9,6 @@ import logger from '../../utils/logger';
 
 const MentorshipProfile = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,7 +62,7 @@ const MentorshipProfile = () => {
     setSuccess('');
     try {
       await createMentorshipRequest(id, { message: undefined, goals: undefined });
-      
+
       // Send email notification to mentor
       try {
         await sendMentorshipNotification(id, user?.id, 'request');
@@ -71,7 +70,7 @@ const MentorshipProfile = () => {
         logger.warn('Mentorship email failed:', emailErr);
         // Don't block the flow if email fails
       }
-      
+
       setSuccess('Mentorship request sent!');
       setAlreadyRequested(true);
     } catch (err) {

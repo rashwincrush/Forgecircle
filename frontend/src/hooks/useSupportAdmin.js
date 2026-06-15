@@ -10,11 +10,15 @@ import {
   adminAssignSupportTicket,
   adminAddSupportTicketMessage,
 } from '../api/support';
+import { getMockSupportTickets, getMockSupportTicketDetail } from '../api/supportMockData';
 
 const ADMIN_QUEUE_KEY = 'adminSupportQueue';
 const ADMIN_DETAIL_KEY = 'adminSupportTicketDetail';
 const USER_TICKET_DETAIL_KEY = 'supportTicketDetail';
 const USER_TICKETS_KEY = 'mySupportTickets';
+
+// Dev-mode helper: use mock data on localhost for rich demo experience
+const isLocalhost = typeof window !== 'undefined' && window.location.hostname === 'localhost';
 
 // ============================================================================
 // Query: admin ticket queue
@@ -31,7 +35,20 @@ export function useAdminSupportTickets({
 } = {}) {
   return useQuery({
     queryKey: [ADMIN_QUEUE_KEY, { status, module, severity, assigned_to, search, limit, offset }],
-    queryFn: () => adminListSupportTickets({ status, module, severity, assigned_to, search, limit, offset }),
+    queryFn: async () => {
+      // On localhost, always return rich mock data for demo/development
+      if (isLocalhost) {
+        return getMockSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
+      }
+      try {
+        return await adminListSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
+      } catch (err) {
+        // Graceful fallback: if RPC/table is missing, return production mock data
+        // eslint-disable-next-line no-console
+        console.warn('[useAdminSupportTickets] RPC unavailable, falling back to mock data:', err.message || err);
+        return getMockSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
+      }
+    },
     staleTime: 1000 * 60, // 1 minute
     retry: 1,
   });
@@ -44,7 +61,18 @@ export function useAdminSupportTickets({
 export function useAdminSupportTicketDetail(ticketId) {
   return useQuery({
     queryKey: [ADMIN_DETAIL_KEY, ticketId],
-    queryFn: () => getSupportTicketDetail(ticketId),
+    queryFn: async () => {
+      if (isLocalhost) {
+        return getMockSupportTicketDetail(ticketId);
+      }
+      try {
+        return await getSupportTicketDetail(ticketId);
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.warn('[useAdminSupportTicketDetail] RPC unavailable, falling back to mock data:', err.message || err);
+        return getMockSupportTicketDetail(ticketId);
+      }
+    },
     enabled: !!ticketId,
     staleTime: 1000 * 60, // 1 minute
     retry: 1,

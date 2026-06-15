@@ -216,6 +216,7 @@ const MentorSettings = () => {
         is_active: !!isActive,
       };
 
+      // eslint-disable-next-line no-unused-vars
       const { data, error } = await supabase
         .from('mentorship_programs')
         .insert([payload])

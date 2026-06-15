@@ -101,7 +101,7 @@ export function useMentorshipSummary() {
     const pendingRequestCount = requests.filter(
       (r) => r.mentee_id === user.id && r.status === 'pending'
     ).length;
-    
+
     // Backend enforces max 5 pending requests per mentee
     const MAX_PENDING_REQUESTS = 5;
     const hasReachedRequestLimit = pendingRequestCount >= MAX_PENDING_REQUESTS;

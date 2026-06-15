@@ -45,7 +45,7 @@ export default function MentorshipLayout() {
           </p>
         </div>
       </div>
-      
+
       {/* Tab Navigation */}
       <MentorshipTabs />
 

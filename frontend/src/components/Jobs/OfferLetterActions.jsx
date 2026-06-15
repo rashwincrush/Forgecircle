@@ -5,7 +5,7 @@ import logger from '../../utils/logger';
 
 /**
  * OfferLetterActions - Component with accept/decline buttons and confirmation modal
- * 
+ *
  * Props:
  * - applicationId: UUID of the job application
  * - offerStatus: Current status of the offer (pending, viewed, accepted, declined)
@@ -28,20 +28,20 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
 
     try {
       setLoading(true);
-      
+
       const response = pendingAction === 'accept' ? 'accepted' : 'declined';
-      
+
       // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'respond_to_offer', { 
-        p_application_id: applicationId, 
-        p_response: response 
+      console.log('[RPC CALL]', 'respond_to_offer', {
+        p_application_id: applicationId,
+        p_response: response
       });
-      
+
       const { data, error } = await supabase.rpc('respond_to_offer', {
         p_application_id: applicationId,
         p_response: response,
       });
-      
+
       // eslint-disable-next-line no-console
       console.log('[RPC RESULT]', 'respond_to_offer', { data, error });
 
@@ -178,8 +178,8 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
                   onClick={handleConfirm}
                   disabled={loading}
                   className={`w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm ${
-                    pendingAction === 'accept' 
-                      ? 'bg-green-600 hover:bg-green-700' 
+                    pendingAction === 'accept'
+                      ? 'bg-green-600 hover:bg-green-700'
                       : 'bg-red-600 hover:bg-red-700'
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >

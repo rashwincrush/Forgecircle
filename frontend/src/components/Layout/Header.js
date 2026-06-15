@@ -3,14 +3,13 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Bell from '../Notifications/Bell';
 import { useCurrentUserIdentity } from '../../hooks/useCurrentUser';
-import { 
+import {
   Bars3Icon,
   XMarkIcon,
   EyeIcon,
   PlusIcon,
   BriefcaseIcon,
-  UserGroupIcon,
-  AcademicCapIcon
+  UserGroupIcon
 } from '@heroicons/react/24/outline';
 import { useMobileNav } from './MobileNavContext';
 import { supabase } from '../../utils/supabase';
@@ -121,12 +120,12 @@ const Header = ({ user }) => {
 
     const handleTab = (event) => {
       if (event.key !== 'Tab' || !showUserMenu) return;
-      
+
       const focusableElements = userMenuRef.current?.querySelectorAll(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
       if (!focusableElements?.length) return;
-      
+
       const firstElement = focusableElements[0];
       const lastElement = focusableElements[focusableElements.length - 1];
 
@@ -142,7 +141,7 @@ const Header = ({ user }) => {
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
     document.addEventListener('keydown', handleTab);
-    
+
     // Focus first menu item when opened
     setTimeout(() => firstMenuItemRef.current?.focus(), 0);
 
@@ -184,7 +183,7 @@ const Header = ({ user }) => {
     <>
       {/* GAP 5 FIX: Impersonation Banner */}
       <ImpersonationBanner />
-      
+
     <header role="banner" className="bg-white px-4 sm:px-6 py-3 sm:py-4">
       <div className="flex items-center justify-between space-x-4 sm:space-x-6">
         {/* Mobile Nav Toggle */}
@@ -234,7 +233,7 @@ const Header = ({ user }) => {
                       <div className="spinner spinner-sm" />
                     </div>
                   ) : (
-                    <img 
+                    <img
                       src={avatarSrc}
                       alt="" // Empty alt - name already displayed in button label
                       className="w-12 h-12 rounded-full object-cover"
@@ -248,9 +247,9 @@ const Header = ({ user }) => {
 
                 {/* Dropdown Menu - positioned right below the user button */}
                 {showUserMenu && (
-                  <div 
-                    className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] bg-white rounded-md shadow-lg z-50 border border-gray-200" 
-                    role="menu" 
+                  <div
+                    className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] bg-white rounded-md shadow-lg z-50 border border-gray-200"
+                    role="menu"
                     aria-label="User menu"
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
@@ -292,17 +291,17 @@ const Header = ({ user }) => {
                 </div>
               </div>
             )}
-            
+
             {/* Close relative container for user button */}
           </div>
-            
+
           {/* Role-specific Quick Action - Below User Info */}
           <RoleQuickAction userRole={userRole} />
         </div>
       </div>
     </div>
     </div>
-    
+
     {/* Close Right Section */}
     </header>
     </>
@@ -312,7 +311,6 @@ const Header = ({ user }) => {
 // GAP 5 FIX: ImpersonationBanner component
 const ImpersonationBanner = () => {
   const [impersonationData, setImpersonationData] = useState(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     // Check for impersonation data in localStorage
@@ -346,9 +344,9 @@ const ImpersonationBanner = () => {
 
       // Clear impersonation data
       localStorage.removeItem('impersonation_data');
-      
+
       toast.success('Impersonation session ended');
-      
+
       // Reload to restore admin session
       window.location.href = '/admin/users';
     } catch (err) {

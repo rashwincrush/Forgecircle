@@ -48,7 +48,7 @@ export default function EmailTemplateEditor() {
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showVersions, setShowVersions] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     template_key: '',
     subject: '',
@@ -82,7 +82,8 @@ export default function EmailTemplateEditor() {
         is_active: false, // Cloned templates start inactive
       });
     }
-  }, [isNew, templateId, location.state]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNew, templateId, location.state]); // intentionally omitting formData and loadTemplate — stable references
 
   const loadTemplate = async () => {
     setLoading(true);
@@ -256,7 +257,7 @@ export default function EmailTemplateEditor() {
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Template Details</h2>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">

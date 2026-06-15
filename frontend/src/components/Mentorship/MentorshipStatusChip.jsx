@@ -5,7 +5,7 @@ import clsx from 'clsx';
 /**
  * Shared status chip component for all mentorship statuses.
  * Provides consistent labels and colors across the mentorship module.
- * 
+ *
  * @param {Object} props
  * @param {'request'|'relationship'} props.type - Type of status
  * @param {string} props.status - Status value

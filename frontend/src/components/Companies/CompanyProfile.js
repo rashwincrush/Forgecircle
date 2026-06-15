@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
-import { BuildingOffice2Icon, MapPinIcon, LinkIcon, BriefcaseIcon, CheckBadgeIcon, PencilIcon } from '@heroicons/react/24/solid';
+import { MapPinIcon, LinkIcon, BriefcaseIcon, CheckBadgeIcon, PencilIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import EmployerGuard from '../Auth/EmployerGuard';
-import LoadingScreen from '../common/LoadingScreen';
+
 import ImageWithFallback from '../common/ImageWithFallback';
 import logger from '../../utils/logger';
 
@@ -31,7 +31,7 @@ const CompanyProfile = () => {
 
         if (companyError) throw companyError;
         setCompany(companyData);
-        
+
         // Check if the logged-in user is the company owner
         if (user && companyData) {
           setIsOwner(companyData.user_id === user.id);
@@ -61,7 +61,8 @@ const CompanyProfile = () => {
     if (id) {
       fetchCompanyData();
     }
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // intentionally omitting user — user changes shouldn't re-fetch company data
 
   if (loading) {
     return <div className="text-center p-10">Loading company profile...</div>;
@@ -100,7 +101,7 @@ const CompanyProfile = () => {
                   </div>
                 )}
               </div>
-              
+
               {/* Edit Company Button - Only visible to the owner or admin */}
               <EmployerGuard companyId={id} strict={false}>
                 {(isOwner || isAdmin) && (
@@ -139,7 +140,7 @@ const CompanyProfile = () => {
             <BriefcaseIcon className="w-6 h-6 text-ocean-500" />
             <span>Open Positions ({jobs.length})</span>
           </h2>
-          
+
           {/* Post Job Button - Only visible to the company owner or admin */}
           <EmployerGuard companyId={id} strict={false}>
             {(isOwner || isAdmin) && (

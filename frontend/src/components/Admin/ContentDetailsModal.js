@@ -1,7 +1,7 @@
 import React from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, CalendarIcon, UserCircleIcon, BriefcaseIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
-import { formatDate, formatDateOnly } from '../../utils/dateUtils';
+import { formatDate } from '../../utils/dateUtils';
 
 const ContentDetailsModal = ({ item, isOpen, onClose }) => {
   if (!item) return null;
@@ -129,7 +129,7 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
                   <span>{item.type} Details</span>
                   <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><XMarkIcon className="h-6 w-6" /></button>
                 </Dialog.Title>
-                
+
                 <div className="mt-4">
                   <h4 className="text-xl font-bold text-gray-800">{item.title || item.name}</h4>
                   <div className="mt-2 flex items-center space-x-2 text-sm text-gray-500">

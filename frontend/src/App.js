@@ -110,6 +110,7 @@ import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
+import AdminMessagingPage from './pages/AdminMessagingPage';
 import PricingPage from './pages/PricingPage';
 import PlanUpgradePage from './pages/PlanUpgradePage';
 
@@ -171,15 +172,15 @@ function AppContent() {
       logger.info('Dashboard selected');
       lastPathRef.current = nextPath;
     }
-    
+
     // Get user role from profile or user metadata; default to 'alumni' for safety
     const userRole = profile?.role || user?.user_metadata?.role || 'alumni';
-    
+
     // Admin and super_admin users see AdminDashboard
     if (userRole === 'admin' || userRole === 'super_admin') {
       return <AdminDashboard user={profile || user} />;
     }
-    
+
     // All other roles (alumni, student, employer) see AlumniDashboard
     return <AlumniDashboard user={profile || user} />;
   };
@@ -256,8 +257,8 @@ function AppContent() {
       <Navigation user={profile || user} />
       <div className={`flex-1 flex flex-col overflow-hidden min-w-0 ${isBlocked ? 'pt-16' : ''}`}>
         <Header user={profile || user} />
-        <main 
-          id="main-content" 
+        <main
+          id="main-content"
           className="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-3 sm:p-4 md:p-6 lg:p-8"
           role="main"
           aria-label="Main content"
@@ -366,9 +367,9 @@ function AppContent() {
             {!isEnabled('directory_enabled') && (
               <Route path="/directory/*" element={<FeatureUnavailable />} />
             )}
-            
+
             <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
-            
+
             {/* Mentorship Module - Canonical UUX-∞ Atomic Structure */}
             {isEnabled('mentorship_enabled') && (
               <>
@@ -464,7 +465,7 @@ function AppContent() {
             )}
 
             {isEnabled('messaging_enabled') && (
-              <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
+              <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
             )}
             {!isEnabled('messaging_enabled') && (
               <Route path="/messages" element={<FeatureUnavailable />} />
@@ -496,6 +497,7 @@ function AppContent() {
                 <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
+                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminMessagingPage /></ProtectedRoute>} />
                 <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSupportQueue /></ProtectedRoute>} />
@@ -576,7 +578,7 @@ function App() {
                 <AppContent />
               </ErrorBoundary>
               <SupportWidgetGate />
-              <Toaster 
+              <Toaster
                 position="top-right"
                 toastOptions={{
                   duration: 4000,

@@ -12,7 +12,7 @@ const QATogglesBanner = () => {
 
   // Only show in development environment
   const isDev = process.env.NODE_ENV === 'development';
-  
+
   if (!isDev || !showBanner) return null;
 
   const addLog = (message) => {
@@ -37,23 +37,23 @@ const QATogglesBanner = () => {
           </span>
           <h3 className="text-sm font-medium">QA Testing Tools</h3>
         </div>
-        
+
         <div className="flex items-center space-x-2">
-          <button 
-            onClick={toggleExpand} 
+          <button
+            onClick={toggleExpand}
             className="text-xs text-white hover:text-blue-300"
           >
             {isExpanded ? 'Collapse' : 'Expand'}
           </button>
-          <button 
-            onClick={() => setShowBanner(false)} 
+          <button
+            onClick={() => setShowBanner(false)}
             className="text-xs bg-red-600 hover:bg-red-700 px-1.5 py-0.5 rounded"
           >
             Close
           </button>
         </div>
       </div>
-      
+
       {isExpanded && (
         <div className="p-4 border-t border-gray-700 bg-gray-900">
           <div className="grid grid-cols-2 gap-4">
@@ -61,7 +61,7 @@ const QATogglesBanner = () => {
               <h4 className="text-sm font-medium mb-2">QA Toggles</h4>
               <div className="space-y-2">
                 <div>
-                  <button 
+                  <button
                     className={`${toggleButtonClass} mr-2`}
                     onClick={() => {
                       addLog("Test log added");
@@ -69,7 +69,7 @@ const QATogglesBanner = () => {
                   >
                     Add Test Log
                   </button>
-                  <button 
+                  <button
                     className={`${toggleButtonClass}`}
                     onClick={() => {
                       logger.log("Current Environment:", process.env.NODE_ENV);
@@ -81,18 +81,18 @@ const QATogglesBanner = () => {
                 </div>
               </div>
             </div>
-            
+
             <div>
               <div className="flex justify-between items-center mb-2">
                 <h4 className="text-sm font-medium">Debug Logs</h4>
-                <button 
+                <button
                   onClick={clearLogs}
                   className="text-xs text-gray-400 hover:text-white"
                 >
                   Clear
                 </button>
               </div>
-              
+
               <div className="bg-black p-2 rounded h-40 overflow-y-auto text-xs font-mono">
                 {logs.length ? (
                   logs.map((log, i) => <div key={i} className="text-green-400">{log}</div>)

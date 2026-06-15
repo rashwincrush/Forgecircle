@@ -21,17 +21,18 @@ export default function CommentsThread({ postId, group, isMember }) {
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
   const [draft, setDraft] = useState('')
-  
+
   // Use centralized ACL check for commenting
   // - Employers cannot comment
   // - Archived groups are read-only
   // - Both public and private groups require membership to comment
   const groupStatus = getGroupStatus(group)
-  const canComment = !isEmployer(userRole) && 
-    isApproved && 
-    isMember && 
+  const canComment = !isEmployer(userRole) &&
+    isApproved &&
+    isMember &&
     canCommentOnGroup(group, userRole, isMember)
-  
+
+  // eslint-disable-next-line no-unused-vars
   const channelRef = useRef(null)
 
   // Fetch avatars for all comment authors
@@ -166,13 +167,13 @@ export default function CommentsThread({ postId, group, isMember }) {
         </form>
       ) : (
         <div className="text-xs opacity-70 bg-gray-50 rounded-lg p-3 border border-gray-200">
-          {isEmployer(userRole) 
+          {isEmployer(userRole)
             ? 'Employers cannot comment on group posts.'
-            : groupStatus.isArchived 
-              ? 'This group is archived. Comments are read-only.' 
+            : groupStatus.isArchived
+              ? 'This group is archived. Comments are read-only.'
               : groupStatus.isRejected
                 ? 'This group has been rejected. Comments are disabled.'
-                : !isMember 
+                : !isMember
                   ? 'Join the group to comment on posts.'
                   : !isApproved
                     ? 'Your account is pending approval.'

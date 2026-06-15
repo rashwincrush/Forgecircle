@@ -26,10 +26,14 @@ test.describe('04. Approved Mentor', () => {
 
   test('can manage profile and toggle availability', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
-    await goToMentorshipTab(page, 'settings');
+    // Navigate directly to mentor mode settings where the toggle is shown
+    // Note: settings tab uses ?mode=mentor, not ?sub=mentor
+    await page.goto(`${process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000'}/mentorship?tab=settings&mode=mentor`);
+    await page.waitForLoadState('networkidle');
 
-    // Look for availability toggle
+    // Wait for settings panel to load mentor status (checkbox replaces loading skeleton)
     const toggle = page.locator('input[type="checkbox"]').first();
+    await toggle.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
     if (await toggle.isVisible().catch(() => false)) {
       const before = await toggle.isChecked().catch(() => false);
       await toggle.click();
@@ -205,6 +209,13 @@ test.describe('04. Approved Mentor', () => {
   test('can end relationship with reason', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
     await goToMentorshipTab(page, 'mentor');
+
+    // Open the "More options" menu on the first active relationship card
+    const moreMenuBtn = page.locator('button[aria-label="More options"]').first();
+    if (await moreMenuBtn.isVisible().catch(() => false)) {
+      await moreMenuBtn.click();
+      await page.waitForTimeout(300);
+    }
 
     const endBtn = page.locator(MENTORSHIP_SELECTORS.endMentorshipBtn).first();
     if (await endBtn.isVisible().catch(() => false)) {

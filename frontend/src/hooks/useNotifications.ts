@@ -143,14 +143,14 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
   const loadMore = async () => {
     const current = all;
     if (current.length === 0) return;
-    
+
     // Enforce 50-item cap per spec
     const newOffset = offset + 12;
     if (newOffset >= 50) {
       logger.info('Reached 50-item notification cap');
       return;
     }
-    
+
     setOffset(newOffset);
   };
 
@@ -347,14 +347,14 @@ export function useAdminNotifications(options: UseAdminNotificationsOptions = {}
 
   const loadMore = async () => {
     if (all.length === 0) return;
-    
+
     // Enforce 50-item cap per spec
     const newOffset = offset + 12;
     if (newOffset >= 50) {
       logger.info('Reached 50-item admin notification cap');
       return;
     }
-    
+
     setOffset(newOffset);
   };
 

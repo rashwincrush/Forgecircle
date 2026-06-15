@@ -3,6 +3,7 @@
  * Covers: idle -> loading -> done -> error state transitions, tier rendering, skill chips
  * Personas: @QAEngineer + @DebugDeep
  */
+/* eslint-disable testing-library/no-wait-for-multiple-assertions */
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
@@ -75,6 +76,7 @@ describe('FitScoreCard', () => {
     const button = screen.getByRole('button', { name: /check my fit/i });
     fireEvent.click(button);
 
+    // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText(/Career Fit Score/i)).toBeInTheDocument();
       expect(screen.getByText('85%')).toBeInTheDocument();
@@ -107,6 +109,7 @@ describe('FitScoreCard', () => {
     render(<FitScoreCard jobId="job-456" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
+    // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText('65%')).toBeInTheDocument();
       expect(screen.getByText(/Good match/i)).toBeInTheDocument();
@@ -128,6 +131,7 @@ describe('FitScoreCard', () => {
     render(<FitScoreCard jobId="job-789" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
+    // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText('40%')).toBeInTheDocument();
       expect(screen.getByText(/Potential/i)).toBeInTheDocument();
@@ -149,6 +153,7 @@ describe('FitScoreCard', () => {
     render(<FitScoreCard jobId="job-000" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
+    // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText('0%')).toBeInTheDocument();
       expect(screen.getByText(/Potential/i)).toBeInTheDocument();
@@ -213,7 +218,7 @@ describe('FitScoreCard', () => {
     render(<FitScoreCard jobId="job-123" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
-    await waitFor(() => screen.getByText(/Career Fit Score/i));
+    await screen.findByText(/Career Fit Score/i);
 
     const resetBtn = screen.getByRole('button', { name: /reset/i });
     fireEvent.click(resetBtn);

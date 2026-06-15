@@ -139,12 +139,12 @@ export default function EmailTemplatePreview({ subject, htmlContent, textContent
 
 function replaceVariables(template, data) {
   if (!template) return '';
-  
+
   let result = template;
   Object.keys(data).forEach((key) => {
     const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
     result = result.replace(regex, data[key]);
   });
-  
+
   return result;
 }

@@ -45,14 +45,14 @@ export async function fetchJobAlerts(userId) {
 export async function createJob(jobData) {
   try {
     // Sanitize URLs before sending
-    const applicationUrl = jobData.application_url 
+    const applicationUrl = jobData.application_url
       ? sanitizeUrl(jobData.application_url, ['http', 'https', 'mailto'])
       : { valid: true, url: null };
-    
+
     if (!applicationUrl.valid) {
       return { success: false, error: applicationUrl.error };
     }
-    
+
     // Prepare payload
     const payload = {
       title: sanitizeText(jobData.title),
@@ -66,7 +66,7 @@ export async function createJob(jobData) {
       salary_max: jobData.salary_max ? parseInt(jobData.salary_max, 10) : null,
       application_url: applicationUrl.url,
       deadline: jobData.deadline,
-      skills: Array.isArray(jobData.skills) 
+      skills: Array.isArray(jobData.skills)
         ? jobData.skills.map(s => sanitizeText(s)).filter(Boolean)
         : null,
       education_requirements: jobData.education_requirements,
@@ -75,21 +75,21 @@ export async function createJob(jobData) {
       contact_phone: jobData.contact_phone,
       logo_url: jobData.logo_url,
     };
-    
+
     const { data, error } = await supabase.rpc('create_job_validated', {
       p_job_data: payload,
     });
-    
+
     if (error) {
       logger.error('createJob RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     // RPC returns jsonb with success/error
     if (data && typeof data === 'object') {
       return data;
     }
-    
+
     return { success: false, error: 'Unexpected response from server' };
   } catch (err) {
     logger.error('createJob exception:', err);
@@ -108,7 +108,7 @@ export async function updateJob(jobId, jobData) {
     if (!jobId) {
       return { success: false, error: 'Job ID is required' };
     }
-    
+
     // Sanitize URLs before sending
     if (jobData.application_url !== undefined) {
       const applicationUrl = sanitizeUrl(jobData.application_url, ['http', 'https', 'mailto']);
@@ -117,10 +117,10 @@ export async function updateJob(jobId, jobData) {
       }
       jobData.application_url = applicationUrl.url;
     }
-    
+
     // Prepare payload - only include fields that are being updated
     const payload = {};
-    
+
     if (jobData.title !== undefined) payload.title = sanitizeText(jobData.title);
     if (jobData.company_name !== undefined) payload.company_name = sanitizeText(jobData.company_name);
     if (jobData.location !== undefined) payload.location = sanitizeText(jobData.location);
@@ -133,7 +133,7 @@ export async function updateJob(jobId, jobData) {
     if (jobData.application_url !== undefined) payload.application_url = jobData.application_url;
     if (jobData.deadline !== undefined) payload.deadline = jobData.deadline;
     if (jobData.skills !== undefined) {
-      payload.skills = Array.isArray(jobData.skills) 
+      payload.skills = Array.isArray(jobData.skills)
         ? jobData.skills.map(s => sanitizeText(s)).filter(Boolean)
         : null;
     }
@@ -141,21 +141,21 @@ export async function updateJob(jobId, jobData) {
     if (jobData.contact_email !== undefined) payload.contact_email = jobData.contact_email;
     if (jobData.contact_phone !== undefined) payload.contact_phone = jobData.contact_phone;
     if (jobData.logo_url !== undefined) payload.logo_url = jobData.logo_url;
-    
+
     const { data, error } = await supabase.rpc('update_job_validated', {
       p_job_id: jobId,
       p_job_data: payload,
     });
-    
+
     if (error) {
       logger.error('updateJob RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     if (data && typeof data === 'object') {
       return data;
     }
-    
+
     return { success: false, error: 'Unexpected response from server' };
   } catch (err) {
     logger.error('updateJob exception:', err);
@@ -174,21 +174,21 @@ export async function toggleJobVisibility(jobId, isActive) {
     if (!jobId) {
       return { success: false, error: 'Job ID is required' };
     }
-    
+
     const { data, error } = await supabase.rpc('toggle_job_visibility', {
       p_job_id: jobId,
       p_is_active: isActive,
     });
-    
+
     if (error) {
       logger.error('toggleJobVisibility RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     if (data && typeof data === 'object') {
       return data;
     }
-    
+
     return { success: false, error: 'Unexpected response from server' };
   } catch (err) {
     logger.error('toggleJobVisibility exception:', err);
@@ -246,7 +246,7 @@ export async function fetchJobs(options = {}) {
     postedSinceDays = null,
     matchMyEducation = false,
   } = options;
-  
+
   try {
     let rpcName = 'get_jobs_public_v5';
     let params = {
@@ -262,7 +262,7 @@ export async function fetchJobs(options = {}) {
       p_salary_max: salaryMax,
       p_posted_since_days: postedSinceDays,
     };
-    
+
     // Use education-matching RPC if requested
     if (matchMyEducation) {
       rpcName = 'search_jobs_with_education';
@@ -280,14 +280,14 @@ export async function fetchJobs(options = {}) {
         p_match_my_education: true,
       };
     }
-    
+
     const { data, error } = await supabase.rpc(rpcName, params);
-    
+
     if (error) {
       logger.error('fetchJobs RPC error:', error);
       return { data: [], total: 0, error: mapJobError(error) };
     }
-    
+
     const items = Array.isArray(data)
       ? data
       : Array.isArray(data?.items)
@@ -296,7 +296,7 @@ export async function fetchJobs(options = {}) {
     const total = typeof data?.total_count === 'number'
       ? data.total_count
       : (items.length > 0 ? (items[0]?.total_count || items.length) : 0);
-    
+
     return { data: items, total, error: null };
   } catch (err) {
     logger.error('fetchJobs exception:', err);
@@ -314,16 +314,16 @@ export async function fetchJobById(jobId) {
     if (!jobId) {
       return { data: null, error: 'Job ID is required' };
     }
-    
+
     const { data, error } = await supabase.rpc('get_job_details', {
       p_id: jobId,
     });
-    
+
     if (error) {
       logger.error('fetchJobById RPC error:', error);
       return { data: null, error: mapJobError(error) };
     }
-    
+
     return { data, error: null };
   } catch (err) {
     logger.error('fetchJobById exception:', err);
@@ -341,16 +341,16 @@ export async function fetchJobForEdit(jobId) {
     if (!jobId) {
       return { data: null, error: 'Job ID is required' };
     }
-    
+
     const { data, error } = await supabase.rpc('get_job_for_edit', {
       p_job_id: jobId,
     });
-    
+
     if (error) {
       logger.error('fetchJobForEdit RPC error:', error);
       return { data: null, error: mapJobError(error) };
     }
-    
+
     return { data, error: null };
   } catch (err) {
     logger.error('fetchJobForEdit exception:', err);
@@ -376,16 +376,16 @@ export async function createJobAlert(alertData) {
       p_frequency: alertData.frequency || 'weekly',
       p_is_active: alertData.is_active !== false,
     });
-    
+
     if (error) {
       logger.error('createJobAlert RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     if (data && typeof data === 'object') {
       return { success: true, alert_id: data.alert_id };
     }
-    
+
     return { success: false, error: 'Unexpected response from server' };
   } catch (err) {
     logger.error('createJobAlert exception:', err);
@@ -404,7 +404,7 @@ export async function updateJobAlert(alertId, alertData) {
     if (!alertId) {
       return { success: false, error: 'Alert ID is required' };
     }
-    
+
     const { error } = await supabase.rpc('update_job_alert', {
       p_id: alertId,
       p_alert_name: alertData.alert_name ? sanitizeText(alertData.alert_name) : null,
@@ -417,12 +417,12 @@ export async function updateJobAlert(alertId, alertData) {
       p_frequency: alertData.frequency || null,
       p_is_active: alertData.is_active,
     });
-    
+
     if (error) {
       logger.error('updateJobAlert RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     return { success: true };
   } catch (err) {
     logger.error('updateJobAlert exception:', err);
@@ -440,16 +440,16 @@ export async function deleteJobAlert(alertId) {
     if (!alertId) {
       return { success: false, error: 'Alert ID is required' };
     }
-    
+
     const { error } = await supabase.rpc('delete_job_alert', {
       p_id: alertId,
     });
-    
+
     if (error) {
       logger.error('deleteJobAlert RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     return { success: true };
   } catch (err) {
     logger.error('deleteJobAlert exception:', err);
@@ -469,22 +469,22 @@ export async function applyToJob(jobId, resumePath, coverLetter = null) {
     if (!jobId) {
       return { success: false, error: 'Job ID is required' };
     }
-    
+
     if (!resumePath) {
       return { success: false, error: 'Resume is required' };
     }
-    
+
     const { data, error } = await supabase.rpc('job_apply', {
       p_job_id: jobId,
       p_resume_path: resumePath,
       p_cover_letter: coverLetter ? sanitizeText(coverLetter) : null,
     });
-    
+
     if (error) {
       logger.error('applyToJob RPC error:', error);
       return { success: false, error: mapJobError(error) };
     }
-    
+
     return { success: true, application_id: data };
   } catch (err) {
     logger.error('applyToJob exception:', err);

@@ -8,7 +8,7 @@ import LoadingSpinner from '../common/LoadingSpinner';
 
 const PendingApprovalPage = () => {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState(null);
+  const [, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [submittedAt, setSubmittedAt] = useState(null);
@@ -18,7 +18,7 @@ const PendingApprovalPage = () => {
     const fetchProfile = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        
+
         if (!session) {
           navigate('/login');
           return;
@@ -125,17 +125,17 @@ const PendingApprovalPage = () => {
       <div className="bg-white shadow-xl rounded-2xl p-8 max-w-md w-full text-center">
         {/* Status Icon */}
         <div className="mx-auto w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mb-6">
-          <svg 
-            className="w-10 h-10 text-yellow-600" 
-            fill="none" 
-            stroke="currentColor" 
+          <svg
+            className="w-10 h-10 text-yellow-600"
+            fill="none"
+            stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={2} 
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" 
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
         </div>
@@ -143,7 +143,7 @@ const PendingApprovalPage = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
           Account Pending Approval
         </h2>
-        
+
         {error ? (
           <p className="mb-4 text-red-600">{error}</p>
         ) : (
@@ -151,7 +151,7 @@ const PendingApprovalPage = () => {
             <p className="mb-4 text-gray-600" data-testid="pending-approval-message">
               Thank you for registering! Your account is currently being reviewed by our administrators.
             </p>
-            
+
             {submittedAt && (
               <p className="mb-4 text-sm text-gray-500">
                 Registration submitted on <span className="font-medium">{formatDate(submittedAt)}</span>

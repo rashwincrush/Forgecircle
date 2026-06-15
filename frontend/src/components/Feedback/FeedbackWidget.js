@@ -37,16 +37,16 @@ const FeedbackWidget = () => {
 
   const handleScreenshotUpload = async (file) => {
     if (!file) return null;
-    
+
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
       const filePath = `${user.id}/${fileName}`;
-      
+
       const { error: uploadError } = await supabase.storage
         .from('feedback_screenshots')
         .upload(filePath, file);
-        
+
       if (uploadError) {
         logger.error('Error uploading screenshot:', uploadError);
         return null;
@@ -61,34 +61,34 @@ const FeedbackWidget = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!user) {
       toast.error('You must be logged in to submit feedback');
       return;
     }
-    
+
     if (!feedbackType) {
       toast.error('Please select a feedback type');
       return;
     }
-    
+
     if (!description.trim()) {
       toast.error('Please provide a description');
       return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     try {
       // Get current page URL
       const page = window.location.pathname;
-      
+
       // Upload screenshot if one was provided
       let screenshotUrl = null;
       if (screenshot) {
         screenshotUrl = await handleScreenshotUpload(screenshot);
       }
-      
+
       // Insert feedback into database
       const { error } = await supabase
         .from('user_feedback')
@@ -99,7 +99,7 @@ const FeedbackWidget = () => {
           description,
           screenshot_url: screenshotUrl
         });
-        
+
       if (error) {
         logger.error('Error submitting feedback:', error);
         toast.error('Failed to submit feedback. Please try again.');
@@ -137,7 +137,7 @@ const FeedbackWidget = () => {
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>
-          
+
           <form onSubmit={handleSubmit} className="p-4 space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Feedback Type</label>
@@ -156,7 +156,7 @@ const FeedbackWidget = () => {
                 ))}
               </div>
             </div>
-            
+
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
               <textarea
@@ -168,13 +168,13 @@ const FeedbackWidget = () => {
                 placeholder="Please describe your feedback in detail..."
               />
             </div>
-            
+
             <div>
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-medium text-gray-700">Screenshot (Optional)</label>
-                <button 
-                  type="button" 
-                  onClick={triggerScreenshotUpload} 
+                <button
+                  type="button"
+                  onClick={triggerScreenshotUpload}
                   className="flex items-center text-xs text-indigo-600 hover:text-indigo-800"
                 >
                   <CameraIcon className="h-4 w-4 mr-1" />
@@ -205,7 +205,7 @@ const FeedbackWidget = () => {
                 </div>
               )}
             </div>
-            
+
             <div className="pt-2">
               <button
                 type="submit"

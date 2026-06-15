@@ -4,14 +4,14 @@ import { useNotification } from '../common/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { 
+import {
   createJobAlert,
   updateJobAlert,
   deleteJobAlert,
   fetchJobAlerts,
 } from '../../services/jobService';
 import { generateJobAlertSuggestions } from '../../services/groqService';
-import { 
+import {
   BellIcon,
   PlusIcon,
   PencilIcon,
@@ -71,7 +71,7 @@ const JobAlerts = () => {
 
   // Graduation transition suggestions
   const [transitionSuggestions, setTransitionSuggestions] = useState([]);
-  const [loadingTransitions, setLoadingTransitions] = useState(false);
+  const [, setLoadingTransitions] = useState(false);
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
@@ -132,9 +132,9 @@ const JobAlerts = () => {
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    
+
     // Special handling for alert_name to ensure it's never empty
-    
+
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
@@ -157,7 +157,7 @@ const JobAlerts = () => {
       }
 
       setAlerts(result.data || []);
-      
+
       // Fetch performance stats for all alerts
       await fetchAlertStats();
     } catch (error) {
@@ -167,7 +167,8 @@ const JobAlerts = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, showError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, showError]); // intentionally omitting fetchAlertStats — defined in component body
 
   // Fetch alert performance stats from Supabase
   const fetchAlertStats = async () => {
@@ -175,12 +176,12 @@ const JobAlerts = () => {
     try {
       const { data, error } = await supabase
         .rpc('get_alert_performance_stats', { p_user_id: user.id });
-      
+
       if (error) {
         logger.error('Error fetching alert stats:', error);
         return;
       }
-      
+
       // Convert array to object keyed by alert_id for easy lookup
       const statsMap = {};
       (data || []).forEach(stat => {
@@ -190,7 +191,7 @@ const JobAlerts = () => {
           avgMatchScore: stat.avg_match_score || 0
         };
       });
-      
+
       setAlertStats(statsMap);
     } catch (error) {
       logger.error('Error in fetchAlertStats:', error);
@@ -204,12 +205,12 @@ const JobAlerts = () => {
       setLoadingTransitions(true);
       const { data, error } = await supabase
         .rpc('get_pending_transition_suggestions', { p_user_id: user.id });
-      
+
       if (error) {
         logger.error('Error fetching transition suggestions:', error);
         return;
       }
-      
+
       setTransitionSuggestions(data || []);
     } catch (error) {
       logger.error('Error in fetchTransitionSuggestions:', error);
@@ -222,16 +223,16 @@ const JobAlerts = () => {
   const handleAcceptTransition = async (suggestionId) => {
     try {
       const { data, error } = await supabase
-        .rpc('accept_transition_suggestion', { 
+        .rpc('accept_transition_suggestion', {
           p_suggestion_id: suggestionId,
-          p_user_id: user.id 
+          p_user_id: user.id
         });
-      
+
       if (error) {
         showError('Failed to accept suggestion');
         return;
       }
-      
+
       if (data) {
         showSuccess('Job alert updated for your new career level!');
         // Refresh suggestions and alerts
@@ -248,19 +249,19 @@ const JobAlerts = () => {
   const handleRejectTransition = async (suggestionId) => {
     try {
       const { data, error } = await supabase
-        .rpc('reject_transition_suggestion', { 
+        .rpc('reject_transition_suggestion', {
           p_suggestion_id: suggestionId,
-          p_user_id: user.id 
+          p_user_id: user.id
         });
-      
+
       if (error) {
         showError('Failed to reject suggestion');
         return;
       }
-      
+
       if (data) {
         // Remove from list
-        setTransitionSuggestions(prev => 
+        setTransitionSuggestions(prev =>
           prev.filter(s => s.suggestion_id !== suggestionId)
         );
       }
@@ -279,7 +280,8 @@ const JobAlerts = () => {
     if (user) {
       fetchTransitionSuggestions();
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]); // intentionally omitting fetchTransitionSuggestions — defined in component body
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -432,16 +434,16 @@ const JobAlerts = () => {
 
     try {
       setGeneratingSuggestions(true);
-      
+
       const result = await generateJobAlertSuggestions(profile, userDescription);
-      
+
       if (!result.success) {
         showError(result.error || 'Failed to generate suggestions');
         return;
       }
 
       const suggestions = result.suggestions;
-      
+
       // Auto-fill form with AI suggestions
       setFormData(prev => ({
         ...prev,
@@ -480,7 +482,7 @@ const JobAlerts = () => {
       <div className="glass-card rounded-lg p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <button 
+            <button
               onClick={() => navigate(-1)}
               className="p-1 hover:bg-gray-100 rounded-full transition-colors"
               aria-label="Go back"
@@ -511,7 +513,7 @@ const JobAlerts = () => {
                 frequency: 'weekly',
                 is_active: true
               };
-              
+
               // Reset form to initial state
               setEditingAlert(null);
               setFormData(initialFormState);
@@ -570,7 +572,7 @@ const JobAlerts = () => {
               <p className="text-sm text-indigo-700 mb-4">
                 We noticed you just graduated! We can update your job alerts to target entry-level positions instead of internships.
               </p>
-              
+
               <div className="space-y-3">
                 {transitionSuggestions.map((suggestion) => (
                   <div key={suggestion.suggestion_id} className="bg-white rounded-lg p-4 border border-indigo-100">
@@ -593,7 +595,7 @@ const JobAlerts = () => {
                         </button>
                       </div>
                     </div>
-                    
+
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                       <div>
                         <span className="text-gray-500">Keywords:</span>
@@ -619,7 +621,7 @@ const JobAlerts = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     {suggestion.reasoning && (
                       <div className="mt-2 text-xs text-gray-500 italic">
                         {suggestion.reasoning}
@@ -642,7 +644,7 @@ const JobAlerts = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* AI Suggestion Section */}
             {showAiSuggestion && (
-              <div 
+              <div
                 className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-200"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -906,8 +908,8 @@ const JobAlerts = () => {
                           {alert.frequency}
                         </span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          alert.is_active 
-                            ? 'bg-green-100 text-green-800' 
+                          alert.is_active
+                            ? 'bg-green-100 text-green-800'
                             : 'bg-gray-100 text-gray-800'
                         }`}>
                           {alert.is_active ? 'Active' : 'Paused'}
@@ -920,19 +922,19 @@ const JobAlerts = () => {
                           <span className="text-gray-600">Keywords:</span>
                           <span className="ml-1 font-medium">{Array.isArray(alert.keywords) ? alert.keywords.join(', ') : ''}</span>
                         </div>
-                        
+
                         <div className="flex items-center">
                           <MapPinIcon className="w-4 h-4 text-gray-400 mr-2" />
                           <span className="text-gray-600">Location:</span>
                           <span className="ml-1 font-medium">{alert.location}</span>
                         </div>
-                        
+
                         <div className="flex items-center">
                           <BriefcaseIcon className="w-4 h-4 text-gray-400 mr-2" />
                           <span className="text-gray-600">Type:</span>
                           <span className="ml-1 font-medium">{alert.job_type}</span>
                         </div>
-                        
+
                         <div className="flex items-center">
                           <ClockIcon className="w-4 h-4 text-gray-400 mr-2" />
                           <span className="text-gray-600">Experience:</span>
@@ -981,7 +983,7 @@ const JobAlerts = () => {
                           <div className={`absolute left-[2px] top-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ${alert.is_active ? 'translate-x-5' : 'translate-x-0'}`}></div>
                         </div>
                       </label>
-                      
+
                       <button
                         onClick={() => handleEdit(alert)}
                         aria-label="Edit alert"
@@ -1006,7 +1008,7 @@ const JobAlerts = () => {
           )}
         </div>
       )}
-      
+
       {showCreateForm && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"

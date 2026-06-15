@@ -14,6 +14,7 @@ const AlumniCard = ({ alumnus }) => {
   };
 
   const fullName = alumnus.full_name || alumnus.fullName || '';
+  // eslint-disable-next-line no-unused-vars
   const initials = getInitials(fullName);
   const avatarUrl = alumnus.avatar_url || alumnus.avatar || '';
 
@@ -42,11 +43,11 @@ const AlumniCard = ({ alumnus }) => {
       {/* Card Header with Avatar */}
       <div className="relative pb-6 pt-10 px-6 flex flex-col items-center">
         <div className="absolute top-0 inset-x-0 h-20 bg-gradient-to-r from-blue-500 to-indigo-600" aria-hidden="true"></div>
-        
+
         <div className="relative z-10">
           <Avatar src={avatarUrl} alt={fullName || 'User'} size={96} loading="eager" />
         </div>
-        
+
         <div className="mt-4 text-center w-full">
           <div className="flex justify-center items-center gap-2 mb-1">
             <h3 className="text-xl font-bold text-slate-900 truncate" title={fullName}>
@@ -64,7 +65,7 @@ const AlumniCard = ({ alumnus }) => {
           )}
         </div>
       </div>
-      
+
       {/* Card Body with Details */}
       <div className="px-6 py-4 flex-grow">
         <div className="space-y-3 text-slate-700">
@@ -92,7 +93,7 @@ const AlumniCard = ({ alumnus }) => {
             </div>
           )}
 
-          
+
           {/* Skills */}
           {skills.length > 0 && !alumnus.isPrivate?.skills && (
             <div className="pt-1">
@@ -111,10 +112,10 @@ const AlumniCard = ({ alumnus }) => {
           )}
         </div>
       </div>
-      
+
       {/* Card Footer with Action Button */}
       <div className="px-6 pb-6 pt-2 mt-auto">
-        <Link 
+        <Link
           to={`/directory/${alumnus.id}`}
           className="w-full block text-center px-4 py-2.5 min-h-[44px] flex items-center justify-center bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-medium text-sm transition-all duration-200 shadow-sm hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
         >

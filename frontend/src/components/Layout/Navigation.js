@@ -1,33 +1,56 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Logo from '../common/Logo';
 import { Link, useLocation } from 'react-router-dom';
 import logger from '../../utils/logger';
-import { 
-  HomeIcon, 
-  UsersIcon, 
-  CalendarIcon, 
+import {
+  HomeIcon,
+  UsersIcon,
+  CalendarIcon,
   BriefcaseIcon,
   BookmarkIcon,
   AcademicCapIcon,
   ChatBubbleLeftRightIcon,
-  ChartBarIcon,
   CogIcon,
   UserGroupIcon,
-  BuildingOfficeIcon,
   ShieldCheckIcon,
   ClipboardDocumentCheckIcon,
-  ArrowUpTrayIcon,
   XMarkIcon,
   HeartIcon,
-  TicketIcon
+  TicketIcon,
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMobileNav } from './MobileNavContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
 
+const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
+
 const Navigation = () => {
   const location = useLocation();
-  const { signOut, getUserRole, profile, hasPermission, isAdmin } = useAuth();
+  const { signOut, getUserRole, hasPermission, isAdmin } = useAuth();
+
+  // Collapsible sidebar state — persisted to localStorage
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    try {
+      const stored = localStorage.getItem(SIDEBAR_COLLAPSE_KEY);
+      return stored === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapse = useCallback(() => {
+    setIsCollapsed(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
+      } catch {
+        // localStorage may be unavailable
+      }
+      return next;
+    });
+  }, []);
 
   const isActive = (path) => {
     if (location.pathname === path || location.pathname.startsWith(path + '/')) return true;
@@ -44,7 +67,9 @@ const Navigation = () => {
   const { data: featureFlags } = useFeatureFlags();
 
   // Define all possible menu items with their required permissions and feature flags
+  // Admin items live in primary nav (not bottom utility) for cleaner UX.
   const allMenuItems = [
+    // ─── Primary Nav ───
     { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard', flag: null },
     { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
     { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
@@ -54,10 +79,13 @@ const Navigation = () => {
     { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
     { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
     { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
+    // Admin Console items — primary nav, admin-only
+    { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: null, adminOnly: true },
+    { path: '/admin/support', label: 'Support Queue', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: null, adminOnly: true },
+    { path: '/admin/messaging', label: 'Messaging Moderation', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: null, adminOnly: true },
+    { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'alumni_giving_enabled', adminOnly: true },
+    // ─── Bottom Utility Nav ───
     { path: '/profile', label: 'Profile Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null, section: 'bottom' },
-    { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: null, section: 'bottom', adminOnly: true },
-    { path: '/admin/support', label: 'Support Queue', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: null, section: 'bottom', adminOnly: true },
-    { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'alumni_giving_enabled', section: 'bottom', adminOnly: true },
   ];
 
   // Filter menu items based on user's permissions and feature flags
@@ -97,18 +125,61 @@ const Navigation = () => {
 
   return (
     <>
-      <aside className="hidden md:flex md:w-64 md:flex-col md:bg-white md:shadow-lg">
+      {/* ─── Desktop Sidebar ───
+           Linear Clean Pattern: subtle gray bg, minimal borders, dense nav items,
+           subtle pill active state. Decoupled from main content via sticky + h-[100dvh].
+      ─── */}
+      <aside
+        role="navigation"
+        aria-label="Main navigation"
+        className={`
+          hidden md:flex md:flex-col
+          md:bg-gray-50 md:border-r md:border-gray-200/80
+          md:sticky md:top-0 md:h-[100dvh]
+          transition-all duration-300 ease-in-out
+          ${isCollapsed ? 'md:w-16' : 'md:w-60'}
+        `}
+      >
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-ocean-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2"
         >
           Skip to main content
         </a>
-        <div className="p-6 flex justify-center">
-          <Logo className="h-14 w-auto" alt="Forgecircle" />
+
+        {/* Logo */}
+        <div className={`flex items-center justify-center transition-all duration-300 ${isCollapsed ? 'py-3 px-2' : 'py-4 px-5'}`}>
+          <Logo
+            className={`object-contain transition-all duration-300 ${isCollapsed ? 'h-8 w-8' : 'h-10 w-auto'}`}
+            alt="Forgecircle"
+            showLabel={false}
+          />
         </div>
 
-        <nav aria-label="Main navigation" data-testid="desktop-main-nav" className="flex-1 px-4 py-6 space-y-1">
+        {/* Collapse Toggle — minimal, integrated */}
+        <div className={`flex ${isCollapsed ? 'justify-center px-2' : 'justify-end px-3'} pb-1`}>
+          <button
+            type="button"
+            onClick={toggleCollapse}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!isCollapsed}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="flex items-center justify-center rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-200/60 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 w-7 h-7"
+          >
+            {isCollapsed ? (
+              <ChevronDoubleRightIcon className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDoubleLeftIcon className="w-3.5 h-3.5" />
+            )}
+          </button>
+        </div>
+
+        {/* Main Nav — dense, scannable, scrollable */}
+        <nav
+          aria-label="Main navigation"
+          data-testid="desktop-main-nav"
+          className={`flex-1 overflow-y-auto space-y-0.5 transition-all duration-300 ${isCollapsed ? 'px-2 py-3' : 'px-3 py-2'}`}
+        >
           {getMenuItems().filter(item => !item.section).map((item) => {
             const Icon = item.icon;
             return (
@@ -117,23 +188,30 @@ const Navigation = () => {
                 to={item.path}
                 data-testid={item.testId}
                 aria-current={isActive(item.path) ? 'page' : undefined}
+                title={isCollapsed ? item.label : undefined}
                 className={`
-                  group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 relative min-h-[44px]
+                  group flex items-center rounded-md transition-all duration-150 relative
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
-                  ${isActive(item.path) 
-                    ? 'nav-active text-white' 
-                    : 'text-gray-700 hover:bg-ocean-50 hover:text-ocean-700'
+                  ${isCollapsed ? 'justify-center px-1.5 py-2' : 'px-2.5 py-[7px]'}
+                  ${isActive(item.path)
+                    ? 'nav-active'
+                    : 'text-gray-600 hover:bg-gray-200/60 hover:text-gray-900'
                   }
                 `}
               >
-                <Icon className="w-5 h-5 mr-3 flex-shrink-0" />
-                {item.label}
+                <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-all duration-150 ${isCollapsed ? '' : 'mr-2.5'}`} />
+                {!isCollapsed && (
+                  <span className="text-[13px] font-medium whitespace-nowrap transition-all duration-200">
+                    {item.label}
+                  </span>
+                )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-ocean-200">
+        {/* Bottom Utility Section — pinned, subtle separator */}
+        <div className={`border-t border-gray-200/60 transition-all duration-300 ${isCollapsed ? 'px-2 py-2' : 'px-3 py-2.5'}`}>
           {getMenuItems().filter(item => item.section === 'bottom').map((item) => {
             const Icon = item.icon;
             return (
@@ -142,29 +220,44 @@ const Navigation = () => {
                 to={item.path}
                 data-testid={item.testId}
                 aria-current={isActive(item.path) ? 'page' : undefined}
+                title={isCollapsed ? item.label : undefined}
                 className={`
-                  group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 relative min-h-[44px] mb-2
+                  group flex items-center rounded-md transition-all duration-150 relative mb-1
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
+                  ${isCollapsed ? 'justify-center px-1.5 py-2' : 'px-2.5 py-[7px]'}
                   ${isActive(item.path)
-                    ? 'nav-active text-white'
-                    : 'text-gray-700 hover:bg-ocean-50 hover:text-ocean-700'
+                    ? 'nav-active'
+                    : 'text-gray-600 hover:bg-gray-200/60 hover:text-gray-900'
                   }
                 `}
               >
-                <Icon className="w-5 h-5 mr-3 flex-shrink-0" />
-                {item.label}
+                <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-all duration-150 ${isCollapsed ? '' : 'mr-2.5'}`} />
+                {!isCollapsed && (
+                  <span className="text-[13px] font-medium whitespace-nowrap transition-all duration-200">
+                    {item.label}
+                  </span>
+                )}
               </Link>
             );
           })}
           <button
             onClick={handleLogout}
             data-testid="desktop-logout-button"
-            className="w-full flex items-center px-3 py-2 text-sm font-medium text-ocean-700 rounded-lg hover:bg-ocean-50 transition-all duration-200 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            title={isCollapsed ? 'Logout' : undefined}
+            className={`
+              w-full flex items-center text-[13px] font-medium text-gray-600 rounded-md hover:bg-gray-200/60 hover:text-gray-900 transition-all duration-150
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
+              ${isCollapsed ? 'justify-center px-1.5 py-2' : 'px-2.5 py-[7px]'}
+            `}
           >
-            <svg className="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-[18px] h-[18px] flex-shrink-0 transition-all duration-150 ${isCollapsed ? '' : 'mr-2.5'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            Logout
+            {!isCollapsed && (
+              <span className="whitespace-nowrap transition-all duration-200">
+                Logout
+              </span>
+            )}
           </button>
         </div>
       </aside>

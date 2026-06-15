@@ -1,4 +1,5 @@
 import React from 'react';
+import logger from '../../utils/logger';
 import { StarIcon } from '@heroicons/react/24/outline';
 import { StarIcon as SolidStarIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';

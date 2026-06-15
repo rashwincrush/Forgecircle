@@ -7,7 +7,7 @@ import { supabase } from '../utils/supabase';
 /**
  * Central hook for mentorship role/status information.
  * Used by tabs, banners, and hub to determine what UI to show.
- * 
+ *
  * @returns {Object} Role context object
  * @property {boolean} isStudent
  * @property {boolean} isAlumni
@@ -23,36 +23,36 @@ import { supabase } from '../utils/supabase';
  */
 export function useMentorshipRoleContext() {
   const { user, profile, approvalStatus } = useAuth();
-  
+
   // Fetch mentor profile if user is authenticated
   const { data: mentorProfile } = useQuery({
     queryKey: ['mentor-profile', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      
+
       const { data, error } = await supabase
         .from('mentors')
         .select('status, max_mentees')
         .eq('user_id', user.id)
         .maybeSingle();
-      
+
       if (error) {
         logger.error('Error fetching mentor profile:', error);
         return null;
       }
-      
+
       return data;
     },
     enabled: !!user?.id,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
-  
+
   // Fetch mentorship summary counts
   const { data: summary } = useQuery({
     queryKey: ['mentorship-summary', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      
+
       // Fetch counts in parallel
       const [sentRequests, receivedRequests, asMenteeRels, asMentorRels] = await Promise.all([
         supabase
@@ -60,26 +60,26 @@ export function useMentorshipRoleContext() {
           .select('id', { count: 'exact', head: true })
           .eq('mentee_id', user.id)
           .eq('status', 'pending'),
-        
+
         supabase
           .from('mentorship_requests')
           .select('id', { count: 'exact', head: true })
           .eq('mentor_id', user.id)
           .eq('status', 'pending'),
-        
+
         supabase
           .from('mentorship_relationships')
           .select('id', { count: 'exact', head: true })
           .eq('mentee_id', user.id)
           .eq('status', 'active'),
-        
+
         supabase
           .from('mentorship_relationships')
           .select('id', { count: 'exact', head: true })
           .eq('mentor_id', user.id)
           .eq('status', 'active'),
       ]);
-      
+
       return {
         sentCount: sentRequests.count || 0,
         receivedCount: receivedRequests.count || 0,
@@ -90,22 +90,22 @@ export function useMentorshipRoleContext() {
     enabled: !!user?.id,
     staleTime: 2 * 60 * 1000, // 2 minutes
   });
-  
+
   return useMemo(() => {
     const role = profile?.role || 'alumni';
     const isStudent = role === 'student';
     const isAlumni = role === 'alumni' || role === 'user';
-    
+
     // Mentee approval based on profile approval status
     const isMenteeApproved = approvalStatus === 'approved';
-    
+
     // Mentor profile existence and status
     const hasMentorProfile = !!mentorProfile;
     const mentorStatus = mentorProfile?.status || null;
-    
+
     // Dual role: both mentee-approved AND has mentor profile
     const isDualRole = isMenteeApproved && hasMentorProfile;
-    
+
     return {
       isStudent,
       isAlumni,
@@ -113,7 +113,7 @@ export function useMentorshipRoleContext() {
       hasMentorProfile,
       mentorStatus,
       isDualRole,
-      
+
       // Summary counts
       menteeActiveCount: summary?.activeMentors,
       menteeRequestsSentCount: summary?.sentCount,

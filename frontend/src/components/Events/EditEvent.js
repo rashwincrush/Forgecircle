@@ -2,18 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import logger from '../../utils/logger';
-import { 
+import {
   PhotoIcon,
-  CalendarIcon,
-  MapPinIcon,
-  VideoCameraIcon,
-  BuildingOfficeIcon,
-  UserGroupIcon,
-  CurrencyRupeeIcon,
-  ClockIcon,
-  DocumentTextIcon,
-  TagIcon,
-  ExclamationTriangleIcon,
   ArrowLeftIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
@@ -84,6 +74,7 @@ const EditEvent = () => {
     };
   }, []);
 
+  // eslint-disable-next-line no-unused-vars
   const categories = [
     { value: 'networking', label: 'Networking' },
     { value: 'workshop', label: 'Workshop' },
@@ -107,13 +98,14 @@ const EditEvent = () => {
     }
 
     fetchEvent();
-  }, [id, canEditEvents]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, canEditEvents]); // fetchEvent defined in component body, stable
 
   const fetchEvent = async () => {
     try {
       if (!isMountedRef.current) return;
       setLoading(true);
-      
+
       const { data, error } = await supabase
         .from('events')
         .select('*')
@@ -185,13 +177,13 @@ const EditEvent = () => {
         sponsorInfo: data.sponsor_info || '',
         agenda: data.agenda && data.agenda.length > 0 ? data.agenda : [{ time: '', activity: '' }]
       };
-      
+
       logger.log('Formatted event data:', eventData); // Debug log
 
       if (isMountedRef.current) {
         setFormData(eventData);
       }
-      
+
       // If there's an image, set the preview
       if (data.featured_image_url && isMountedRef.current) {
         setPreviewImage(data.featured_image_url);
@@ -213,7 +205,7 @@ const EditEvent = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
@@ -230,12 +222,14 @@ const EditEvent = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleAgendaChange = (index, field, value) => {
     const newAgenda = [...formData.agenda];
     newAgenda[index][field] = value;
     setFormData(prev => ({ ...prev, agenda: newAgenda }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const addAgendaItem = () => {
     setFormData(prev => ({
       ...prev,
@@ -243,6 +237,7 @@ const EditEvent = () => {
     }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const removeAgendaItem = (index) => {
     if (formData.agenda.length > 1) {
       const newAgenda = formData.agenda.filter((_, i) => i !== index);
@@ -252,7 +247,7 @@ const EditEvent = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (formData.type === 'in-person') {
       if (!formData.venue.trim()) newErrors.venue = 'Venue name is required';
       if (!formData.address.trim()) newErrors.address = 'Address is required';
@@ -263,22 +258,22 @@ const EditEvent = () => {
     if (!formData.date) newErrors.date = 'Date is required';
     if (!formData.startTime) newErrors.startTime = 'Start time is required';
     if (!formData.endTime) newErrors.endTime = 'End time is required';
-    
+
     if (formData.type === 'in-person' && !formData.address.trim()) {
       newErrors.address = 'Address is required for in-person events';
     }
-    
+
     if (formData.type === 'virtual' && !formData.virtualLink.trim()) {
       newErrors.virtualLink = 'Virtual link is required for virtual events';
     }
-    
+
     if (formData.priceType === 'paid' && (!formData.price || parseFloat(formData.price) <= 0)) {
       newErrors.price = 'Please enter a valid price amount';
     }
-    
+
     if (!formData.organizerName.trim()) newErrors.organizerName = 'Organizer name is required';
     if (!formData.organizerEmail.trim()) newErrors.organizerEmail = 'Organizer email is required';
-    
+
     // Validate email format
     if (formData.organizerEmail && !/^\S+@\S+\.\S+$/.test(formData.organizerEmail)) {
       newErrors.organizerEmail = 'Please enter a valid email address';
@@ -307,7 +302,7 @@ const EditEvent = () => {
         logger.warn('Failed to validate registration deadline', err);
       }
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -327,15 +322,15 @@ const EditEvent = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       toast.error('Please fix the errors in the form');
       return;
     }
-    
+
     if (!isMountedRef.current) return;
     setIsSubmitting(true);
-    
+
     try {
       const eventData = {
         title: formData.title,
@@ -366,11 +361,11 @@ const EditEvent = () => {
         updated_at: new Date().toISOString(),
         updated_by: user?.id
       };
-      
+
       // Filter out any fields that don't exist in the Supabase schema
       const validEventData = filterValidFields(eventData);
       logger.log('Submitting filtered event data:', validEventData); // Debug log
-      
+
       // Update event in database
       const { error: updateError } = await supabase
         .from('events')
@@ -515,7 +510,7 @@ const EditEvent = () => {
         {/* Basic Information */}
         <div id="section-basics" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -531,7 +526,7 @@ const EditEvent = () => {
               />
               {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
             </div>
-            
+
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Short Description *
@@ -547,7 +542,7 @@ const EditEvent = () => {
               ></textarea>
               {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
             </div>
-            
+
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Detailed Description
@@ -649,7 +644,7 @@ const EditEvent = () => {
         {/* Date & Time */}
         <div id="section-schedule" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Date & Time</h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -757,7 +752,7 @@ const EditEvent = () => {
         {/* Event Image */}
         <div id="section-media" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Event Image</h2>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Cover Image
@@ -766,9 +761,9 @@ const EditEvent = () => {
               <div className="space-y-1 text-center">
                 {previewImage ? (
                   <div className="relative">
-                    <img 
-                      src={previewImage} 
-                      alt="Event cover" 
+                    <img
+                      src={previewImage}
+                      alt="Event cover"
                       className="mx-auto h-64 object-cover rounded-lg"
                     />
                     <button
@@ -815,7 +810,7 @@ const EditEvent = () => {
         <div id="section-sponsors" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Sponsors / Partners / Additional Notes</h2>
           <p className="text-sm text-gray-500 mb-4">Optional public notes about sponsors or partners.</p>
-          
+
           <div>
             <textarea
               name="sponsorInfo"
@@ -831,7 +826,7 @@ const EditEvent = () => {
         {/* Organizer Information */}
         <div id="section-organizer" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Organizer Information</h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

@@ -31,18 +31,18 @@ const Login = () => {
     try {
       // If we're in 2FA mode, include the OTP code
       const { data, error, requiresTwoFactor: requires2FA } = await signInWithEmail(
-        formData.email, 
+        formData.email,
         formData.password,
         requiresTwoFactor ? formData.otpCode : null
       );
-      
+
       if (requires2FA) {
         setRequiresTwoFactor(true);
         setError('Please enter the verification code from your authenticator app');
         setIsLoading(false);
         return;
       }
-      
+
       if (error) {
         // DEBUG: log raw Supabase error so devs can see the actual failure reason
         logger.error('Supabase sign-in error:', error);
@@ -55,7 +55,7 @@ const Login = () => {
         logger.log('Login successful, forcing redirect to dashboard...');
         // Force direct navigation to dashboard without waiting for AuthContext
         // Keep loading state while we redirect; do NOT setIsLoading(false) here
-        
+
         // Small timeout to ensure Supabase has time to save the session
         setTimeout(() => {
           window.location.href = '/dashboard';
@@ -122,7 +122,7 @@ const Login = () => {
   if (user && !authLoading && !isTestMode) {
     return <Navigate to="/dashboard" replace />;
   }
-  
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
@@ -133,7 +133,7 @@ const Login = () => {
             Back to Home
           </Link>
         </div>
-        
+
         {/* Header */}
         <div className="text-center">
           <Link to="/" className="inline-block">
@@ -263,7 +263,6 @@ const Login = () => {
               type="submit"
               data-testid="login-submit-button"
               disabled={isLoading}
-              data-testid="login-submit-button"
               className="w-full bg-gradient-to-b from-ocean-500 to-ocean-600 text-white py-3 px-4 rounded-lg font-medium min-h-[44px] hover:from-ocean-600 hover:to-ocean-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors"
             >
               {isLoading ? (

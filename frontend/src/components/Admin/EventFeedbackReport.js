@@ -50,7 +50,7 @@ const EventFeedbackReport = () => {
         `)
         .eq('event_id', id)
         .order('created_at', { ascending: false });
-      
+
       if (feedbackError) throw feedbackError;
       let rows = feedbackData || [];
 

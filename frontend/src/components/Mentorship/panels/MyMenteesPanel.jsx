@@ -13,7 +13,7 @@ import { RelationshipCardSkeleton } from '../MentorshipSkeleton';
 export default function MyMenteesPanel({ highlightRelationshipId }) {
   const { user } = useAuth();
   const highlightRef = useRef(null);
-  
+
   // Fetch relationships where user is mentor
   const { data: relationships, isLoading, error, refetch } = useQuery({
     queryKey: ['my-mentees', user?.id],
@@ -40,25 +40,25 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
     enabled: !!user?.id,
     staleTime: 30 * 1000,
   });
-  
+
   // Fetch mentor capacity info
   const { data: mentorInfo } = useQuery({
     queryKey: ['mentor-info', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      
+
       const { data, error } = await supabase
         .from('mentors')
         .select('max_mentees')
         .eq('user_id', user.id)
         .maybeSingle();
-      
+
       if (error) throw error;
       return data;
     },
     enabled: !!user?.id,
   });
-  
+
   // Scroll to highlighted relationship
   useEffect(() => {
     if (highlightRelationshipId && highlightRef.current) {
@@ -67,7 +67,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
       }, 300);
     }
   }, [highlightRelationshipId]);
-  
+
   const handleEndMentorship = () => {
     // Card handles RPC + toasts; panel only needs to refresh the list.
     refetch();
@@ -100,7 +100,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
   // Separate active and past
   const activeRelationships = dedupedRelationships.filter(r => r.status === 'active');
   const pastRelationships = dedupedRelationships.filter(r => r.status !== 'active');
-  
+
   if (error) {
     return (
       <div className="bg-white rounded-lg border border-slate-200 p-6">
@@ -115,7 +115,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
       </div>
     );
   }
-  
+
   return (
     <div className="space-y-8">
       {/* Header with Capacity */}
@@ -137,7 +137,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
           )}
         </div>
       </div>
-      
+
       {/* Loading State */}
       {isLoading && (
         <div role="status" aria-live="polite">
@@ -145,7 +145,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
           <RelationshipCardSkeleton count={3} />
         </div>
       )}
-      
+
       {/* Empty State */}
       {!isLoading && (!relationships || relationships.length === 0) && (
         <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
@@ -158,7 +158,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
           </p>
         </div>
       )}
-      
+
       {/* Active Mentorships */}
       {!isLoading && activeRelationships.length > 0 && (
         <div className="space-y-4 page-enter">
@@ -188,7 +188,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
           ))}
         </div>
       )}
-      
+
       {/* Past Mentorships */}
       {!isLoading && pastRelationships.length > 0 && (
         <div className="space-y-4">

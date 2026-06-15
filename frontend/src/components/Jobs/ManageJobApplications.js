@@ -7,11 +7,12 @@ import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
-import logger from '../../utils/logger';
+
 import { isQuickLink } from '../../utils/jobs';
 import { APPLICATION_STATUS, STATUS_LABEL, normalizeStatus } from '../../utils/applicationStatus';
 
 // Normalize resume value (path or legacy public URL) into a storage path
+// eslint-disable-next-line no-unused-vars
 const getResumePathFromValue = (value) => {
   if (!value) return null;
 
@@ -141,28 +142,28 @@ const ManageJobApplications = () => {
   const [resumeAnnouncements, setResumeAnnouncements] = useState({}); // ARIA live announcements per resume
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' or specific status
   const [sortOrder, setSortOrder] = useState('newest'); // 'newest' or 'oldest'
-  
+
   // Offer letter modal state
   const [offerModalOpen, setOfferModalOpen] = useState(false);
   const [offerModalApp, setOfferModalApp] = useState(null);
   const [offerFile, setOfferFile] = useState(null);
   const [offerNotes, setOfferNotes] = useState('');
   const [offerUploading, setOfferUploading] = useState(false);
-  
+
   // Bulk status update state
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkStatusTarget, setBulkStatusTarget] = useState('');
   const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
   const [bulkUpdating, setBulkUpdating] = useState(false);
   const [bulkFailedIds, setBulkFailedIds] = useState([]);
-  
+
   // Rejection reason modal state (GAP 1 FIX)
   const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
   const [rejectionModalApp, setRejectionModalApp] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [internalNotes, setInternalNotes] = useState('');
   const [pendingStatusUpdate, setPendingStatusUpdate] = useState(null); // Stores { applicationId, newStatus, previousStatus, applicantName }
-  
+
   const pageSize = 10;
   const isMountedRef = useRef(true);
   const toastLiveRef = useRef(null);
@@ -352,11 +353,11 @@ const ManageJobApplications = () => {
     // Find the current app and store previous status for potential undo
     const app = applications.find(a => a.id === applicationId);
     if (!app) return;
-    
+
     const previousStatus = app.status;
     const applicantName = app._applicant_display || app.applicant_name || 'Applicant';
     const newStatusLabel = getLabelForStatus(newStatus);
-    
+
     // GAP 1 FIX: If status is 'rejected', show rejection reason modal first
     if (newStatus === 'rejected') {
       setRejectionModalApp(app);
@@ -366,22 +367,22 @@ const ManageJobApplications = () => {
       setRejectionModalOpen(true);
       return;
     }
-    
+
     // Store previous status for undo
     previousStatusesRef.current.set(applicationId, previousStatus);
-    
+
     // Optimistically update UI immediately
     setApplications(apps =>
       apps.map(a => (a.id === applicationId ? { ...a, status: newStatus } : a))
     );
-    
+
     // Show saving state
     setSavingIds(prev => new Set(prev).add(applicationId));
-    
+
     // Track undo toast ID for potential dismissal
     let undoToastId = null;
     let undoClicked = false;
-    
+
     // Show toast with undo button (5 second duration)
     undoToastId = toast.success(
       (t) => (
@@ -409,52 +410,52 @@ const ManageJobApplications = () => {
         }
       }
     );
-    
+
     // Announce to screen readers
     setToastMessage(`Status updated to ${newStatusLabel} for ${applicantName}`);
-    
+
     // Call RPC immediately in background (no rejection reason for non-rejected statuses)
     proceedWithStatusUpdate(applicationId, newStatus, previousStatus, applicantName, undoToastId, null, null);
   };
-  
+
   // GAP 1 FIX: Handle rejection reason submission
   const handleRejectionSubmit = async () => {
     if (!pendingStatusUpdate) return;
-    
+
     const { applicationId, newStatus, previousStatus, applicantName } = pendingStatusUpdate;
-    
+
     // Store previous status for undo
     previousStatusesRef.current.set(applicationId, previousStatus);
-    
+
     // Optimistically update UI immediately
     setApplications(apps =>
       apps.map(a => (a.id === applicationId ? { ...a, status: newStatus, rejection_reason: rejectionReason, employer_internal_notes: internalNotes } : a))
     );
-    
+
     // Close modal
     setRejectionModalOpen(false);
     setRejectionModalApp(null);
-    
+
     // Show saving state
     setSavingIds(prev => new Set(prev).add(applicationId));
-    
+
     // Show success toast
     const toastId = toast.success(
       `Application rejected for ${applicantName}${rejectionReason ? ' with feedback' : ''}`
     );
-    
+
     // Announce to screen readers
     setToastMessage(`Application rejected for ${applicantName}${rejectionReason ? ' with feedback' : ''}`);
-    
+
     // Call RPC with rejection reason and internal notes
     await proceedWithStatusUpdate(applicationId, newStatus, previousStatus, applicantName, toastId, rejectionReason, internalNotes);
-    
+
     // Clear pending update
     setPendingStatusUpdate(null);
     setRejectionReason('');
     setInternalNotes('');
   };
-  
+
   // GAP 1 FIX: Handle rejection modal cancel
   const handleRejectionCancel = () => {
     setRejectionModalOpen(false);
@@ -463,19 +464,19 @@ const ManageJobApplications = () => {
     setRejectionReason('');
     setInternalNotes('');
   };
-  
+
   const proceedWithStatusUpdate = async (applicationId, newStatus, previousStatus, applicantName, toastId, rejectionReason = null, internalNotes = null) => {
     try {
       if (!CANONICAL_DB_VALUES.has(newStatus)) {
         log.group('[APPS] invalid status for DB', { newStatus });
         throw new Error('Invalid status');
       }
-      
+
       // GAP 1 FIX: Pass rejection reason and internal notes to RPC
       // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'set_application_status', { 
-        p_application_id: applicationId, 
-        p_status: newStatus, 
+      console.log('[RPC CALL]', 'set_application_status', {
+        p_application_id: applicationId,
+        p_status: newStatus,
         p_notes: null,
         p_rejection_reason: rejectionReason,
         p_internal_notes: internalNotes
@@ -491,28 +492,28 @@ const ManageJobApplications = () => {
       console.log('[RPC RESULT]', 'set_application_status', { error });
 
       if (error) throw error;
-      
+
       // Success - clear previous status from undo storage
       previousStatusesRef.current.delete(applicationId);
-      
+
     } catch (err) {
       log.group('[APPS] error updating status', { error: err, applicationId, newStatus, previousStatus });
-      
+
       // Revert optimistic UI update
       setApplications(apps =>
         apps.map(app => (app.id === applicationId ? { ...app, status: previousStatus } : app))
       );
-      
+
       // Dismiss the undo toast if still showing
       if (toastId) toast.dismiss(toastId);
-      
+
       const msg = (err?.code === '42501' || err?.code === 'P0001' || err?.status === 403 || /RLS|permission|not allowed/i.test(err?.message || ''))
         ? 'Only the job owner can manage applications.'
         : 'Could not update status. Please try again.';
-      
+
       toast.error(msg);
       setToastMessage(msg);
-      
+
       // Refocus the dropdown for the failed application
       setTimeout(() => {
         const dropdownEl = statusDropdownRefs.current.get(applicationId);
@@ -521,7 +522,7 @@ const ManageJobApplications = () => {
           if (select) select.focus();
         }
       }, 100);
-      
+
     } finally {
       if (isMountedRef.current) {
         setSavingIds(prev => {
@@ -532,23 +533,23 @@ const ManageJobApplications = () => {
       }
     }
   };
-  
+
   // Handle sending offer letter
   const handleSendOffer = async () => {
     if (!offerModalApp || !offerFile) return;
-    
+
     const applicationId = offerModalApp.id;
     const applicantName = offerModalApp._applicant_display || offerModalApp.applicant_name || 'Applicant';
-    
+
     try {
       setOfferUploading(true);
-      
+
       // Validate file size (max 5MB)
       if (offerFile.size > 5 * 1024 * 1024) {
         toast.error('File size must be less than 5MB');
         return;
       }
-      
+
       // Validate file type
       const validTypes = [
         'application/pdf',
@@ -559,12 +560,13 @@ const ManageJobApplications = () => {
         toast.error('Only PDF and DOCX files are allowed');
         return;
       }
-      
+
       // Generate file path: {employerId}/{applicationId}/{filename}
+      // eslint-disable-next-line no-unused-vars
       const fileExt = offerFile.name.split('.').pop();
       const cleanFileName = offerFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
       const filePath = `${user.id}/${applicationId}/${Date.now()}_${cleanFileName}`;
-      
+
       // Upload file to offer-letters bucket
       // eslint-disable-next-line no-console
       console.log('[STORAGE CALL]', 'offer-letters.upload', { filePath, fileSize: offerFile.size, fileType: offerFile.type });
@@ -575,11 +577,11 @@ const ManageJobApplications = () => {
         });
       // eslint-disable-next-line no-console
       console.log('[STORAGE RESULT]', 'offer-letters.upload', { error: uploadError });
-      
+
       if (uploadError) {
         throw new Error(`Failed to upload file: ${uploadError.message}`);
       }
-      
+
       // Call RPC to send offer letter
       // eslint-disable-next-line no-console
       console.log('[RPC CALL]', 'send_offer_letter', { p_application_id: applicationId, p_file_path: filePath, p_file_name: offerFile.name, p_notes: offerNotes?.trim() || null });
@@ -591,7 +593,7 @@ const ManageJobApplications = () => {
       });
       // eslint-disable-next-line no-console
       console.log('[RPC RESULT]', 'send_offer_letter', { data: rpcResult, error: rpcError });
-      
+
       if (rpcError) {
         // Clean up uploaded file on RPC failure
         // eslint-disable-next-line no-console
@@ -601,25 +603,25 @@ const ManageJobApplications = () => {
         console.log('[STORAGE RESULT]', 'offer-letters.remove', removeResult);
         throw rpcError;
       }
-      
+
       if (!rpcResult?.success) {
         throw new Error(rpcResult?.error || 'Failed to send offer letter');
       }
-      
+
       // Update local state to reflect new status
       setApplications(apps =>
         apps.map(app => (app.id === applicationId ? { ...app, status: 'offered' } : app))
       );
-      
+
       toast.success(`Offer letter sent to ${applicantName}`);
       setToastMessage(`Offer letter sent to ${applicantName}`);
-      
+
       // Close modal and reset state
       setOfferModalOpen(false);
       setOfferModalApp(null);
       setOfferFile(null);
       setOfferNotes('');
-      
+
     } catch (err) {
       log.error('Error sending offer letter:', err);
       toast.error(err.message || 'Failed to send offer letter');
@@ -644,9 +646,9 @@ const ManageJobApplications = () => {
     setApplications(apps =>
       apps.map(app => (app.id === applicationId ? { ...app, status: previousStatus } : app))
     );
-    
+
     setSavingIds(prev => new Set(prev).add(applicationId));
-    
+
     try {
       // Call RPC to revert status
       // eslint-disable-next-line no-console
@@ -660,23 +662,23 @@ const ManageJobApplications = () => {
       console.log('[RPC RESULT]', 'set_application_status (undo)', { error });
 
       if (error) throw error;
-      
+
       // Clear stored previous status
       previousStatusesRef.current.delete(applicationId);
-      
+
       toast.success(`Status reverted for ${applicantName}`);
       setToastMessage(`Status reverted for ${applicantName}`);
-      
+
     } catch (err) {
       log.group('[APPS] error reverting status', { error: err, applicationId, previousStatus });
-      
+
       const msg = (err?.code === '42501' || err?.code === 'P0001' || err?.status === 403 || /RLS|permission|not allowed/i.test(err?.message || ''))
         ? 'Only the job owner can manage applications.'
         : 'Could not revert status. Please try again.';
-      
+
       toast.error(msg);
       setToastMessage(msg);
-      
+
     } finally {
       if (isMountedRef.current) {
         setSavingIds(prev => {
@@ -708,19 +710,19 @@ const ManageJobApplications = () => {
   // Handle view resume click with loading state and accessibility announcements
   const handleViewResume = async (appId) => {
     if (!appId) return;
-    
+
     // Prevent double-clicks
     if (resumeLoadingIds.has(appId)) return;
-    
+
     // Clear any previous error for this app
     setResumeErrors(prev => ({ ...prev, [appId]: null }));
-    
+
     // Set loading state
     setResumeLoadingIds(prev => new Set(prev).add(appId));
-    
+
     // Announce to screen readers
     setResumeAnnouncements(prev => ({ ...prev, [appId]: 'Fetching resume, please wait.' }));
-    
+
     try {
       // Derive an authorization-checked resume path via RPC before signing
       // eslint-disable-next-line no-console
@@ -748,25 +750,25 @@ const ManageJobApplications = () => {
 
       // Open in new tab
       window.open(signed.signedUrl, '_blank', 'noopener,noreferrer');
-      
+
       // Announce success
       setResumeAnnouncements(prev => ({ ...prev, [appId]: 'Resume opened in new tab.' }));
-      
+
     } catch (err) {
       log.group('[APPS] resume fetch error', { error: err, appId });
-      
+
       // Set error state for this app
-      setResumeErrors(prev => ({ 
-        ...prev, 
-        [appId]: 'Could not open resume. Try again.' 
+      setResumeErrors(prev => ({
+        ...prev,
+        [appId]: 'Could not open resume. Try again.'
       }));
-      
+
       // Announce error to screen readers
-      setResumeAnnouncements(prev => ({ 
-        ...prev, 
-        [appId]: 'Error: Could not open resume. Please try again.' 
+      setResumeAnnouncements(prev => ({
+        ...prev,
+        [appId]: 'Error: Could not open resume. Please try again.'
       }));
-      
+
     } finally {
       // Clear loading state
       setResumeLoadingIds(prev => {
@@ -774,7 +776,7 @@ const ManageJobApplications = () => {
         next.delete(appId);
         return next;
       });
-      
+
       // Clear announcement after a delay (so screen readers have time to announce)
       setTimeout(() => {
         if (isMountedRef.current) {
@@ -788,7 +790,7 @@ const ManageJobApplications = () => {
     const status = connMap.get(otherId);
     return status === 'accepted' || status === 'connected';
   };
-  
+
   // GAP 4 FIX: Allow direct messaging for active job applicants (in hiring pipeline)
   const canMessageApplicant = (app) => {
     const activeStatuses = ['under_review', 'shortlisted', 'interviewing', 'offered', 'reviewed'];
@@ -798,19 +800,19 @@ const ManageJobApplications = () => {
   // Filter and sort applications client-side
   const filteredApplications = useMemo(() => {
     let result = [...applications];
-    
+
     // Apply status filter
     if (statusFilter !== 'all') {
       result = result.filter(app => normalizeStatus(app.status) === statusFilter);
     }
-    
+
     // Apply sorting by created_at
     result.sort((a, b) => {
       const dateA = new Date(a.created_at || 0);
       const dateB = new Date(b.created_at || 0);
       return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
     });
-    
+
     return result;
   }, [applications, statusFilter, sortOrder]);
 
@@ -843,7 +845,7 @@ const ManageJobApplications = () => {
   const toggleSelectAll = () => {
     const visibleIds = filteredApplications.map(app => app.id);
     const allSelected = visibleIds.every(id => selectedIds.has(id));
-    
+
     if (allSelected) {
       // Deselect all visible
       setSelectedIds(prev => {
@@ -867,23 +869,23 @@ const ManageJobApplications = () => {
   };
 
   const handleBulkStatusUpdate = async (retryFailedOnly = false) => {
-    const idsToUpdate = retryFailedOnly 
-      ? bulkFailedIds 
+    const idsToUpdate = retryFailedOnly
+      ? bulkFailedIds
       : Array.from(selectedIds);
-    
+
     if (idsToUpdate.length === 0 || (!retryFailedOnly && !bulkStatusTarget)) return;
-    
+
     const targetStatus = retryFailedOnly ? bulkStatusTarget : bulkStatusTarget;
-    
+
     try {
       setBulkUpdating(true);
-      
+
       // Show progress toast
       const progressToastId = toast.loading(
         `Updating ${idsToUpdate.length} applicant${idsToUpdate.length > 1 ? 's' : ''}…`,
         { duration: Infinity }
       );
-      
+
       // Call bulk RPC
       // eslint-disable-next-line no-console
       console.log('[RPC CALL]', 'bulk_set_application_status', { p_application_ids: idsToUpdate, p_status: targetStatus, p_notes: null, count: idsToUpdate.length });
@@ -894,21 +896,21 @@ const ManageJobApplications = () => {
       });
       // eslint-disable-next-line no-console
       console.log('[RPC RESULT]', 'bulk_set_application_status', { data: result, error });
-      
+
       toast.dismiss(progressToastId);
-      
+
       if (error) throw error;
-      
+
       if (!result?.success && result?.failed_count > 0) {
         // Partial or complete failure
         setBulkFailedIds(result.failed_ids || []);
-        
+
         if (result.succeeded_count > 0) {
           // Mixed results
           toast.error(
             <div>
               {result.succeeded_count} updated, {result.failed_count} failed.
-              <button 
+              <button
                 onClick={() => handleBulkStatusUpdate(true)}
                 className="ml-2 underline text-blue-600 hover:text-blue-800"
               >
@@ -921,37 +923,37 @@ const ManageJobApplications = () => {
           // All failed
           toast.error(`Failed to update ${result.failed_count} applicants. Please try again.`);
         }
-        
+
         // Update succeeded ones in UI
         if (result.succeeded_ids?.length > 0) {
           setApplications(apps =>
-            apps.map(app => 
-              result.succeeded_ids.includes(app.id) 
-                ? { ...app, status: targetStatus } 
+            apps.map(app =>
+              result.succeeded_ids.includes(app.id)
+                ? { ...app, status: targetStatus }
                 : app
             )
           );
         }
-        
+
       } else {
         // All succeeded
         setApplications(apps =>
-          apps.map(app => 
-            idsToUpdate.includes(app.id) 
-              ? { ...app, status: targetStatus } 
+          apps.map(app =>
+            idsToUpdate.includes(app.id)
+              ? { ...app, status: targetStatus }
               : app
           )
         );
-        
+
         setBulkFailedIds([]);
         clearSelection();
-        
+
         toast.success(`Done — ${result.succeeded_count} applicant${result.succeeded_count > 1 ? 's' : ''} moved to ${STATUS_LABEL[targetStatus] || targetStatus}`);
-        
+
         // Refresh list to get updated data
         await fetchJobAndApplications();
       }
-      
+
     } catch (err) {
       log.error('Error in bulk status update:', err);
       toast.error(err.message || 'Failed to update applicants');
@@ -964,9 +966,9 @@ const ManageJobApplications = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Screen reader live region for toast announcements */}
-      <div 
+      <div
         ref={toastLiveRef}
-        aria-live="assertive" 
+        aria-live="assertive"
         aria-atomic="true"
         style={srOnlyStyles}
       >
@@ -1003,7 +1005,7 @@ const ManageJobApplications = () => {
           <h2 className="text-xl text-gray-600">For: {job?.title || 'Unknown job'}</h2>
         </div>
       </div>
-      
+
       {(() => {
         const quick = isQuickLink(job);
         if (quick) {
@@ -1210,16 +1212,16 @@ const ManageJobApplications = () => {
                               >
                                 {resumeLoadingIds.has(app.id) ? 'Opening…' : 'View Resume'}
                               </button>
-                              <span 
+                              <span
                                 id={`resume-live-${app.id}`}
-                                aria-live="polite" 
+                                aria-live="polite"
                                 className="sr-only"
                               >
                                 {resumeAnnouncements[app.id] || ''}
                               </span>
                               {resumeErrors[app.id] && (
-                                <div 
-                                  role="alert" 
+                                <div
+                                  role="alert"
                                   className="mt-1 text-xs text-red-600 font-medium"
                                 >
                                   {resumeErrors[app.id]}
@@ -1273,8 +1275,8 @@ const ManageJobApplications = () => {
                       <div className="flex flex-wrap items-center gap-3">
                         <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline text-sm">View Profile</Link>
                         {(canMessage(app.applicant_id) || canMessageApplicant(app)) ? (
-                          <button 
-                            onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)} 
+                          <button
+                            onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)}
                             className="text-blue-600 hover:underline text-sm"
                             title={canMessageApplicant(app) ? "Direct message — active applicant" : "Message"}
                           >
@@ -1284,7 +1286,7 @@ const ManageJobApplications = () => {
                           <button onClick={() => handleRequestConnection(app.applicant_id)} className="text-green-600 hover:underline text-sm">Request Connection</button>
                         )}
                         {offerLettersEnabled && canSendOffer(app.status) && !isWithdrawn(app.status) && (
-                          <button 
+                          <button
                             onClick={() => { setOfferModalApp(app); setOfferModalOpen(true); }}
                             className="text-purple-600 hover:underline text-sm font-medium"
                           >
@@ -1353,16 +1355,16 @@ const ManageJobApplications = () => {
                               >
                                 {resumeLoadingIds.has(app.id) ? 'Opening…' : 'View Resume'}
                               </button>
-                              <span 
+                              <span
                                 id={`resume-live-desktop-${app.id}`}
-                                aria-live="polite" 
+                                aria-live="polite"
                                 className="sr-only"
                               >
                                 {resumeAnnouncements[app.id] || ''}
                               </span>
                               {resumeErrors[app.id] && (
-                                <div 
-                                  role="alert" 
+                                <div
+                                  role="alert"
                                   className="mt-1 text-xs text-red-600 font-medium"
                                 >
                                   {resumeErrors[app.id]}
@@ -1412,8 +1414,8 @@ const ManageJobApplications = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 space-x-2">
                           <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline">View Profile</Link>
                           {(canMessage(app.applicant_id) || canMessageApplicant(app)) ? (
-                            <button 
-                              onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)} 
+                            <button
+                              onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)}
                               className="text-blue-600 hover:underline"
                               title={canMessageApplicant(app) ? "Direct message — active applicant" : "Message"}
                             >
@@ -1423,7 +1425,7 @@ const ManageJobApplications = () => {
                             <button onClick={() => handleRequestConnection(app.applicant_id)} className="text-green-600 hover:underline">Request Connection</button>
                           )}
                           {offerLettersEnabled && canSendOffer(app.status) && !isWithdrawn(app.status) && (
-                            <button 
+                            <button
                               onClick={() => { setOfferModalApp(app); setOfferModalOpen(true); }}
                               className="text-purple-600 hover:underline font-medium"
                             >
@@ -1445,7 +1447,7 @@ const ManageJobApplications = () => {
           )
         );
       })()}
-      
+
       {/* Bulk Status Update Confirmation Modal */}
       {bulkConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -1501,7 +1503,7 @@ const ManageJobApplications = () => {
                 {offerModalApp._applicant_display || offerModalApp.applicant_name || 'Applicant'}
               </span>
             </p>
-            
+
             {/* File Upload */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1519,7 +1521,7 @@ const ManageJobApplications = () => {
                 </p>
               )}
             </div>
-            
+
             {/* Notes */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1533,7 +1535,7 @@ const ManageJobApplications = () => {
                 rows={3}
               />
             </div>
-            
+
             {/* Actions */}
             <div className="flex justify-end gap-3">
               <button
@@ -1579,7 +1581,7 @@ const ManageJobApplications = () => {
                 {rejectionModalApp._applicant_display || rejectionModalApp.applicant_name || 'Applicant'}
               </span>
             </p>
-            
+
             {/* Rejection Reason - Visible to Applicant */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1600,7 +1602,7 @@ const ManageJobApplications = () => {
                 {rejectionReason.length}/500 characters
               </p>
             </div>
-            
+
             {/* Internal Notes - Private to Employer */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1618,7 +1620,7 @@ const ManageJobApplications = () => {
                 {internalNotes.length}/1000 characters
               </p>
             </div>
-            
+
             {/* Actions */}
             <div className="flex justify-end gap-3">
               <button

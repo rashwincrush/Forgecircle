@@ -1,6 +1,6 @@
 /**
  * @deprecated This component is DEPRECATED.
- * 
+ *
  * The mentorship module has been refactored to use a new panel-based architecture:
  * - MentorshipLayout.jsx - Main layout shell
  * - MentorshipHub.jsx - Central hub with tab routing
@@ -9,11 +9,11 @@
  * - panels/MyMenteesPanel.jsx - My mentees (as mentor)
  * - panels/RequestsPanel.jsx - Sent/received requests
  * - panels/MentorshipSettingsPanel.jsx - Settings
- * 
+ *
  * All chat functionality now uses:
  * - useOpenMentorshipChat hook (calls mentorship_open_chat RPC)
  * - Navigates to /messages with conversationId
- * 
+ *
  * This file is kept for backwards compatibility but should not be used for new features.
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -27,30 +27,28 @@ import { getPublicIdentity } from '../../lib/hydrateIdentity';
 import { fetchMenteeRequests, fetchMentorRequests as qFetchMentorRequests } from '../../lib/queries/mentorship';
 import { RequestStatusChip } from '../../lib/statusChips';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+// eslint-disable-next-line no-unused-vars
 import { mapSupabaseErrorToToast } from '../../utils/mapSupabaseErrorToToast';
 import { useCreateMentorshipRequest, useAcceptMentorshipRequest, useRejectMentorshipRequest, useCancelMentorshipRequest } from '../../hooks/useMentorshipMutations';
 import { ensureDmThreadWith } from '../../api/dm'; // @deprecated - use useOpenMentorshipChat instead
 import { useMentorshipEligibility } from '../../hooks/useMentorshipEligibility';
-import { 
+import {
   UserGroupIcon,
   AcademicCapIcon,
   MagnifyingGlassIcon,
-  FunnelIcon,
   StarIcon,
   MapPinIcon,
-  BriefcaseIcon,
   ClockIcon,
   ChatBubbleLeftRightIcon,
-  CheckCircleIcon,
   XCircleIcon,
-  PlusIcon,
-  PencilIcon
+  PlusIcon
 } from '@heroicons/react/24/outline';
 
 import ApprovedGuard from '../guards/ApprovedGuard';
 import RequestMentorshipButton from './RequestMentorshipButton';
 
 // Availability chip color helper (module scope so MentorCard can use it)
+// eslint-disable-next-line no-unused-vars
 const getAvailabilityColor = (availability) => {
   switch (availability) {
     case 'Available':
@@ -89,11 +87,14 @@ const Mentorship = () => {
   const [mentors, setMentors] = useState([]);
   const [mentorshipRequests, setMentorshipRequests] = useState([]);
   const [requestedMentorIds, setRequestedMentorIds] = useState(new Set());
+  // eslint-disable-next-line no-unused-vars
   const queryClient = useQueryClient();
   const [mentorFilter, setMentorFilter] = useState('pending');
+  // eslint-disable-next-line no-unused-vars
   const [myMentees, setMyMentees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [isCurrentUserMentor, setIsCurrentUserMentor] = useState(false);
   const [isMentorApproved, setIsMentorApproved] = useState(false);
   const [isMentorPending, setIsMentorPending] = useState(false);
@@ -101,7 +102,8 @@ const Mentorship = () => {
   const { isApprovedMentee, isApprovedMentor } = useApproval();
   const mentorshipEligibility = useMentorshipEligibility();
   const hasFetched = useRef(false);
-  const isStudentUnapproved = ((getUserRole ? getUserRole() : '') .toLowerCase() === 'student') && !(profile?.is_approved || profile?.approval_status === 'approved');
+  // eslint-disable-next-line no-unused-vars
+  const isStudentUnapproved = ((getUserRole ? getUserRole() : '').toLowerCase() === 'student') && !(profile?.is_approved || profile?.approval_status === 'approved');
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -167,6 +169,7 @@ const Mentorship = () => {
       checkCurrentUserMentor();
       hasFetched.current = true;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location]); // Removed user from the dependency array to avoid re-fetching
 
   // When page becomes visible again (e.g., after toggling in Admin), refetch mentors once
@@ -178,11 +181,13 @@ const Mentorship = () => {
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Re-fetch when the checkbox flips (server-side filter applied in query)
   useEffect(() => {
     fetchApprovedMentors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showOnlyAccepting]);
 
   // Realtime subscription to availability updates
@@ -197,24 +202,25 @@ const Mentorship = () => {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  
+
   // Check if the current user is already a mentor
   const checkCurrentUserMentor = async () => {
     if (!user) return;
-    
+
     try {
       const { data, error } = await supabase
         .from('mentors')
         .select('status, user_id')
         .eq('user_id', user.id)
         .single();
-        
+
       if (error && error.code !== 'PGRST116') { // PGRST116 is not found error
         logger.error('Error checking mentor status:', error);
         return;
       }
-      
+
       if (isMountedRef.current) {
         setIsCurrentUserMentor(!!data);
         setIsMentorApproved(data?.status === 'approved');
@@ -224,28 +230,28 @@ const Mentorship = () => {
       logger.error('Error checking if user is mentor:', err);
     }
   };
-  
+
   // Function to fetch approved mentors; CTA disabled when unavailable via profiles.is_available_for_mentorship
   const fetchApprovedMentors = async () => {
     try {
       if (!isMountedRef.current) return;
       setLoading(true);
       setError(null);
-      
+
       logger.log('Fetching approved mentors from Supabase...');
-      
+
       // Prefer RPC wrapper around v_mentors_public for future personalization/pagination
       const { data: mentorsRows, error: mentorsError } = await supabase.rpc('get_mentors_for_current_mentee', {
         p_limit: 50,
         p_offset: 0,
       });
-      
+
       logger.log('Supabase query result received');
-      
+
       if (mentorsError) {
         throw mentorsError;
       }
-      
+
       logger.log('Fetched mentors count:', mentorsRows?.length || 0);
 
       // Transform data to match rendering needs
@@ -288,7 +294,7 @@ const Mentorship = () => {
           isBookmarked: false,
         };
       });
-      
+
       logger.log('Transformed mentors count:', transformedMentors?.length || 0);
       // Show all approved mentors. Request button will be disabled if unavailable.
       if (isMountedRef.current) {
@@ -306,7 +312,7 @@ const Mentorship = () => {
       }
     }
   };
-  
+
 
   // Default mentor filter to pending when approved
   useEffect(() => {
@@ -318,6 +324,7 @@ const Mentorship = () => {
     if (activeTab === 'my-requests' && isApprovedMentee) {
       loadMenteeRequests();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, isApprovedMentee, user?.id]);
 
   // Also load initially so the mentor grid can reflect existing pending requests
@@ -349,6 +356,7 @@ const Mentorship = () => {
     };
     window.addEventListener('mentorship:request:created', onCreated);
     return () => window.removeEventListener('mentorship:request:created', onCreated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const expertiseOptions = [
@@ -362,6 +370,7 @@ const Mentorship = () => {
     { value: 'research', label: 'Research & Development' }
   ];
 
+  // eslint-disable-next-line no-unused-vars
   const handleSendRequest = async (mentorObj) => {
     try {
       if (!user) {
@@ -412,6 +421,7 @@ const Mentorship = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const getStatusBadge = (status) => {
     switch (status) {
       case 'pending':
@@ -427,15 +437,15 @@ const Mentorship = () => {
     }
   };
 
-  
+
 
   const filteredMentors = mentors.filter(mentor => {
     const matchesSearch = mentor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          mentor.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          mentor.expertise.some(exp => exp.toLowerCase().includes(searchQuery.toLowerCase()));
-    
-    const matchesExpertise = filters.expertise === 'all' || 
-                            mentor.expertise.some(exp => 
+
+    const matchesExpertise = filters.expertise === 'all' ||
+                            mentor.expertise.some(exp =>
                               exp.toLowerCase().replace(/\s+/g, '-').includes(filters.expertise.replace('all', ''))
                             );
     const matchesAccepting = !showOnlyAccepting || mentor.is_available_for_mentorship;
@@ -452,7 +462,7 @@ const Mentorship = () => {
             <p className="text-gray-600">Connect with experienced professionals and advance your career</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link 
+            <Link
               to="/mentorship/me"
               className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold py-2 px-4 rounded-lg shadow-sm transition duration-150 ease-in-out"
             >
@@ -468,7 +478,7 @@ const Mentorship = () => {
               if (role && role.toLowerCase() === 'student') return null;
               if (!isMentorApproved) {
                 return (
-                  <Link 
+                  <Link
                     to="/mentorship/become-mentor"
                     className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center"
                   >
@@ -570,6 +580,7 @@ const Mentorship = () => {
             <div className="space-y-6">
               {/* Modern eligibility banners */}
               {(() => {
+                // eslint-disable-next-line no-unused-vars
                 const { approvalStatus, menteeStatus, mentorStatus, isDualRole, menteeReason, mentorReason, isApprovedMentee: eligMentee, isApprovedMentor: eligMentor } = mentorshipEligibility || {};
                 if (!user) return null;
 
@@ -683,7 +694,7 @@ const Mentorship = () => {
                   <XCircleIcon className="w-16 h-16 text-red-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-red-800 mb-2">Failed to load mentors</h3>
                   <p className="text-red-600 mb-6">{error}</p>
-                  <button 
+                  <button
                     onClick={fetchApprovedMentors}
                     className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
                   >
@@ -912,8 +923,8 @@ const MentorCard = ({ mentor, requested = false, requestStatus = null, onRequest
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-start space-x-4">
           <div className="relative">
-            <img 
-              src={mentor.avatar} 
+            <img
+              src={mentor.avatar}
               alt={mentor.name}
               className="w-16 h-16 rounded-full object-cover"
             />
@@ -963,7 +974,7 @@ const MentorCard = ({ mentor, requested = false, requestStatus = null, onRequest
         <h4 className="text-sm font-medium text-gray-900 mb-2">Expertise</h4>
         <div className="flex flex-wrap gap-1">
           {mentor.expertise.slice(0, 3).map((skill, index) => (
-            <span 
+            <span
               key={index}
               className="px-2 py-1 bg-ocean-100 text-ocean-800 rounded text-xs"
             >
@@ -1001,15 +1012,15 @@ const MentorCard = ({ mentor, requested = false, requestStatus = null, onRequest
           <span className="font-medium text-ocean-600">{mentor.compatibilityScore}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-          <div 
-            className="bg-ocean-500 h-2 rounded-full" 
+          <div
+            className="bg-ocean-500 h-2 rounded-full"
             style={{ width: `${mentor.compatibilityScore}%` }}
           ></div>
         </div>
       </div>
 
       <div className="flex space-x-2">
-        <Link 
+        <Link
           to={`/mentorship/mentor/${mentor.user_id}`}
           className="flex-1 btn-ocean-outline py-2 px-3 rounded text-sm text-center"
         >

@@ -5,7 +5,7 @@
 /**
  * Sanitizes a profile update payload to ensure it only contains valid columns
  * and passes CHECK/FK constraints.
- * 
+ *
  * @param p Raw profile payload from form
  * @returns Sanitized payload with only allowed columns and valid values
  */
@@ -21,7 +21,7 @@ export function sanitizeProfilePayload(p: any) {
     location: p.location?.trim() || null,
     linkedin_url: p.linkedin_url?.trim() || null,
   };
-  
+
   // If avatar_url is present in the payload, include it
   if (p.avatar_url) {
     out.avatar_url = p.avatar_url;

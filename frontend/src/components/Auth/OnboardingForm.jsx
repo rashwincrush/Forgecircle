@@ -1,8 +1,8 @@
 import logger from '../../utils/logger';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
-import LoadingSpinner from '../common/LoadingSpinner';
+
 import { saveOnboardingDraft, loadOnboardingDraft, clearOnboardingDraft } from '../../utils/localDrafts';
 import { sanitizeProfilePayload } from '../../utils/payload';
 import { useDegreePrograms } from '../../hooks/useDegreePrograms';
@@ -116,7 +116,8 @@ export default function OnboardingForm() {
     if (hasBasicInfo && hasNotUsedGenie) {
       setShowProfileGenie(true);
     }
-  }, [form.first_name, form.last_name, form.graduation_year, form.department]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.first_name, form.last_name, form.graduation_year, form.department]); // intentionally omitting genieData and showProfileGenie
 
   const handleGenieComplete = (data) => {
     setGenieData(data);
@@ -216,16 +217,16 @@ export default function OnboardingForm() {
         .upsert({ ...payload, id: authData.user.id })
         .select()
         .maybeSingle();
-      
+
       if (error) {
         logger.error('Profile update error:', error);
         throw error;
       }
-      
+
       logger.log('Profile update result:', data);
       clearOnboardingDraft();
       setStatus({ state: 'done' });
-      
+
       // Wait a bit for the profile to be reflected in context, then redirect
       setTimeout(() => {
         navigate('/dashboard', { replace: true });

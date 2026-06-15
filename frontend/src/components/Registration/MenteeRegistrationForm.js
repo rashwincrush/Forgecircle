@@ -17,7 +17,7 @@ export default function MenteeRegistrationForm() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [isExistingMentee, setIsExistingMentee] = useState(false);
-  
+
   // Use refs to keep track of Supabase listeners to avoid duplicates
   const menteeListener = useRef(null);
 
@@ -30,18 +30,18 @@ export default function MenteeRegistrationForm() {
           setLoading(false);
           return;
         }
-        
+
         // Fetch mentee data and pre-fill form if exists
         const { data, error } = await supabase
           .from('mentee_profiles')
           .select('*')
           .eq('user_id', user.id)
           .single();
-          
+
         if (error && error.code !== 'PGRST116') { // PGRST116 is not found error
           logger.error('Error fetching mentee data:', error);
         }
-        
+
         if (data) {
           setIsExistingMentee(true);
           setFormData({
@@ -60,13 +60,14 @@ export default function MenteeRegistrationForm() {
         setLoading(false);
       }
     };
-    
+
     checkMenteeStatus();
-    
+
     // Cleanup function to remove any Supabase listeners when component unmounts
+    const listenerRef = menteeListener.current;
     return () => {
-      if (menteeListener.current) {
-        menteeListener.current.unsubscribe();
+      if (listenerRef) {
+        listenerRef.unsubscribe();
       }
     };
   }, []);
@@ -79,7 +80,7 @@ export default function MenteeRegistrationForm() {
       [name]: value
     }));
   };
-  
+
   // Handle array field changes (comma-separated values)
   const handleArrayChange = (e) => {
     const { name, value } = e.target;
@@ -94,13 +95,13 @@ export default function MenteeRegistrationForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         throw new Error('User not authenticated');
       }
-      
+
       const { error } = await supabase
         .from('mentee_profiles')
         .upsert([
@@ -109,9 +110,9 @@ export default function MenteeRegistrationForm() {
             ...formData
           }
         ]);
-        
+
       if (error) throw error;
-      
+
       // Show success notification
       if (isExistingMentee) {
         toast.success('Mentee profile updated successfully!');
@@ -119,12 +120,12 @@ export default function MenteeRegistrationForm() {
         toast.success('Mentee profile created successfully!');
         setIsExistingMentee(true);
       }
-      
+
       setSuccess(true);
-      
+
       // Reset success after a delay
       setTimeout(() => setSuccess(false), 3000);
-      
+
     } catch (error) {
       setError(error.message);
       toast.error(`Error: ${error.message}`);
@@ -162,7 +163,7 @@ export default function MenteeRegistrationForm() {
               required
             ></textarea>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="areas_seeking_mentorship">
               Areas Seeking Mentorship (comma-separated)
@@ -179,7 +180,7 @@ export default function MenteeRegistrationForm() {
             ></textarea>
             <p className="text-sm text-gray-500 mt-1">Enter multiple items separated by commas</p>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="specific_skills_to_develop">
               Specific Skills to Develop (comma-separated)
@@ -196,7 +197,7 @@ export default function MenteeRegistrationForm() {
             ></textarea>
             <p className="text-sm text-gray-500 mt-1">Enter multiple skills separated by commas</p>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="preferred_mentor_characteristics">
               Preferred Mentor Characteristics (comma-separated)
@@ -213,7 +214,7 @@ export default function MenteeRegistrationForm() {
             ></textarea>
             <p className="text-sm text-gray-500 mt-1">Enter multiple characteristics separated by commas</p>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="time_commitment_available">
               Time Commitment Available
@@ -234,7 +235,7 @@ export default function MenteeRegistrationForm() {
               <option value="As needed">As needed</option>
             </select>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="preferred_communication_method">
               Preferred Communication Methods (comma-separated)
@@ -250,7 +251,7 @@ export default function MenteeRegistrationForm() {
             ></textarea>
             <p className="text-sm text-gray-500 mt-1">Enter multiple methods separated by commas</p>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="statement_of_expectations">
               Brief Statement of Expectations
@@ -265,13 +266,13 @@ export default function MenteeRegistrationForm() {
               required
             ></textarea>
           </div>
-          
+
           {error && (
             <div className="mb-4 text-red-500">
               {error}
             </div>
           )}
-          
+
           <button
             type="submit"
             className="w-full bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-200"

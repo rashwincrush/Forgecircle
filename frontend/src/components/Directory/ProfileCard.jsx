@@ -5,11 +5,7 @@ import { formatBatchLabel } from '../../utils/batchYear';
 import {
   MapPinIcon,
   AcademicCapIcon,
-  ChatBubbleOvalLeftEllipsisIcon,
-  ShareIcon,
-  UserMinusIcon,
   CheckBadgeIcon,
-  UserPlusIcon,
 } from '@heroicons/react/24/outline';
 
 function Chip({ icon: Icon, children }) {
@@ -51,6 +47,7 @@ export default function ProfileCard({
   // Resolve avatar src: prefer prop from hook, fallback to profile data, then default
   const avatarSrc = avatarUrl || avatar_url || '/default-avatar.svg';
 
+  // eslint-disable-next-line no-unused-vars
   const jobLine = [current_job_title, company_name].filter(Boolean).join(' at ');
 
   return (

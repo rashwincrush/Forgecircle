@@ -34,7 +34,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [savingFeedback, setSavingFeedback] = useState(false);
-  
+
   const [feedback, setFeedback] = useState({
     mentorFeedback: '',
     mentorRating: 5,
@@ -43,7 +43,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
     menteeRating: 5,
     menteeTopics: '',
   });
-  
+
   const [completedSession, setCompletedSession] = useState(null);
   const [isCompleting, setIsCompleting] = useState(false);
 
@@ -78,10 +78,10 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
 
   const handleCompleteSession = async () => {
     if (!mentorshipRequest?.id) return;
-    
+
     setIsCompleting(true);
     setError('');
-    
+
     try {
       const { data, error } = await supabase.rpc('create_session_history_from_request', {
         p_mentorship_request_id: mentorshipRequest.id,
@@ -92,7 +92,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
 
       setCompletedSession({ id: data });
       toast.success('Session marked as completed');
-      
+
       // Refresh the session history
       if (onClose) onClose();
     } catch (err) {
@@ -105,13 +105,13 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
 
   const handleSaveFeedback = async () => {
     if (!completedSession?.id) return;
-    
+
     setSavingFeedback(true);
     setError('');
-    
+
     try {
       const isMentor = user?.id === mentorshipRequest?.mentor_id;
-      
+
       const { data, error } = await supabase.rpc('update_session_feedback', {
         p_session_history_id: completedSession.id,
         p_mentor_feedback: isMentor ? feedback.mentorFeedback : null,
@@ -125,7 +125,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
       if (error) throw error;
 
       toast.success('Feedback saved successfully');
-      
+
       // Update local state
       setCompletedSession(prev => ({
         ...prev,
@@ -168,11 +168,11 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant="h6">Session Details</Typography>
           {isCompleted && (
-            <Chip 
-              icon={<CheckIcon />} 
-              label="Completed" 
-              color="success" 
-              size="small" 
+            <Chip
+              icon={<CheckIcon />}
+              label="Completed"
+              color="success"
+              size="small"
             />
           )}
         </Box>
@@ -184,21 +184,21 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 2 }}>
               Session Information
             </Typography>
-            
+
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
               <CalendarIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
               <Typography variant="body2" color="textSecondary">
                 {formatDateTime(mentorshipRequest?.scheduled_start_time)}
               </Typography>
             </Box>
-            
+
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
               <TimeIcon sx={{ mr: 1, fontSize: 20, color: 'text.secondary' }} />
               <Typography variant="body2" color="textSecondary">
                 Duration: {mentorshipRequest?.duration_minutes || 30} minutes
               </Typography>
             </Box>
-            
+
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
               <Typography variant="body2" color="textSecondary">
                 Mentor: {mentorshipRequest?.mentor?.full_name || 'Mentor'}
@@ -219,7 +219,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 2 }}>
               Meeting Link
             </Typography>
-            
+
             {meetingUrl ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <TextField
@@ -288,14 +288,14 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 2 }}>
                 Session Feedback
               </Typography>
-              
+
               {/* Mentor Feedback */}
               {isMentor && (
                 <Box sx={{ mb: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
                   <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 'bold' }}>
                     Your Feedback (as Mentor)
                   </Typography>
-                  
+
                   <Box sx={{ mb: 2 }}>
                     <Typography variant="body2" sx={{ mb: 1 }}>Rating:</Typography>
                     <Rating
@@ -303,7 +303,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                       onChange={(e, newValue) => setFeedback({ ...feedback, mentorRating: newValue })}
                     />
                   </Box>
-                  
+
                   <TextField
                     fullWidth
                     label="Feedback"
@@ -313,7 +313,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                     onChange={(e) => setFeedback({ ...feedback, mentorFeedback: e.target.value })}
                     sx={{ mb: 2 }}
                   />
-                  
+
                   <TextField
                     fullWidth
                     label="Topics Discussed (comma-separated)"
@@ -323,14 +323,14 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                   />
                 </Box>
               )}
-              
+
               {/* Mentee Feedback */}
               {isMentee && (
                 <Box sx={{ mb: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
                   <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 'bold' }}>
                     Your Feedback (as Mentee)
                   </Typography>
-                  
+
                   <Box sx={{ mb: 2 }}>
                     <Typography variant="body2" sx={{ mb: 1 }}>Rating:</Typography>
                     <Rating
@@ -338,7 +338,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                       onChange={(e, newValue) => setFeedback({ ...feedback, menteeRating: newValue })}
                     />
                   </Box>
-                  
+
                   <TextField
                     fullWidth
                     label="Feedback"
@@ -348,7 +348,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                     onChange={(e) => setFeedback({ ...feedback, menteeFeedback: e.target.value })}
                     sx={{ mb: 2 }}
                   />
-                  
+
                   <TextField
                     fullWidth
                     label="Topics Discussed (comma-separated)"
@@ -358,7 +358,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                   />
                 </Box>
               )}
-              
+
               {/* Show other party's feedback if available */}
               {isMentor && completedSession?.mentee_feedback && (
                 <Box sx={{ mb: 3, p: 2, bgcolor: 'blue.50', borderRadius: 1 }}>
@@ -378,7 +378,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                   )}
                 </Box>
               )}
-              
+
               {isMentee && completedSession?.mentor_feedback && (
                 <Box sx={{ mb: 3, p: 2, bgcolor: 'blue.50', borderRadius: 1 }}>
                   <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 'bold' }}>
@@ -397,7 +397,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                   )}
                 </Box>
               )}
-              
+
               <Button
                 variant="contained"
                 onClick={handleSaveFeedback}

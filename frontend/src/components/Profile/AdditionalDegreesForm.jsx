@@ -8,7 +8,9 @@ import { useProfileDegrees } from '../../hooks/useProfileDegrees';
 
 export default function AdditionalDegreesForm() {
   const {
+    // eslint-disable-next-line no-unused-vars
     degrees,
+    // eslint-disable-next-line no-unused-vars
     primaryDegree,
     additionalDegrees,
     isLoading,
@@ -17,6 +19,7 @@ export default function AdditionalDegreesForm() {
     addDegree,
     updateDegree,
     deleteDegree,
+    // eslint-disable-next-line no-unused-vars
     setPrimaryDegree,
   } = useProfileDegrees();
 
@@ -134,7 +137,7 @@ export default function AdditionalDegreesForm() {
       {isAdding && (
         <div className="border-t border-gray-200 pt-3 mt-3 space-y-4">
           <h3 className="text-sm font-medium text-gray-700">Add another degree</h3>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">

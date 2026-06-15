@@ -157,8 +157,8 @@ function CheckItem({ label, ok, detail }) {
         <XCircle className="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0" />
       )}
       <div>
-        <span className={ok ? 'text-gray-700' : 'text-gray-400'}>{label}</span>
-        {detail && <span className="text-gray-400 text-xs ml-1">({detail})</span>}
+        <span className={ok ? 'text-gray-700' : 'text-gray-600'}>{label}</span>
+        {detail && <span className="text-gray-500 text-xs ml-1">({detail})</span>}
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onAppro
           (isApproving
             ? 'bg-green-100 text-green-700 cursor-wait'
             : canApprove
-            ? 'bg-green-600 text-white hover:bg-green-700 active:bg-green-800 shadow-sm'
+            ? 'bg-green-700 text-white hover:bg-green-800 active:bg-green-900 shadow-sm'
             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
           )}
       >
@@ -437,7 +437,7 @@ const AdminMentorApprovals = () => {
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
-                  <span className={'ml-0.5 text-xs font-bold ' + (isActive ? 'text-ocean-600' : 'text-gray-400')}>
+                  <span className={'ml-0.5 text-xs font-bold ' + (isActive ? 'text-ocean-600' : 'text-gray-600')}>
                     {count}
                   </span>
                 </button>
@@ -510,8 +510,8 @@ const AdminMentorApprovals = () => {
             {/* Left: Queue */}
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1 mb-1">
-                <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Queue</p>
-                <p className="text-xs text-gray-400">{filteredQueue.length} item{filteredQueue.length !== 1 ? 's' : ''}</p>
+                <p className="text-xs font-medium text-gray-600 uppercase tracking-wider">Queue</p>
+                <p className="text-xs text-gray-600">{filteredQueue.length} item{filteredQueue.length !== 1 ? 's' : ''}</p>
               </div>
               {filteredQueue.map((row) => {
                 const a = row.applicant || {};
@@ -543,7 +543,7 @@ const AdminMentorApprovals = () => {
                         <span className={'text-sm font-medium truncate ' + (isSelected ? 'text-ocean-700' : 'text-gray-900')}>
                           {name}
                         </span>
-                        <span className="text-[10px] text-gray-400 flex-shrink-0 font-medium tabular-nums">
+                        <span className="text-[10px] text-gray-600 flex-shrink-0 font-medium tabular-nums">
                           {formatWaitingTime(row.created_at)}
                         </span>
                       </div>
@@ -571,7 +571,7 @@ const AdminMentorApprovals = () => {
                             </span>
                           ))}
                           {row.expertise.length > 2 && (
-                            <span className="text-[10px] text-gray-400 self-center">+{row.expertise.length - 2}</span>
+                            <span className="text-[10px] text-gray-600 self-center">+{row.expertise.length - 2}</span>
                           )}
                         </div>
                       )}

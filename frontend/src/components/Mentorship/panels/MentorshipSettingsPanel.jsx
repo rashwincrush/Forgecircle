@@ -113,7 +113,7 @@ export default function MentorshipSettingsPanel({ mode }) {
       setIsSaving(false);
     }
   };
-  
+
   const renderStudentRestrictionCard = () => (
     <div className="bg-white rounded-lg border border-red-100 p-6 shadow-sm">
       <div className="flex items-start gap-3">
@@ -176,12 +176,12 @@ export default function MentorshipSettingsPanel({ mode }) {
       </div>
     );
   }
-  
+
   // Mentee settings
   if (isMenteeMode) {
     return <MenteeSettingsPanel userId={user?.id} />;
   }
-  
+
   // Default: show both options
   return (
     <div className="space-y-6">

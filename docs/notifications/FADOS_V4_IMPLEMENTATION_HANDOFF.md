@@ -178,7 +178,7 @@
 
 | Variable | Required For | Where to Set |
 |----------|-------------|-------------|
-| `TELEGRAM_BOT_TOKEN` | Telegram notifications | Supabase Edge Function secrets |
+| `TELEGRAM_BOT_TOKEN` | Telegram notifications | ✅ Set in `supabase/functions/.env` + production secrets |
 | `CRON_SECRET` | Cron-only edge function auth | Supabase Edge Function secrets + cron job headers |
 | `RESEND_API_KEY` | Email sending | Already configured |
 | `RESEND_WEBHOOK_SECRET` | Webhook verification | Already configured |
@@ -211,7 +211,7 @@
 ### Manual Tests Required Before Production
 
 - [ ] Run `supabase migrations up` on staging
-- [ ] Set `TELEGRAM_BOT_TOKEN` in Supabase Edge Function secrets
+- [x] Set `TELEGRAM_BOT_TOKEN` in Supabase Edge Function secrets (local `.env` done, production: use Dashboard)
 - [ ] Set `CRON_SECRET` in Supabase Edge Function secrets
 - [ ] Update cron job `x-cron-secret` header with actual secret
 - [ ] Test Telegram bot `/start` flow with real Telegram account

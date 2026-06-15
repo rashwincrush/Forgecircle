@@ -90,7 +90,7 @@ export default function MyRequestsPage() {
         {['all', 'pending', 'accepted', 'rejected', 'cancelled_by_user'].map((status) => {
           const count = status === 'all' ? requests.length : requests.filter((r) => r.status === status).length;
           const isActive = statusFilter === status;
-          
+
           return (
             <button
               key={status}
@@ -165,7 +165,7 @@ export default function MyRequestsPage() {
                   {/* Avatar */}
                   <img
                     src={request.mentor_avatar || '/default-avatar.svg'}
-                    alt={`${request.mentor_full_name}'s profile picture`}
+                    alt={request.mentor_full_name ? `${request.mentor_full_name}'s profile picture` : 'Mentor avatar'}
                     className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                   />
 

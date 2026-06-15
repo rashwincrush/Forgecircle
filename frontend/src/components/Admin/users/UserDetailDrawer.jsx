@@ -29,6 +29,7 @@ export default function UserDetailDrawer({
   const isSelf = currentUserId && user.id === currentUserId;
   const isDeleted = !!user.is_deleted;
   const isActive = user.is_active !== false;
+  // eslint-disable-next-line no-unused-vars
   const mentorStatus = (user.mentor_profile_status || user.mentor_status || 'pending').toLowerCase();
   const hasPendingMentorRequest =
     Boolean(user.mentor_profile_status && user.mentor_profile_status.toLowerCase() === 'pending');
@@ -52,6 +53,7 @@ export default function UserDetailDrawer({
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const isDisabled = (key) => pendingAction === key || pendingAction !== null;
 
   return (

@@ -16,10 +16,10 @@ export const supabase = (() => {
   if (process.env.NODE_ENV === 'development') {
     delete window.__sb__;
   }
-  
+
   // guard against HMR/rehydration multipliers
   if (window.__sb__) return window.__sb__;
-  
+
   const client = createClient(supabaseUrl, supabaseKey, {
     auth: {
       autoRefreshToken: true,
@@ -32,10 +32,10 @@ export const supabase = (() => {
       },
     }
   });
-  
+
   // Store the client as a singleton
   window.__sb__ = client;
-  
+
   return client;
 })();
 
@@ -97,7 +97,7 @@ export function getOrCreateChannel(name) {
       refCount: 0
     };
   }
-  
+
   _channelRegistry[name].refCount++;
   return _channelRegistry[name].channel;
 }
@@ -227,21 +227,21 @@ export function waitForRealtimeReady(timeoutMs = 4000) {
  */
 export const RealtimeProvider = ({ children }) => {
   const [isReady, setReady] = useState(false);
-  
+
   useEffect(() => {
     const channelName = 'system-status';
     const channel = ensureChannelSubscribed(channelName);
-    
+
     if (_channelRegistry[channelName]?.subscribed) {
       setReady(true);
     }
-    
+
     // Cleanup function - note we don't actually unsubscribe or remove the channel
     // We just decrement the reference count
     return () => {
       if (_channelRegistry[channelName]) {
         _channelRegistry[channelName].refCount--;
-        
+
         // Only actually clean up if no components are using this channel
         if (_channelRegistry[channelName].refCount <= 0) {
           logger.info(`No more refs to ${channelName}, cleaning up`);
@@ -296,17 +296,17 @@ export function checkRealtimeConnection() {
         resolve();
         return;
       }
-      
+
       // Otherwise set up the channel and wait for subscription
       const channel = ensureChannelSubscribed('system-status');
-      
+
       // Set a reasonable timeout
       const timeout = setTimeout(() => {
         logger.warn('Realtime connection check timed out after 5 seconds');
         // Resolve anyway to prevent blocking UI
         resolve();
       }, 5000);
-      
+
       // Check for subscription status
       const checkInterval = setInterval(() => {
         if (_channelRegistry['system-status']?.subscribed) {
@@ -336,41 +336,41 @@ export const mapOAuthToProfileData = (provider, userData) => {
   const userMetadata = userData?.user_metadata || {};
   const appMetadata = userData?.app_metadata || {};
   const mappedData = {};
-  
+
   // Common fields across providers
   if (userMetadata.full_name) mappedData.full_name = userMetadata.full_name;
   if (userMetadata.email) mappedData.email = userMetadata.email;
   if (userMetadata.avatar_url) mappedData.avatar_url = userMetadata.avatar_url;
-  
+
   // Provider-specific mapping
   if (provider === 'google') {
     // Map Google profile data
     if (userMetadata.name) mappedData.full_name = userMetadata.name;
     if (userMetadata.email) mappedData.email = userMetadata.email;
     if (userMetadata.picture) mappedData.avatar_url = userMetadata.picture;
-    
+
     // Parse name into components if available
     if (userMetadata.given_name) mappedData.first_name = userMetadata.given_name;
     if (userMetadata.family_name) mappedData.last_name = userMetadata.family_name;
-  } 
+  }
   else if (provider === 'linkedin') {
     // Map LinkedIn profile data
     if (userMetadata.name) mappedData.full_name = userMetadata.name;
     if (userMetadata.email) mappedData.email = userMetadata.email;
     if (userMetadata.picture) mappedData.avatar_url = userMetadata.picture;
-    
+
     // LinkedIn may provide these separately
     if (userMetadata.given_name) mappedData.first_name = userMetadata.given_name;
     if (userMetadata.family_name) mappedData.last_name = userMetadata.family_name;
-    
+
     // Professional data if available
     if (userMetadata.headline) mappedData.job_title = userMetadata.headline;
     if (userMetadata.linkedInUrl) mappedData.linkedin_url = userMetadata.linkedInUrl;
   }
-  
+
   // Dev-only informational log (redacted, no-op in prod)
   logger.info(`OAuth profile data mapped from ${provider}`);
-  
+
   return mappedData;
 };
 
@@ -380,21 +380,21 @@ export const signInWithEmail = async (email, password, otpCode = null) => {
     email,
     password,
   };
-  
+
   // Add OTP code if provided (for 2FA)
   if (otpCode) {
     params.options = {
       twoFactorToken: otpCode
     };
   }
-  
+
   const { data, error } = await supabase.auth.signInWithPassword(params);
-  
+
   // Check if 2FA is required
   if (error?.message?.includes('two-factor')) {
     return { data, error, requiresTwoFactor: true };
   }
-  
+
   return { data, error };
 };
 
@@ -424,11 +424,11 @@ export const signInWithGoogle = async () => {
       // This will help with profile creation
       meta: {
         provider_name: 'google',
-        provider_type: 'oauth' 
+        provider_type: 'oauth'
       }
     },
   });
-  
+
   return { data, error };
 };
 
@@ -446,7 +446,7 @@ export const signInWithLinkedIn = async () => {
       }
     },
   });
-  
+
   return { data, error };
 };
 
@@ -486,11 +486,11 @@ export const fetchProfile = async (id) => {
 export const updateProfile = async (id, updates) => {
   // Clean updates object by removing null/undefined and converting empty strings for numbers to null
   const cleanUpdates = {};
-  
+
   Object.entries(updates).forEach(([key, value]) => {
     // Skip null/undefined values
     if (value === null || value === undefined) return;
-    
+
     // Handle empty strings for numeric fields
     if (value === '' && ['graduation_year', 'expected_graduation_year', 'mentorship_experience_years'].includes(key)) {
       cleanUpdates[key] = null;
@@ -498,10 +498,10 @@ export const updateProfile = async (id, updates) => {
       cleanUpdates[key] = value;
     }
   });
-  
+
   // Set updated_at timestamp
   cleanUpdates.updated_at = new Date().toISOString();
-  
+
   const { data, error } = await supabase
     .from('profiles')
     .update(cleanUpdates)
@@ -667,7 +667,7 @@ export const fetchMessages = async (conversationId) => {
     .select('*')
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: true });
-    
+
   return { data, error };
 };
 
@@ -678,7 +678,7 @@ export const sendMessage = async (messageData) => {
     .insert([messageData])
     .select()
     .single();
-  
+
   if (!error && messageData.conversation_id) {
     // Update conversation's last_message_at timestamp
     await supabase
@@ -686,7 +686,7 @@ export const sendMessage = async (messageData) => {
       .update({ last_message_at: new Date().toISOString() })
       .eq('id', messageData.conversation_id);
   }
-  
+
   return { data, error };
 };
 
@@ -708,7 +708,7 @@ export const markConversationMessagesAsRead = async (conversationId, userId) => 
     .neq('sender_id', userId) // Only mark messages sent by the other user
     .is('read_at', null) // Only mark unread messages
     .select();
-    
+
   return { data, error };
 };
 
@@ -718,27 +718,27 @@ export const getUnreadMessageCount = async (userId) => {
     .select('*', { count: 'exact', head: true })
     .neq('sender_id', userId)
     .is('read_at', null);
-    
+
   return { count: count || 0, error };
 };
 
 // Functions for file uploads in messages
 export const uploadMessageAttachment = async (file, userId) => {
   const fileName = `${userId}/${Date.now()}-${file.name}`;
-  
+
   const { data, error } = await supabase.storage
     .from('message_attachments')
     .upload(fileName, file);
-    
+
   if (error) {
     return { data: null, error };
   }
-  
+
   // Get public URL
   const { data: publicUrlData } = supabase.storage
     .from('message_attachments')
     .getPublicUrl(fileName);
-    
+
   return { data: { path: fileName, url: publicUrlData.publicUrl }, error: null };
 };
 
@@ -1306,7 +1306,7 @@ export const uploadGroupAvatar = async (file, groupId) => {
     const fileExt = file.name.split('.').pop();
     const filePath = `${groupId}/avatar.${fileExt}`;
     const bucketName = 'group_avatars';
-    
+
     const { error: uploadError } = await supabase.storage
       .from(bucketName)
       .upload(filePath, file, {
@@ -1314,21 +1314,21 @@ export const uploadGroupAvatar = async (file, groupId) => {
         upsert: false,
         contentType: file.type || 'image/png',
       });
-      
+
     if (uploadError) {
       logger.error('Upload error:', uploadError);
       return { error: uploadError };
     }
-    
+
     const { data: urlData } = supabase.storage
       .from(bucketName)
       .getPublicUrl(filePath);
-      
+
     // Update group with new avatar URL
     const { data, error } = await updateGroupDetails(groupId, {
       group_avatar_url: urlData.publicUrl
     });
-    
+
     return { data, error, url: urlData.publicUrl };
   } catch (err) {
     logger.error('Error in uploadGroupAvatar:', err);
@@ -1413,18 +1413,18 @@ export const checkConnectionStatus = async (currentUserId, peerId) => {
   if (!currentUserId || !peerId || currentUserId === peerId) {
     return false;
   }
-  
+
   try {
     // Try RPC function first (most efficient)
     const { data, error } = await supabase.rpc('are_users_connected', {
       a: currentUserId,
       b: peerId
     });
-    
+
     if (!error && data !== null) {
       return data;
     }
-    
+
     // Fallback: direct query if RPC not available
     const { data: connection, error: connError } = await supabase
       .from('connections')
@@ -1432,12 +1432,12 @@ export const checkConnectionStatus = async (currentUserId, peerId) => {
       .or(`and(requester_id.eq.${currentUserId},recipient_id.eq.${peerId}),and(requester_id.eq.${peerId},recipient_id.eq.${currentUserId})`)
       .in('status', ['accepted', 'connected'])
       .maybeSingle();
-    
+
     if (connError) {
       logger.error('Error checking connection status:', connError);
       return false;
     }
-    
+
     return !!connection;
   } catch (err) {
     logger.error('Error in checkConnectionStatus:', err);

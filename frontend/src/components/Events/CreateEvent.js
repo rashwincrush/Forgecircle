@@ -1,19 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDate } from '../../utils/dateUtils';
+
 import logger from '../../utils/logger';
-import { 
+import {
   PhotoIcon,
-  CalendarIcon,
-  MapPinIcon,
   VideoCameraIcon,
   BuildingOfficeIcon,
-  UserGroupIcon,
-  CurrencyRupeeIcon,
-  ClockIcon,
-  DocumentTextIcon,
-  TagIcon,
-  ExclamationTriangleIcon,
   ArrowLeftIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
@@ -137,7 +129,7 @@ const CreateEvent = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
@@ -154,12 +146,14 @@ const CreateEvent = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleAgendaChange = (index, field, value) => {
     const newAgenda = [...formData.agenda];
     newAgenda[index][field] = value;
     setFormData(prev => ({ ...prev, agenda: newAgenda }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const addAgendaItem = () => {
     setFormData(prev => ({
       ...prev,
@@ -167,6 +161,7 @@ const CreateEvent = () => {
     }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const removeAgendaItem = (index) => {
     if (formData.agenda.length > 1) {
       const newAgenda = formData.agenda.filter((_, i) => i !== index);
@@ -174,12 +169,14 @@ const CreateEvent = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleListChange = (field, index, value) => {
     const newList = [...formData[field]];
     newList[index] = value;
     setFormData(prev => ({ ...prev, [field]: newList }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const addListItem = (field) => {
     setFormData(prev => ({
       ...prev,
@@ -187,6 +184,7 @@ const CreateEvent = () => {
     }));
   };
 
+  // eslint-disable-next-line no-unused-vars
   const removeListItem = (field, index) => {
     if (formData[field].length > 1) {
       const newList = formData[field].filter((_, i) => i !== index);
@@ -251,7 +249,7 @@ const CreateEvent = () => {
       if (formData.startTime && formData.endTime) {
         const [startHours, startMinutes] = formData.startTime.split(':').map(Number);
         const [endHours, endMinutes] = formData.endTime.split(':').map(Number);
-        
+
         if (startHours > endHours || (startHours === endHours && startMinutes >= endMinutes)) {
           newErrors.endTime = 'End time must be after start time';
         }
@@ -321,7 +319,7 @@ const CreateEvent = () => {
         } else {
           errorMessage = `Please fix ${errorList.length} errors marked in the form`;
         }
-        
+
         logger.log('handleSubmit: Form validation failed. Errors:', JSON.stringify(newErrors));
         toast.error(errorMessage);
         return;
@@ -337,12 +335,12 @@ const CreateEvent = () => {
       const startDate = new Date(formData.date);
       const [startHours, startMinutes] = formData.startTime.split(':').map(Number);
       const [endHours, endMinutes] = formData.endTime.split(':').map(Number);
-      
+
       // Set the time components
       startDate.setHours(startHours, startMinutes, 0, 0);
       const endDate = new Date(startDate);
       endDate.setHours(endHours, endMinutes, 0, 0);
-      
+
       const eventData = {
         title: formData.title,
         description: formData.description,
@@ -379,7 +377,7 @@ const CreateEvent = () => {
         // Legacy user_id used elsewhere in analytics
         user_id: user.id,
       };
-      
+
       logger.log('Submitting event data to Supabase:', eventData);
       const { data: row, error: insertError } = await supabase
         .from('events')
@@ -535,7 +533,7 @@ const CreateEvent = () => {
         <div id="section-basics" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Basic Information</h2>
           <p className="text-sm text-gray-500 mb-4">What is this event about?</p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -656,7 +654,7 @@ const CreateEvent = () => {
         <div id="section-schedule" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Schedule</h2>
           <p className="text-sm text-gray-500 mb-4">When does the event take place?</p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -716,7 +714,7 @@ const CreateEvent = () => {
         <div id="section-location" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Location</h2>
           <p className="text-sm text-gray-500 mb-4">Where will the event be held?</p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -775,7 +773,7 @@ const CreateEvent = () => {
         <div id="section-attendance" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Attendance</h2>
           <p className="text-sm text-gray-500 mb-4">Who can attend and how much does it cost?</p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -891,7 +889,7 @@ const CreateEvent = () => {
         <div id="section-media" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Media</h2>
           <p className="text-sm text-gray-500 mb-4">Add a cover image. Ideal aspect ratio is 16:9.</p>
-          
+
           <div className="space-y-4">
             <div className="flex items-center justify-center w-full">
               <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
@@ -912,12 +910,12 @@ const CreateEvent = () => {
                 />
               </label>
             </div>
-            
+
             {previewImage && (
               <div className="mt-4">
-                <img 
-                  src={previewImage} 
-                  alt="Preview" 
+                <img
+                  src={previewImage}
+                  alt="Preview"
                   className="w-full h-40 object-cover rounded-lg"
                 />
               </div>
@@ -929,7 +927,7 @@ const CreateEvent = () => {
         <div id="section-organizer" className="glass-card rounded-lg p-6 scroll-mt-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1">Organizer</h2>
           <p className="text-sm text-gray-500 mb-4">Who is responsible for this event?</p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

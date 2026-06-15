@@ -26,6 +26,7 @@ export default function ToneAssistant({
   placeholder = 'Write your message…',
   rows = 5,
   className = '',
+  ariaLabel = 'Type a message',
 }) {
   const { user } = useAuth();
   const [tone, setTone] = useState('professional');
@@ -71,6 +72,7 @@ export default function ToneAssistant({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
+        aria-label={ariaLabel}
         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
       />
 

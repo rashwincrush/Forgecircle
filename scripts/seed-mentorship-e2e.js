@@ -198,6 +198,8 @@ async function cleanupExistingTestData() {
   // @forgecircle.in test accounts — safe to fully delete and recreate
   const testEmails = [
     'mentor.pending@forgecircle.in',
+    'mentor.pending2@forgecircle.in',
+    'mentor.pending3@forgecircle.in',
     'mentor.rejected@forgecircle.in',
     'mentor.approved@forgecircle.in',
     'mentor.capacity@forgecircle.in',
@@ -307,6 +309,52 @@ async function seed() {
       max_mentees: 3,
     });
     accounts.mentorPending = { id: mentorPendingId, email: 'mentor.pending@forgecircle.in' };
+  }
+
+  // 6b. Second Pending Mentor (for audit test — won't be approved by other tests)
+  const mentorPending2Id = await createAuthUser('mentor.pending2@forgecircle.in', { full_name: 'Pending Mentor Two' });
+  if (mentorPending2Id) {
+    await ensureProfile(mentorPending2Id, {
+      email: 'mentor.pending2@forgecircle.in',
+      role: 'alumni',
+      approval_status: 'approved',
+      is_approved: true,
+      is_active: true,
+      full_name: 'Pending Mentor Two',
+      company_name: 'Applicant Corp II',
+      current_job_title: 'Designer',
+      primary_role: 'alumni',
+    });
+    await upsertMentorProfile(mentorPending2Id, {
+      status: 'pending',
+      mentoring_statement: 'Also eager to mentor.',
+      expertise: ['UX', 'Research'],
+      max_mentees: 3,
+    });
+    accounts.mentorPending2 = { id: mentorPending2Id, email: 'mentor.pending2@forgecircle.in' };
+  }
+
+  // 6c. Third Pending Mentor (extra buffer for sequential approve/reject/audit tests)
+  const mentorPending3Id = await createAuthUser('mentor.pending3@forgecircle.in', { full_name: 'Pending Mentor Three' });
+  if (mentorPending3Id) {
+    await ensureProfile(mentorPending3Id, {
+      email: 'mentor.pending3@forgecircle.in',
+      role: 'alumni',
+      approval_status: 'approved',
+      is_approved: true,
+      is_active: true,
+      full_name: 'Pending Mentor Three',
+      company_name: 'Applicant Corp III',
+      current_job_title: 'Manager',
+      primary_role: 'alumni',
+    });
+    await upsertMentorProfile(mentorPending3Id, {
+      status: 'pending',
+      mentoring_statement: 'Ready to guide.',
+      expertise: ['Management', 'Strategy'],
+      max_mentees: 2,
+    });
+    accounts.mentorPending3 = { id: mentorPending3Id, email: 'mentor.pending3@forgecircle.in' };
   }
 
   // 7. Mentor Rejected
@@ -492,6 +540,17 @@ async function seed() {
     }
   }
 
+  // Dual → Capacity Mentor (pending) — extra request so capacity test always has data
+  if (accounts.dual && accounts.mentorCapacity) {
+    const req = await createMentorshipRequest(
+      accounts.dual.id,
+      accounts.mentorCapacity.id,
+      'pending',
+      { message: 'Request for capacity mentor', goals: 'Leadership guidance' }
+    );
+    if (req) console.log('  Created: dual → capacity mentor (pending)');
+  }
+
   // Alumni Mentee → Unavailable Mentor (pending) x2
   if (alumniMentee && accounts.mentorUnavailable) {
     for (let i = 0; i < 2; i++) {
@@ -574,6 +633,19 @@ async function seed() {
       }
     );
     if (studentCompletedSession) console.log('  Created: completed session with feedback (student mentee)');
+
+    // Completed session WITHOUT feedback (for feedback button tests)
+    const noFeedbackSession = await createSessionHistory(
+      accounts.mentorApproved.id,
+      studentMentee.id,
+      mentorStudentReq.id,
+      {
+        scheduled_start_time: new Date(Date.now() - 1209600000).toISOString(),
+        scheduled_end_time: new Date(Date.now() - 1209600000 + 3600000).toISOString(),
+        session_status: 'completed',
+      }
+    );
+    if (noFeedbackSession) console.log('  Created: completed session without feedback (for feedback tests)');
   }
 
   if (activeRelationship && accounts.dual && accounts.mentorApproved) {
@@ -645,6 +717,8 @@ async function seed() {
   console.log('  forgeashtech@gmail.com              (Student, approved mentee)');
   console.log('  forgeash320@gmail.com               (Alumni, approved mentee)');
   console.log('  mentor.pending@forgecircle.in       (Alumni, pending mentor applicant)');
+  console.log('  mentor.pending2@forgecircle.in      (Alumni, pending mentor applicant 2)');
+  console.log('  mentor.pending3@forgecircle.in      (Alumni, pending mentor applicant 3)');
   console.log('  mentor.rejected@forgecircle.in      (Alumni, rejected mentor applicant)');
   console.log('  mentor.approved@forgecircle.in      (Alumni, approved available mentor)');
   console.log('  mentor.capacity@forgecircle.in      (Alumni, approved mentor at capacity)');

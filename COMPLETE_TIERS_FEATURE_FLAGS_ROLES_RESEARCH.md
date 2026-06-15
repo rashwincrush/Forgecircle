@@ -20,6 +20,22 @@ This repository (Alumni-Standalone-CLEAN-RESCUE) implements a **role-based acces
 
 ---
 
+## Module-Specific Deep Dives
+
+For detailed research on each module, see:
+
+| Module | File |
+|--------|------|
+| **Groups & Chapters** | `GROUPS_RESEARCH_COMPLETE.md` |
+| **Mentorship** | `MENTORSHIP_RESEARCH_COMPLETE.md` |
+| **Job Portal** | `JOB_PORTAL_RESEARCH_COMPLETE.md` |
+| **Events** | `EVENTS_RESEARCH_COMPLETE.md` |
+| **Alumni Giving** | `ALUMNI_GIVING_RESEARCH_COMPLETE.md` |
+| **Admin Console** | `ADMIN_CONSOLE_RESEARCH_COMPLETE.md` |
+| **Messaging & News** | `MESSAGING_NEWS_RESEARCH_COMPLETE.md` |
+
+---
+
 ## 2. User Roles & Hierarchy
 
 ### 2.1 Application Roles (app_role_enum)
@@ -577,17 +593,52 @@ Multiple RPCs enforce feature flags at the database level:
 ## 12. ClaimSafety Checkpoint
 
 ```
-Status:         proven (for roles, flags, modules, permissions)
-                assumed (for tier enforcement absence)
-                unknown (for runtime flag toggling, role_permissions usage)
-Allowed claim:  The system has 5 roles, 34 feature flags, 13 modules, and
-                a frontend-derived permission system. No backend tier enforcement exists.
+Status:         proven (5 site roles, 34 feature flags, 13 modules)
+                proven (NO backend tier enforcement — tiers are UI-only marketing)
+                proven (Groups module: only 2 valid group roles (admin, member))
+                proven (Groups module: moderator is phantom code — 21 refs, always false)
+                proven (Groups module: group_posts_enabled is zombie flag — 0 frontend refs)
+                proven (Groups module: group_members vs group_memberships schema drift)
+                proven (Mentorship module: employer completely blocked from all routes)
+                proven (Mentorship module: dual-role supported (mentee + mentor))
+                proven (Mentorship module: mentorship_messages is deprecated)
+                proven (Job Portal: 3 legacy components do unsafe direct DB writes)
+                proven (Job Portal: 2 cron jobs are broken — missing functions)
+                proven (Events module: event creation is admin-only)
+                proven (Events module: payments are manual/mock only)
+                proven (Alumni Giving: restricted to alumni/admin/super_admin only)
+                proven (Admin Console: no feature flag management UI exists)
+                proven (Admin Console: super_admin has ONE exclusive permission)
+                proven (Messaging/News: dual messaging table structure exists)
+                assumed (role_permissions junction table may be unused)
+                unknown (whether max_mentees cap is enforced at request-accept time)
+                unknown (which messaging table pair is canonical)
+                unknown (full list of all RPCs that gate on feature flags)
+
+Allowed claim:  The system has 5 app roles, 34 feature flags, 13 modules, and
+                a frontend-derived permission system. No backend tier enforcement.
+                Groups has 2 valid DB roles + phantom moderator code.
+                Mentorship blocks employers completely.
+                Job Portal has P0 legacy security gaps.
+                Alumni Giving is alumni-only.
+                Admin console has no flag management UI.
+
 Forbidden claim: The system has a working subscription/tier system.
                  All feature flags are manageable via Admin UI.
-Next action:    Verify if role_permissions table is used;
-                check if feature flag management UI exists elsewhere;
-                confirm all RPCs that gate on feature flags.
-Gate tag:       STAGE-SAFE for discovery; STAGE-HOLD for tier claim verification
+                 Groups supports a moderator role.
+                 Employers can access mentorship.
+                 Job Portal cron jobs are functional.
+                 Messages are end-to-end encrypted.
+
+Next action:    1. Fix/remove phantom moderator code in GroupDetail.js
+                2. Fix owner role sync between group_memberships -> group_members
+                3. Remove or wire up zombie group_posts_enabled flag
+                4. Remove/replace unsafe legacy Job Portal components
+                5. Fix or disable broken cron jobs
+                6. Add feature flag management UI to Admin Settings
+                7. Consolidate messaging tables
+                8. Verify max_mentees enforcement
+Gate tag:       STAGE-SAFE for discovery; STAGE-HOLD for multiple P0/P1 fixes
 ```
 
 ---

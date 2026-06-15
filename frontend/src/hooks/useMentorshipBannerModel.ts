@@ -16,10 +16,10 @@ type BannerConfig = {
  */
 export function useMentorshipBannerModel(): BannerConfig[] {
   const roleContext = useMentorshipRoleContext();
-  
+
   return useMemo(() => {
     const banners: BannerConfig[] = [];
-    
+
     const {
       isMenteeApproved,
       hasMentorProfile,
@@ -30,7 +30,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
       mentorCapacity,
       mentorCurrentMentees,
     } = roleContext;
-    
+
     // Mentee banners
     if (!isMenteeApproved) {
       banners.push({
@@ -69,7 +69,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
         });
       }
     }
-    
+
     // Mentor banners
     if (!hasMentorProfile && isMenteeApproved) {
       // Soft CTA for mentee-approved users to become mentors
@@ -107,11 +107,11 @@ export function useMentorshipBannerModel(): BannerConfig[] {
           },
         });
       } else if (mentorStatus === 'approved') {
-        const atCapacity = 
-          mentorCapacity && 
-          mentorCurrentMentees && 
+        const atCapacity =
+          mentorCapacity &&
+          mentorCurrentMentees &&
           mentorCurrentMentees >= mentorCapacity;
-        
+
         if (atCapacity) {
           banners.push({
             variant: 'warning',
@@ -126,7 +126,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
         }
       }
     }
-    
+
     // Limit to 2 banners max (one mentee, one mentor)
     return banners.slice(0, 2);
   }, [roleContext]);

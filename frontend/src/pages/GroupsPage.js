@@ -9,7 +9,7 @@ import CampaignDetail from '../components/Campaigns/CampaignDetail';
 
 const GroupsPage = () => {
   const { user, hasPermission, userRole } = useAuth();
-  
+
   // Check if user has permission to access groups
   const hasGroupAccess = hasPermission('access:groups');
 
@@ -18,9 +18,9 @@ const GroupsPage = () => {
 
   return (
     <Routes>
-      <Route 
-        path="/" 
-        element={hasGroupAccess ? <GroupsList /> : <Navigate to="/dashboard" replace />} 
+      <Route
+        path="/"
+        element={hasGroupAccess ? <GroupsList /> : <Navigate to="/dashboard" replace />}
       />
       <Route
         path="new"
@@ -28,10 +28,10 @@ const GroupsPage = () => {
           user && hasGroupAccess && canCreate ? (
             <CreateGroup />
           ) : (
-            <Navigate 
-              to={user ? "/groups" : "/login"} 
-              replace 
-              state={{ from: window.location.pathname }} 
+            <Navigate
+              to={user ? "/groups" : "/login"}
+              replace
+              state={{ from: window.location.pathname }}
             />
           )
         }

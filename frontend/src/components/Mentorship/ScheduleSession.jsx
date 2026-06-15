@@ -48,7 +48,7 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(null);
-  
+
   const [formData, setFormData] = useState({
     startTime: null,
     endTime: null,
@@ -61,16 +61,16 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
   const handleTimeChange = (field) => (value) => {
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
-      
+
       // Auto-calculate end time when start time changes
       if (field === 'startTime' && value) {
         const endTime = new Date(value.getTime() + updated.durationMinutes * 60000);
         updated.endTime = endTime;
       }
-      
+
       return updated;
     });
-    
+
     // Clear conflict when times change
     setConflict(null);
   };
@@ -79,26 +79,26 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
     const durationMinutes = parseInt(e.target.value);
     setFormData((prev) => {
       const updated = { ...prev, durationMinutes };
-      
+
       // Recalculate end time if start time is set
       if (prev.startTime) {
         updated.endTime = new Date(prev.startTime.getTime() + durationMinutes * 60000);
       }
-      
+
       return updated;
     });
   };
 
   const checkConflicts = async () => {
     if (!formData.startTime || !formData.endTime || !user) return;
-    
+
     try {
       const conflicts = await checkSchedulingConflicts(
         user.id,
         formData.startTime.toISOString(),
         formData.endTime.toISOString()
       );
-      
+
       if (conflicts && conflicts.length > 0) {
         setConflict({
           count: conflicts.length,
@@ -116,7 +116,7 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    
+
     try {
       // Validate required fields
       if (!formData.startTime || !formData.endTime) {
@@ -133,7 +133,7 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
 
       // Check for conflicts
       await checkConflicts();
-      
+
       if (conflict && conflict.count > 0) {
         setError(`You have ${conflict.count} conflicting session(s) during this time. Please choose a different time.`);
         setLoading(false);
@@ -170,7 +170,7 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
 
       onSuccess();
       onClose();
-      
+
       // Reset form
       setFormData({
         startTime: null,

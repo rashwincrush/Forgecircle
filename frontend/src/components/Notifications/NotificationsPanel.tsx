@@ -2,6 +2,7 @@ import React from 'react';
 import NotificationItem from './NotificationItem';
 import { useNotifications } from '../../hooks/useNotifications';
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const TYPES = ['system','connection','message','event','job','application','mentorship','group','alert'] as const;
 
 type Props = { onClose?: () => void };

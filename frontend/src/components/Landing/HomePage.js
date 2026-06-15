@@ -545,7 +545,7 @@ const HomePage = () => {
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading id="uc-heading" title="Powering Institutional Alumni Networks"
               sub="A digital bridge between students, alumni, employers, and the university — connecting diverse career ecosystems from maritime and engineering to management and technology." />
-            
+
             <div className="bg-gradient-to-br from-blue-50 via-white to-blue-50 rounded-3xl border-2 border-blue-100 p-8 sm:p-10 shadow-lg">
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white text-2xl font-bold">
@@ -556,7 +556,7 @@ const HomePage = () => {
                   <Pill color="bg-blue-100 text-blue-700">Maritime, Engineering & Management</Pill>
                 </div>
               </div>
-              
+
               <div className="bg-white rounded-2xl border border-blue-100 p-6 mb-6">
                 <p className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-2">The Challenge</p>
                 <p className="text-gray-700 leading-relaxed italic">
@@ -694,7 +694,7 @@ const HomePage = () => {
         <section id="testimonials" aria-labelledby="partner-heading" className="py-16 sm:py-20 bg-gradient-to-br from-[#1e3a5f] to-[#142338]">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading id="partner-heading" title="Launch Partner" light />
-            
+
             <div className="bg-white/10 border border-white/20 rounded-2xl p-8 sm:p-10 text-center">
               <div className="flex items-center justify-center gap-4 mb-6">
                 <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-3xl font-bold">

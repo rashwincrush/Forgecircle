@@ -1,12 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  CalendarIcon, 
-  MapPinIcon, 
+import {
+  CalendarIcon,
+  MapPinIcon,
   UsersIcon,
   AcademicCapIcon,
   BriefcaseIcon,
-  ChatBubbleLeftRightIcon,
   ArrowRightIcon,
   CheckIcon
 } from '@heroicons/react/24/outline';
@@ -83,7 +82,7 @@ const LandingPage = () => {
               <p className="text-sm text-ocean-100">The Network That Never Graduates.</p>
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-4">
             <Link
               to="/login"
@@ -112,10 +111,10 @@ const LandingPage = () => {
                   Connect With Your{' '}
                   <span className="text-yellow-300">Forgecircle</span>
                 </h1>
-                
+
                 <p className="text-xl text-ocean-100 leading-relaxed max-w-2xl">
-                  A comprehensive platform for connecting with fellow alumni, exploring 
-                  events, finding job opportunities, and building mentorship relationships. 
+                  A comprehensive platform for connecting with fellow alumni, exploring
+                  events, finding job opportunities, and building mentorship relationships.
                   <span className="opacity-90">Mentorship options available after you sign up!</span>
                 </p>
               </div>
@@ -157,7 +156,7 @@ const LandingPage = () => {
             <div className="lg:col-span-1">
               <div className="glass-card rounded-2xl p-6 backdrop-blur-lg bg-white/10 border border-white/20">
                 <h3 className="text-xl font-semibold text-white mb-6">Upcoming Events</h3>
-                
+
                 <div className="space-y-4">
                   {upcomingEvents.map((event) => (
                     <div key={event.id} className="bg-white/20 rounded-lg p-4 backdrop-blur-sm">
@@ -205,7 +204,7 @@ const LandingPage = () => {
               Why Join Forgecircle?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Unlock the power of our education community and advance your career 
+              Unlock the power of our education community and advance your career
               through meaningful connections.
             </p>
           </div>
@@ -236,10 +235,10 @@ const LandingPage = () => {
                 Exclusive Member Benefits
               </h2>
               <p className="text-xl text-gray-600 mb-8">
-                Join thousands of alumni who are advancing their careers and 
+                Join thousands of alumni who are advancing their careers and
                 staying connected with our professional community.
               </p>
-              
+
               <div className="space-y-4">
                 {benefits.map((benefit, index) => (
                   <div key={index} className="flex items-center">
@@ -285,10 +284,10 @@ const LandingPage = () => {
             Ready to Reconnect on Forgecircle?
           </h2>
           <p className="text-xl text-ocean-100 mb-8">
-            Join Forgecircle today and unlock exclusive opportunities, 
+            Join Forgecircle today and unlock exclusive opportunities,
             connect with fellow graduates, and advance your career.
           </p>
-          
+
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/register"
@@ -319,11 +318,11 @@ const LandingPage = () => {
                 </div>
               </div>
               <p className="text-gray-400 max-w-md">
-                Connecting graduates worldwide through professional networking, 
+                Connecting graduates worldwide through professional networking,
                 career opportunities, and lifelong learning.
               </p>
             </div>
-            
+
             <div>
               <h4 className="text-white font-semibold mb-4">Quick Links</h4>
               <ul className="space-y-2 text-gray-400">
@@ -333,7 +332,7 @@ const LandingPage = () => {
                 <li><Link to="/directory" className="hover:text-white transition-colors">Alumni Directory</Link></li>
               </ul>
             </div>
-            
+
             <div>
               <h4 className="text-white font-semibold mb-4">Support</h4>
               <ul className="space-y-2 text-gray-400">
@@ -344,7 +343,7 @@ const LandingPage = () => {
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
             <p>&copy; {new Date().getFullYear()} Forgecircle. All rights reserved.</p>
           </div>

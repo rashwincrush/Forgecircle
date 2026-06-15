@@ -15,7 +15,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
   const { user } = useAuth();
   const highlightRef = useRef(null);
   const navigate = useNavigate();
-  
+
   // Fetch relationships where user is mentee
   const { data: relationships, isLoading, error, refetch } = useQuery({
     queryKey: ['my-mentors', user?.id],
@@ -44,7 +44,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
     enabled: !!user?.id,
     staleTime: 30 * 1000,
   });
-  
+
   // Deduplicate by mentor so each mentor appears at most once.
   // If there are multiple relationships with the same mentor, keep the one
   // with the latest start_date (and let status drive Active vs Past).
@@ -68,7 +68,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
 
     return Array.from(byMentor.values());
   }, [relationships]);
-  
+
   // Scroll to highlighted relationship
   useEffect(() => {
     if (highlightRelationshipId && highlightRef.current) {
@@ -77,16 +77,16 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
       }, 300);
     }
   }, [highlightRelationshipId]);
-  
+
   const handleEndMentorship = () => {
     // Card handles RPC + toasts; panel only needs to refresh the list.
     refetch();
   };
-  
+
   // Separate active and past
   const activeRelationships = dedupedRelationships.filter(r => r.status === 'active');
   const pastRelationships = dedupedRelationships.filter(r => r.status !== 'active');
-  
+
   if (error) {
     return (
       <div className="bg-white rounded-lg border border-slate-200 p-6">
@@ -101,7 +101,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
       </div>
     );
   }
-  
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -111,7 +111,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
           People who are mentoring you
         </p>
       </div>
-      
+
       {/* Loading State */}
       {isLoading && (
         <div role="status" aria-live="polite">
@@ -119,7 +119,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
           <RelationshipCardSkeleton count={3} />
         </div>
       )}
-      
+
       {/* Empty State */}
       {!isLoading && (!relationships || relationships.length === 0) && (
         <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
@@ -139,7 +139,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
           </button>
         </div>
       )}
-      
+
       {/* Active Mentorships */}
       {!isLoading && activeRelationships.length > 0 && (
         <div className="space-y-4 page-enter">
@@ -169,7 +169,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
           ))}
         </div>
       )}
-      
+
       {/* Past Mentorships */}
       {!isLoading && pastRelationships.length > 0 && (
         <div className="space-y-4">

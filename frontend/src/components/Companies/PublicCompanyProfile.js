@@ -15,14 +15,13 @@ import {
   Alert,
   Card,
   CardContent,
-  CardHeader,
+
   List,
   ListItem,
   ListItemIcon,
   ListItemText
 } from '@mui/material';
 import {
-  Building,
   Globe,
   MapPin,
   Calendar,
@@ -48,7 +47,8 @@ const PublicCompanyProfile = () => {
 
   useEffect(() => {
     fetchCompanyData();
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // fetchCompanyData defined in component body, stable
 
   const fetchCompanyData = async () => {
     try {
@@ -63,7 +63,7 @@ const PublicCompanyProfile = () => {
         .single();
 
       if (companyError) throw companyError;
-      
+
       if (!companyData) {
         setError('Company not found');
         setLoading(false);
@@ -71,7 +71,7 @@ const PublicCompanyProfile = () => {
       }
 
       // Only allow public profiles to be viewed unless the viewer is the owner or an admin
-      if (!companyData.public_profile && 
+      if (!companyData.public_profile &&
           (!user || (user.id !== companyData.user_id && !user.is_admin))) {
         setError('This company profile is private');
         setLoading(false);
@@ -140,10 +140,10 @@ const PublicCompanyProfile = () => {
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <Paper elevation={2} sx={{ overflow: 'hidden', mb: 4, borderRadius: 2 }}>
         {/* Cover and Logo Section */}
-        <Box 
-          sx={{ 
+        <Box
+          sx={{
             height: { xs: 140, sm: 180, md: 200 },
-            bgcolor: 'primary.main', 
+            bgcolor: 'primary.main',
             position: 'relative',
             display: 'flex',
             alignItems: 'flex-end'
@@ -165,11 +165,11 @@ const PublicCompanyProfile = () => {
           >
             {company.name.charAt(0)}
           </Avatar>
-          
+
           {/* Edit Button (if owner) */}
           {user && (user.id === company.user_id || user.is_admin) && (
             <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
-              <Button 
+              <Button
                 component={Link}
                 to="/company/edit"
                 variant="contained"
@@ -180,7 +180,7 @@ const PublicCompanyProfile = () => {
             </Box>
           )}
         </Box>
-        
+
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, pt: { xs: 6, sm: 8 } }}>
           <Grid container spacing={4}>
             <Grid item xs={12} md={8}>
@@ -189,63 +189,63 @@ const PublicCompanyProfile = () => {
                   {company.name}
                 </Typography>
                 {company.verified && (
-                  <Chip 
-                    label="Verified" 
-                    color="primary" 
-                    size="small" 
+                  <Chip
+                    label="Verified"
+                    color="primary"
+                    size="small"
                     sx={{ fontWeight: 'bold' }}
                   />
                 )}
               </Box>
-              
+
               <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                 {company.industry && (
-                  <Chip 
-                    icon={<Briefcase size={16} />} 
-                    label={company.industry} 
-                    variant="outlined" 
-                    size="small" 
+                  <Chip
+                    icon={<Briefcase size={16} />}
+                    label={company.industry}
+                    variant="outlined"
+                    size="small"
                   />
                 )}
                 {company.location && (
-                  <Chip 
-                    icon={<MapPin size={16} />} 
-                    label={company.location} 
-                    variant="outlined" 
-                    size="small" 
+                  <Chip
+                    icon={<MapPin size={16} />}
+                    label={company.location}
+                    variant="outlined"
+                    size="small"
                   />
                 )}
                 {company.size && (
-                  <Chip 
-                    icon={<Users size={16} />} 
-                    label={company.size} 
-                    variant="outlined" 
-                    size="small" 
+                  <Chip
+                    icon={<Users size={16} />}
+                    label={company.size}
+                    variant="outlined"
+                    size="small"
                   />
                 )}
                 {company.founded_year && (
-                  <Chip 
-                    icon={<Calendar size={16} />} 
-                    label={`Founded ${company.founded_year}`} 
-                    variant="outlined" 
-                    size="small" 
+                  <Chip
+                    icon={<Calendar size={16} />}
+                    label={`Founded ${company.founded_year}`}
+                    variant="outlined"
+                    size="small"
                   />
                 )}
               </Box>
-              
+
               <Typography variant="h6" gutterBottom sx={{ mt: 3, mb: 1 }}>
                 About
               </Typography>
               <Typography variant="body1" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
                 {company.description || 'No company description available.'}
               </Typography>
-              
+
               <Divider sx={{ my: 3 }} />
-              
+
               <Typography variant="h6" gutterBottom>
                 Current Openings
               </Typography>
-              
+
               {jobPostings.length > 0 ? (
                 <Grid container spacing={2}>
                   {jobPostings.map(job => (
@@ -279,7 +279,7 @@ const PublicCompanyProfile = () => {
                 </Alert>
               )}
             </Grid>
-            
+
             {/* Sidebar */}
             <Grid item xs={12} md={4}>
               <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
@@ -292,11 +292,11 @@ const PublicCompanyProfile = () => {
                       <ListItemIcon sx={{ minWidth: 36 }}>
                         <Globe size={18} />
                       </ListItemIcon>
-                      <ListItemText 
+                      <ListItemText
                         primary={
-                          <a 
-                            href={company.website.startsWith('http') ? company.website : `https://${company.website}`} 
-                            target="_blank" 
+                          <a
+                            href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
+                            target="_blank"
                             rel="noopener noreferrer"
                             style={{ color: 'inherit', textDecoration: 'none' }}
                           >
@@ -311,10 +311,10 @@ const PublicCompanyProfile = () => {
                       <ListItemIcon sx={{ minWidth: 36 }}>
                         <Mail size={18} />
                       </ListItemIcon>
-                      <ListItemText 
+                      <ListItemText
                         primary={
-                          <a 
-                            href={`mailto:${company.contact_email}`} 
+                          <a
+                            href={`mailto:${company.contact_email}`}
                             style={{ color: 'inherit', textDecoration: 'none' }}
                           >
                             {company.contact_email}
@@ -328,10 +328,10 @@ const PublicCompanyProfile = () => {
                       <ListItemIcon sx={{ minWidth: 36 }}>
                         <Phone size={18} />
                       </ListItemIcon>
-                      <ListItemText 
+                      <ListItemText
                         primary={
-                          <a 
-                            href={`tel:${company.contact_phone}`} 
+                          <a
+                            href={`tel:${company.contact_phone}`}
                             style={{ color: 'inherit', textDecoration: 'none' }}
                           >
                             {company.contact_phone}
@@ -342,7 +342,7 @@ const PublicCompanyProfile = () => {
                   )}
                 </List>
               </Paper>
-              
+
               {/* Social Media Links */}
               {company.social_links && Object.keys(company.social_links).length > 0 && (
                 <Paper variant="outlined" sx={{ p: 2 }}>
@@ -355,11 +355,11 @@ const PublicCompanyProfile = () => {
                         <ListItemIcon sx={{ minWidth: 36 }}>
                           {getSocialIcon(platform)}
                         </ListItemIcon>
-                        <ListItemText 
+                        <ListItemText
                           primary={
-                            <a 
-                              href={url.startsWith('http') ? url : `https://${url}`} 
-                              target="_blank" 
+                            <a
+                              href={url.startsWith('http') ? url : `https://${url}`}
+                              target="_blank"
                               rel="noopener noreferrer"
                               style={{ color: 'inherit', textDecoration: 'none' }}
                             >
@@ -372,7 +372,7 @@ const PublicCompanyProfile = () => {
                   </List>
                 </Paper>
               )}
-              
+
               {/* Call to Action */}
               <Box sx={{ mt: 3, textAlign: 'center' }}>
                 {jobPostings.length > 0 ? (

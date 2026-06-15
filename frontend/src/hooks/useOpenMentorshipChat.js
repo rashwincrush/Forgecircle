@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { openMentorshipChat as openMentorshipChatApi } from '../api/mentorshipApi';
 import { mapMentorshipError } from '../utils/mentorshipErrorMap';
 import { buildMessagesPath } from '../utils/canonicalRoutes';
+import { useAuth } from '../contexts/AuthContext';
 
 /**
  * Canonical hook for opening mentorship-related DM chats.
@@ -11,10 +12,10 @@ import { buildMessagesPath } from '../utils/canonicalRoutes';
  * - Calls mentorship_open_chat via the mentorshipApi wrapper
  * - Navigates to /messages with mentorship context
  * - Returns structured errors for callers to show toasts/inline UI
- * 
+ *
  * This is the ONLY way mentorship components should open chat.
  * Never call ensureDmThreadWith directly for mentorship contexts.
- * 
+ *
  * @returns {Object} Hook result
  * @property {Function} openChat - Function to open chat (takes relationshipId)
  * @property {string|null} loadingId - Currently loading relationship ID
@@ -22,11 +23,23 @@ import { buildMessagesPath } from '../utils/canonicalRoutes';
  */
 export function useOpenMentorshipChat() {
   const navigate = useNavigate();
+  const { isFullyApproved, isBlocked } = useAuth();
   const [loadingId, setLoadingId] = useState(null);
   const [lastError, setLastError] = useState(null);
 
   const openChat = useCallback(
     async (relationshipId) => {
+      if (!isFullyApproved || isBlocked) {
+        const err = {
+          code: 'FORBIDDEN',
+          message: isBlocked
+            ? 'Your account is restricted and cannot perform this action.'
+            : 'Your account must be approved before you can send messages.',
+        };
+        setLastError(err);
+        return err;
+      }
+
       if (!relationshipId) {
         const err = {
           code: 'UNKNOWN',
@@ -60,7 +73,7 @@ export function useOpenMentorshipChat() {
         );
       }
     },
-    [navigate]
+    [navigate, isFullyApproved, isBlocked]
   );
 
   return {

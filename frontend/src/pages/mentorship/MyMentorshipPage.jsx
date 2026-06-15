@@ -130,7 +130,7 @@ export default function MyMentorshipPage() {
       {/* Overview Band */}
       <div className="mb-8 bg-white rounded-lg shadow p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Your mentorship roles</h2>
-        
+
         <div className="flex flex-wrap gap-2 mb-4">
           <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
             Mentee
@@ -228,7 +228,7 @@ export default function MyMentorshipPage() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold text-gray-900 mb-2">People mentoring you</h2>
         <p className="text-sm text-gray-600 mb-4">These are mentors who are currently supporting you.</p>
-        
+
         {loading ? (
           <div className="space-y-4" role="status" aria-label="Loading mentors">
             {[1, 2].map((i) => (
@@ -283,7 +283,7 @@ export default function MyMentorshipPage() {
                       <div className="flex items-start gap-4">
                         <img
                           src={rel.mentor_avatar || '/default-avatar.svg'}
-                          alt={`${rel.mentor_name}'s profile picture`}
+                          alt={rel.mentor_name ? `${rel.mentor_name}'s profile picture` : 'Mentor avatar'}
                           className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
@@ -374,7 +374,7 @@ export default function MyMentorshipPage() {
         <div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">People you mentor</h2>
           <p className="text-sm text-gray-600 mb-4">These are mentees you have accepted to mentor.</p>
-          
+
           {activeMentees.length === 0 && pastMentees.length === 0 ? (
             <div className="bg-white rounded-lg shadow p-8 text-center">
               <div className="max-w-sm mx-auto">
@@ -405,7 +405,7 @@ export default function MyMentorshipPage() {
                         <div className="flex items-start gap-4">
                           <img
                             src={rel.mentee_avatar || '/default-avatar.svg'}
-                            alt={`${rel.mentee_name}'s profile picture`}
+                            alt={rel.mentee_name ? `${rel.mentee_name}'s profile picture` : 'Mentee avatar'}
                             className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                           />
                           <div className="flex-1 min-w-0">

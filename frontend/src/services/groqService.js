@@ -1,14 +1,14 @@
 /**
  * @fileoverview Groq AI service - SECURED VERSION
- * 
+ *
  * SECURITY FIX: All direct Groq API calls have been removed.
  * Previously, this file exposed REACT_APP_GROQ_API_KEY to the browser
  * and made direct fetch() calls to api.groq.com - a critical security vulnerability.
- * 
+ *
  * Now returns safe fallback responses. The 6 AI features in ForgeCircle
  * (check-job-fit, find-mentor-match, admin-narrative, generate-profile,
  * tone-rewrite, smart-digest-summary) all use secure Supabase Edge Functions.
- * 
+ *
  * These legacy functions return helpful fallbacks without exposing API keys.
  */
 
@@ -85,8 +85,8 @@ export async function generateJobImprovementSuggestions(job, currentMatchCount) 
       'Include salary range to increase application rates.'
     ];
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       suggestions,
       _meta: { source: 'fallback', note: 'AI suggestions temporarily unavailable' }
     };
@@ -118,12 +118,12 @@ export async function generateProfileCompletionSuggestions(profile, focusField =
       ]
     };
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       suggestions,
-      _meta: { 
-        source: 'fallback', 
-        note: 'For AI-generated profile content, use the Profile Genie during onboarding' 
+      _meta: {
+        source: 'fallback',
+        note: 'For AI-generated profile content, use the Profile Genie during onboarding'
       }
     };
   } catch (error) {
@@ -150,17 +150,17 @@ export async function generateMentorMatchSuggestions(menteeProfile, availableMen
       recommended_focus_areas: ['Career guidance', 'Skill development']
     }));
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       suggestions: {
         top_matches: topMatches,
         mentee_strengths: ['Eagerness to learn', 'Proactive approach'],
         recommended_mentorship_topics: ['Career planning', 'Industry insights', 'Skill building'],
         matching_tips: ['Be specific about your goals', 'Prepare questions before meetings']
       },
-      _meta: { 
-        source: 'fallback', 
-        note: 'For AI-powered mentor matching, use the Find Mentors page with "Find My Perfect Mentor"' 
+      _meta: {
+        source: 'fallback',
+        note: 'For AI-powered mentor matching, use the Find Mentors page with "Find My Perfect Mentor"'
       }
     };
   } catch (error) {
@@ -200,12 +200,12 @@ export async function generateAnalyticsNarrative(analyticsData, timeRange = 'las
       ]
     };
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       narrative,
-      _meta: { 
-        source: 'fallback', 
-        note: 'For AI-powered analytics, use the Admin Dashboard with Institutional Narrator' 
+      _meta: {
+        source: 'fallback',
+        note: 'For AI-powered analytics, use the Admin Dashboard with Institutional Narrator'
       }
     };
   } catch (error) {

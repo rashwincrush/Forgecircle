@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "timestamp": "BUILD_TIME",
+  "checks": {
+    "frontend": "ok"
+  }
+}

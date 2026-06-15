@@ -25,7 +25,7 @@ export default function FindMentorsPanel() {
   const [showAcceptingOnly, setShowAcceptingOnly] = useState(true);
   const [cancellingRequestId, setCancellingRequestId] = useState(null);
   const { requests, relationships, pendingRequestCount, hasReachedRequestLimit, refetch: refetchSummary } = useMentorshipSummary();
-  
+
   // Max pending requests constant (matches backend)
   const MAX_PENDING_REQUESTS = 5;
   const {
@@ -102,7 +102,7 @@ export default function FindMentorsPanel() {
 
   const handleCancelRequest = async (requestId) => {
     if (!requestId) return;
-    
+
     setCancellingRequestId(requestId);
     try {
       await cancelMentorshipRequest(requestId);
@@ -276,7 +276,7 @@ export default function FindMentorsPanel() {
                 <div className="flex items-start gap-4 mb-4">
                   <img
                     src={mentor.avatar_url || '/default-avatar.svg'}
-                    alt={mentor.full_name}
+                    alt={mentor.full_name || 'Mentor avatar'}
                     className="w-12 h-12 rounded-full object-cover"
                   />
                   <div className="flex-1 min-w-0">

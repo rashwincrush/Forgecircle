@@ -111,4 +111,33 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 
 ---
 
+## CI/CD Pipeline
+
+### Workflows
+- `.github/workflows/ci.yml` — Runs on every push/PR: lint → build → unit tests → E2E smoke → security scan
+- `.github/workflows/release.yml` — Runs on main branch push: pre-deploy validation gate
+
+### Required GitHub Secrets
+| Secret | Purpose |
+|--------|---------|
+| `REACT_APP_SUPABASE_URL` | Supabase project URL |
+| `REACT_APP_SUPABASE_ANON_KEY` | Supabase anon key |
+
+### Local Verification Commands
+```bash
+# Lint
+cd frontend && npx eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 60
+
+# Build
+cd frontend && npm run build
+
+# E2E (all messaging tests)
+cd frontend && npx playwright test tests/e2e/messaging/
+
+# E2E (CI config)
+cd frontend && npx playwright test --config playwright.ci.config.ts
+```
+
+---
+
 *Generated: 2026-06-08 | FADOS V4 Only Cleanup*

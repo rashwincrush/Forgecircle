@@ -14,21 +14,21 @@ export default function EventFeedbackPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  
+
   const { data: event, isLoading: eventLoading } = useEvent(id);
   const { data: myRsvp, isLoading: rsvpLoading } = useMyRsvp(id);
   const { eventEnded } = useEventComputedFlags(event);
-  
+
   const isLoading = eventLoading || rsvpLoading;
-  
+
   // Check if user is an attendee
   const rsvpStatus = myRsvp?.attendance_status?.toLowerCase() || '';
   const isAttendee = ['going', 'attended', 'checked_in', 'attending'].includes(rsvpStatus);
-  
+
   if (isLoading) {
     return <LoadingSpinner message="Loading event..." />;
   }
-  
+
   if (!event) {
     return (
       <div className="max-w-2xl mx-auto p-6">
@@ -42,7 +42,7 @@ export default function EventFeedbackPage() {
       </div>
     );
   }
-  
+
   if (!user) {
     return (
       <div className="max-w-2xl mx-auto p-6">
@@ -56,7 +56,7 @@ export default function EventFeedbackPage() {
       </div>
     );
   }
-  
+
   if (!isAttendee) {
     return (
       <div className="max-w-2xl mx-auto p-6">
@@ -70,7 +70,7 @@ export default function EventFeedbackPage() {
       </div>
     );
   }
-  
+
   if (!eventEnded) {
     return (
       <div className="max-w-2xl mx-auto p-6">
@@ -84,14 +84,14 @@ export default function EventFeedbackPage() {
       </div>
     );
   }
-  
+
   // Calculate feedback deadline (7 days after event end, or start if no end)
   const effectiveEndDate = event.end_date || event.start_date;
   const eventDate = new Date(effectiveEndDate);
   const feedbackDeadline = new Date(eventDate.getTime() + 7 * 24 * 60 * 60 * 1000);
   const now = new Date();
   const daysRemaining = Math.ceil((feedbackDeadline - now) / (24 * 60 * 60 * 1000));
-  
+
   if (daysRemaining <= 0) {
     return (
       <div className="max-w-2xl mx-auto p-6">
@@ -107,7 +107,7 @@ export default function EventFeedbackPage() {
       </div>
     );
   }
-  
+
   return (
     <div className="max-w-2xl mx-auto p-6">
       {/* Back navigation */}
@@ -118,7 +118,7 @@ export default function EventFeedbackPage() {
         <ArrowLeftIcon className="w-5 h-5" />
         <span className="text-sm font-medium">Back</span>
       </button>
-      
+
       {/* Event header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">{event.title}</h1>
@@ -132,7 +132,7 @@ export default function EventFeedbackPage() {
           </span>
         </div>
       </div>
-      
+
       {/* Feedback form */}
       <div className="bg-white rounded-xl shadow-sm border p-6">
         <EventFeedbackForm

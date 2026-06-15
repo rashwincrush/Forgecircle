@@ -1,15 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import logger from '../../utils/logger';
 import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   CalendarIcon,
   ClockIcon,
-  VideoCameraIcon,
-  MapPinIcon,
-  DocumentTextIcon,
-  CheckCircleIcon,
-  XCircleIcon,
   ArrowPathIcon
 } from '@heroicons/react/24/outline';
 
@@ -23,7 +19,7 @@ const SessionsCalendar = () => {
   const [isCurrentUserMentor, setIsCurrentUserMentor] = useState(false);
   // Track component mount state
   const isMountedRef = useRef(true);
-  
+
   // Handle session updates
   const fetchSessions = useCallback(async () => {
     try {
@@ -81,7 +77,7 @@ const SessionsCalendar = () => {
     logger.log('Realtime session update:', payload);
     fetchSessions(); // Refresh sessions when there are changes
   }, [fetchSessions]);
-  
+
   useEffect(() => {
     if (!user) return;
 
@@ -146,30 +142,31 @@ const SessionsCalendar = () => {
       isMountedRef.current = false;
     };
   }, [user, fetchSessions, handleSessionUpdate]);
-  
+
+  // eslint-disable-next-line no-unused-vars
   const updateSessionStatus = async (sessionId, newStatus) => {
     try {
       const { error } = await supabase
         .from('mentorship_sessions')
         .update({ status: newStatus })
         .eq('id', sessionId);
-        
+
       if (error) throw error;
-      
+
       // Update local state
-      setSessions(prevSessions => 
-        prevSessions.map(session => 
+      setSessions(prevSessions =>
+        prevSessions.map(session =>
           session.id === sessionId ? { ...session, status: newStatus } : session
         )
       );
-      
+
       toast.success(`Session marked as ${newStatus}`);
     } catch (error) {
       logger.error(`Error updating session to ${newStatus}:`, error);
       toast.error('Failed to update session status');
     }
   };
-  
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       weekday: 'short',
@@ -178,14 +175,14 @@ const SessionsCalendar = () => {
       day: 'numeric'
     });
   };
-  
+
   const formatTime = (dateString) => {
     return new Date(dateString).toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit'
     });
   };
-  
+
   const isPastByEndTime = (scheduledTime, durationMinutes) => {
     const start = new Date(scheduledTime);
     const end = new Date(start.getTime() + (parseInt(durationMinutes || 0, 10) * 60 * 1000));
@@ -272,7 +269,7 @@ const SessionsCalendar = () => {
           </button>
         </div>
       </div>
-      
+
       {loading ? (
         <div className="flex justify-center items-center h-40">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -303,16 +300,17 @@ const SessionsCalendar = () => {
             .map((session) => {
             const mentorProfile = session.mentorship_request?.mentor;
             const menteeProfile = session.mentorship_request?.mentee;
+            // eslint-disable-next-line no-unused-vars
             const isPast = isPastByEndTime(session.scheduled_time, session.duration_minutes);
-            
+
             return (
-              <div 
+              <div
                 key={session.id}
                 className="border rounded-lg p-4 hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col md:flex-row md:justify-between md:items-center">
                   <div className="flex items-center mb-2 md:mb-0 font-medium text-lg">Session</div>
-                  
+
                   <div className="flex items-center">
                     <CalendarIcon className="w-5 h-5 text-gray-500 mr-1" />
                     <span className="font-medium">
@@ -325,7 +323,7 @@ const SessionsCalendar = () => {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Mentor</p>
@@ -342,7 +340,7 @@ const SessionsCalendar = () => {
                       <span>{mentorProfile?.full_name || 'Unknown'}</span>
                     </div>
                   </div>
-                  
+
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Mentee</p>
                     <div className="flex items-center">
@@ -359,7 +357,7 @@ const SessionsCalendar = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Meeting details */}
                 <div className="mt-4 border-t pt-3">
                   {session.meeting_url && (
@@ -375,7 +373,7 @@ const SessionsCalendar = () => {
                       </a>
                     </div>
                   )}
-                  
+
                   {session.notes && (
                     <div className="mb-2">
                       <p className="text-sm text-gray-500 mb-1">Notes</p>

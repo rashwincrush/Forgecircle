@@ -39,7 +39,7 @@ const JobVerification = () => {
     try {
       // Find the job data before removing it from the list
       const job = pendingJobs.find(j => j.id === jobId);
-      
+
       const { error } = await supabase.rpc('admin_set_job_approval', {
         p_job_id: jobId,
         p_approved: isApproved,
@@ -113,14 +113,14 @@ const JobVerification = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <button 
+                  <button
                     onClick={() => handleJobAction(job.id, true)}
                     className="btn-primary bg-green-500 hover:bg-green-600 inline-flex items-center gap-1.5"
                   >
                     <CheckCircleIcon className="w-5 h-5" />
                     Approve
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleJobAction(job.id, false)}
                     className="btn-danger bg-red-500 hover:bg-red-600 inline-flex items-center gap-1.5"
                   >

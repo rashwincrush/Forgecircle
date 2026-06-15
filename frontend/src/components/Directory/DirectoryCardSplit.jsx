@@ -2,7 +2,7 @@ import React, { useMemo, memo, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckBadgeIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ConnectionCTA from '../shared/ConnectionCTA';
-import { DegreeChip, BatchChip, DeptChip, CompanyChip, PositionChip } from '../shared/Chips';
+import { DegreeChip, DeptChip, CompanyChip, PositionChip } from '../shared/Chips';
 import { Button } from '../shared/Buttons';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAccountStatus } from '../../utils/accountStatus';
@@ -216,7 +216,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
   }
 
   return (
-    <div 
+    <div
       className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-lg hover:border-ocean-300 hover:-translate-y-0.5 transition-all duration-200 focus-within:ring-2 focus-within:ring-ocean-400 focus-within:ring-offset-2"
       role="article"
       data-testid="directory-card"
@@ -224,7 +224,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
     >
       {/* Subtle top accent bar */}
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ocean-400 via-indigo-400 to-purple-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200" aria-hidden="true" />
-      
+
       <div className="relative p-4 sm:p-5 flex flex-col h-full">
         {/* Header: Avatar + Name + Identity line */}
         <div className="flex items-start gap-4 mb-3.5">
@@ -239,7 +239,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
               className="ring-2 ring-slate-200 group-hover:ring-ocean-300 transition-all duration-200 shadow-sm"
             />
           </div>
-          
+
           {/* Name and identity */}
           <div className="flex-1 min-w-0">
             {/* Name row with verified badge */}
@@ -251,14 +251,14 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
                 <CheckBadgeIcon className="h-4 w-4 shrink-0 text-sky-500 mt-0.5" aria-label="Verified" title="Verified profile" />
               )}
             </div>
-            
+
             {/* Optional secondary line: Batch only */}
             {batch && (
               <p className="text-xs text-slate-500 mb-1" title={formatBatchLabel(batch)}>
                 {formatBatchLabel(batch)}
               </p>
             )}
-            
+
             {/* Admin badges row */}
             {(isAdmin && (profile?.is_employer || profile?.role === 'employer')) || statusBadge ? (
               <div className="flex items-center gap-1.5 mt-1.5">
@@ -273,7 +273,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
 
           </div>
         </div>
-        
+
         {/* Chip rows: education (degree/department) then career (position/company) */}
         {(degreeChip || departmentChip) && (
           <div className="flex flex-wrap gap-1.5 mb-2">
@@ -288,7 +288,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
             {companyChip && <CompanyChip>{companyChip}</CompanyChip>}
           </div>
         )}
-        
+
         {/* Actions row: Connection CTA + View Profile */}
         <div className="flex flex-col sm:flex-row items-stretch gap-2 mt-auto pt-3 border-t border-slate-100">
           {/* Connection CTA (left, primary) */}
@@ -304,7 +304,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
               profileName={displayName}
             />
           </div>
-          
+
           {/* View Profile button (right, subtle ghost style) */}
           <Button
             variant="ghost"

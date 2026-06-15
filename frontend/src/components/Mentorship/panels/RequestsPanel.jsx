@@ -24,7 +24,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
   const highlightRef = useRef(null);
   const [processingId, setProcessingId] = useState(null);
   const { openChat } = useOpenMentorshipChat();
-  
+
   const handleSubChange = (nextSub) => {
     setActiveSub(nextSub);
     const params = new URLSearchParams(searchParams);
@@ -32,13 +32,13 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     params.set('sub', nextSub);
     setSearchParams(params);
   };
-  
+
   // Fetch requests based on direction
   const { data: requests, isLoading, error, refetch } = useQuery({
     queryKey: ['mentorship-requests', user?.id, isSent ? 'sent' : 'received'],
     queryFn: async () => {
       if (!user?.id) return [];
-      
+
       // Only show pending requests in this panel. Accepted requests
       // move into mentorship relationships panels.
       const query = isSent
@@ -70,7 +70,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     enabled: !!user?.id,
     staleTime: 30 * 1000, // 30 seconds
   });
-  
+
   // Scroll to highlighted request
   useEffect(() => {
     if (highlightRequestId && highlightRef.current) {
@@ -79,7 +79,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       }, 300);
     }
   }, [highlightRequestId]);
-  
+
   const handleAccept = async (request) => {
     setProcessingId(request.id);
     try {
@@ -98,7 +98,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       setProcessingId(null);
     }
   };
-  
+
   const handleReject = async (requestId, reason) => {
     setProcessingId(requestId);
     try {
@@ -112,7 +112,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       setProcessingId(null);
     }
   };
-  
+
   const handleCancel = async (requestId) => {
     setProcessingId(requestId);
     try {
@@ -126,7 +126,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       setProcessingId(null);
     }
   };
-  
+
   if (error) {
     return (
       <div className="bg-white rounded-lg border border-slate-200 p-6">
@@ -141,7 +141,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       </div>
     );
   }
-  
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -150,7 +150,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
           {isSent ? 'Requests I Sent' : 'Requests I Received'}
         </h2>
         <p className="text-sm text-slate-600 mt-1">
-          {isSent 
+          {isSent
             ? MENTORSHIP_COPY.emptyStates.requests.sent.none.body
             : MENTORSHIP_COPY.emptyStates.requests.received.none.body}
         </p>
@@ -173,7 +173,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
           </button>
         </div>
       </div>
-      
+
       {/* Loading State */}
       {isLoading && (
         <div role="status" aria-live="polite">
@@ -181,7 +181,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
           <RequestCardSkeleton count={3} />
         </div>
       )}
-      
+
       {/* Empty State */}
       {!isLoading && (!requests || requests.length === 0) && (
         <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
@@ -200,7 +200,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
           </p>
         </div>
       )}
-      
+
       {/* Request Cards */}
       {!isLoading && requests && requests.length > 0 && (
         <div className="space-y-4 page-enter">

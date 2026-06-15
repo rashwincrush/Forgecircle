@@ -22,7 +22,7 @@ export const sendTemplatedEmail = async (templateKey, to, variables = {}) => {
         variables
       }
     });
-    
+
     if (error) throw error;
     return { data, error: null };
   } catch (err) {
@@ -47,7 +47,7 @@ export const sendRawEmail = async (to, subject, html) => {
         html
       }
     });
-    
+
     if (error) throw error;
     return { data, error: null };
   } catch (err) {
@@ -70,7 +70,7 @@ export const broadcastEventEmail = async (eventId, testMode = false) => {
         test_mode: testMode
       }
     });
-    
+
     if (error) throw error;
     return { data, error: null };
   } catch (err) {
@@ -107,7 +107,7 @@ export const sendJobApplicationEmail = async (jobId, applicationId, applicantId)
         applicant_id: applicantId
       }
     });
-    
+
     if (error) throw error;
     return { data, error: null };
   } catch (err) {
@@ -131,7 +131,7 @@ export const sendMentorshipNotification = async (mentorId, menteeId, type = 'req
         type
       }
     });
-    
+
     if (error) throw error;
     return { data, error: null };
   } catch (err) {
@@ -149,7 +149,7 @@ export const getEmailTemplates = async () => {
     .from('email_templates')
     .select('*')
     .order('template_key');
-    
+
   return { data, error };
 };
 
@@ -165,7 +165,7 @@ export const updateEmailTemplate = async (templateKey, updates) => {
     .eq('template_key', templateKey)
     .select()
     .single();
-    
+
   return { data, error };
 };
 
@@ -179,7 +179,7 @@ export const getEmailLogs = async (limit = 50) => {
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
-    
+
   return { data, error };
 };
 
@@ -391,7 +391,7 @@ export const notifyJobPendingReview = async (data) => {
 export const alertAdminsNewJobPending = async (data) => {
   try {
     // Send to all admin emails
-    const promises = data.admin_emails.map(email => 
+    const promises = data.admin_emails.map(email =>
       sendTemplatedEmail('jobs_admin_new_pending', email, {
         job_title: data.job_title,
         company_name: data.company_name,
@@ -496,7 +496,7 @@ export const confirmEventCreated = async (data) => {
  */
 export const alertAdminsNewEventPending = async (data) => {
   try {
-    const promises = data.admin_emails.map(email => 
+    const promises = data.admin_emails.map(email =>
       sendTemplatedEmail('events_admin_new_pending', email, {
         event_title: data.event_title,
         organizer_name: data.organizer_name,
@@ -583,7 +583,7 @@ export const confirmEventRsvp = async (data) => {
  */
 export const sendEventReminder = async (data) => {
   try {
-    const promises = data.attendee_emails.map(email => 
+    const promises = data.attendee_emails.map(email =>
       sendTemplatedEmail('events_reminder', email, {
         attendee_name: data.attendee_name,
         event_title: data.event_title,
@@ -608,7 +608,7 @@ export const sendEventReminder = async (data) => {
  */
 export const notifyAttendeesEventUpdated = async (data) => {
   try {
-    const promises = data.attendee_emails.map(email => 
+    const promises = data.attendee_emails.map(email =>
       sendTemplatedEmail('events_updated', email, {
         attendee_name: data.attendee_name,
         event_title: data.event_title,
@@ -633,7 +633,7 @@ export const notifyAttendeesEventUpdated = async (data) => {
  */
 export const notifyAttendeesEventCancelled = async (data) => {
   try {
-    const promises = data.attendee_emails.map(email => 
+    const promises = data.attendee_emails.map(email =>
       sendTemplatedEmail('events_cancelled', email, {
         attendee_name: data.attendee_name,
         event_title: data.event_title,
@@ -785,7 +785,7 @@ export const sendMentorshipSessionScheduledEmail = async (data) => {
   try {
     const startTime = new Date(data.scheduled_start_time).toLocaleString();
     const endTime = new Date(data.scheduled_end_time).toLocaleString();
-    
+
     // Send to mentor
     const mentorResult = await sendTemplatedEmail('mentorship_session_scheduled', data.mentor_email, {
       recipient_name: data.mentor_name,
@@ -796,7 +796,7 @@ export const sendMentorshipSessionScheduledEmail = async (data) => {
       session_notes: data.session_notes || '',
       mentorship_url: `${window.location.origin}/mentorship?tab=requests`
     });
-    
+
     // Send to mentee
     const menteeResult = await sendTemplatedEmail('mentorship_session_scheduled', data.mentee_email, {
       recipient_name: data.mentee_name,
@@ -807,11 +807,11 @@ export const sendMentorshipSessionScheduledEmail = async (data) => {
       session_notes: data.session_notes || '',
       mentorship_url: `${window.location.origin}/mentorship?tab=requests`
     });
-    
-    return { 
-      success: !mentorResult.error && !menteeResult.error, 
-      mentorResult, 
-      menteeResult 
+
+    return {
+      success: !mentorResult.error && !menteeResult.error,
+      mentorResult,
+      menteeResult
     };
   } catch (err) {
     logger.error('Mentorship session scheduled email failed:', err);

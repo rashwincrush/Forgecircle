@@ -32,7 +32,7 @@ const AlumniDirectory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(20);
+  const [itemsPerPage] = useState(20);
   const [totalAlumni, setTotalAlumni] = useState(0);
   const [filters, setFilters] = useState({});
   // Inline minimal filters (no drawer)
@@ -43,6 +43,7 @@ const AlumniDirectory = () => {
   const initialLoadDoneRef = useRef(false);
   const [initialLoaded, setInitialLoaded] = useState(false);
   const subscribedRef = useRef(false);
+  // eslint-disable-next-line no-unused-vars
   const channelRef = useRef(null);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ const AlumniDirectory = () => {
           .from('mentors')
           .select('user_id')
           .eq('status', 'approved');
-        
+
         if (mentorError) throw mentorError;
         setApprovedMentorIds(new Set(mentorData.map(m => m.user_id)));
       } catch (err) {
@@ -132,7 +133,8 @@ const AlumniDirectory = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, filters, sortBy, debouncedSearch, refreshTrigger]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, itemsPerPage, filters, sortBy, debouncedSearch, refreshTrigger]); // intentionally omitting searchTerm — uses debouncedSearch
 
   useEffect(() => {
     const run = async () => {
@@ -174,7 +176,8 @@ const AlumniDirectory = () => {
     if (searchTerm) params.set('q', searchTerm); else params.delete('q');
     if (sortBy) params.set('sort', sortBy); else params.delete('sort');
     setSearchParams(params, { replace: true });
-  }, [searchTerm, sortBy]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm, sortBy]); // intentionally omitting searchParams and setSearchParams
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -194,8 +197,9 @@ const AlumniDirectory = () => {
     });
     params.set('page', String(currentPage));
     setSearchParams(params, { replace: true });
-  }, [filters, currentPage]);
-  
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters, currentPage]); // intentionally omitting searchParams and setSearchParams
+
   // Realtime refresh when profiles change; subscribe only after initial load (idempotent)
   useEffect(() => {
     if (!initialLoadDoneRef.current || subscribedRef.current) return;
@@ -247,9 +251,9 @@ const AlumniDirectory = () => {
         }
       }
     };
-    
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    
+
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
@@ -394,7 +398,7 @@ const AlumniDirectory = () => {
             </div>
           ) : (
             <>
-              <div className={viewMode === 'grid' 
+              <div className={viewMode === 'grid'
                 ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'
                 : 'space-y-4'
               }>
@@ -416,9 +420,9 @@ const AlumniDirectory = () => {
                   <nav aria-label="Pagination" className="mt-10 flex flex-col items-center">
                       <div className="border-t w-full pt-6">
                           <div className="flex justify-center items-center gap-4">
-                              <button 
-                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))} 
-                                disabled={currentPage === 1} 
+                              <button
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
                                 aria-label="Go to previous page"
                                 className="inline-flex items-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-ocean-300 text-ocean-700 hover:bg-ocean-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors duration-200"
                               >
@@ -427,9 +431,9 @@ const AlumniDirectory = () => {
                               <span aria-current="page" className="min-h-[44px] px-4 py-2 rounded-lg bg-ocean-600 text-white font-medium flex items-center">
                                 Page {currentPage} of {totalPages}
                               </span>
-                              <button 
-                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} 
-                                disabled={currentPage === totalPages} 
+                              <button
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
                                 aria-label="Go to next page"
                                 className="inline-flex items-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-ocean-300 text-ocean-700 hover:bg-ocean-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors duration-200"
                               >

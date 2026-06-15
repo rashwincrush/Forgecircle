@@ -14,7 +14,7 @@ const ResumeUploadForm = () => {
   const [resumeFile, setResumeFile] = useState(null);
   const [coverLetterFile, setCoverLetterFile] = useState(null);
   const [existingProfile, setExistingProfile] = useState(null);
-  
+
   const [formData, setFormData] = useState({
     portfolioLink: '',
     linkedinProfile: '',
@@ -26,14 +26,14 @@ const ResumeUploadForm = () => {
     jobAlertFrequency: 'daily',
     jobAlertKeywords: ''
   });
-  
+
   // Alert frequency options
   const alertFrequencies = [
     { value: 'daily', label: 'Daily' },
     { value: 'weekly', label: 'Weekly' },
     { value: 'immediate', label: 'Immediate' }
   ];
-  
+
   // Check if user already has a profile
   useEffect(() => {
     const fetchUserProfile = async () => {
@@ -41,22 +41,22 @@ const ResumeUploadForm = () => {
         setIsLoading(false);
         return;
       }
-      
+
       try {
         const { data, error } = await supabase
           .from('resume_profiles')
           .select('*')
           .eq('user_id', user.id)
           .single();
-          
+
         if (error && error.code !== 'PGRST116') {
           logger.error('Error fetching resume profile:', error);
           throw error;
         }
-        
+
         if (data) {
           setExistingProfile(data);
-          
+
           // Populate form with existing data
           setFormData({
             portfolioLink: data.portfolio_link || '',
@@ -76,10 +76,10 @@ const ResumeUploadForm = () => {
         setIsLoading(false);
       }
     };
-    
+
     fetchUserProfile();
   }, [user]);
-  
+
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -87,49 +87,49 @@ const ResumeUploadForm = () => {
       [name]: type === 'checkbox' ? checked : value
     }));
   };
-  
+
   const handleFileChange = (e, type) => {
     const file = e.target.files[0];
     if (!file) return;
-    
+
     // Check file size (3MB limit = 3 * 1024 * 1024 bytes)
     if (file.size > 3 * 1024 * 1024) {
       toast.error('File size exceeds 3MB limit');
       e.target.value = ''; // Clear the file input
       return;
     }
-    
+
     if (type === 'resume') {
       setResumeFile(file);
     } else if (type === 'coverLetter') {
       setCoverLetterFile(file);
     }
   };
-  
+
   const uploadFile = async (file, bucket) => {
     if (!file) return null;
-    
+
     try {
       // Validate file size and type
       if (file.size > 3 * 1024 * 1024) {
         throw new Error(`File size exceeds 3MB limit`);
       }
-      
+
       const validExtensions = ['pdf', 'doc', 'docx'];
       const fileExt = file.name.split('.').pop().toLowerCase();
-      
+
       if (!validExtensions.includes(fileExt)) {
         throw new Error(`Invalid file type. Please upload PDF or Word documents only.`);
       }
-      
+
       // Create a unique filename to prevent collisions
       const timestamp = new Date().getTime();
       const filePath = `${user.id}/${timestamp}_${Math.random().toString(36).substring(2)}.${fileExt}`;
-      
+
       // We don't need to check if bucket exists - we just try to upload
       // If bucket doesn't exist, it will fail with appropriate error
       logger.log(`Attempting to upload to ${bucket} bucket...`);
-      
+
       // Try to upload the file
       const { data, error } = await supabase.storage
         .from(bucket)
@@ -137,10 +137,10 @@ const ResumeUploadForm = () => {
           upsert: true,
           cacheControl: '3600'
         });
-        
+
       if (error) {
         logger.error(`Error uploading ${bucket} file:`, error);
-        
+
         // Handle common storage errors
         if (error.message.includes('JWT')) {
           throw new Error('Authentication error. Please try logging out and back in.');
@@ -149,10 +149,10 @@ const ResumeUploadForm = () => {
         } else if (error.message.includes('bucket')) {
           throw new Error(`Storage location '${bucket}' is unavailable. Please contact support.`);
         }
-        
+
         throw error;
       }
-      
+
       // For resumes bucket, we store only the storage path (no public URL)
       if (bucket === 'resumes') {
         return data?.path || filePath;
@@ -162,26 +162,26 @@ const ResumeUploadForm = () => {
       const { data: urlData } = supabase.storage
         .from(bucket)
         .getPublicUrl(filePath);
-      
+
       if (!urlData || !urlData.publicUrl) {
         throw new Error('Failed to get file URL after upload.');
       }
-        
+
       return urlData.publicUrl;
     } catch (error) {
       logger.error(`Error in uploadFile:`, error);
       throw error;
     }
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!user) {
       toast.error("You must be logged in to upload your resume.");
       return;
     }
-    
+
     // Simple URL validation for external links
     const validateURL = (url) => {
       if (!url || url.trim() === '') return true; // Empty URLs are valid (optional fields)
@@ -192,25 +192,25 @@ const ResumeUploadForm = () => {
         return false;
       }
     };
-    
+
     // Validate URLs before proceeding
     if (!validateURL(formData.portfolioLink)) {
       toast.error('Please enter a valid portfolio URL or leave it empty');
       return;
     }
-    
+
     if (!validateURL(formData.linkedinProfile)) {
       toast.error('Please enter a valid LinkedIn profile URL or leave it empty');
       return;
     }
-    
+
     // Show uploading state
     setIsSubmitting(true);
     toast.loading('Uploading your profile...', { id: 'profile-upload' });
-    
+
     try {
       logger.log('Starting resume profile submission...');
-      
+
       // Upload resume if provided (wrapped in try/catch for better error handling)
       let resumeUrl = existingProfile?.resume_url || null;
       if (resumeFile) {
@@ -225,7 +225,7 @@ const ResumeUploadForm = () => {
           return;
         }
       }
-      
+
       // Upload cover letter if provided (wrapped in try/catch)
       let coverLetterUrl = existingProfile?.cover_letter_url || null;
       if (coverLetterFile) {
@@ -240,24 +240,24 @@ const ResumeUploadForm = () => {
           return;
         }
       }
-      
+
       // Convert comma-separated strings to arrays and clean the data
       const splitAndClean = (str) => {
         return str ? str.split(',').map(item => item.trim()).filter(Boolean) : [];
       };
-      
+
       const desiredJobTitles = splitAndClean(formData.desiredJobTitles);
       const desiredIndustries = splitAndClean(formData.desiredIndustries);
       const preferredLocations = splitAndClean(formData.preferredLocations);
       const jobAlertKeywords = splitAndClean(formData.jobAlertKeywords);
-      
+
       // Clean URLs by ensuring they have proper http/https prefix
       const cleanUrl = (url) => {
         if (!url || url.trim() === '') return '';
         let trimmedUrl = url.trim();
         return trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`;
       };
-      
+
       const profileData = {
         user_id: user.id,
         resume_url: resumeUrl,
@@ -273,10 +273,10 @@ const ResumeUploadForm = () => {
         job_alert_keywords: jobAlertKeywords,
         updated_at: new Date().toISOString()
       };
-      
+
       // Save profile data to database
       let result;
-      
+
       if (existingProfile) {
         // Update existing profile
         result = await supabase
@@ -291,18 +291,18 @@ const ResumeUploadForm = () => {
           .insert([profileData])
           .select();
       }
-      
+
       const { data, error } = result;
-      
+
       if (error) {
         logger.error('Error saving resume profile:', error);
         throw error;
       }
-      
+
       logger.log('Resume profile saved successfully:', data);
       toast.dismiss('profile-upload');
       toast.success(`Resume profile ${existingProfile ? 'updated' : 'created'} successfully!`);
-      
+
       // Short delay before navigation to ensure toast is seen
       setTimeout(() => navigate('/jobs'), 1000);
     } catch (error) {
@@ -313,11 +313,11 @@ const ResumeUploadForm = () => {
       setIsSubmitting(false);
     }
   };
-  
+
   if (isLoading) {
     return <div className="text-center py-12">Loading your profile...</div>;
   }
-  
+
   if (!user) {
     return (
       <div className="text-center py-12">
@@ -331,19 +331,19 @@ const ResumeUploadForm = () => {
       </div>
     );
   }
-  
+
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">
         {existingProfile ? 'Update Your Resume Profile' : 'Create Your Resume Profile'}
       </h2>
-      
+
       <form onSubmit={handleSubmit}>
         <div className="mb-8">
           <h3 className="text-lg font-semibold mb-4 text-gray-700 border-b pb-2">
             Upload Documents
           </h3>
-          
+
           {/* Resume Upload */}
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -366,7 +366,7 @@ const ResumeUploadForm = () => {
               )}
             </div>
           </div>
-          
+
           {/* Cover Letter Upload */}
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -390,12 +390,12 @@ const ResumeUploadForm = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="mb-8">
           <h3 className="text-lg font-semibold mb-4 text-gray-700 border-b pb-2">
             Professional Profile
           </h3>
-          
+
           {/* Portfolio Link */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -410,7 +410,7 @@ const ResumeUploadForm = () => {
               placeholder="https://your-portfolio.com"
             />
           </div>
-          
+
           {/* LinkedIn Profile */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -425,7 +425,7 @@ const ResumeUploadForm = () => {
               placeholder="https://www.linkedin.com/in/your-profile"
             />
           </div>
-          
+
           {/* Desired Job Titles */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -440,7 +440,7 @@ const ResumeUploadForm = () => {
               placeholder="e.g., Software Developer, Frontend Engineer, UX Designer"
             />
           </div>
-          
+
           {/* Desired Industries */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -455,7 +455,7 @@ const ResumeUploadForm = () => {
               placeholder="e.g., Technology, Healthcare, Finance"
             />
           </div>
-          
+
           {/* Preferred Locations */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -470,7 +470,7 @@ const ResumeUploadForm = () => {
               placeholder="e.g., New York, San Francisco, Remote"
             />
           </div>
-          
+
           {/* Willing to Relocate */}
           <div className="mb-4 flex items-center">
             <input
@@ -486,12 +486,12 @@ const ResumeUploadForm = () => {
             </label>
           </div>
         </div>
-        
+
         <div className="mb-8">
           <h3 className="text-lg font-semibold mb-4 text-gray-700 border-b pb-2">
             Job Alert Preferences
           </h3>
-          
+
           {/* Job Alert Active */}
           <div className="mb-4 flex items-center">
             <input
@@ -506,7 +506,7 @@ const ResumeUploadForm = () => {
               Send me job alerts based on my profile
             </label>
           </div>
-          
+
           {/* Job Alert Frequency */}
           {formData.jobAlertActive && (
             <div className="mb-4 pl-6">
@@ -527,7 +527,7 @@ const ResumeUploadForm = () => {
               </select>
             </div>
           )}
-          
+
           {/* Job Alert Keywords */}
           {formData.jobAlertActive && (
             <div className="mb-4 pl-6">
@@ -545,7 +545,7 @@ const ResumeUploadForm = () => {
             </div>
           )}
         </div>
-        
+
         {/* Submit Button */}
         <div className="flex justify-end">
           <button

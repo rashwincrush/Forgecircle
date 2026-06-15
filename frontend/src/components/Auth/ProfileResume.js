@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
-import { 
+import {
   DocumentIcon,
   ArrowUpTrayIcon,
   DocumentArrowDownIcon,
@@ -38,7 +38,8 @@ const ProfileResume = () => {
     if (user) {
       fetchResumes();
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]); // fetchResumes defined in component body, stable
 
   const fetchResumes = async () => {
     try {
@@ -99,11 +100,11 @@ const ProfileResume = () => {
 
     try {
       setUploadingResume(true);
-      
+
       // Upload file to Supabase storage
       const fileExt = file.name.split('.').pop();
       const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-      
+
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('resumes')
         .upload(filePath, file, {
@@ -125,11 +126,11 @@ const ProfileResume = () => {
         uploaded_at: new Date().toISOString(),
         is_primary: resumes.length === 0 // Make this primary if it's the first resume
       };
-      
+
       // Log the structure we're trying to insert
       logger.log("Inserting resume data:", resumeData);
 
-      const { data: insertData, error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from('user_resumes')
         .insert([resumeData])
         .select();
@@ -139,7 +140,7 @@ const ProfileResume = () => {
       toast.success('Resume uploaded successfully');
       fetchResumes(); // Refresh the list
       e.target.value = ''; // Clear the file input
-      
+
     } catch (error) {
       logger.error('Error uploading resume:', error);
       toast.error('Failed to upload resume');
@@ -155,15 +156,15 @@ const ProfileResume = () => {
         .from('user_resumes')
         .update({ is_primary: false })
         .eq('user_id', user.id);
-      
+
       // Then set the selected resume as primary
       const { error } = await supabase
         .from('user_resumes')
         .update({ is_primary: true })
         .eq('id', resumeId);
-      
+
       if (error) throw error;
-      
+
       toast.success('Primary resume updated');
       fetchResumes(); // Refresh the list
     } catch (error) {
@@ -174,7 +175,7 @@ const ProfileResume = () => {
 
   const handleDeleteResume = async (resumeId, fileUrl) => {
     if (!window.confirm('Are you sure you want to delete this resume?')) return;
-    
+
     try {
       // Normalize to a storage path from either a path or legacy public URL
       const filePath = getResumePathFromValue(fileUrl);
@@ -184,7 +185,7 @@ const ProfileResume = () => {
         const { error: storageError } = await supabase.storage
           .from('resumes')
           .remove([filePath]);
-        
+
         if (storageError) logger.error('Error deleting file from storage:', storageError);
       }
 
@@ -193,9 +194,9 @@ const ProfileResume = () => {
         .from('user_resumes')
         .delete()
         .eq('id', resumeId);
-      
+
       if (dbError) throw dbError;
-      
+
       toast.success('Resume deleted successfully');
       fetchResumes(); // Refresh the list
     } catch (error) {
@@ -212,10 +213,10 @@ const ProfileResume = () => {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
     });
   };
 
@@ -237,11 +238,11 @@ const ProfileResume = () => {
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-6 relative">
       <h2 className="text-xl font-semibold mb-4">My Resumes</h2>
-      
+
       {/* Upload New Resume */}
       <div className="mb-6">
-        <label 
-          htmlFor="resume-upload" 
+        <label
+          htmlFor="resume-upload"
           className={`flex items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg ${uploadingResume ? 'opacity-70 pointer-events-none' : ''} ${resumes.length > 0 ? 'bg-gray-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50'}`}
         >
           <div className="text-center">
@@ -268,7 +269,7 @@ const ProfileResume = () => {
           />
         </label>
       </div>
-      
+
       {/* Resume List */}
       {resumes.length === 0 ? (
         <div className="text-center py-6 text-gray-500">
@@ -298,8 +299,8 @@ const ProfileResume = () => {
                 </div>
                 <div className="flex space-x-2">
                   {resume._signedUrl ? (
-                    <a 
-                      href={resume._signedUrl} 
+                    <a
+                      href={resume._signedUrl}
                       download={resume.filename}
                       className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full"
                       title="Download Resume"

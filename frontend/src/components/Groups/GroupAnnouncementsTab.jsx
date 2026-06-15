@@ -1,17 +1,27 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAnnouncementReads } from '../../hooks/useAnnouncementReads';
 import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
+import TiptapEditor from '../ui/TiptapEditor';
 import {
   Newspaper, Plus, X, Loader2, Trash2, AlertCircle, Megaphone, Star, Clock, Lock,
   Image as ImageIcon, Edit2, MoreHorizontal, Eye, EyeOff, Sparkles, ChevronRight
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';
+import {
+  fetchGroupAnnouncements,
+  fetchNewsCategories,
+  createGroupAnnouncement,
+  updateGroupAnnouncement,
+  updateNewsImage,
+  deleteGroupAnnouncement,
+  toggleNewsFeatured,
+  validateNewsImage,
+} from '../../api/news';
 
 /* ------------------------------------------------------------------ */
 /*  Substack-model announcements — magazine cards, read tracking,     */
@@ -66,21 +76,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
     setLoading(true);
     setFetchError(null);
     try {
-      const { data, error } = await supabase
-        .from('news')
-        .select(`
-          id, title, slug, excerpt, content, featured, status, view_count, featured_image_url, featured_image_path,
-          published_at, created_at, updated_at, category_id,
-          author:author_id(id, full_name, avatar_url),
-          category:category_id(id, name, slug)
-        `)
-        .eq('group_id', groupId)
-        .eq('status', 'published')
-        .order('featured', { ascending: false })
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      const rows = data || [];
+      const rows = await fetchGroupAnnouncements(groupId);
       setAnnouncements(rows);
       if (typeof onCountChange === 'function') {
         onCountChange(rows.length);
@@ -103,14 +99,13 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
 
   // Fetch categories
   useEffect(() => {
-    const fetchCategories = async () => {
-      const { data, error } = await supabase
-        .from('news_categories')
-        .select('id, name, slug')
-        .order('name');
-      if (!error) setCategories(data || []);
+    const loadCategories = async () => {
+      try {
+        const data = await fetchNewsCategories();
+        setCategories(data);
+      } catch { /* non-critical */ }
     };
-    fetchCategories();
+    loadCategories();
   }, []);
 
   // Track visit time for "New" label
@@ -136,8 +131,8 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error('Image must be under 5MB'); return; }
+    const validation = validateNewsImage(file);
+    if (!validation.valid) { toast.error(validation.error); return; }
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   };
@@ -163,53 +158,17 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
     setSaving(true);
     try {
       if (editingItem) {
-        const { error } = await supabase.from('news').update({
-          title: title.trim(), excerpt: excerpt.trim() || null, content: content.trim(),
-          featured: isFeatured, status, category_id: categoryId || null, updated_at: new Date().toISOString(),
-        }).eq('id', editingItem.id);
-        if (error) throw error;
+        await updateGroupAnnouncement(editingItem.id, {
+          title, excerpt, content, featured: isFeatured, status, categoryId,
+        });
         if (imageFile) {
-          const BUCKET = 'news-images';
-          const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
-          const objectPath = `${user.id}/${editingItem.id}/${Date.now()}.${ext}`;
-          const { error: uploadError } = await supabase.storage.from(BUCKET).upload(objectPath, imageFile, {
-            upsert: true, contentType: imageFile.type || `image/${ext}`, cacheControl: '31536000',
-          });
-          if (uploadError) throw uploadError;
-          const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
-          const { error: imgErr } = await supabase.from('news')
-            .update({ featured_image_url: pub?.publicUrl || '', featured_image_path: objectPath })
-            .eq('id', editingItem.id);
-          if (imgErr) { await supabase.storage.from(BUCKET).remove([objectPath]); throw imgErr; }
-          if (editingItem.featured_image_path && editingItem.featured_image_path !== objectPath) {
-            await supabase.storage.from(BUCKET).remove([editingItem.featured_image_path]);
-          }
+          await updateNewsImage(editingItem.id, imageFile, user.id, editingItem.featured_image_path);
         }
         toast.success('Announcement updated');
       } else {
-        const baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 50);
-        const slug = `${baseSlug}-${Date.now()}`;
-        const { data: inserted, error } = await supabase.from('news').insert({
-          title: title.trim(), slug,
-          excerpt: excerpt.trim() || null, content: content.trim(), featured: isFeatured,
-          status, category_id: categoryId || null, group_id: groupId, author_id: user.id,
-          published_at: new Date().toISOString(),
-        }).select('id').single();
-        if (error) throw error;
-        if (imageFile && inserted?.id) {
-          const BUCKET = 'news-images';
-          const ext = (imageFile.name.split('.').pop() || 'jpg').toLowerCase();
-          const objectPath = `${user.id}/${inserted.id}/${Date.now()}.${ext}`;
-          const { error: uploadError } = await supabase.storage.from(BUCKET).upload(objectPath, imageFile, {
-            upsert: true, contentType: imageFile.type || `image/${ext}`, cacheControl: '31536000',
-          });
-          if (uploadError) throw uploadError;
-          const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
-          const { error: imgErr } = await supabase.from('news')
-            .update({ featured_image_url: pub?.publicUrl || '', featured_image_path: objectPath })
-            .eq('id', inserted.id);
-          if (imgErr) { await supabase.storage.from(BUCKET).remove([objectPath]); throw imgErr; }
-        }
+        await createGroupAnnouncement({
+          title, excerpt, content, groupId, categoryId, status, imageFile, userId: user.id,
+        });
         toast.success('Announcement posted');
       }
       resetForm(); fetchAnnouncements();
@@ -226,11 +185,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
     if (!itemToDelete) return;
     setDeleteLoading(true);
     try {
-      if (itemToDelete.featured_image_path) {
-        await supabase.storage.from('news-images').remove([itemToDelete.featured_image_path]);
-      }
-      const { error } = await supabase.from('news').delete().eq('id', itemToDelete.id);
-      if (error) throw error;
+      await deleteGroupAnnouncement(itemToDelete.id, itemToDelete.featured_image_path);
       toast.success('Announcement deleted');
       fetchAnnouncements();
     } catch {
@@ -244,8 +199,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
 
   const handleToggleFeatured = async (item) => {
     try {
-      const { error } = await supabase.from('news').update({ featured: !item.featured }).eq('id', item.id);
-      if (error) throw error;
+      await toggleNewsFeatured(item.id, item.featured);
       toast.success(item.featured ? 'Unmarked as featured' : 'Marked as featured');
       fetchAnnouncements();
     } catch { toast.error('Failed to update'); }
@@ -435,7 +389,10 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
 
           {/* Content preview (only if no excerpt) */}
           {!item.excerpt && item.content && (
-            <p className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-3">{item.content}</p>
+            <div
+              className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-3"
+              dangerouslySetInnerHTML={{ __html: item.content }}
+            />
           )}
 
           {/* Read-more link */}
@@ -540,9 +497,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
-              <textarea value={content} onChange={(e) => setContent(e.target.value)} required rows={4}
-                placeholder="Write the full announcement..."
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" />
+              <TiptapEditor value={content} onChange={setContent} placeholder="Write the full announcement..." />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
@@ -562,7 +517,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                 )}
                 <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
                   <Plus className="w-4 h-4" />{imagePreview ? 'Change Image' : 'Add Image'}
-                  <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
                 </label>
               </div>
               <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP or GIF (max 5MB)</p>
@@ -757,9 +712,10 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
               )}
 
               {/* Full content */}
-              <div className="prose prose-sm sm:prose-base max-w-none text-gray-700 whitespace-pre-wrap leading-relaxed">
-                {viewingItem.content}
-              </div>
+              <div
+                className="prose prose-sm sm:prose-base max-w-none text-gray-700 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: viewingItem.content }}
+              />
 
               {/* Footer actions */}
               <div className="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between">

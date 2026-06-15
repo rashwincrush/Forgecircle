@@ -5,8 +5,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
 import {
-  Link2, FileText, Image, Video, MoreHorizontal, Pin, PinOff,
-  ExternalLink, Download, Trash2, Plus, X, Loader2, File
+  Link2, FileText, Image, Video, Pin, PinOff,
+  ExternalLink, Trash2, Plus, Loader2, File
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';

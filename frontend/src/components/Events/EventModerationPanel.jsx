@@ -55,10 +55,10 @@ export default function EventModerationPanel() {
     if (!user?.id) return toast.error('Missing current user');
     setBusyId(ev.id);
     try {
-      const { data, error } = await approveEvent(ev.id, user.id);
+      const { error } = await approveEvent(ev.id, user.id);
       if (error) throw error;
       toast.success('Event approved successfully');
-      
+
       // Send email broadcast to all users about the new event
       try {
         const { data: emailData, error: emailError } = await broadcastEventEmail(ev.id, false);
@@ -70,7 +70,7 @@ export default function EventModerationPanel() {
       } catch (emailErr) {
         logger.error('Failed to send event broadcast:', emailErr);
       }
-      
+
       // Notify organizer that event was approved
       try {
         await notifyEventApproved({
@@ -85,7 +85,7 @@ export default function EventModerationPanel() {
       } catch (notifyErr) {
         logger.warn('Failed to notify organizer of approval:', notifyErr);
       }
-      
+
       setEvents((prev) => prev.filter((e) => e.id !== ev.id));
     } catch (e) {
       logger.error('Approve failed:', e);
@@ -102,10 +102,10 @@ export default function EventModerationPanel() {
     }
     setBusyId(ev.id);
     try {
-      const { data, error } = await rejectEvent(ev.id, user.id, rejecting.reason || null);
+      const { error } = await rejectEvent(ev.id, user.id, rejecting.reason || null);
       if (error) throw error;
       toast.success(`Event rejected${rejecting.reason ? ` (reason: ${rejecting.reason})` : ''}`);
-      
+
       // Notify organizer that event was rejected
       try {
         await notifyEventRejected({
@@ -118,7 +118,7 @@ export default function EventModerationPanel() {
       } catch (notifyErr) {
         logger.warn('Failed to notify organizer of rejection:', notifyErr);
       }
-      
+
       setEvents((prev) => prev.filter((e) => e.id !== ev.id));
       setRejecting({ id: null, reason: '' });
     } catch (e) {

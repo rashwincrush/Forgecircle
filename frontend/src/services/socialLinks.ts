@@ -54,6 +54,7 @@ export async function loadProfileSocialLinks(profileId: string): Promise<SocialL
     });
     return links;
   } catch (e) {
+    // eslint-disable-next-line no-console
     console.warn('Failed to load social links:', e);
     return {};
   }
@@ -86,6 +87,7 @@ export async function saveProfileSocialLinks(profileId: string, links: SocialLin
 
   if (rows.length === 0) return;
 
+  // eslint-disable-next-line no-console
   console.info('socialLinks upsert rows (ts):', rows);
   const { error } = await supabase
     .from('social_links')

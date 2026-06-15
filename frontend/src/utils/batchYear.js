@@ -89,7 +89,7 @@ export function validateBatchYear(year, role) {
     if (role === 'alumni' || role === 'student' || role === 'mentee') {
       return {
         isValid: false,
-        error: role === 'alumni' 
+        error: role === 'alumni'
           ? 'Graduation year is required for alumni'
           : 'Expected graduation year is required for students',
       };
@@ -99,7 +99,7 @@ export function validateBatchYear(year, role) {
   }
 
   const yearNum = parseInt(year, 10);
-  
+
   if (isNaN(yearNum)) {
     return { isValid: false, error: 'Please enter a valid year' };
   }
@@ -148,7 +148,7 @@ export function getBatchYearLabel(role) {
  */
 export function getBatchYearPlaceholder(role) {
   const currentYear = new Date().getFullYear();
-  
+
   if (role === 'student' || role === 'mentee') {
     return `e.g., ${currentYear + 1}`;
   }
@@ -166,12 +166,12 @@ export function getBatchYearPlaceholder(role) {
 export function generateYearOptions(role) {
   const currentYear = new Date().getFullYear();
   const minYear = 1970;
-  const maxYear = role === 'student' || role === 'mentee' 
-    ? currentYear + 6 
+  const maxYear = role === 'student' || role === 'mentee'
+    ? currentYear + 6
     : currentYear;
-  
+
   const options = [];
-  
+
   // Generate in descending order (most recent first)
   for (let year = maxYear; year >= minYear; year--) {
     options.push({
@@ -179,6 +179,6 @@ export function generateYearOptions(role) {
       label: year.toString(),
     });
   }
-  
+
   return options;
 }

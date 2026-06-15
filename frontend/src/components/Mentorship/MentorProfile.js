@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import MentorContactPanel from './MentorContactPanel';
+// eslint-disable-next-line no-unused-vars
 import ApprovedGuard from '../guards/ApprovedGuard';
 import { useApproval } from '../../hooks/useApproval';
 import { createMentorshipRequest, mapMentorshipError } from '../../services/mentorship';
@@ -30,7 +31,8 @@ const MentorProfile = () => {
   const { relationships } = useMentorshipSummary();
   const { openChat, loadingId } = useOpenMentorshipChat();
 
-  const { activeRelationship, relationshipState } = useMemo(() => {
+  // eslint-disable-next-line no-unused-vars
+  const { activeRelationship, relationshipState: _relationshipState } = useMemo(() => {
     if (!user?.id) return { activeRelationship: null, relationshipState: 'none' };
 
     // Prefer the mentor.user_id when we have loaded the mentors row; fall back to the
@@ -273,7 +275,7 @@ const MentorProfile = () => {
             )}
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2">
             <h2 className="text-2xl font-semibold text-gray-800 mb-4">About Me</h2>

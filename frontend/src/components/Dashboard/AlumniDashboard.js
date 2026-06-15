@@ -12,13 +12,12 @@ import ActivitiesWidget from './ActivitiesWidget';
 import NewsWidget from './NewsWidget';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
-import { 
-  UsersIcon, 
-  CalendarIcon, 
+import {
+  UsersIcon,
+  CalendarIcon,
   BriefcaseIcon,
   AcademicCapIcon,
   ChatBubbleLeftRightIcon,
-  ArrowTrendingUpIcon,
   DocumentIcon,
   ClipboardDocumentCheckIcon
 } from '@heroicons/react/24/outline';
@@ -66,7 +65,7 @@ const formatEventDateTime = (dateString, timeString) => {
 const AlumniDashboard = () => {
   const { showInfo } = useNotification();
   const { user, profile, loading: authLoading, userRole, getUserRole, approvalStatus: authApprovalStatus, isFullyApproved, isReadOnlyAccount, isBlocked } = useAuth();
-  const { loading: approvalLoading, isPending, approvalStatus, isAdminLike, approvalFlags } = useApproval();
+  const { loading: approvalLoading, approvalStatus, isAdminLike, approvalFlags } = useApproval();
   const newsEnabled = useFeatureFlag('news_enabled');
   const location = useLocation();
   const navigate = useNavigate();
@@ -87,30 +86,33 @@ const AlumniDashboard = () => {
   const userNameFallback = isEmployer ? 'there' : 'Alumni';
   const userName = profile?.full_name || user?.user_metadata?.full_name || user?.email || userNameFallback;
   const hasFetched = useRef(false);
+  // eslint-disable-next-line no-unused-vars
   const isStudent = role === 'student';
+  // eslint-disable-next-line no-unused-vars
   const isAdmin = role === 'admin' || role === 'super_admin';
   const effectiveApprovalStatus = authApprovalStatus || approvalFlags?.approvalStatus || approvalStatus;
   const isTrulyPending = effectiveApprovalStatus === 'pending';
   const isRestricted = isReadOnlyAccount || isBlocked;
   const isMountedRef = useRef(true);
-  
+
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
   }, []);
-  
+
   // Recent Activity now fully handled by <ActivitiesWidget />
 
   // Improved promiseWithTimeout with retry capability
+  // eslint-disable-next-line no-unused-vars
   const promiseWithTimeout = useCallback((promise, ms, maxRetries = 2, timeoutError = new Error('Request timed out')) => {
     // First check if the input is a promise
     if (!promise || typeof promise.then !== 'function') {
       logger.error('Invalid promise passed to promiseWithTimeout:', promise);
       return Promise.resolve(promise); // Return a resolved promise with the value
     }
-    
+
     // Function to create a timeout promise
     const createTimeout = () => new Promise((_, reject) => {
       const id = setTimeout(() => {
@@ -118,14 +120,14 @@ const AlumniDashboard = () => {
         reject(timeoutError);
       }, ms);
     });
-    
+
     // Function to attempt the promise with timeout and retry logic
     const attemptWithRetry = (retriesLeft) => {
       // Log retries
       if (maxRetries - retriesLeft > 0) {
         logger.log(`Retrying API call, attempt ${maxRetries - retriesLeft + 1} of ${maxRetries + 1}`);
       }
-      
+
       return Promise.race([
         // Add catch handler safely to the promise to avoid unhandled rejections
         promise.then(result => result, err => {
@@ -144,10 +146,11 @@ const AlumniDashboard = () => {
         createTimeout()
       ]);
     };
-    
+
     return attemptWithRetry(maxRetries);
   }, []);
 
+  // eslint-disable-next-line no-unused-vars
   const fetchConnectionsCount = useCallback(async (userId) => {
     if (!userId) return 0;
     try {
@@ -303,7 +306,7 @@ const AlumniDashboard = () => {
     <main id="main-content" className="p-4 md:p-6 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Welcome back, {userName}!</h1>
-        
+
         {/* Browse-only banner for pending, not-fully-approved users - Fix C: now shown for employers too */}
         {!approvalLoading && approvalFlags && !isAdminLike && isTrulyPending && !isFullyApproved && (
           <div className="mb-6 alert alert-warning" role="alert">
@@ -471,7 +474,7 @@ const AlumniDashboard = () => {
               <div className="lg:col-span-2 space-y-6">
                 {/* Fix B: MyGroupsWidget hidden for employers — they have no group access */}
                 {!isEmployer && <MyGroupsWidget />}
-                
+
                 {/* Recent Activities - Widget */}
                 <ActivitiesWidget />
               </div>
@@ -488,7 +491,7 @@ const AlumniDashboard = () => {
                         <p className="text-xs text-gray-600">{event.location}</p>
                         <p className="text-xs text-blue-600 font-medium">{formatEventDateTime(event.start_date, event.start_time)}</p>
                       </Link>
-                    )) : 
+                    )) :
                     <div className="text-center py-4">
                       <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
                         <CalendarIcon className="w-6 h-6 text-blue-400" />
@@ -498,8 +501,8 @@ const AlumniDashboard = () => {
                     </div>}
                   </div>
                   <div className="mt-4">
-                    <Link 
-                      to="/events" 
+                    <Link
+                      to="/events"
                       className="btn-ocean-outline w-full py-2 px-4 rounded-lg text-center block text-sm"
                     >
                       View All Events
@@ -592,13 +595,13 @@ const AlumniDashboard = () => {
                   </div>
                 )}
 
-                
+
               </div>
             </div>
           </React.Fragment>
         )}
       </div> {/* This closes the main grid <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> */}
-      
+
       {/* Quick Action Buttons - Role-Gated — hidden for restricted accounts */}
       {!isRestricted && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -608,34 +611,34 @@ const AlumniDashboard = () => {
             // Alumni + Student
             { icon: UsersIcon, label: 'Find Alumni', href: '/directory', roles: ['alumni', 'student'], color: 'text-ocean-500' },
             { icon: AcademicCapIcon, label: 'Find Mentor', href: '/mentorship', roles: ['alumni', 'student'], color: 'text-purple-500' },
-            
+
             // Alumni only
             { icon: CalendarIcon, label: 'Create Event', href: '/events/create', roles: ['alumni'], color: 'text-green-500' },
             { icon: ChatBubbleLeftRightIcon, label: 'Join Groups', href: '/groups', roles: ['alumni'], color: 'text-orange-500' },
-            
+
             // Alumni + Student (job applications)
             { icon: ClipboardDocumentCheckIcon, label: 'My Applications', href: '/my-applications', roles: ['alumni', 'student'], color: 'text-orange-500' },
-            
+
             // Employer only
             { icon: BriefcaseIcon, label: 'Post Job', href: '/jobs/create', roles: ['employer'], color: 'text-blue-500' },
             // Route contract: employers manage applications from their job cards on /jobs.
             { icon: ClipboardDocumentCheckIcon, label: 'Manage Jobs', href: '/jobs', roles: ['employer'], color: 'text-green-500' },
-            
+
             // Admin + Super Admin
             { icon: AcademicCapIcon, label: 'Mentorship Admin', href: '/admin/mentor-approvals', roles: ['admin', 'super_admin'], color: 'text-ocean-600', special: true },
           ];
-          
+
           // Filter actions by current user role
-          const visibleActions = ALL_QUICK_ACTIONS.filter(action => 
+          const visibleActions = ALL_QUICK_ACTIONS.filter(action =>
             action.roles.includes(role)
           );
-          
+
           return visibleActions.map((action) => {
             const Icon = action.icon;
-            const cardClass = action.special 
+            const cardClass = action.special
               ? 'glass-card rounded-lg p-4 text-center card-hover border border-ocean-200 bg-ocean-50/60'
               : 'glass-card rounded-lg p-4 text-center card-hover';
-            
+
             return (
               <Link key={action.href} to={action.href} className={cardClass}>
                 <Icon className={`w-8 h-8 ${action.color} mx-auto mb-2`} />

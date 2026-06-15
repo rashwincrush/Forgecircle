@@ -48,7 +48,7 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
   }
 
   // Backward compatibility: permission and super admin flags
-  if ((requiredPermission && !hasPermission(requiredPermission)) || 
+  if ((requiredPermission && !hasPermission(requiredPermission)) ||
       (isSuperAdminOnly && getUserRole() !== 'super_admin')) {
     // Redirect to the dedicated 'access-denied' page
     return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;

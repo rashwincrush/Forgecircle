@@ -3,8 +3,8 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { supabase, createThread, checkConnectionStatus } from '../../utils/supabase';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { idempotentConnect, getLatestEdge, acceptPending, declinePending, cancelPending } from '../../utils/connections';
-import { 
-  PaperAirplaneIcon, 
+import {
+  PaperAirplaneIcon,
   ChatBubbleLeftRightIcon,
   ExclamationTriangleIcon,
   UserPlusIcon,
@@ -24,7 +24,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
-const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (aligned with MessageBubble.js)
 const ALLOWED_FILE_TYPES = [
   'image/jpeg', 'image/png', 'image/gif', 'image/webp',
   'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -60,7 +60,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
   const ctxRelationshipId = qs.get('relationshipId');
   const ctxRequestId = qs.get('requestId');
   const isMentorshipContext = ctxSource === 'mentorship' && (ctxRelationshipId || ctxRequestId);
-  
+
   // Mentorship relationship state (if applicable)
   const [mentorshipRelationship, setMentorshipRelationship] = useState(null);
 
@@ -73,7 +73,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
 
     let channel = null;
     let cancelled = false;
-    
+
     const fetchRelationship = async () => {
       try {
         let relationshipId = ctxRelationshipId;
@@ -112,7 +112,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
           .select('id, status, mentor_id, mentee_id, start_date, end_date')
           .eq('id', relationshipId)
           .maybeSingle();
-        
+
         if (!error && data && !cancelled) {
           setMentorshipRelationship(data);
 
@@ -138,7 +138,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
         logger.error('Error fetching mentorship relationship:', err);
       }
     };
-    
+
     fetchRelationship();
 
     return () => {
@@ -148,7 +148,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       }
     };
   }, [isMentorshipContext, ctxRelationshipId, ctxRequestId]);
-  
+
   // Scroll to bottom when messages change — scoped to the messages container only.
   // RAF defers one paint so scrollHeight reflects the newly rendered message.
   useEffect(() => {
@@ -163,7 +163,6 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
   const [edge, setEdge] = useState(null);
   const [localAccepted, setLocalAccepted] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
-  const [checkingConnection, setCheckingConnection] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [cooldownEnd, setCooldownEnd] = useState(null);
   const [cooldownTimer, setCooldownTimer] = useState(null);
@@ -223,6 +222,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
     };
     ensureThread();
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thread?.thread_id, thread?.other_user_id, currentUser?.id]);
 
   useEffect(() => {
@@ -308,6 +308,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
         }
       })();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeThread?.thread_id, activeThread?.other_user_id, currentUser?.id]);
 
   useDmRealtime(
@@ -349,7 +350,6 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       return;
     }
     if (!isMountedRef.current) return;
-    setCheckingConnection(true);
     try {
       const connected = await checkConnectionStatus(currentUser.id, activeThread.other_user_id);
       if (isMountedRef.current) {
@@ -369,9 +369,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
         setIsConnected(false);
       }
     } finally {
-      if (isMountedRef.current) {
-        setCheckingConnection(false);
-      }
+      // Connection check complete
     }
   }, [currentUser?.id, activeThread?.other_user_id]);
 
@@ -426,7 +424,8 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       // Upload to storage
       const fileExt = file.name.split('.').pop();
       const fileName = `${currentUser.id}/${activeThread.thread_id}/${Date.now()}.${fileExt}`;
-      
+
+      // eslint-disable-next-line no-unused-vars
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('message-attachments')
         .upload(fileName, file, {
@@ -740,7 +739,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
             </svg>
             <div className="flex-1 text-sm">
               <p className="font-medium text-blue-900">
-                {mentorshipRelationship.status === 'ended_by_system' 
+                {mentorshipRelationship.status === 'ended_by_system'
                   ? 'This mentorship was ended by the platform'
                   : mentorshipRelationship.status === 'completed'
                   ? 'This mentorship has been completed'
@@ -769,11 +768,11 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       )}
 
       {/* Messages - with aria-live for screen reader announcements */}
-      <div 
+      <div
         ref={messagesContainerRef}
         className={`flex-1 min-h-0 overflow-y-auto p-4 space-y-4 ${isMentorshipContext && mentorshipRelationship && mentorshipRelationship.status !== 'active' ? 'opacity-60 bg-gray-50' : ''}`}
         role="log"
-        aria-label="Message history"
+        aria-label="Conversation messages"
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -812,7 +811,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
 
       {/* Connection banners */}
       {!canSendDerived && activeThread?.thread_id && (
-        <div 
+        <div
           className="p-3 bg-yellow-50 border-t border-yellow-200"
           role="alert"
           aria-live="polite"
@@ -953,7 +952,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
           </div>
         </div>
       )}
-      
+
       {/* Message Input */}
       <div className="p-4 border-t border-gray-200 bg-white sticky bottom-0 safe-bottom">
         {/* Task 6: Ended mentorship — replace input with notice */}
@@ -962,8 +961,8 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
             This mentorship has ended. No new messages can be sent.
           </p>
         ) : (
-        <form 
-          onSubmit={(e) => { e.preventDefault(); if (!isSending) handleSendMessage(e); }} 
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (!isSending) handleSendMessage(e); }}
           className="flex items-end space-x-2"
           aria-label="Send a message"
         >
@@ -1014,6 +1013,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
                 rows={1}
                 className={!canSend ? 'opacity-50' : ''}
                 disabled={!canSend}
+                ariaLabel="Type a message"
               />
             </div>
           </div>
@@ -1040,7 +1040,7 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
           </button>
         </form>
         )}
-        
+
         {/* Status announcement for screen readers */}
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {isSending && 'Sending message...'}

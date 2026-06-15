@@ -5,8 +5,8 @@ import { useAvatars } from '../../hooks/useAvatar';
 function DirectoryGrid({ items = [], meId, currentTab = 'all', onChanged, compact = false, loading = false }) {
   // Minimal loading state - no skeleton, just a centered spinner
   const LoadingState = () => (
-    <div 
-      className="flex items-center justify-center py-16" 
+    <div
+      className="flex items-center justify-center py-16"
       role="status"
       aria-live="polite"
     >
@@ -23,7 +23,7 @@ function DirectoryGrid({ items = [], meId, currentTab = 'all', onChanged, compac
     () => Array.isArray(items) ? items.map((p) => p.id).filter(Boolean) : [],
     [items]
   );
-  
+
   const { avatarUrls, loading: avatarsLoading } = useAvatars(ids, {
     useSignedUrls: true,
     autoFetch: ids.length > 0,

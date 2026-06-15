@@ -13,6 +13,7 @@ const AlumniListItem = ({ alumnus }) => {
   };
 
   const fullName = alumnus.full_name || alumnus.fullName || '';
+  // eslint-disable-next-line no-unused-vars
   const initials = getInitials(fullName);
   const avatarUrl = alumnus.avatar_url || alumnus.avatar || '';
   const position = (alumnus.current_job_title || '').toString().trim();
@@ -21,7 +22,7 @@ const AlumniListItem = ({ alumnus }) => {
   const gradYear = alumnus.graduation_year || alumnus.gradYear || '';
   const degreeDisplay = [degree, gradYear].filter(Boolean).join(' • ');
   const location = (alumnus.location || alumnus.locationLabel || '').toString().trim();
-  
+
   return (
     <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200/80 hover:shadow-md transition-all duration-300 group">
       <Link to={`/directory/${alumnus.id}`} className="block hover:bg-gray-50">
@@ -31,7 +32,7 @@ const AlumniListItem = ({ alumnus }) => {
             <div className="relative">
               <Avatar src={avatarUrl} alt={fullName || 'User'} size={56} />
             </div>
-            
+
             {/* Main info */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -45,7 +46,7 @@ const AlumniListItem = ({ alumnus }) => {
                   </span>
                 )}
               </div>
-              
+
               {position && (
                 <p className="text-sm font-medium text-indigo-600 truncate mt-0.5" title={position}>{position}</p>
               )}
@@ -64,7 +65,7 @@ const AlumniListItem = ({ alumnus }) => {
                   </p>
                 )}
               </div>
-              
+
               {/* Skills tags */}
               {alumnus.skills && alumnus.skills.length > 0 && (
                 <div className="hidden md:flex flex-wrap gap-1.5 mt-2">
@@ -93,7 +94,7 @@ const AlumniListItem = ({ alumnus }) => {
               <ChevronRightIcon className="h-5 w-5 text-gray-400 group-hover:text-indigo-500 transition-colors" />
             </div>
           </div>
-          
+
           {/* Arrow indicator on small screens */}
           <div className="ml-4 flex-shrink-0 md:hidden">
             <div className="h-8 w-8 rounded-full bg-gray-100 group-hover:bg-indigo-100 flex items-center justify-center transition-colors">

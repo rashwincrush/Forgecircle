@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { XMarkIcon, EnvelopeIcon, MapPinIcon, BriefcaseIcon, AcademicCapIcon, ShieldCheckIcon, ClockIcon, EyeIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, EnvelopeIcon, MapPinIcon, BriefcaseIcon, ShieldCheckIcon, ClockIcon, EyeIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import Avatar from '../common/Avatar';
@@ -190,11 +190,11 @@ const UserDetailsModal = ({ user, isOpen, onClose }) => {
                     <Link to={`/profile/${user.id}`} className="inline-flex justify-center rounded-md border border-transparent bg-green-100 px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
                       View Full Profile
                     </Link>
-                    
+
                     {/* GAP 5 FIX: Impersonate Button (Admin Only) */}
                     {(userRole === 'admin' || userRole === 'super_admin') && (
-                      <ImpersonateButton 
-                        targetUserId={user.id} 
+                      <ImpersonateButton
+                        targetUserId={user.id}
                         targetUserName={user.full_name || user.email}
                         onClose={onClose}
                       />
@@ -266,7 +266,7 @@ const ImpersonateButton = ({ targetUserId, targetUserName, onClose }) => {
 
         toast.success(`Now impersonating ${targetUserName}. A banner will appear at the top of the page.`);
         onClose();
-        
+
         // Reload to trigger impersonation mode
         window.location.href = '/dashboard';
       } else {

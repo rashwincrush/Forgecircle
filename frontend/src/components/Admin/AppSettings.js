@@ -3,7 +3,7 @@ import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
-import { Cog6ToothIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import logger from '../../utils/logger';
 
 /**
@@ -14,7 +14,7 @@ const AppSettings = () => {
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  
+
   const isSuperAdmin = getUserRole() === 'super_admin';
 
   useEffect(() => {
@@ -31,7 +31,7 @@ const AppSettings = () => {
         .select('*');
 
       if (error) throw error;
-      
+
       // Convert array to object with key-value pairs
       const settingsObj = {};
       data?.forEach(item => {
@@ -42,7 +42,7 @@ const AppSettings = () => {
           type: item.type || 'text'
         };
       });
-      
+
       setSettings(settingsObj);
     } catch (err) {
       logger.error('Error fetching settings:', err);
@@ -55,18 +55,18 @@ const AppSettings = () => {
   const updateSetting = async (key, value) => {
     try {
       setSaving(true);
-      
+
       // Get the existing setting
       const setting = settings[key];
       if (!setting) return;
-      
+
       const { error } = await supabase
         .from('app_settings')
         .update({ value })
         .eq('id', setting.id);
-        
+
       if (error) throw error;
-      
+
       // Update local state
       setSettings(prev => ({
         ...prev,
@@ -75,7 +75,7 @@ const AppSettings = () => {
           value
         }
       }));
-      
+
       toast.success('Setting updated successfully');
     } catch (err) {
       logger.error('Error updating setting:', err);
@@ -102,10 +102,10 @@ const AppSettings = () => {
 
   const createTestSettings = async () => {
     if (!isSuperAdmin) return;
-    
+
     try {
       setSaving(true);
-      
+
       const defaultSettings = [
         { key: 'site_name', value: 'Forgecircle', description: 'Name of the alumni site', type: 'text' },
         { key: 'site_description', value: 'The Network That Never Graduates.', description: 'Short description of the site', type: 'textarea' },
@@ -117,13 +117,13 @@ const AppSettings = () => {
         { key: 'primary_color', value: '#2563EB', description: 'Primary brand color', type: 'color' },
         { key: 'content_moderation', value: 'true', description: 'Enable content moderation', type: 'boolean' },
       ];
-      
+
       const { error } = await supabase
         .from('app_settings')
         .insert(defaultSettings);
-        
+
       if (error) throw error;
-      
+
       toast.success('Default settings created');
       fetchSettings();
     } catch (err) {
@@ -133,22 +133,22 @@ const AppSettings = () => {
       setSaving(false);
     }
   };
-  
+
   // Check if table exists
   const checkAndCreateTable = async () => {
     try {
       setSaving(true);
-      
+
       // First check if the table exists
       const { data, error } = await supabase
         .from('app_settings')
         .select('count()', { count: 'exact' });
-      
+
       if (error && error.code === '42P01') { // Table doesn't exist error code
         // Create the table
         await supabase.rpc('create_app_settings_table');
         toast.success('Settings table created');
-        
+
         // Create default settings
         await createTestSettings();
       } else if (!error && data === 0) {
@@ -157,7 +157,7 @@ const AppSettings = () => {
       } else if (error) {
         throw error;
       }
-      
+
       fetchSettings();
     } catch (err) {
       logger.error('Error checking table:', err);
@@ -166,7 +166,7 @@ const AppSettings = () => {
       setSaving(false);
     }
   };
-  
+
   if (!isSuperAdmin) {
     return (
       <div className="bg-red-50 p-8 rounded-lg shadow-md text-center">
@@ -226,7 +226,7 @@ const AppSettings = () => {
               Modify system behavior and appearance
             </p>
           </div>
-          
+
           <div className="divide-y divide-gray-200">
             {Object.entries(settings).map(([key, setting]) => (
               <div key={key} className="px-4 py-5 sm:p-6">

@@ -7,8 +7,8 @@ import { toast } from 'react-hot-toast';
 import logger from '../../../utils/logger';
 import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
 import MentorshipStatusChip from '../MentorshipStatusChip';
-import { 
-  endMentorshipRelationship, 
+import {
+  endMentorshipRelationship,
   fullDisconnectFromUser,
   cancelMentorshipSession,
 } from '../../../api/mentorshipApi';
@@ -21,7 +21,7 @@ import { supabase } from '../../../utils/supabase';
 /**
  * Card component for mentorship relationships (active and past).
  * Shows different UI based on whether user is mentee or mentor.
- * 
+ *
  * @param {Object} props
  * @param {'mentee'|'mentor'} props.role - User's role in this relationship
  * @param {Object} props.otherUser - The other user in the relationship
@@ -80,7 +80,7 @@ export default function MentorshipRelationshipCard({
 
   const handleOpenSessionDetails = async () => {
     if (!requestId) return;
-    
+
     try {
       // Fetch session history if exists
       const { data, error } = await supabase
@@ -88,9 +88,9 @@ export default function MentorshipRelationshipCard({
         .select('*')
         .eq('mentorship_request_id', requestId)
         .maybeSingle();
-      
+
       if (error && error.code !== 'PGRST116') throw error;
-      
+
       setSessionHistory(data);
       setSessionDetailsOpen(true);
     } catch (err) {
@@ -146,13 +146,13 @@ export default function MentorshipRelationshipCard({
   };
 
   const isSessionPast = scheduledEndTime ? new Date(scheduledEndTime) < new Date() : false;
-  
+
   const isActive = status === 'active';
   const isCompleted = status === 'completed';
   const isEnded = status === 'ended_by_mentor' || status === 'ended_by_mentee' || status === 'ended_by_system';
-  
+
   const isMentee = role === 'mentee';
-  
+
   // Status chip via shared component
   const getStatusChip = () => {
     if (isActive || isCompleted || isEnded) {
@@ -160,11 +160,11 @@ export default function MentorshipRelationshipCard({
     }
     return null;
   };
-  
+
   const getRoleChip = () => {
     if (isMentee) {
       return (
-        <span className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+        <span className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-slate-900">
           Your Mentor
         </span>
       );
@@ -175,7 +175,7 @@ export default function MentorshipRelationshipCard({
       </span>
     );
   };
-  
+
   const handleNameClick = () => {
     if (!otherUser?.id) return;
 
@@ -196,7 +196,7 @@ export default function MentorshipRelationshipCard({
       toast.error(result.message);
     }
   };
-  
+
   const handleEndMentorship = async () => {
     if (!otherUser?.id) {
       toast.error('Unable to end mentorship: user information missing');
@@ -290,7 +290,7 @@ export default function MentorshipRelationshipCard({
           {otherUser?.avatar_url ? (
             <img
               src={otherUser.avatar_url}
-              alt={otherUser.full_name || otherUser.name}
+              alt={otherUser.full_name || otherUser.name || 'User avatar'}
               className="w-12 h-12 rounded-full object-cover"
             />
           ) : (
@@ -301,7 +301,7 @@ export default function MentorshipRelationshipCard({
             </div>
           )}
         </div>
-        
+
         {/* Details */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -315,15 +315,15 @@ export default function MentorshipRelationshipCard({
             {getRoleChip()}
             {getStatusChip()}
           </div>
-          
+
           {otherUser?.current_job_title && (
-            <p className="text-sm text-slate-600 truncate">
+            <p className="text-sm text-slate-700 truncate">
               {otherUser.current_job_title}
               {otherUser.company_name && ` at ${otherUser.company_name}`}
             </p>
           )}
-          
-          <p className="text-xs text-slate-500 mt-1">
+
+          <p className="text-xs text-slate-800 mt-1">
             {isActive && startedAt && `Started ${formatDistanceToNow(new Date(startedAt), { addSuffix: true })}`}
             {!isActive && endedAt && `Ended ${formatDistanceToNow(new Date(endedAt), { addSuffix: true })}`}
           </p>
@@ -388,14 +388,14 @@ export default function MentorshipRelationshipCard({
           {isActive && <MentorshipProgress relationshipId={relationshipId} role={role} />}
         </div>
       </div>
-      
+
       {/* Actions */}
       <div className="flex items-center gap-2 flex-shrink-0">
         {/* Primary CTA: Open Chat */}
         <button
           onClick={handleOpenChat}
           disabled={loadingId === relationshipId || !relationshipId}
-          className="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-[36px]"
+          className="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold text-white bg-blue-900 hover:bg-blue-950 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-[36px]"
         >
           {loadingId === relationshipId
             ? buttonCopy.chat.opening
@@ -435,7 +435,7 @@ export default function MentorshipRelationshipCard({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
               </svg>
             </button>
-            
+
             {showMenu && (
               <>
                 {/* Backdrop */}
@@ -443,7 +443,7 @@ export default function MentorshipRelationshipCard({
                   className="fixed inset-0 z-10"
                   onClick={() => setShowMenu(false)}
                 />
-                
+
                 {/* Menu */}
                 <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-20">
                   {isVideoSessionScheduled && (
@@ -788,7 +788,7 @@ function MentorshipProgress({ relationshipId, role }) {
 
   const addGoal = async () => {
     if (!newGoalText.trim()) return;
-    
+
     setLoading(true);
     try {
       const currentGoals = progress?.goals || [];
@@ -797,12 +797,12 @@ function MentorshipProgress({ relationshipId, role }) {
         text: newGoalText.trim(),
         achieved: false
       };
-      
+
       const { data, error } = await supabase.rpc('update_mentorship_goals', {
         p_relationship_id: relationshipId,
         p_goals: [...currentGoals, newGoal]
       });
-      
+
       if (error) throw error;
       if (data?.success) {
         await fetchProgress();
@@ -875,8 +875,8 @@ function MentorshipProgress({ relationshipId, role }) {
                 disabled={loading}
                 className={clsx(
                   'flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center transition-colors',
-                  goal.achieved 
-                    ? 'bg-green-500 border-green-500 text-white' 
+                  goal.achieved
+                    ? 'bg-green-500 border-green-500 text-white'
                     : 'border-slate-300 hover:border-green-400'
                 )}
               >
@@ -935,7 +935,7 @@ function MentorshipProgress({ relationshipId, role }) {
         <div className="border-t border-slate-200 pt-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-slate-600">
-              {isMentor ? 
+              {isMentor ?
                 (progress.mentor_feedback_submitted ? 'Your feedback submitted ✓' : 'Share your feedback as mentor') :
                 (progress.mentee_feedback_submitted ? 'Your feedback submitted ✓' : 'Share your feedback as mentee')
               }

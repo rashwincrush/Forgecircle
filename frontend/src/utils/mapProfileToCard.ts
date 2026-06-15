@@ -14,7 +14,7 @@ export type CardProfile = {
 
 export function mapProfileToCard(row: any): CardProfile {
   const fullName = row.full_name ?? `${row.first_name ?? ''} ${row.last_name ?? ''}`.trim();
-  
+
   // Format as "Company — Title" (company first)
   const title = row.current_job_title ?? row.current_title ?? row.title ?? '';
   const company = row.current_company ?? row.company ?? row.company_name ?? '';
@@ -28,7 +28,7 @@ export function mapProfileToCard(row: any): CardProfile {
   } else {
     titleAtCompany = undefined;
   }
-  
+
   // Format location as "City, Country"; support alternative keys
   const city = row.location_city ?? row.current_city ?? row.city ?? '';
   const country = row.location_country ?? row.current_country ?? row.country ?? '';
@@ -45,14 +45,14 @@ export function mapProfileToCard(row: any): CardProfile {
   } else {
     locationLabel = undefined;
   }
-  
+
   // Handle skills array properly
   const skills = Array.isArray(row.skills)
     ? row.skills
     : (typeof row.skills === 'object' && row.skills !== null && Array.isArray(row.skills?.[0]) === false)
       ? Object.values(row.skills)
       : [];
-  
+
   // Handle privacy settings
   const isPrivate = row.is_private ?? row.isPrivate ?? {};
 

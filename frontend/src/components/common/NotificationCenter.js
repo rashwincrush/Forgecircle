@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useState } from 'react';
 import { toast, Toaster } from 'react-hot-toast';
-import { 
-  CheckCircleIcon, 
-  ExclamationTriangleIcon, 
+import {
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
   InformationCircleIcon,
-  XCircleIcon 
+  XCircleIcon
 } from '@heroicons/react/24/outline';
 
 // Create a context for notifications
@@ -21,7 +21,7 @@ export const NotificationProvider = ({ children }) => {
   // Function to show a success notification
   const showSuccess = (message, options = {}) => {
     const toastId = toast.custom((t) => (
-      <div 
+      <div
         className={`${
           t.visible ? 'animate-enter' : 'animate-leave'
         } max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
@@ -55,7 +55,7 @@ export const NotificationProvider = ({ children }) => {
   // Function to show an error notification
   const showError = (message, options = {}) => {
     const toastId = toast.custom((t) => (
-      <div 
+      <div
         className={`${
           t.visible ? 'animate-enter' : 'animate-leave'
         } max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
@@ -89,7 +89,7 @@ export const NotificationProvider = ({ children }) => {
   // Function to show a warning notification
   const showWarning = (message, options = {}) => {
     const toastId = toast.custom((t) => (
-      <div 
+      <div
         className={`${
           t.visible ? 'animate-enter' : 'animate-leave'
         } max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
@@ -123,7 +123,7 @@ export const NotificationProvider = ({ children }) => {
   // Function to show an info notification
   const showInfo = (message, options = {}) => {
     const toastId = toast.custom((t) => (
-      <div 
+      <div
         className={`${
           t.visible ? 'animate-enter' : 'animate-leave'
         } max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5`}
@@ -164,7 +164,7 @@ export const NotificationProvider = ({ children }) => {
       message,
       timestamp: new Date()
     };
-    
+
     setNotifications(prev => [newNotification, ...prev]);
   };
 
@@ -186,7 +186,7 @@ export const NotificationProvider = ({ children }) => {
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <Toaster 
+      <Toaster
         position="top-right"
         toastOptions={{
           // Default options for all toasts

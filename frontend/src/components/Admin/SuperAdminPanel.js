@@ -9,9 +9,9 @@ import {
   ShieldCheckIcon,
   KeyIcon,
   ExclamationTriangleIcon,
-  UserGroupIcon, 
-  BriefcaseIcon, 
-  CalendarDaysIcon, 
+  UserGroupIcon,
+  BriefcaseIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 
 const ManageSuperAdmins = ({ isSuperAdmin }) => {
@@ -196,8 +196,8 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
               } Super Admin privileges?
             </p>
             <p className="text-xs text-gray-500 mt-2">
-              {selectedUserForRoleChange.role !== 'super_admin' 
-                ? 'Granting Super Admin gives complete control over the system.' 
+              {selectedUserForRoleChange.role !== 'super_admin'
+                ? 'Granting Super Admin gives complete control over the system.'
                 : 'Revoking Super Admin will demote the user to a regular Admin role (if applicable) or default role.'}
             </p>
             <div className="flex justify-end space-x-3 mt-6">

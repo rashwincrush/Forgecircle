@@ -1,6 +1,4 @@
-import logger from '../../utils/logger';
 import React, { useMemo, useState } from 'react';
-import { MagnifyingGlassIcon, ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
 import { formatDistanceToNow } from 'date-fns';
 import { useProfileById } from '../../hooks/useProfileById';
 import { getDisplayName } from '../../utils/displayName';
@@ -11,12 +9,12 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
   const { profile, isLoading } = useProfileById(thread.other_user_id);
   const name = getDisplayName(profile, null);
   const resolvedAvatar = avatarUrl ?? profile?.avatar_url ?? null;
-  
+
   // Green dot = connected & can send DMs (driven by backend connections.status = 'accepted')
   const isConnected = !!thread.can_send;
 
   return (
-    <div 
+    <div
       onClick={() => onSelect(thread)}
       data-testid="thread-row"
       className={`px-4 py-3 border-b cursor-pointer hover:bg-gray-50 ${selected ? 'bg-gray-100' : ''}`}
@@ -37,7 +35,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
           )}
 
           {isConnected && (
-            <span 
+            <span
               className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
               title="Connected – you can send messages"
               aria-label="Connected – you can send messages"
@@ -93,15 +91,15 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
   );
 };
 
-const ConversationList = ({ 
-  threads, 
-  loading, 
-  selectedThread, 
+const ConversationList = ({
+  threads,
+  loading,
+  selectedThread,
   onSelectThread,
-  currentUser 
+  currentUser
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   // Filter conversations based on search query and sort by latest activity (newest first)
   const filteredThreads = useMemo(() => {
     const base = Array.isArray(threads)
@@ -134,35 +132,6 @@ const ConversationList = ({
     useSignedUrls: true,
     autoFetch: otherUserIds.length > 0,
   });
-
-  // Format date to relative time (e.g., "2 hours ago")
-  const formatDate = (dateString) => {
-    if (!dateString) return '';
-    
-    try {
-      const date = new Date(dateString);
-      // If date is invalid, throw an error
-      if (isNaN(date.getTime())) throw new Error('Invalid date');
-      
-      return formatDistanceToNow(date, { addSuffix: true });
-    } catch (error) {
-      logger.error('Error formatting date:', error);
-      return 'Date unavailable';
-    }
-  };
-
-  // Get preview text from latest message
-  const getMessagePreview = (conversation) => {
-    if (!conversation.latestMessage) return '';
-    
-    const { content, message_type, attachment_url } = conversation.latestMessage;
-    
-    if (message_type === 'file') {
-      return attachment_url ? 'Sent an attachment' : 'File attachment';
-    }
-    
-    return content.length > 35 ? `${content.substring(0, 35)}...` : content;
-  };
 
   if (loading) {
     return (

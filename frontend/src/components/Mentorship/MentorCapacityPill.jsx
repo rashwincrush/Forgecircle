@@ -3,15 +3,15 @@ import React from 'react';
 /**
  * MentorCapacityPill - Reusable capacity indicator for mentors
  * Shows accepting/at capacity/not accepting state with consistent styling
- * 
+ *
  * @param {number} current - Current number of mentees
  * @param {number} max - Maximum number of mentees
  * @param {boolean} isAvailable - Whether mentor is accepting new mentees
  * @param {string} size - Size variant: 'sm' | 'md' | 'lg'
  */
-export default function MentorCapacityPill({ 
-  current = 0, 
-  max = 0, 
+export default function MentorCapacityPill({
+  current = 0,
+  max = 0,
   isAvailable = false,
   size = 'md'
 }) {
@@ -51,7 +51,7 @@ export default function MentorCapacityPill({
   }
 
   return (
-    <span 
+    <span
       className={`inline-flex items-center gap-1.5 ${bgColor} ${textColor} ${sizeClasses[size]} rounded-full font-medium`}
       role="status"
       aria-label={label}

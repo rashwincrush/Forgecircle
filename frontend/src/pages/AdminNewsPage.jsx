@@ -5,8 +5,9 @@ import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import TiptapEditor from '../components/ui/TiptapEditor';
 import {
-  Newspaper, Plus, CheckCircle, XCircle, Archive, Eye, Edit2, Trash2,
-  Search, Calendar, Save, X, Filter, Image as ImageIcon, ChevronDown, MonitorPlay
+  Newspaper, Plus, CheckCircle, XCircle, Eye, Edit2, Trash2,
+  Search, Calendar, X, Filter, Image as ImageIcon, ChevronDown, MonitorPlay,
+  BarChart3, FileText, CheckCircle2, ArchiveRestore
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
@@ -21,6 +22,7 @@ import {
   updateNewsArticle,
   updateNewsImage,
   validateNewsImage,
+  fetchNewsAdminStats,
 } from '../api/news';
 
 const AUTOSAVE_KEY = 'forgecircle_news_draft';
@@ -38,6 +40,7 @@ export default function AdminNewsPage() {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [adminStats, setAdminStats] = useState({});
   const searchTimeoutRef = useRef(null);
 
   const fetchNews = useCallback(async (append = false, offset = 0) => {
@@ -70,12 +73,24 @@ export default function AdminNewsPage() {
     }
   }, []);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const data = await fetchNewsAdminStats();
+      const statsMap = {};
+      data.forEach((row) => { statsMap[row.status] = row.count; });
+      setAdminStats(statsMap);
+    } catch (err) {
+      // Silently fail — stats are non-critical
+    }
+  }, []);
+
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
   useEffect(() => {
     fetchNews(false, 0);
+    fetchStats();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
 
@@ -167,15 +182,19 @@ export default function AdminNewsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Newspaper className="w-7 h-7 text-ocean-600" />
-            News Management
-          </h1>
-          <p className="text-gray-600 mt-1">Create, approve, and manage institutional news</p>
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 rounded-xl bg-ocean-100 flex items-center justify-center">
+              <Newspaper className="w-5 h-5 text-ocean-600" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              News Management
+            </h1>
+          </div>
+          <p className="text-gray-500 mt-1 text-sm">Create, approve, and manage institutional news</p>
         </div>
         <button
           onClick={() => { setEditingItem(null); setShowCreateModal(true); }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white rounded-lg hover:bg-ocean-700 text-sm font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-bold hover:bg-ocean-700 transition-colors shadow-sm"
         >
           <Plus className="w-4 h-4" />
           Create News
@@ -183,16 +202,16 @@ export default function AdminNewsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search news..."
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -200,7 +219,7 @@ export default function AdminNewsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 bg-white"
+              className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 bg-white transition-all"
             >
               <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
@@ -214,14 +233,19 @@ export default function AdminNewsPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         {[
-          { label: 'Total', count: news.length, color: 'bg-gray-100 text-gray-700' },
-          { label: 'Published', count: news.filter((n) => n.status === 'published').length, color: 'bg-green-100 text-green-700' },
-          { label: 'Draft', count: news.filter((n) => n.status === 'draft').length, color: 'bg-gray-100 text-gray-700' },
-          { label: 'Archived', count: news.filter((n) => n.status === 'archived').length, color: 'bg-yellow-100 text-yellow-700' },
+          { label: 'Total', key: 'total', icon: BarChart3, color: 'bg-gray-100 text-gray-700', iconBg: 'bg-gray-100 text-gray-600' },
+          { label: 'Published', key: 'published', icon: CheckCircle2, color: 'bg-green-100 text-green-700', iconBg: 'bg-green-100 text-green-600' },
+          { label: 'Draft', key: 'draft', icon: FileText, color: 'bg-gray-100 text-gray-700', iconBg: 'bg-gray-100 text-gray-600' },
+          { label: 'Archived', key: 'archived', icon: ArchiveRestore, color: 'bg-yellow-100 text-yellow-700', iconBg: 'bg-amber-100 text-amber-600' },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-2xl font-bold text-gray-900">{stat.count}</p>
-            <p className="text-sm text-gray-500">{stat.label}</p>
+          <div key={stat.label} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm flex items-center gap-4">
+            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', stat.iconBg)}>
+              <stat.icon className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-gray-900 leading-none">{adminStats[stat.key]?.toLocaleString() || '0'}</p>
+              <p className="text-xs text-gray-500 font-medium mt-1">{stat.label}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -239,27 +263,36 @@ export default function AdminNewsPage() {
           <button onClick={() => fetchNews(false, 0)} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm">Retry</button>
         </div>
       ) : news.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Newspaper className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-gray-900">No news items</h3>
-          <p className="text-gray-500">Create your first news article</p>
+        <div className="bg-white rounded-2xl border border-gray-100 p-14 text-center">
+          <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Newspaper className="w-8 h-8 text-gray-300" />
+          </div>
+          <h3 className="text-xl font-bold text-gray-900 mb-2">No news items</h3>
+          <p className="text-gray-500 mb-6 max-w-sm mx-auto">Create your first news article to share with your alumni community.</p>
+          <button
+            onClick={() => { setEditingItem(null); setShowCreateModal(true); }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-medium hover:bg-ocean-700 transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Create News
+          </button>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
           {/* Bulk action bar */}
           {selectedIds.size > 0 && (
-            <div className="flex items-center justify-between px-4 py-3 bg-ocean-50 border-b border-ocean-100">
-              <p className="text-sm font-medium text-ocean-800">{selectedIds.size} selected</p>
+            <div className="flex items-center justify-between px-5 py-3.5 bg-ocean-50/80 border-b border-ocean-100">
+              <p className="text-sm font-bold text-ocean-800">{selectedIds.size} selected</p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSelectedIds(new Set())}
-                  className="px-3 py-1.5 text-sm text-ocean-700 hover:bg-ocean-100 rounded-lg transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-ocean-700 hover:bg-white rounded-lg transition-colors border border-ocean-200"
                 >
                   Clear
                 </button>
                 <button
                   onClick={handleBulkDelete}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors shadow-sm"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete
@@ -269,9 +302,9 @@ export default function AdminNewsPage() {
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-gray-50/80 border-b border-gray-100">
                 <tr>
-                  <th className="px-3 py-3">
+                  <th className="px-4 py-3.5 w-10">
                     <input
                       type="checkbox"
                       checked={news.length > 0 && selectedIds.size === news.length}
@@ -279,20 +312,20 @@ export default function AdminNewsPage() {
                       className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
                     />
                   </th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Title</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Category</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Group</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Author</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Views</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Date</th>
-                  <th className="px-4 py-3 text-right font-medium text-gray-700">Actions</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Title</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Category</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Group</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Author</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Views</th>
+                  <th className="px-4 py-3.5 text-left font-semibold text-gray-700 text-xs uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3.5 text-right font-semibold text-gray-700 text-xs uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-50">
                 {news.map((item) => (
-                  <tr key={item.id} className={cn('hover:bg-gray-50', selectedIds.has(item.id) && 'bg-ocean-50/40')}>
-                    <td className="px-3 py-3">
+                  <tr key={item.id} className={cn('hover:bg-gray-50/60 transition-colors', selectedIds.has(item.id) && 'bg-ocean-50/30')}>
+                    <td className="px-4 py-3.5">
                       <input
                         type="checkbox"
                         checked={selectedIds.has(item.id)}
@@ -300,52 +333,52 @@ export default function AdminNewsPage() {
                         className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         {item.featured_image_url ? (
-                          <img src={item.featured_image_url} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                          <img src={item.featured_image_url} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-gray-100" />
                         ) : (
-                          <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                            <ImageIcon className="w-4 h-4 text-gray-400" />
+                          <div className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 ring-1 ring-gray-100">
+                            <ImageIcon className="w-4 h-4 text-gray-300" />
                           </div>
                         )}
                         <div>
-                          <div className="font-medium text-gray-900 max-w-xs truncate">{item.title}</div>
-                          {item.featured && <span className="text-xs text-amber-600 font-medium">Featured</span>}
+                          <div className="font-semibold text-gray-900 max-w-xs truncate text-sm">{item.title}</div>
+                          {item.featured && <span className="text-[11px] text-amber-600 font-bold uppercase tracking-wide">Featured</span>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', statusColors[item.status])}>
+                    <td className="px-4 py-3.5">
+                      <span className={cn('px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide', statusColors[item.status])}>
                         {item.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{item.category?.name || '-'}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.group?.name || 'Global'}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.author?.full_name || '-'}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.view_count}</td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
-                      {item.published_at ? format(new Date(item.published_at), 'MMM d') : format(new Date(item.created_at), 'MMM d')}
+                    <td className="px-4 py-3.5 text-gray-600 text-sm">{item.category?.name || '-'}</td>
+                    <td className="px-4 py-3.5 text-gray-600 text-sm">{item.group?.name || 'Global'}</td>
+                    <td className="px-4 py-3.5 text-gray-600 text-sm">{item.author?.full_name || '-'}</td>
+                    <td className="px-4 py-3.5 text-gray-600 text-sm font-medium">{item.view_count?.toLocaleString?.() || item.view_count || 0}</td>
+                    <td className="px-4 py-3.5 text-gray-400 text-xs font-medium">
+                      {item.published_at ? format(new Date(item.published_at), 'MMM d, yyyy') : format(new Date(item.created_at), 'MMM d, yyyy')}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-end gap-0.5">
                         {item.status === 'pending' && (
                           <>
-                            <button onClick={() => handleStatusChange(item.id, 'published')} className="p-1.5 rounded-lg text-green-600 hover:bg-green-50" title="Approve">
+                            <button onClick={() => handleStatusChange(item.id, 'published')} className="p-2 rounded-lg text-green-600 hover:bg-green-50 transition-colors" title="Approve">
                               <CheckCircle className="w-4 h-4" />
                             </button>
-                            <button onClick={() => handleStatusChange(item.id, 'draft')} className="p-1.5 rounded-lg text-red-600 hover:bg-red-50" title="Reject">
+                            <button onClick={() => handleStatusChange(item.id, 'draft')} className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors" title="Reject">
                               <XCircle className="w-4 h-4" />
                             </button>
                           </>
                         )}
-                        <button onClick={() => handleToggleFeatured(item.id, item.featured)} className={cn('p-1.5 rounded-lg', item.featured ? 'text-amber-600 hover:bg-amber-50' : 'text-gray-400 hover:bg-gray-100')} title="Toggle featured">
+                        <button onClick={() => handleToggleFeatured(item.id, item.featured)} className={cn('p-2 rounded-lg transition-colors', item.featured ? 'text-amber-600 hover:bg-amber-50' : 'text-gray-400 hover:bg-gray-100')} title="Toggle featured">
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button onClick={() => { setEditingItem(item); setShowCreateModal(true); }} className="p-1.5 rounded-lg text-ocean-600 hover:bg-ocean-50" title="Edit">
+                        <button onClick={() => { setEditingItem(item); setShowCreateModal(true); }} className="p-2 rounded-lg text-ocean-600 hover:bg-ocean-50 transition-colors" title="Edit">
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-lg text-red-600 hover:bg-red-50" title="Delete">
+                        <button onClick={() => handleDelete(item.id)} className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors" title="Delete">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -397,10 +430,14 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
   const [status, setStatus] = useState(item?.status || 'draft');
   const [featured, setFeatured] = useState(item?.featured || false);
   const [expiresAt, setExpiresAt] = useState(item?.expires_at ? item.expires_at.split('T')[0] : '');
+  const [scheduledAt, setScheduledAt] = useState(item?.scheduled_at ? item.scheduled_at.split('T')[0] : '');
+  const [seoTitle, setSeoTitle] = useState(item?.seo_title || '');
+  const [seoDescription, setSeoDescription] = useState(item?.seo_description || '');
   const [saving, setSaving] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(item?.featured_image_url || '');
-  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'preview'
+  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'preview' | 'seo'
+  const [dragOver, setDragOver] = useState(false);
   const autosaveTimerRef = useRef(null);
 
   // ─── Autosave ──────────────────────────────────────────────────────────────
@@ -419,6 +456,9 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
         if (draft.status) setStatus(draft.status);
         if (draft.featured !== undefined) setFeatured(draft.featured);
         if (draft.expiresAt) setExpiresAt(draft.expiresAt);
+        if (draft.scheduledAt) setScheduledAt(draft.scheduledAt);
+        if (draft.seoTitle) setSeoTitle(draft.seoTitle);
+        if (draft.seoDescription) setSeoDescription(draft.seoDescription);
       }
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -428,13 +468,15 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     autosaveTimerRef.current = setTimeout(() => {
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ title, excerpt, content, categoryId, status, featured, expiresAt }));
+        localStorage.setItem(draftKey, JSON.stringify({
+          title, excerpt, content, categoryId, status, featured, expiresAt, scheduledAt, seoTitle, seoDescription
+        }));
       } catch { /* ignore */ }
     }, 2000);
     return () => {
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     };
-  }, [title, excerpt, content, categoryId, status, featured, expiresAt, draftKey]);
+  }, [title, excerpt, content, categoryId, status, featured, expiresAt, scheduledAt, seoTitle, seoDescription, draftKey]);
 
   const clearDraft = () => {
     try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
@@ -450,6 +492,33 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
     }
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    const validation = validateNewsImage(file);
+    if (!validation.valid) {
+      toast.error(validation.error);
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOver(false);
   };
 
   const handleSubmit = async (e) => {
@@ -469,6 +538,9 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
           status,
           featured,
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+          seoTitle,
+          seoDescription,
           publishedAt: status === 'published' && !item.published_at ? new Date().toISOString() : undefined,
         });
         if (imageFile) {
@@ -483,6 +555,9 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
           categoryId,
           status,
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+          seoTitle,
+          seoDescription,
           imageFile,
           userId: authorId,
         });
@@ -499,20 +574,20 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{item ? 'Edit News' : 'Create News'}</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5" /></button>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-gray-100">
+        <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10">
+          <h2 className="text-lg font-bold text-gray-900">{item ? 'Edit News' : 'Create News'}</h2>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b border-gray-100 px-2">
           <button
             type="button"
             onClick={() => setActiveTab('edit')}
-            className={`flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'edit' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors ${
+              activeTab === 'edit' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-400 hover:text-gray-700'
             }`}
           >
             <Edit2 className="w-4 h-4" />
@@ -521,40 +596,50 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
           <button
             type="button"
             onClick={() => setActiveTab('preview')}
-            className={`flex items-center gap-2 px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'preview' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors ${
+              activeTab === 'preview' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-400 hover:text-gray-700'
             }`}
           >
             <MonitorPlay className="w-4 h-4" />
             Preview
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('seo')}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors ${
+              activeTab === 'seo' ? 'border-ocean-600 text-ocean-700' : 'border-transparent text-gray-400 hover:text-gray-700'
+            }`}
+          >
+            <Search className="w-4 h-4" />
+            SEO
+          </button>
         </div>
 
         {activeTab === 'edit' ? (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <form onSubmit={handleSubmit} className="p-6 space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" required />
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Title *</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all" required />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Excerpt</label>
-              <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ocean-500 text-sm" />
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Excerpt</label>
+              <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Content *</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Content *</label>
               <TiptapEditor value={content} onChange={setContent} placeholder="Write your article content..." />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Category</label>
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 transition-all">
                   <option value="">None</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Status</label>
+                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 transition-all">
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
                   <option value="archived">Archived</option>
@@ -562,46 +647,103 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
-              <div className="flex items-center gap-4">
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Cover Image</label>
+              <div
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                className={cn(
+                  'relative flex items-center gap-4 p-4 rounded-2xl border-2 border-dashed transition-all',
+                  dragOver
+                    ? 'border-ocean-400 bg-ocean-50/50'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                )}
+              >
                 {imagePreview ? (
-                  <div className="relative">
-                    <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-lg object-cover" />
+                  <div className="relative shrink-0">
+                    <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-xl object-cover ring-1 ring-gray-100" />
                     <button
                       type="button"
                       onClick={() => { setImageFile(null); setImagePreview(''); }}
-                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 shadow-sm"
                     >
                       <X className="w-3 h-3" />
                     </button>
                   </div>
                 ) : (
-                  <div className="w-24 h-24 rounded-lg bg-gray-100 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
+                  <div className="w-24 h-24 rounded-xl bg-gray-50 flex flex-col items-center justify-center text-gray-300 shrink-0">
                     <ImageIcon className="w-6 h-6 mb-1" />
                     <span className="text-xs">No image</span>
                   </div>
                 )}
-                <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
-                  <Plus className="w-4 h-4" />
-                  {imagePreview ? 'Change Image' : 'Add Image'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
-                </label>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-gray-600 font-medium">
+                    {dragOver ? 'Drop image here' : imagePreview ? 'Replace cover image' : 'Drag & drop an image here'}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    {dragOver ? 'Release to upload' : 'or click to browse. JPEG, PNG, WebP, GIF or SVG (max 5MB)'}
+                  </p>
+                  <label className={cn(
+                    'cursor-pointer inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl text-sm font-medium transition-colors',
+                    dragOver
+                      ? 'bg-ocean-600 text-white hover:bg-ocean-700'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  )}>
+                    <Plus className="w-4 h-4" />
+                    {imagePreview ? 'Change Image' : 'Browse Files'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
+                  </label>
+                </div>
               </div>
-              <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP, GIF or SVG (max 5MB)</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Expires At</label>
-                <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Expires At</label>
+                <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 transition-all" />
               </div>
-              <div className="flex items-center gap-2 pt-6">
-                <input type="checkbox" id="featured" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 text-ocean-600 rounded" />
-                <label htmlFor="featured" className="text-sm text-gray-700">Featured on homepage</label>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Scheduled At</label>
+                <input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 transition-all" />
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-4">
-              <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm hover:bg-ocean-700 disabled:opacity-50">
+            <div className="flex items-center gap-2.5">
+              <input type="checkbox" id="featured" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500" />
+              <label htmlFor="featured" className="text-sm text-gray-700 font-medium">Featured on homepage</label>
+            </div>
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <button type="button" onClick={onClose} className="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+              <button type="submit" disabled={saving} className="px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-medium hover:bg-ocean-700 disabled:opacity-50 shadow-sm transition-colors">
+                {saving ? 'Saving...' : (item ? 'Update' : 'Create')}
+              </button>
+            </div>
+          </form>
+        ) : activeTab === 'seo' ? (
+          /* SEO Tab */
+          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">SEO Title</label>
+              <input
+                value={seoTitle}
+                onChange={(e) => setSeoTitle(e.target.value)}
+                placeholder={title || 'Article title will be used'}
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all"
+              />
+              <p className="text-xs text-gray-400 mt-1.5">Override the browser tab title. Default: article title.</p>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">SEO Description</label>
+              <textarea
+                value={seoDescription}
+                onChange={(e) => setSeoDescription(e.target.value)}
+                placeholder={excerpt || 'Article excerpt will be used'}
+                rows={3}
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all"
+              />
+              <p className="text-xs text-gray-400 mt-1.5">Meta description for search engines. Default: excerpt or first 160 chars of content.</p>
+            </div>
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <button type="button" onClick={onClose} className="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+              <button type="submit" disabled={saving} className="px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-medium hover:bg-ocean-700 disabled:opacity-50 shadow-sm transition-colors">
                 {saving ? 'Saving...' : (item ? 'Update' : 'Create')}
               </button>
             </div>
@@ -611,35 +753,35 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
           <div className="p-6">
             <div className="max-w-none">
               {imagePreview && (
-                <div className="w-full h-64 rounded-xl overflow-hidden mb-6">
+                <div className="w-full aspect-[21/9] rounded-2xl overflow-hidden mb-6 shadow-sm">
                   <img src={imagePreview} alt={title} className="w-full h-full object-cover" />
                 </div>
               )}
               <div className="flex items-center gap-2 flex-wrap mb-3">
                 {categoryId && categories.find((c) => c.id === categoryId) && (
-                  <span className="px-2.5 py-1 bg-ocean-100 text-ocean-700 text-xs font-medium rounded-full">
+                  <span className="px-2.5 py-1 bg-ocean-100 text-ocean-700 text-xs font-bold uppercase tracking-wide rounded-full">
                     {categories.find((c) => c.id === categoryId)?.name}
                   </span>
                 )}
                 {featured && (
-                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Featured</span>
+                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wide rounded-full">Featured</span>
                 )}
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4 leading-tight">{title || 'Untitled Article'}</h1>
-              <div className="flex items-center gap-3 pb-6 border-b border-gray-200 mb-6">
-                <div className="text-xs text-gray-500">
+              <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight font-serif">{title || 'Untitled Article'}</h1>
+              <div className="flex items-center gap-3 pb-6 border-b border-gray-100 mb-6">
+                <div className="text-xs text-gray-500 font-medium">
                   {status === 'published' ? (
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(), 'MMM d, yyyy')}</span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">{status}</span>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-gray-100 text-gray-600">{status}</span>
                   )}
                 </div>
               </div>
               {excerpt && (
-                <p className="text-lg text-gray-600 font-medium mb-6 leading-relaxed">{excerpt}</p>
+                <p className="text-lg text-gray-600 font-medium mb-6 leading-relaxed font-serif">{excerpt}</p>
               )}
               <div
-                className="prose prose-gray max-w-none text-gray-800 text-base leading-relaxed"
+                className="prose prose-lg prose-gray max-w-none text-gray-800 leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: content || '<p class="text-gray-400 italic">No content yet...</p>' }}
               />
             </div>

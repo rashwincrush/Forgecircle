@@ -33,7 +33,7 @@ export const mergeAndConvertToUTC = (datePart, timePart) => {
 
   // Create a new Date object from the date part to avoid mutating the original state
   const mergedDate = new Date(datePart);
-  
+
   // Set the time from the time part
   mergedDate.setHours(timePart.getHours());
   mergedDate.setMinutes(timePart.getMinutes());
@@ -44,7 +44,7 @@ export const mergeAndConvertToUTC = (datePart, timePart) => {
   // We need to tell date-fns-tz that this local time should be treated as 'Asia/Kolkata'
   // and then converted to UTC.
   const utcDate = zonedTimeToUtc(mergedDate, IST_TIMEZONE);
-  
+
   // Return the date in ISO 8601 format (e.g., "2025-07-23T09:30:00.000Z")
   return utcDate.toISOString();
 };

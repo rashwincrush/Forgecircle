@@ -8,11 +8,11 @@ import MentorshipBanner from './MentorshipBanner';
  */
 export default function MentorshipStatusBannerStrip() {
   const banners = useMentorshipBannerModel();
-  
+
   if (!banners || banners.length === 0) {
     return null;
   }
-  
+
   return (
     <div className="bg-white">
       <div className="max-w-5xl mx-auto px-4 py-4 space-y-3">

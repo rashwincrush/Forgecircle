@@ -4,11 +4,11 @@ import './LoadingSpinner.css';
 
 const LoadingSpinner = ({ message = 'Loading...' }) => {
   return (
-    <Box 
-      display="flex" 
-      flexDirection="column" 
-      alignItems="center" 
-      justifyContent="center" 
+    <Box
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      justifyContent="center"
       py={6}
     >
       <div

@@ -13,7 +13,7 @@ import { notifyApplicantStatusChange } from '../../utils/emailService';
 import logger from '../../utils/logger';
 
 const JobApplicationReview = () => {
-  const { user } = useAuth();
+  useAuth();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentApplication, setCurrentApplication] = useState(null);
@@ -42,7 +42,8 @@ const JobApplicationReview = () => {
 
   useEffect(() => {
     fetchApplications();
-  }, [statusFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]); // fetchApplications defined in component body, stable
 
   const handleViewApplication = (application) => {
     setCurrentApplication(application);
@@ -52,7 +53,7 @@ const JobApplicationReview = () => {
 
   const handleReviewAction = async (status) => {
     try {
-      const { data, error } = await supabase.rpc('review_job_application', {
+      const { error } = await supabase.rpc('review_job_application', {
         p_application_id: currentApplication.id,
         p_status: status,
         p_notes: adminNotes
@@ -62,7 +63,7 @@ const JobApplicationReview = () => {
 
       const canonical = normalizeStatus(status);
       toast.success(`Application marked as ${STATUS_LABEL[canonical]}`);
-      
+
       // Send email notification to applicant
       try {
         if (currentApplication?.applicant?.email) {
@@ -79,13 +80,13 @@ const JobApplicationReview = () => {
       } catch (emailErr) {
         logger.warn('Failed to send application status email:', emailErr);
       }
-      
+
       setShowModal(false);
-      
+
       // Update the local state
-      setApplications(applications.map(app => 
-        app.id === currentApplication.id 
-          ? { ...app, status: canonical, admin_notes: adminNotes } 
+      setApplications(applications.map(app =>
+        app.id === currentApplication.id
+          ? { ...app, status: canonical, admin_notes: adminNotes }
           : app
       ));
     } catch (error) {
@@ -130,8 +131,8 @@ const JobApplicationReview = () => {
             type="button"
             onClick={() => setStatusFilter('submitted')}
             className={`px-4 py-2 text-sm font-medium rounded-l-lg ${
-              statusFilter === 'submitted' 
-                ? 'bg-blue-600 text-white' 
+              statusFilter === 'submitted'
+                ? 'bg-blue-600 text-white'
                 : 'bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -141,8 +142,8 @@ const JobApplicationReview = () => {
             type="button"
             onClick={() => setStatusFilter('under_review')}
             className={`px-4 py-2 text-sm font-medium ${
-              statusFilter === 'under_review' 
-                ? 'bg-blue-600 text-white' 
+              statusFilter === 'under_review'
+                ? 'bg-blue-600 text-white'
                 : 'bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -152,8 +153,8 @@ const JobApplicationReview = () => {
             type="button"
             onClick={() => setStatusFilter('shortlisted')}
             className={`px-4 py-2 text-sm font-medium ${
-              statusFilter === 'shortlisted' 
-                ? 'bg-blue-600 text-white' 
+              statusFilter === 'shortlisted'
+                ? 'bg-blue-600 text-white'
                 : 'bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -163,8 +164,8 @@ const JobApplicationReview = () => {
             type="button"
             onClick={() => setStatusFilter('rejected')}
             className={`px-4 py-2 text-sm font-medium rounded-r-lg ${
-              statusFilter === 'rejected' 
-                ? 'bg-blue-600 text-white' 
+              statusFilter === 'rejected'
+                ? 'bg-blue-600 text-white'
                 : 'bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -250,7 +251,7 @@ const JobApplicationReview = () => {
           <div className="relative top-20 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="text-xl font-semibold">Application Review</h3>
-              <button 
+              <button
                 onClick={() => setShowModal(false)}
                 className="text-gray-400 hover:text-gray-500"
               >
@@ -259,14 +260,14 @@ const JobApplicationReview = () => {
                 </svg>
               </button>
             </div>
-            
+
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <h4 className="text-lg font-semibold mb-2">Applicant Information</h4>
                 <p className="mb-2"><span className="font-medium">Name:</span> {currentApplication.applicant_name}</p>
                 <p className="mb-2"><span className="font-medium">Email:</span> {currentApplication.applicant_email}</p>
                 <p className="mb-2">
-                  <span className="font-medium">Status:</span> 
+                  <span className="font-medium">Status:</span>
                   <StatusBadge status={currentApplication.status} />
                 </p>
                 <p className="mb-2"><span className="font-medium">Applied On:</span> {formatDate(currentApplication.created_at)}</p>
@@ -277,27 +278,27 @@ const JobApplicationReview = () => {
                   </p>
                 )}
               </div>
-              
+
               <div>
                 <h4 className="text-lg font-semibold mb-2">Job Information</h4>
                 <p className="mb-2"><span className="font-medium">Position:</span> {currentApplication.job_title}</p>
                 <p className="mb-2"><span className="font-medium">Company:</span> {currentApplication.company}</p>
               </div>
             </div>
-            
+
             <div className="mt-4">
               <h4 className="text-lg font-semibold mb-2">Cover Letter</h4>
               <div className="p-3 bg-gray-50 rounded-lg text-sm whitespace-pre-wrap">
                 {currentApplication.cover_letter || 'No cover letter provided.'}
               </div>
             </div>
-            
+
             {currentApplication.resume_url && (
               <div className="mt-4">
                 <h4 className="text-lg font-semibold mb-2">Resume</h4>
-                <a 
-                  href={currentApplication.resume_url} 
-                  target="_blank" 
+                <a
+                  href={currentApplication.resume_url}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
                 >
@@ -305,7 +306,7 @@ const JobApplicationReview = () => {
                 </a>
               </div>
             )}
-            
+
             <div className="mt-4">
               <h4 className="text-lg font-semibold mb-2">Admin Notes</h4>
               <textarea
@@ -316,7 +317,7 @@ const JobApplicationReview = () => {
                 placeholder="Add notes about this application (optional)"
               ></textarea>
             </div>
-            
+
             {['submitted','under_review'].includes(normalizeStatus(currentApplication.status)) ? (
               <div className="mt-6 flex justify-end space-x-3">
                 <button

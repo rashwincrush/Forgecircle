@@ -21,16 +21,16 @@ export function generateJitsiMeetLink({
 }) {
   const baseUrl = 'https://meet.jit.si';
   const params = new URLSearchParams();
-  
+
   // Add room name to URL path
   const url = `${baseUrl}/${roomName}`;
-  
+
   // Add optional parameters
   if (displayName) {
     params.set('config.startWithAudioMuted', startWithAudioMuted.toString());
     params.set('config.startWithVideoMuted', startWithVideoMuted.toString());
   }
-  
+
   const paramString = params.toString();
   return paramString ? `${url}?${paramString}` : url;
 }

@@ -1,29 +1,29 @@
 /**
  * @deprecated LEGACY COMPONENT - DO NOT USE IN NEW CODE
- * 
+ *
  * ⚠️ WARNING: This component is DEPRECATED and must not be used in new features.
- * 
+ *
  * All mentorship chat functionality has been migrated to the unified /messages system.
- * 
+ *
  * CORRECT APPROACH:
  * 1. Use `useOpenMentorshipChat` hook from hooks/useOpenMentorshipChat.js
  * 2. Call openChat(relationshipId) which uses the canonical mentorship_open_chat RPC
  * 3. User is navigated to /messages?conversationId=<id>&source=mentorship&relationshipId=<id>
  * 4. ChatWindow.js renders mentorship-aware UI with pills and banners
- * 
+ *
  * LEGACY ISSUES WITH THIS COMPONENT:
  * - Uses deprecated mentorship_messages table (not the canonical conversations/messages)
  * - Bypasses canonical RPCs (mentorship_open_chat)
  * - Does not integrate with unified DM system
  * - Missing proper RLS and ownership checks
- * 
+ *
  * This file is kept temporarily for reference only.
  * It will be removed in a future release.
- * 
+ *
  * DO NOT route to this component. DO NOT import it in new code.
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { supabase, onPostgresChangesOnce, checkConnectionStatus } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -49,6 +49,7 @@ const MentorshipChat = () => {
   const [requestDetails, setRequestDetails] = useState(null);
   const [canSend, setCanSend] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [checkingConnection, setCheckingConnection] = useState(false);
   const messagesEndRef = useRef(null);
   // Track component mount state
@@ -88,7 +89,7 @@ const MentorshipChat = () => {
       relationshipActive = Array.isArray(rel) && rel.length > 0;
 
       // Check connection status
-      const connected = await checkConnectionStatus(user?.id, 
+      const connected = await checkConnectionStatus(user?.id,
         user?.id === req.mentor_id ? req.mentee_id : req.mentor_id
       );
       setIsConnected(connected);
@@ -207,16 +208,16 @@ const MentorshipChat = () => {
         <Box sx={{ p: 2, borderBottom: '1px solid #ddd', backgroundColor: '#f5f5f5' }}>
           <Typography variant="h6">Chat with {otherParty.full_name}</Typography>
         </Box>
-        
+
         {/* Warning banner for disconnection */}
         {requestDetails.status === 'accepted' && !isConnected && (
           <Alert severity="warning" sx={{ borderRadius: 0 }}>
             <AlertTitle>Connection Required</AlertTitle>
-            Your mentorship is active, but you are disconnected from {otherParty.full_name}. 
+            Your mentorship is active, but you are disconnected from {otherParty.full_name}.
             You must reconnect to continue chatting. Message history is read-only.
           </Alert>
         )}
-        
+
         <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2, backgroundColor: '#fafafa' }}>
           {messages.map((msg) => (
             <Box key={msg.id} sx={{ mb: 2, display: 'flex', justifyContent: msg.sender_id === user.id ? 'flex-end' : 'flex-start' }}>

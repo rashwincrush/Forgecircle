@@ -146,7 +146,7 @@ function DataExportSection() {
         Export My Data
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Download a copy of all your personal data stored on the platform. 
+        Download a copy of all your personal data stored on the platform.
         This includes your profile, job applications, connections, event registrations, and more.
         This export is for your records and to comply with GDPR data portability requirements.
       </Typography>

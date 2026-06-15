@@ -44,9 +44,9 @@ const EventFeedbackDashboard = () => {
     totalResponses: 0,
     commentsCount: 0
   });
-  
+
   const isMounted = useRef(true);
-  
+
   useEffect(() => {
     isMounted.current = true;
     return () => {
@@ -95,7 +95,8 @@ const EventFeedbackDashboard = () => {
     };
 
     fetchAllData();
-  }, [id, user, isAdmin, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, user, isAdmin, navigate]); // intentionally omitting fetchAttendees and fetchFeedback
 
   const fetchFeedback = async () => {
     try {

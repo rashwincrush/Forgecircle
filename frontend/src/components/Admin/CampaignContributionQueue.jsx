@@ -1,35 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { toast } from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
 import {
-  useCampaignContributions,
-  useVerifyCampaignContribution,
-  useConfirmCampaignContribution,
-  contributionStatusLabels,
-  contributionStatusColors,
-} from '../../hooks/useCampaigns';
-import {
-  useCampaign,
-  useCampaignStats,
-} from '../../hooks/useCampaigns';
-import {
-  CheckIcon,
-  XMarkIcon,
   ClipboardDocumentCheckIcon,
-  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 
 export default function CampaignContributionQueue() {
   const { isAdmin, getUserRole } = useAuth();
-  const navigate = useNavigate();
   const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
   const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
-
-  const [selectedCampaignId, setSelectedCampaignId] = useState('');
-  const [selectedContribution, setSelectedContribution] = useState(null);
-  const [adminNotes, setAdminNotes] = useState('');
-  const [actionLoading, setActionLoading] = useState(false);
 
   // Fetch all campaigns for dropdown (simplified: we could fetch from a list)
   // For now, assume the admin has the campaignId from params or context.

@@ -7,18 +7,18 @@ import toast from 'react-hot-toast';
  */
 export function isBlockedUserError(error) {
   if (!error) return false;
-  
+
   // Check for custom PBLCK error code
   if (error.code === 'PBLCK') return true;
-  
+
   // Check for hint
   if (error.hint === 'user_blocked') return true;
-  
+
   // Check for message patterns
   const message = error.message || String(error);
   if (message.includes('Account is restricted')) return true;
   if (message.includes('user_blocked')) return true;
-  
+
   return false;
 }
 

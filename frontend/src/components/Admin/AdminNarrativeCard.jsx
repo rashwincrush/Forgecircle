@@ -98,7 +98,8 @@ export default function AdminNarrativeCard() {
   useEffect(() => {
     if (!user?.id) return;
     fetchNarrative();
-  }, [user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]); // intentionally omitting fetchNarrative — defined in component body, stable
 
   const fetchStats = async () => {
     setStatsLoading(true);

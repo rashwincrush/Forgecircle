@@ -1,41 +1,29 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { 
-  Box, 
-  Button, 
-  Typography, 
-  Paper, 
+import {
+  Box,
+  Button,
+  Typography,
+  Paper,
   CircularProgress,
   Alert,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Card,
   CardContent,
   Grid,
   Divider,
   Chip,
-  IconButton,
-  Tooltip
 } from '@mui/material';
-import { 
-  Download, 
-  AlertTriangle,
-  CheckCircle,
-  RefreshCw,
+import {
   FileSpreadsheet,
   FileDown
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const SUPPORTED_TABLES = [
-  { 
-    value: 'profiles', 
-    label: 'User Profiles', 
+  {
+    value: 'profiles',
+    label: 'User Profiles',
     description: 'Export all user profiles data including contact information and settings',
     customHeaders: {
       'id': 'User ID',
@@ -48,9 +36,9 @@ const SUPPORTED_TABLES = [
       'created_at': 'Registration Date'
     }
   },
-  { 
-    value: 'events', 
-    label: 'Events', 
+  {
+    value: 'events',
+    label: 'Events',
     description: 'Export all events data including dates, locations, and registrations',
     customHeaders: {
       'id': 'Event ID',
@@ -62,9 +50,9 @@ const SUPPORTED_TABLES = [
       'created_at': 'Created On'
     }
   },
-  { 
-    value: 'companies', 
-    label: 'Companies', 
+  {
+    value: 'companies',
+    label: 'Companies',
     description: 'Export company profiles and information',
     customHeaders: {
       'id': 'Company ID',
@@ -77,9 +65,9 @@ const SUPPORTED_TABLES = [
       'public_profile': 'Public Profile'
     }
   },
-  { 
-    value: 'job_postings', 
-    label: 'Job Postings', 
+  {
+    value: 'job_postings',
+    label: 'Job Postings',
     description: 'Export all job postings including requirements and contact details',
     customHeaders: {
       'id': 'Job ID',
@@ -95,9 +83,9 @@ const SUPPORTED_TABLES = [
       'status': 'Status'
     }
   },
-  { 
-    value: 'mentorship_requests', 
-    label: 'Mentorship Requests', 
+  {
+    value: 'mentorship_requests',
+    label: 'Mentorship Requests',
     description: 'Export mentorship request data including statuses and matches',
     customHeaders: {
       'id': 'Request ID',
@@ -110,9 +98,9 @@ const SUPPORTED_TABLES = [
       'updated_at': 'Last Updated'
     }
   },
-  { 
-    value: 'group_posts', 
-    label: 'Group Posts', 
+  {
+    value: 'group_posts',
+    label: 'Group Posts',
     description: 'Export group posts and discussions',
     customHeaders: {
       'id': 'Post ID',
@@ -130,34 +118,34 @@ const CSVExport = () => {
   const [loading, setLoading] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [exportHistory, setExportHistory] = useState([]);
+
 
   const handleExport = async (tableName) => {
     setLoading(prev => ({ ...prev, [tableName]: true }));
     setError('');
     setSuccess('');
-    
+
     try {
       // Get the table configuration
       const tableConfig = SUPPORTED_TABLES.find(t => t.value === tableName) || {};
       const customHeaders = tableConfig.customHeaders || {};
-      
+
       // Fetch data from the selected table
       const { data, error } = await supabase
         .from(tableName)
         .select('*');
-        
+
       if (error) throw error;
-      
+
       if (!data || data.length === 0) {
         setError(`No data found in table ${tableName}`);
         setLoading(prev => ({ ...prev, [tableName]: false }));
         return;
       }
-      
+
       // Format data for CSV export
       const dataKeys = Object.keys(data[0]);
-      
+
       // Create friendly header row with custom headers
       const headerRow = dataKeys.map(key => {
         const friendlyName = customHeaders[key] || key.replace(/_/g, ' ').split(' ')
@@ -165,12 +153,12 @@ const CSVExport = () => {
           .join(' ');
         return `"${friendlyName}"`;
       }).join(',');
-      
+
       // Create data rows with proper escaping
       const dataRows = data.map(row => {
         return dataKeys.map(key => {
           const value = row[key];
-          
+
           // Handle different data types
           if (value === null || value === undefined) {
             return '';
@@ -181,29 +169,27 @@ const CSVExport = () => {
             return `"${value.toISOString().split('T')[0]}"`;  // Format as YYYY-MM-DD
           } else if (typeof value === 'object') {
             // Convert objects to JSON strings
-            return `"${JSON.stringify(value).replace(/"/g, '""')}"`;  
+            return `"${JSON.stringify(value).replace(/"/g, '""')}"`;
           } else {
             // Numbers, booleans, etc.
             return value;
           }
         }).join(',');
       }).join('\n');
-      
+
       // Combine headers and data into full CSV content
       const csvContent = `${headerRow}\n${dataRows}`;
-      
+
       // Format current date for filename
-      const currentDate = new Date().toISOString().split('T')[0];
       const timestamp = new Date().toISOString().replace(/[:.-]/g, '_').replace('T', '_').split('Z')[0];
-      
+
       // Create download link with improved filename
       const fileName = `Alumni_${tableConfig.label.replace(/\s+/g, '_')}_${timestamp}.csv`;
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      
+
       // Check if we need BOM for Excel compatibility
       const BOM = '\uFEFF'; // UTF-8 BOM
       const blobWithBOM = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
-      
+
       const url = URL.createObjectURL(blobWithBOM);
       const link = document.createElement('a');
       link.href = url;
@@ -211,11 +197,11 @@ const CSVExport = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       // Clean up
       URL.revokeObjectURL(url);
       setSuccess(`${tableConfig.label} data exported successfully to ${fileName}`);
-      
+
       // Record export action
       const { error: recordError } = await supabase
         .from('csv_import_history')
@@ -226,9 +212,9 @@ const CSVExport = () => {
           status: 'success',
           action_type: 'export'
         }]);
-      
+
       if (recordError) logger.error('Error logging export action:', recordError);
-      
+
     } catch (err) {
       logger.error('Error exporting data:', err);
       setError(`Failed to export data: ${err.message}`);
@@ -251,15 +237,15 @@ const CSVExport = () => {
     <Box sx={{ maxWidth: 1200, mx: 'auto', p: 0 }}>
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
-      
+
       <Typography variant="h5" sx={{ mb: 3, fontWeight: 'medium' }}>CSV Export</Typography>
-      
+
       <Grid container spacing={3}>
         {SUPPORTED_TABLES.map((table) => (
           <Grid item xs={12} md={6} lg={4} key={table.value}>
-            <Card 
-              variant="outlined" 
-              sx={{ 
+            <Card
+              variant="outlined"
+              sx={{
                 height: '100%',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 '&:hover': {
@@ -293,13 +279,13 @@ const CSVExport = () => {
           </Grid>
         ))}
       </Grid>
-      
+
       <Box sx={{ mt: 4, mb: 2 }}>
         <Divider>
           <Chip label="Export Tips" />
         </Divider>
       </Box>
-      
+
       <Paper variant="outlined" sx={{ p: 3, bgcolor: '#f8f9fa' }}>
         <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 'medium' }}>
           Tips for Working with CSV Exports
@@ -315,7 +301,7 @@ const CSVExport = () => {
             <li>Export history is automatically logged for administrative tracking</li>
           </ul>
         </Typography>
-        
+
         <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #e0e0e0' }}>
           <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'medium' }}>
             Company Profile Access

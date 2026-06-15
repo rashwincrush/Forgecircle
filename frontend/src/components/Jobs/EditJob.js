@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { toFriendlyToast, getFriendlyErrorMessage } from '../../utils/errors';
 import {
   Box, TextField, Button, Typography, Paper, Grid,
-  CircularProgress, MenuItem, Alert, Switch, FormControlLabel, Avatar, Chip
+  CircularProgress, MenuItem, Alert, Avatar, Chip
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
@@ -259,7 +259,7 @@ const EditJob = () => {
     const {
       title, company_name, location, job_type, description, requirements, skills,
       salary_range, application_url, contact_name, contact_email, contact_phone,
-      external_url, apply_url, company_id, deadline, application_deadline, is_active,
+      external_url, apply_url, deadline, application_deadline, is_active,
       education_requirements,
     } = formData || {};
 

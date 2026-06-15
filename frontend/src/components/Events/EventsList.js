@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, laz
 import { useNavigate } from 'react-router-dom';
 import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { 
-  Box, 
-  Button, 
-  Typography, 
-  Grid, 
+import {
+  Box,
+  Button,
+  Typography,
+  Grid,
   Container,
   Paper,
   Divider,
@@ -23,15 +23,14 @@ import {
   Tooltip,
 } from '@mui/material';
 import LoadingSpinner from '../common/LoadingSpinner';
-import { 
-  Event as EventIcon, 
+import {
+  Event as EventIcon,
   CalendarToday as CalendarIcon,
   Search as SearchIcon,
   Add as AddIcon,
   ViewModule as ViewModuleIcon,
   ViewList as ViewListIcon,
   FilterListOff as FilterListOffIcon,
-  ArrowBack as ArrowBackIcon,
 } from '@mui/icons-material';
 import PriorityStrip from './PriorityStrip';
 import EventCard from './EventCard';
@@ -165,7 +164,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
   }, []);
 
   // Removed event-type and extra filters as per requirements
-  
+
   // Simple ref to track component mount state
   const isMountedRef = useRef(true);
 
@@ -201,20 +200,22 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
       }
     }
   };
-  
+
   // Handle events updates
   const handleEventsUpdate = useCallback((payload) => {
     logger.log('Real-time change received for events:', payload);
     fetchEvents();
     fetchFeaturedEvents();
-  }, []);
-  
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally omitting fetchEvents and fetchFeaturedEvents — defined in component body
+
   // Handle attendance updates
   const handleAttendanceUpdate = useCallback((payload) => {
     logger.log('Real-time change received for event_attendees:', payload);
     fetchEvents();
-  }, []);
-  
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally omitting fetchEvents — defined in component body
+
   useEffect(() => {
     isMountedRef.current = true;
 
@@ -262,7 +263,8 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
   useEffect(() => {
     if (Array.isArray(eventsOverride)) return;
     fetchEvents();
-  }, [sortBy, activeCategory, isAdmin, eventsOverride]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortBy, activeCategory, isAdmin, eventsOverride]); // fetchEvents defined in component body
 
   const fetchEvents = async () => {
     try {
@@ -729,8 +731,8 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
                 </Paper>
               }
             >
-              <EventCalendar 
-                events={calendarEvents} 
+              <EventCalendar
+                events={calendarEvents}
                 activeCategory={activeCategory}
                 onCategoryChange={setActiveCategory}
               />

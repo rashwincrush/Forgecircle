@@ -42,7 +42,8 @@ const ContentApproval = () => {
     if (statusParam && ['pending', 'approved', 'rejected'].includes(statusParam)) {
       setStatusFilter(statusParam);
     }
-  }, []); // run once on mount only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run once on mount only — intentionally omitting searchParams
 
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [confirmDialog, setConfirmDialog] = useState(null);

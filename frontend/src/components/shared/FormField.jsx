@@ -11,7 +11,7 @@ import React from 'react';
 
 /**
  * FormField - Wrapper for form inputs with consistent styling
- * 
+ *
  * @param {Object} props
  * @param {string} props.label - Field label text
  * @param {string} props.htmlFor - ID of the input element
@@ -32,12 +32,12 @@ export function FormField({
 }) {
   const errorId = error ? `${htmlFor}-error` : undefined;
   const helpId = helpText ? `${htmlFor}-help` : undefined;
-  
+
   return (
     <div className={`form-field ${className}`}>
       {label && (
-        <label 
-          htmlFor={htmlFor} 
+        <label
+          htmlFor={htmlFor}
           className="form-label"
         >
           {label}
@@ -48,7 +48,7 @@ export function FormField({
           )}
         </label>
       )}
-      
+
       {/* Clone children to add aria attributes */}
       {React.Children.map(children, child => {
         if (React.isValidElement(child)) {
@@ -60,14 +60,14 @@ export function FormField({
         }
         return child;
       })}
-      
+
       {/* Help text */}
       {helpText && !error && (
         <p id={helpId} className="form-help">
           {helpText}
         </p>
       )}
-      
+
       {/* Error message */}
       {error && (
         <p id={errorId} className="form-error" role="alert">
@@ -80,7 +80,7 @@ export function FormField({
 
 /**
  * FormSection - Groups related form fields with a heading
- * 
+ *
  * @param {Object} props
  * @param {string} props.title - Section title
  * @param {string} props.description - Section description
@@ -114,7 +114,7 @@ export function FormSection({
 
 /**
  * FormActions - Container for form action buttons
- * 
+ *
  * @param {Object} props
  * @param {React.ReactNode} props.children - Action buttons
  * @param {string} props.className - Additional CSS classes
@@ -141,7 +141,7 @@ export function FormActions({
 
 /**
  * FormProgress - Shows form completion progress
- * 
+ *
  * @param {Object} props
  * @param {number} props.currentStep - Current step (1-indexed)
  * @param {number} props.totalSteps - Total number of steps
@@ -160,7 +160,7 @@ export function FormProgress({
     <div className={`form-progress ${className}`} role="group" aria-label="Form progress">
       {/* Progress bar */}
       <div className="form-progress-bar">
-        <div 
+        <div
           className="form-progress-fill"
           style={{ width: `${progress}%` }}
           role="progressbar"
@@ -170,7 +170,7 @@ export function FormProgress({
           aria-label={`Step ${currentStep} of ${totalSteps}`}
         />
       </div>
-      
+
       {/* Step indicators */}
       <div className="form-progress-steps">
         {Array.from({ length: totalSteps }, (_, i) => {
@@ -178,9 +178,9 @@ export function FormProgress({
           const isComplete = stepNum < currentStep;
           const isCurrent = stepNum === currentStep;
           const label = stepLabels[i] || `Step ${stepNum}`;
-          
+
           return (
-            <div 
+            <div
               key={stepNum}
               className={`form-progress-step ${isComplete ? 'complete' : ''} ${isCurrent ? 'current' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
@@ -205,7 +205,7 @@ export function FormProgress({
 
 /**
  * FormHint - Inline hint/tip for form fields
- * 
+ *
  * @param {Object} props
  * @param {React.ReactNode} props.children - Hint content
  * @param {'info' | 'warning' | 'success'} props.variant - Hint style variant

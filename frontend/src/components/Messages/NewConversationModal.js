@@ -32,6 +32,7 @@ const NewConversationModal = ({ isOpen, onClose, onConversationStarted }) => {
     return () => {
       clearTimeout(handler);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
 
   const performSearch = async () => {

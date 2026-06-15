@@ -30,9 +30,12 @@ import { test, expect, Page } from '@playwright/test';
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3000';
 
-const ALUMNI  = { email: 'forgeash320@gmail.com',               password: 'Ashwin@12345'   };
-const ADMIN   = { email: 'rashwin.kumar0120@gmail.com',          password: 'Ashwin@12345'   };
-const PENDING = { email: 'alumni.pending@forgecircle.in',        password: 'Ashwin@12345'   };
+const ALUMNI     = { email: 'forgeash320@gmail.com',               password: 'Ashwin@12345'   };
+const ADMIN      = { email: 'rashwin.kumar0120@gmail.com',          password: 'Ashwin@12345'   };
+const PENDING    = { email: 'alumni.pending@forgecircle.in',        password: 'Ashwin@12345'   };
+const STUDENT    = { email: 'forgeashtech@gmail.com',               password: 'Ashwin@12345'   };
+const EMPLOYER   = { email: 'forgeash83@gmail.com',                 password: 'Ashwin@12345'   };
+const REJECTED   = { email: 'alumni.rejected@forgecircle.in',       password: 'Ashwin@12345'   };
 
 const SEED_PUBLISHED_SLUG = 'uat-global-published-20260614';
 const SEED_DRAFT_SLUG     = 'uat-global-draft-20260614';
@@ -275,7 +278,7 @@ test.describe('Phase 3 — Admin Lifecycle', () => {
     // Fill modal
     const modal = page.locator('.fixed.inset-0').last();
     await modal.locator('input').first().fill(title);
-    await modal.locator('textarea').first().fill('E2E UAT draft content — safe to delete.');
+    await modal.locator('[contenteditable="true"]').first().fill('E2E UAT draft content — safe to delete.');
 
     // Status should default to Draft — verify
     const statusSelect = modal.locator('select').last();
@@ -311,7 +314,7 @@ test.describe('Phase 3 — Admin Lifecycle', () => {
       await page.waitForTimeout(1000);
       const modal = page.locator('.fixed.inset-0').last();
       await modal.locator('input').first().fill(`E2E UAT Publish Test ${Date.now()}`);
-      await modal.locator('textarea').first().fill('E2E UAT publish test body.');
+      await modal.locator('[contenteditable="true"]').first().fill('E2E UAT publish test body.');
       const statusSel = modal.locator('select').last();
       await statusSel.selectOption('published');
       await shot(page, 'a03-publish-modal');
@@ -424,7 +427,7 @@ test.describe('Phase 3 — Admin Lifecycle', () => {
     await page.waitForTimeout(1000);
     const modal = page.locator('.fixed.inset-0').last();
     await modal.locator('input').first().fill(deleteTitle);
-    await modal.locator('textarea').first().fill('Delete me — E2E UAT.');
+    await modal.locator('[contenteditable="true"]').first().fill('Delete me — E2E UAT.');
     await modal.locator('button[type="submit"]').click();
     await page.waitForTimeout(2500);
 
@@ -459,7 +462,7 @@ test.describe('Phase 3 — Admin Lifecycle', () => {
       await page.waitForTimeout(800);
       const modal = page.locator('.fixed.inset-0').last();
       await modal.locator('input').first().fill(t);
-      await modal.locator('textarea').first().fill('Bulk delete E2E UAT.');
+      await modal.locator('[contenteditable="true"]').first().fill('Bulk delete E2E UAT.');
       await modal.locator('button[type="submit"]').click();
       await page.waitForTimeout(2000);
     }
@@ -691,5 +694,50 @@ test.describe('Phase 7 — Staging Smoke', () => {
     console.log(`Non-existent slug URL: ${url}`);
     console.log(`Body preview: ${body.substring(0, 200)}`);
     // No hard assertion — capture evidence of handled 404 path
+  });
+
+  test('S-05: Student can access /news and see published articles', async ({ page }) => {
+    test.setTimeout(30000);
+    const ok = await login(page, STUDENT.email, STUDENT.password);
+    if (!ok) test.skip(true, `Student login failed for ${STUDENT.email}`);
+
+    await page.goto(`${BASE_URL}/news`);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
+    await shot(page, 's05-student-news-list');
+
+    expect(page.url()).toContain('/news');
+    const body = await page.locator('body').textContent();
+    expect(body).toContain('UAT: Global Published Article');
+  });
+
+  test('S-06: Employer can access /news and see published articles', async ({ page }) => {
+    test.setTimeout(30000);
+    const ok = await login(page, EMPLOYER.email, EMPLOYER.password);
+    if (!ok) test.skip(true, `Employer login failed for ${EMPLOYER.email}`);
+
+    await page.goto(`${BASE_URL}/news`);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
+    await shot(page, 's06-employer-news-list');
+
+    expect(page.url()).toContain('/news');
+    const body = await page.locator('body').textContent();
+    expect(body).toContain('UAT: Global Published Article');
+  });
+
+  test('F-05: Rejected user is blocked from /news', async ({ page }) => {
+    test.setTimeout(30000);
+    const ok = await login(page, REJECTED.email, REJECTED.password);
+    if (!ok) test.skip(true, `Rejected user login failed for ${REJECTED.email}`);
+
+    await page.goto(`${BASE_URL}/news`);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
+    await shot(page, 'f05-rejected-news-blocked');
+
+    // Rejected users should be redirected away from /news
+    const url = page.url();
+    expect(url).not.toContain('/news');
   });
 });

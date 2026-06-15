@@ -76,33 +76,33 @@ function ActivitiesWidget() {
 
   const getActivityConfig = (type) => {
     const configs = {
-      event_rsvp: { 
-        icon: CalendarIcon, 
-        color: 'bg-purple-100', 
+      event_rsvp: {
+        icon: CalendarIcon,
+        color: 'bg-purple-100',
         iconColor: 'text-purple-600',
         label: 'Event RSVP'
       },
-      job_application: { 
-        icon: BriefcaseIcon, 
-        color: 'bg-orange-100', 
+      job_application: {
+        icon: BriefcaseIcon,
+        color: 'bg-orange-100',
         iconColor: 'text-orange-600',
         label: 'Job Application'
       },
-      connection_request: { 
-        icon: UserGroupIcon, 
-        color: 'bg-ocean-100', 
+      connection_request: {
+        icon: UserGroupIcon,
+        color: 'bg-ocean-100',
         iconColor: 'text-ocean-600',
         label: 'Connection'
       },
-      group_joined: { 
-        icon: UserGroupIcon, 
-        color: 'bg-green-100', 
+      group_joined: {
+        icon: UserGroupIcon,
+        color: 'bg-green-100',
         iconColor: 'text-green-600',
         label: 'Group'
       },
-      mentorship_accepted: { 
-        icon: AcademicCapIcon, 
-        color: 'bg-indigo-100', 
+      mentorship_accepted: {
+        icon: AcademicCapIcon,
+        color: 'bg-indigo-100',
         iconColor: 'text-indigo-600',
         label: 'Mentorship'
       },
@@ -176,7 +176,7 @@ function ActivitiesWidget() {
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
-    
+
     if (diffMins < 1) return 'just now';
     if (diffMins < 60) return `${diffMins}m ago`;
     if (diffHours < 24) return `${diffHours}h ago`;

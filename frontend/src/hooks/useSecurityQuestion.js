@@ -76,7 +76,7 @@ export function useSecurityQuestion() {
         p_answer_plaintext: answer.trim(),
       });
       if (error) throw error;
-      
+
       const result = data;
       if (result?.success) {
         toast.success('Answer verified successfully');
@@ -97,15 +97,15 @@ export function useSecurityQuestion() {
     // Data
     securityQuestion: securityQuestion?.question || null,
     hasSecurityQuestion: !!securityQuestion?.question,
-    
+
     // Loading states
     isLoading,
     isVerifying,
     isSaving: setSecurityQuestionMutation.isPending,
-    
+
     // Error
     error,
-    
+
     // Actions
     setSecurityQuestion: setSecurityQuestionMutation.mutate,
     verifyAnswer,

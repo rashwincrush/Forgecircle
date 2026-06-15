@@ -11,10 +11,10 @@ import { validatePassword } from '../../utils/passwordPolicy';
  */
 const ForgotPassword = () => {
   const navigate = useNavigate();
-  
+
   // Step: 'email' | 'choose' | 'security_question' | 'new_password' | 'email_sent' | 'success'
   const [step, setStep] = useState('email');
-  
+
   // Form state
   const [email, setEmail] = useState('');
   const [securityQuestion, setSecurityQuestion] = useState('');
@@ -23,7 +23,7 @@ const ForgotPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetToken, setResetToken] = useState('');
-  
+
   // UI state
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -75,7 +75,7 @@ const ForgotPassword = () => {
       });
 
       if (error) throw error;
-      
+
       setStep('email_sent');
       setMessage('If an account with that email exists, a password reset link has been sent.');
     } catch (err) {
@@ -281,7 +281,7 @@ const ForgotPassword = () => {
             {lockoutUntil && lockoutUntil > new Date() && (
               <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  Security question reset is temporarily locked due to too many failed attempts. 
+                  Security question reset is temporarily locked due to too many failed attempts.
                   Please use email reset or try again later.
                 </p>
               </div>

@@ -14,7 +14,8 @@ export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
     if (userData?.name && userData?.department) {
       generate();
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally run only on mount — omitting generate, userData?.department, userData?.name
 
   const generate = async () => {
     if (!userData?.name || !userData?.department) {

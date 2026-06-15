@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getAccountStatus } from '../../utils/accountStatus';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Container, Typography, Paper, Box, Button, Chip, Tabs, Tab, CircularProgress } from '@mui/material';
 import {
   acceptMentorshipRequest,

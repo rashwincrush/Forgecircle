@@ -36,25 +36,25 @@ const EventsPage = () => {
           )
         }
       />
-      <Route 
-        path=":id/feedback" 
+      <Route
+        path=":id/feedback"
         element={
           user ? (
             <EventFeedback />
           ) : (
             <Navigate to="/login" replace state={{ from: window.location.pathname }} />
           )
-        } 
+        }
       />
-      <Route 
-        path=":id/feedback-dashboard" 
+      <Route
+        path=":id/feedback-dashboard"
         element={
           user ? (
             <EventFeedbackDashboard />
           ) : (
             <Navigate to="/login" replace state={{ from: window.location.pathname }} />
           )
-        } 
+        }
       />
     </Routes>
   );

@@ -14,7 +14,7 @@ const RejectionPage = () => {
     const fetchRejectionReason = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        
+
         if (!session) {
           navigate('/login');
           return;

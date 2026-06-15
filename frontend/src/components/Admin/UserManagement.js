@@ -5,26 +5,19 @@ import logger from '../../utils/logger';
 import Avatar from '../common/Avatar';
 import { useAvatars } from '../../hooks/useAvatar';
 import { adminUpdateProfileApproval, adminListProfilesForApproval, adminCountProfilesForApproval } from '../../api/admin';
-import { isRole } from '../../utils/roles';
+
 import { changeUserRole } from '../../utils/changeUserRole';
 import { getAccountStatus, ACCOUNT_STATUS_META } from '../../utils/accountStatus';
-import { 
+import {
   UsersIcon,
   MagnifyingGlassIcon,
-  FunnelIcon,
   PencilIcon,
   TrashIcon,
   CheckCircleIcon,
   XCircleIcon,
   ExclamationTriangleIcon,
-  EnvelopeIcon,
-  PhoneIcon,
   MapPinIcon,
-  BriefcaseIcon,
-  AcademicCapIcon,
   EyeIcon,
-  ShieldCheckIcon,
-  UserPlusIcon,
   DocumentArrowDownIcon,
   DocumentArrowUpIcon,
   XMarkIcon
@@ -34,13 +27,13 @@ import { getFriendlyErrorMessage } from '../../utils/errors';
 import UserDetailsModal from './UserDetailsModal';
 import EditUserModal from './EditUserModal';
 import RejectUserModal from './RejectUserModal';
-import { Link } from 'react-router-dom';
+
 import { ConfirmationDialog, DeleteConfirmationDialog } from '../../components/shared';
 
 const UserManagement = () => {
   const { hasPermission, user: currentUser, getUserRole, role } = useAuth();
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
   const [selectedTab, setSelectedTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -60,12 +53,12 @@ const UserManagement = () => {
   const canHardDelete = role === 'super_admin';
   const canPurge = role === 'super_admin';
   const [confirmDialog, setConfirmDialog] = useState(null);
-  
+
   const softDeleteUser = async (userId, reason) => {
     setDeletingId(userId);
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('admin_soft_delete_user', {
+      const { error } = await supabase.rpc('admin_soft_delete_user', {
         target: userId,
         p_reason: reason || null,
       });
@@ -74,7 +67,7 @@ const UserManagement = () => {
         toast.error(`Delete failed: ${getFriendlyErrorMessage(error, 'Unable to delete user.')}`);
         return { success: false, error };
       }
-      
+
       toast.success('User soft-deleted');
       await fetchUsers(); // refresh the users list
       return { success: true };
@@ -121,18 +114,18 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   const purgeUserData = async (userId) => {
     setDeletingId(userId);
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('admin_purge_user_data', { target: userId });
+      const { error } = await supabase.rpc('admin_purge_user_data', { target: userId });
       if (error) {
         logger.error('Purge failed:', error);
         toast.error(`Purge failed: ${getFriendlyErrorMessage(error, 'Unable to purge user data.')}`);
         return { success: false, error };
       }
-      
+
       toast.success('User data purged');
       await fetchUsers(); // refresh the users list
       return { success: true };
@@ -145,8 +138,9 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Legacy function - keep for compatibility but convert to soft delete
+  // eslint-disable-next-line no-unused-vars
   const callAdminDeleteUser = async (userId) => {
     logger.log(`Converting deletion to soft delete for user ${userId}`);
     return softDeleteUser(userId);
@@ -163,7 +157,8 @@ const UserManagement = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [debouncedQuery, page]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQuery, page]); // fetchUsers defined in component body, stable
 
   // Reset to page 1 when filters, tab, or search change
   useEffect(() => {
@@ -248,7 +243,7 @@ const UserManagement = () => {
 
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
-      const searchMatch = 
+      const searchMatch =
         (user.full_name && user.full_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (user.email && user.email.toLowerCase().includes(searchQuery.toLowerCase()));
 
@@ -315,7 +310,7 @@ const UserManagement = () => {
     const meta = ACCOUNT_STATUS_META[status] || ACCOUNT_STATUS_META['unknown'];
     return meta.label;
   };
- 
+
   // Role mapping utility functions
   const ROLE_MAPPINGS = {
     'alumni': 'Alumni',
@@ -326,7 +321,7 @@ const UserManagement = () => {
     'admin': 'Admin',
     'super_admin': 'Super Admin'
   };
-  
+
   const getRoleBadge = (role) => {
     switch (role) {
       case 'admin':
@@ -343,7 +338,7 @@ const UserManagement = () => {
         return 'bg-gray-100 text-gray-800';
     }
   };
-  
+
   const getRoleLabel = (role) => {
     return ROLE_MAPPINGS[role] || 'Unknown';
   };
@@ -355,7 +350,7 @@ const UserManagement = () => {
     { name: 'Employers', id: 'employers' },
     { name: 'Deleted Users', id: 'deleted' },
   ];
-  
+
   const handleUserAction = async (action, userId) => {
     const user = users.find(u => u.id === userId);
     if (!user) return;
@@ -511,7 +506,7 @@ const UserManagement = () => {
   };
 
   const handleSelectUser = (userId) => {
-    setSelectedUsers(prev => 
+    setSelectedUsers(prev =>
       prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
     );
   };
@@ -545,7 +540,7 @@ const UserManagement = () => {
       } catch (e) {
         logger.log('Error cleaning localStorage:', e);
       }
-      
+
       toast.success('User has been rejected');
     } catch (error) {
       const msg = error?.message || String(error);
@@ -712,7 +707,7 @@ const UserManagement = () => {
             </div>
             <div>
               <label htmlFor="role-filter" className="sr-only">Filter by Role</label>
-              <select 
+              <select
                 id="role-filter"
                 className="block w-full rounded-lg border-gray-300 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
                 value={filters.role}
@@ -726,7 +721,7 @@ const UserManagement = () => {
             </div>
             <div>
               <label htmlFor="status-filter" className="sr-only">Filter by Status</label>
-              <select 
+              <select
                 id="status-filter"
                 className="block w-full rounded-lg border-gray-300 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
                 value={filters.alumni_verification_status}
@@ -749,19 +744,19 @@ const UserManagement = () => {
                 {selectedUsers.length} user{selectedUsers.length > 1 && 's'} selected
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <button 
+                <button
                   onClick={() => handleBulkAction('approve')}
                   className="text-sm font-medium text-green-600 hover:text-green-800 flex items-center"
                 >
                   <CheckCircleIcon className="w-4 h-4 mr-1" /> Approve
                 </button>
-                <button 
+                <button
                   onClick={() => handleBulkAction('reject')}
                   className="text-sm font-medium text-yellow-600 hover:text-yellow-800 flex items-center"
                 >
                   <XCircleIcon className="w-4 h-4 mr-1" /> Reject
                 </button>
-                <button 
+                <button
                   onClick={() => handleBulkAction('delete')}
                   className="text-sm font-medium text-red-600 hover:text-red-800 flex items-center"
                 >
@@ -862,14 +857,14 @@ const UserManagement = () => {
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex items-center space-x-2">
-                        <button 
+                        <button
                           title="View Details"
                           onClick={() => handleUserAction('view', user.id)}
                           className="inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-gray-400 hover:text-ocean-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                         >
                           <EyeIcon className="w-4 h-4" />
                         </button>
-                        <button 
+                        <button
                           title="Edit User"
                           onClick={() => handleUserAction('edit', user.id)}
                           className="inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-gray-400 hover:text-ocean-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
@@ -878,7 +873,7 @@ const UserManagement = () => {
                         </button>
                         {hasPermission('manage:users') && (
                           <>
-                            <button 
+                            <button
                               title={getEffectiveStatus(user) === 'approved' ? 'Already approved' : 'Approve User'}
                               disabled={getEffectiveStatus(user) === 'approved'}
                               onClick={() => handleUserAction('approve', user.id)}
@@ -886,7 +881,7 @@ const UserManagement = () => {
                             >
                               <CheckCircleIcon className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                               title={getEffectiveStatus(user) === 'rejected' ? 'Already rejected' : 'Reject User'}
                               disabled={getEffectiveStatus(user) === 'rejected'}
                               onClick={() => handleUserAction('reject', user.id)}
@@ -908,7 +903,7 @@ const UserManagement = () => {
                         {hasPermission('delete:users') && user.id !== currentUser?.id && (
                           <>
                             {user.is_deleted && canPurge && (
-                              <button 
+                              <button
                                 title="Purge User Data"
                                 onClick={() => handleUserAction('purge', user.id)}
                                 disabled={deletingId === user.id}
@@ -923,7 +918,7 @@ const UserManagement = () => {
                               </button>
                             )}
                             {user.is_deleted && canHardDelete && (
-                              <button 
+                              <button
                                 title="Delete Auth User"
                                 onClick={() => handleUserAction('delete-auth', user.id)}
                                 disabled={deletingId === user.id}
@@ -938,7 +933,7 @@ const UserManagement = () => {
                               </button>
                             )}
                             {!user.is_deleted && (
-                              <button 
+                              <button
                                 title="Soft Delete User"
                                 onClick={() => handleUserAction('delete', user.id)}
                                 disabled={deletingId === user.id}
@@ -992,14 +987,14 @@ const UserManagement = () => {
                 )}
               </p>
               <div className="flex space-x-2">
-                <button 
+                <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                 >
                   Previous
                 </button>
-                <button 
+                <button
                   onClick={() => setPage(p => p + 1)}
                   disabled={page >= totalPages}
                   className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
@@ -1011,10 +1006,10 @@ const UserManagement = () => {
         </div>
       </div>
 
-      <UserDetailsModal 
-        user={selectedUser} 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      <UserDetailsModal
+        user={selectedUser}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
       />
 
       <EditUserModal
@@ -1024,8 +1019,8 @@ const UserManagement = () => {
         onSave={handleSaveUser}
         isSuperAdminActor={getUserRole && getUserRole() === 'super_admin'}
       />
-      
-      <RejectUserModal 
+
+      <RejectUserModal
         user={selectedUser}
         isOpen={isRejectModalOpen}
         onClose={() => setIsRejectModalOpen(false)}

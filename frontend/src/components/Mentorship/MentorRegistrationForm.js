@@ -245,6 +245,7 @@ const MentorRegistrationForm = () => {
     };
     setSaving(true);
     try {
+      // eslint-disable-next-line no-unused-vars
       const { data, error } = await updateMentorProfile(mentorData);
       if (error) {
         notification.showError(`Failed to save profile: ${error}`);
@@ -263,7 +264,7 @@ const MentorRegistrationForm = () => {
     let bg = 'bg-yellow-100 text-yellow-800';
     let icon = '⏳';
     let label = 'Pending review';
-    
+
     if (existingMentorStatus === 'approved') {
       bg = 'bg-green-100 text-green-800';
       icon = '✓';

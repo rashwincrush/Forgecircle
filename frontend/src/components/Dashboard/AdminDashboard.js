@@ -29,9 +29,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar
+  ResponsiveContainer
 } from 'recharts';
 
 function formatRelativeTime(dateString) {
@@ -272,6 +270,7 @@ const AdminDashboard = ({ user }) => {
     ? '…'
     : (displayCounts.alumni?.toLocaleString?.() || String(displayCounts.alumni ?? 0));
 
+  // eslint-disable-next-line no-unused-vars
   const totalUsersValue = metricsLoading
     ? '…'
     : String((metrics?.total_alumni ?? 0) + (metrics?.pending_user_approvals ?? 0));

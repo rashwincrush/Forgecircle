@@ -10,7 +10,7 @@ const RejectUserModal = ({ user, isOpen, onClose, onReject }) => {
     if (!rejectionComment.trim()) {
       return; // Don't submit if comment is empty
     }
-    
+
     setIsSubmitting(true);
     onReject(user.id, rejectionComment);
     setRejectionComment('');

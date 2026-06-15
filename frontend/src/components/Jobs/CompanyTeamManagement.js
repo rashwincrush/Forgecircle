@@ -7,8 +7,6 @@ import {
   UserMinusIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
-  EnvelopeIcon,
-  ClockIcon,
   XMarkIcon,
   ChevronDownIcon,
   ChevronUpIcon
@@ -40,25 +38,25 @@ const CompanyTeamManagement = ({ companyId }) => {
   const [teamMembers, setTeamMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Add member modal state
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [newMemberEmail, setNewMemberEmail] = useState('');
   const [newMemberRole, setNewMemberRole] = useState('member');
   const [addingMember, setAddingMember] = useState(false);
-  
+
   // Edit member modal state
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [editRole, setEditRole] = useState('member');
   const [editPermissions, setEditPermissions] = useState({});
   const [updatingMember, setUpdatingMember] = useState(false);
-  
+
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletingMember, setDeletingMember] = useState(null);
   const [removingMember, setRemovingMember] = useState(false);
-  
+
   // Expanded member details
   const [expandedMemberId, setExpandedMemberId] = useState(null);
 

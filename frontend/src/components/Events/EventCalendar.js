@@ -10,11 +10,11 @@ import enUS from 'date-fns/locale/en-US';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 // Calendar-specific overrides to align react-big-calendar overlay with MUI Paper look
 import './EventCalendarOverrides.css';
-import { 
-  Paper, 
-  Box, 
-  Typography, 
-  Button, 
+import {
+  Paper,
+  Box,
+  Typography,
+  Button,
   Grid,
   ButtonGroup,
   IconButton,
@@ -174,6 +174,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
     }
   }, [safeEvents, activeCategory]);
 
+  // eslint-disable-next-line no-unused-vars
   const handleNavigate = (newDate) => {
     setDate(newDate);
   };
@@ -190,7 +191,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
   // Custom styling for events based on their category
   const eventStyleGetter = (event) => {
     let backgroundColor = theme.palette.primary.main; // Default color
-    
+
     const category = categories.find(c => c.value === event?.resource?.category);
     if (category) {
       backgroundColor = category.color;
@@ -270,35 +271,35 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
       setDate(new Date());
     }
   };
-  
+
   // Custom toolbar component with improved responsiveness
   const CustomToolbar = ({ label, onView, view }) => (
-    <Box role="toolbar" aria-label="Calendar toolbar" sx={{ 
-      display: 'flex', 
-      flexDirection: { xs: 'column', md: 'row' }, 
-      justifyContent: 'space-between', 
+    <Box role="toolbar" aria-label="Calendar toolbar" sx={{
+      display: 'flex',
+      flexDirection: { xs: 'column', md: 'row' },
+      justifyContent: 'space-between',
       alignItems: { xs: 'flex-start', md: 'center' },
       mb: 2,
       gap: 2,
       position: 'relative',
       zIndex: 1
     }}>
-      <Box sx={{ 
-        display: 'flex', 
+      <Box sx={{
+        display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
-        alignItems: { xs: 'flex-start', sm: 'center' }, 
+        alignItems: { xs: 'flex-start', sm: 'center' },
         gap: 1,
         width: { xs: '100%', md: 'auto' }
       }}>
         <Typography variant="h6" component="span" sx={{ mb: { xs: 1, sm: 0 }}}>
           {label}
         </Typography>
-        <ButtonGroup 
-          size="small" 
+        <ButtonGroup
+          size="small"
           variant="outlined"
           role="group"
           aria-label="Calendar navigation"
-          sx={{ 
+          sx={{
             ml: { sm: 2 },
             width: { xs: '100%', sm: 'auto' }
           }}
@@ -308,9 +309,9 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
               <ChevronLeftIcon />
             </IconButton>
           </Tooltip>
-          <Button 
+          <Button
             onClick={() => handleSafeNavigate('TODAY')}
-            sx={{ 
+            sx={{
               px: 2,
               flexGrow: { xs: 1, sm: 0 }
             }}
@@ -324,18 +325,18 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
           </Tooltip>
         </ButtonGroup>
       </Box>
-      
-      <Box sx={{ 
+
+      <Box sx={{
         width: { xs: '100%', md: 'auto' },
         overflowX: { xs: 'auto', md: 'visible' },
         pb: { xs: 1, md: 0 }
       }}>
-        <ButtonGroup 
-          size="small" 
+        <ButtonGroup
+          size="small"
           variant="outlined"
           role="group"
           aria-label="Change calendar view"
-          sx={{ 
+          sx={{
             width: { xs: '100%', sm: 'auto' },
             '& .MuiButton-root': {
               flex: { xs: 1, sm: 'inherit' }
@@ -343,7 +344,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
           }}
         >
           {['month', 'week', 'day'].map(viewName => (
-            <Button 
+            <Button
               key={viewName}
               onClick={() => onView(viewName)}
               variant={view === viewName ? 'contained' : 'outlined'}
@@ -413,7 +414,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
               events={filteredEvents}
               startAccessor="start"
               endAccessor="end"
-              style={{ 
+              style={{
                 height: 'clamp(420px, 80vh, 720px)',
               }}
               date={date}
@@ -444,7 +445,7 @@ const EventCalendar = ({ events, activeCategory = 'all', onCategoryChange }) => 
                 previous: 'Back',
                 next: 'Next',
                 month: 'Month',
-                week: 'Week', 
+                week: 'Week',
                 day: 'Day',
                 date: 'Date',
                 time: 'Time',

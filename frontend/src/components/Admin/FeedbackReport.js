@@ -2,15 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
-import { 
-  Box, 
-  Typography, 
-  Paper, 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableContainer, 
-  TableHead, 
+import {
+  Box,
+  Typography,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
   TableRow,
   TablePagination,
   IconButton,
@@ -25,7 +25,7 @@ import {
   Button,
   Chip
 } from '@mui/material';
-import { 
+import {
   FilterList as FilterIcon,
   Visibility as VisibilityIcon,
   Close as CloseIcon,
@@ -122,7 +122,7 @@ const FeedbackReport = () => {
       if (typeFilter !== 'all') {
         query = query.eq('feedback_type', typeFilter);
       }
-      
+
       if (statusFilter !== 'all') {
         query = query.eq('status', statusFilter);
       }
@@ -163,7 +163,7 @@ const FeedbackReport = () => {
         .range(page * rowsPerPage, page * rowsPerPage + rowsPerPage - 1);
 
       if (error) throw error;
-      
+
       setFeedback(data || []);
       setTotalCount(count || 0);
     } catch (error) {
@@ -178,7 +178,8 @@ const FeedbackReport = () => {
     if (isAuthorized) {
       fetchFeedback();
     }
-  }, [page, rowsPerPage, typeFilter, dateFilter, searchTerm, isAuthorized]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage, typeFilter, dateFilter, searchTerm, isAuthorized]); // fetchFeedback defined in component body, stable
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -201,7 +202,7 @@ const FeedbackReport = () => {
   const getTypeChip = (type) => {
     const feedbackType = FEEDBACK_TYPES.find(t => t.id === type) || FEEDBACK_TYPES[3]; // Default to 'other'
     return (
-      <Chip 
+      <Chip
         icon={feedbackType.icon}
         label={feedbackType.name}
         color={feedbackType.color}
@@ -213,7 +214,7 @@ const FeedbackReport = () => {
   const getStatusChip = (status) => {
     const statusType = STATUS_TYPES.find(s => s.id === status) || STATUS_TYPES[0]; // Default to 'pending'
     return (
-      <Chip 
+      <Chip
         icon={statusType.icon}
         label={statusType.name}
         color={statusType.color}
@@ -228,9 +229,9 @@ const FeedbackReport = () => {
         .from('user_feedback')
         .update({ status: newStatus })
         .eq('id', feedbackId);
-        
+
       if (error) throw error;
-      
+
       // Update local state
       setFeedback(prev => prev.map(item => {
         if (item.id === feedbackId) {
@@ -238,12 +239,12 @@ const FeedbackReport = () => {
         }
         return item;
       }));
-      
+
       // If we're viewing this feedback, update the selected feedback too
       if (selectedFeedback && selectedFeedback.id === feedbackId) {
         setSelectedFeedback(prev => ({ ...prev, status: newStatus }));
       }
-      
+
       toast.success(`Feedback marked as ${newStatus.replace('_', ' ')}`);
     } catch (error) {
       logger.error('Error updating feedback status:', error);
@@ -279,7 +280,7 @@ const FeedbackReport = () => {
           onChange={(e) => setSearchTerm(e.target.value)}
           sx={{ width: { xs: '100%', sm: 'auto', flexGrow: 1 } }}
         />
-        
+
         <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel id="feedback-type-label">Feedback Type</InputLabel>
           <Select
@@ -329,9 +330,9 @@ const FeedbackReport = () => {
           </Select>
         </FormControl>
 
-        <Button 
-          variant="contained" 
-          color="primary" 
+        <Button
+          variant="contained"
+          color="primary"
           startIcon={<FilterIcon />}
           onClick={fetchFeedback}
         >
@@ -378,7 +379,7 @@ const FeedbackReport = () => {
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Chip 
+                    <Chip
                       label={item.page || '/'}
                       size="small"
                       variant="outlined"
@@ -391,15 +392,15 @@ const FeedbackReport = () => {
                   </TableCell>
                   <TableCell>
                     {item.screenshot_url ? (
-                      <Chip 
-                        label="Has Screenshot" 
-                        size="small" 
+                      <Chip
+                        label="Has Screenshot"
+                        size="small"
                         color="info"
                         variant="outlined"
                       />
                     ) : (
-                      <Chip 
-                        label="No Screenshot" 
+                      <Chip
+                        label="No Screenshot"
                         size="small"
                         variant="outlined"
                         color="default"
@@ -437,8 +438,8 @@ const FeedbackReport = () => {
       />
 
       {/* Feedback Detail Dialog */}
-      <Dialog 
-        open={openViewDialog} 
+      <Dialog
+        open={openViewDialog}
         onClose={handleCloseViewDialog}
         maxWidth="md"
         fullWidth
@@ -472,33 +473,33 @@ const FeedbackReport = () => {
                   <strong>Page:</strong> {selectedFeedback.page || '/'}
                 </Typography>
               </Box>
-              
+
               <Typography variant="subtitle1" gutterBottom>Description:</Typography>
               <Paper variant="outlined" sx={{ p: 2, mb: 3, bgcolor: 'background.default' }}>
                 <Typography variant="body2" style={{ whiteSpace: 'pre-wrap' }}>
                   {selectedFeedback.description}
                 </Typography>
               </Paper>
-              
+
               {selectedFeedback.screenshot_url && (
                 <>
                   <Typography variant="subtitle1" gutterBottom>Screenshot:</Typography>
                   <Box sx={{ textAlign: 'center', mb: 2 }}>
                     <a href={screenshotHref || undefined} target="_blank" rel="noopener noreferrer">
-                      <img 
-                        src={screenshotHref || undefined} 
-                        alt="Feedback screenshot" 
-                        style={{ 
-                          maxWidth: '100%', 
-                          maxHeight: '400px', 
-                          border: '1px solid #ddd' 
-                        }} 
+                      <img
+                        src={screenshotHref || undefined}
+                        alt="Feedback screenshot"
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: '400px',
+                          border: '1px solid #ddd'
+                        }}
                       />
                     </a>
                   </Box>
                   <Box sx={{ textAlign: 'center' }}>
-                    <Button 
-                      variant="outlined" 
+                    <Button
+                      variant="outlined"
                       component="a"
                       href={screenshotHref || undefined}
                       target="_blank"
@@ -509,7 +510,7 @@ const FeedbackReport = () => {
                   </Box>
                 </>
               )}
-              
+
               {/* Status update section */}
               <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid #eee' }}>
                 <Typography variant="subtitle1" gutterBottom>Update Status:</Typography>

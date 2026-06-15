@@ -4,14 +4,14 @@ const TermsPage = () => {
   return (
     <div className="container mx-auto p-6 bg-white shadow-lg rounded-lg">
       <h1 className="text-3xl font-bold mb-6 text-center">Alumni Association - Terms and Conditions</h1>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">1. Preamble</h2>
         <p className="text-gray-700 leading-relaxed">
           These terms govern use of the Alumni Network portal. The platform helps alumni stay connected with peers and the wider community, access events and career opportunities, and participate in mentorship and group activities.
         </p>
       </section>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">2. Objectives</h2>
         <p className="text-gray-700 leading-relaxed mb-4">
@@ -27,7 +27,7 @@ const TermsPage = () => {
           <li>To protect the collective interests of alumni while upholding the values of the institution.</li>
         </ol>
       </section>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">3. Governance</h2>
         <ul className="list-disc list-inside text-gray-700 space-y-2">
@@ -36,7 +36,7 @@ const TermsPage = () => {
           <li>Annual General Meetings (AGM) shall be conducted to review progress and approve audited accounts.</li>
         </ul>
       </section>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">4. Data Protection & Confidentiality</h2>
         <ul className="list-disc list-inside text-gray-700 space-y-2">
@@ -45,7 +45,7 @@ const TermsPage = () => {
           <li>No personal data shall be shared with third parties without explicit consent of the concerned alumni.</li>
         </ul>
       </section>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">5. Termination & Dissolution</h2>
         <ul className="list-disc list-inside text-gray-700 space-y-2">
@@ -53,7 +53,7 @@ const TermsPage = () => {
           <li>Upon dissolution, after settlement of debts and liabilities, remaining assets shall be transferred to the University or a registered trust/society having similar objectives.</li>
         </ul>
       </section>
-      
+
       <section className="mb-8">
         <h2 className="text-2xl font-semibold mb-4">6. Legal Jurisdiction</h2>
         <p className="text-gray-700 leading-relaxed">

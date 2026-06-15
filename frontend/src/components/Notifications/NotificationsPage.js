@@ -8,8 +8,8 @@ import { useAvatars } from '../../hooks/useAvatar';
 import logger from '../../utils/logger';
 import { useAuth } from '../../contexts/AuthContext';
 import DigestCard from './DigestCard';
-import { 
-  getNotificationLink, 
+import {
+  getNotificationLink,
   fetchNotifications as fetchNotificationsAPI,
   markOneRead as markOneReadAPI,
   markAllRead as markAllReadAPI,
@@ -27,6 +27,7 @@ const NotificationsPage = () => {
   const [requestsLoading, setRequestsLoading] = useState(true);
   // Smart Digest state
   const [digest, setDigest] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [digestLoading, setDigestLoading] = useState(false);
   const [digestPreference, setDigestPreference] = useState('never');
   // Track component mount state
@@ -125,28 +126,28 @@ const NotificationsPage = () => {
   // Fetch Smart Digest
   const fetchDigest = useCallback(async () => {
     if (!currentUser?.id || !isMountedRef.current) return;
-    
+
     // First check digest preference
     const { data: profileData } = await supabase
       .from('profiles')
       .select('digest_preference')
       .eq('id', currentUser.id)
       .single();
-    
+
     const preference = profileData?.digest_preference || 'never';
     setDigestPreference(preference);
-    
+
     // Only fetch digest for daily users
     if (preference !== 'daily') return;
-    
+
     setDigestLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('smart-digest-summary', {
         body: { userId: currentUser.id }
       });
-      
+
       if (error) throw error;
-      
+
       // If skip is true, don't show digest
       if (data?.skip) {
         setDigest(null);
@@ -165,16 +166,16 @@ const NotificationsPage = () => {
 
   useEffect(() => {
     if (!currentUser?.id) return;
-    
+
     isMountedRef.current = true;
-    
+
     fetchNotifications();
     fetchConnectionRequests();
     fetchDigest(); // Fetch AI digest on mount
-    
+
     // Use canonical TS realtime helper for notifications
     notifSubRef.current = subscribeMyNotifications(currentUser.id, handleNotificationsUpdate);
-    
+
     // Subscribe to connections changes
     connSubRef.current = supabase
       .channel(`connections:${currentUser.id}`)
@@ -184,7 +185,7 @@ const NotificationsPage = () => {
         handleConnectionsUpdate
       )
       .subscribe();
-    
+
     return () => {
       isMountedRef.current = false;
       if (notifSubRef.current) {
@@ -202,9 +203,9 @@ const NotificationsPage = () => {
     try {
       // Use canonical TS API which calls the secure RPC
       await markOneReadAPI(notificationId);
-      
+
       // Update local state
-      setNotifications(prev => 
+      setNotifications(prev =>
         prev.map(n => n.id === notificationId ? { ...n, is_read: true } : n)
       );
     } catch (err) {
@@ -219,7 +220,7 @@ const NotificationsPage = () => {
     try {
       // Use canonical TS API which calls the secure RPC
       await markAllReadAPI();
-      
+
       // Update local state
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       toast.success('All notifications marked as read');
@@ -239,7 +240,7 @@ const NotificationsPage = () => {
 
       if (error) throw error;
       toast.success(`Request ${newStatus === 'accepted' ? 'accepted' : 'declined'}.`);
-      
+
       // Refresh connection requests
       fetchConnectionRequests();
     } catch (error) {
@@ -260,7 +261,7 @@ const NotificationsPage = () => {
 
       if (error) throw error;
       toast.success('Request cancelled.');
-      
+
       // Refresh connection requests
       fetchConnectionRequests();
     } catch (error) {
@@ -284,11 +285,11 @@ const NotificationsPage = () => {
   return (
     <div className="container mx-auto py-8 px-4 md:px-6">
       <h1 className="text-2xl font-bold mb-6">Notifications</h1>
-      
+
       {/* Connection Requests Section */}
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Connection Requests</h2>
-        
+
         {requestsLoading ? (
           <div className="text-center py-4">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-ocean-500 mx-auto"></div>
@@ -317,13 +318,13 @@ const NotificationsPage = () => {
                         </div>
                       </div>
                       <div className="flex space-x-2">
-                        <button 
+                        <button
                           onClick={() => handleConnectionResponse(req.id, 'accepted')}
                           className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm font-medium hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                         >
                           Accept
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleConnectionResponse(req.id, 'declined')}
                           className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-red-500 to-red-600 text-white text-sm font-medium hover:from-red-600 hover:to-red-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                         >
@@ -335,7 +336,7 @@ const NotificationsPage = () => {
                 </div>
               </div>
             )}
-            
+
             {/* Outgoing Requests */}
             {outgoingRequests.length > 0 && (
               <div className="mt-6">
@@ -357,7 +358,7 @@ const NotificationsPage = () => {
                           <p className="text-xs text-gray-400 mt-1">Sent {formatDate(req.created_at)}</p>
                         </div>
                       </div>
-                      <button 
+                      <button
                         onClick={() => handleCancelRequest(req.id)}
                         className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200 text-sm font-medium transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
                       >
@@ -368,7 +369,7 @@ const NotificationsPage = () => {
                 </div>
               </div>
             )}
-            
+
             {incomingRequests.length === 0 && outgoingRequests.length === 0 && (
               <div className="bg-white rounded-lg shadow p-6 text-center">
                 <p className="text-gray-500">No pending connection requests</p>
@@ -377,12 +378,12 @@ const NotificationsPage = () => {
           </div>
         )}
       </div>
-      
+
       {/* Smart Digest Section - Only for daily digest users */}
       {digest && digestPreference === 'daily' && activeTab === 'all' && (
-        <DigestCard 
-          digest={digest} 
-          onDismiss={() => setDigest(null)} 
+        <DigestCard
+          digest={digest}
+          onDismiss={() => setDigest(null)}
         />
       )}
 
@@ -390,37 +391,37 @@ const NotificationsPage = () => {
       <div className="mt-10">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">All Notifications</h2>
-          <button 
-            onClick={markAllAsRead} 
+          <button
+            onClick={markAllAsRead}
             className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
           >
             Mark all as read
           </button>
         </div>
-        
+
         <div className="bg-white rounded-lg shadow overflow-hidden">
           {/* Tabs */}
           <div className="flex border-b">
-            <button 
+            <button
               onClick={() => handleTabChange('all')}
               className={`flex-1 py-3 px-4 text-center ${activeTab === 'all' ? 'bg-gray-100 border-b-2 border-ocean-500 font-medium' : 'hover:bg-gray-50'}`}
             >
               All
             </button>
-            <button 
+            <button
               onClick={() => handleTabChange('unread')}
               className={`flex-1 py-3 px-4 text-center ${activeTab === 'unread' ? 'bg-gray-100 border-b-2 border-ocean-500 font-medium' : 'hover:bg-gray-50'}`}
             >
               Unread
             </button>
-            <button 
+            <button
               onClick={() => handleTabChange('read')}
               className={`flex-1 py-3 px-4 text-center ${activeTab === 'read' ? 'bg-gray-100 border-b-2 border-ocean-500 font-medium' : 'hover:bg-gray-50'}`}
             >
               Read
             </button>
           </div>
-          
+
           {/* Notification List */}
           {loading ? (
             <div className="text-center py-8">
@@ -433,7 +434,7 @@ const NotificationsPage = () => {
                 (() => {
                   const safeLink = getNotificationLink(notification);
                   return (
-                    <Link 
+                    <Link
                       key={notification.id}
                       to={safeLink}
                       className="block"

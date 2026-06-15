@@ -6,13 +6,11 @@ import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { ROLE_OPTIONS, isRole } from '../../utils/roles';
 import { changeUserRole } from '../../utils/changeUserRole';
-import { 
-  UsersIcon,
+import {
   MagnifyingGlassIcon,
   FunnelIcon,
   ShieldCheckIcon,
   UserGroupIcon,
-  CheckCircleIcon,
   XMarkIcon,
   ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
@@ -58,28 +56,28 @@ const RoleManagement = () => {
         setLoading(false);
       }
     };
-    
+
     fetchData();
   }, []);
 
   // ADMIN-ONLY: Email is intentionally used here for searching/filtering users in role management.
   const filteredUsers = users.filter(user => {
-    if (searchQuery && 
-        !`${user.first_name || ''} ${user.last_name || ''}`.toLowerCase().includes(searchQuery.toLowerCase()) && 
+    if (searchQuery &&
+        !`${user.first_name || ''} ${user.last_name || ''}`.toLowerCase().includes(searchQuery.toLowerCase()) &&
         !user.email?.toLowerCase().includes(searchQuery.toLowerCase())) {
       return false;
     }
-    
+
     if (filters.role !== 'all' && user.role !== filters.role) {
       return false;
     }
-    
+
     if (filters.status !== 'all') {
       const isVerified = user.is_verified || false;
       if (filters.status === 'verified' && !isVerified) return false;
       if (filters.status === 'unverified' && isVerified) return false;
     }
-    
+
     return true;
   });
 
@@ -125,7 +123,7 @@ const RoleManagement = () => {
       toast.error('Invalid role');
       return;
     }
-    
+
     try {
       const oldRole = selectedUser.role || 'alumni';
 
@@ -328,7 +326,7 @@ const RoleManagement = () => {
                   <XMarkIcon className="w-5 h-5" />
                 </button>
               </div>
-              
+
               <div className="mb-4">
                 <p className="text-sm text-gray-600">
                   Updating role for: <span className="font-medium">{selectedUser.email || 'User'}</span>
@@ -339,7 +337,7 @@ const RoleManagement = () => {
                   </p>
                 )}
               </div>
-              
+
               <form onSubmit={handleRoleUpdate}>
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
@@ -355,7 +353,7 @@ const RoleManagement = () => {
                     ))}
                   </select>
                 </div>
-                
+
                 <div className="flex justify-end space-x-3">
                   <button
                     type="button"
@@ -381,13 +379,13 @@ const RoleManagement = () => {
 
   const userRole = getUserRole();
   const isSuperAdmin = userRole === 'super_admin';
-  
+
   if (isSuperAdmin) {
     return renderContent();
   }
-  
+
   return (
-    <PermissionGate 
+    <PermissionGate
       permissions="manage_roles"
       fallback={
         <div className="bg-yellow-50 p-8 rounded-lg text-center">

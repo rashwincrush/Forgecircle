@@ -9,11 +9,11 @@ import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 
 const MentorshipDashboard = () => {
-  const { user, profile, getUserRole } = useAuth();
+  const { user, profile } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
-  const role = getUserRole();
   const [activeTab, setActiveTab] = useState(0);
+  // eslint-disable-next-line no-unused-vars
   const [isApprovedMentor, setIsApprovedMentor] = useState(false);
 
   // Route guard: only approved mentors can view this dashboard
@@ -21,6 +21,7 @@ const MentorshipDashboard = () => {
     let ignore = false;
     const check = async () => {
       if (!user?.id) return;
+      // eslint-disable-next-line no-unused-vars
       const { data, error } = await supabase
         .from('mentors')
         .select('status')
@@ -40,7 +41,7 @@ const MentorshipDashboard = () => {
   // This is a placeholder. In a real app, you'd fetch mentorship-specific data.
   const isMentor = profile?.is_mentor;
   const isMentee = profile?.is_mentee;
-  
+
   const handleTabChange = (event, newValue) => {
     setActiveTab(newValue);
   };
@@ -100,7 +101,7 @@ const MentorshipDashboard = () => {
 
 
       </Grid>
-      
+
       {/* Session Scheduling Section - Only visible if user is a mentor or mentee and scheduling feature is enabled */}
       {mentorshipSchedulingEnabled && (isMentor || isMentee) && (
         <Paper sx={{ p: 3, mt: 4 }}>
@@ -108,20 +109,20 @@ const MentorshipDashboard = () => {
           <Typography color="text.secondary" paragraph>
             Schedule, manage, and track your mentorship sessions. You can book new sessions or view your upcoming and past sessions.
           </Typography>
-          
+
           <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
             <Tabs value={activeTab} onChange={handleTabChange}>
               <Tab label="Schedule New Session" />
               <Tab label="My Sessions" />
             </Tabs>
           </Box>
-          
+
           {activeTab === 0 && (
             <Box sx={{ py: 2 }}>
               <SessionScheduler />
             </Box>
           )}
-          
+
           {activeTab === 1 && (
             <Box sx={{ py: 2 }}>
               <SessionsCalendar />

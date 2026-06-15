@@ -5,6 +5,26 @@
 import React from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  listActiveAlumniGivingItemsWithStats,
+  getAlumniGivingItemById,
+  getAlumniGivingItemStats,
+  getMyAlumniGivingContributions,
+  getAlumniGivingAdminQueue,
+  submitAlumniGivingContribution,
+} from '../api/alumniGiving';
+import {
+  useActiveAlumniGivingItems,
+  useAlumniGivingItem,
+  useAlumniGivingItemStats,
+  useMyAlumniGivingContributions,
+  useAlumniGivingAdminQueue,
+  useSubmitAlumniGivingContribution,
+  contributionStatusLabels,
+  contributionStatusColors,
+  itemPurposeTypeLabels,
+  itemStatusLabels,
+} from './useAlumniGiving';
 
 jest.mock('../api/alumniGiving', () => ({
   listActiveAlumniGivingItemsWithStats: jest.fn(),
@@ -23,28 +43,6 @@ jest.mock('../api/alumniGiving', () => ({
   backfillLegacyGroupCampaigns: jest.fn(),
   validateBackfillStatus: jest.fn(),
 }));
-
-import {
-  listActiveAlumniGivingItemsWithStats,
-  getAlumniGivingItemById,
-  getAlumniGivingItemStats,
-  getMyAlumniGivingContributions,
-  getAlumniGivingAdminQueue,
-  submitAlumniGivingContribution,
-} from '../api/alumniGiving';
-
-import {
-  useActiveAlumniGivingItems,
-  useAlumniGivingItem,
-  useAlumniGivingItemStats,
-  useMyAlumniGivingContributions,
-  useAlumniGivingAdminQueue,
-  useSubmitAlumniGivingContribution,
-  contributionStatusLabels,
-  contributionStatusColors,
-  itemPurposeTypeLabels,
-  itemStatusLabels,
-} from './useAlumniGiving';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },

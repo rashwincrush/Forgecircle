@@ -43,7 +43,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -52,7 +52,7 @@ const Register = () => {
     try {
       // Sign up with Supabase
       const { data, error } = await signUpWithEmail(
-        formData.email, 
+        formData.email,
         formData.password,
         {
           data: {
@@ -121,7 +121,7 @@ const Register = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));

@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { canCreateGroup } from '../../utils/acl';
-import { createGroup, updateGroupAvatarRpc, setAdminOnlyPosts } from '../../api/groups';
+import { createGroup, updateGroupAvatarRpc } from '../../api/groups';
 import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 
@@ -242,8 +242,8 @@ const CreateGroup = () => {
                   </p>
                 </div>
                 <label htmlFor="isPrivate" className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
                     id="isPrivate"
                     data-testid="group-private-checkbox"
                     checked={isPrivate}

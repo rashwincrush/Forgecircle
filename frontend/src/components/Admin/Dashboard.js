@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
-import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import {
   UserGroupIcon,
@@ -8,15 +7,11 @@ import {
   DocumentCheckIcon,
   ClockIcon,
   ChatBubbleLeftRightIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  CalendarIcon,
-  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 import logger from '../../utils/logger';
 
 const Dashboard = () => {
-  const { user } = useAuth();
+
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [pendingContent, setPendingContent] = useState([]);
@@ -80,7 +75,7 @@ const Dashboard = () => {
 
       toast.success(`${contentType} ${action === 'approve' ? 'approved' : 'rejected'} successfully`);
       fetchAllDashboardData();
-      
+
     } catch (error) {
       logger.error('Error moderating content:', error);
       toast.error(`Failed to ${action} ${contentType}`);
@@ -241,7 +236,7 @@ const Dashboard = () => {
       {activeTab === 'overview' && renderOverview()}
       {activeTab === 'analytics' && renderAnalytics()}
       {activeTab === 'pending' && renderPendingContent()}
-      
+
       {stats?.lastUpdated && (
         <p className="text-xs text-gray-500 mt-4 text-right">
           Last updated: {new Date(stats.lastUpdated).toLocaleTimeString()}

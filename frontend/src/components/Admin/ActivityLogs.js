@@ -22,7 +22,6 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   DocumentTextIcon,
-  ClockIcon,
 } from '@heroicons/react/24/outline';
 
 // ============================================================================
@@ -393,18 +392,18 @@ const ActivityLogs = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
-  
+
   // Filters
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [entityFilter, setEntityFilter] = useState('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
-  
+
   // Pagination
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(50);
-  
+
   // UI state
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [showFilters, setShowFilters] = useState(false);

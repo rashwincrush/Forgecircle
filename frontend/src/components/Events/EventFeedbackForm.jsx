@@ -9,7 +9,7 @@ import {
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
-import { useEventFeedback, RATING_FIELDS, INTEREST_LEVELS } from '../../hooks/useEventFeedback';
+import { useEventFeedback } from '../../hooks/useEventFeedback';
 
 // Star Rating Component
 function StarRating({ value, onChange, disabled = false, size = 'md' }) {

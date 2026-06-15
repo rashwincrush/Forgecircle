@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+
 import { idempotentConnect, cancelPending, acceptPending, declinePending, removeConnection } from '../../utils/connections';
 import ShareProfileModal from './ShareProfileModal';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,7 +8,7 @@ import { buildDirectoryProfilePath, buildMessagesPath } from '../../utils/canoni
 
 export default function ActionRow({ meId, otherId, rel, onChanged }) {
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [,] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const navigate = useNavigate();
   const { isFullyApproved, approvalStatus } = useAuth();

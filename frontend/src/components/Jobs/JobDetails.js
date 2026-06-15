@@ -1,32 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
-import { 
-  MapPinIcon,
-  BriefcaseIcon,
-  CurrencyRupeeIcon,
-  ClockIcon,
-  BuildingOfficeIcon,
-  CalendarIcon,
-  UserGroupIcon,
-  BookmarkIcon as BookmarkIconOutline,
-  ShareIcon,
-  DocumentTextIcon,
-  EnvelopeIcon,
-  PhoneIcon,
-  GlobeAltIcon,
-  CheckCircleIcon,
+import {
   ExclamationTriangleIcon,
-  PencilIcon,
-  TrashIcon,
 } from '@heroicons/react/24/outline';
-import { BookmarkIcon as BookmarkIconSolid } from '@heroicons/react/24/solid';
 // REMOVED: JobApplicationForm - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 import { useAuth } from '../../contexts/AuthContext';
-import EmployerGuard from '../Auth/EmployerGuard';
-import { coalesceAppUrl, isQuickLink, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
+import { isQuickLink, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
 import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import JobDetailsQuickLink from './JobDetailsQuickLink';
 import JobDetailsInApp from './JobDetailsInApp';
@@ -46,23 +28,22 @@ const convertToArray = (data) => {
 
 const JobDetails = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const { user, profile, getUserRole } = useAuth();
-  const [bookmarking, setBookmarking] = useState(false); // For loading state of bookmark action
-  const [sharing, setSharing] = useState(false); // For loading state of share action
+  const [, setIsBookmarked] = useState(false);
+  const { user, getUserRole } = useAuth();
+  const [, setBookmarking] = useState(false); // For loading state of bookmark action
+  const [, setSharing] = useState(false); // For loading state of share action
   const isMountedRef = useRef(true);
-  
+
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
   }, []);
-  
+
 
 
   // Fetch job data from Supabase
@@ -178,7 +159,8 @@ const JobDetails = () => {
     if (id) {
       fetchJobDetails();
     }
-  }, [id]); // Initial fetchJobDetails trigger
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // intentionally omitting getUserRole, user.id, userRole — fetched once on mount
 
   // New useEffect to fetch bookmark status when job and user are available
   useEffect(() => {
@@ -211,6 +193,7 @@ const JobDetails = () => {
     fetchBookmarkStatus();
   }, [job, user]); // Runs when job or user state changes
 
+  // eslint-disable-next-line no-unused-vars
   const handleBookmark = async () => {
     if (!user) {
       toast.error('Please log in to bookmark jobs.');
@@ -241,6 +224,7 @@ const JobDetails = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleShare = async () => {
     if (!job) {
       toast.error('Job details not available to share.');

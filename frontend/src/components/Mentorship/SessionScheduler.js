@@ -6,7 +6,6 @@ import {
   CalendarIcon,
   ClockIcon,
   VideoCameraIcon,
-  MapPinIcon,
   DocumentTextIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
@@ -21,7 +20,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
     notes: ''
   });
   const [error, setError] = useState(null);
-  
+
   const [loading, setLoading] = useState(false);
   const [mentorshipRequest, setMentorshipRequest] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -33,12 +32,14 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
     if (mentorshipRequestId) {
       fetchMentorshipRequest();
     }
-    
+
+    const listenerRef = sessionListener.current;
     return () => {
-      if (sessionListener.current) {
-        sessionListener.current.unsubscribe();
+      if (listenerRef) {
+        listenerRef.unsubscribe();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mentorshipRequestId]);
 
   const fetchMentorshipRequest = async () => {
@@ -48,7 +49,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
         .select(`*`)
         .eq('id', mentorshipRequestId)
         .single();
-      
+
       if (error) throw error;
 
       // Hydrate identities
@@ -87,13 +88,13 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
       [name]: value
     }));
   };
-  
+
   const handleDateTimeChange = () => {
     // Combine date and time into ISO string
     if (formData.scheduled_date && formData.scheduled_time) {
       const dateTimeString = `${formData.scheduled_date}T${formData.scheduled_time}:00`;
       const scheduled_time = new Date(dateTimeString).toISOString();
-      
+
       setFormData(prev => ({
         ...prev,
         scheduled_time
@@ -104,17 +105,18 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       // Combine date and time into ISO string for final submission
       const dateTimeString = `${formData.scheduled_date}T${formData.scheduled_time}:00`;
       const scheduled_start_time = new Date(dateTimeString).toISOString();
-      
+
       // Calculate end time based on duration
       const durationMinutes = parseInt(formData.duration_minutes);
       const scheduled_end_time = new Date(new Date(dateTimeString).getTime() + durationMinutes * 60000).toISOString();
-      
+
       // Use RPC function to schedule session (proper authorization)
+      // eslint-disable-next-line no-unused-vars
       const { data, error } = await supabase.rpc('schedule_mentorship_video_session', {
         p_mentorship_request_id: mentorshipRequestId,
         p_scheduled_start_time: scheduled_start_time,
@@ -124,13 +126,13 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
         p_session_notes: formData.notes,
         p_duration_minutes: durationMinutes
       });
-        
+
       if (error) throw error;
-      
+
       toast.success('Mentorship session scheduled successfully!');
       setShowForm(false);
       if (onSuccess) onSuccess();
-      
+
       // Reset form
       setFormData({
         scheduled_time: '',
@@ -146,7 +148,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
       setLoading(false);
     }
   };
-  
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -154,7 +156,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
       day: 'numeric'
     });
   };
-  
+
   const formatTime = (dateString) => {
     return new Date(dateString).toLocaleTimeString('en-US', {
       hour: '2-digit',
@@ -165,7 +167,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
   // Only render the scheduler if the user is the mentor and the request is approved
   if (!isMentor || !mentorshipRequest || mentorshipRequest.status !== 'approved') {
     // Optionally, return a message or null if the user is not authorized
-    return null; 
+    return null;
   }
 
   // Show error state
@@ -215,7 +217,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
           )}
         </button>
       </div>
-      
+
       {mentorshipRequest && (
         <div className="mb-4 text-gray-700">
           <p>
@@ -227,7 +229,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
           <p>
             <span className="font-semibold">Status:</span>{' '}
             <span className={`font-medium ${
-              mentorshipRequest.status === 'approved' ? 'text-green-600' : 
+              mentorshipRequest.status === 'approved' ? 'text-green-600' :
               mentorshipRequest.status === 'pending' ? 'text-yellow-600' : 'text-red-600'
             }`}>
               {mentorshipRequest.status.charAt(0).toUpperCase() + mentorshipRequest.status.slice(1)}
@@ -244,9 +246,9 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
           {mentorshipRequest.meeting_url && (
             <p>
               <span className="font-semibold">Meeting Link:</span>{' '}
-              <a 
-                href={mentorshipRequest.meeting_url} 
-                target="_blank" 
+              <a
+                href={mentorshipRequest.meeting_url}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline"
               >
@@ -256,7 +258,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
           )}
         </div>
       )}
-      
+
       {showForm && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -279,7 +281,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
                 />
               </div>
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Time
@@ -300,7 +302,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               </div>
             </div>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Duration (minutes)
@@ -320,7 +322,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               <option value="120">120 minutes (2 hours)</option>
             </select>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Meeting URL (Zoom, Google Meet, etc.)
@@ -340,7 +342,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               />
             </div>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Notes (optional)
@@ -359,7 +361,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               />
             </div>
           </div>
-          
+
           <div className="flex justify-end">
             <button
               type="button"

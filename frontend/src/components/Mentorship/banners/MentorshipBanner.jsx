@@ -15,14 +15,14 @@ export default function MentorshipBanner({
   secondaryCta,
 }) {
   const navigate = useNavigate();
-  
+
   const variantStyles = {
     info: 'border-slate-200 bg-white text-slate-900',
     success: 'border-slate-200 bg-white text-slate-900',
     warning: 'border-slate-200 bg-white text-slate-900',
     danger: 'border-slate-200 bg-white text-slate-900',
   };
-  
+
   const handleCtaClick = (cta) => {
     if (cta.onClick) {
       cta.onClick();
@@ -30,7 +30,7 @@ export default function MentorshipBanner({
       navigate(cta.to);
     }
   };
-  
+
   return (
     <div
       className={clsx(
@@ -57,7 +57,7 @@ export default function MentorshipBanner({
           </div>
         </div>
       </div>
-      
+
       {(primaryCta || secondaryCta) && (
         <div className="flex items-center gap-2 flex-shrink-0">
           {secondaryCta && (

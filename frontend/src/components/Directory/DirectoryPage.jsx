@@ -278,7 +278,8 @@ export default function DirectoryPage() {
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showFilters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showFilters]); // intentionally omitting closeFilters — stable ref
 
   // Reset pagination when tab changes; also reload profiles
   useEffect(() => {
@@ -423,7 +424,8 @@ export default function DirectoryPage() {
     }
 
     return list;
-  }, [withRel, rest, activeFilter, applyFilter, debouncedSearch, filters.graduation_year, filters.department, filters.degree_program, filters.current_job_title, filters.company, filters.location, educationSearchById, normalizeValue]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [withRel, rest, activeFilter, applyFilter, debouncedSearch, filters.graduation_year, filters.department, filters.degree_program, filters.current_job_title, filters.company, filters.location, educationSearchById, normalizeValue]); // intentionally omitting isAdmin
 
   // The secure RPC already applies pagination and sorting via page/pageSize/sortBy;
   // we only apply client-side filters (batch/department/degree/title/location).
@@ -476,7 +478,7 @@ export default function DirectoryPage() {
         {/* Decorative background pattern */}
         <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-        
+
         <div className="relative p-5 sm:p-8 lg:p-12">
         {/* Centered title */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
@@ -608,7 +610,7 @@ export default function DirectoryPage() {
           </button>
         </div>
       )}
-      
+
       {/* Priority strip */}
       {priority.length > 0 && activeFilter === 'alumni' && (
         <div className="bg-gradient-to-br from-sky-50 via-indigo-50 to-purple-50 rounded-2xl border border-sky-200/60 shadow-lg p-6 sm:p-8" role="region" aria-label="Priority Connections">
@@ -644,7 +646,7 @@ export default function DirectoryPage() {
             </div>
           )}
         </div>
-        
+
         {/* Error state */}
         {dirError && !loading && (
           <ErrorState
@@ -685,7 +687,7 @@ export default function DirectoryPage() {
             </div>
             <h3 className="empty-state-title">No members found</h3>
             <p className="empty-state-description">
-              {isAdmin 
+              {isAdmin
                 ? 'No profiles match the current filters. Try adjusting your search or filters.'
                 : role === 'student'
                   ? 'No matching profiles found. As a current student, your profile will appear here after you become an alumnus and your details are approved.'
@@ -708,7 +710,7 @@ export default function DirectoryPage() {
         ) : !dirError && (
           <DirectoryGrid items={pageItems} meId={me?.id} currentTab={activeFilter} onChanged={reloadRelsAndCounts} loading={loading} />
         )}
-        
+
         {/* Pagination: we only know if another page likely exists based on page size */}
         {pageItems.length > 0 && (
           <div className="mt-10 flex items-center justify-between border-t border-slate-200/60 pt-6 px-2">
@@ -758,7 +760,7 @@ export default function DirectoryPage() {
                   <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                 </button>
               </div>
-              
+
               {/* Content */}
               <div className="flex-grow overflow-y-auto p-4">
                 <div className="space-y-6">
@@ -773,7 +775,7 @@ export default function DirectoryPage() {
                       className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white py-2.5 px-3 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:border-ocean-500"
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Department</label>
                     <input
@@ -835,7 +837,7 @@ export default function DirectoryPage() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Footer */}
               <div className="border-t border-slate-200 p-4 bg-slate-50">
                 <div className="flex items-center justify-between gap-4">

@@ -96,7 +96,8 @@ export default function PriorityStrip({ events = [], loading = false }) {
         </Box>
       </Box>
     );
-  }, [events, loading]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, loading]); // intentionally omitting hasEvents — derived from events
 
   if (!loading && !hasEvents) return null;
 

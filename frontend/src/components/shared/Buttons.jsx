@@ -86,7 +86,7 @@ const sizeClasses = {
 
 /**
  * Universal Button Component with full state coverage
- * 
+ *
  * @param {object} props
  * @param {'primary'|'secondary'|'outline'|'danger'|'ghost'} props.variant - Button style variant
  * @param {'sm'|'md'|'lg'} props.size - Button size
@@ -130,7 +130,7 @@ export const Button = forwardRef(function Button({
   };
 
   let baseClasses = variantClassMap[variant] || primaryButtonClasses;
-  
+
   // Override with state-specific classes
   if (success) {
     baseClasses = baseClasses.replace(/bg-\w+-\d+/g, '').replace(/hover:bg-\w+-\d+/g, '') + ' ' + successClasses;
@@ -141,7 +141,7 @@ export const Button = forwardRef(function Button({
   // Determine content based on state
   let content = children;
   let icon = leftIcon;
-  
+
   if (loading) {
     icon = <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
     content = loadingText || children;
@@ -253,17 +253,17 @@ export function ConnectButton({ onClick, disabled, loading, success, className =
 /**
  * Submit Button - for form submissions
  */
-export function SubmitButton({ 
-  onClick, 
-  disabled, 
-  loading, 
-  success, 
+export function SubmitButton({
+  onClick,
+  disabled,
+  loading,
+  success,
   error,
   children = 'Submit',
   loadingText = 'Submitting…',
   successText = 'Saved!',
   errorText = 'Failed',
-  className = '' 
+  className = ''
 }) {
   return (
     <Button
@@ -303,15 +303,15 @@ export function CancelButton({ onClick, disabled, className = '' }) {
 /**
  * Icon Button - for icon-only buttons with proper accessibility
  */
-export function IconButton({ 
-  icon, 
-  onClick, 
-  disabled, 
+export function IconButton({
+  icon,
+  onClick,
+  disabled,
   loading,
   variant = 'ghost',
   size = 'md',
   'aria-label': ariaLabel,
-  className = '' 
+  className = ''
 }) {
   if (!ariaLabel) {
     logger.warn('IconButton requires an aria-label for accessibility');

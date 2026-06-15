@@ -1,10 +1,10 @@
 /**
  * @deprecated LEGACY COMPONENT - DO NOT USE IN NEW CODE
- * 
+ *
  * ⚠️ WARNING: This component is DEPRECATED and must not be used in new features.
- * 
+ *
  * The mentorship module has been refactored to use canonical backend RPCs and a panel-based architecture.
- * 
+ *
  * CORRECT APPROACH - Use the new mentorship hub:
  * - Route: /mentorship (handled by MentorshipLayout.jsx)
  * - MentorshipHub.jsx - Central hub with tab routing
@@ -13,23 +13,23 @@
  * - panels/MyMenteesPanel.jsx - My mentees (as mentor)
  * - panels/RequestsPanel.jsx - Sent/received requests
  * - panels/MentorshipSettingsPanel.jsx - Mentor profile & availability
- * 
+ *
  * All write operations now use canonical API:
  * - api/mentorshipApi.ts - Wraps all mentorship RPCs
  * - createMentorshipRequest, cancelMentorshipRequest, respondToMentorshipRequest
  * - endMentorshipRelationship, openMentorshipChat
- * 
+ *
  * All chat functionality now uses:
  * - useOpenMentorshipChat hook (calls mentorship_open_chat RPC)
  * - Navigates to /messages?conversationId=<id>&source=mentorship&relationshipId=<id>
  * - ChatWindow.js renders mentorship-aware UI
- * 
+ *
  * LEGACY ISSUES WITH THIS COMPONENT:
  * - Uses deprecated ensureDmThreadWith directly (bypasses mentorship_open_chat RPC)
  * - Mixes mutation hooks with direct RPC calls
  * - Does not use centralized error mapping
  * - Does not use MentorshipStatusChip for consistent status display
- * 
+ *
  * This file is kept temporarily for reference only.
  * DO NOT route to this component. DO NOT import it in new code.
  */
@@ -40,6 +40,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
 import { getAccountStatus } from '../../utils/accountStatus';
 import { Link, useNavigate } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
 import MentorRegistrationForm from './MentorRegistrationForm';
 import CreateSessionModal from './CreateSessionModal';
 import { getPublicIdentity } from '../../lib/hydrateIdentity';
@@ -102,6 +103,7 @@ export default function MyMentorship() {
   const { user, profile, fetchUserProfile, getUserRole } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
+  // eslint-disable-next-line no-unused-vars
   const role = getUserRole ? getUserRole() : undefined;
   const [mentorRow, setMentorRow] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -202,7 +204,7 @@ export default function MyMentorship() {
       setLoading(true);
       const { data, error } = await supabase
         .from('mentors')
-        .select(`*, applicant:profiles!mentors_user_id_fkey(full_name, avatar_url)`) 
+        .select(`*, applicant:profiles!mentors_user_id_fkey(full_name, avatar_url)`)
         .eq('user_id', user.id)
         .maybeSingle();
       if (!error) setMentorRow(data);
@@ -807,7 +809,7 @@ export default function MyMentorship() {
         </div>
       </div>
 
-      
+
 
       {/* Session Modal */}
       {mentorshipSchedulingEnabled && (

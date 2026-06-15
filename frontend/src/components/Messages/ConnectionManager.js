@@ -18,7 +18,7 @@ const ConnectionManager = ({ currentUser }) => {
     ...incomingRequests.map(req => req.requester?.id).filter(Boolean),
     ...outgoingRequests.map(req => req.recipient?.id).filter(Boolean)
   ];
-  
+
   const { avatarUrls } = useAvatars(allUserIds, {
     useSignedUrls: true,
     autoFetch: allUserIds.length > 0,
@@ -26,7 +26,7 @@ const ConnectionManager = ({ currentUser }) => {
 
   const fetchRequests = useCallback(async () => {
     if (!currentUser || !isMountedRef.current) return;
-    
+
     setLoading(true);
     try {
       // Fetch incoming requests
@@ -79,7 +79,7 @@ const ConnectionManager = ({ currentUser }) => {
     logger.log('Realtime connection update:', payload);
     fetchRequests();
   }, [fetchRequests]);
-  
+
   useEffect(() => {
     if (!currentUser) return;
 
@@ -89,9 +89,9 @@ const ConnectionManager = ({ currentUser }) => {
     onPostgresChangesOnce(
       'connections_realtime',
       'connections-listener',
-      { 
-        event: '*', 
-        schema: 'public', 
+      {
+        event: '*',
+        schema: 'public',
         table: 'connections'
       },
       handleConnectionUpdate
@@ -164,15 +164,15 @@ const ConnectionManager = ({ currentUser }) => {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <button 
-                    onClick={() => handleResponse(req.id, 'accepted')} 
+                  <button
+                    onClick={() => handleResponse(req.id, 'accepted')}
                     className="px-3 py-1 bg-green-500 text-white rounded-md text-sm hover:bg-green-600"
                     data-testid={`accept-connection-button-${req.id}`}
                   >
                     Accept
                   </button>
-                  <button 
-                    onClick={() => handleResponse(req.id, 'declined')} 
+                  <button
+                    onClick={() => handleResponse(req.id, 'declined')}
                     className="px-3 py-1 bg-red-500 text-white rounded-md text-sm hover:bg-red-600"
                     data-testid={`reject-connection-button-${req.id}`}
                   >

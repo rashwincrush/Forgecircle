@@ -168,7 +168,7 @@ export default function RequestsToMePage() {
         {['pending', 'accepted', 'rejected', 'all'].map((status) => {
           const count = status === 'all' ? requests.length : requests.filter((r) => r.status === status).length;
           const isActive = statusFilter === status;
-          
+
           return (
             <button
               key={status}
@@ -248,7 +248,7 @@ export default function RequestsToMePage() {
                   {/* Avatar */}
                   <img
                     src={request.mentee_avatar || '/default-avatar.svg'}
-                    alt={`${request.mentee_full_name}'s profile picture`}
+                    alt={request.mentee_full_name ? `${request.mentee_full_name}'s profile picture` : 'Mentee avatar'}
                     className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                   />
 

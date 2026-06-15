@@ -127,21 +127,24 @@
   box-shadow: 0 12px 32px rgba(14, 165, 233, 0.15);
 }
 
-/* Navigation Active State */
+/* Navigation Active State — Linear Clean: subtle pill, no gradient, no left bar */
 .nav-active {
-  background: linear-gradient(135deg, var(--ocean-500), var(--ocean-600));
-  color: white;
+  background-color: rgba(14, 165, 233, 0.08);
+  color: var(--ocean-700);
   font-weight: 600;
 }
 
+/* Optional: tiny accent dot on the left for active items */
 .nav-active::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: white;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 16px;
+  background: var(--ocean-500);
+  border-radius: 0 4px 4px 0;
 }
 
 /* Form Styles */

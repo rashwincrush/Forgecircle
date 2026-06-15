@@ -42,7 +42,7 @@ export default function SecurityQuestionForm() {
     setError('');
 
     const question = useCustomQuestion ? customQuestion.trim() : selectedQuestion;
-    
+
     if (!question) {
       setError('Please select or enter a security question');
       return;
@@ -130,7 +130,7 @@ export default function SecurityQuestionForm() {
             <label className="block text-sm font-medium text-gray-700">
               Security Question <span className="text-red-500">*</span>
             </label>
-            
+
             {!useCustomQuestion ? (
               <select
                 value={selectedQuestion}

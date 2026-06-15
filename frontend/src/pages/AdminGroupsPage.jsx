@@ -76,7 +76,7 @@ export default function AdminGroupsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [privacyFilter, setPrivacyFilter] = useState('all');
   const [actionLoading, setActionLoading] = useState({});
-  
+
   // Confirmation dialog state
   const [confirmDialog, setConfirmDialog] = useState({
     isOpen: false,
@@ -165,7 +165,7 @@ export default function AdminGroupsPage() {
   const handleArchiveConfirm = async () => {
     const groupId = confirmDialog.group?.id;
     if (!groupId) return;
-    
+
     setActionLoading(prev => ({ ...prev, [groupId]: 'archive' }));
     try {
       await archiveGroupRpc(groupId);
@@ -183,7 +183,7 @@ export default function AdminGroupsPage() {
   const handleDeleteConfirm = async () => {
     const groupId = confirmDialog.group?.id;
     if (!groupId) return;
-    
+
     setActionLoading(prev => ({ ...prev, [groupId]: 'delete' }));
     try {
       await deleteGroupRpc(groupId);
@@ -378,7 +378,7 @@ export default function AdminGroupsPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <Link 
+                            <Link
                               to={`/groups/${group.id}`}
                               className="font-medium text-gray-900 hover:text-blue-600 truncate block"
                             >

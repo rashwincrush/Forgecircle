@@ -1,11 +1,11 @@
 /**
  * @deprecated This component is deprecated. Use Bell.tsx or Bell.jsx instead.
- * 
+ *
  * This legacy component:
  * - Uses direct table access instead of bell_notifications view
  * - Uses deprecated get_unread_notifications_count_by_type RPC
  * - Uses legacy onPostgresChangesOnce realtime helper
- * 
+ *
  * Migration: Import Bell from './Bell' instead of NotificationBell
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -26,7 +26,7 @@ const NotificationBell = ({ currentUser }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef(null);
-  
+
   // Icons mapping for each notification type
   const typeIcons = {
     profile: UserIcon,
@@ -84,7 +84,7 @@ const NotificationBell = ({ currentUser }) => {
       table: 'notifications',
       filter: `${NOTIF_ID_FIELD}=eq.${currentUser.id}`
     };
-    
+
     // Attach listener exactly once per user-specific key
     onPostgresChangesOnce(
       channelName,
@@ -94,6 +94,7 @@ const NotificationBell = ({ currentUser }) => {
     );
 
     // Nothing to clean up - our global registry handles this now
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id]);
 
   // Fetch notifications when dropdown opens
@@ -101,6 +102,7 @@ const NotificationBell = ({ currentUser }) => {
     if (showDropdown && currentUser?.id) {
       fetchNotifications();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showDropdown, currentUser?.id]);
 
   // Handle clicks outside the dropdown to close it
@@ -154,9 +156,9 @@ const NotificationBell = ({ currentUser }) => {
       });
 
       if (error) throw error;
-      
+
       // Update local state
-      setNotifications(prev => 
+      setNotifications(prev =>
         prev.map(n => n.id === notificationId ? { ...n, is_read: true } : n)
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
@@ -172,7 +174,7 @@ const NotificationBell = ({ currentUser }) => {
       const { error } = await supabase.rpc('mark_all_notifications_read');
 
       if (error) throw error;
-      
+
       // Update local state
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
@@ -187,7 +189,7 @@ const NotificationBell = ({ currentUser }) => {
     try {
       const today = new Date().toDateString();
       const notifDate = new Date(date).toDateString();
-      
+
       if (today === notifDate) {
         return formatDistanceToNow(new Date(date), { addSuffix: true });
       } else {
@@ -208,6 +210,7 @@ const NotificationBell = ({ currentUser }) => {
   };
 
   // Helper function to get icon for notification type
+  // eslint-disable-next-line no-unused-vars
   const getIconForType = (type) => {
     const IconComponent = typeIcons[type] || typeIcons.default;
     return <IconComponent className="h-4 w-4" />;
@@ -275,7 +278,7 @@ const NotificationBell = ({ currentUser }) => {
             <div className="p-3 border-b border-gray-200 flex justify-between items-center">
               <h3 className="text-lg font-semibold text-gray-800">Notifications</h3>
               {unreadCount > 0 && (
-                <button 
+                <button
                   onClick={markAllAsRead}
                   className="text-xs text-ocean-600 hover:text-ocean-800"
                 >
@@ -292,9 +295,9 @@ const NotificationBell = ({ currentUser }) => {
               ) : notifications.length > 0 ? (
                 <div>
                   {notifications.map((notification) => (
-                    <Link 
-                      key={notification.id} 
-                      to={notification.link || deriveLink(notification) || '#'} 
+                    <Link
+                      key={notification.id}
+                      to={notification.link || deriveLink(notification) || '#'}
                       className="block"
                       onClick={() => handleNotificationClick(notification)}
                     >
@@ -316,10 +319,10 @@ const NotificationBell = ({ currentUser }) => {
                 </div>
               )}
             </div>
-            
+
             <div className="p-2 border-t border-gray-200 bg-gray-50">
-              <Link 
-                to="/notifications" 
+              <Link
+                to="/notifications"
                 className="block w-full text-center text-sm text-ocean-600 hover:text-ocean-800 py-1"
                 onClick={() => setShowDropdown(false)}
               >

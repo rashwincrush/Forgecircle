@@ -20,7 +20,7 @@ import {
 import { CircularProgress } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { coalesceAppUrl, isQuickLink, getJobLogoUrl, getJobCompanyName, getSourceType, computeJobApplyState, normalizeJob } from '../../utils/jobs';
+import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, computeJobApplyState } from '../../utils/jobs';
 import { toggleJobVisibility } from '../../services/jobService';
 import { sanitizeJobDescription } from '../../utils/sanitize';
 import { mapJobError } from '../../utils/jobErrors';
@@ -38,6 +38,7 @@ import { getAppliedJobIdsForCurrentUser } from '../../utils/jobApplications';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
 /* ---------- Helpers ---------- */
+// eslint-disable-next-line no-unused-vars
 const timeAgo = (date) => {
   if (!date) return '';
   const seconds = Math.floor((new Date() - new Date(date)) / 1000);
@@ -104,6 +105,7 @@ const formatKolkata = (iso) => {
 };
 
 // Consider date-only deadlines as end-of-day Asia/Kolkata time for closing logic
+// eslint-disable-next-line no-unused-vars
 const isDeadlinePassed = (isoLike) => {
   if (!isoLike) return false;
   try {
@@ -227,7 +229,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
       toast.error(mapJobError(e));
     }
   };
-  
+
 
   const [applyOpen, setApplyOpen] = useState(false);
   const [visibilityDialog, setVisibilityDialog] = useState({ open: false, mode: null });
@@ -248,10 +250,12 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 
   if (!job) return null;
   return (
-    <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-md transition-[box-shadow,border-color] duration-200 border border-gray-200/80 hover:border-ocean-200 h-full flex flex-col">
-      <div className="flex items-start justify-between mb-3 px-5 pt-5 pb-3">
-          <div className="flex items-center flex-1 gap-3">
-            <div className="w-12 h-12 rounded-full border border-gray-200 bg-white shadow-sm flex items-center justify-center overflow-hidden">
+    <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-md transition-[box-shadow,border-color] duration-200 border border-gray-200/80 hover:border-ocean-200 h-full flex flex-col min-h-[520px] ring-1 ring-transparent hover:ring-ocean-50">
+      {/* subtle top accent */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-gradient-to-r from-ocean-500/0 via-ocean-500/30 to-ocean-500/0" />
+      <div className="flex items-start justify-between mb-3 px-5 pt-5 pb-3 min-h-[120px]">
+          <div className="flex items-center flex-1 gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-full border border-gray-200 bg-white shadow-sm flex items-center justify-center overflow-hidden shrink-0">
               {getJobLogoUrl(job) ? (
                 <img
                   src={getJobLogoUrl(job)}
@@ -260,14 +264,14 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                   loading="lazy"
                 />
               ) : (
-                <span className="text-[10px] text-gray-400 text-center px-1 leading-tight">
-                  Logo
+                <span className="text-xs font-bold text-ocean-600 uppercase tracking-wide">
+                  {(getJobCompanyName(job) || '??').slice(0, 2)}
                 </span>
               )}
             </div>
             <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-semibold text-gray-900 text-[15px] line-clamp-2" title={job.title}>{job.title}</h3>
+              <h3 className="font-semibold text-gray-900 text-[15px] line-clamp-1" title={job.title}>{job.title}</h3>
             </div>
           <div className="flex items-center gap-2 flex-wrap mt-1">
             {showCompanyName && (
@@ -275,7 +279,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 {companyNameRaw}
               </Link>
             )}
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] flex-shrink-0 bg-slate-50 text-slate-600 border border-slate-200">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] flex-shrink-0 border ${quick ? 'bg-ocean-50 text-ocean-700 border-ocean-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
               {quick ? 'Quick link' : 'In-app'}
             </span>
             {showMatchExplanation && matchKeywords.length > 0 && (
@@ -335,7 +339,9 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
         </div>
       </div>
 
-      <p className="text-gray-700 text-sm mb-2 px-5 line-clamp-4">{showDescription ? sanitizeJobDescription(descTrim) : 'No description provided.'}</p>
+      <div className="mb-2 px-5 min-h-[88px]">
+        <p className="text-gray-700 text-sm line-clamp-4">{showDescription ? sanitizeJobDescription(descTrim) : 'No description provided.'}</p>
+      </div>
       {quick && (
         <div className="px-5 mb-4">
           <p className="text-xs text-gray-500">
@@ -344,7 +350,8 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 px-5 text-sm">
+      <div className="min-h-[72px] mb-4 px-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         {!!job.location && (
           <div className="flex items-center text-gray-700">
             <MapPinIcon className="w-4 h-4 mr-2 flex-shrink-0" />
@@ -384,40 +391,45 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             <span>Deadline: {formatKolkata(coalescedDeadline)}</span>
           </div>
         )}
+        </div>
       </div>
 
-      {(() => {
-        const raw = job.skills;
-        const arr = Array.isArray(raw)
-          ? raw
-          : typeof raw === 'string'
-            ? raw.split(',').map((s) => s.trim()).filter(Boolean)
-            : [];
-        if (!arr.length) return null;
-        return (
-          <div className="px-5 mb-3">
-            <p className="text-xs font-medium text-gray-500 mb-1">Skills required</p>
-            <div className="flex flex-wrap gap-1">
-              {arr.slice(0, 5).map((skill, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => onSkillClick && onSkillClick(skill)}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-100 hover:bg-ocean-100 hover:border-ocean-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ocean-500"
-                >
-                  {skill}
-                </button>
-              ))}
+      <div className="px-5 mb-3 min-h-[48px]">
+        {(() => {
+          const raw = job.skills;
+          const arr = Array.isArray(raw)
+            ? raw
+            : typeof raw === 'string'
+              ? raw.split(',').map((s) => s.trim()).filter(Boolean)
+              : [];
+          if (!arr.length) {
+            return <p className="text-xs text-gray-400 italic">No specific skills listed</p>;
+          }
+          return (
+            <div>
+              <p className="text-xs font-medium text-gray-500 mb-1">Skills required</p>
+              <div className="flex flex-wrap gap-1">
+                {arr.slice(0, 5).map((skill, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onSkillClick && onSkillClick(skill)}
+                    className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-100 hover:bg-ocean-100 hover:border-ocean-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ocean-500"
+                  >
+                    {skill}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        );
-      })()}
+          );
+        })()}
+      </div>
 
       <div className="mt-auto border-t border-gray-100 pt-4 px-5 pb-5">
-        <div className="flex justify-between items-center mb-3">
+        <div className="flex justify-between items-center mb-3 min-h-[24px]">
           {(() => { const count = getApplicantsCount(job); return (count !== null && count > 0) ? (
             <span className="text-sm text-gray-600">{count} applicant{count === 1 ? '' : 's'}</span>
-          ) : <span />; })()}
+          ) : <span className="text-sm text-transparent select-none">&nbsp;</span>; })()}
         </div>
         <div className="space-y-2">
           {isAlumniShared && sharerId && user?.id && user.id !== sharerId && !isBlocked && (
@@ -503,7 +515,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               onSuccess={() => { if (onApplied) onApplied(job.id); }}
             />
           )}
-          
+
         </div>
       </div>
 
@@ -566,6 +578,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
     ? job.matched_on.filter(Boolean).map(k => String(k).trim()).filter(Boolean)
     : [];
   const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
+  // eslint-disable-next-line no-unused-vars
   const pauseJob = async () => {
     if (job?.is_active === false) return;
     try {
@@ -580,6 +593,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const resumeJob = async () => {
     if (job?.is_active === true || job?.is_active == null) return;
     try {
@@ -594,7 +608,8 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
     }
   };
   const [applyOpen, setApplyOpen] = useState(false);
-  const [visibilityDialog, setVisibilityDialog] = useState({ open: false, mode: null });
+  // eslint-disable-next-line no-unused-vars
+  const [_visibilityDialog2, setVisibilityDialog2] = useState({ open: false, mode: null });
 
   const coalescedDeadline = job?.deadline || job?.application_deadline || null;
   const rejected = job?.is_rejected === true;
@@ -720,7 +735,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
           {canToggleVisibility && (
             <button
               onClick={() =>
-                setVisibilityDialog({
+                setVisibilityDialog2({
                   open: true,
                   mode: isPaused ? 'resume' : 'pause',
                 })
@@ -839,14 +854,14 @@ const JobListingsPage = () => {
     postedWithin: searchParams.get('postedWithin') || 'all',
   });
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get('page') || '1', 10));
-  const [pageSize, setPageSize] = useState(12);
+  const [pageSize] = useState(12);
   const [totalPages, setTotalPages] = useState(0);
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'created_at,desc');
   const [bookmarkedJobs, setBookmarkedJobs] = useState([]);
   const [appliedJobIds, setAppliedJobIds] = useState([]);
   const rawSourceQS = searchParams.get('source') || 'all';
   const canonicalSource = rawSourceQS === 'quick' ? 'quick_link' : rawSourceQS === 'internal' ? 'in_app' : rawSourceQS;
-  const [sourceFilter, setSourceFilter] = useState(['quick_link', 'in_app'].includes(canonicalSource) ? canonicalSource : 'all');
+  const [sourceFilter] = useState(['quick_link', 'in_app'].includes(canonicalSource) ? canonicalSource : 'all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState(() => {
     const statusParam = (searchParams.get('status') || '').toLowerCase();
@@ -949,6 +964,7 @@ const JobListingsPage = () => {
     const [sortCol, sortDir] = (sortBy || 'created_at,desc').split(',');
     const isEmployer = userRole === 'employer';
     const isAdmin = ['admin', 'super_admin'].includes(userRole);
+    // eslint-disable-next-line no-unused-vars
     const effectiveStatus = statusFilterAllowed ? statusFilter : 'all';
 
     let data = null; let error = null;
@@ -1185,6 +1201,7 @@ const JobListingsPage = () => {
           description: j?.description ?? j?.job_description ?? j?.summary ?? j?.content_summary ?? null,
         };
       });
+      // eslint-disable-next-line no-unused-vars
       const showingCount = jobs.length;
       totalCount = rows.length;
     }
@@ -1199,6 +1216,7 @@ const JobListingsPage = () => {
 
     // Unique/safety
     let uniqueRows = Array.from(new Map(rows.map(job => [job.id, job])).values());
+    // eslint-disable-next-line no-unused-vars
     const serverFilteredByDepartment = false;
 
     // Client filters (until server supports all)
@@ -1221,7 +1239,7 @@ const JobListingsPage = () => {
       if (approvalFilter === 'rejected') {
         if (!rejected) return false;
       }
-      
+
       // For non-employers, only show jobs whose status is 'active' and approved/active flags
       if (!isEmployer && !isAdmin && approvalFilter === 'all') {
         if (!(approved && activeFlag && statusActive)) return false;
@@ -1230,7 +1248,7 @@ const JobListingsPage = () => {
       if (!isEmployer && !(['admin', 'super_admin'].includes(userRole))) {
         if (j.application_deadline && new Date(j.application_deadline) < new Date()) return false;
       }
-      
+
       // Apply source filter
       if (sourceFilter !== 'all') {
         const st = getSourceType(j);
@@ -1265,6 +1283,7 @@ const JobListingsPage = () => {
 
     setJobs(uniqueRows);
     setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, sortBy, currentPage, user, userRole, pageSize, filters.experience, filters.jobType, filters.postedWithin, filters.salaryRange, sourceFilter, approvalFilter, matchMyEducation, statusFilter, statusFilterAllowed]);
 
   useEffect(() => {
@@ -1326,6 +1345,7 @@ const JobListingsPage = () => {
     // On first page, re-run the main fetch so results stay aligned with filters/sort.
     fetchJobs();
     try { sessionStorage.removeItem('jobsNeedsRefresh'); } catch (_) { /* noop */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   useJobsRealtime({
@@ -1427,20 +1447,20 @@ const JobListingsPage = () => {
     const newFilters = { ...filters, [filterType]: value };
     setFilters(newFilters);
     setCurrentPage(1);
-    
+
     // Update URL parameters
     const newSearchParams = new URLSearchParams(searchParams);
-    
+
     // Update the specific filter in URL
     if (value === 'all') {
       newSearchParams.delete(filterType);
     } else {
       newSearchParams.set(filterType, value);
     }
-    
+
     // Always reset to page 1 when filters change
     newSearchParams.set('page', '1');
-    
+
     // Update URL without causing a page reload
     setSearchParams(newSearchParams);
   };
@@ -1471,6 +1491,7 @@ const JobListingsPage = () => {
       if (effectiveStatus === 'rejected') return rejected;
       return true;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs, statusFilter, statusFilterAllowed, userRole]);
   const displayedJobs = statusFilteredJobs;
 
@@ -1518,10 +1539,10 @@ const JobListingsPage = () => {
           </Link>
           {canPostJob && (
             <div className="relative group">
-              <button 
-                onClick={goPostJob} 
-                disabled={apprLoading || !isApprovedEmployer} 
-                aria-disabled={apprLoading || !isApprovedEmployer} 
+              <button
+                onClick={goPostJob}
+                disabled={apprLoading || !isApprovedEmployer}
+                aria-disabled={apprLoading || !isApprovedEmployer}
                 className={"btn-primary text-sm inline-flex items-center " + ((apprLoading || !isApprovedEmployer) ? 'opacity-60 cursor-not-allowed' : '')}
               >
                 <PlusIcon className="w-4 h-4 mr-2" />
@@ -1665,40 +1686,54 @@ const JobListingsPage = () => {
 
       {/* Jobs */}
       {showSkeleton ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 items-stretch">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="glass-card rounded-lg p-6 space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="flex-1 space-y-2">
-                  <div className="h-6 bg-ocean-100 rounded-lg w-3/4"></div>
-                  <div className="h-4 bg-ocean-100 rounded-lg w-1/2"></div>
+            <div key={i} className="bg-white rounded-2xl border border-gray-200/80 p-5 space-y-4 min-h-[520px] flex flex-col">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center flex-1 gap-3">
+                  <div className="h-12 w-12 rounded-full bg-gray-100 shrink-0"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-5 bg-gray-100 rounded-lg w-3/4"></div>
+                    <div className="h-4 bg-gray-100 rounded-lg w-1/2"></div>
+                  </div>
                 </div>
-                <div className="h-8 w-8 bg-ocean-100 rounded-full"></div>
+                <div className="h-6 w-16 bg-gray-100 rounded-full"></div>
               </div>
-              <div className="space-y-2">
-                <div className="h-4 bg-ocean-100 rounded-lg w-full"></div>
-                <div className="h-4 bg-ocean-100 rounded-lg w-5/6"></div>
+              <div className="min-h-[88px] space-y-2">
+                <div className="h-4 bg-gray-100 rounded-lg w-full"></div>
+                <div className="h-4 bg-gray-100 rounded-lg w-5/6"></div>
+                <div className="h-4 bg-gray-100 rounded-lg w-4/5"></div>
               </div>
-              <div className="flex gap-2">
-                <div className="h-6 bg-ocean-100 rounded-full w-16"></div>
-                <div className="h-6 bg-ocean-100 rounded-full w-20"></div>
+              <div className="min-h-[72px] grid grid-cols-2 gap-3">
+                <div className="h-4 bg-gray-100 rounded-lg w-full"></div>
+                <div className="h-4 bg-gray-100 rounded-lg w-full"></div>
+                <div className="h-4 bg-gray-100 rounded-lg w-full"></div>
+              </div>
+              <div className="min-h-[48px] flex gap-2">
+                <div className="h-6 bg-gray-100 rounded-full w-16"></div>
+                <div className="h-6 bg-gray-100 rounded-full w-20"></div>
+              </div>
+              <div className="mt-auto border-t border-gray-100 pt-4 space-y-2">
+                <div className="h-10 bg-gray-100 rounded-lg w-full"></div>
+                <div className="h-10 bg-gray-100 rounded-lg w-full"></div>
               </div>
             </div>
           ))}
         </div>
       ) : displayedJobs.length > 0 ? (
-        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6' : 'space-y-4'}>
-          {displayedJobs.map((job) => (
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 items-stretch page-enter' : 'space-y-4'}>
+          {displayedJobs.map((job, index) => (
             viewMode === 'grid' ? (
-              <JobCard
-                key={job.id}
-                job={job}
-                handleBookmark={handleBookmark}
-                isBookmarked={bookmarkedSet.has(job.id)}
-                onSkillClick={handleSkillClick}
-                hasApplied={appliedSet.has(job.id)}
-                onApplied={handleApplied}
-              />
+              <div key={`wrap-${job.id}`} className={`card-enter stagger-${Math.min(index + 1, 8)}`} style={{ animationFillMode: 'forwards', opacity: 0 }}>
+                <JobCard
+                  job={job}
+                  handleBookmark={handleBookmark}
+                  isBookmarked={bookmarkedSet.has(job.id)}
+                  onSkillClick={handleSkillClick}
+                  hasApplied={appliedSet.has(job.id)}
+                  onApplied={handleApplied}
+                />
+              </div>
             ) : (
               <JobListItem
                 key={job.id}

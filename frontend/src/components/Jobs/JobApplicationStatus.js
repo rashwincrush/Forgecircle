@@ -35,7 +35,7 @@ const JobApplicationStatus = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Offer letter state
   const [offerLetters, setOfferLetters] = useState({});
   const [showOfferModal, setShowOfferModal] = useState(false);
@@ -81,7 +81,7 @@ const JobApplicationStatus = () => {
         }));
 
         setApplications(enriched);
-        
+
         // Fetch offer letters for applications with 'offered' status
         const offeredApps = enriched.filter(app => normalizeStatus(app.status) === 'offered');
         if (offeredApps.length > 0) {
@@ -106,7 +106,7 @@ const JobApplicationStatus = () => {
         const { data, error } = await supabase.rpc('get_offer_letter_for_applicant', {
           p_application_id: app.id,
         });
-        
+
         if (!error && data?.success) {
           offers[app.id] = data.offer;
         }
@@ -181,7 +181,7 @@ const JobApplicationStatus = () => {
                         />
                       </div>
                     )}
-                    
+
                     {/* GAP 1 FIX: Display rejection reason if status is rejected */}
                     {normalizeStatus(app.status) === 'rejected' && (
                       <div className="mt-3 p-3 bg-red-50 border border-red-100 rounded-lg">

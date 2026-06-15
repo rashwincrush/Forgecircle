@@ -9,13 +9,10 @@ import {
   PencilIcon,
   CheckCircleIcon,
   XCircleIcon,
-  ExclamationTriangleIcon,
   DocumentArrowDownIcon,
   DocumentArrowUpIcon,
   TrashIcon,
   EllipsisVerticalIcon,
-  AcademicCapIcon,
-  UserGroupIcon,
 } from '@heroicons/react/24/outline';
 
 const ROLE_MAPPINGS = {

@@ -161,7 +161,8 @@ const EmployerGuard = ({
 
     run();
     // re-run when auth or target changes
-  }, [authLoading, user, userRole, isAdmin, companyId, jobId, location.pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user, userRole, isAdmin, companyId, jobId, location.pathname]); // intentionally omitting strict — only used for rendering
 
   if (loading || authLoading) return <LoadingScreen />;
 

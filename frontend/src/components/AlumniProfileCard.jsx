@@ -9,7 +9,6 @@ import toast from 'react-hot-toast';
 import {
   MapPinIcon,
   AcademicCapIcon,
-  ChatBubbleOvalLeftEllipsisIcon,
   CheckBadgeIcon,
   UserPlusIcon,
 } from '@heroicons/react/24/outline';

@@ -37,55 +37,55 @@ const PG_ERROR_MAP = {
  */
 export function mapJobError(error) {
   if (!error) return JOB_ERROR_CODES.UNKNOWN_ERROR;
-  
+
   const message = error?.message || error?.error_description || '';
   const code = error?.code || '';
   const details = error?.details || '';
-  
+
   // Check for specific error patterns
   if (message.includes('rate limit') || message.includes('Rate limit')) {
     return JOB_ERROR_CODES.RATE_LIMIT_EXCEEDED;
   }
-  
+
   if (message.includes('blocked') || message.includes('Blocked')) {
     return JOB_ERROR_CODES.BLOCKED_USER;
   }
-  
+
   if (message.includes('not found') || code === 'PGRST116') {
     return JOB_ERROR_CODES.JOB_NOT_FOUND;
   }
-  
+
   if (message.includes('permission') || message.includes('authorized') || code === '42501') {
     return JOB_ERROR_CODES.NOT_AUTHORIZED;
   }
-  
+
   if (message.includes('URL') || message.includes('url')) {
     return JOB_ERROR_CODES.INVALID_URL;
   }
-  
+
   if (message.includes('salary')) {
     return JOB_ERROR_CODES.INVALID_SALARY;
   }
-  
+
   if (message.includes('already applied') || message.includes('duplicate')) {
     return JOB_ERROR_CODES.ALREADY_APPLIED;
   }
-  
+
   // Check PostgreSQL error codes
   if (PG_ERROR_MAP[code]) {
     return PG_ERROR_MAP[code];
   }
-  
+
   // Network errors
   if (error instanceof TypeError && message.includes('fetch')) {
     return JOB_ERROR_CODES.NETWORK_ERROR;
   }
-  
+
   // Return the original message if it's user-friendly enough
   if (message && message.length < 200 && !message.includes('SQL') && !message.includes('pg_')) {
     return message;
   }
-  
+
   return JOB_ERROR_CODES.UNKNOWN_ERROR;
 }
 
@@ -96,30 +96,30 @@ export function mapJobError(error) {
  */
 export function isRetryableError(error) {
   if (!error) return false;
-  
+
   const code = error?.code || '';
   const message = error?.message || '';
-  
+
   // Network errors are retryable
   if (error instanceof TypeError && message.includes('fetch')) {
     return true;
   }
-  
+
   // Rate limit errors are retryable after waiting
   if (message.includes('rate limit')) {
     return true;
   }
-  
+
   // Timeout errors are retryable
   if (message.includes('timeout') || code === 'ETIMEDOUT') {
     return true;
   }
-  
+
   // Server errors (5xx) are retryable
   if (error?.status >= 500 && error?.status < 600) {
     return true;
   }
-  
+
   return false;
 }
 
@@ -130,30 +130,30 @@ export function isRetryableError(error) {
  */
 export function getErrorStatusCode(error) {
   if (!error) return 500;
-  
+
   const code = error?.code || '';
   const message = error?.message || '';
-  
+
   if (code === '42501' || message.includes('permission') || message.includes('authorized')) {
     return 403;
   }
-  
+
   if (code === 'PGRST116' || message.includes('not found')) {
     return 404;
   }
-  
+
   if (code === '23505' || message.includes('duplicate')) {
     return 409;
   }
-  
+
   if (message.includes('rate limit')) {
     return 429;
   }
-  
+
   if (message.includes('validation') || code === '23514') {
     return 400;
   }
-  
+
   return error?.status || 500;
 }
 

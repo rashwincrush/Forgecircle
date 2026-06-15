@@ -48,6 +48,7 @@ const JobApplyForm = () => {
       let uploadedResumeUrl = resumeUrl;
       if (file) {
         // Upload file to Supabase Storage
+        // eslint-disable-next-line no-unused-vars
         const fileExt = file.name.split('.').pop();
         const filePath = `resumes/${Date.now()}-${file.name}`;
         const { data, error: uploadError } = await supabase.storage.from('resumes').upload(filePath, file);
@@ -64,7 +65,7 @@ const JobApplyForm = () => {
         }
       ]).select('id, job_id, applicant_id, resume_url, cover_letter, status, created_at, updated_at').single();
       if (insertError) throw insertError;
-      
+
       // Send confirmation email to applicant
       try {
         // Fetch job details for the email
@@ -72,7 +73,7 @@ const JobApplyForm = () => {
           .select('title, company_name, location, employer_email, employer_name, employer_id')
           .eq('id', id)
           .single();
-        
+
         if (jobData) {
           // Confirm to applicant
           await confirmJobApplicationToApplicant({
@@ -84,7 +85,7 @@ const JobApplyForm = () => {
             applied_at: new Date().toISOString(),
             application_id: applicationData?.id
           });
-          
+
           // Notify employer
           if (jobData.employer_email) {
             await notifyEmployerNewApplication({
@@ -104,7 +105,7 @@ const JobApplyForm = () => {
         logger.warn('Failed to send application emails:', emailErr);
         // Don't block the user flow if email fails
       }
-      
+
       setSuccess('Application submitted successfully!');
       setTimeout(() => navigate('/jobs'), 1500);
     } catch (err) {

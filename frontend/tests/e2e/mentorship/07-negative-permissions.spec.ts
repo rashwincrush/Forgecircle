@@ -120,7 +120,7 @@ test.describe('07. Negative Permissions', () => {
     await loginAs(page, 'mentorApproved');
     await goToMentorshipTab(page, 'mentor');
 
-    const feedbackBtn = page.locator('button:has-text("Give Feedback")').first();
+    const feedbackBtn = page.locator('button:has-text("Leave Feedback")').first();
     if (await feedbackBtn.isVisible().catch(() => false)) {
       await feedbackBtn.click();
       // Mentor should only see mentor feedback field
@@ -135,7 +135,7 @@ test.describe('07. Negative Permissions', () => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'mentee');
 
-    const feedbackBtn = page.locator('button:has-text("Give Feedback")').first();
+    const feedbackBtn = page.locator('button:has-text("Leave Feedback")').first();
     if (await feedbackBtn.isVisible().catch(() => false)) {
       await feedbackBtn.click();
       const bodyText = await page.locator('body').textContent() || '';

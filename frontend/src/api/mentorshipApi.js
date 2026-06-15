@@ -148,7 +148,7 @@ export async function checkSchedulingConflicts(userId, startTime, endTime) {
     .eq('is_video_session_scheduled', true)
     .gte('scheduled_start_time', startTime)
     .lte('scheduled_end_time', endTime);
-  
+
   if (error) throw error;
   return data;
 }

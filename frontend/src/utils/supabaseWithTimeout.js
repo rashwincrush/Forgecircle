@@ -13,11 +13,11 @@ export const supabaseWithTimeout = {
   auth: supabase.auth,
   storage: supabase.storage,
   functions: supabase.functions,
-  
+
   // Forward channel methods
   channel: (...args) => supabase.channel(...args),
   removeChannel: (...args) => supabase.removeChannel(...args),
-  
+
   // Add timeout to database operations
   from: (table) => ({
     select: (columns = '*') => withTimeout(supabase.from(table).select(columns)),
@@ -26,7 +26,7 @@ export const supabaseWithTimeout = {
     delete: (options) => withTimeout(supabase.from(table).delete(options)),
     upsert: (data, options) => withTimeout(supabase.from(table).upsert(data, options))
   }),
-  
+
   // Add timeout to RPC calls
   rpc: (fn, params) => withTimeout(supabase.rpc(fn, params))
 };
@@ -34,8 +34,8 @@ export const supabaseWithTimeout = {
 // Helper functions for common Supabase operations with both timeout and retry
 export const supabaseQuery = {
   // Select operations
-  select: (table, columns = '*', filters = {}) => 
-    withRetry(() => 
+  select: (table, columns = '*', filters = {}) =>
+    withRetry(() =>
       withTimeout(
         supabase
           .from(table)
@@ -43,10 +43,10 @@ export const supabaseQuery = {
           .match(filters)
       )
     ),
-  
+
   // Insert operations
-  insert: (table, data) => 
-    withRetry(() => 
+  insert: (table, data) =>
+    withRetry(() =>
       withTimeout(
         supabase
           .from(table)
@@ -54,10 +54,10 @@ export const supabaseQuery = {
           .select()
       )
     ),
-  
+
   // Update operations
-  update: (table, data, filters = {}) => 
-    withRetry(() => 
+  update: (table, data, filters = {}) =>
+    withRetry(() =>
       withTimeout(
         supabase
           .from(table)
@@ -66,10 +66,10 @@ export const supabaseQuery = {
           .select()
       )
     ),
-  
+
   // Delete operations
-  delete: (table, filters = {}) => 
-    withRetry(() => 
+  delete: (table, filters = {}) =>
+    withRetry(() =>
       withTimeout(
         supabase
           .from(table)
@@ -77,10 +77,10 @@ export const supabaseQuery = {
           .match(filters)
       )
     ),
-  
+
   // RPC calls
-  rpc: (functionName, params = {}) => 
-    withRetry(() => 
+  rpc: (functionName, params = {}) =>
+    withRetry(() =>
       withTimeout(
         supabase.rpc(functionName, params)
       )

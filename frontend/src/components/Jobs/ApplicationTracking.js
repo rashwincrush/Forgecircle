@@ -54,10 +54,10 @@ const ApplicationTracking = () => {
   const [applications, setApplications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState('all');
-  
+
   // Offer letter state
   const [offerLetters, setOfferLetters] = useState({}); // appId -> offer data
-  
+
   // Offer letter modal state
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState(null);
@@ -114,14 +114,14 @@ const ApplicationTracking = () => {
         }));
 
         setApplications(appsWithSourceType);
-        
+
         // Fetch offer letters for applications with 'offered' status
         const offeredApps = appsWithSourceType.filter(app => normalizeStatus(app.status) === 'offered');
         if (offeredApps.length > 0) {
           await fetchOfferLetters(offeredApps);
         }
         // Filter for in_app jobs only (matching original intent)
-        const inAppApplications = appsWithSourceType.filter(app => 
+        const inAppApplications = appsWithSourceType.filter(app =>
           app.jobs && app.jobs.source_type === 'in_app'
         );
 
@@ -167,8 +167,8 @@ const ApplicationTracking = () => {
     { value: 'withdrawn',     label: STATUS_LABEL.withdrawn },
   ];
 
-  const filteredApplications = filter === 'all' 
-    ? applications 
+  const filteredApplications = filter === 'all'
+    ? applications
     : applications.filter(app => normalizeStatus(app.status) === filter);
 
   const getStatusBadgeClass = (status) => {
@@ -184,10 +184,10 @@ const ApplicationTracking = () => {
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
     });
   };
 
@@ -209,7 +209,7 @@ const ApplicationTracking = () => {
     if (normalized === 'rejected') return -1; // Special case
     if (normalized === 'withdrawn') return -1; // Special case
     if (normalized === 'hired') return TIMELINE_STAGES.length - 1;
-    
+
     const index = TIMELINE_STAGES.findIndex(stage => stage.key === normalized);
     return index >= 0 ? index : 0; // Default to first stage if unknown
   };
@@ -219,12 +219,12 @@ const ApplicationTracking = () => {
     const today = new Date();
     const diffTime = Math.abs(today - date);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';
     return `${diffDays} days ago`;
   };
-  
+
   // Fetch offer letters for offered applications
   const fetchOfferLetters = async (offeredApps) => {
     try {
@@ -237,7 +237,7 @@ const ApplicationTracking = () => {
         });
         // eslint-disable-next-line no-console
         console.log('[RPC RESULT]', 'get_offer_letter_for_applicant', { data, error });
-        
+
         if (!error && data?.success) {
           offers[app.id] = data.offer;
         }
@@ -247,7 +247,7 @@ const ApplicationTracking = () => {
       logger.error('Error fetching offer letters:', err);
     }
   };
-  
+
   // Open offer letter modal
   const viewOfferLetter = (appId) => {
     const offer = offerLetters[appId];
@@ -264,16 +264,16 @@ const ApplicationTracking = () => {
     const normalized = normalizeStatus(status);
     const currentIndex = getCurrentStageIndex(status);
     const isRejected = normalized === 'rejected' || normalized === 'withdrawn';
-    
+
     return (
       <div className="mt-4 mb-4">
         <div className="flex items-start justify-between relative">
           {/* Connecting line background */}
           <div className="absolute top-4 left-0 right-0 h-0.5 bg-gray-200 -z-10" />
-          
+
           {TIMELINE_STAGES.map((stage, index) => {
             let stageState = 'upcoming';
-            
+
             if (isRejected) {
               // If rejected, show stages up to where they got
               if (index <= currentIndex && currentIndex >= 0) {
@@ -286,16 +286,16 @@ const ApplicationTracking = () => {
                 stageState = 'current';
               }
             }
-            
+
             const isLast = index === TIMELINE_STAGES.length - 1;
-            
+
             return (
               <div key={stage.key} className="flex flex-col items-center flex-1">
                 {/* Stage circle */}
-                <div 
+                <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
-                    stageState === 'current' 
-                      ? 'bg-blue-600 border-blue-600 text-white ring-4 ring-blue-100' 
+                    stageState === 'current'
+                      ? 'bg-blue-600 border-blue-600 text-white ring-4 ring-blue-100'
                       : stageState === 'completed'
                         ? 'bg-green-500 border-green-500 text-white'
                         : 'bg-white border-gray-300 text-gray-400'
@@ -305,9 +305,9 @@ const ApplicationTracking = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stage.icon} />
                   </svg>
                 </div>
-                
+
                 {/* Stage label */}
-                <span 
+                <span
                   className={`mt-2 text-xs font-medium text-center ${
                     stageState === 'current'
                       ? 'text-blue-700 font-semibold'
@@ -318,10 +318,10 @@ const ApplicationTracking = () => {
                 >
                   {stage.label}
                 </span>
-                
+
                 {/* Connector line (except for last item) */}
                 {!isLast && (
-                  <div 
+                  <div
                     className={`absolute h-0.5 top-4 transition-all duration-300 ${
                       stageState === 'completed' ? 'bg-green-500' : 'bg-gray-200'
                     }`}
@@ -335,7 +335,7 @@ const ApplicationTracking = () => {
             );
           })}
         </div>
-        
+
         {/* Rejected branch if applicable */}
         {isRejected && currentIndex >= 0 && (
           <div className="mt-4 flex items-center justify-center">
@@ -373,20 +373,20 @@ const ApplicationTracking = () => {
   return (
     <div className="max-w-6xl mx-auto p-6">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">My applications</h2>
-      
+
       {applications.length === 0 ? (
         <div className="text-center py-10 bg-white rounded-lg shadow">
-          <svg 
-            className="mx-auto h-12 w-12 text-gray-400" 
-            fill="none" 
-            viewBox="0 0 24 24" 
+          <svg
+            className="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
             stroke="currentColor"
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={1} 
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1}
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
           <h3 className="mt-2 text-lg font-medium text-gray-900">You have not applied to any roles yet</h3>

@@ -48,7 +48,7 @@ export async function ensureDmThreadWith(otherUserId, metadata = {}) {
 
 export async function sendDmMessage(threadId, body, metadata = null) {
   if (!threadId) throw new Error('threadId required');
-  
+
   const p_meta = metadata
     ? {
         message_type: metadata.message_type || 'text',
@@ -105,8 +105,25 @@ export function mapDmErrorToMessage(error) {
   if (msg.includes('fully approved')) {
     return 'Your account must be approved before you can send messages.';
   }
+  if (msg.includes('rate_limit_exceeded') || msg.includes('too many')) {
+    return 'You\'re sending messages too quickly. Please slow down and try again.';
+  }
 
   return fallback;
+}
+
+export async function reportDmMessage(messageId, reason, details = null) {
+  if (!messageId) throw new Error('messageId required');
+  if (!reason || !reason.trim()) throw new Error('reason required');
+
+  const { data, error } = await supabase.rpc('report_dm_message', {
+    p_message_id: messageId,
+    p_reason: reason.trim(),
+    p_details: details,
+  });
+
+  if (error) throw error;
+  return data;
 }
 
 export async function fetchThreadMessages(threadId, options = {}) {

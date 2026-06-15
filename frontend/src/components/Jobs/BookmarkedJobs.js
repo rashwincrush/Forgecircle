@@ -142,10 +142,10 @@ const BookmarkedJobs = () => {
         <Grid container spacing={3}>
           {bookmarkedJobs.map(job => (
             <Grid item key={job.id} xs={12} sm={6} md={4}>
-              <JobCard 
-                job={job} 
-                handleBookmark={handleBookmark} 
-                isBookmarked={bookmarkedJobIds.includes(job.id)} 
+              <JobCard
+                job={job}
+                handleBookmark={handleBookmark}
+                isBookmarked={bookmarkedJobIds.includes(job.id)}
               />
             </Grid>
           ))}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -14,8 +14,7 @@ import {
   CalendarToday as CalendarIcon,
   LocationOn as LocationIcon,
   People as PeopleIcon,
-  Edit as EditIcon,
-  CheckCircle as CheckCircleIcon
+  Edit as EditIcon
 } from '@mui/icons-material';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { parseISO, format } from 'date-fns';
@@ -24,14 +23,14 @@ import { computeEventTimelineFlags } from '../../utils/eventsStatus';
 
 /**
  * EventCard Component - Grid view representation of an event
- * 
+ *
  * Displays event information in a card layout with:
  * - Featured image strip
  * - Title with optional admin edit button
  * - Status and format chips
  * - Date/time and location metadata
  * - Attendee count and primary CTA
- * 
+ *
  * @param {Object} props
  * @param {Object} props.event - Event data from Supabase
  * @param {boolean} props.isAdmin - Whether current user is admin
@@ -39,9 +38,9 @@ import { computeEventTimelineFlags } from '../../utils/eventsStatus';
  * @param {Function} props.onNavigateToDetail - Callback to navigate to event detail
  * @param {Function} props.onNavigateToEdit - Callback to navigate to event edit (admin only)
  */
-const EventCard = ({ 
-  event, 
-  isAdmin = false, 
+const EventCard = ({
+  event,
+  isAdmin = false,
   attendeesCount = 0,
   onNavigateToDetail,
   onNavigateToEdit
@@ -49,7 +48,7 @@ const EventCard = ({
   const navigate = useNavigate();
   // Compute event status
   const { statusLabel } = computeEventTimelineFlags(event);
-  
+
   // Status color mapping
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
@@ -63,7 +62,7 @@ const EventCard = ({
         return 'primary';
     }
   };
-  
+
   // Approval status for admin
   const getApprovalChipProps = (approvalStatus, isPublished) => {
     if (!isPublished) {
@@ -80,75 +79,75 @@ const EventCard = ({
         return null;
     }
   };
-  
+
   // Format location for display
   const formatLocationShort = (venue, address, eventType) => {
     if (eventType === 'virtual') return 'Online Event';
     if (venue && venue.toLowerCase() === 'online') return 'Online Event';
-    
+
     let city = '';
     if (address) {
       const parts = address.split(',').map(p => p.trim());
       city = parts.length > 1 ? parts[parts.length - 2] || parts[parts.length - 1] : parts[0];
     }
-    
+
     const shortVenue = venue ? (venue.length > 20 ? venue.substring(0, 20) + '...' : venue) : '';
-    
+
     if (city && shortVenue) return `${city} · ${shortVenue}`;
     if (city) return city;
     if (shortVenue) return shortVenue;
     return eventType === 'hybrid' ? 'Hybrid Event' : 'Location TBD';
   };
-  
+
   const formatLocation = (venue, address, eventType) => {
     if (eventType === 'virtual') return 'Online Event';
     if (venue && venue.toLowerCase() === 'online') return 'Online Event';
     if (venue && address) return `${venue}, ${address}`;
     return venue || address || (eventType === 'hybrid' ? 'Hybrid Event' : 'Location not specified');
   };
-  
+
   // Derived data
   const statusColor = getStatusColor(statusLabel);
   const approvalProps = isAdmin ? getApprovalChipProps(event.approval_status, event.is_published) : null;
-  
+
   // Format date/time in IST
   const istZone = 'Asia/Kolkata';
   const startDateIST = utcToZonedTime(parseISO(event.start_date), istZone);
   const dateStr = format(startDateIST, 'EEE');
   const dayStr = format(startDateIST, 'dd MMM yyyy');
   const timeStr = format(startDateIST, 'h:mm a');
-  
+
   const locationShort = formatLocationShort(event.venue, event.address, event.event_type);
   const locationFull = formatLocation(event.venue, event.address, event.event_type);
-  
+
   // Determine format chip label
   let formatLabel = 'In-person';
   if (event.event_type === 'virtual') formatLabel = 'Virtual';
   else if (event.event_type === 'hybrid') formatLabel = 'Hybrid';
-  
+
   const handleCardClick = (e) => {
     // Don't navigate if clicking on buttons or links
     if (!e.target.closest('button') && !e.target.closest('a[href*="edit"]')) {
       onNavigateToDetail(event.id);
     }
   };
-  
+
   const handleEditClick = (e) => {
     e.stopPropagation();
     onNavigateToEdit(event.id);
   };
-  
+
   const handleViewDetailsClick = (e) => {
     e.stopPropagation();
     onNavigateToDetail(event.id);
   };
-  
+
   return (
-    <Card 
+    <Card
       component="article"
       aria-label={`Event: ${event.title}`}
-      elevation={1} 
-      sx={{ 
+      elevation={1}
+      sx={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -198,18 +197,18 @@ const EventCard = ({
           }}
         >
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Chip 
-              label={statusLabel} 
-              color={statusColor} 
+            <Chip
+              label={statusLabel}
+              color={statusColor}
               size="small"
               sx={{ fontWeight: 500, fontSize: '0.75rem' }}
             />
-            <Chip 
+            <Chip
               label={formatLabel}
               variant="outlined"
               size="small"
-              sx={{ 
-                fontWeight: 400, 
+              sx={{
+                fontWeight: 400,
                 fontSize: '0.75rem',
                 borderColor: 'rgba(255,255,255,0.7)',
                 color: 'rgba(255,255,255,0.85)'
@@ -231,7 +230,7 @@ const EventCard = ({
           </Box>
         </Box>
       </Box>
-      
+
       <CardContent
         sx={{
           flexGrow: 1,
@@ -276,9 +275,9 @@ const EventCard = ({
         <Tooltip title={locationFull} arrow placement="top">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
             <LocationIcon sx={{ fontSize: '1rem' }} />
-            <Typography 
-              variant="body2" 
-              sx={{ 
+            <Typography
+              variant="body2"
+              sx={{
                 fontSize: '0.875rem',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',

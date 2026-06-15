@@ -24,14 +24,14 @@ export function generateGoogleCalendarLink({
   timezone = 'Asia/Kolkata',
 }) {
   const baseUrl = 'https://calendar.google.com/calendar/render';
-  
+
   // Convert times to Google Calendar format (YYYYMMDDTHHMMSS)
   // Don't add 'Z' suffix when using timezone parameter
   const formatTimeForGoogle = (isoString) => {
     const date = new Date(isoString);
     return date.toISOString().replace(/[-:]/g, '').split('.')[0];
   };
-  
+
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
@@ -40,7 +40,7 @@ export function generateGoogleCalendarLink({
     location: location,
     ctz: timezone,
   });
-  
+
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -66,7 +66,7 @@ export function generateMentorshipCalendarLink({
   const title = `Mentorship Session: ${mentorName} & ${menteeName}`;
   const description = `Video mentorship session between ${mentorName} (Mentor) and ${menteeName} (Mentee).\n\nVideo Meeting Link: ${videoMeetingLink}`;
   const location = videoMeetingLink;
-  
+
   return generateGoogleCalendarLink({
     title,
     startTime,
@@ -95,13 +95,13 @@ export function generateOutlookCalendarLink({
   location = '',
 }) {
   const baseUrl = 'https://outlook.live.com/calendar/0/deeplink/compose';
-  
+
   const formatTimeForOutlook = (isoString) => {
     const date = new Date(isoString);
     // Outlook format: YYYY-MM-DDTHH:mm:ss
     return date.toISOString().replace(/\.\d{3}Z$/, '');
   };
-  
+
   const params = new URLSearchParams({
     subject: title,
     startdt: formatTimeForOutlook(startTime),
@@ -109,7 +109,7 @@ export function generateOutlookCalendarLink({
     body: description,
     location: location,
   });
-  
+
   return `${baseUrl}?${params.toString()}`;
 }
 
@@ -135,10 +135,10 @@ export function generateAppleCalendarLink({
     // ICS format: YYYYMMDDTHHMMSS
     return date.toISOString().replace(/[-:]/g, '').split('.')[0];
   };
-  
+
   const uid = `${Date.now()}@alumni-portal`;
   const now = formatTimeForICS(new Date().toISOString());
-  
+
   const icsContent = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -154,7 +154,7 @@ export function generateAppleCalendarLink({
     'END:VEVENT',
     'END:VCALENDAR'
   ].join('\n');
-  
+
   // Create data URI
   const encoded = encodeURIComponent(icsContent);
   return `data:text/calendar;charset=utf8,${encoded}`;
@@ -182,7 +182,7 @@ export function generateAllCalendarLinks({
   const title = `Mentorship Session: ${mentorName} & ${menteeName}`;
   const description = `Video mentorship session between ${mentorName} (Mentor) and ${menteeName} (Mentee).\\n\\nVideo Meeting Link: ${videoMeetingLink}`;
   const location = videoMeetingLink;
-  
+
   return {
     google: generateGoogleCalendarLink({
       title,

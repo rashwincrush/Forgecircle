@@ -9,7 +9,7 @@ export async function createGroup({ name, description = '', isPrivate = false, t
     group_name: name.trim(),
     group_description: (description || '').trim(),
     group_is_private: !!isPrivate,
-    group_tags: Array.isArray(tags) ? tags : 
+    group_tags: Array.isArray(tags) ? tags :
       (tags || '').split(',').map(t => t.trim()).filter(Boolean)
   });
   if (error) throw error;

@@ -114,7 +114,7 @@ describe('MENTORSHIP SECURITY: update_session_feedback RPC restricts columns by 
     mockRpc.mockResolvedValueOnce({ data: { success: true }, error: null });
 
     // Simulate what the frontend SHOULD do for feedback submission
-    const { data, error } = await supabase.rpc('update_session_feedback', {
+    await supabase.rpc('update_session_feedback', {
       p_session_history_id: 'sess-1',
       p_mentor_feedback: 'Great session!',
       p_mentor_rating: 5,

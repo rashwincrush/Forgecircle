@@ -16,9 +16,9 @@ function fuzzyMatch(aiValue, platformOptions, threshold = 0.6) {
   }
 
   const normalizedAI = aiValue.toLowerCase().trim();
-  
+
   // Direct match
-  const directMatch = platformOptions.find(opt => 
+  const directMatch = platformOptions.find(opt =>
     opt.toLowerCase() === normalizedAI
   );
   if (directMatch) return directMatch;
@@ -35,10 +35,10 @@ function fuzzyMatch(aiValue, platformOptions, threshold = 0.6) {
   const aiWords = normalizedAI.split(/\s+/);
   for (const option of platformOptions) {
     const optionWords = option.toLowerCase().split(/\s+/);
-    const matchCount = aiWords.filter(word => 
+    const matchCount = aiWords.filter(word =>
       optionWords.some(optWord => optWord.includes(word) || word.includes(optWord))
     ).length;
-    
+
     if (matchCount >= Math.max(1, Math.min(aiWords.length, optionWords.length) * threshold)) {
       return option;
     }
@@ -158,7 +158,7 @@ export function mapExtractedJobToFormState(extracted, existingFormData, selected
   if (extracted.skills && extracted.skills.length > 0) {
     updates.nice_to_have_skills = extracted.skills.join(', ');
   }
-  
+
   // Department with fuzzy matching
   if (extracted.department && shouldApply('department')) {
     const matchedDept = fuzzyMatch(extracted.department, FORGECIRCLE_TAXONOMY.departments);
@@ -169,7 +169,7 @@ export function mapExtractedJobToFormState(extracted, existingFormData, selected
       updates.department = extracted.department;
     }
   }
-  
+
   // Industry with fuzzy matching
   if (extracted.industry && shouldApply('industry')) {
     const matchedIndustry = fuzzyMatch(extracted.industry, FORGECIRCLE_TAXONOMY.industries);
@@ -179,7 +179,7 @@ export function mapExtractedJobToFormState(extracted, existingFormData, selected
       updates.industry = extracted.industry;
     }
   }
-  
+
   if (extracted.eligible_degrees && extracted.eligible_degrees.length > 0) {
     updates.eligible_degrees = extracted.eligible_degrees;
   }
@@ -233,7 +233,7 @@ export function mapExtractedJobToFormState(extracted, existingFormData, selected
  */
 export function getFieldsNeedingReview(fieldConfidence) {
   if (!fieldConfidence) return [];
-  
+
   return Object.entries(fieldConfidence)
     .filter(([_, confidence]) => confidence === 'low' || confidence === 'medium')
     .map(([field, _]) => field);
@@ -247,7 +247,7 @@ export function getFieldsNeedingReview(fieldConfidence) {
  */
 export function getMissingFields(extracted, requiredFields) {
   if (!extracted || !requiredFields) return [];
-  
+
   return requiredFields.filter(field => {
     const value = extracted[field];
     return value === null || value === undefined || value === '';

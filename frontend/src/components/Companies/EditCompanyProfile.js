@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useNotification } from '../../hooks/useNotification';
-import { BuildingOfficeIcon, GlobeAltIcon, InformationCircleIcon, MapPinIcon, UsersIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { BuildingOfficeIcon, GlobeAltIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import EmployerGuard from '../Auth/EmployerGuard';
 
 const EditCompanyProfileContent = ({ user }) => {
@@ -111,7 +111,7 @@ const EditCompanyProfileContent = ({ user }) => {
         const { data: publicUrlData } = supabase.storage
           .from('logos')
           .getPublicUrl(filePath);
-        
+
         logoUrl = publicUrlData.publicUrl;
       }
 
@@ -173,7 +173,7 @@ const EditCompanyProfileContent = ({ user }) => {
             </div>
           </div>
         </div>
-        
+
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-gray-700">Company Description</label>
           <textarea id="description" name="description" rows="4" value={formData.description} onChange={handleInputChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"></textarea>

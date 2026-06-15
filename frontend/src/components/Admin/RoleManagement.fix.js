@@ -1,4 +1,5 @@
 // Drop-in replacement function to render the role select dropdown with fallback options
+// eslint-disable-next-line no-unused-vars
 const renderRoleOptions = (roles, defaultRole = 'user') => {
   // Default role options to use if no roles are found in the database
   const defaultRoles = [
@@ -10,10 +11,10 @@ const renderRoleOptions = (roles, defaultRole = 'user') => {
     { name: 'student', description: 'Current Student' },
     { name: 'user', description: 'Standard User' }
   ];
-  
+
   // Use roles from database if available, otherwise use defaults
   const rolesToUse = (roles && Array.isArray(roles) && roles.length > 0) ? roles : defaultRoles;
-  
+
   return rolesToUse.map(role => (
     <option key={role.name} value={role.name}>
       {role.name} - {role.description || role.name}

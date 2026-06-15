@@ -11,18 +11,18 @@ import logger from './logger';
  */
 export function getInitials(fullName) {
   if (!fullName || typeof fullName !== 'string') return '?';
-  
+
   const trimmed = fullName.trim();
   if (!trimmed) return '?';
-  
+
   const parts = trimmed.split(/\s+/).filter(Boolean);
-  
+
   if (parts.length === 0) return '?';
   if (parts.length === 1) {
     // Single name: take first two characters
     return parts[0].substring(0, 2).toUpperCase();
   }
-  
+
   // Multiple names: first letter of first and last name
   const first = parts[0][0];
   const last = parts[parts.length - 1][0];
@@ -38,7 +38,7 @@ export function getInitials(fullName) {
 export function getCacheBustedUrl(url, version) {
   if (!url) return '';
   if (!version) return url;
-  
+
   try {
     const urlObj = new URL(url, window.location.origin);
     urlObj.searchParams.set('v', String(version));
@@ -57,21 +57,21 @@ export function getCacheBustedUrl(url, version) {
  */
 export function getDisconnectCooldown(peerId) {
   if (!peerId) return null;
-  
+
   try {
     const key = `disconnect_cooldown_${peerId}`;
     const stored = localStorage.getItem(key);
     if (!stored) return null;
-    
+
     const cooldownEnd = parseInt(stored, 10);
     if (isNaN(cooldownEnd)) return null;
-    
+
     // If cooldown has expired, remove it
     if (Date.now() >= cooldownEnd) {
       localStorage.removeItem(key);
       return null;
     }
-    
+
     return cooldownEnd;
   } catch (e) {
     logger.warn('Error reading disconnect cooldown:', e);
@@ -85,7 +85,7 @@ export function getDisconnectCooldown(peerId) {
  */
 export function setDisconnectCooldown(peerId) {
   if (!peerId) return;
-  
+
   try {
     const key = `disconnect_cooldown_${peerId}`;
     const cooldownEnd = Date.now() + (24 * 60 * 60 * 1000); // 24 hours
@@ -101,7 +101,7 @@ export function setDisconnectCooldown(peerId) {
  */
 export function clearDisconnectCooldown(peerId) {
   if (!peerId) return;
-  
+
   try {
     const key = `disconnect_cooldown_${peerId}`;
     localStorage.removeItem(key);
@@ -117,15 +117,15 @@ export function clearDisconnectCooldown(peerId) {
  */
 export function formatCooldownTime(cooldownEnd) {
   if (!cooldownEnd) return '';
-  
+
   const now = Date.now();
   const remaining = cooldownEnd - now;
-  
+
   if (remaining <= 0) return '';
-  
+
   const hours = Math.floor(remaining / (60 * 60 * 1000));
   const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
-  
+
   if (hours > 0) {
     return `${hours}h ${minutes}m`;
   }
@@ -145,7 +145,7 @@ export function getRoleBadgeColor(role) {
     mentor: 'bg-purple-500',
     admin: 'bg-red-500',
   };
-  
+
   return roleMap[role?.toLowerCase()] || 'bg-gray-500';
 }
 
@@ -166,7 +166,7 @@ export function getAvatarSizeClasses(size) {
     64: { container: 'w-16 h-16', text: 'text-2xl' },
     96: { container: 'w-24 h-24', text: 'text-4xl' },
   };
-  
+
   return sizeMap[size] || sizeMap[40];
 }
 
@@ -178,12 +178,12 @@ export function getAvatarSizeClasses(size) {
  */
 export function getRoundedClass(rounded, square) {
   if (square) return 'rounded-md';
-  
+
   const roundedMap = {
     full: 'rounded-full',
     xl: 'rounded-xl',
     md: 'rounded-md',
   };
-  
+
   return roundedMap[rounded] || 'rounded-full';
 }

@@ -6,7 +6,7 @@
  * Applies consistent filters for pending content
  * - Not approved: false OR null
  * - Not rejected: NOT true (includes null and false)
- * 
+ *
  * @param {PostgrestFilterBuilder<T>} q The query builder to apply filters to
  * @returns {PostgrestFilterBuilder<T>} The query with filters applied
  */

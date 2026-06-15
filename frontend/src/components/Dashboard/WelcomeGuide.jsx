@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  UserCircleIcon, 
+import {
+  UserCircleIcon,
   UsersIcon,
   CalendarIcon,
   ChatBubbleLeftRightIcon,
@@ -60,10 +60,10 @@ export function WelcomeGuide({ className = '' }) {
   // Load dismissed state from localStorage (user-specific)
   useEffect(() => {
     if (!user?.id) return; // Don't check storage until user is loaded
-    
+
     try {
       const dismissedValue = localStorage.getItem(STORAGE_KEY);
-      
+
       if (dismissedValue === 'true') {
         setDismissed(true);
       }
@@ -283,8 +283,8 @@ export function WelcomeGuide({ className = '' }) {
               aria-expanded={isExpanded}
               aria-label={isExpanded ? 'Collapse guide' : 'Expand guide'}
             >
-              <ArrowRightIcon 
-                className={`w-5 h-5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} 
+              <ArrowRightIcon
+                className={`w-5 h-5 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
               />
             </button>
             <button
@@ -296,10 +296,10 @@ export function WelcomeGuide({ className = '' }) {
             </button>
           </div>
         </div>
-        
+
         {/* Progress bar */}
         <div className="mt-3 h-1.5 bg-white/20 rounded-full overflow-hidden">
-          <div 
+          <div
             className="h-full bg-white rounded-full transition-all duration-500"
             style={{ width: `${progress}%` }}
             role="progressbar"
@@ -314,13 +314,13 @@ export function WelcomeGuide({ className = '' }) {
       {/* Steps */}
       {isExpanded && (
         <div className="card-body p-0">
-          <ul className="divide-y divide-gray-100" role="list">
+          <ul className="divide-y divide-gray-100">
             {steps.map((step) => {
               const isComplete = step.isComplete;
               const Icon = step.icon;
-              
+
               return (
-                <li 
+                <li
                   key={step.id}
                   className={`flex items-center gap-4 p-4 transition-colors ${
                     isComplete ? 'bg-gray-50' : 'hover:bg-gray-50'
@@ -329,8 +329,8 @@ export function WelcomeGuide({ className = '' }) {
                   {/* Step number / check */}
                   <div className={`
                     w-10 h-10 rounded-full flex items-center justify-center shrink-0
-                    ${isComplete 
-                      ? 'bg-emerald-100 text-emerald-600' 
+                    ${isComplete
+                      ? 'bg-emerald-100 text-emerald-600'
                       : 'bg-ocean-100 text-ocean-600'
                     }
                   `}>
@@ -361,7 +361,7 @@ export function WelcomeGuide({ className = '' }) {
                       <ArrowRightIcon className="w-4 h-4 ml-1" />
                     </Link>
                   )}
-                  
+
                   {isComplete && (
                     <span className="text-sm text-emerald-600 font-medium shrink-0">
                       Done

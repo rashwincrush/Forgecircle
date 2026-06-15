@@ -44,7 +44,7 @@ export const fetchWithRetry = async (fetchFn, options = {}) => {
 
       // Calculate exponential backoff delay with jitter
       const delay = Math.min(
-        Math.random() * baseDelay * Math.pow(2, attempt), 
+        Math.random() * baseDelay * Math.pow(2, attempt),
         maxDelay
       );
 
@@ -75,22 +75,22 @@ export const wrapSupabaseWithRetry = (client, options = {}) => {
     get(target, prop) {
       // Get the original property
       const original = target[prop];
-      
+
       // If it's a method that returns a query builder (from, rpc, etc.)
       if (typeof original === 'function' && ['from', 'rpc', 'storage'].includes(prop)) {
         // Return a function that wraps the original method call
         return function(...args) {
           // Get the query builder
           const builder = original.apply(target, args);
-          
+
           // Wrap methods that execute queries
           return new Proxy(builder, {
             get(builderTarget, builderProp) {
               const builderMethod = builderTarget[builderProp];
-              
+
               // Wrap methods that execute the query (select, insert, update, delete, etc.)
-              if (typeof builderMethod === 'function' && 
-                  ['select', 'insert', 'update', 'delete', 'upsert', 'execute', 
+              if (typeof builderMethod === 'function' &&
+                  ['select', 'insert', 'update', 'delete', 'upsert', 'execute',
                    'upload', 'download', 'remove', 'list', 'getPublicUrl'].includes(builderProp)) {
                 return function(...methodArgs) {
                   return fetchWithRetry(
@@ -99,14 +99,14 @@ export const wrapSupabaseWithRetry = (client, options = {}) => {
                   );
                 };
               }
-              
+
               // Return other methods and properties as is
               return builderMethod;
             }
           });
         };
       }
-      
+
       // Return other properties as is
       return original;
     }

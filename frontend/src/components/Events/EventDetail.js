@@ -31,29 +31,30 @@ const EventDetail = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAdmin, getUserRole } = useAuth();
+  // eslint-disable-next-line no-unused-vars
   const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
   const { isApproved } = useApproval();
   const isMountedRef = useRef(true);
   const istZone = 'Asia/Kolkata';
-  
+
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
   }, []);
-  
+
   // Data fetching with React Query
   const { data: event, isLoading } = useEvent(id);
   const { data: myRsvp, refetch: refetchRsvp } = useMyRsvp(id);
   const { data: myFeedback, refetch: refetchFeedback } = useMyFeedback(id);
   const { data: organizer } = useOrganizer(id);
-  
+
   // Local state
   const [error, setError] = useState('');
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showRsvpSuccess, setShowRsvpSuccess] = useState(false);
+  const [, setShowRsvpSuccess] = useState(false);
   const [feedbackRating, setFeedbackRating] = useState(0);
   const [feedbackComment, setFeedbackComment] = useState('');
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
@@ -96,7 +97,7 @@ const EventDetail = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showImageModal]);
-  
+
   // Computed values
   const { startISO, endISO, eventStarted, eventEnded } = useEventComputedFlags(event);
   const rsvpStatusVal = myRsvp?.attendance_status?.toLowerCase() || '';
@@ -210,7 +211,7 @@ const EventDetail = () => {
   // Realtime subscription for RSVP changes
   useEffect(() => {
     if (!id || !user?.id) return;
-    
+
     const channel = supabase
       .channel(`event_attendees:${id}:${user.id}`)
       .on('postgres_changes', {
@@ -222,13 +223,13 @@ const EventDetail = () => {
         queryClient.invalidateQueries({ queryKey: ['myRsvp', id] });
       })
       .subscribe();
-      
+
     return () => {
-      try { supabase.removeChannel(channel); } 
+      try { supabase.removeChannel(channel); }
       catch (e) { logger.warn('Failed to remove channel:', e); }
     };
   }, [id, user?.id, queryClient]);
-  
+
   // Hide success message if event has ended
   useEffect(() => {
     if (eventEnded) {
@@ -240,7 +241,7 @@ const EventDetail = () => {
   useEffect(() => {
     const fetchAttendees = async () => {
       if (!id) return;
-      
+
       try {
         const { data, error } = await supabase
           .from('event_attendees')
@@ -260,7 +261,7 @@ const EventDetail = () => {
           `)
           .eq('event_id', id)
           .eq('attendance_status', 'going');
-          
+
         if (error) throw error;
         let rows = data || [];
         const missing = rows.filter(r => !r.profiles && r.user_id).map(r => r.user_id);
@@ -282,26 +283,26 @@ const EventDetail = () => {
         setError('Failed to load attendees');
       }
     };
-    
+
     fetchAttendees();
-    
+
     // Set up realtime subscription
     const channel = supabase
       .channel(`event-attendees-${id}`)
-      .on('postgres_changes', 
-        { 
-          event: '*', 
-          schema: 'public', 
-          table: 'event_attendees', 
-          filter: `event_id=eq.${id}` 
-        }, 
+      .on('postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'event_attendees',
+          filter: `event_id=eq.${id}`
+        },
         () => {
           fetchAttendees();
           refetchRsvp();
         }
       )
       .subscribe();
-      
+
     return () => {
       supabase.removeChannel(channel).catch(() => {});
     };
@@ -381,27 +382,28 @@ const EventDetail = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleAttend = async () => {
     if (!user) return setShowLoginPrompt(true);
-    
+
     setRsvpLoading(true);
     try {
-      const row = { 
-        event_id: id, 
-        user_id: user.id, 
-        attendance_status: 'going' 
+      const row = {
+        event_id: id,
+        user_id: user.id,
+        attendance_status: 'going'
       };
-      
+
       const { error } = await supabase
         .from('event_attendees')
         .upsert(row, { onConflict: 'event_id,user_id' });
-        
+
       if (error) throw error;
       await upsertVolunteerRecord('going', volunteerInterest);
-      
+
       setShowRsvpSuccess(true);
       await refetchRsvp();
-      
+
       // Send RSVP confirmation email
       try {
         if (user?.email && event) {
@@ -431,7 +433,7 @@ const EventDetail = () => {
       setRsvpLoading(false);
     }
   };
-  
+
   // Capacity check helper
   const checkCapacity = async () => {
     if (!event?.max_attendees) return true; // no limit
@@ -450,17 +452,17 @@ const EventDetail = () => {
   // Update RSVP status
   const updateRsvpStatus = async (status) => {
     if (!user) return setShowLoginPrompt(true);
-    
+
     if (!isApproved && status === 'going') {
       setError('Your account is pending approval. You can browse events but cannot register until approved.');
       return;
     }
-    
+
     if (status === 'going' && eventEnded) {
       setError('This event has already ended. Registration is closed.');
       return;
     }
-    
+
     if (status === 'going') {
       const hasCapacity = await checkCapacity();
       if (!hasCapacity) {
@@ -468,17 +470,17 @@ const EventDetail = () => {
         return;
       }
     }
-    
+
     setRsvpLoading(true);
     try {
       if (status === 'going') {
         const { error } = await supabase
           .from('event_attendees')
           .upsert(
-            { 
-              event_id: id, 
-              user_id: user.id, 
-              attendance_status: 'going' 
+            {
+              event_id: id,
+              user_id: user.id,
+              attendance_status: 'going'
             },
             { onConflict: 'event_id,user_id' }
           );
@@ -594,16 +596,17 @@ const EventDetail = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
     if (!user) return setShowLoginPrompt(true);
-    
+
     // Don't submit if no rating is provided
     if (!feedbackRating) {
       setError('Please provide a rating before submitting feedback.');
       return;
     }
-    
+
     setRsvpLoading(true);
     try {
       const payload = {
@@ -612,7 +615,7 @@ const EventDetail = () => {
         rating: Math.round(Number(feedbackRating)),
         comments: feedbackComment,
       };
-      
+
       // Upsert fallback when unique constraint may be missing on (event_id,user_id)
       const { data: existing, error: selErr } = await supabase
         .from('event_feedback')
@@ -633,16 +636,16 @@ const EventDetail = () => {
           .insert(payload);
         if (insErr) throw insErr;
       }
-      
+
       // Reset form and show success state
       if (!isMountedRef.current) return;
       setFeedbackSubmitted(true);
       setFeedbackRating(0);
       setFeedbackComment('');
-      
+
       // Refresh feedback data
       await refetchFeedback();
-      
+
       // Send feedback notification to organizer
       try {
         if (event?.organizer_email || organizer?.email) {
@@ -659,7 +662,7 @@ const EventDetail = () => {
       } catch (emailErr) {
         logger.warn('Failed to send feedback notification email:', emailErr);
       }
-      
+
     } catch (err) {
       logger.error('Error submitting feedback:', err?.message || err, err);
       const msg = String(err?.message || '');
@@ -677,9 +680,10 @@ const EventDetail = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const submitFeedback = async ({ rating, comment }) => {
     if (!user) return setShowLoginPrompt(true);
-    
+
     setRsvpLoading(true);
     try {
       const payload = {
@@ -688,7 +692,7 @@ const EventDetail = () => {
         rating: Math.round(Number(rating)),
         comments: comment,
       };
-      
+
       const { data: existing2, error: selErr2 } = await supabase
         .from('event_feedback')
         .select('id')
@@ -708,7 +712,7 @@ const EventDetail = () => {
           .insert(payload);
         if (insErr2) throw insErr2;
       }
-      
+
       if (!isMountedRef.current) return;
       setFeedbackSubmitted(true);
       await refetchFeedback();
@@ -942,20 +946,20 @@ const EventDetail = () => {
                       <div className="flex items-center justify-center text-green-600 font-semibold mb-2">
                         <CheckCircle className="w-5 h-5 mr-2"/> You are going!
                       </div>
-                      <button 
+                      <button
                         data-testid="event-cancel-rsvp-button"
-                        onClick={handleRsvp('not_going')} 
-                        disabled={rsvpLoading} 
+                        onClick={handleRsvp('not_going')}
+                        disabled={rsvpLoading}
                         className="text-sm text-red-500 hover:underline"
                       >
                         Cancel registration
                       </button>
                     </div>
                   ) : (
-                    <button 
+                    <button
                       data-testid="event-rsvp-button"
-                      onClick={handleRsvp('going')} 
-                      disabled={rsvpLoading || eventStarted || isAtCapacity} 
+                      onClick={handleRsvp('going')}
+                      disabled={rsvpLoading || eventStarted || isAtCapacity}
                       className="inline-flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {rsvpLoading ? 'Processing...' : isAtCapacity ? 'Event Full' : 'Attend Event'}

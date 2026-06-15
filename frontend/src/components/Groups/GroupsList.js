@@ -29,28 +29,30 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
   const isCreator = group.created_by === currentUserId;
   const formattedDate = new Date(group.created_at).toLocaleDateString();
   const showModeration = isCreator || canManageAllGroups;
-  
+
   // Use centralized status helper
   const groupStatus = getGroupStatus(group);
+  // eslint-disable-next-line no-unused-vars
   const isApproved = groupStatus.isApproved;
   const isPrivate = group.is_private === true;
   const isSiteAdmin = !!canManageAllGroups;
-  
+
   // Alumni-only: check DB column first, fall back to tag
-  const isAlumniOnlyGroup = group.alumni_only === true || 
+  const isAlumniOnlyGroup = group.alumni_only === true ||
     (Array.isArray(group.tags) && group.tags.some((tag) => String(tag).toLowerCase() === 'alumni-only'));
-  
+
   // Use centralized join check
   const joinCheck = canJoinGroup(group, userRole, isMember);
   const showManage = (isGroupAdmin || isSiteAdmin) && !group.is_archived;
+  // eslint-disable-next-line no-unused-vars
   const employer = isEmployer(userRole);
-  
+
   // Determine membership state for CTA using centralized logic
   let membershipState = 'none'; // none | joined | pending | manage
   let ctaLabel = '';
   let ctaClass = '';
   let ctaDisabled = false;
-  
+
   // P1: Increased text size from text-xs to text-sm for better accessibility
   if (isMember) {
     if (showManage) {
@@ -93,7 +95,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
     ctaLabel = 'Join';
     ctaClass = 'text-sm px-3 py-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1';
   }
-  
+
   // Build avatar image src: prefer stored public URL; otherwise fetch a signed URL
   useEffect(() => {
     const build = async () => {
@@ -142,8 +144,8 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
         {group.tags && group.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
             {group.tags.slice(0, 3).map((tag, index) => (
-              <span 
-                key={index} 
+              <span
+                key={index}
                 className="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-full"
               >
                 {tag}
@@ -154,7 +156,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
             )}
           </div>
         )}
-        
+
         <div className="flex items-center justify-between text-xs text-gray-500 border-t pt-3">
           <div className="flex items-center">
             <Users className="w-3 h-3 mr-1" />
@@ -183,7 +185,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
               </span>
             )}
             {showModeration && !groupStatus.isActive && (
-              <span 
+              <span
                 className={`px-2 py-1 rounded-full ${
                   groupStatus.statusColor === 'green' ? 'bg-green-100 text-green-700' :
                   groupStatus.statusColor === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
@@ -197,16 +199,16 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
             )}
           </div>
         </div>
-        
+
         <div className="mt-3 flex justify-between items-center">
           <span className="text-xs text-gray-500 flex items-center">
             <Calendar className="w-3 h-3 mr-1" />
             {formattedDate}
           </span>
-          
+
           {/* Single unified CTA */}
           {membershipState === 'manage' ? (
-            <Link 
+            <Link
               to={`/groups/${group.id}/manage`}
               className={ctaClass}
               aria-label={`Manage ${group.name}`}
@@ -239,7 +241,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
 };
 
 const GroupsList = () => {
-  const { user, isAdmin, hasPermission, profile, userRole, isBlocked } = useAuth();
+  const { user, isAdmin, hasPermission, userRole, isBlocked } = useAuth();
   const { isApproved: isUserApproved } = useApproval();
   // P2: Store raw fetched groups separately so errors don't clear existing data
   const [allFetchedGroups, setAllFetchedGroups] = useState([]);
@@ -251,14 +253,14 @@ const GroupsList = () => {
   const [feedbackMessage, setFeedbackMessage] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all', 'joined', 'created' (used primarily by My Groups CTA)
-  const [page, setPage] = useState(1);
+  const [,] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const itemsPerPage = 12;
   const [myGroups, setMyGroups] = useState([]);
   const [sortDirection, setSortDirection] = useState('asc'); // 'asc' | 'desc' alphabetical
   // Check if user can manage all groups (admin privilege)
   const canManageAllGroups = isAdmin || hasPermission('manage:all_groups');
-  
+
   // P0: Ref for aria-live announcements
   const liveRegionRef = useRef(null);
   const isMountedRef = useRef(true);
@@ -270,13 +272,13 @@ const GroupsList = () => {
       isMountedRef.current = false;
     };
   }, []);
-  
+
   // P0: Client-side filtering on allFetchedGroups using search, membership filter, and alphabetical sort
   const userMembershipSet = useMemo(() => new Set(userMemberships || []), [userMemberships]);
 
   const filteredGroups = useMemo(() => {
     let result = [...allFetchedGroups];
-    
+
     // Apply membership filter (joined/created)
     if (user && filter !== 'all') {
       if (filter === 'joined') {
@@ -285,7 +287,7 @@ const GroupsList = () => {
         result = result.filter(group => group.created_by === user.id);
       }
     }
-    
+
     // P0 FIX: Apply search query filter on name and description
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
@@ -295,7 +297,7 @@ const GroupsList = () => {
         return name.includes(query) || description.includes(query);
       });
     }
-    
+
     // Sort alphabetically by group name (A–Z or Z–A)
     result = [...result].sort((a, b) => {
       const nameA = (a.name || '').toLowerCase();
@@ -305,13 +307,13 @@ const GroupsList = () => {
         ? nameA.localeCompare(nameB)
         : nameB.localeCompare(nameA);
     });
-    
+
     return result;
   }, [allFetchedGroups, user, filter, searchQuery, sortDirection, userMembershipSet]);
-  
+
   // Derive groups from filteredGroups for backward compatibility
   const groups = filteredGroups;
-  
+
   // P1 FIX: Remove searchQuery from useEffect deps - filtering is now client-side via useMemo
   // This prevents re-fetch + skeleton jitter on every keystroke
   useEffect(() => {
@@ -358,7 +360,7 @@ const GroupsList = () => {
         setAllFetchedGroups(data || []);
         setHasMore((data || []).length >= itemsPerPage);
         setError(null); // Clear error only on success
-        
+
         // Extract "My Groups" for top strip from raw data
         if (user && data && data.length > 0) {
           const mine = data.filter(g => g.is_member === true).slice(0, 3);
@@ -368,7 +370,7 @@ const GroupsList = () => {
         } else if (isMountedRef.current) {
           setMyGroups([]);
         }
-        
+
         // If user is logged in, identify their group memberships via is_member flag
         if (user) {
           const memberships = (data || [])
@@ -397,7 +399,7 @@ const GroupsList = () => {
         const errorMsg = /JSON object requested, multiple \(or no\) rows returned/i.test(msg)
           ? 'Some groups may be hidden right now due to policy changes. Please try again later.'
           : 'Failed to load groups. Please try again.';
-        
+
         if (allFetchedGroups.length === 0) {
           if (isMountedRef.current) {
             setError(errorMsg);
@@ -437,7 +439,7 @@ const GroupsList = () => {
       if (isMember) {
         // Leave group via secure RPC (DB enforces last-admin guard)
         await leaveGroupRpc(groupId);
-        
+
         if (isMountedRef.current) {
           setUserMemberships(prev => prev.filter(id => id !== groupId));
           setMembershipMap(prev => {
@@ -625,7 +627,7 @@ const GroupsList = () => {
       >
         {feedbackMessage?.text}
       </div>
-      
+
       {/* P0/P2: Inline feedback banner (non-blocking) */}
       {feedbackMessage && (
         <div
@@ -648,7 +650,7 @@ const GroupsList = () => {
           </button>
         </div>
       )}
-      
+
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-800 mb-4 md:mb-0">Networking Groups/Chapters</h1>
         {user && canCreateGroup(userRole) && !isBlocked && (
@@ -767,7 +769,7 @@ const GroupsList = () => {
           {sortDirection === 'desc' && ' sorted Z to A'}
         </div>
       )}
-      
+
       {/* Groups grid */}
       {loading ? (
         <GroupsLoadingSpinner />
@@ -777,9 +779,9 @@ const GroupsList = () => {
           displayedGroups.map(group => {
             const mm = membershipMap[group.id] || { isMember: group.is_member === true || userMembershipSet.has(group.id), isAdmin: false, isPending: false };
             return (
-              <GroupCard 
-                key={group.id} 
-                group={group} 
+              <GroupCard
+                key={group.id}
+                group={group}
                 isMember={!!mm.isMember}
                 isGroupAdmin={!!mm.isAdmin}
                 hasPendingRequest={!!mm.isPending}

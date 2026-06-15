@@ -15,18 +15,18 @@ const AuthCallback = () => {
         // Ensure session/JWT is fresh to avoid timing issues
         try { await supabase.auth.refreshSession(); } catch (e) { /* ignore refresh errors */ }
         const { data, error } = await supabase.auth.getSession();
-        
+
         if (error) throw error;
-        
+
         if (data?.session) {
           // Directly route to dashboard; onboarding retired
           navigate('/dashboard', { replace: true });
         } else {
           // No session, redirect to login
-          navigate('/login', { 
-            state: { 
-              message: 'Authentication failed. Please try logging in again.' 
-            } 
+          navigate('/login', {
+            state: {
+              message: 'Authentication failed. Please try logging in again.'
+            }
           });
         }
       } catch (err) {

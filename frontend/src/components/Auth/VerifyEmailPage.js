@@ -35,7 +35,7 @@ const VerifyEmailPage = () => {
 
   const handleResendEmail = async () => {
     if (!email || resendLoading) return;
-    
+
     setResendLoading(true);
     try {
       const { error } = await supabase.auth.resend({
@@ -61,9 +61,9 @@ const VerifyEmailPage = () => {
     try {
       // Check if user has verified their email by attempting to get session
       const { data: { session }, error } = await supabase.auth.getSession();
-      
+
       if (error) throw error;
-      
+
       if (session?.user?.email_confirmed_at) {
         // Email is verified, redirect to pending approval page
         navigate('/pending-approval', { replace: true });
@@ -89,11 +89,11 @@ const VerifyEmailPage = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
           Verify Your Email
         </h2>
-        
+
         <p className="mb-4 text-gray-600">
           We've sent a verification email to:
         </p>
-        
+
         {email ? (
           <p className="mb-6 text-lg font-medium text-ocean-700 bg-ocean-50 py-2 px-4 rounded-lg">
             {email}
@@ -143,10 +143,10 @@ const VerifyEmailPage = () => {
               className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
             >
               <ArrowPathIcon className={`w-4 h-4 ${resendLoading ? 'animate-spin' : ''}`} />
-              {resent && countdown > 0 
-                ? `Resend in ${countdown}s` 
-                : resendLoading 
-                  ? 'Sending...' 
+              {resent && countdown > 0
+                ? `Resend in ${countdown}s`
+                : resendLoading
+                  ? 'Sending...'
                   : 'Resend Email'
               }
             </button>

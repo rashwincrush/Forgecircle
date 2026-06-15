@@ -1,4 +1,5 @@
 import React from 'react';
+import Onboarding from './Onboarding';
 
 // Mock ESM-only react-router-dom for CRA Jest (virtual to avoid module resolution)
 jest.mock(
@@ -21,8 +22,6 @@ jest.mock('../../utils/supabase', () => ({
 
 // Mock LoadingSpinner to a no-op component
 jest.mock('../common/LoadingSpinner', () => () => null);
-
-import Onboarding from './Onboarding';
 
 describe.skip('Onboarding smoke', () => {
   test('can create React element without crashing', () => {

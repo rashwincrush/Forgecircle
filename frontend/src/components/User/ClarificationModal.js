@@ -11,16 +11,16 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
 
   const handleSubmit = async () => {
     if (!clarification.trim()) return;
-    
+
     setIsSubmitting(true);
     try {
       // 1. Store the clarification
       const { data: profileData, error: profileError } = await supabase.auth.getUser();
-      
+
       if (profileError) throw profileError;
-      
+
       const userId = profileData.user.id;
-      
+
       // Skip updating the profile for now until we confirm the schema
       // Instead, store the clarification in localStorage temporarily
       const clarifications = JSON.parse(localStorage.getItem('userClarifications') || '{}');
@@ -29,15 +29,15 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
         date: new Date().toISOString()
       };
       localStorage.setItem('userClarifications', JSON.stringify(clarifications));
-      
+
       // 2. Create notifications for all admin users
       const { data: adminUsers, error: adminError } = await supabase
         .from('profiles')
         .select('id')
         .or('role.eq.admin,role.eq.super_admin');
-        
+
       if (adminError) throw adminError;
-      
+
       // Create a notification for each admin
       if (adminUsers && adminUsers.length > 0) {
         const notificationPromises = adminUsers.map(admin => {
@@ -53,10 +53,10 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
               created_at: new Date().toISOString()
             });
         });
-        
+
         await Promise.all(notificationPromises);
       }
-      
+
       toast.success('Your clarification has been submitted successfully');
       setClarification('');
       onClose();
@@ -104,17 +104,17 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
                     <XMarkIcon className="h-5 w-5" />
                   </button>
                 </Dialog.Title>
-                
+
                 <div className="mt-4">
                   <div className="bg-red-50 p-4 rounded-md mb-4">
                     <p className="text-sm text-red-700 font-medium">Rejection Reason:</p>
                     <p className="text-sm text-red-600 mt-1">{rejectionReason || 'No reason provided by the administrator.'}</p>
                   </div>
-                  
+
                   <p className="text-sm text-gray-500 mb-2">
                     If you believe this is a mistake or would like to provide additional information, you can submit a clarification below:
                   </p>
-                  
+
                   <div className="mt-2">
                     <textarea
                       className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:border-ocean-500"

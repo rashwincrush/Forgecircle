@@ -18,7 +18,7 @@ export default function MentorRegistrationForm() {
   const [success, setSuccess] = useState(false);
   const [isExistingMentor, setIsExistingMentor] = useState(false);
   const subscriptionRef = useRef(null); // Store subscription to avoid duplicate listeners
-  
+
   // Check if user is already a mentor and fetch their data if they are
   useEffect(() => {
     const checkMentorStatus = async () => {
@@ -28,24 +28,24 @@ export default function MentorRegistrationForm() {
           setLoading(false);
           return;
         }
-        
+
         // Clean up any existing subscription
         if (subscriptionRef.current) {
           subscriptionRef.current.unsubscribe();
           subscriptionRef.current = null;
         }
-        
+
         // Fetch mentor data
         const { data, error } = await supabase
           .from('mentors')
           .select('*')
           .eq('user_id', user.id)
           .single();
-          
+
         if (error && error.code !== 'PGRST116') { // PGRST116 is not found error
           throw error;
         }
-        
+
         if (data) {
           setIsExistingMentor(true);
           // Pre-fill form with existing data
@@ -56,7 +56,7 @@ export default function MentorRegistrationForm() {
             mentoring_experience_years: data.mentoring_experience_years || '',
             mentoring_statement: data.mentoring_statement || '',
             max_mentees: data.max_mentees || '',
-            session_details: data.session_details || '' 
+            session_details: data.session_details || ''
           });
         }
       } catch (err) {
@@ -66,9 +66,9 @@ export default function MentorRegistrationForm() {
         setLoading(false);
       }
     };
-    
+
     checkMentorStatus();
-    
+
     // Cleanup subscription when component unmounts
     return () => {
       if (subscriptionRef.current) {
@@ -90,13 +90,13 @@ export default function MentorRegistrationForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         throw new Error('User not authenticated');
       }
-      
+
       const { error } = await supabase
         .from('mentors')
         .upsert([
@@ -105,7 +105,7 @@ export default function MentorRegistrationForm() {
             ...formData
           }
         ]);
-        
+
       if (error) throw error;
       setSuccess(true);
     } catch (error) {
@@ -123,7 +123,7 @@ export default function MentorRegistrationForm() {
       </div>
     );
   }
-  
+
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">
@@ -149,7 +149,7 @@ export default function MentorRegistrationForm() {
               required
             />
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="areas_of_expertise">
               Areas of Expertise
@@ -164,7 +164,7 @@ export default function MentorRegistrationForm() {
               required
             ></textarea>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="mentoring_preferences">
               Mentoring Preferences (communication, format, duration)
@@ -179,7 +179,7 @@ export default function MentorRegistrationForm() {
               required
             ></textarea>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="mentoring_experience_years">
               Mentoring Experience (years)
@@ -194,7 +194,7 @@ export default function MentorRegistrationForm() {
               required
             />
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="mentoring_statement">
               Brief Mentoring Statement
@@ -209,7 +209,7 @@ export default function MentorRegistrationForm() {
               required
             ></textarea>
           </div>
-          
+
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="max_mentees">
               Maximum Number of Mentees
@@ -224,7 +224,7 @@ export default function MentorRegistrationForm() {
               required
             />
           </div>
-          
+
           {/* Communication details for mentees section */}
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="session_details">
@@ -241,13 +241,13 @@ export default function MentorRegistrationForm() {
             ></textarea>
             <p className="text-sm text-gray-600 mt-1">This information will be visible to approved mentees.</p>
           </div>
-          
+
           {error && (
             <div className="mb-4 text-red-500">
               {error}
             </div>
           )}
-          
+
           <button
             type="submit"
             className="w-full bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-200"

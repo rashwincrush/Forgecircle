@@ -30,7 +30,7 @@ export default function FindMentorsPage() {
   async function fetchMentors() {
     try {
       setLoading(true);
-      
+
       // Use RPC for personalized mentor list
       const { data, error } = await supabase.rpc('get_mentors_for_current_mentee', {
         p_limit: 50,
@@ -196,7 +196,7 @@ export default function FindMentorsPage() {
                 <div className="flex items-start gap-4">
                   <img
                     src={mentor.avatar_url || '/default-avatar.svg'}
-                    alt={`${mentor.full_name}'s profile picture`}
+                    alt={mentor.full_name ? `${mentor.full_name}'s profile picture` : 'Mentor avatar'}
                     className="w-12 h-12 rounded-full object-cover"
                   />
                   <div className="flex-1 min-w-0">

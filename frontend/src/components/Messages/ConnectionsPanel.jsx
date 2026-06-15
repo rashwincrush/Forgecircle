@@ -64,7 +64,7 @@ function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact }) {
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onCancel}>
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Disconnect from {name}?</h3>
-        
+
         {impact && (
           <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <p className="text-sm font-medium text-yellow-800 mb-2">⚠️ This will affect:</p>
@@ -77,11 +77,11 @@ function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact }) {
             </ul>
           </div>
         )}
-        
+
         <p className="text-sm text-gray-600 mb-6">
           You can reconnect later by sending a new connection request.
         </p>
-        
+
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
@@ -123,7 +123,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
     setCheckingImpact(true);
     try {
       const impact = { mentorships: 0, applications: 0, events: 0, messages: 0 };
-      
+
       // Check active mentorship relationships
       const { data: mentorships } = await supabase
         .from('mentorship_relationships')
@@ -131,7 +131,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
         .or(`and(mentor_id.eq.${currentUserId},mentee_id.eq.${peerId}),and(mentor_id.eq.${peerId},mentee_id.eq.${currentUserId})`)
         .in('status', ['active']);
       impact.mentorships = (mentorships || []).length;
-      
+
       // Check job applications
       const { data: apps } = await supabase
         .from('job_applications')
@@ -139,7 +139,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
         .or(`and(applicant_id.eq.${currentUserId},job_id.posted_by.eq.${peerId}),and(applicant_id.eq.${peerId},job_id.posted_by.eq.${currentUserId})`)
         .in('status', ['submitted', 'under_review', 'interviewing']);
       impact.applications = (apps || []).length;
-      
+
       // Check upcoming events (next 30 days)
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + 30);
@@ -150,7 +150,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
         .gte('event_id.date', new Date().toISOString())
         .lte('event_id.date', futureDate.toISOString());
       impact.events = (events || []).length;
-      
+
       // Check message count in DM thread via canonical DM helpers
       const threads = await fetchMyThreads();
       const thread = (threads || []).find((t) => String(t.other_user_id) === String(peerId));
@@ -158,7 +158,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
         const msgs = await fetchThreadMessages(thread.thread_id);
         impact.messages = Array.isArray(msgs) ? msgs.length : 0;
       }
-      
+
       return impact;
     } catch (error) {
       logger.error('Error checking disconnect impact:', error);
@@ -178,10 +178,10 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
     if (disconnectTarget) {
       try {
         await actions.disconnect(disconnectTarget.id);
-        
+
         // Set 24h cooldown
         setDisconnectCooldown(disconnectTarget.id);
-        
+
         // Log activity
         try {
           await logActivity({
@@ -198,7 +198,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
         } catch (logErr) {
           logger.warn('Failed to log disconnect activity:', logErr);
         }
-        
+
         toast.success('Connection removed (logged in activity history)');
       } catch (err) {
         logger.error('Disconnect failed:', err);
@@ -243,7 +243,7 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
       ) : (
         <div className="text-sm text-gray-500">{emptyText[active]}</div>
       ))}
-      
+
       {disconnectTarget && (
         <DisconnectConfirmDialog
           peer={disconnectTarget}

@@ -1,6 +1,6 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
@@ -14,8 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const TwoFactorAuth = () => {
-  const { user, updateProfile } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [setupMode, setSetupMode] = useState(false);
   const [verifyMode, setVerifyMode] = useState(false);
@@ -29,20 +28,21 @@ const TwoFactorAuth = () => {
 
   useEffect(() => {
     checkTwoFactorStatus();
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]); // checkTwoFactorStatus defined in component body, stable
 
   const checkTwoFactorStatus = async () => {
     if (!user) return;
-    
+
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('two_factor_enabled')
         .eq('id', user.id)
         .single();
-      
+
       if (error) throw error;
-      
+
       setIs2FAEnabled(data?.two_factor_enabled || false);
     } catch (err) {
       logger.error('Error checking 2FA status:', err);
@@ -52,16 +52,16 @@ const TwoFactorAuth = () => {
   const setupTwoFactor = async () => {
     setLoading(true);
     setError('');
-    
+
     try {
       // In a real implementation, this would call a backend endpoint to generate a secret
       // For demo purposes, we'll simulate this with a frontend call
       const { data, error } = await supabase.functions.invoke('generate-2fa-secret', {
         body: { user_id: user.id }
       });
-      
+
       if (error) throw error;
-      
+
       setSecret(data.secret);
       setQrCode(data.qrCodeUrl);
       setSetupMode(true);
@@ -79,51 +79,51 @@ const TwoFactorAuth = () => {
       setError('Please enter a valid 6-digit verification code');
       return;
     }
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       // Verify the code with the backend
       const { data, error } = await supabase.functions.invoke('verify-2fa-code', {
-        body: { 
+        body: {
           user_id: user.id,
           secret: secret,
-          token: verificationCode 
+          token: verificationCode
         }
       });
-      
+
       if (error) throw error;
-      
+
       if (!data.valid) {
         setError('Invalid verification code. Please try again.');
         return;
       }
-      
+
       // Generate recovery keys
       const { data: recoveryData, error: recoveryError } = await supabase.functions.invoke('generate-recovery-keys', {
         body: { user_id: user.id }
       });
-      
+
       if (recoveryError) throw recoveryError;
-      
+
       // Update user profile to enable 2FA
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ 
+        .update({
           two_factor_enabled: true,
           two_factor_secret: data.encryptedSecret
         })
         .eq('id', user.id);
-      
+
       if (updateError) throw updateError;
-      
+
       setRecoveryKeys(recoveryData.keys);
       setShowRecoveryKeys(true);
       setIs2FAEnabled(true);
       setSetupMode(false);
       setVerifyMode(false);
-      
+
       toast.success('Two-factor authentication has been enabled!');
     } catch (err) {
       logger.error('Error verifying 2FA:', err);
@@ -145,42 +145,42 @@ const TwoFactorAuth = () => {
       setError('Please enter a valid 6-digit verification code');
       return;
     }
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       // Verify the code with the backend
       const { data, error } = await supabase.functions.invoke('verify-2fa-code', {
-        body: { 
+        body: {
           user_id: user.id,
           token: verificationCode,
           verify_only: true
         }
       });
-      
+
       if (error) throw error;
-      
+
       if (!data.valid) {
         setError('Invalid verification code. Please try again.');
         return;
       }
-      
+
       // Update user profile to disable 2FA
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ 
+        .update({
           two_factor_enabled: false,
           two_factor_secret: null
         })
         .eq('id', user.id);
-      
+
       if (updateError) throw updateError;
-      
+
       setIs2FAEnabled(false);
       setVerifyMode(false);
       setVerificationCode('');
-      
+
       toast.success('Two-factor authentication has been disabled.');
     } catch (err) {
       logger.error('Error disabling 2FA:', err);
@@ -219,7 +219,7 @@ const TwoFactorAuth = () => {
       <div className="mb-6 p-4 bg-gray-50 rounded-md">
         <h3 className="text-lg font-medium text-gray-800 mb-2">What is Two-Factor Authentication?</h3>
         <p className="text-gray-600">
-          Two-factor authentication adds an extra layer of security to your account. In addition to your password, 
+          Two-factor authentication adds an extra layer of security to your account. In addition to your password,
           you'll need to enter a verification code from an authenticator app on your phone when signing in.
         </p>
       </div>

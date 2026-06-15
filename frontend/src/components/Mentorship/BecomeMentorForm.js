@@ -69,6 +69,7 @@ const BecomeMentorForm = () => {
     if (user) {
       checkExistingMentor();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const checkExistingMentor = async () => {
@@ -192,6 +193,7 @@ const BecomeMentorForm = () => {
 
     try {
       // Use secure RPC: create_or_update_mentor_profile
+      // eslint-disable-next-line no-unused-vars
       const { data, error } = await supabase.rpc('create_or_update_mentor_profile', {
         p_expertise: formData.expertise || [],
         p_mentoring_statement: formData.mentoring_statement || null,
@@ -232,11 +234,11 @@ const BecomeMentorForm = () => {
           {existingMentor ? 'Update Mentor Profile' : 'Become a Mentor'}
         </h1>
         <p className="text-gray-600 mb-6">
-          {existingMentor ? 
-            'Update your mentorship details below' : 
+          {existingMentor ?
+            'Update your mentorship details below' :
             'Share your expertise and help fellow alumni advance their careers'}
         </p>
-        
+
         {existingMentor?.status === 'pending' && (
           <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
             <div className="flex items-center">

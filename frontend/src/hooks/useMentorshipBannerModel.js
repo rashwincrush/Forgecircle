@@ -5,7 +5,7 @@ import { MENTORSHIP_COPY } from '../constants/mentorshipCopy';
 /**
  * Computes which banners to show based on mentorship role/status.
  * Returns an ordered list of banner configurations (max 2).
- * 
+ *
  * @returns {Array<Object>} Array of banner configs
  * @property {string} variant - 'info' | 'success' | 'warning' | 'danger'
  * @property {string} role - 'mentee' | 'mentor' | 'both'
@@ -16,10 +16,10 @@ import { MENTORSHIP_COPY } from '../constants/mentorshipCopy';
  */
 export function useMentorshipBannerModel() {
   const roleContext = useMentorshipRoleContext();
-  
+
   return useMemo(() => {
     const banners = [];
-    
+
     const {
       isMenteeApproved,
       hasMentorProfile,
@@ -31,7 +31,7 @@ export function useMentorshipBannerModel() {
       mentorCurrentMentees,
       isStudent,
     } = roleContext;
-    
+
     // Mentee banners
     if (!isMenteeApproved) {
       const copy = MENTORSHIP_COPY.banners.mentee.unapprovedProfile;
@@ -85,7 +85,7 @@ export function useMentorshipBannerModel() {
         });
       }
     }
-    
+
     // Mentor banners (skip entirely for students)
     if (!isStudent) {
       if (!hasMentorProfile && isMenteeApproved) {
@@ -127,11 +127,11 @@ export function useMentorshipBannerModel() {
             },
           });
         } else if (mentorStatus === 'approved') {
-          const atCapacity = 
-            mentorCapacity && 
-            mentorCurrentMentees && 
+          const atCapacity =
+            mentorCapacity &&
+            mentorCurrentMentees &&
             mentorCurrentMentees >= mentorCapacity;
-          
+
           if (atCapacity) {
             const copy = MENTORSHIP_COPY.banners.mentor.approvedAtCapacity;
             banners.push({
@@ -160,7 +160,7 @@ export function useMentorshipBannerModel() {
         }
       }
     }
-    
+
     // Limit to 2 banners max (one mentee, one mentor)
     return banners.slice(0, 2);
   }, [roleContext]);

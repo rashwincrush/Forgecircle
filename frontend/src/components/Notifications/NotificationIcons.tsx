@@ -1,4 +1,4 @@
-import { BellIcon, UserGroupIcon, EnvelopeIcon, CalendarIcon, BriefcaseIcon, ClipboardDocumentCheckIcon, AcademicCapIcon, UsersIcon, ExclamationTriangleIcon, UserIcon, CheckCircleIcon, ClockIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { BellIcon, UserGroupIcon, EnvelopeIcon, CalendarIcon, BriefcaseIcon, ClipboardDocumentCheckIcon, AcademicCapIcon, UsersIcon, ExclamationTriangleIcon, UserIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 export const iconForType = (type: string, metadata?: Record<string, any>) => {
   switch (type) {

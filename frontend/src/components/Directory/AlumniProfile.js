@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
+import {
   MapPinIcon,
   BriefcaseIcon,
   AcademicCapIcon,
@@ -56,7 +56,7 @@ const AlumniProfile = () => {
   const { avatarUrl } = useAvatar(id, { useSignedUrl: true, autoFetch: !!id });
   // Load public achievements for this profile via RPC (works for any viewer)
   const { achievements: achievementsList = [], isLoading: achievementsLoading } = useProfileAchievements(id);
-  
+
   useEffect(() => {
     const getCurrentUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -276,7 +276,8 @@ const AlumniProfile = () => {
     };
 
     fetchAlumnusData();
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // intentionally omitting jobId — job is independent fetch
 
   // Compute degree/department labels from catalog (or fallback to existing) whenever data changes
   useEffect(() => {
@@ -330,13 +331,14 @@ const AlumniProfile = () => {
     }
 
     setAlumnus(prev => prev ? { ...prev, degreeLabel: degreeLabel || prev.degreeLabel, departmentLabel: departmentLabel || prev.departmentLabel } : prev);
-  }, [alumnus?.id, alumnus?.degree_code, alumnus?.department_id, alumnus?.education, alumnus?.degreeLabel, alumnus?.departmentLabel, alumnus?.degree_department, degrees, groups]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alumnus?.id, alumnus?.degree_code, alumnus?.department_id, alumnus?.education, alumnus?.degreeLabel, alumnus?.departmentLabel, alumnus?.degree_department, degrees, groups]); // intentionally omitting alumnus — derived from alumnus?.id
 
   const handleMessage = () => {
     if (!currentUser || !alumnus) return;
     navigate(`/messages?peer=${alumnus.id}`);
   };
-  
+
   // Close avatar lightbox on Escape key
   useEffect(() => {
     if (!isAvatarOpen) return;
@@ -352,7 +354,7 @@ const AlumniProfile = () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isAvatarOpen]);
-  
+
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto p-6 text-center">
@@ -361,16 +363,16 @@ const AlumniProfile = () => {
       </div>
     );
   }
-  
+
   if (error) {
     return (
       <div className="max-w-4xl mx-auto p-6 text-center">
         <div className="text-red-500 text-5xl mb-4" aria-hidden="true">⚠️</div>
         <h2 className="text-xl font-semibold text-slate-900 mb-2">Profile Not Found</h2>
         <p className="text-slate-600 mb-6">{error}</p>
-        <button 
+        <button
           type="button"
-          onClick={() => navigate('/directory')} 
+          onClick={() => navigate('/directory')}
           className="btn-ocean px-6 py-2.5 min-h-[44px] rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
         >
           Back to Directory
@@ -378,16 +380,16 @@ const AlumniProfile = () => {
       </div>
     );
   }
-  
+
   if (!alumnus) {
     return (
       <div className="max-w-4xl mx-auto p-6 text-center">
         <div className="text-slate-500 text-5xl mb-4" aria-hidden="true">🔍</div>
         <h2 className="text-xl font-semibold text-slate-900 mb-2">Profile Not Available</h2>
         <p className="text-slate-600 mb-6">The requested alumni profile could not be found.</p>
-        <button 
+        <button
           type="button"
-          onClick={() => navigate('/directory')} 
+          onClick={() => navigate('/directory')}
           className="btn-ocean px-6 py-2.5 min-h-[44px] rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
         >
           Back to Directory

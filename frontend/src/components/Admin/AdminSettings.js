@@ -10,9 +10,9 @@ import ContentApproval from './ContentApproval';
 import CSVExport from './CSVExport';
 import AdminUsersPage from './users/AdminUsersPage';
 import { Link, useSearchParams } from 'react-router-dom';
-import { 
-  Cog6ToothIcon, 
-  ShieldCheckIcon, 
+import {
+  Cog6ToothIcon,
+  ShieldCheckIcon,
   UsersIcon,
   DocumentCheckIcon,
   ClipboardDocumentListIcon,
@@ -25,17 +25,18 @@ import AdminNewsPage from '../../pages/AdminNewsPage';
 import PermissionGate from '../PermissionGate';
 import SecurityCheck from './SecurityCheck';
 import MobileTabSheet from '../common/MobileTabSheet';
+import HealthDashboard from './HealthDashboard';
 
 // Reports component that includes CSV Export functionality and Feedback Report
 const Reports = () => {
-  const { getUserRole, hasPermission } = useAuth();
+  const { getUserRole } = useAuth();
   const userRole = getUserRole();
   const isSuperAdmin = userRole === 'super_admin';
 
   return (
     <div className="p-4">
       <h2 className="text-lg font-semibold mb-4">Reports & Data Management</h2>
-      
+
       {isSuperAdmin && (
         <div className="mb-6 bg-white shadow rounded-lg p-4 border border-indigo-100">
           <h3 className="text-md font-medium mb-4 flex items-center text-indigo-700">
@@ -45,15 +46,15 @@ const Reports = () => {
           <p className="mb-4 text-sm text-gray-600">
             View and manage feedback submitted by users across the platform. Monitor issues, feature requests, and improvement suggestions.
           </p>
-          <Link 
-            to="/admin/feedback" 
+          <Link
+            to="/admin/feedback"
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             View Feedback Reports
           </Link>
         </div>
       )}
-      
+
       <div className="mb-6 bg-white shadow rounded-lg p-4 border border-purple-100">
         <h3 className="text-md font-medium mb-4 flex items-center text-purple-700">
           <CircleStackIcon className="h-5 w-5 mr-2" />
@@ -62,8 +63,8 @@ const Reports = () => {
         <p className="mb-4 text-sm text-gray-600">
           Run data validation checks to identify integrity issues, duplicates, and inconsistencies across the platform.
         </p>
-        <Link 
-          to="/admin/data-tools" 
+        <Link
+          to="/admin/data-tools"
           className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
         >
           Open Data Tools
@@ -100,7 +101,7 @@ const SystemAdministration = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, first_name, last_name, email, role') 
+        .select('id, first_name, last_name, email, role')
         .or('role.eq.admin,role.eq.super_admin')
         .order('updated_at', { ascending: false });
       if (error) throw error;
@@ -148,7 +149,7 @@ const SystemAdministration = () => {
       toast.error('Please enter a valid email address');
       return;
     }
-    
+
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -156,13 +157,13 @@ const SystemAdministration = () => {
         .select('id, first_name, last_name, email, role')
         .ilike('email', targetEmail.trim())
         .single();
-        
+
       if (error) throw error;
       if (!data) {
         toast.error('No user found with that email');
         return;
       }
-      
+
       setSelectedUserForRoleChange(data);
       setShowConfirmation(true);
     } catch (err) {
@@ -175,6 +176,9 @@ const SystemAdministration = () => {
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
+      <div className="mb-6">
+        <HealthDashboard />
+      </div>
       <div className="bg-white rounded-xl shadow-md p-6 mb-6">
         <div className="flex items-center mb-4">
           <ShieldCheckIcon className="h-6 w-6 text-purple-700 mr-2" />
@@ -279,12 +283,11 @@ const SystemAdministration = () => {
 
 
 const AdminSettings = () => {
-  const { getUserRole, hasPermission, isAdminFn } = useAuth();
+  const { getUserRole, hasPermission } = useAuth();
   const userRole = getUserRole();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [searchParams] = useSearchParams();
   const isSuperAdmin = userRole === 'super_admin';
-  const isAdminLike = isAdminFn();
 
   // Define the consolidated tabs
   const tabs = [
@@ -369,7 +372,8 @@ const AdminSettings = () => {
         setSelectedIndex(idx);
       }
     }
-  }, []); // run once on mount only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run once on mount only — intentionally omitting availableTabs and searchParams
 
   return (
     <main id="main-content" className="space-y-6">

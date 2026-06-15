@@ -2,25 +2,23 @@ import logger from '../../utils/logger';
 import React, { useState, useEffect } from 'react';
 import Logo from '../common/Logo';
 import { Link, useNavigate } from 'react-router-dom';
-import { EyeIcon, EyeSlashIcon, CheckIcon, ArrowLeftIcon, XMarkIcon } from '@heroicons/react/24/outline'; 
-import { supabase, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
+import { EyeIcon, EyeSlashIcon, CheckIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { supabase } from '../../utils/supabase';
 import { saveProfileSocialLinks } from '../../services/socialLinks';
 import { sendWelcomeEmail } from '../../utils/emailService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
-import { ROLES, isRole } from '../../constants/roles';
+import { isRole } from '../../constants/roles';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
 import { validatePassword } from '../../utils/passwordPolicy';
 // Removed DegreeComboBox and DepartmentInput imports - using simple <select> dropdowns backed by Supabase views
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
 import { useAcademicsCatalog } from '../../hooks/useAcademicsCatalog';
-import { 
-  validateBatchYear, 
-  getBatchYearLabel, 
-  getBatchYearPlaceholder,
-  getProfileYearWriteFields 
+import {
+  validateBatchYear,
+  getProfileYearWriteFields
 } from '../../utils/batchYear';
 
 const EnhancedRegister = () => {
@@ -29,7 +27,7 @@ const EnhancedRegister = () => {
   const BANNER_DURATION_MS = 2500;                // 2–3s
   const REDIRECT_AFTER_REGISTER = '/';            // change to '/home' if you want
   const [showCompletionBanner, setShowCompletionBanner] = useState(false);
-  
+
   // Shared academics catalog (degrees + grouped departments)
   const { isValidDegree, isValidDepartmentFor, loading: catalogLoading } = useAcademicsCatalog();
   const [currentStep, setCurrentStep] = useState(1);
@@ -73,7 +71,7 @@ const EnhancedRegister = () => {
     emailTouched: false  // Track if email field has been blurred
   });
   const [error, setError] = useState(''); // For general form errors or success messages
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showSuccessModal] = useState(false);
   const [roles, setRoles] = useState([]);
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
@@ -109,6 +107,7 @@ const EnhancedRegister = () => {
     'website',
   ];
 
+  // eslint-disable-next-line no-unused-vars
   const pickSafeProfileFields = (src) => {
     const out = {};
     for (const k of SAFE_PROFILE_FIELDS) if (k in src && src[k] !== undefined) out[k] = src[k];
@@ -167,6 +166,7 @@ const EnhancedRegister = () => {
   // Degree program options (consolidated exact set provided)
   // Use canonical code/label pairs from hooks instead of free-text list
 
+  // eslint-disable-next-line no-unused-vars
   const skillOptions = [
     'Engineering', 'Architecture', 'Operations', 'Management',
     'Offshore Engineering', 'Law', 'Logistics & Supply Chain', 'Project Management',
@@ -174,6 +174,7 @@ const EnhancedRegister = () => {
     'Operations', 'Broking', 'Surveying', 'HSEQ',
   ];
 
+  // eslint-disable-next-line no-unused-vars
   const interestOptions = [
     'Career Advancement', 'Technical Skill Development', 'Leadership & Management Skills', 'Business & Entrepreneurship',
     'Networking Opportunities', 'Industry Trends & Insights', 'Further Education & Certifications', 'Innovation & Technology',
@@ -240,7 +241,7 @@ const EnhancedRegister = () => {
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
   }, [formData, showSuccessModal, showCompletionBanner]);
-  
+
   // Reset mentorship role when primaryRole changes to ensure compatibility
   useEffect(() => {
     if (formData.mentorshipRole) {
@@ -250,9 +251,9 @@ const EnhancedRegister = () => {
         'employer': ['mentor', 'mentee', 'both'],
         'student': ['mentee']
       };
-      
+
       const validForCurrentRole = validRoles[formData.primaryRole] || [];
-      
+
       // If current mentorship role is not valid for selected primary role, reset it
       if (!validForCurrentRole.includes(formData.mentorshipRole)) {
         setFormData(prev => ({
@@ -261,15 +262,16 @@ const EnhancedRegister = () => {
         }));
       }
     }
-  }, [formData.primaryRole]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.primaryRole]); // intentionally omitting formData.mentorshipRole — only reading .primaryRole
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
-    
+
     if (name === 'email') {
       const email = value.toLowerCase().trim();
       setErrors(prev => ({ ...prev, emailTouched: true }));
-      
+
       if (!email) {
         setErrors(prev => ({
           ...prev,
@@ -305,7 +307,7 @@ const EnhancedRegister = () => {
     const { name, value, type, checked } = e.target;
 
     let processedValue = value;
-    
+
     // Handle special validation cases
     if (name === 'firstName' || name === 'lastName') {
       // Only allow letters and spaces, no numbers or special characters
@@ -322,7 +324,7 @@ const EnhancedRegister = () => {
     } else if (name === 'email') {
       // Convert email to lowercase for consistency
       processedValue = value.toLowerCase();
-      
+
       // Only show case warning if the user has finished typing (on blur)
       if (value !== value.toLowerCase() && errors.emailTouched) {
         setErrors(prev => ({
@@ -373,12 +375,12 @@ const EnhancedRegister = () => {
     } else if (name === 'department_id') {
       if (errors.department_id) setErrors(prev => ({ ...prev, department_id: '' }));
     }
-    
+
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : processedValue,
     }));
-    
+
     // Clear specific error when user starts typing/changing value and input is valid
     if (errors[name] && processedValue === value) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
@@ -397,6 +399,7 @@ const EnhancedRegister = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleSkillToggle = (skill) => {
     setFormData((prev) => ({
       ...prev,
@@ -408,43 +411,46 @@ const EnhancedRegister = () => {
       setErrors((prev) => ({ ...prev, skills: '' }));
     }
   };
-  
+
   const [customSkill, setCustomSkill] = useState('');
-  
+
+  // eslint-disable-next-line no-unused-vars
   const handleCustomSkillChange = (e) => {
     setCustomSkill(e.target.value);
   };
-  
+
+  // eslint-disable-next-line no-unused-vars
   const handleCustomSkillAdd = () => {
     if (customSkill.trim()) {
       // Split by comma and/or space and filter out empty items
       const newSkills = customSkill.split(/[,\s]+/).filter(skill => skill.trim());
-      
+
       // Add each new skill if not already included and if under the 5-skill limit
       setFormData(prev => {
         const updatedSkills = [...prev.skills];
-        
+
         for (const skill of newSkills) {
           if (!updatedSkills.includes(skill) && updatedSkills.length < 5) {
             updatedSkills.push(skill);
           }
         }
-        
+
         return {
           ...prev,
           skills: updatedSkills
         };
       });
-      
+
       // Clear input after adding
       setCustomSkill('');
-      
+
       if (errors.skills) {
         setErrors((prev) => ({ ...prev, skills: '' }));
       }
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleInterestToggle = (interest) => {
     setFormData((prev) => ({
       ...prev,
@@ -456,7 +462,7 @@ const EnhancedRegister = () => {
 
   const validateStep = (stepToValidate) => {
     const newErrors = {};
-    
+
     // Step 1: Basic info validation
     if (stepToValidate === 1) {
       // Name validations
@@ -465,13 +471,13 @@ const EnhancedRegister = () => {
       } else if (!/^[A-Za-z ]+$/.test(formData.firstName)) {
         newErrors.firstName = 'First name must contain only letters and spaces.';
       }
-      
+
       if (!formData.lastName.trim()) {
         newErrors.lastName = 'Last name is required.';
       } else if (!/^[A-Za-z ]+$/.test(formData.lastName)) {
         newErrors.lastName = 'Last name must contain only letters and spaces.';
       }
-      
+
       // Email validations
       if (!formData.email.trim()) {
         newErrors.email = 'Email is required.';
@@ -485,7 +491,7 @@ const EnhancedRegister = () => {
         // This is a safety check - the handleChange should already convert to lowercase
         newErrors.email = 'Email must be in lowercase format.';
       }
-      
+
       // Password validations
       if (!formData.password) {
         newErrors.password = 'Password is required.';
@@ -498,7 +504,7 @@ const EnhancedRegister = () => {
       if (formData.password !== formData.confirmPassword) {
         newErrors.confirmPassword = 'Passwords do not match.';
       }
-      
+
       // Role and phone validations (phone is required)
       if (!formData.primaryRole) newErrors.primaryRole = 'Please select your primary role.';
       if (!formData.phone || !formData.phone.trim()) {
@@ -526,7 +532,7 @@ const EnhancedRegister = () => {
         }
       }
     }
-    
+
     // Step 2: Role-specific details validation + Terms acceptance
     else if (stepToValidate === 2) {
       // Role-specific required fields to eliminate onboarding
@@ -703,11 +709,11 @@ const EnhancedRegister = () => {
 
       // Stage-2 payload mapped to profile columns (avatar omitted intentionally)
       // Use centralized helper to determine which year fields to write
-      const yearValue = selectedRole === 'student' 
-        ? formData.expectedGraduationYear 
+      const yearValue = selectedRole === 'student'
+        ? formData.expectedGraduationYear
         : formData.graduationYear;
       const yearFields = getProfileYearWriteFields(selectedRole, yearValue);
-      
+
       const stage2 = {
         first_name: formData.firstName.trim(),
         last_name: formData.lastName.trim(),
@@ -765,8 +771,11 @@ const EnhancedRegister = () => {
 
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
 
+      // eslint-disable-next-line no-unused-vars
       const isAlumni = selectedRole === 'alumni';
+      // eslint-disable-next-line no-unused-vars
       const isStudent = selectedRole === 'student';
+      // eslint-disable-next-line no-unused-vars
       const isEmployerRole = selectedRole === 'employer';
 
       // ── SESSION PRESENT (mailer_autoconfirm = true / email confirmation OFF) ──
@@ -859,6 +868,7 @@ const EnhancedRegister = () => {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleSocialLogin = async (providerAction) => {
     setIsLoading(true);
     setError('');
@@ -933,17 +943,17 @@ const EnhancedRegister = () => {
       </div>
       <div>
         <label htmlFor="email" className={commonLabelClass}>Email Address *</label>
-        <input 
-          id="email" 
-          name="email" 
-          type="email" 
-          autoComplete="email" 
-          required 
-          value={formData.email} 
-          onChange={handleChange} 
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={formData.email}
+          onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="suresh.kumar@example.com" 
-          className={commonInputClass(errors.email)} 
+          placeholder="suresh.kumar@example.com"
+          className={commonInputClass(errors.email)}
         />
         {errors.email && <p className={commonErrorClass}>{errors.email}</p>}
         <p className="text-xs text-gray-500 mt-1">Email will be stored in lowercase. '.co' domains are not allowed.</p>

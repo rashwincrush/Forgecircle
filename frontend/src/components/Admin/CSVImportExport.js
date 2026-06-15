@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { 
-  Box, 
-  Button, 
-  Typography, 
-  Paper, 
+import {
+  Box,
+  Button,
+  Typography,
+  Paper,
   CircularProgress,
   Alert,
   Table,
@@ -21,20 +21,15 @@ import {
   Stepper,
   Step,
   StepLabel,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Divider,
   Chip,
   IconButton,
   Grid,
-  TextField,
   Tooltip
 } from '@mui/material';
-import { 
-  Upload, 
-  Download, 
+import {
+  Upload,
+  Download,
   AlertTriangle,
   CheckCircle,
   XCircle,
@@ -99,7 +94,7 @@ const CSVImportExport = () => {
         .from('csv_import_history')
         .select('*')
         .order('created_at', { ascending: false });
-      
+
       if (error) throw error;
       setImportHistory(data || []);
     } catch (err) {
@@ -113,23 +108,23 @@ const CSVImportExport = () => {
   const handleFileChange = (event) => {
     setError('');
     setSuccess('');
-    
+
     const file = event.target.files[0];
     if (!file) return;
-    
+
     // Check file type
     if (!file.name.toLowerCase().endsWith('.csv')) {
       setError('Only CSV files are supported');
       return;
     }
-    
+
     // Check file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
       setError(`File size exceeds the maximum allowed size (${MAX_FILE_SIZE_MB}MB)`);
       return;
     }
-    
+
     setSelectedFile(file);
     parseCSVPreview(file);
   };
@@ -137,20 +132,20 @@ const CSVImportExport = () => {
   const parseCSVPreview = (file) => {
     setLoading(true);
     setError('');
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
         const csv = e.target.result;
         const lines = csv.split('\\n');
-        
+
         if (lines.length < 2) {
           throw new Error('CSV file must contain a header row and at least one data row');
         }
-        
+
         // Parse header row
         const header = lines[0].split(',').map(col => col.trim().replace(/^"|"$/g, ''));
-        
+
         // Parse first few data rows for preview
         const dataRows = [];
         for (let i = 1; i < Math.min(lines.length, 6); i++) {
@@ -159,16 +154,16 @@ const CSVImportExport = () => {
             dataRows.push(row);
           }
         }
-        
+
         setPreviewData({ header, dataRows });
-        
+
         // Initialize column mapping
         const initialMapping = {};
         header.forEach((col, index) => {
           initialMapping[index] = '';
         });
         setColumnMapping(initialMapping);
-        
+
         setLoading(false);
         setActiveStep(1);
       } catch (err) {
@@ -177,30 +172,30 @@ const CSVImportExport = () => {
         setLoading(false);
       }
     };
-    
+
     reader.onerror = () => {
       setError('Error reading the file');
       setLoading(false);
     };
-    
+
     reader.readAsText(file);
   };
 
   const fetchTableColumns = async (tableName) => {
     setLoading(true);
     setError('');
-    
+
     try {
       // Using system tables to get column information
       const { data, error } = await supabase.rpc('get_table_columns', { table_name: tableName });
-      
+
       if (error) throw error;
-      
+
       // Filter out system columns or columns that shouldn't be imported
-      const filteredColumns = data.filter(col => 
+      const filteredColumns = data.filter(col =>
         !['id', 'created_at', 'updated_at'].includes(col.column_name)
       );
-      
+
       setTableColumns(filteredColumns);
     } catch (err) {
       logger.error('Error fetching table columns:', err);
@@ -231,13 +226,13 @@ const CSVImportExport = () => {
     setLoading(true);
     setError('');
     setSuccess('');
-    
+
     try {
       // Upload CSV file to storage
       const fileExt = selectedFile.name.split('.').pop();
       const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
       const filePath = `${fileName}`;
-      
+
       const { error: uploadError } = await supabase
         .storage
         .from('csv_files')
@@ -245,9 +240,9 @@ const CSVImportExport = () => {
           cacheControl: '3600',
           upsert: false
         });
-        
+
       if (uploadError) throw uploadError;
-      
+
       // Create import record with validation options
       const { error: recordError } = await supabase
         .from('csv_import_history')
@@ -261,9 +256,9 @@ const CSVImportExport = () => {
           validation_mode: validationMode,
           duplicate_strategy: duplicateStrategy,
         }]);
-        
+
       if (recordError) throw recordError;
-      
+
       setSuccess('CSV file uploaded successfully and queued for processing');
       fetchImportHistory();
       resetForm();
@@ -289,21 +284,21 @@ const CSVImportExport = () => {
   const handleExport = async (tableName) => {
     setLoading(true);
     setError('');
-    
+
     try {
       // Fetch data from the selected table
       const { data, error } = await supabase
         .from(tableName)
         .select('*');
-        
+
       if (error) throw error;
-      
+
       if (!data || data.length === 0) {
         setError(`No data found in table ${tableName}`);
         setLoading(false);
         return;
       }
-      
+
       // Convert data to CSV
       const headers = Object.keys(data[0]);
       const csvContent = [
@@ -314,7 +309,7 @@ const CSVImportExport = () => {
           return typeof value === 'string' && value.includes(',') ? `"${value}"` : value;
         }).join(','))
       ].join('\\n');
-      
+
       // Create download link
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
@@ -322,7 +317,7 @@ const CSVImportExport = () => {
       link.href = url;
       link.download = `${tableName}_export_${new Date().toISOString().split('T')[0]}.csv`;
       link.click();
-      
+
       // Clean up
       URL.revokeObjectURL(url);
       setSuccess(`${tableName} data exported successfully`);
@@ -407,7 +402,7 @@ const CSVImportExport = () => {
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
-      
+
       {showHistory ? (
         <Paper sx={{ p: 3, mb: 4 }}>
           <Typography variant="h6" gutterBottom>Import History</Typography>
@@ -470,7 +465,7 @@ const CSVImportExport = () => {
               </Step>
             ))}
           </Stepper>
-          
+
           {activeStep === 0 && (
             <Box>
               <Typography variant="h6" gutterBottom>Step 1: Select a CSV file and target table</Typography>
@@ -543,7 +538,7 @@ const CSVImportExport = () => {
               </Box>
             </Box>
           )}
-          
+
           {activeStep === 1 && previewData.header && previewData.dataRows && (
             <Box>
               <Typography variant="h6" gutterBottom>Step 2: Map CSV columns to database fields</Typography>
@@ -575,8 +570,8 @@ const CSVImportExport = () => {
                                 <em>Skip column</em>
                               </MenuItem>
                               {tableColumns.map(col => (
-                                <MenuItem 
-                                  key={col.column_name} 
+                                <MenuItem
+                                  key={col.column_name}
                                   value={col.column_name}
                                 >
                                   {col.column_name} ({col.data_type})
@@ -591,14 +586,14 @@ const CSVImportExport = () => {
                 </Table>
               </TableContainer>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button 
+                <Button
                   onClick={() => setActiveStep(0)}
                   disabled={loading}
                 >
                   Back
                 </Button>
-                <Button 
-                  variant="contained" 
+                <Button
+                  variant="contained"
                   onClick={() => setActiveStep(2)}
                   disabled={loading || Object.values(columnMapping).filter(Boolean).length === 0}
                 >
@@ -607,7 +602,7 @@ const CSVImportExport = () => {
               </Box>
             </Box>
           )}
-          
+
           {activeStep === 2 && (
             <Box>
               <Typography variant="h6" gutterBottom>Step 3: Review and Confirm Import</Typography>
@@ -615,7 +610,7 @@ const CSVImportExport = () => {
                 <AlertTriangle size={16} style={{ marginRight: '8px' }} />
                 Please review your import carefully. This action may modify existing data.
               </Alert>
-              
+
               <Box sx={{ mb: 3 }}>
                 <Typography variant="subtitle1" gutterBottom><strong>File:</strong> {selectedFile?.name}</Typography>
                 <Typography variant="subtitle1" gutterBottom><strong>Target Table:</strong> {selectedTable}</Typography>
@@ -666,7 +661,7 @@ const CSVImportExport = () => {
                   </Typography>
                 </Grid>
               </Grid>
-              
+
               <Typography variant="subtitle1" gutterBottom><strong>Column Mapping:</strong></Typography>
               <TableContainer sx={{ mb: 3 }}>
                 <Table size="small">
@@ -677,7 +672,7 @@ const CSVImportExport = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {Object.entries(columnMapping).map(([csvIndex, dbField]) => 
+                    {Object.entries(columnMapping).map(([csvIndex, dbField]) =>
                       dbField ? (
                         <TableRow key={csvIndex}>
                           <TableCell>{previewData.header[csvIndex]}</TableCell>
@@ -688,16 +683,16 @@ const CSVImportExport = () => {
                   </TableBody>
                 </Table>
               </TableContainer>
-              
+
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button 
+                <Button
                   onClick={() => setActiveStep(1)}
                   disabled={loading}
                 >
                   Back
                 </Button>
-                <Button 
-                  variant="contained" 
+                <Button
+                  variant="contained"
                   color="primary"
                   onClick={handleSubmit}
                   disabled={loading || Object.values(columnMapping).filter(Boolean).length === 0}

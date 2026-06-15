@@ -51,7 +51,8 @@ export default function AdminUsersPage() {
     if (statusParam && ['pending', 'approved', 'rejected', 'deleted', 'all'].includes(statusParam)) {
       setFilters(prev => ({ ...prev, status: statusParam }));
     }
-  }, []); // run once on mount only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run once on mount only — intentionally omitting searchParams
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [roleEditUser, setRoleEditUser] = useState(null);

@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { adminUpdateProfileApproval, adminListProfilesForApproval } from '../../api/admin';
-import { 
-  CheckIcon, 
+import {
+  CheckIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import { sendAccountApprovedEmail, sendAccountRejectedEmail } from '../../utils/emailService';
@@ -93,7 +93,7 @@ const UserApprovalDashboard = () => {
       }
 
       // Refetch the list so we respect server-side filters and audit logic
-      await fetchPendingEmployers();
+      await fetchPendingUsers();
       toast.success(`Employer has been ${newStatus}.`);
       setShowModal(false);
       setSelectedUser(null);
@@ -114,10 +114,10 @@ const UserApprovalDashboard = () => {
     <div className="p-4 md:p-6">
       <div className="bg-white shadow-md rounded-lg p-6">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">Employer Approvals</h2>
-        
+
         {fetchLoading && <p className="text-center py-4">Loading pending approvals...</p>}
         {fetchError && <p className="text-red-500 text-center py-4">{fetchError}</p>}
-        
+
         {!fetchLoading && !fetchError && users.length === 0 && (
           <p className="text-center text-gray-500 py-4">No pending employer approvals.</p>
         )}

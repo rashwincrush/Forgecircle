@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
 
 const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = false }) => {
   const [selectedRole, setSelectedRole] = useState('');
@@ -62,14 +61,14 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
                     <div className="space-y-2">
                       {availableRoles.map(role => (
                         <div key={role.name} className="flex items-center">
-                          <input 
-                            id={role.name} 
-                            name="role" 
-                            type="radio" 
+                          <input
+                            id={role.name}
+                            name="role"
+                            type="radio"
                             value={role.name}
                             checked={selectedRole === role.name}
-                            onChange={handleRoleChange} 
-                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" 
+                            onChange={handleRoleChange}
+                            className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
                           />
                           <label htmlFor={role.name} className="ml-3 block text-sm font-medium text-gray-700">
                             {role.description}

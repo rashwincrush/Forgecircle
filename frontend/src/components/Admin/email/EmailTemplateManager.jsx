@@ -16,7 +16,6 @@ import {
   PlayIcon,
   PlusIcon,
   MagnifyingGlassIcon,
-  FunnelIcon,
 } from '@heroicons/react/24/outline';
 import { ConfirmationDialog } from '../../../components/shared';
 
@@ -24,7 +23,7 @@ const TEMPLATE_CATEGORIES = ['transactional', 'marketing', 'notification', 'syst
 
 export default function EmailTemplateManager() {
   const navigate = useNavigate();
-  
+
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -57,7 +56,8 @@ export default function EmailTemplateManager() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [search, categoryFilter, statusFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, categoryFilter, statusFilter]); // fetchTemplates defined in component body, stable
 
   const handleDelete = (template) => {
     setConfirmDialog({

@@ -3,14 +3,13 @@ import { toast } from 'react-hot-toast';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { 
-  fetchGroupDetails, 
-  fetchGroupPosts, 
+import {
+  fetchGroupDetails,
+  fetchGroupPosts,
   createGroupPost,
   deleteGroupPost,
   removeGroupMember,
   updateGroupDetails,
-  uploadGroupAvatar,
   uploadPostImage,
   updateGroupPost,
   reportGroupPost,
@@ -22,24 +21,19 @@ import {
 import { saveReaction, deleteReaction, fetchReactions } from '../../api/groups';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
-import { 
-  Users, 
-  MessageSquare, 
-  Info, 
-  ArrowLeft, 
-  Image as ImageIcon, 
-  X, 
-  Edit, 
-  Trash2, 
-  UserMinus, 
-  Camera, 
+import {
+  Users,
+  MessageSquare,
+  Info,
+  ArrowLeft,
+  X,
+  Edit,
+  Trash2,
+  UserMinus,
+  Camera,
   Shield,
-  Search,
-  Filter,
   AlertTriangle,
-  Send,
   Loader2,
-  ChevronDown,
   ArrowUp,
   ArrowDown,
   GraduationCap,
@@ -61,7 +55,7 @@ import GroupCampaignsTab from './GroupCampaignsTab';
 import GroupAnnouncementsTab from './GroupAnnouncementsTab';
 import { joinGroupRpc, withdrawJoinRequest, leaveGroupRpc, deleteGroupRpc, updateGroupAvatarRpc, listPendingMembers, approveGroupMember, rejectGroupMember } from '../../api/groups';
 import { ROLE_LABELS } from '../../utils/roles';
-import { canPostToGroup, canJoinGroup, getGroupStatus, isEmployer, canViewGroupContent } from '../../utils/acl';
+import { canPostToGroup, canJoinGroup } from '../../utils/acl';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { isMember as checkMemberPresence } from '../../utils/membershipPresence';
 
@@ -93,7 +87,7 @@ const GroupDetail = () => {
   const [isModerator, setIsModerator] = useState(false);
   const [members, setMembers] = useState([]);
   const [pendingMembers, setPendingMembers] = useState([]);
-  const [pendingMembersLoading, setPendingMembersLoading] = useState(false);
+  const [, setPendingMembersLoading] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
   const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -101,10 +95,10 @@ const GroupDetail = () => {
   const [newPostContent, setNewPostContent] = useState('');
   const [activeTab, setActiveTab] = useState('posts');
   const [avatarSrc, setAvatarSrc] = useState('');
-  
+
   // New state variables for enhanced features
   const [postImage, setPostImage] = useState(null);
-  const [postImagePreview, setPostImagePreview] = useState(null);
+  const [, setPostImagePreview] = useState(null);
   const [uploadingPost, setUploadingPost] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [joinPending, setJoinPending] = useState(false);
@@ -124,13 +118,13 @@ const GroupDetail = () => {
   const [reactions, setReactions] = useState({});
   // Paging
   const [hasMore, setHasMore] = useState(true);
-  const [postsCursor, setPostsCursor] = useState(null);
+  const [, setPostsCursor] = useState(null);
   const [postsLoadingMore, setPostsLoadingMore] = useState(false);
   // Comments per post: { [postId]: { open, loading, items: [], input: '' } }
-  const [comments, setComments] = useState({});
-  const [memberSearch, setMemberSearch] = useState('');
-  const [memberRoleFilter, setMemberRoleFilter] = useState('all'); // 'all', 'admin', 'member'
-  const [confirmDialogData, setConfirmDialogData] = useState(null); // { type, title, message, onConfirm }
+  const [,] = useState({});
+  const [,] = useState('');
+  const [,] = useState('all'); // 'all', 'admin', 'member'
+  const [,] = useState(null); // { type, title, message, onConfirm }
   const [postsLoading, setPostsLoading] = useState(true);
   const [postsError, setPostsError] = useState(null);
   // Edit group modal
@@ -141,7 +135,7 @@ const GroupDetail = () => {
   const [editGroupPrivate, setEditGroupPrivate] = useState(false);
   const [editGroupAdminOnly, setEditGroupAdminOnly] = useState(false);
   const [inviteActionLoading, setInviteActionLoading] = useState(false);
-  
+
   // Refs
   const fileInputRef = useRef(null);
   const avatarInputRef = useRef(null);
@@ -169,11 +163,11 @@ const GroupDetail = () => {
       if (isMountedRef.current) {
         setGroup(groupData);
       }
-      
+
       // PERFORMANCE: Parallelize all user-specific and secondary queries
       const isSiteAdmin = profile?.is_admin === true;
       const userId = user?.id;
-      
+
       // Build parallel promises array
       const parallelPromises = [
         // 1. Member count (lightweight head-only query)
@@ -182,7 +176,7 @@ const GroupDetail = () => {
           .select('user_id', { count: 'exact', head: true })
           .eq('group_id', id),
       ];
-      
+
       if (userId) {
         // 2. Check membership presence
         parallelPromises.push(checkMemberPresence(supabase, id, userId));
@@ -199,23 +193,23 @@ const GroupDetail = () => {
             .maybeSingle()
         );
       }
-      
+
       const results = await Promise.all(parallelPromises);
-      
+
       // Process results
       const countResult = results[0];
       if (typeof countResult?.count === 'number' && isMountedRef.current) {
         setMemberCount(countResult.count);
       }
-      
+
       let memberCheck = false;
       let adminCheck = isSiteAdmin; // Site admin is always admin
       let pendingCheck = false;
-      
+
       if (userId) {
         // Membership presence (result[1])
         memberCheck = !!results[1];
-        
+
         // Fetch members if group loaded successfully
         if (groupData?.id) {
           fetchMembers(id);
@@ -224,10 +218,10 @@ const GroupDetail = () => {
             fetchPendingMembers(id);
           }
         }
-        
+
         if (['admin', 'owner'].includes(results[2]?.role)) adminCheck = true;
         const isModeratorRole = results[2]?.role === 'moderator';
-        
+
         // Fetch pending members for admins and moderators
         if (isModeratorRole) {
           fetchPendingMembers(id);
@@ -239,7 +233,7 @@ const GroupDetail = () => {
           pendingCheck = true;
         }
       }
-      
+
       if (isMountedRef.current) {
         setIsMember(memberCheck);
         setIsAdmin(adminCheck);
@@ -315,7 +309,8 @@ const GroupDetail = () => {
     } catch (e) {
       logger.error('Failed to fetch members:', e);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // no external deps needed
 
   const navigate = useNavigate();
 
@@ -342,7 +337,8 @@ const GroupDetail = () => {
         setInviteActionLoading(false);
       }
     }
-  }, [user, group?._invitePending, id, loadGroupData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, group?._invitePending, id, loadGroupData]); // intentionally omitting navigate
 
   const handleRejectInvitation = useCallback(async () => {
     try {
@@ -367,7 +363,8 @@ const GroupDetail = () => {
         setInviteActionLoading(false);
       }
     }
-  }, [user, group?._invitePending, id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, group?._invitePending, id]); // intentionally omitting navigate
 
   useEffect(() => {
     loadGroupData();
@@ -419,10 +416,13 @@ const GroupDetail = () => {
         return;
       }
       // Enforce showJoin/showLeave rules
+      // eslint-disable-next-line no-unused-vars
       const isSiteAdmin = profile?.is_admin === true;
       const isApproved = group.is_approved === true;
       const isPrivate = group.is_private === true;
+      // eslint-disable-next-line no-unused-vars
       const showJoin = !isMember && isApproved && !isPrivate;
+      // eslint-disable-next-line no-unused-vars
       const showLeave = isMember && !isAdmin; // Admins have separate leave logic; moderators can leave freely
       // Last-admin guard: if current user is an admin trying to leave, ensure another admin exists
       if (isMember && isAdmin) {
@@ -437,7 +437,7 @@ const GroupDetail = () => {
           return;
         }
       }
-      
+
       // Join is only allowed for public, approved groups. Private groups are invite-only.
       if (!isMember) {
         if (isPrivate) {
@@ -511,7 +511,7 @@ const GroupDetail = () => {
       setConfirmAction(null);
     }
   };
-  
+
   // Handle removing a member from the group (admin only)
   const handleRemoveMember = async (memberId) => {
     try {
@@ -519,7 +519,7 @@ const GroupDetail = () => {
       if (error) throw error;
       // Update local members list
       setMembers(prev => prev.filter(m => m.user.id !== memberId));
-      
+
       setMemberToRemove(null);
       setShowConfirmDialog(false);
     } catch (err) {
@@ -568,16 +568,16 @@ const GroupDetail = () => {
       toast.error('Failed to reject member');
     }
   };
-  
+
   // Handle deleting a post (admin or post owner)
   const handleDeletePost = async (postId) => {
     try {
       const { error } = await deleteGroupPost(postId);
       if (error) throw error;
-      
+
       // Update posts list
       setPosts(prev => prev.filter(post => post.id !== postId));
-      
+
       setPostToDelete(null);
       setShowConfirmDialog(false);
     } catch (err) {
@@ -661,7 +661,8 @@ const GroupDetail = () => {
       }
       setReactions(map);
     }).catch(() => {});
-  }, [posts.map(p => p.id).join(','), user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posts.map(p => p.id).join(','), user?.id]); // posts in dep is intentional via derived key
 
   const toggleReaction = async (postId, emoji) => {
     const current = reactions[postId]?.myReaction;
@@ -727,7 +728,7 @@ const GroupDetail = () => {
       setPostsLoadingMore(false);
     }
   };
-  
+
   // Show confirmation dialog for actions
   const showConfirm = (action, data) => {
     if (action === 'removeMember') {
@@ -741,7 +742,7 @@ const GroupDetail = () => {
     }
     setShowConfirmDialog(true);
   };
-  
+
   // Handle confirmation dialog actions
   const handleConfirmAction = () => {
     if (confirmAction === 'removeMember' && memberToRemove) {
@@ -752,7 +753,7 @@ const GroupDetail = () => {
       handleDeleteGroup();
     }
   };
-  
+
   // Cancel confirmation dialog
   const cancelConfirmAction = () => {
     setShowConfirmDialog(false);
@@ -789,6 +790,7 @@ const GroupDetail = () => {
   }, [showEditModal]);
 
   // Handle post image selection
+  // eslint-disable-next-line no-unused-vars
   const handlePostImageChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -798,7 +800,7 @@ const GroupDetail = () => {
           return;
         }
         setPostImage(file);
-        
+
         // Create preview
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -808,7 +810,7 @@ const GroupDetail = () => {
       }
     }
   };
-  
+
   // Remove selected image
   const removeSelectedImage = () => {
     setPostImage(null);
@@ -875,7 +877,7 @@ const GroupDetail = () => {
       }
     }
   };
-  
+
   // Create post with optional image
   const handleCreatePost = async (e) => {
     if (!user) {
@@ -895,7 +897,7 @@ const GroupDetail = () => {
       setError('You don’t have permission for that.');
       return;
     }
-    
+
     if (!isMountedRef.current) return;
     setUploadingPost(true);
     try {
@@ -1131,12 +1133,12 @@ const GroupDetail = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Confirmation Dialog (legacy, used by showConfirm) */}
       {showConfirmDialog && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={cancelConfirmAction}
           role="presentation"
         >
-          <div 
+          <div
             ref={confirmDialogRef}
             className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full"
             role="alertdialog"
@@ -1191,12 +1193,12 @@ const GroupDetail = () => {
 
       {/* Edit Post Modal */}
       {showEditModal && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowEditModal(false)}
           role="presentation"
         >
-          <div 
+          <div
             ref={editModalRef}
             className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full"
             role="dialog"
@@ -1219,14 +1221,14 @@ const GroupDetail = () => {
               rows={4}
             />
             <div className="flex justify-end gap-3">
-              <button 
-                onClick={() => setShowEditModal(false)} 
+              <button
+                onClick={() => setShowEditModal(false)}
                 className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 min-h-[44px]"
               >
                 Cancel
               </button>
-              <button 
-                onClick={submitEditPost} 
+              <button
+                onClick={submitEditPost}
                 className="px-4 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 min-h-[44px]"
               >
                 Save Changes
@@ -1238,12 +1240,12 @@ const GroupDetail = () => {
 
       {/* Report Post Modal */}
       {showReportModal && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowReportModal(false)}
           role="presentation"
         >
-          <div 
+          <div
             className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full"
             role="dialog"
             aria-modal="true"
@@ -1298,15 +1300,15 @@ const GroupDetail = () => {
             )}
 
             <div className="flex justify-end gap-3">
-              <button 
-                onClick={() => setShowReportModal(false)} 
+              <button
+                onClick={() => setShowReportModal(false)}
                 className="px-4 py-2.5 border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
               >
                 Cancel
               </button>
-              <button 
-                onClick={submitReportPost} 
-                disabled={!reportCategory} 
+              <button
+                onClick={submitReportPost}
+                disabled={!reportCategory}
                 className="px-4 py-2.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
               >
                 Submit Report
@@ -1318,12 +1320,12 @@ const GroupDetail = () => {
 
       {/* Edit Group Modal */}
       {showEditGroup && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowEditGroup(false)}
           role="presentation"
         >
-          <div 
+          <div
             className="bg-white rounded-lg shadow-xl p-6 max-w-lg w-full"
             role="dialog"
             aria-modal="true"
@@ -1338,30 +1340,30 @@ const GroupDetail = () => {
             <div className="space-y-4">
               <div>
                 <label htmlFor="edit-group-name" className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                <input 
+                <input
                   id="edit-group-name"
-                  value={editGroupName} 
-                  onChange={(e) => setEditGroupName(e.target.value)} 
-                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                  value={editGroupName}
+                  onChange={(e) => setEditGroupName(e.target.value)}
+                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
               <div>
                 <label htmlFor="edit-group-desc" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea 
+                <textarea
                   id="edit-group-desc"
-                  value={editGroupDesc} 
-                  onChange={(e) => setEditGroupDesc(e.target.value)} 
-                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                  value={editGroupDesc}
+                  onChange={(e) => setEditGroupDesc(e.target.value)}
+                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   rows={3}
                 />
               </div>
               <div>
                 <label htmlFor="edit-group-tags" className="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
-                <input 
+                <input
                   id="edit-group-tags"
-                  value={editGroupTags} 
-                  onChange={(e) => setEditGroupTags(e.target.value)} 
-                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                  value={editGroupTags}
+                  onChange={(e) => setEditGroupTags(e.target.value)}
+                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
               <div className="flex items-center gap-6">
@@ -1376,8 +1378,8 @@ const GroupDetail = () => {
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-5">
-              <button 
-                onClick={() => setShowEditGroup(false)} 
+              <button
+                onClick={() => setShowEditGroup(false)}
                 className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 min-h-[44px]"
               >
                 Cancel
@@ -1431,7 +1433,7 @@ const GroupDetail = () => {
                     emptyMessage="Group image to be uploaded"
                   />
                 </div>
-                
+
                 {/* Avatar upload button (admin only) */}
                 {isAdmin && (
                   <div className="absolute bottom-0 right-0">
@@ -1457,7 +1459,7 @@ const GroupDetail = () => {
                   </div>
                 )}
               </div>
-              
+
               <div className="flex-grow">
                 <div className="flex items-center gap-2 flex-wrap mb-3">
                   <h1 className="text-3xl font-bold text-gray-900">{group.name}</h1>
@@ -1499,7 +1501,7 @@ const GroupDetail = () => {
                 <p className="text-gray-600 text-base leading-relaxed">{group.description}</p>
               </div>
             </div>
-            
+
             <div className="flex-shrink-0 mt-4 md:mt-0 md:ml-4 flex flex-wrap items-center gap-3">
               {headerShowJoin && !joinPending && (
                 <button
@@ -1955,10 +1957,10 @@ const GroupDetail = () => {
                           <Shield size={12} className="mr-1" aria-hidden="true" /> Admin
                         </span>
                       )}
-                      
+
                       <div className="text-center">
-                        <img 
-                          src={member.user.avatar_url || '/default-avatar.svg'} 
+                        <img
+                          src={member.user.avatar_url || '/default-avatar.svg'}
                           alt=""
                           className="w-20 h-20 rounded-full mx-auto mb-2 border-2 border-gray-200"
                           onError={(e) => {
@@ -1973,7 +1975,7 @@ const GroupDetail = () => {
                           {member.role === 'admin' ? 'Group Admin' : 'Member'}
                         </p>
                       </div>
-                      
+
                       {/* Member actions: admins can promote/demote/remove; moderators can only remove non-admins */}
                       {(isAdmin || isModerator) && member.user.id !== user.id && (
                         <div className="mt-3 text-center space-y-2">

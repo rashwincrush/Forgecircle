@@ -26,10 +26,10 @@ const MentorshipCalendar = () => {
 
   const fetchScheduledSessions = async () => {
     if (!user) return;
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       const { data, error } = await supabase
         .from('mentorship_requests')
@@ -73,7 +73,7 @@ const MentorshipCalendar = () => {
   const handleSelectEvent = async (event) => {
     const session = event.resource;
     setSelectedSession(session);
-    
+
     // Fetch session history if exists
     try {
       const { data, error } = await supabase
@@ -81,9 +81,9 @@ const MentorshipCalendar = () => {
         .select('*')
         .eq('mentorship_request_id', session.id)
         .maybeSingle();
-      
+
       if (error && error.code !== 'PGRST116') throw error;
-      
+
       setSessionHistory(data);
       setSessionDetailsOpen(true);
     } catch (err) {

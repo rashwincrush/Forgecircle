@@ -10,7 +10,7 @@
  */
 export function escapeHtml(text) {
   if (!text || typeof text !== 'string') return '';
-  
+
   const htmlEntities = {
     '&': '&amp;',
     '<': '&lt;',
@@ -21,7 +21,7 @@ export function escapeHtml(text) {
     '`': '&#x60;',
     '=': '&#x3D;',
   };
-  
+
   return text.replace(/[&<>"'`=/]/g, (char) => htmlEntities[char]);
 }
 
@@ -32,21 +32,21 @@ export function escapeHtml(text) {
  */
 export function stripHtml(html) {
   if (!html || typeof html !== 'string') return '';
-  
+
   // Remove script tags and their content first
   let text = html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-  
+
   // Remove style tags and their content
   text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-  
+
   // Remove all other HTML tags
   text = text.replace(/<[^>]+>/g, '');
-  
+
   // Decode HTML entities
   const textarea = document.createElement('textarea');
   textarea.innerHTML = text;
   text = textarea.value;
-  
+
   return text.trim();
 }
 
@@ -57,25 +57,25 @@ export function stripHtml(html) {
  */
 export function sanitizeText(text) {
   if (!text || typeof text !== 'string') return '';
-  
+
   let sanitized = text;
-  
+
   // Remove script tags
   sanitized = sanitized.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-  
+
   // Remove event handlers
   sanitized = sanitized.replace(/on\w+\s*=\s*["'][^"']*["']/gi, '');
   sanitized = sanitized.replace(/on\w+\s*=\s*[^\s>]+/gi, '');
-  
+
   // Remove javascript: URLs
   sanitized = sanitized.replace(/javascript:/gi, '');
-  
+
   // Remove data: URLs (potential XSS vector)
   sanitized = sanitized.replace(/data:/gi, '');
-  
+
   // Remove vbscript: URLs
   sanitized = sanitized.replace(/vbscript:/gi, '');
-  
+
   return sanitized.trim();
 }
 
@@ -89,12 +89,12 @@ export function sanitizeUrl(url, allowedSchemes = ['http', 'https', 'mailto']) {
   if (!url || typeof url !== 'string') {
     return { valid: true, url: '' }; // Empty is valid
   }
-  
+
   const trimmed = url.trim();
   if (!trimmed) {
     return { valid: true, url: '' };
   }
-  
+
   // Check for dangerous schemes
   const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
   for (const scheme of dangerousSchemes) {
@@ -102,23 +102,23 @@ export function sanitizeUrl(url, allowedSchemes = ['http', 'https', 'mailto']) {
       return { valid: false, url: '', error: `URLs starting with ${scheme} are not allowed` };
     }
   }
-  
+
   // Validate scheme
   const schemeMatch = trimmed.match(/^(\w+):/);
   if (schemeMatch) {
     const scheme = schemeMatch[1].toLowerCase();
     if (!allowedSchemes.includes(scheme)) {
-      return { 
-        valid: false, 
-        url: '', 
-        error: `Only ${allowedSchemes.join(', ')} URLs are allowed` 
+      return {
+        valid: false,
+        url: '',
+        error: `Only ${allowedSchemes.join(', ')} URLs are allowed`
       };
     }
   } else {
     // No scheme - assume https
     return { valid: true, url: `https://${trimmed}` };
   }
-  
+
   return { valid: true, url: trimmed };
 }
 
@@ -130,30 +130,30 @@ export function sanitizeUrl(url, allowedSchemes = ['http', 'https', 'mailto']) {
  */
 export function sanitizeJobDescription(description) {
   if (!description || typeof description !== 'string') return '';
-  
+
   let sanitized = description;
-  
+
   // Remove script tags
   sanitized = sanitized.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-  
+
   // Remove style tags
   sanitized = sanitized.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-  
+
   // Remove event handlers
   sanitized = sanitized.replace(/\s*on\w+\s*=\s*["'][^"']*["']/gi, '');
   sanitized = sanitized.replace(/\s*on\w+\s*=\s*[^\s>]+/gi, '');
-  
+
   // Remove javascript: URLs
   sanitized = sanitized.replace(/href\s*=\s*["']javascript:[^"']*["']/gi, 'href="#"');
   sanitized = sanitized.replace(/src\s*=\s*["']javascript:[^"']*["']/gi, '');
-  
+
   // Remove data: URLs from src attributes
   sanitized = sanitized.replace(/src\s*=\s*["']data:[^"']*["']/gi, '');
-  
+
   // Remove iframe, object, embed tags
   sanitized = sanitized.replace(/<(iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\/\1>/gi, '');
   sanitized = sanitized.replace(/<(iframe|object|embed|form|input|button)[^>]*\/?>/gi, '');
-  
+
   return sanitized.trim();
 }
 
@@ -166,15 +166,15 @@ export function sanitizeJobDescription(description) {
 export function truncateText(text, maxLength = 200) {
   if (!text || typeof text !== 'string') return '';
   if (text.length <= maxLength) return text;
-  
+
   // Try to break at a word boundary
   const truncated = text.slice(0, maxLength);
   const lastSpace = truncated.lastIndexOf(' ');
-  
+
   if (lastSpace > maxLength * 0.8) {
     return truncated.slice(0, lastSpace) + '...';
   }
-  
+
   return truncated + '...';
 }
 
@@ -185,19 +185,19 @@ export function truncateText(text, maxLength = 200) {
  */
 export function sanitizeSearchQuery(query) {
   if (!query || typeof query !== 'string') return '';
-  
+
   // Remove special characters that could be used for SQL injection
   // (Note: Supabase uses parameterized queries, but this is defense in depth)
   let sanitized = query.trim();
-  
+
   // Remove null bytes
   sanitized = sanitized.replace(/\0/g, '');
-  
+
   // Limit length
   if (sanitized.length > 200) {
     sanitized = sanitized.slice(0, 200);
   }
-  
+
   return sanitized;
 }
 

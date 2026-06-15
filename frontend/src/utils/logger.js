@@ -1,10 +1,10 @@
 /**
  * Centralized Logger Utility
- * 
+ *
  * SECURITY: In production, ALL console output is completely disabled.
  * This prevents exposure of sensitive data (UUIDs, emails, tokens, user data)
  * in browser DevTools.
- * 
+ *
  * Usage:
  *   import logger from '../utils/logger';
  *   logger.log('message');      // Only in development
@@ -12,7 +12,8 @@
  *   logger.warn('warning');     // Only in development
  *   logger.info('info');        // Only in development
  *   logger.debug('debug');      // Only in development
- * 
+ *   logger.metric('name', value, { tag1: 'value' }); // SLO/observability metrics
+ *
  * For production error tracking, integrate Sentry/LogRocket separately.
  */
 
@@ -34,11 +35,11 @@ const REDACT_PATTERNS = [
  */
 const redact = (x) => {
   if (x === null || x === undefined) return x;
-  
+
   if (typeof x === 'string') {
     return REDACT_PATTERNS.reduce((s, r) => s.replace(r, '[REDACTED]'), x);
   }
-  
+
   if (typeof x === 'object') {
     try {
       const str = JSON.stringify(x, (key, value) => {
@@ -56,7 +57,7 @@ const redact = (x) => {
       return '[Object - could not stringify]';
     }
   }
-  
+
   return x;
 };
 
@@ -76,6 +77,22 @@ const createDevLogger = (method) => (...args) => {
     // Silently fail if console is unavailable
   }
 };
+
+/**
+ * Metric logging for SLO/observability data points
+ * In production, metrics are silently dropped (no PII exposure)
+ * In development, metrics are logged with redaction for debugging
+ */
+const metricLogger = isProd
+  ? () => {} // No-op in production
+  : (name, value, tags = {}) => {
+      try {
+        const payload = redact({ name, value, tags, timestamp: new Date().toISOString() });
+        console.log('[METRIC]', payload);
+      } catch {
+        // Silently fail if console is unavailable
+      }
+    };
 
 /**
  * The logger object - completely silent in production
@@ -99,6 +116,7 @@ const logger = isProd
       count: noop,
       dir: noop,
       dirxml: noop,
+      metric: noop,
     }
   : {
       log: createDevLogger('log'),
@@ -118,6 +136,7 @@ const logger = isProd
       count: createDevLogger('count'),
       dir: createDevLogger('dir'),
       dirxml: createDevLogger('dirxml'),
+      metric: metricLogger,
     };
 
 // Expose logger on window for any accidental global usages
@@ -134,19 +153,19 @@ export default logger;
 /**
  * Override window.console in production as defense-in-depth
  * This catches any console.* calls that weren't replaced with logger.*
- * 
+ *
  * Call this once at app initialization (e.g., in index.js)
  */
 export const lockdownConsoleInProduction = () => {
   if (!isProd) return;
-  
+
   if (typeof window !== 'undefined' && window.console) {
     const methods = [
       'log', 'error', 'warn', 'info', 'debug', 'trace',
       'table', 'group', 'groupEnd', 'groupCollapsed',
       'time', 'timeEnd', 'assert', 'clear', 'count', 'dir', 'dirxml'
     ];
-    
+
     methods.forEach(method => {
       try {
         window.console[method] = noop;

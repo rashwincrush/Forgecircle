@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   ListItem,
@@ -15,8 +15,7 @@ import {
   CalendarToday as CalendarIcon,
   LocationOn as LocationIcon,
   People as PeopleIcon,
-  Edit as EditIcon,
-  CheckCircle as CheckCircleIcon
+  Edit as EditIcon
 } from '@mui/icons-material';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { parseISO, format } from 'date-fns';
@@ -25,14 +24,14 @@ import { computeEventTimelineFlags } from '../../utils/eventsStatus';
 
 /**
  * EventRow Component - List view representation of an event
- * 
+ *
  * Displays event information in a horizontal list layout with:
  * - Thumbnail image
  * - Title with optional admin edit button
  * - Status and format chips
  * - Date/time and location metadata
  * - Attendee count and primary CTA
- * 
+ *
  * @param {Object} props
  * @param {Object} props.event - Event data from Supabase
  * @param {boolean} props.isAdmin - Whether current user is admin
@@ -50,7 +49,7 @@ const EventRow = ({
   const navigate = useNavigate();
   // Compute event status
   const { statusLabel } = computeEventTimelineFlags(event);
-  
+
   // Status color mapping
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
@@ -64,7 +63,7 @@ const EventRow = ({
         return 'primary';
     }
   };
-  
+
   // Approval status for admin
   const getApprovalChipProps = (approvalStatus, isPublished) => {
     if (!isPublished) {
@@ -81,63 +80,64 @@ const EventRow = ({
         return null;
     }
   };
-  
+
   // Format location for display
   const formatLocationShort = (venue, address, eventType) => {
     if (eventType === 'virtual') return 'Online Event';
     if (venue && venue.toLowerCase() === 'online') return 'Online Event';
-    
+
     let city = '';
     if (address) {
       const parts = address.split(',').map(p => p.trim());
       city = parts.length > 1 ? parts[parts.length - 2] || parts[parts.length - 1] : parts[0];
     }
-    
+
     const shortVenue = venue ? (venue.length > 20 ? venue.substring(0, 20) + '...' : venue) : '';
-    
+
     if (city && shortVenue) return `${city} · ${shortVenue}`;
     if (city) return city;
     if (shortVenue) return shortVenue;
     return eventType === 'hybrid' ? 'Hybrid Event' : 'Location TBD';
   };
-  
+
   const formatLocation = (venue, address, eventType) => {
     if (eventType === 'virtual') return 'Online Event';
     if (venue && venue.toLowerCase() === 'online') return 'Online Event';
     if (venue && address) return `${venue}, ${address}`;
     return venue || address || (eventType === 'hybrid' ? 'Hybrid Event' : 'Location not specified');
   };
-  
+
   // Derived data
   const statusColor = getStatusColor(statusLabel);
   const approvalProps = isAdmin ? getApprovalChipProps(event.approval_status, event.is_published) : null;
-  
+
   // Format date/time in IST
   const istZone = 'Asia/Kolkata';
   const startDateIST = utcToZonedTime(parseISO(event.start_date), istZone);
-  
+
   const locationShort = formatLocationShort(event.venue, event.address, event.event_type);
+  // eslint-disable-next-line no-unused-vars
   const locationFull = formatLocation(event.venue, event.address, event.event_type);
-  
+
   // Determine format chip label
   let formatLabel = 'In-person';
   if (event.event_type === 'virtual') formatLabel = 'Virtual';
   else if (event.event_type === 'hybrid') formatLabel = 'Hybrid';
-  
+
   const handleRowClick = () => {
     onNavigateToDetail(event.id);
   };
-  
+
   const handleEditClick = (e) => {
     e.stopPropagation();
     onNavigateToEdit(event.id);
   };
-  
+
   const handleViewDetailsClick = (e) => {
     e.stopPropagation();
     onNavigateToDetail(event.id);
   };
-  
+
   return (
     <ListItem
       alignItems="center"

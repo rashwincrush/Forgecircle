@@ -68,12 +68,12 @@ export default function Bell() {
         <BellIcon className="w-6 h-6 text-gray-700" />
         {badgeCount > 0 && badgeCount <= 9 && (
           <span
-            className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-ocean-500 border-2 border-white shadow-sm"
+            className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-ocean-700 border-2 border-white shadow-sm"
             aria-hidden
           />
         )}
         {badgeCount >= 10 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ocean-500 text-white text-[10px] leading-[18px] text-center shadow-sm">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ocean-700 text-white text-[10px] leading-[18px] text-center shadow-sm">
             {badgeCount}
           </span>
         )}
@@ -81,6 +81,7 @@ export default function Bell() {
         {showNewAlert && (
           <span
             className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-blue-500 shadow-sm animate-pulse"
+            aria-hidden="true"
             style={{
               animation: 'bellPulse 0.5s ease-in-out 6', // Blink 6 times over 3 seconds
             }}

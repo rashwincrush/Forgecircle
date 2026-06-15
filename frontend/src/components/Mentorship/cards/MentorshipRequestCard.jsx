@@ -10,7 +10,7 @@ import { VideoCameraIcon } from '@heroicons/react/24/outline';
 /**
  * Card component for mentorship requests (both sent and received).
  * Handles pending, accepted, rejected, and cancelled states.
- * 
+ *
  * @param {Object} props
  * @param {'sent'|'received'} props.direction - Whether this is a sent or received request
  * @param {Object} props.otherUser - The other user (mentor if sent, mentee if received)
@@ -55,18 +55,18 @@ export default function MentorshipRequestCard({
   const isRejected = status === 'rejected';
   const isCancelled = status === 'cancelled_by_user' || status === 'cancelled_by_system';
   const hasDetails = !!(message || goals);
-  
+
   // Status chip via shared component
   const getStatusChip = () => (
     <MentorshipStatusChip type="request" status={status} />
   );
-  
+
   const handleOpenChat = () => {
     if (relationshipId) {
       openChat(relationshipId);
     }
   };
-  
+
   const handleReject = () => {
     if (onReject) {
       onReject(rejectReason.trim() || undefined);
@@ -92,7 +92,7 @@ export default function MentorshipRequestCard({
           {otherUser?.avatar_url ? (
             <img
               src={otherUser.avatar_url}
-              alt={otherUser.full_name || otherUser.name}
+              alt={otherUser.full_name || otherUser.name || 'User avatar'}
               className="w-12 h-12 rounded-full object-cover"
             />
           ) : (
@@ -103,7 +103,7 @@ export default function MentorshipRequestCard({
             </div>
           )}
         </div>
-        
+
         {/* Details */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -112,14 +112,14 @@ export default function MentorshipRequestCard({
             </h3>
             {getStatusChip()}
           </div>
-          
+
           {otherUser?.current_job_title && (
             <p className="text-sm text-slate-600 truncate">
               {otherUser.current_job_title}
               {otherUser.company_name && ` at ${otherUser.company_name}`}
             </p>
           )}
-          
+
           <p className="text-xs text-slate-500 mt-1">
             {isSent ? 'Requested' : 'Received'} {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
           </p>
@@ -164,7 +164,7 @@ export default function MentorshipRequestCard({
             {buttonCopy.mentorship.cancelRequest}
           </button>
         )}
-        
+
         {/* Received + Pending: Accept/Reject */}
         {!isSent && isPending && (
           <>
@@ -211,7 +211,7 @@ export default function MentorshipRequestCard({
             )}
           </>
         )}
-        
+
         {/* Accepted: Open Chat + Schedule Video Session */}
         {isAccepted && relationshipId && (
           <div className="flex gap-2">

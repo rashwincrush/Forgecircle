@@ -10,19 +10,13 @@ import {
   TextField,
   Button,
   Rating,
-  FormControl,
   FormLabel,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
   Snackbar,
   Alert,
   Divider
 } from '@mui/material';
 import LoadingSpinner from '../common/LoadingSpinner';
 import {
-  SentimentVerySatisfied as HappyIcon,
-  SentimentVeryDissatisfied as SadIcon,
   ArrowBack as ArrowBackIcon,
   Assessment as AssessmentIcon
 } from '@mui/icons-material';
@@ -30,7 +24,7 @@ import {
 const EventFeedback = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -38,7 +32,7 @@ const EventFeedback = () => {
   const [success, setSuccess] = useState('');
   const [userFeedback, setUserFeedback] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
-  
+
   // Form state
   const [rating, setRating] = useState(0);
   const [comments, setComments] = useState('');
@@ -46,7 +40,8 @@ const EventFeedback = () => {
   useEffect(() => {
     fetchEvent();
     fetchCurrentUser();
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // intentionally omitting fetchCurrentUser and fetchEvent — defined in component body
 
   const fetchCurrentUser = async () => {
     try {
@@ -77,7 +72,7 @@ const EventFeedback = () => {
         logger.error('Error fetching user feedback:', error);
         return;
       }
-      
+
       // If we have results, use the first one
       if (data && data.length > 0) {
         // Pre-fill form with existing feedback
@@ -93,7 +88,7 @@ const EventFeedback = () => {
   const fetchEvent = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch event details
       const { data: eventData, error: eventError } = await supabase
         .from('events')
@@ -105,7 +100,7 @@ const EventFeedback = () => {
       if (!eventData) throw new Error('Event not found');
 
       setEvent(eventData);
-      
+
     } catch (err) {
       logger.error('Error fetching event:', err);
       setError(err.message || 'Failed to load event');
@@ -116,20 +111,20 @@ const EventFeedback = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (rating === 0) {
       setError('Please provide a rating');
       return;
     }
-    
+
     try {
       setSubmitting(true);
       setError(''); // Clear any previous errors
-      
+
       // Always ensure rating is an integer
       const intRating = Math.round(Number(rating));
       logger.log('Submitting rating as integer:', intRating);
-      
+
       // Create a feedback object with explicit fields only
       const feedbackData = {
         event_id: id,
@@ -138,7 +133,7 @@ const EventFeedback = () => {
         comments,
         submitted_at: new Date().toISOString()
       };
-      
+
       if (userFeedback) {
         // Update existing feedback - only include fields that exist in the database
         const { error } = await supabase
@@ -188,9 +183,9 @@ const EventFeedback = () => {
     return (
       <Paper elevation={0} sx={{ p: 4, textAlign: 'center' }}>
         <Typography color="error" gutterBottom>{error}</Typography>
-        <Button 
-          variant="outlined" 
-          color="primary" 
+        <Button
+          variant="outlined"
+          color="primary"
           onClick={() => navigate('/events')}
           startIcon={<ArrowBackIcon />}
           sx={{ mt: 2 }}
@@ -205,25 +200,25 @@ const EventFeedback = () => {
 
   return (
     <Box sx={{ maxWidth: 800, mx: 'auto', py: 4, px: 2 }}>
-      <Button 
+      <Button
         onClick={() => navigate(`/events/${id}`)}
-        startIcon={<ArrowBackIcon />} 
+        startIcon={<ArrowBackIcon />}
         sx={{ mb: 3 }}
       >
         Back to Event
       </Button>
-      
+
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         <Typography variant="h4" component="h1" gutterBottom>
           Event Feedback
         </Typography>
-        
+
         <Typography variant="h6" gutterBottom>
           {event.title}
         </Typography>
-        
+
         <Divider sx={{ my: 2 }} />
-        
+
         {!isPastEvent ? (
           <Alert severity="info" sx={{ mb: 3 }}>
             This event hasn't ended yet. You can provide feedback after the event has concluded.
@@ -243,9 +238,9 @@ const EventFeedback = () => {
                 sx={{ fontSize: '2rem' }}
               />
             </Box>
-            
 
-            
+
+
             <TextField
               label="Additional Comments"
               multiline
@@ -256,7 +251,7 @@ const EventFeedback = () => {
               placeholder="Share your thoughts about this event..."
               sx={{ mb: 3 }}
             />
-            
+
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
               <Button
                 type="submit"
@@ -267,7 +262,7 @@ const EventFeedback = () => {
               >
                 {submitting ? 'Submitting...' : userFeedback ? 'Update Feedback' : 'Submit Feedback'}
               </Button>
-              
+
               {isAdmin && (
                 <Button
                   component={Link}
@@ -283,10 +278,10 @@ const EventFeedback = () => {
           </Box>
         )}
       </Paper>
-      
-      <Snackbar 
-        open={!!success} 
-        autoHideDuration={6000} 
+
+      <Snackbar
+        open={!!success}
+        autoHideDuration={6000}
         onClose={() => setSuccess('')}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
@@ -294,10 +289,10 @@ const EventFeedback = () => {
           {success}
         </Alert>
       </Snackbar>
-      
-      <Snackbar 
-        open={!!error && !!event} 
-        autoHideDuration={6000} 
+
+      <Snackbar
+        open={!!error && !!event}
+        autoHideDuration={6000}
         onClose={() => setError('')}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >

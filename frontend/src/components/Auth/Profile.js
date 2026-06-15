@@ -1,26 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
-import { 
-  UserIcon, 
-  EnvelopeIcon, 
-  PhoneIcon, 
+import {
+  EnvelopeIcon,
+  PhoneIcon,
   MapPinIcon,
   BriefcaseIcon,
   AcademicCapIcon,
-  BuildingOffice2Icon,
-  GlobeAltIcon,
-  LinkIcon,
-  CalendarDaysIcon,
-  PencilSquareIcon,
-  ClockIcon,
   CameraIcon,
   PencilIcon,
-  XMarkIcon,
   KeyIcon,
-  SparklesIcon
+  SparklesIcon,
+  PaperAirplaneIcon
 } from '@heroicons/react/24/outline';
 import ProfileResume from './ProfileResume';
 import AdditionalDegreesForm from '../Profile/AdditionalDegreesForm';
@@ -29,7 +23,7 @@ import { useProfileAchievements } from '../../hooks/useProfileAchievements';
 import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/socialLinks.js';
-import { findDuplicateProvider } from '../../services/socialLinks.validation';
+
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
 import { useAcademicsCatalog } from '../../hooks/useAcademicsCatalog';
@@ -37,13 +31,13 @@ import { useProfileDegrees } from '../../hooks/useProfileDegrees';
 import Avatar from '../common/Avatar';
 import AvatarService from '../../services/avatar';
 import { useAvatar } from '../../hooks/useAvatar';
-import { 
-  getEffectiveBatchYear, 
-  formatBatchLabel, 
-  validateBatchYear, 
+import {
+  getEffectiveBatchYear,
+  formatBatchLabel,
+  validateBatchYear,
   getBatchYearLabel,
   getBatchYearPlaceholder,
-  getProfileYearWriteFields 
+  getProfileYearWriteFields
 } from '../../utils/batchYear';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
 import { getAccountStatus } from '../../utils/accountStatus';
@@ -103,17 +97,17 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile } = useAuth();
   const queryClient = useQueryClient();
-  
+
   // Centralized avatar hook
-  const { avatarUrl, loading: avatarLoading, refetch: refetchAvatar } = useAvatar(user?.id, {
+  const { avatarUrl, refetch: refetchAvatar } = useAvatar(user?.id, {
     useSignedUrl: true,
     autoFetch: !!user?.id,
   });
-  
+
   // Additional component loading state for transitional periods
   const [isComponentLoading, setIsComponentLoading] = useState(true);
   const initialLoadComplete = useRef(false);
-  
+
   // All useState hooks must be at the top level, before any conditional returns
   const [companyId, setCompanyId] = useState(null);
   const [companyFormData, setCompanyFormData] = useState({
@@ -128,7 +122,7 @@ const Profile = () => {
   const [imageFile, setImageFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  const [,] = useState(0);
   const initialFormRef = useRef(null);
   // DB-driven academics catalog
   const { isValidDegree, isValidDepartmentFor, loading: catalogLoading, degrees, getDepartments } = useAcademicsCatalog();
@@ -136,13 +130,22 @@ const Profile = () => {
   const [skillInput, setSkillInput] = useState('');
 
   // AI Profile Completion state
-  const [aiSuggestions, setAiSuggestions] = useState(null);
+  const [, setAiSuggestions] = useState(null);
   const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
-  const [showAiSuggestions, setShowAiSuggestions] = useState(false);
+  const [, setShowAiSuggestions] = useState(false);
 
   // Profile Preview feature: view mode toggle (only for approved alumni)
   const [viewMode, setViewMode] = useState('my'); // 'my' | 'public'
   const isViewProfileAsEnabled = useFeatureFlag('viewProfileAsPreview');
+
+  // Telegram notification connection status
+  const [telegram, setTelegram] = useState({
+    connected: false,
+    username: '',
+    chatId: '',
+  });
+  const [telegramQrToken, setTelegramQrToken] = useState('');
+  const [showTelegramQr, setShowTelegramQr] = useState(false);
 
   // Analytics: log when user switches to public view
   useEffect(() => {
@@ -195,15 +198,16 @@ const Profile = () => {
   });
 
   // Track validation errors for form fields
-  const [validationErrors, setValidationErrors] = useState({});
+  const [, setValidationErrors] = useState({});
 
   // Define isEmployer constant
   const isEmployer = getUserRole() === 'employer';
   const isStudent = getUserRole() === 'student';
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
-  
+
   // Handle changes to company form fields
+  // eslint-disable-next-line no-unused-vars
   const handleCompanyChange = (e) => {
     const { name, value } = e.target;
     setCompanyFormData(prev => ({
@@ -223,7 +227,7 @@ const Profile = () => {
 
       if (error) {
         // It's okay if no company is found, just log other errors
-        if (error.code !== 'PGRST116') { 
+        if (error.code !== 'PGRST116') {
           logger.error('Error fetching company data:', error);
         }
         return null;
@@ -234,11 +238,11 @@ const Profile = () => {
       return null;
     }
   };
-  
+
   // Track authentication state changes to manage component loading
   useEffect(() => {
     logger.log('Profile component auth state effect:', { loading, user, profile });
-    
+
     // Only show loading on initial load, not on subsequent updates
     if (!initialLoadComplete.current) {
       if (loading) {
@@ -250,7 +254,7 @@ const Profile = () => {
       initialLoadComplete.current = true;
     }
   }, [loading, user, profile]);
-  
+
   // Update imageUrl when avatarUrl from hook changes (unless we have a local preview)
   useEffect(() => {
     if (!imageFile && avatarUrl) {
@@ -262,7 +266,7 @@ const Profile = () => {
       setImageUrl(null);
     }
   }, [avatarUrl, profile?.avatar_url, imageFile]);
-  
+
   // Helper functions to deeply clean "Not specified" values
   const cleanValue = (value) => {
     // Return empty string for any 'Not specified' value
@@ -271,11 +275,11 @@ const Profile = () => {
     }
     return value;
   };
-  
+
   // Recursively clean an object or array
   const deepClean = (obj) => {
     if (!obj) return obj;
-    
+
     // Handle arrays
     if (Array.isArray(obj)) {
       return obj.map(item => {
@@ -285,7 +289,7 @@ const Profile = () => {
         return cleanValue(item);
       });
     }
-    
+
     // Handle objects
     if (typeof obj === 'object') {
       const cleaned = {};
@@ -298,58 +302,59 @@ const Profile = () => {
       }
       return cleaned;
     }
-    
+
     return cleanValue(obj);
   };
-  
+
   // Check if a value should be displayed
   const hasValue = (value) => {
     if (value === undefined || value === null || value === '' || value === 'Not specified') {
       return false;
     }
-    
+
     if (Array.isArray(value)) {
       return value.length > 0;
     }
-    
+
     if (typeof value === 'object') {
       return Object.keys(value).length > 0;
     }
-    
+
     return true;
   };
 
+  // eslint-disable-next-line no-unused-vars
   const validateForm = () => {
     const errors = {};
-    
+
     if (!formData.first_name) {
       errors.first_name = 'First name is required';
     }
-    
+
     if (!formData.last_name) {
       errors.last_name = 'Last name is required';
     }
-    
+
     if (!formData.email) {
       errors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       errors.email = 'Email is invalid';
     }
-    
+
     // Validate achievements if any exist
     if (Array.isArray(formData.achievements)) {
       // Filter out empty achievements
-      const validAchievements = formData.achievements.filter(achievement => 
+      const validAchievements = formData.achievements.filter(achievement =>
         achievement && typeof achievement === 'object' && achievement.title && achievement.title.trim() !== ''
       );
-      
+
       // Replace achievements array with only valid ones
       formData.achievements = validAchievements;
     } else {
       // Ensure achievements is an array
       formData.achievements = [];
     }
-    
+
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -373,7 +378,7 @@ const Profile = () => {
               companyFormDataClean = deepClean(companyData);
               setCompanyFormData(companyFormDataClean);
               setCompanyId(companyData.id);
-              
+
               // Set the authoritative company name
               initialCompany = companyFormDataClean.name || initialCompany;
             }
@@ -432,21 +437,21 @@ const Profile = () => {
               if (achievement === null || achievement === undefined) {
                 return { title: '', description: '' };
               }
-              
+
               // Handle achievement as object
               if (typeof achievement === 'object' && achievement !== null) {
                 return {
                   title: achievement.title || '',
                   description: achievement.description || ''
                 };
-              } 
-              
+              }
+
               // Handle achievement as string (possibly JSON)
               if (typeof achievement === 'string') {
                 if (achievement.trim() === '') {
                   return { title: '', description: '' };
                 }
-                
+
                 try {
                   // Try to parse if it's a JSON string
                   const parsed = JSON.parse(achievement);
@@ -461,7 +466,7 @@ const Profile = () => {
                   return { title: achievement, description: '' };
                 }
               }
-              
+
               // Default fallback for any other type
               return { title: String(achievement || ''), description: '' };
             }) : [],
@@ -487,7 +492,25 @@ const Profile = () => {
           } catch (e) {
             logger.warn('Failed to load social links (non-fatal):', e);
           }
-          
+
+          // Load Telegram connection status
+          try {
+            const { data: profileTelegram } = await supabase
+              .from('profiles')
+              .select('telegram_chat_id,telegram_username,telegram_connected_at')
+              .eq('id', user.id)
+              .maybeSingle();
+            if (profileTelegram) {
+              setTelegram({
+                connected: !!profileTelegram.telegram_chat_id,
+                username: profileTelegram.telegram_username || '',
+                chatId: profileTelegram.telegram_chat_id || '',
+              });
+            }
+          } catch (e) {
+            logger.warn('Failed to load Telegram status (non-fatal):', e);
+          }
+
           logger.log('Final form data being set:', formDataInitial);
           setFormData(formDataInitial);
 
@@ -511,7 +534,8 @@ const Profile = () => {
 
       initializeForm();
     }
-  }, [user, profile, isEmployer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, profile, isEmployer]); // intentionally omitting deepClean — defined in component body
 
   // Track initial snapshot when entering edit mode and guard before unload
   useEffect(() => {
@@ -519,7 +543,8 @@ const Profile = () => {
       // Snapshot current form data to compare for unsaved changes
       initialFormRef.current = formData;
     }
-  }, [isEditing]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEditing]); // intentionally omitting formData — snapshot captured once when entering edit mode
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -625,7 +650,7 @@ const Profile = () => {
 
   const handleDeleteAvatar = async () => {
     if (!window.confirm('Are you sure you want to remove your profile photo?')) return;
-    
+
     try {
       setIsDeleting(true);
       await AvatarService.deleteAvatar();
@@ -759,7 +784,7 @@ const Profile = () => {
       // Use centralized helper to determine which year fields to write
       const userRole = getUserRole();
       const yearFields = getProfileYearWriteFields(userRole, formData.batchYear);
-      
+
       const possibleFields = {
         first_name: formData.first_name,
         last_name: formData.last_name,
@@ -812,7 +837,7 @@ const Profile = () => {
     if (profileUpdates.department_id === '' || profileUpdates.department_id === undefined) {
       profileUpdates.department_id = null;
     }
-    
+
     // Convert graduation_year to integer if it exists and is not null
     if (profileUpdates.graduation_year !== null && profileUpdates.graduation_year !== undefined) {
       const yearValue = parseInt(profileUpdates.graduation_year, 10);
@@ -913,7 +938,7 @@ const Profile = () => {
         // Don't race this with a timeout - let it complete normally
         const updatedProfile = await updateProfile(profileUpdates);
         logger.log('Auth context updated successfully', updatedProfile);
-        
+
         // Apply the updated data to the form
         if (updatedProfile) {
           const mappedData = {
@@ -973,10 +998,10 @@ const Profile = () => {
       clearTimeout(timeoutId);
       logger.log('Setting isSubmitting to false');
       setIsSubmitting(false);
-      
+
       // Reset image file state to prevent duplicate uploads
       setImageFile(null);
-      
+
       // Force UI refresh
       setTimeout(() => {
         setFormData(prev => ({...prev}));
@@ -986,7 +1011,7 @@ const Profile = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     // Handle nested socialLinks object with normalization only (no early validation)
     if (name.startsWith('socialLinks.')) {
       const key = name.split('.')[1];
@@ -1004,7 +1029,7 @@ const Profile = () => {
     else if (['skills', 'interests', 'languages'].includes(name)) {
       const items = value.split(/[\s,]+/).map(item => item.trim()).filter(item => item);
       setFormData(prev => ({ ...prev, [name]: items }));
-    } 
+    }
     // Handle all other fields
     else {
       setFormData(prev => ({ ...prev, [name]: value }));
@@ -1056,6 +1081,7 @@ const Profile = () => {
     setLoadingAiSuggestions(false);
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleApplyAiSuggestion = (field, value) => {
     if (field === 'skills' && Array.isArray(value)) {
       setFormData(prev => ({
@@ -1107,9 +1133,9 @@ const Profile = () => {
                 {isEditing && (
                   <label className="absolute bottom-0 right-0 bg-ocean-500 text-white p-2 rounded-full hover:bg-ocean-600 transition-colors cursor-pointer shadow-md">
                     <CameraIcon className="w-4 h-4" />
-                    <input 
-                      type="file" 
-                      className="hidden" 
+                    <input
+                      type="file"
+                      className="hidden"
                       accept="image/jpeg, image/png, image/gif, image/webp"
                       onChange={handleImageChange}
                     />
@@ -1127,7 +1153,7 @@ const Profile = () => {
                 </button>
               )}
             </div>
-            
+
             <div>
               <h1 className="text-2xl font-bold text-gray-900">{formData.first_name} {formData.last_name}</h1>
               <p className="text-ocean-600 font-medium">{formData.headline}</p>
@@ -1144,7 +1170,7 @@ const Profile = () => {
               {/* Contact information removed from here to avoid duplication */}
             </div>
           </div>
-          
+
           <div className="flex items-center gap-3">
             {isViewProfileAsEnabled && profile?.is_approved && (
               <ProfileViewToggle
@@ -1423,7 +1449,7 @@ const Profile = () => {
                 />
               </div>
             </div>
-            
+
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-medium text-gray-700">Skills</label>
@@ -1458,7 +1484,7 @@ const Profile = () => {
                 </div>
               </div>
             </div>
-            
+
           </div>
 
           {/* Professional Achievements (placed directly below Professional Information) */}
@@ -1646,6 +1672,83 @@ const Profile = () => {
                             <span>{new Date(formData.date_of_birth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                           </div>
                         )}
+                        {/* Telegram Notifications */}
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center text-gray-600">
+                            <PaperAirplaneIcon className="w-4 h-4 mr-2 flex-shrink-0" />
+                            {telegram.connected ? (
+                              <span className="text-green-600">
+                                Telegram connected{telegram.username ? ` (@${telegram.username})` : ''}
+                              </span>
+                            ) : (
+                              <span>Telegram not connected</span>
+                            )}
+                          </div>
+                          {telegram.connected ? (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const { error } = await supabase
+                                    .from('profiles')
+                                    .update({
+                                      telegram_chat_id: null,
+                                      telegram_username: null,
+                                      telegram_connected_at: null,
+                                    })
+                                    .eq('id', user.id);
+                                  if (error) throw error;
+                                  setTelegram({ connected: false, username: '', chatId: '' });
+                                  toast.success('Telegram disconnected');
+                                } catch (err) {
+                                  logger.error('Failed to disconnect Telegram:', err);
+                                  toast.error('Failed to disconnect Telegram');
+                                }
+                              }}
+                              className="text-xs text-red-500 hover:text-red-700 underline"
+                            >
+                              Disconnect
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  // Delete any existing token for this user
+                                  await supabase
+                                    .from('telegram_verification_tokens')
+                                    .delete()
+                                    .eq('user_id', user.id);
+
+                                  // Create new verification token
+                                  const { data: tokenData, error: tokenError } = await supabase
+                                    .from('telegram_verification_tokens')
+                                    .insert({ user_id: user.id })
+                                    .select('token')
+                                    .single();
+
+                                  if (tokenError || !tokenData) {
+                                    throw tokenError || new Error('Failed to generate token');
+                                  }
+
+                                  const token = tokenData.token;
+                                  setTelegramQrToken(token);
+                                  setShowTelegramQr(true);
+
+                                  // Try to open Telegram app (mobile)
+                                  const deepLink = `https://t.me/Forgecircle_Alumni_Bot?start=${token}`;
+                                  window.open(deepLink, '_blank');
+                                } catch (err) {
+                                  logger.error('Failed to generate Telegram token:', err);
+                                  toast.error('Failed to generate connection link. Please try again.');
+                                }
+                              }}
+                              className="text-xs text-ocean-600 hover:text-ocean-800 underline"
+                            >
+                              Connect
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1738,9 +1841,9 @@ const Profile = () => {
                   hasValue(url) && (
                     <div key={platform} className="flex items-center">
                       <span className="capitalize font-medium text-gray-700 w-24">{platform}:</span>
-                      <a 
-                        href={url} 
-                        target="_blank" 
+                      <a
+                        href={url}
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="text-ocean-600 hover:underline truncate"
                       >
@@ -1757,6 +1860,69 @@ const Profile = () => {
           <ProfileResume />
         </div>
       ) : null}
+
+      {/* Telegram QR Code Modal */}
+      {showTelegramQr && telegramQrToken && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowTelegramQr(false)}>
+          <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Connect Telegram</h3>
+              <button
+                type="button"
+                onClick={() => setShowTelegramQr(false)}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="flex flex-col items-center space-y-4">
+              {/* QR Code */}
+              <div className="bg-white p-2 rounded-lg border border-gray-200">
+                <QRCodeSVG
+                  value={`https://t.me/Forgecircle_Alumni_Bot?start=${telegramQrToken}`}
+                  size={200}
+                  level="M"
+                  includeMargin={false}
+                />
+              </div>
+              <p className="text-sm text-gray-600 text-center">
+                Scan with your phone&apos;s camera
+              </p>
+
+              {/* Divider */}
+              <div className="w-full flex items-center gap-3">
+                <div className="flex-1 h-px bg-gray-200" />
+                <span className="text-xs text-gray-400">or</span>
+                <div className="flex-1 h-px bg-gray-200" />
+              </div>
+
+              {/* Copy command */}
+              <div className="w-full">
+                <p className="text-xs text-gray-500 mb-1 text-center">Copy and send to @Forgecircle_Alumni_Bot</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(`/start ${telegramQrToken}`);
+                    toast.success('Copied to clipboard!');
+                  }}
+                  className="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 rounded-lg px-4 py-2 text-sm font-mono text-gray-800 transition"
+                >
+                  <span>/start {telegramQrToken}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </button>
+              </div>
+
+              <p className="text-xs text-gray-500 text-center">
+                After connecting, refresh this page.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

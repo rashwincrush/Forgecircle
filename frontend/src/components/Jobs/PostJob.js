@@ -18,7 +18,6 @@ import {
   StepLabel,
   Button,
   Typography,
-  Paper,
   Grid,
   TextField,
   MenuItem,
@@ -33,8 +32,6 @@ import {
   Work as WorkIcon,
   Description as DescriptionIcon,
   Business as BusinessIcon,
-  LocationOn as LocationIcon,
-  AttachMoney as SalaryIcon,
   Lightbulb as LightbulbIcon
 } from '@mui/icons-material';
 
@@ -82,24 +79,25 @@ const PostJob = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
-  const [publishIntent, setPublishIntent] = useState(false);
+  // eslint-disable-next-line no-unused-vars
+  const [_publishIntent, setPublishIntent] = useState(false);
   // Optional job-specific logo (stored only on jobs.logo_url, not tied to companies)
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
   const [showSelectionScreen, setShowSelectionScreen] = useState(true);
   const [postingType, setPostingType] = useState(null); // 'link' or 'form'
-  
+
   // Draft state
   const [draftBanner, setDraftBanner] = useState(null); // { timestamp, formattedDate } or null
   const [isDirty, setIsDirty] = useState(false);
   const lastSavedRef = useRef(null);
-  
+
   // AI suggestions state
   const [jobText, setJobText] = useState('');
   const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
   const [showAiCard, setShowAiCard] = useState(true);
   const [aiSuggestions, setAiSuggestions] = useState(null);
-  
+
   // Refs for focus-on-error behavior
   const fieldRefs = useRef({});
   const draftSaveIntervalRef = useRef(null);
@@ -150,7 +148,7 @@ const PostJob = () => {
     }
 
     setLoadingAiSuggestions(true);
-    
+
     // Get auth token
     const { data: { session } } = await supabase.auth.getSession();
     const token = session?.access_token;
@@ -158,11 +156,11 @@ const PostJob = () => {
     const result = await callJobPostAI(jobText, token);
     if (result.success && result.suggestions) {
       const suggestions = result.suggestions;
-      
+
       // Store the full AI response for preview panel
       setAiSuggestions(suggestions);
       setShowAiCard(true);
-      
+
       toast.success('AI analysis complete! Review the suggestions below.');
     } else {
       toast.error(result.error || 'Failed to analyze job description');
@@ -180,7 +178,7 @@ const PostJob = () => {
   const saveDraft = useCallback((showToast = false) => {
     const draftKey = getDraftKey();
     if (!draftKey || !postingType) return;
-    
+
     const draft = {
       formData,
       postingType,
@@ -189,11 +187,11 @@ const PostJob = () => {
       timestamp: new Date().toISOString(),
       version: '1.0'
     };
-    
+
     try {
       localStorage.setItem(draftKey, JSON.stringify(draft));
       lastSavedRef.current = new Date();
-      
+
       if (showToast) {
         toast.success('Draft saved', {
           duration: 2000,
@@ -210,11 +208,11 @@ const PostJob = () => {
   const loadDraft = useCallback(() => {
     const draftKey = getDraftKey();
     if (!draftKey) return null;
-    
+
     try {
       const saved = localStorage.getItem(draftKey);
       if (!saved) return null;
-      
+
       const draft = JSON.parse(saved);
       return draft;
     } catch (err) {
@@ -227,7 +225,7 @@ const PostJob = () => {
   const clearDraft = useCallback(() => {
     const draftKey = getDraftKey();
     if (!draftKey) return;
-    
+
     try {
       localStorage.removeItem(draftKey);
       setDraftBanner(null);
@@ -240,7 +238,7 @@ const PostJob = () => {
   // Resume draft - populate form with saved values
   const resumeDraft = useCallback((draft) => {
     if (!draft) return;
-    
+
     setFormData(draft.formData || formData);
     setPostingType(draft.postingType || null);
     setActiveStep(draft.activeStep || 0);
@@ -248,14 +246,14 @@ const PostJob = () => {
     setShowSelectionScreen(false);
     setDraftBanner(null);
     setIsDirty(true);
-    
+
     toast.success('Draft resumed');
   }, [formData]);
 
   // Check for draft on mount
   useEffect(() => {
     if (!user?.id) return;
-    
+
     const draft = loadDraft();
     if (draft?.timestamp) {
       const date = new Date(draft.timestamp);
@@ -265,7 +263,7 @@ const PostJob = () => {
         hour: '2-digit',
         minute: '2-digit'
       });
-      
+
       setDraftBanner({
         timestamp: draft.timestamp,
         formattedDate
@@ -282,15 +280,15 @@ const PostJob = () => {
       }
       return;
     }
-    
+
     // Save immediately when becoming dirty (silent, no toast)
     saveDraft(false);
-    
+
     // Set up interval for auto-save with toast notification
     draftSaveIntervalRef.current = setInterval(() => {
       saveDraft(true);
     }, 30000); // 30 seconds
-    
+
     return () => {
       if (draftSaveIntervalRef.current) {
         clearInterval(draftSaveIntervalRef.current);
@@ -576,7 +574,7 @@ const PostJob = () => {
     if (deadline) {
       const today = new Date();
       const deadlineDate = new Date(deadline);
-      today.setHours(0, 0, 0, 0); 
+      today.setHours(0, 0, 0, 0);
       if (deadlineDate < today) {
         toast.error('The application deadline cannot be in the past.');
         setErrors(prev => ({ ...prev, deadline: 'Date cannot be in the past' }));
@@ -651,16 +649,16 @@ const PostJob = () => {
       const { data: newJob, error: jobError } = await supabase
         .from('jobs')
         .insert(insertPayload, { returning: 'representation' });
-        
+
       if (jobError) {
         logger.error("Error creating job:", jobError);
         logger.error('Full job creation error:', JSON.stringify(jobError, null, 2));
         throw new Error(`Failed to create job: ${jobError.message || 'RLS/validation error'}`);
       }
-      
+
       logger.log("Job created successfully");
       toast.success(jobOrigin === 'employer_posted' ? 'Your job has been posted successfully.' : 'Job lead submitted for admin review.');
-      
+
       // Send confirmation email to employer
       try {
         const newJobId = Array.isArray(newJob) ? newJob[0]?.id : newJob?.id;
@@ -677,7 +675,7 @@ const PostJob = () => {
       } catch (emailErr) {
         logger.warn('Failed to send job posted confirmation:', emailErr);
       }
-      
+
       clearDraft(); // Clear draft on successful submission
       setIsDirty(false);
 
@@ -703,21 +701,21 @@ const PostJob = () => {
 
   const getStepContent = (step) => {
     switch (step) {
-      case 0: 
+      case 0:
         return (
           <Grid container spacing={3}>
             <Grid item xs={12}>
               <div ref={(el) => fieldRefs.current.title = el}>
-                <TextField 
-                  required 
-                  fullWidth 
-                  name="title" 
-                  label="Job Title" 
-                  value={formData.title} 
-                  onChange={handleChange} 
-                  error={!!errors.title} 
+                <TextField
+                  required
+                  fullWidth
+                  name="title"
+                  label="Job Title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  error={!!errors.title}
                   helperText={errors.title}
-                  placeholder="e.g., Mechanical Engineer – Shipyard" 
+                  placeholder="e.g., Mechanical Engineer – Shipyard"
                   inputProps={{ 'aria-describedby': errors.title ? 'title-error' : undefined }}
                   InputProps={{ 'aria-required': true }}
                   FormHelperTextProps={{ id: 'title-error', 'aria-live': 'polite' }}
@@ -726,14 +724,14 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12}>
               <div ref={(el) => fieldRefs.current.company_name = el}>
-                <TextField 
-                  required 
-                  fullWidth 
-                  name="company_name" 
-                  label="Company Name" 
-                  value={formData.company_name} 
-                  onChange={handleChange} 
-                  error={!!errors.company_name} 
+                <TextField
+                  required
+                  fullWidth
+                  name="company_name"
+                  label="Company Name"
+                  value={formData.company_name}
+                  onChange={handleChange}
+                  error={!!errors.company_name}
                   helperText={errors.company_name}
                   inputProps={{ 'aria-describedby': errors.company_name ? 'company_name-error' : undefined }}
                   InputProps={{ 'aria-required': true }}
@@ -743,14 +741,14 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12}>
               <div ref={(el) => fieldRefs.current.location = el}>
-                <TextField 
-                  required 
-                  fullWidth 
-                  name="location" 
-                  label="Location" 
-                  value={formData.location} 
-                  onChange={handleChange} 
-                  error={!!errors.location} 
+                <TextField
+                  required
+                  fullWidth
+                  name="location"
+                  label="Location"
+                  value={formData.location}
+                  onChange={handleChange}
+                  error={!!errors.location}
                   helperText={errors.location}
                   placeholder="e.g., Mumbai, Maharashtra, India"
                   inputProps={{ 'aria-describedby': errors.location ? 'location-error' : undefined }}
@@ -761,13 +759,13 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.job_type = el}>
-                <TextField 
-                  select 
-                  fullWidth 
-                  required 
-                  name="job_type" 
-                  label="Job Type" 
-                  value={formData.job_type} 
+                <TextField
+                  select
+                  fullWidth
+                  required
+                  name="job_type"
+                  label="Job Type"
+                  value={formData.job_type}
                   onChange={handleChange}
                   inputProps={{ 'aria-describedby': errors.job_type ? 'job_type-error' : undefined, 'aria-required': true }}
                   FormHelperTextProps={{ id: 'job_type-error', 'aria-live': 'polite' }}
@@ -784,13 +782,13 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.experience_level = el}>
-                <TextField 
-                  select 
-                  fullWidth 
-                  required 
-                  name="experience_level" 
-                  label="Experience Level" 
-                  value={formData.experience_level} 
+                <TextField
+                  select
+                  fullWidth
+                  required
+                  name="experience_level"
+                  label="Experience Level"
+                  value={formData.experience_level}
                   onChange={handleChange}
                   inputProps={{ 'aria-required': true }}
                 >
@@ -803,7 +801,7 @@ const PostJob = () => {
             </Grid>
           </Grid>
         );
-      case 1: 
+      case 1:
         return (
           <Grid container spacing={3}>
             <Grid item xs={12}>
@@ -824,60 +822,60 @@ const PostJob = () => {
               </div>
             </Grid>
             <Grid item xs={12}>
-              <TextField 
-                fullWidth 
-                multiline 
-                rows={5} 
-                name="requirements" 
-                label="Responsibilities" 
-                value={formData.requirements} 
-                onChange={handleChange} 
-                placeholder="" 
+              <TextField
+                fullWidth
+                multiline
+                rows={5}
+                name="requirements"
+                label="Responsibilities"
+                value={formData.requirements}
+                onChange={handleChange}
+                placeholder=""
               />
             </Grid>
             <Grid item xs={12}>
-              <TextField 
-                fullWidth 
-                name="nice_to_have_skills" 
-                label="Nice-to-have Skills (comma-separated)" 
-                value={formData.nice_to_have_skills} 
-                onChange={handleChange} 
-                placeholder="e.g., AutoCAD, Project Management" 
+              <TextField
+                fullWidth
+                name="nice_to_have_skills"
+                label="Nice-to-have Skills (comma-separated)"
+                value={formData.nice_to_have_skills}
+                onChange={handleChange}
+                placeholder="e.g., AutoCAD, Project Management"
               />
             </Grid>
           </Grid>
         );
-      case 2: 
+      case 2:
         return (
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6}>
-              <TextField 
-                fullWidth 
-                name="department" 
-                label="Department" 
-                value={formData.department} 
-                onChange={handleChange} 
-                placeholder="e.g., Engineering" 
+              <TextField
+                fullWidth
+                name="department"
+                label="Department"
+                value={formData.department}
+                onChange={handleChange}
+                placeholder="e.g., Engineering"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField 
-                fullWidth 
-                name="industry" 
-                label="Industry" 
-                value={formData.industry} 
-                onChange={handleChange} 
-                placeholder="e.g., Industry" 
+              <TextField
+                fullWidth
+                name="industry"
+                label="Industry"
+                value={formData.industry}
+                onChange={handleChange}
+                placeholder="e.g., Industry"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.salary_min = el}>
-                <TextField 
-                  fullWidth 
-                  name="salary_min" 
-                  label="Salary Minimum" 
-                  type="number" 
-                  value={formData.salary_min} 
+                <TextField
+                  fullWidth
+                  name="salary_min"
+                  label="Salary Minimum"
+                  type="number"
+                  value={formData.salary_min}
                   onChange={handleChange}
                   error={!!errors.salary_min}
                   helperText={errors.salary_min}
@@ -888,12 +886,12 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.salary_max = el}>
-                <TextField 
-                  fullWidth 
-                  name="salary_max" 
-                  label="Salary Maximum" 
-                  type="number" 
-                  value={formData.salary_max} 
+                <TextField
+                  fullWidth
+                  name="salary_max"
+                  label="Salary Maximum"
+                  type="number"
+                  value={formData.salary_max}
                   onChange={handleChange}
                   error={!!errors.salary_max}
                   helperText={errors.salary_max}
@@ -904,13 +902,13 @@ const PostJob = () => {
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.deadline = el}>
-                <TextField 
-                  fullWidth 
-                  type="date" 
-                  name="deadline" 
-                  label="Application Deadline" 
-                  value={formData.deadline} 
-                  onChange={handleChange} 
+                <TextField
+                  fullWidth
+                  type="date"
+                  name="deadline"
+                  label="Application Deadline"
+                  value={formData.deadline}
+                  onChange={handleChange}
                   InputLabelProps={{ shrink: true }}
                   error={!!errors.deadline}
                   helperText={errors.deadline}
@@ -920,12 +918,12 @@ const PostJob = () => {
               </div>
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField 
-                select 
-                fullWidth 
-                name="education_requirements" 
-                label="Minimum Education Required" 
-                value={formData.education_requirements} 
+              <TextField
+                select
+                fullWidth
+                name="education_requirements"
+                label="Minimum Education Required"
+                value={formData.education_requirements}
                 onChange={handleChange}
               >
                 <MenuItem value="">Not specified</MenuItem>
@@ -977,25 +975,25 @@ const PostJob = () => {
               <Divider sx={{ my: 2 }}><Typography variant="overline">Contact Information</Typography></Divider>
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField 
-                fullWidth 
-                name="contact_name" 
-                label="Hiring Manager Name" 
-                value={formData.contact_name} 
-                onChange={handleChange} 
-                placeholder="e.g., John Smith" 
+              <TextField
+                fullWidth
+                name="contact_name"
+                label="Hiring Manager Name"
+                value={formData.contact_name}
+                onChange={handleChange}
+                placeholder="e.g., John Smith"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
               <div ref={(el) => fieldRefs.current.contact_email = el}>
-                <TextField 
-                  fullWidth 
-                  name="contact_email" 
-                  type="email" 
-                  label="Hiring Contact Email" 
-                  value={formData.contact_email} 
-                  onChange={handleChange} 
-                  error={!!errors.contact_email} 
+                <TextField
+                  fullWidth
+                  name="contact_email"
+                  type="email"
+                  label="Hiring Contact Email"
+                  value={formData.contact_email}
+                  onChange={handleChange}
+                  error={!!errors.contact_email}
                   helperText={errors.contact_email}
                   inputProps={{ 'aria-describedby': errors.contact_email ? 'contact_email-error' : undefined, 'aria-required': true }}
                   FormHelperTextProps={{ id: 'contact_email-error', 'aria-live': 'polite' }}
@@ -1003,14 +1001,14 @@ const PostJob = () => {
               </div>
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField 
-                fullWidth 
-                name="contact_phone" 
-                type="tel" 
-                label="Hiring Contact Phone" 
-                value={formData.contact_phone} 
-                onChange={handleChange} 
-                placeholder="e.g., +91 9876543210" 
+              <TextField
+                fullWidth
+                name="contact_phone"
+                type="tel"
+                label="Hiring Contact Phone"
+                value={formData.contact_phone}
+                onChange={handleChange}
+                placeholder="e.g., +91 9876543210"
               />
             </Grid>
             <Grid item xs={12}>
@@ -1039,7 +1037,7 @@ const PostJob = () => {
     setPostingType(type);
     setShowSelectionScreen(false);
     setIsDirty(true);
-    
+
     // Reset form for link posting type
     if (type === 'link') {
       setFormData(prev => ({
@@ -1090,15 +1088,15 @@ const PostJob = () => {
   }
 
   return (
-    <Box sx={{ 
+    <Box sx={{
       minHeight: '100vh',
       background: '#f4f6f8', // Changed background to a light grey
       py: 4
     }}>
       <Box sx={{ maxWidth: '900px', mx: 'auto', px: 2 }}>
         {/* Header Section */}
-        <Card sx={{ 
-          mb: 4, 
+        <Card sx={{
+          mb: 4,
           background: 'rgba(255, 255, 255, 0.95)',
           backdropFilter: 'blur(10px)',
           border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -1106,17 +1104,17 @@ const PostJob = () => {
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
         }}>
           <CardContent sx={{ p: 4, textAlign: 'center' }}>
-            <Avatar sx={{ 
-              width: 80, 
-              height: 80, 
-              mx: 'auto', 
+            <Avatar sx={{
+              width: 80,
+              height: 80,
+              mx: 'auto',
               mb: 2,
               background: 'linear-gradient(45deg, #1976d2, #42a5f5)'
             }}>
               <WorkIcon sx={{ fontSize: 40 }} />
             </Avatar>
-            <Typography variant="h4" component="h1" sx={{ 
-              mb: 2, 
+            <Typography variant="h4" component="h1" sx={{
+              mb: 2,
               fontWeight: 'bold',
               background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
               backgroundClip: 'text',
@@ -1128,7 +1126,7 @@ const PostJob = () => {
             <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
               {showSelectionScreen ? 'Select a posting method' : 'Connect with talented professionals'}
             </Typography>
-            
+
             {/* AI Text Input Section */}
             {!showSelectionScreen && postingType === 'form' && showAiCard && (
               <Card sx={{
@@ -1169,9 +1167,9 @@ Include anything you know:
 
 Example:
 We are hiring a Trainee Shipping Operations Executive for our Chennai office. Freshers from Marine Engineering, Nautical Science, or Logistics can apply. Salary ₹25,000–₹35,000/month. Apply before 30 June 2026. Send resume to careers@example.com`}
-                    sx={{ 
+                    sx={{
                       mb: 2,
-                      '& .MuiOutlinedInput-root': { 
+                      '& .MuiOutlinedInput-root': {
                         bgcolor: 'rgba(255,255,255,0.9)',
                         '& fieldset': { borderColor: 'rgba(0,0,0,0.23)' }
                       }
@@ -1205,8 +1203,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         onClick={handleTestAiSuggestions}
                         disabled={loadingAiSuggestions || !jobText.trim()}
                         startIcon={loadingAiSuggestions ? <CircularProgress size={16} /> : <LightbulbIcon />}
-                        sx={{ 
-                          bgcolor: '#1976d2', 
+                        sx={{
+                          bgcolor: '#1976d2',
                           '&:hover': { bgcolor: '#1565c0' },
                           textTransform: 'none'
                         }}
@@ -1279,7 +1277,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       if (!aiSuggestions[item.field] && item.field !== 'salary') return null;
                       const confidence = item.confidence || 'missing';
                       const value = item.display || aiSuggestions[item.field];
-                      const current = formData[item.field === 'job_title' ? 'title' : 
+                      const current = formData[item.field === 'job_title' ? 'title' :
                                            item.field === 'job_type' ? 'job_type' :
                                            item.field === 'experience_level' ? 'experience_level' :
                                            item.field === 'department' ? 'department' :
@@ -1290,12 +1288,12 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                                            item.field === 'application_url' ? 'application_url' :
                                            item.field === 'location' ? 'location' :
                                            item.field === 'company_name' ? 'company_name' : item.field];
-                      
+
                       return (
-                        <Box key={item.field} sx={{ 
-                          p: 1.5, 
-                          mb: 1, 
-                          borderRadius: 1, 
+                        <Box key={item.field} sx={{
+                          p: 1.5,
+                          mb: 1,
+                          borderRadius: 1,
                           bgcolor: 'grey.50',
                           border: '1px solid #e0e0e0'
                         }}>
@@ -1386,7 +1384,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         if (aiSuggestions.improved_description) updates.description = aiSuggestions.improved_description;
                         if (aiSuggestions.improved_requirements) updates.requirements = aiSuggestions.improved_requirements.join('\n');
                         if (aiSuggestions.skills && aiSuggestions.skills.length > 0) updates.nice_to_have_skills = aiSuggestions.skills.join(', ');
-                        
+
                         setFormData(prev => ({ ...prev, ...updates }));
                         setAiSuggestions(null);
                         toast.success('AI suggestions applied to form!');
@@ -1402,13 +1400,13 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
 
             {!showSelectionScreen && (
               <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, alignItems: 'center' }}>
-                <Chip 
+                <Chip
                   label={postingType === 'link' ? 'Quick Link Post' : 'Full Job Form'}
                   color="primary"
                   sx={{ fontSize: '0.9rem', px: 2 }}
                 />
                 {postingType === 'form' && (
-                  <Chip 
+                  <Chip
                     label={`Step ${activeStep + 1} of ${steps.length}`}
                     color="primary"
                     variant="outlined"
@@ -1480,7 +1478,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
 
         {/* Selection Screen or Progress Stepper */}
         {showSelectionScreen ? (
-          <Card sx={{ 
+          <Card sx={{
             mb: 4,
             background: 'rgba(255, 255, 255, 0.95)',
             backdropFilter: 'blur(10px)',
@@ -1492,15 +1490,15 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
               <Typography variant="h5" sx={{ mb: 4, textAlign: 'center', color: '#1976d2', fontWeight: 500 }}>
                 How would you like to post your job?
               </Typography>
-              
+
               <Grid container spacing={4}>
                 {/* Quick Link Post Option */}
                 <Grid item xs={12} md={6}>
-                  <Card 
-                    onClick={() => handleOptionSelect('link')} 
+                  <Card
+                    onClick={() => handleOptionSelect('link')}
                     sx={{
-                      cursor: 'pointer', 
-                      p: 4, 
+                      cursor: 'pointer',
+                      p: 4,
                       textAlign: 'center',
                       height: '100%',
                       transition: 'transform 0.2s, box-shadow 0.2s',
@@ -1526,11 +1524,11 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
 
                 {/* Full Form Post Option */}
                 <Grid item xs={12} md={6}>
-                  <Card 
-                    onClick={() => handleOptionSelect('form')} 
+                  <Card
+                    onClick={() => handleOptionSelect('form')}
                     sx={{
-                      cursor: 'pointer', 
-                      p: 4, 
+                      cursor: 'pointer',
+                      p: 4,
                       textAlign: 'center',
                       height: '100%',
                       transition: 'transform 0.2s, box-shadow 0.2s',
@@ -1557,7 +1555,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
             </CardContent>
           </Card>
         ) : postingType === 'form' ? (
-          <Card sx={{ 
+          <Card sx={{
             mb: 4,
             background: 'rgba(255, 255, 255, 0.95)',
             backdropFilter: 'blur(10px)',
@@ -1576,7 +1574,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
               }}>
                 {steps.map((label, index) => (
                   <Step key={label}>
-                    <StepLabel 
+                    <StepLabel
                       StepIconComponent={() => (
                         <Avatar sx={{
                           width: 32,
@@ -1601,7 +1599,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
 
         {/* Main Content */}
         {!showSelectionScreen && (
-          <Card sx={{ 
+          <Card sx={{
             background: 'rgba(255, 255, 255, 0.95)',
             backdropFilter: 'blur(10px)',
             border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -1619,18 +1617,18 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     <Typography variant="body1" color="text.secondary">Provide a job title, company, and a link to the external application page.</Typography>
                     <Divider sx={{ my: 2 }} />
                   </Box>
-                  
+
                   <Grid container spacing={3}>
                     <Grid item xs={12}>
                       <div ref={(el) => fieldRefs.current.title = el}>
-                        <TextField 
-                          required 
-                          fullWidth 
-                          name="title" 
-                          label="Job Title" 
-                          value={formData.title} 
-                          onChange={handleChange} 
-                          error={!!errors.title} 
+                        <TextField
+                          required
+                          fullWidth
+                          name="title"
+                          label="Job Title"
+                          value={formData.title}
+                          onChange={handleChange}
+                          error={!!errors.title}
                           helperText={errors.title}
                           inputProps={{ 'aria-describedby': errors.title ? 'title-error' : undefined }}
                           InputProps={{ 'aria-required': true }}
@@ -1640,13 +1638,13 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     </Grid>
                     <Grid item xs={12}>
                       <div ref={(el) => fieldRefs.current.company_name = el}>
-                        <TextField 
-                          fullWidth 
-                          name="company_name" 
-                          label="Company Name (Optional)" 
-                          value={formData.company_name} 
-                          onChange={handleChange} 
-                          error={!!errors.company_name} 
+                        <TextField
+                          fullWidth
+                          name="company_name"
+                          label="Company Name (Optional)"
+                          value={formData.company_name}
+                          onChange={handleChange}
+                          error={!!errors.company_name}
                           helperText={errors.company_name}
                           inputProps={{ 'aria-describedby': errors.company_name ? 'company_name-error' : undefined }}
                           FormHelperTextProps={{ id: 'company_name-error', 'aria-live': 'polite' }}
@@ -1655,15 +1653,15 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     </Grid>
                     <Grid item xs={12}>
                       <div ref={(el) => fieldRefs.current.application_url = el}>
-                        <TextField 
-                          required 
-                          fullWidth 
-                          type="url" 
-                          name="application_url" 
-                          label="Application URL" 
-                          value={formData.application_url} 
-                          onChange={handleChange} 
-                          error={!!errors.application_url} 
+                        <TextField
+                          required
+                          fullWidth
+                          type="url"
+                          name="application_url"
+                          label="Application URL"
+                          value={formData.application_url}
+                          onChange={handleChange}
+                          error={!!errors.application_url}
                           helperText={errors.application_url}
                           inputProps={{ 'aria-describedby': errors.application_url ? 'application_url-error' : undefined, 'aria-required': true }}
                           InputProps={{ 'aria-required': true }}
@@ -1725,24 +1723,24 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       </div>
                     </Grid>
                     <Grid item xs={12}>
-                      <TextField 
-                        fullWidth 
-                        multiline 
-                        rows={3} 
-                        name="description" 
-                        label="Summary (Optional)" 
-                        value={formData.description} 
-                        onChange={handleChange} 
+                      <TextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        name="description"
+                        label="Summary (Optional)"
+                        value={formData.description}
+                        onChange={handleChange}
                       />
                     </Grid>
                   </Grid>
-                  
+
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid #e0e0e0' }}>
-                    <Button 
+                    <Button
                       type="button"
                       onClick={handleBackToSelection}
                       size="large"
-                      sx={{ 
+                      sx={{
                         px: 4,
                         py: 1.5,
                         borderRadius: 2,
@@ -1752,13 +1750,13 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     >
                       Back to Options
                     </Button>
-                    
-                    <Button 
+
+                    <Button
                       variant="contained"
                       type="submit"
                       disabled={isSubmitting}
                       size="large"
-                      sx={{ 
+                      sx={{
                         px: 4,
                         py: 1.5,
                         borderRadius: 2,
@@ -1792,8 +1790,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                   }}
                 >
                   <Box sx={{ mb: 4 }}>
-                    <Typography variant="h5" sx={{ 
-                      mb: 1, 
+                    <Typography variant="h5" sx={{
+                      mb: 1,
                       fontWeight: 'bold',
                       color: '#1976d2',
                       display: 'flex',
@@ -1805,15 +1803,15 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     </Typography>
                     <Divider sx={{ my: 2 }} />
                   </Box>
-                  
+
                   {getStepContent(activeStep)}
-                  
+
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid #e0e0e0' }}>
-                    <Button 
+                    <Button
                       type="button"
-                      onClick={activeStep === 0 ? handleBackToSelection : handleBack} 
+                      onClick={activeStep === 0 ? handleBackToSelection : handleBack}
                       size="large"
-                      sx={{ 
+                      sx={{
                         px: 4,
                         py: 1.5,
                         borderRadius: 2,
@@ -1823,10 +1821,10 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     >
                       {activeStep === 0 ? 'Back to Options' : 'Previous'}
                     </Button>
-                    
+
                     {activeStep === steps.length - 1 ? (
-                      <Button 
-                        variant="contained" 
+                      <Button
+                        variant="contained"
                         type="submit"
                         name="publish"
                         disabled={(() => {
@@ -1835,7 +1833,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           return isSubmitting || !(hasCore && hasFinal);
                         })()}
                         size="large"
-                        sx={{ 
+                        sx={{
                           px: 4,
                           py: 1.5,
                           borderRadius: 2,
@@ -1857,12 +1855,12 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         )}
                       </Button>
                     ) : (
-                      <Button 
+                      <Button
                         type="button"
-                        variant="contained" 
+                        variant="contained"
                         onClick={handleNext}
                         size="large"
-                        sx={{ 
+                        sx={{
                           px: 4,
                           py: 1.5,
                           borderRadius: 2,

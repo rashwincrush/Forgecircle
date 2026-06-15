@@ -11,7 +11,7 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * ConfirmationDialog - Accessible modal for destructive actions
- * 
+ *
  * Features:
  * - Renders via portal to document.body (always on top)
  * - Proper focus trap and management
@@ -19,7 +19,7 @@ import { Loader2 } from 'lucide-react';
  * - Click outside to close (unless loading)
  * - Accessible with proper ARIA attributes
  * - Reduced motion support
- * 
+ *
  * @param {Object} props
  * @param {boolean} props.isOpen - Whether dialog is visible
  * @param {Function} props.onClose - Called when dialog should close
@@ -55,7 +55,7 @@ export function ConfirmationDialog({
     if (isOpen) {
       // Store the currently focused element
       previousActiveElement.current = document.activeElement;
-      
+
       // Focus the dialog or confirm button after a brief delay
       requestAnimationFrame(() => {
         if (confirmButtonRef.current) {
@@ -70,7 +70,7 @@ export function ConfirmationDialog({
     } else {
       // Restore body scroll
       document.body.style.overflow = '';
-      
+
       // Restore focus to previous element
       if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
         previousActiveElement.current.focus();
@@ -145,14 +145,14 @@ export function ConfirmationDialog({
       aria-modal="true"
     >
       {/* Backdrop: transparent, no dimming/blur, but still captures outside clicks */}
-      <div 
+      <div
         className="fixed inset-0 bg-transparent transition-opacity"
         aria-hidden="true"
         onClick={handleBackdropClick}
       />
 
       {/* Dialog positioning container - ensures centering */}
-      <div 
+      <div
         className="fixed inset-0 flex items-center justify-center p-4"
         onClick={handleBackdropClick}
       >
@@ -184,8 +184,8 @@ export function ConfirmationDialog({
                 <Icon className={`w-6 h-6 ${styles.iconColor}`} aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 
-                  id="confirmation-dialog-title" 
+                <h3
+                  id="confirmation-dialog-title"
                   className="text-lg font-semibold text-gray-900"
                 >
                   {title}
@@ -225,7 +225,7 @@ export function ConfirmationDialog({
                 disabled={loading}
                 className="inline-flex items-center justify-center min-h-[44px] px-4 py-2
                            rounded-lg border border-gray-300 bg-white text-gray-700 font-medium
-                           hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 
+                           hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2
                            focus-visible:ring-gray-500 focus-visible:ring-offset-2
                            disabled:opacity-50 disabled:cursor-not-allowed
                            transition-colors"

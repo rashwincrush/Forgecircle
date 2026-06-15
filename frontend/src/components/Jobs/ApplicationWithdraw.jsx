@@ -24,7 +24,7 @@ const ApplicationWithdraw = ({ applicationId, jobTitle, onWithdraw }) => {
         toast.success('Application withdrawn successfully');
         setIsOpen(false);
         setReason('');
-        
+
         // Callback to refresh parent state
         if (onWithdraw) {
           onWithdraw(applicationId);
@@ -60,7 +60,7 @@ const ApplicationWithdraw = ({ applicationId, jobTitle, onWithdraw }) => {
               Withdraw Application
             </h3>
             <p className="text-sm text-gray-600 mb-4">
-              Are you sure you want to withdraw your application for <strong>{jobTitle || 'this position'}</strong>? 
+              Are you sure you want to withdraw your application for <strong>{jobTitle || 'this position'}</strong>?
               This action cannot be undone.
             </p>
 

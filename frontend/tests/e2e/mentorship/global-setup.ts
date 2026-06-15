@@ -8,9 +8,17 @@
 
 import { execSync } from 'child_process';
 import * as path from 'path';
+import * as dotenv from 'dotenv';
 
 export default async function globalSetup() {
   console.log('[globalSetup] Seeding mentorship E2E test data...');
+
+  // Fallback: load root .env.e2e.local if SUPABASE_URL is not set
+  // (the frontend .env.e2e.local may not contain Supabase credentials)
+  if (!process.env.SUPABASE_URL) {
+    const rootEnvPath = path.resolve(__dirname, '../../../../.env.e2e.local');
+    dotenv.config({ path: rootEnvPath, override: false });
+  }
 
   const seedScript = path.resolve(__dirname, '../../../../scripts/seed-mentorship-e2e.js');
 

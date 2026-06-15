@@ -10,6 +10,8 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
+import MentorshipRequestCard from '../MentorshipRequestCard';
+
 // Mock hooks before importing component (4 levels up from __tests__ to src/)
 jest.mock('../../../../hooks/useOpenMentorshipChat', () => ({
   useOpenMentorshipChat: () => ({ openChat: jest.fn(), loadingId: null }),
@@ -35,8 +37,6 @@ jest.mock('../../../../constants/mentorshipCopy', () => ({
     },
   },
 }));
-
-import MentorshipRequestCard from '../MentorshipRequestCard';
 
 const mockOtherUser = {
   full_name: 'Jane Mentor',

@@ -1,12 +1,12 @@
 /**
  * Integration tests for job_apply RPC, RLS boundaries, and status transitions
- * 
+ *
  * These tests verify:
  * 1. job_apply RPC correctly inserts applications with proper validation
  * 2. RLS policies prevent unauthorized access to job_applications
  * 3. Application status transitions follow the correct flow
  * 4. Duplicate applications are prevented
- * 
+ *
  * Note: These are integration tests that require a test database or mocked Supabase client.
  * For local development, these tests are skipped by default.
  */
@@ -33,7 +33,7 @@ describe.skip('job_apply RPC integration', () => {
       })
       .select('id')
       .single();
-    
+
     testJobId = job?.id;
   });
 
@@ -118,8 +118,10 @@ describe.skip('job_apply RPC integration', () => {
 describe.skip('RLS boundaries for job_applications', () => {
   let applicantId;
   let employerId;
+  // eslint-disable-next-line no-unused-vars
   let adminId;
   let testJobId;
+  // eslint-disable-next-line no-unused-vars
   let testApplicationId;
 
   beforeAll(async () => {

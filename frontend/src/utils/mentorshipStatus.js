@@ -236,7 +236,7 @@ export function getMentorshipStatusMessage(profile, mentorRow) {
       // Check capacity only for approved mentors
       const current = mentorRow.current_mentees_count || 0;
       const max = mentorRow.max_mentees || 0;
-      
+
       if (profile?.is_available_for_mentorship && current >= max) {
         messages.mentor = {
           type: 'info',

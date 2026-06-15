@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
+import {
   ChartBarIcon,
   UsersIcon,
   CalendarIcon,
@@ -10,7 +10,8 @@ import {
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   EyeIcon,
-  BellIcon
+  BellIcon,
+  NewspaperIcon
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import { downloadCSV } from '../../utils/csv';
@@ -26,9 +27,9 @@ const Analytics = () => {
   const [overviewRpc, setOverviewRpc] = useState(null);
   const [recentRpc, setRecentRpc] = useState([]);
   // Real analytics data from custom hook
-  const { 
-    metrics, 
-    loading: analyticsLoading, 
+  const {
+    metrics,
+    loading: analyticsLoading,
     error: analyticsError,
     refetch: refetchAnalytics,
     activeUsers,
@@ -90,6 +91,16 @@ const Analytics = () => {
 
   const userEngagementData = []; // Filled from real API when available
 
+  // News analytics state
+  const [newsAnalytics, setNewsAnalytics] = useState({
+    viewsOverTime: [],
+    popularNews: [],
+    categoryStats: [],
+    adminStats: [],
+    loading: true,
+    error: null
+  });
+
   const [eventMetrics, setEventMetrics] = useState([
     {
       title: 'Total Events',
@@ -145,6 +156,36 @@ const Analytics = () => {
     return () => {
       mounted = false;
     };
+  }, []);
+
+  // Fetch News Analytics
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        setNewsAnalytics((prev) => ({ ...prev, loading: true, error: null }));
+        const [viewsData, popularData, catData, statsData] = await Promise.all([
+          supabase.rpc('get_news_views_over_time', { p_days: 30 }).then(({ data, error }) => error ? [] : data || []),
+          supabase.rpc('get_popular_news', { p_limit: 10, p_days: 30 }).then(({ data, error }) => error ? [] : data || []),
+          supabase.rpc('get_news_category_stats').then(({ data, error }) => error ? [] : data || []),
+          supabase.rpc('get_news_admin_stats').then(({ data, error }) => error ? [] : data || []),
+        ]);
+        if (!mounted) return;
+        setNewsAnalytics({
+          viewsOverTime: viewsData,
+          popularNews: popularData,
+          categoryStats: catData,
+          adminStats: statsData,
+          loading: false,
+          error: null
+        });
+      } catch (e) {
+        if (!mounted) return;
+        logger.error('News analytics fetch error:', e);
+        setNewsAnalytics((prev) => ({ ...prev, loading: false, error: 'Failed to load news analytics' }));
+      }
+    })();
+    return () => { mounted = false; };
   }, []);
 
   // Fetch stable Total Attendees KPI: rows where status IN ('going','attended'); avoid joins
@@ -283,7 +324,7 @@ const Analytics = () => {
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
-    
+
     if (diffMins < 1) return 'just now';
     if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
     if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
@@ -302,7 +343,8 @@ const Analytics = () => {
     { id: 'users', label: 'Users', icon: UsersIcon },
     { id: 'events', label: 'Events', icon: CalendarIcon },
     { id: 'jobs', label: 'Jobs', icon: BriefcaseIcon },
-    { id: 'mentorship', label: 'Mentorship', icon: AcademicCapIcon }
+    { id: 'mentorship', label: 'Mentorship', icon: AcademicCapIcon },
+    { id: 'news', label: 'News', icon: NewspaperIcon }
   ];
 
   const MetricCard = ({ metric }) => (
@@ -316,7 +358,7 @@ const Analytics = () => {
           )}
         </div>
         <div className={`flex items-center ${
-          metric.change.startsWith('+') ? 'text-green-600' : 
+          metric.change.startsWith('+') ? 'text-green-600' :
           metric.change.startsWith('-') ? 'text-red-600' : 'text-gray-600'
         }`}>
           {metric.change.startsWith('+') ? (
@@ -516,8 +558,8 @@ const Analytics = () => {
                     {recentRpc.slice(0, 5).map((activity, index) => {
                       const { icon: Icon, color, iconColor } = getActivityIcon(activity.activity_type);
                       return (
-                        <div 
-                          key={`${activity.activity_type}-${activity.created_at}-${index}`} 
+                        <div
+                          key={`${activity.activity_type}-${activity.created_at}-${index}`}
                           className="group flex items-start space-x-4 p-3 rounded-xl hover:bg-ocean-50 transition-colors duration-200 border border-transparent hover:border-ocean-200"
                         >
                           <div className={`flex-shrink-0 w-10 h-10 ${color} rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110`}>
@@ -656,6 +698,76 @@ const Analytics = () => {
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* News Tab */}
+          {selectedTab === 'news' && (
+            <div className="space-y-6">
+              <h3 className="text-lg font-semibold text-gray-900">News & Announcements Analytics</h3>
+
+              {newsAnalytics.loading ? (
+                <div className="h-64 flex items-center justify-center text-gray-400">Loading news analytics...</div>
+              ) : newsAnalytics.error ? (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+                  <p className="text-red-700">{newsAnalytics.error}</p>
+                </div>
+              ) : (
+                <>
+                  {/* Stats Row */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {newsAnalytics.adminStats.map((stat) => (
+                      <div key={stat.status} className="glass-card rounded-lg p-4">
+                        <p className="text-2xl font-bold text-gray-900">{stat.count}</p>
+                        <p className="text-sm text-gray-500 capitalize">{stat.status}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Popular Articles */}
+                  <div className="glass-card rounded-lg p-6">
+                    <h4 className="font-medium text-gray-900 mb-4">Popular Articles (30 days)</h4>
+                    {newsAnalytics.popularNews.length === 0 ? (
+                      <p className="text-gray-500 text-sm text-center py-4">No view data yet</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {newsAnalytics.popularNews.map((article, idx) => (
+                          <div key={article.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <span className="text-sm font-medium text-gray-400 w-5">{idx + 1}</span>
+                              <div>
+                                <p className="text-sm font-medium text-gray-900 truncate max-w-md">{article.title}</p>
+                                <p className="text-xs text-gray-500">{article.total_views} total views</p>
+                              </div>
+                            </div>
+                            <span className="text-sm font-medium text-ocean-600">{article.view_count}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Category Breakdown */}
+                  <div className="glass-card rounded-lg p-6">
+                    <h4 className="font-medium text-gray-900 mb-4">Category Breakdown</h4>
+                    {newsAnalytics.categoryStats.length === 0 ? (
+                      <p className="text-gray-500 text-sm text-center py-4">No categories</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {newsAnalytics.categoryStats.map((cat) => (
+                          <div key={cat.category_name} className="flex justify-between items-center p-2 bg-gray-50 rounded-lg">
+                            <span className="text-sm text-gray-700">{cat.category_name}</span>
+                            <div className="flex items-center gap-4">
+                              <span className="text-xs text-gray-500">{cat.article_count} articles</span>
+                              <span className="text-xs font-medium text-ocean-600">{cat.total_views} views</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

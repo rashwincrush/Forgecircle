@@ -31,14 +31,14 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     if (!meId || !peerId || busy) return;
     setBusy(true);
     setError(null);
-    try { 
-      await fn(); 
-      onChanged?.(); 
+    try {
+      await fn();
+      onChanged?.();
     } catch (err) {
       setError(err.message || 'Action failed');
       logger.error('Connection action error:', err);
-    } finally { 
-      setBusy(false); 
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -66,7 +66,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
       setBusy(false);
     }
   };
-  
+
   const doCancel = safe(async () => {
     if (blockedGuard()) return;
     await cancelPending(meId, peerId);
@@ -74,7 +74,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     setOverrideRel({ status: null, pending_side: null });
     logActivity({ action: 'connection_cancelled', meta: { peer_id: peerId } }).catch(() => {});
   });
-  
+
   const doAccept = safe(async () => {
     if (blockedGuard()) return;
     await acceptPending(meId, peerId);
@@ -215,18 +215,18 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     <div className="space-y-2 w-full">
       {showAcceptDecline && (
         <div className="flex gap-2">
-          <button 
-            onClick={doAccept} 
-            disabled={!meId || busy} 
+          <button
+            onClick={doAccept}
+            disabled={!meId || busy}
             className="btn-ocean flex-1 min-h-[44px] py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
             aria-label={profileName ? `Accept connection from ${profileName}` : 'Accept'}
             data-testid={`accept-connection-button-${peerId}`}
           >
             {busy ? 'Accepting…' : 'Accept'}
           </button>
-          <button 
-            onClick={doDecline} 
-            disabled={!meId || busy} 
+          <button
+            onClick={doDecline}
+            disabled={!meId || busy}
             className="btn-outline flex-1 min-h-[44px] py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
             aria-label={profileName ? `Decline connection from ${profileName}` : 'Decline'}
             data-testid={`reject-connection-button-${peerId}`}
@@ -258,7 +258,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
       )}
 
       {showConnect && (
-        <button 
+        <button
           onClick={isFullyApproved ? doConnect : undefined}
           disabled={!meId || busy || !isFullyApproved}
           className={`${primaryButtonClasses} w-full min-h-[44px]`}

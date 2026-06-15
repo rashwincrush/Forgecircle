@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 
 export default function RequireCompleteProfile({ children, enforceApproval = true }) {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const location = useLocation();
   const { loading: approvalLoading, isPending, isRejected, isFullyApproved } = useApproval();
 

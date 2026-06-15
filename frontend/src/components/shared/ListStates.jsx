@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  AlertCircle, 
-  RefreshCw, 
-  Search, 
-  Users, 
-  Calendar, 
-  MessageSquare, 
+import {
+  AlertCircle,
+  RefreshCw,
+  Search,
+  Users,
+  Calendar,
+  MessageSquare,
   Briefcase,
   UserPlus,
   FolderOpen,
@@ -21,10 +21,10 @@ import { Button } from './Buttons';
  * LoadingSpinner - Minimal centered spinner for loading states
  * Replaces skeleton cards with a clean, non-jarring loading indicator
  */
-export function LoadingSpinner({ 
-  message = 'Loading...', 
+export function LoadingSpinner({
+  message = 'Loading...',
   size = 'lg',
-  className = '' 
+  className = ''
 }) {
   const sizeClasses = {
     sm: 'spinner-sm',
@@ -33,7 +33,7 @@ export function LoadingSpinner({
   };
 
   return (
-    <div 
+    <div
       className={`flex items-center justify-center py-12 ${className}`}
       role="status"
       aria-live="polite"
@@ -69,11 +69,11 @@ export function SkeletonRow({ columns = 4, className = '' }) {
  * @deprecated Use LoadingSpinner instead for smooth transitions
  * Skeleton List - kept for backward compatibility
  */
-export function SkeletonList({ 
-  count = 3, 
-  variant = 'card', 
+export function SkeletonList({
+  count = 3,
+  variant = 'card',
   columns = 4,
-  className = '' 
+  className = ''
 }) {
   return <LoadingSpinner message="Loading content..." className={className} />;
 }
@@ -82,10 +82,10 @@ export function SkeletonList({
  * @deprecated Use LoadingSpinner instead for smooth transitions
  * Skeleton Grid - kept for backward compatibility
  */
-export function SkeletonGrid({ 
-  count = 6, 
+export function SkeletonGrid({
+  count = 6,
   columns = 3,
-  className = '' 
+  className = ''
 }) {
   return <LoadingSpinner message="Loading content..." className={className} />;
 }
@@ -129,7 +129,7 @@ export function EmptyState({
       <IconComponent className="empty-state-icon" aria-hidden="true" />
       <h3 className="empty-state-title">{title}</h3>
       <p className="empty-state-description">{description}</p>
-      
+
       {(actionLabel || secondaryActionLabel) && (
         <div className="flex flex-col sm:flex-row gap-3">
           {actionLabel && onAction && (
@@ -154,7 +154,7 @@ export function EmptySearchResults({ query, onClear, className = '' }) {
     <EmptyState
       iconType="search"
       title="No results found"
-      description={query 
+      description={query
         ? `We couldn't find anything matching "${query}". Try adjusting your search or filters.`
         : "Try adjusting your search or filters to find what you're looking for."
       }
@@ -243,7 +243,7 @@ export function ErrorState({
       </div>
       <h3 className="empty-state-title text-red-900">{title}</h3>
       <p className="empty-state-description text-red-700">{description}</p>
-      
+
       {error && process.env.NODE_ENV === 'development' && (
         <details className="mt-2 text-xs text-gray-500 max-w-sm">
           <summary className="cursor-pointer hover:text-gray-700">Technical details</summary>
@@ -252,7 +252,7 @@ export function ErrorState({
           </pre>
         </details>
       )}
-      
+
       <div className="flex flex-col sm:flex-row gap-3 mt-4">
         {onRetry && (
           <Button variant="primary" onClick={onRetry} leftIcon={<RefreshCw className="w-4 h-4" />}>
@@ -286,7 +286,7 @@ export function PartialResultsBanner({
   if (!filterDescription && count === totalCount) return null;
 
   return (
-    <div 
+    <div
       className={`flex items-center justify-between gap-4 p-3 bg-ocean-50 border border-ocean-200 rounded-lg text-sm ${className}`}
       role="status"
       aria-live="polite"
@@ -301,7 +301,7 @@ export function PartialResultsBanner({
           <span className="text-ocean-600"> • {filterDescription}</span>
         )}
       </p>
-      
+
       {onClearFilters && (
         <button
           type="button"
@@ -322,12 +322,12 @@ export function PartialResultsBanner({
 /**
  * Loading Overlay - for showing loading state over existing content
  */
-export function LoadingOverlay({ 
-  message = 'Loading...', 
-  className = '' 
+export function LoadingOverlay({
+  message = 'Loading...',
+  className = ''
 }) {
   return (
-    <div 
+    <div
       className={`absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-10 ${className}`}
       role="status"
       aria-live="polite"
@@ -346,7 +346,7 @@ export function LoadingOverlay({
 
 /**
  * ListContainer - wrapper that handles all list states
- * 
+ *
  * @param {object} props
  * @param {boolean} props.loading - Show loading state
  * @param {boolean} props.error - Show error state
@@ -393,8 +393,8 @@ export function ListContainer({
   if (error) {
     return (
       <div className={className}>
-        <ErrorState 
-          error={errorObject} 
+        <ErrorState
+          error={errorObject}
           onRetry={onRetry}
           {...errorStateProps}
         />

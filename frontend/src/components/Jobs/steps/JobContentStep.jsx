@@ -26,25 +26,25 @@ export default function JobContentStep({ formData, errors, fieldRefs, handleChan
         </div>
       </Grid>
       <Grid item xs={12}>
-        <TextField 
-          fullWidth 
-          multiline 
-          rows={5} 
-          name="requirements" 
-          label="Responsibilities" 
-          value={formData.requirements} 
-          onChange={handleChange} 
-          placeholder="" 
+        <TextField
+          fullWidth
+          multiline
+          rows={5}
+          name="requirements"
+          label="Responsibilities"
+          value={formData.requirements}
+          onChange={handleChange}
+          placeholder=""
         />
       </Grid>
       <Grid item xs={12}>
-        <TextField 
-          fullWidth 
-          name="nice_to_have_skills" 
-          label="Nice-to-have Skills (comma-separated)" 
-          value={formData.nice_to_have_skills} 
-          onChange={handleChange} 
-          placeholder="e.g., AutoCAD, Project Management" 
+        <TextField
+          fullWidth
+          name="nice_to_have_skills"
+          label="Nice-to-have Skills (comma-separated)"
+          value={formData.nice_to_have_skills}
+          onChange={handleChange}
+          placeholder="e.g., AutoCAD, Project Management"
         />
       </Grid>
     </Grid>

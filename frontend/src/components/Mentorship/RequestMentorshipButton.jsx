@@ -48,7 +48,7 @@ export default function RequestMentorshipButton({
 
       setSuccess(true);
       toast.success('Mentorship request sent! The mentor will review your request.');
-      
+
       // Emit global event so other screens (Mentorship.js) can refresh
       window.dispatchEvent(
         new CustomEvent('mentorship:request:created', {
@@ -58,7 +58,7 @@ export default function RequestMentorshipButton({
       if (typeof onSuccess === 'function') {
         onSuccess({ mentorId, menteeId: user?.id });
       }
-      
+
       // Reset success state after animation
       setTimeout(() => setSuccess(false), 2000);
     } catch (err) {
@@ -87,7 +87,7 @@ export default function RequestMentorshipButton({
   // Owner mentor badge
   if (isOwnerMentor) {
     return (
-      <div 
+      <div
         className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-3 py-1.5 text-xs font-semibold"
         role="status"
       >
@@ -100,7 +100,7 @@ export default function RequestMentorshipButton({
   // Accepted status badge
   if (activeStatus === 'accepted') {
     return (
-      <div 
+      <div
         className="inline-flex items-center rounded-lg bg-emerald-100 text-emerald-800 px-4 py-2 text-sm font-semibold"
         role="status"
         aria-label="Mentorship request accepted"
@@ -114,7 +114,7 @@ export default function RequestMentorshipButton({
   // Pending status badge
   if (activeStatus === 'pending') {
     return (
-      <div 
+      <div
         className="inline-flex items-center rounded-lg bg-amber-100 text-amber-800 px-4 py-2 text-sm font-semibold"
         role="status"
         aria-label="Mentorship request pending review"
@@ -147,8 +147,8 @@ export default function RequestMentorshipButton({
         inline-flex items-center justify-center gap-2 tap-target
         rounded-lg px-4 py-2.5 text-sm font-semibold
         transition-all duration-fast
-        ${success 
-          ? 'bg-emerald-500 text-white' 
+        ${success
+          ? 'bg-emerald-500 text-white'
           : 'bg-ocean-500 text-white hover:bg-ocean-600'
         }
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2

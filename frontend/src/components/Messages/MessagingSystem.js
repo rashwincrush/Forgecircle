@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { logActivity } from '../../utils/activityLogger';
 import ConversationList from './ConversationList';
 import ChatWindow from './ChatWindow';
+// eslint-disable-next-line no-unused-vars
 import { createThread } from '../../utils/supabase';
 import { ensureDmThreadWith, fetchMyThreads, findMyThreadById, findMyThreadByOtherUserId } from '../../api/dm';
 import { useNotification } from '../../hooks/useNotification';
@@ -22,6 +23,7 @@ const MessagingSystem = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [error, setError] = useState(null);
   // Track component mount state
+  // eslint-disable-next-line no-unused-vars
   const isMountedRef = useRef(true);
   const errorNotifiedRef = useRef(false);
   const fetchingConvsRef = useRef(false);
@@ -95,6 +97,7 @@ const MessagingSystem = () => {
     };
     fetchCurrentUser();
     logActivity({ action: 'messages_page_view', route: '/messages' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist tab via query param
@@ -115,6 +118,7 @@ const MessagingSystem = () => {
 
   useEffect(() => {
     setActiveTab(getTabFromQS());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [window.location.search]);
 
   // Fetch all DM threads via view v_my_dm_threads
@@ -192,6 +196,7 @@ const MessagingSystem = () => {
         try { ch.unsubscribe(); } catch (e) { void e; }
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id, threadIdsKey, debouncedRefresh]);
 
   // Refresh on window focus
@@ -259,6 +264,7 @@ const MessagingSystem = () => {
         }
       } catch (_) { /* no-op */ }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, currentUser]);
 
   const handleSelectThread = (thread) => {

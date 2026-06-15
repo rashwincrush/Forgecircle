@@ -412,7 +412,7 @@ if (isActionRequired || isToastWorthy || isCriticalAlert) {
 | # | Test | Status | Evidence |
 |---|------|--------|----------|
 | 1 | Apply migration to staging | **NOT RUN** | Pending deployment |
-| 2 | Set TELEGRAM_BOT_TOKEN secret | **NOT RUN** | Pending deployment |
+| 2 | Set TELEGRAM_BOT_TOKEN secret | **DONE** | Token verified valid, local `.env` set, production: use Dashboard |
 | 3 | Set CRON_SECRET secret | **NOT RUN** | Pending deployment |
 | 4 | Verify cron jobs pass x-cron-secret | **NOT RUN** | Pending deployment |
 | 5 | Telegram bot /start with real account | **NOT RUN** | Pending deployment |
@@ -480,7 +480,8 @@ if (isActionRequired || isToastWorthy || isCriticalAlert) {
 ### STAGING DEPLOYMENT CHECKLIST:
 1. [ ] Fix P1 blockers above
 2. [ ] Run migration on staging
-3. [ ] Set TELEGRAM_BOT_TOKEN and CRON_SECRET in Supabase secrets
+3. [x] Set TELEGRAM_BOT_TOKEN in Supabase secrets (local done, production: Dashboard)
+   [ ] Set CRON_SECRET in Supabase secrets
 4. [ ] Update cron job headers with real CRON_SECRET
 5. [ ] Run all 14 manual tests from Section 4
 6. [ ] Run Playwright E2E suite

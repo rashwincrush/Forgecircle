@@ -103,7 +103,7 @@ export const AuthProvider = ({ children }) => {
       logger.error('Cannot update profile: No authenticated user');
       throw new Error('No authenticated user');
     }
-    
+
     try {
       // Check if profile exists first
       const { data: existingProfile } = await supabase
@@ -111,17 +111,17 @@ export const AuthProvider = ({ children }) => {
         .select('*')
         .eq('id', user.id)
         .single();
-      
+
       // Create a copy of updates to avoid mutating the original
       const updatesToApply = { ...updates };
-      
+
       // Always include updated_at
       updatesToApply.updated_at = new Date().toISOString();
-      
+
       logger.log('Applying profile updates:', updatesToApply);
-      
+
       let result;
-      
+
       if (existingProfile) {
         // Update existing profile
         const { data, error } = await supabase
@@ -130,7 +130,7 @@ export const AuthProvider = ({ children }) => {
           .eq('id', user.id)
           .select()
           .single();
-          
+
         if (error) {
           logger.error('Error updating profile:', error);
           throw error;
@@ -138,33 +138,33 @@ export const AuthProvider = ({ children }) => {
         result = data;
       } else {
         // Create new profile
-        const newProfileData = { 
+        const newProfileData = {
           id: user.id,
           ...updatesToApply,
           created_at: new Date().toISOString()
         };
-        
+
         logger.log('Creating new profile with data:', newProfileData);
-        
+
         const { data, error } = await supabase
           .from('profiles')
           .insert([newProfileData])
           .select()
           .single();
-          
+
         if (error) {
           logger.error('Error creating profile:', error);
           throw error;
         }
-        
+
         result = data;
       }
-      
+
       // Re-fetch the profile to ensure the auth context has the latest data.
       if (result) {
         await fetchUserProfile(user.id);
       }
-      
+
       logger.log('Profile updated successfully:', result);
       return result;
     } catch (error) {
@@ -176,68 +176,68 @@ export const AuthProvider = ({ children }) => {
   // Permission checking functions - IMPORTANT: do not include getUserRole in dependency arrays
   const hasPermission = useCallback(async (permissionName) => {
     if (!user) return false;
-    
+
     // For super_admin, always return true
     if (getUserRole() === 'super_admin') return true;
-    
+
     // Check cache first
     if (permissionsCache[permissionName] !== undefined) {
       return permissionsCache[permissionName];
     }
-    
+
     try {
       const { data, error } = await supabase.rpc(
         'has_permission',
         { user_id: user.id, permission_name: permissionName }
       );
-      
+
       if (error) {
         logger.error('Error checking permission:', error);
         return false;
       }
-      
+
       // Cache the result
       setPermissionsCache(prev => ({
         ...prev,
         [permissionName]: !!data
       }));
-      
+
       return !!data;
     } catch (error) {
       logger.error('Permission check failed:', error);
       return false;
     }
   }, [user, permissionsCache, profile]); // Depend on profile instead of getUserRole
-  
+
   const hasAnyPermission = useCallback(async (permissions) => {
     if (!user || !permissions || !permissions.length) return false;
-    
+
     // For super_admin, always return true
     if (getUserRole() === 'super_admin') return true;
-    
+
     try {
       const results = await Promise.all(
         permissions.map(permission => hasPermission(permission))
       );
-      
+
       return results.some(result => result === true);
     } catch (error) {
       logger.error('Permission check failed:', error);
       return false;
     }
   }, [user, hasPermission, profile]); // Depend on profile instead of getUserRole
-  
+
   const hasAllPermissions = useCallback(async (permissions) => {
     if (!user || !permissions || !permissions.length) return false;
-    
+
     // For super_admin, always return true
     if (getUserRole() === 'super_admin') return true;
-    
+
     try {
       const results = await Promise.all(
         permissions.map(permission => hasPermission(permission))
       );
-      
+
       return results.every(result => result === true);
     } catch (error) {
       logger.error('Permission check failed:', error);
@@ -297,7 +297,7 @@ export const AuthProvider = ({ children }) => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
           clearTimeout(loadingTimeout);
           logger.log(`5. Auth state change event: ${event}`, { hasSession: !!session });
-          
+
           const currentUser = session?.user || null;
           setUser(currentUser);
           setSession(session);

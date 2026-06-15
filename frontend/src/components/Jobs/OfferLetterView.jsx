@@ -5,7 +5,7 @@ import logger from '../../utils/logger';
 
 /**
  * OfferLetterView - Modal component to display offer letter PDF
- * 
+ *
  * Props:
  * - offer: Object containing offer letter data (file_path, file_name, notes, status, etc.)
  * - isOpen: Boolean to control modal visibility
@@ -36,7 +36,7 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
 
       if (data?.success && data?.signedUrl) {
         setSignedUrl(data.signedUrl);
-        
+
         // Mark as viewed if callback provided
         if (onViewed && offer.status === 'pending') {
           onViewed();

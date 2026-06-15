@@ -136,16 +136,16 @@ export type BellNotification = Notification;
  */
 export function sanitizeNotificationLink(link?: string | null): string | null {
   if (!link) return null;
-  
+
   // Only allow internal paths
   if (!link.startsWith('/')) return null;
-  
+
   // Block protocol-relative URLs (//example.com)
   if (link.startsWith('//')) return null;
-  
+
   // Block suspicious patterns
   if (link.includes(' ') || link.length > 500) return null;
-  
+
   return link;
 }
 
@@ -155,18 +155,18 @@ export function sanitizeNotificationLink(link?: string | null): string | null {
  */
 export function deriveNotificationLink(notification: Notification): string | null {
   const { type, metadata } = notification;
-  
+
   if (!metadata) return null;
-  
+
   // Mentorship-specific routing
   if (type === 'mentorship' || type?.startsWith('mentorship_')) {
     const originalType = metadata.original_type || type;
-    
+
     // New request received by mentor -> go to Requests Received tab
     if (originalType === 'mentorship_request_created' && metadata.actor === 'mentee') {
       return '/mentorship?tab=requests&sub=received';
     }
-    
+
     // Request accepted/rejected -> mentee goes to My Mentors or Sent Requests
     if (metadata.status === 'accepted' && metadata.relationship_id) {
       return `/mentorship?tab=mentee&highlightRelationshipId=${metadata.relationship_id}`;
@@ -174,18 +174,18 @@ export function deriveNotificationLink(notification: Notification): string | nul
     if (metadata.status === 'rejected' || metadata.status === 'pending') {
       return '/mentorship?tab=requests&sub=sent';
     }
-    
+
     // Confirmation for mentee that request was sent
     if (originalType === 'mentorship_request_confirmation') {
       return '/mentorship?tab=requests&sub=sent';
     }
-    
+
     // Cancelled by user -> mentor sees this
     if (originalType === 'mentorship_request_cancelled_by_user') {
       return '/mentorship?tab=requests&sub=received';
     }
   }
-  
+
   // Group-related routing
   if (type && (type === 'group' || type.startsWith('group_'))) {
     // If group_id is in metadata, link to that group
@@ -211,7 +211,7 @@ export function deriveNotificationLink(notification: Notification): string | nul
       case 'application':
         return `/applications/${id}`;
       case 'connection':
-        return `/network`;
+        return `/messages?tab=connections`;
       case 'group':
         return `/groups/${id}`;
       case 'profile': {
@@ -228,7 +228,7 @@ export function deriveNotificationLink(notification: Notification): string | nul
         return null;
     }
   }
-  
+
   return null;
 }
 
@@ -239,10 +239,10 @@ export function deriveNotificationLink(notification: Notification): string | nul
 export function getNotificationLink(notification: Notification): string {
   const sanitized = sanitizeNotificationLink(notification.link);
   if (sanitized) return sanitized;
-  
+
   const derived = deriveNotificationLink(notification);
   if (derived) return derived;
-  
+
   return '#'; // Safe fallback
 }
 
@@ -265,7 +265,7 @@ export interface FetchNotificationsOptions {
  */
 export async function fetchNotifications(options: FetchNotificationsOptions = {}) {
   const { limit = 12, offset = 0, unreadOnly, readOnly } = options;
-  
+
   const { data: auth } = await supabase.auth.getUser();
   const user = auth?.user;
   if (!user) throw new Error('Not authenticated');
@@ -283,7 +283,7 @@ export async function fetchNotifications(options: FetchNotificationsOptions = {}
   });
 
   if (error) throw error;
-  
+
   return (data || []) as BellNotification[];
 }
 
@@ -343,11 +343,11 @@ export function subscribeMyNotifications(
     .channel(`notifications:${userId}`)
     .on(
       'postgres_changes',
-      { 
-        event: '*', 
-        schema: 'public', 
-        table: 'notifications', 
-        filter: `recipient_id=eq.${userId}` 
+      {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: `recipient_id=eq.${userId}`
       },
       onChange
     )
@@ -371,7 +371,7 @@ export interface FetchAdminNotificationsOptions {
  */
 export async function fetchAdminNotifications(options: FetchAdminNotificationsOptions = {}) {
   const { limit = 12, offset = 0, severity, unreadOnly = false } = options;
-  
+
   const { data: auth } = await supabase.auth.getUser();
   const user = auth?.user;
   if (!user) throw new Error('Not authenticated');
@@ -382,18 +382,18 @@ export async function fetchAdminNotifications(options: FetchAdminNotificationsOp
     .eq('recipient_id', user.id)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
-  
+
   if (severity) {
     query = query.eq('severity', severity);
   }
-  
+
   if (unreadOnly) {
     query = query.eq('is_read', false);
   }
 
   const { data, error } = await query;
   if (error) throw error;
-  
+
   return (data || []) as AdminNotification[];
 }
 
@@ -421,11 +421,11 @@ export function subscribeAdminNotifications(
     .channel(`admin-notifications:${userId}`)
     .on(
       'postgres_changes',
-      { 
-        event: '*', 
-        schema: 'public', 
-        table: 'notifications', 
-        filter: `recipient_id=eq.${userId}` 
+      {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: `recipient_id=eq.${userId}`
       },
       (payload: any) => {
         // Only trigger for admin-audience notifications

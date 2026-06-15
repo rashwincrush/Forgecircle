@@ -13,16 +13,16 @@ import React, { useState, useEffect, useRef } from 'react';
 /**
  * PageTransition - Wraps page content with a smooth fade-in effect
  * Shows a minimal spinner during initial load, then fades in content
- * 
+ *
  * @param {boolean} loading - Whether content is still loading
  * @param {React.ReactNode} children - Content to display after loading
  * @param {string} className - Additional CSS classes
  * @param {number} minLoadTime - Minimum time to show loading state (prevents flash)
  * @param {string} loadingMessage - Optional message to show during loading
  */
-export function PageTransition({ 
-  loading = false, 
-  children, 
+export function PageTransition({
+  loading = false,
+  children,
   className = '',
   minLoadTime = 200,
   loadingMessage = ''
@@ -40,7 +40,7 @@ export function PageTransition({
       // Ensure minimum load time to prevent flash
       const elapsed = Date.now() - loadStartRef.current;
       const remaining = Math.max(0, minLoadTime - elapsed);
-      
+
       const timer = setTimeout(() => {
         setIsTransitioning(true);
         // Small delay before showing content for smooth transition
@@ -55,7 +55,7 @@ export function PageTransition({
 
   if (loading || !showContent) {
     return (
-      <div 
+      <div
         className={`flex items-center justify-center min-h-[200px] ${className}`}
         role="status"
         aria-live="polite"
@@ -73,7 +73,7 @@ export function PageTransition({
   }
 
   return (
-    <div 
+    <div
       className={`transition-content ${isTransitioning ? 'content-visible' : ''} ${className}`}
       aria-busy="false"
     >
@@ -89,16 +89,16 @@ export function PageTransition({
 /**
  * ContentTransition - Fades in content smoothly
  * Use for individual sections, cards, or list items
- * 
+ *
  * @param {boolean} show - Whether to show the content
  * @param {React.ReactNode} children - Content to display
  * @param {string} className - Additional CSS classes
  * @param {number} delay - Delay before starting transition (for staggered effects)
  * @param {'fade'|'slide-up'|'scale'} variant - Animation variant
  */
-export function ContentTransition({ 
-  show = true, 
-  children, 
+export function ContentTransition({
+  show = true,
+  children,
   className = '',
   delay = 0,
   variant = 'fade'
@@ -123,7 +123,7 @@ export function ContentTransition({
   };
 
   return (
-    <div 
+    <div
       className={`${variantClasses[variant] || 'transition-fade'} ${isVisible ? 'visible' : ''} ${className}`}
     >
       {children}
@@ -137,7 +137,7 @@ export function ContentTransition({
 
 /**
  * StaggeredList - Renders list items with staggered fade-in animation
- * 
+ *
  * @param {Array} items - Array of items to render
  * @param {Function} renderItem - Function to render each item (item, index) => ReactNode
  * @param {boolean} loading - Whether list is still loading
@@ -217,21 +217,21 @@ export function StaggeredList({
 /**
  * LoadingOverlay - Shows a subtle overlay while refreshing content
  * Content remains visible but dimmed
- * 
+ *
  * @param {boolean} loading - Whether to show the overlay
  * @param {React.ReactNode} children - Content underneath
  * @param {string} className - Additional classes
  */
-export function LoadingOverlay({ 
-  loading = false, 
-  children, 
-  className = '' 
+export function LoadingOverlay({
+  loading = false,
+  children,
+  className = ''
 }) {
   return (
     <div className={`relative ${className}`}>
       {children}
       {loading && (
-        <div 
+        <div
           className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center z-10 transition-opacity duration-200"
           role="status"
           aria-live="polite"
@@ -252,15 +252,15 @@ export function LoadingOverlay({
  * ShimmerPlaceholder - A subtle shimmer effect for image placeholders
  * Use sparingly - only for images/avatars where shape matters
  */
-export function ShimmerPlaceholder({ 
-  className = '', 
+export function ShimmerPlaceholder({
+  className = '',
   variant = 'rect' // 'rect' | 'circle'
 }) {
   const baseClasses = 'bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 bg-[length:200%_100%] animate-shimmer';
   const shapeClasses = variant === 'circle' ? 'rounded-full' : 'rounded-lg';
 
   return (
-    <div 
+    <div
       className={`${baseClasses} ${shapeClasses} ${className}`}
       aria-hidden="true"
     />
@@ -273,7 +273,7 @@ export function ShimmerPlaceholder({
 
 /**
  * TransitionWrapper - Generic component for enter/exit transitions
- * 
+ *
  * @param {boolean} show - Whether content should be visible
  * @param {React.ReactNode} children - Content to animate
  * @param {string} enterClass - Classes to apply when entering
@@ -310,7 +310,7 @@ export function TransitionWrapper({
   if (!shouldRender) return null;
 
   return (
-    <div 
+    <div
       className={`transition-all ease-out ${className}`}
       style={{ transitionDuration: `${duration}ms` }}
     >

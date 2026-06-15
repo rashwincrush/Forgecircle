@@ -168,16 +168,16 @@ export function useToast() {
  * Custom toast component for more complex toasts
  * Use with hotToast.custom()
  */
-export function CustomToast({ 
-  t, 
-  type = 'info', 
-  title, 
-  message, 
-  action, 
-  actionLabel 
+export function CustomToast({
+  t,
+  type = 'info',
+  title,
+  message,
+  action,
+  actionLabel
 }) {
   const style = toastStyles[type] || toastStyles.info;
-  
+
   return (
     <div
       className={`
@@ -190,7 +190,7 @@ export function CustomToast({
       aria-live={type === 'error' ? 'assertive' : 'polite'}
     >
       {style.icon}
-      
+
       <div className="flex-1 min-w-0">
         {title && (
           <p className="font-semibold text-sm">{title}</p>
@@ -198,7 +198,7 @@ export function CustomToast({
         <p className={`text-sm ${title ? 'mt-1' : ''}`}>
           {message}
         </p>
-        
+
         {actionLabel && action && (
           <button
             type="button"
