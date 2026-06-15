@@ -107,6 +107,17 @@ async function upsertMentorProfile(userId, fields) {
 }
 
 async function createMentorshipRequest(menteeId, mentorId, status = 'pending', overrides = {}) {
+  // Check for existing request to avoid duplicate-key violations (ux_mentorship_pending_once)
+  const existing = await dbQuery('mentorship_requests', 'select', {
+    eq: { col: 'mentee_id', val: menteeId },
+    select: '*',
+  });
+  const already = existing.data?.find(r => r.mentor_id === mentorId && r.status === status);
+  if (already) {
+    // Silently skip — idempotent seeding
+    return already;
+  }
+
   const { ok, data } = await dbQuery('mentorship_requests', 'insert', {
     body: {
       mentee_id: menteeId,
@@ -122,6 +133,16 @@ async function createMentorshipRequest(menteeId, mentorId, status = 'pending', o
 }
 
 async function createRelationship(menteeId, mentorId, status = 'active', overrides = {}) {
+  // Check for existing relationship to avoid duplicates
+  const existing = await dbQuery('mentorship_relationships', 'select', {
+    eq: { col: 'mentee_id', val: menteeId },
+    select: '*',
+  });
+  const already = existing.data?.find(r => r.mentor_id === mentorId);
+  if (already) {
+    return already;
+  }
+
   const { ok, data } = await dbQuery('mentorship_relationships', 'insert', {
     body: {
       mentor_id: mentorId,

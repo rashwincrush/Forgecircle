@@ -36,7 +36,8 @@ export default function MyMentorshipPage() {
       setLoading(true);
       const { data, error } = await supabase
         .from('v_my_mentorship_relationships')
-        .select('*');
+        .select('*')
+        .limit(100);
 
       if (error) throw error;
       setRelationships(data || []);

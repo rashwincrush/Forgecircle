@@ -36,7 +36,8 @@ export default function RequestsToMePage() {
         .from('v_my_mentorship_dashboard')
         .select('*')
         .eq('mentor_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error) throw error;
       setRequests(data || []);
