@@ -4,6 +4,7 @@ import { useNotification } from '../common/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 import {
   createJobAlert,
   updateJobAlert,
@@ -349,6 +350,11 @@ const JobAlerts = () => {
       }
 
       showSuccess(editingAlert ? 'Job alert updated successfully!' : 'Job alert created successfully!');
+      if (editingAlert) {
+        jobAnalytics.alertCreated(result.alert_id || editingAlert.id);
+      } else {
+        jobAnalytics.alertCreated(result.alert_id);
+      }
       await fetchAlerts();
       setShowCreateForm(false);
       setEditingAlert(null);
@@ -389,6 +395,7 @@ const JobAlerts = () => {
       if (!result.success) throw new Error(result.error);
 
       showSuccess('Job alert deleted successfully!');
+      jobAnalytics.alertDeleted(alertToDelete);
       await fetchAlerts();
     } catch (error) {
       showError(`Error deleting alert: ${error.message}`);

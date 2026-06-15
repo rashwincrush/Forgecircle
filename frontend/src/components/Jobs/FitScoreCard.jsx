@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { retryWithBackoff } from '../../utils/retryWithBackoff';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 
 const TIERS = [
   { min: 80, label: 'Strong match', color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200', bar: 'bg-green-500' },
@@ -52,6 +53,7 @@ export default function FitScoreCard({ jobId }) {
       }
       setResult(data);
       setState('done');
+      jobAnalytics.fitScoreChecked(jobId, data?.matchPercentage);
     } catch (err) {
       setErrorMsg('Could not analyse fit. You can still apply.');
       setState('error');

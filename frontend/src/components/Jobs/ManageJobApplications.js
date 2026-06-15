@@ -9,6 +9,7 @@ import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
 
 import { isQuickLink } from '../../utils/jobs';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 import { APPLICATION_STATUS, STATUS_LABEL, normalizeStatus } from '../../utils/applicationStatus';
 
 // Normalize resume value (path or legacy public URL) into a storage path
@@ -493,6 +494,8 @@ const ManageJobApplications = () => {
 
       if (error) throw error;
 
+      jobAnalytics.statusChanged(applicationId, previousStatus, newStatus);
+
       // Success - clear previous status from undo storage
       previousStatusesRef.current.delete(applicationId);
 
@@ -607,6 +610,8 @@ const ManageJobApplications = () => {
       if (!rpcResult?.success) {
         throw new Error(rpcResult?.error || 'Failed to send offer letter');
       }
+
+      jobAnalytics.offerSent(jobId, applicationId);
 
       // Update local state to reflect new status
       setApplications(apps =>
@@ -900,6 +905,8 @@ const ManageJobApplications = () => {
       toast.dismiss(progressToastId);
 
       if (error) throw error;
+
+      idsToUpdate.forEach((id) => jobAnalytics.statusChanged(id, null, targetStatus));
 
       if (!result?.success && result?.failed_count > 0) {
         // Partial or complete failure

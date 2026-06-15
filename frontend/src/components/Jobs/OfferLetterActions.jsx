@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 
 /**
  * OfferLetterActions - Component with accept/decline buttons and confirmation modal
@@ -53,6 +54,7 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
       }
 
       toast.success(data.message || `Offer ${response} successfully`);
+      jobAnalytics.offerResponded(null, applicationId, response);
 
       // Call callback if provided
       if (onRespond) {

@@ -5,6 +5,7 @@ import { useApproval } from '../../hooks/useApproval';
 import { supabase } from '../../utils/supabase';
 import { confirmJobApplicationToApplicant, notifyEmployerNewApplication } from '../../utils/emailService';
 import logger from '../../utils/logger';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 import { Box, Typography, Paper, TextField, Button, Alert, CircularProgress } from '@mui/material';
 
 const JobApplyForm = () => {
@@ -107,6 +108,7 @@ const JobApplyForm = () => {
       }
 
       setSuccess('Application submitted successfully!');
+      jobAnalytics.applied(id, null);
       setTimeout(() => navigate('/jobs'), 1500);
     } catch (err) {
       setError('Failed to submit application. Please try again.');

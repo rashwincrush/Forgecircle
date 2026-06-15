@@ -25,6 +25,7 @@ import { toggleJobVisibility } from '../../services/jobService';
 import { sanitizeJobDescription } from '../../utils/sanitize';
 import { mapJobError } from '../../utils/jobErrors';
 import logger from '../../utils/logger';
+import { jobAnalytics } from '../../utils/jobAnalytics';
 import { useApproval } from '../../hooks/useApproval';
 import { getApplicantsCount } from '../../utils/applicants';
 import { requestConnectionForJob } from '../../utils/connections';
@@ -1444,6 +1445,7 @@ const JobListingsPage = () => {
   };
 
   const handleFilterChange = (filterType, value) => {
+    jobAnalytics.filterUsed(filterType, value);
     const newFilters = { ...filters, [filterType]: value };
     setFilters(newFilters);
     setCurrentPage(1);
@@ -1470,6 +1472,7 @@ const JobListingsPage = () => {
   const handleSkillClick = (skill) => {
     const s = (skill || '').trim();
     if (!s) return;
+    jobAnalytics.searchUsed(s);
     setSearchTerm(s);
     setSearchQuery(s);
     setCurrentPage(1);
