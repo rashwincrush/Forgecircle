@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 
 import { idempotentConnect, cancelPending, acceptPending, declinePending, removeConnection } from '../../utils/connections';
@@ -8,7 +9,6 @@ import { buildDirectoryProfilePath, buildMessagesPath } from '../../utils/canoni
 
 export default function ActionRow({ meId, otherId, rel, onChanged }) {
   const [busy, setBusy] = useState(false);
-  const [,] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const navigate = useNavigate();
   const { isFullyApproved, approvalStatus } = useAuth();
@@ -75,8 +75,8 @@ export default function ActionRow({ meId, otherId, rel, onChanged }) {
 
       {status === 'pending' && side === 'sent' && (
         <>
-          <button className="btn-ghost px-3 py-1.5 rounded-lg disabled:opacity-50" disabled>Pending…</button>
-          <button className="btn-outline px-3 py-1.5 rounded-lg" disabled={busy} onClick={cancel}>Cancel</button>
+          <button data-testid="connection-pending-badge" className="btn-ghost px-3 py-1.5 rounded-lg disabled:opacity-50" disabled>Pending…</button>
+          <button data-testid="connection-cancel-button" className="btn-outline px-3 py-1.5 rounded-lg" disabled={busy} onClick={cancel}>Cancel</button>
         </>
       )}
 
@@ -89,12 +89,12 @@ export default function ActionRow({ meId, otherId, rel, onChanged }) {
 
       {['accepted','connected'].includes(status) && (
         <>
-          <button className="btn-ocean px-3 py-1.5 rounded-lg" onClick={message}>Message</button>
+          <button data-testid="connection-message-button" className="btn-ocean px-3 py-1.5 rounded-lg" onClick={message}>Message</button>
           <button data-testid="connection-remove-button" className="btn-outline px-3 py-1.5 rounded-lg" disabled={busy} onClick={remove}>Remove</button>
         </>
       )}
 
-      <button className="btn-ghost px-3 py-1.5 rounded-lg" onClick={share}>Share</button>
+      <button data-testid="connection-share-button" className="btn-ghost px-3 py-1.5 rounded-lg" onClick={share}>Share</button>
       <ShareProfileModal open={shareOpen} onClose={() => setShareOpen(false)} url={profileUrl} />
       {!isFullyApproved && !status && (
         <p className="w-full text-xs text-amber-700" role="note">
@@ -106,3 +106,18 @@ export default function ActionRow({ meId, otherId, rel, onChanged }) {
     </div>
   );
 }
+
+ActionRow.propTypes = {
+  meId: PropTypes.string.isRequired,
+  otherId: PropTypes.string.isRequired,
+  rel: PropTypes.shape({
+    status: PropTypes.string,
+    pending_side: PropTypes.string,
+  }),
+  onChanged: PropTypes.func,
+};
+
+ActionRow.defaultProps = {
+  rel: null,
+  onChanged: null,
+};

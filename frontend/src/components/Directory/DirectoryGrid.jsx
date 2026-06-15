@@ -1,4 +1,5 @@
 import React, { memo, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import DirectoryCardSplit from './DirectoryCardSplit';
 import { useAvatars } from '../../hooks/useAvatar';
 
@@ -37,7 +38,7 @@ function DirectoryGrid({ items = [], meId, currentTab = 'all', onChanged, compac
 
   if (!Array.isArray(items) || items.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-12 sm:p-16 text-center shadow-sm">
+      <div data-testid="directory-empty-state" className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-12 sm:p-16 text-center shadow-sm">
         <div className="mx-auto max-w-md">
           {/* Icon */}
           <div className="mx-auto h-16 w-16 rounded-full bg-gradient-to-br from-ocean-100 to-indigo-100 flex items-center justify-center mb-4 shadow-sm">
@@ -78,5 +79,14 @@ function DirectoryGrid({ items = [], meId, currentTab = 'all', onChanged, compac
     </div>
   );
 }
+
+DirectoryGrid.propTypes = {
+  items: PropTypes.array,
+  meId: PropTypes.string,
+  currentTab: PropTypes.string,
+  onChanged: PropTypes.func,
+  compact: PropTypes.bool,
+  loading: PropTypes.bool,
+};
 
 export default memo(DirectoryGrid);

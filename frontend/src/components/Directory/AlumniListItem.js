@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { MapPinIcon, BriefcaseIcon, StarIcon, ChevronRightIcon, AcademicCapIcon } from '@heroicons/react/24/solid';
 import Avatar from '../common/Avatar';
@@ -24,7 +25,7 @@ const AlumniListItem = ({ alumnus }) => {
   const location = (alumnus.location || alumnus.locationLabel || '').toString().trim();
 
   return (
-    <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200/80 hover:shadow-md transition-all duration-300 group">
+    <div data-testid="alumni-list-item" className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200/80 hover:shadow-md transition-all duration-300 group">
       <Link to={`/directory/${alumnus.id}`} className="block hover:bg-gray-50">
         <div className="p-4 sm:p-5 flex items-center justify-between">
           <div className="flex items-center space-x-4 flex-1 min-w-0">
@@ -105,6 +106,26 @@ const AlumniListItem = ({ alumnus }) => {
       </Link>
     </div>
   );
+};
+
+AlumniListItem.propTypes = {
+  alumnus: PropTypes.shape({
+    id: PropTypes.string,
+    full_name: PropTypes.string,
+    fullName: PropTypes.string,
+    avatar_url: PropTypes.string,
+    avatar: PropTypes.string,
+    current_job_title: PropTypes.string,
+    company_name: PropTypes.string,
+    degree_program: PropTypes.string,
+    degree: PropTypes.string,
+    graduation_year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    gradYear: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    location: PropTypes.string,
+    locationLabel: PropTypes.string,
+    skills: PropTypes.array,
+    isMentor: PropTypes.bool,
+  }).isRequired,
 };
 
 export default AlumniListItem;

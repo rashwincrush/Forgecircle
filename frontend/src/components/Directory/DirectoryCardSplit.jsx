@@ -1,4 +1,5 @@
 import React, { useMemo, memo, useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { CheckBadgeIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ConnectionCTA from '../shared/ConnectionCTA';
@@ -244,7 +245,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
           <div className="flex-1 min-w-0">
             {/* Name row with verified badge */}
             <div className="flex items-start gap-1.5 mb-1">
-              <h3 className="text-base font-bold text-slate-900 truncate flex-1 leading-tight" title={displayName}>
+              <h3 data-testid="directory-card-name" className="text-base font-bold text-slate-900 truncate flex-1 leading-tight" title={displayName}>
                 {displayName}
               </h3>
               {profile.is_verified && (
@@ -312,6 +313,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
             onClick={viewProfile}
             className="shrink-0 min-h-[44px] w-full sm:w-auto text-ocean-700 hover:text-ocean-900 hover:bg-ocean-50 border border-transparent"
             aria-label={`View ${displayName}'s full profile`}
+            data-testid="view-profile-button"
             rightIcon={<ChevronRightIcon className="h-4 w-4" aria-hidden="true" />}
           >
             View profile
@@ -321,5 +323,13 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
     </div>
   );
 }
+
+DirectoryCardSplit.propTypes = {
+  meId: PropTypes.string,
+  profile: PropTypes.object.isRequired,
+  avatarUrl: PropTypes.string,
+  currentTab: PropTypes.string,
+  onChanged: PropTypes.func,
+};
 
 export default memo(DirectoryCardSplit);

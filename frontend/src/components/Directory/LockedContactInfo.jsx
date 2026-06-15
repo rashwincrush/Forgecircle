@@ -4,7 +4,7 @@ import { LockClosedIcon } from '@heroicons/react/24/outline';
 // Displayed when contact details are not visible to the current viewer.
 export default function LockedContactInfo() {
   return (
-    <div className="flex items-center space-x-3 text-sm text-slate-600">
+    <div data-testid="locked-contact-info" className="flex items-center space-x-3 text-sm text-slate-600">
       <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <LockClosedIcon className="h-5 w-5" aria-hidden="true" />
       </div>

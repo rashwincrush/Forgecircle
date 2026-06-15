@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useAuth } from '../../contexts/AuthContext';
 import Avatar from '../common/Avatar';
 import { formatBatchLabel } from '../../utils/batchYear';
@@ -51,7 +52,7 @@ export default function ProfileCard({
   const jobLine = [current_job_title, company_name].filter(Boolean).join(' at ');
 
   return (
-    <div className="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm hover:shadow-md hover:border-sky-200 ring-1 ring-transparent hover:ring-sky-50 transition">
+    <div data-testid="profile-card" className="relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm hover:shadow-md hover:border-sky-200 ring-1 ring-transparent hover:ring-sky-50 transition">
       {/* subtle top accent */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-gradient-to-r from-sky-500/0 via-sky-500/30 to-sky-500/0" />
 
@@ -135,3 +136,26 @@ export default function ProfileCard({
     </div>
   );
 }
+
+ProfileCard.propTypes = {
+  profile: PropTypes.shape({
+    full_name: PropTypes.string,
+    avatar_url: PropTypes.string,
+    current_job_title: PropTypes.string,
+    company_name: PropTypes.string,
+    location: PropTypes.string,
+    department: PropTypes.string,
+    is_connected: PropTypes.bool,
+    request_pending: PropTypes.bool,
+    is_verified: PropTypes.bool,
+    role: PropTypes.string,
+    graduation_year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    expected_graduation_year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    batch_year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  }),
+  avatarUrl: PropTypes.string,
+  onView: PropTypes.func.isRequired,
+  onConnect: PropTypes.func.isRequired,
+  onMessage: PropTypes.func.isRequired,
+  onRemove: PropTypes.func,
+};

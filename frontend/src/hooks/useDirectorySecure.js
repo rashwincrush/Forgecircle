@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { withRetry, withTimeout } from '../utils/withRetry';
 
 // Hook for loading directory profiles via the secure backend RPC.
 // This is the only legal data source for directory listings going forward.
@@ -47,14 +48,21 @@ export default function useDirectorySecure({ search = '', page = 1, pageSize = 2
       let rows;
 
       // Primary path: new 5-arg signature with explicit sort parameters.
+      // Wrapped with retry + timeout for network resilience.
       try {
-        const { data, error } = await supabase.rpc('get_directory_profiles_secure', {
-          p_search,
-          p_limit,
-          p_offset,
-          p_sort_field,
-          p_sort_dir,
-        });
+        const { data, error } = await withRetry(
+          () => withTimeout(
+            supabase.rpc('get_directory_profiles_secure', {
+              p_search,
+              p_limit,
+              p_offset,
+              p_sort_field,
+              p_sort_dir,
+            }),
+            25000
+          ),
+          { maxRetries: 3, delayMs: 800 }
+        );
 
         if (error) {
           throw error;
@@ -65,11 +73,17 @@ export default function useDirectorySecure({ search = '', page = 1, pageSize = 2
         // This keeps the directory functional even if newer DB migrations are not yet applied.
         logger.error('get_directory_profiles_secure with sort params failed, falling back to legacy signature', primaryErr);
 
-        const { data, error } = await supabase.rpc('get_directory_profiles_secure', {
-          p_search,
-          p_limit,
-          p_offset,
-        });
+        const { data, error } = await withRetry(
+          () => withTimeout(
+            supabase.rpc('get_directory_profiles_secure', {
+              p_search,
+              p_limit,
+              p_offset,
+            }),
+            25000
+          ),
+          { maxRetries: 2, delayMs: 800 }
+        );
         if (error) throw error;
         rows = data;
       }

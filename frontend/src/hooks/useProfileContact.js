@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { withRetry, withTimeout } from '../utils/withRetry';
 
 // Hook for loading contact details for a given user via secure RPC.
 // Never read email/phone directly from profiles or directory views.
@@ -29,9 +30,15 @@ export default function useProfileContact(userId) {
       setLoading(true);
       setError(null);
       try {
-        const { data, error: rpcError } = await supabase.rpc('get_profile_contact_details', {
-          target_user_id: userId,
-        });
+        const { data, error: rpcError } = await withRetry(
+          () => withTimeout(
+            supabase.rpc('get_profile_contact_details', {
+              target_user_id: userId,
+            }),
+            20000
+          ),
+          { maxRetries: 3, delayMs: 800 }
+        );
 
         if (rpcError) {
           throw rpcError;

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 
 export default function ChipBar({ counts, active, onChange, showEmployers = false, showConnections = false }) {
   const [openMenu, setOpenMenu] = useState(null); // 'roles' | 'connections' | null
@@ -96,6 +97,7 @@ export default function ChipBar({ counts, active, onChange, showEmployers = fals
                 <li key={item.id}>
                   <button
                     type="button"
+                    data-testid="chip-dropdown-item"
                     className={`w-full px-4 py-2 text-left flex items-center justify-between hover:bg-slate-50 transition-colors rounded-lg ${
                       itemActive ? 'bg-ocean-50 text-ocean-700 font-semibold' : ''
                     }`}
@@ -147,3 +149,21 @@ export default function ChipBar({ counts, active, onChange, showEmployers = fals
     </div>
   );
 }
+
+ChipBar.propTypes = {
+  counts: PropTypes.shape({
+    alumni: PropTypes.number,
+    students: PropTypes.number,
+    employers: PropTypes.number,
+    connected: PropTypes.number,
+    received: PropTypes.number,
+    sent: PropTypes.number,
+    alumniBreakdown: PropTypes.object,
+    studentBreakdown: PropTypes.object,
+    employerBreakdown: PropTypes.object,
+  }),
+  active: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  showEmployers: PropTypes.bool,
+  showConnections: PropTypes.bool,
+};

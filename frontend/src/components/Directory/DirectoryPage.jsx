@@ -3,11 +3,12 @@ import { supabase } from '../../utils/supabase';
 import ChipBar from './ChipBar';
 import DirectoryGrid from './DirectoryGrid';
 import { useConnectionsRealtime } from '../../hooks/useConnectionsRealtime';
-import { FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { FunnelIcon, XMarkIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import useDirectorySecure from '../../hooks/useDirectorySecure';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
+import { fetchDirectorySecure } from '../../services/directoryApi';
 
 export default function DirectoryPage() {
   const [me, setMe] = useState(null);
@@ -541,6 +542,7 @@ export default function DirectoryPage() {
               </button>
 
               <select
+                data-testid="directory-sort-dropdown"
                 value={sortBy}
                 onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
                 aria-label="Sort alumni"
@@ -551,6 +553,39 @@ export default function DirectoryPage() {
                 <option value="graduation_year,desc">Graduation (Newest)</option>
                 <option value="graduation_year,asc">Graduation (Oldest)</option>
               </select>
+
+              {isAdmin && (
+                <button
+                  data-testid="directory-export-csv"
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const { data } = await fetchDirectorySecure({ search: debouncedSearch, page: 1, pageSize: 1000, sortBy });
+                      const rows = Array.isArray(data) ? data : [];
+                      if (!rows.length) return;
+                      const headers = ['full_name', 'graduation_year', 'degree_program', 'department', 'current_job_title', 'company_name', 'location_city', 'location_country'];
+                      const csv = [
+                        headers.join(','),
+                        ...rows.map(r => headers.map(h => `"${(r[h] || '').toString().replace(/"/g, '""')}"`).join(','))
+                      ].join('\n');
+                      const blob = new Blob([csv], { type: 'text/csv' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `directory-export-${new Date().toISOString().slice(0, 10)}.csv`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } catch (e) {
+                      // swallow
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[52px] rounded-xl border-2 border-white/40 bg-white/95 backdrop-blur-sm px-5 py-3 text-sm font-semibold text-slate-700 shadow-lg hover:bg-white hover:border-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-600"
+                  aria-label="Export directory to CSV"
+                >
+                  <ArrowDownTrayIcon className="h-5 w-5 text-slate-600" aria-hidden="true" />
+                  <span className="hidden sm:inline">Export</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -649,12 +684,14 @@ export default function DirectoryPage() {
 
         {/* Error state */}
         {dirError && !loading && (
-          <ErrorState
-            title="Unable to load directory"
-            description="We encountered an error while loading the alumni directory. Please try again."
-            error={dirError}
-            onRetry={() => window.location.reload()}
-          />
+          <div data-testid="directory-error-state">
+            <ErrorState
+              title="Unable to load directory"
+              description="We encountered an error while loading the alumni directory. Please try again."
+              error={dirError}
+              onRetry={() => window.location.reload()}
+            />
+          </div>
         )}
 
         {/* Partial results banner - shows when filters are active */}
@@ -679,7 +716,7 @@ export default function DirectoryPage() {
 
         {/* Directory grid */}
         {!loading && !dirError && pageItems.length === 0 ? (
-          <div className="empty-state" role="status">
+          <div className="empty-state" role="status" data-testid="directory-empty-state">
             <div className="empty-state-icon-wrapper">
               <svg className="w-8 h-8 text-ocean-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -713,9 +750,10 @@ export default function DirectoryPage() {
 
         {/* Pagination: we only know if another page likely exists based on page size */}
         {pageItems.length > 0 && (
-          <div className="mt-10 flex items-center justify-between border-t border-slate-200/60 pt-6 px-2">
+          <div className="mt-10 flex items-center justify-between border-t border-slate-200/60 pt-6 px-2" data-testid="directory-pagination">
             <button
               type="button"
+              data-testid="pagination-prev"
               className="min-h-[48px] rounded-xl border-2 border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 shadow-md hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
@@ -723,7 +761,7 @@ export default function DirectoryPage() {
             >
               Previous
             </button>
-            <div className="text-sm font-semibold text-slate-700">
+            <div className="text-sm font-semibold text-slate-700" data-testid="pagination-page-info">
               Page <span className="text-lg text-indigo-600 font-bold">{currentPage}</span>
               {totalPages && (
                 <span className="ml-1 text-sm text-slate-500">/ {totalPages}</span>
@@ -731,6 +769,7 @@ export default function DirectoryPage() {
             </div>
             <button
               type="button"
+              data-testid="pagination-next"
               className="min-h-[48px] rounded-xl border-2 border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 shadow-md hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
               onClick={() => setCurrentPage(p => p + 1)}
               disabled={!hasNextPage}
@@ -767,9 +806,18 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Batch Year</label>
                     <input
+                      data-testid="filter-graduation-year"
                       type="number"
+                      min="1900"
+                      max={new Date().getFullYear() + 1}
                       value={filters.graduation_year}
-                      onChange={(e) => setFilters(f => ({ ...f, graduation_year: e.target.value }))}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const year = val ? parseInt(val, 10) : '';
+                        if (val === '' || (year >= 1900 && year <= new Date().getFullYear() + 1)) {
+                          setFilters(f => ({ ...f, graduation_year: val }));
+                        }
+                      }}
                       placeholder="e.g., 2015"
                       aria-label="Filter by batch year"
                       className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white py-2.5 px-3 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:border-ocean-500"
@@ -779,6 +827,7 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Department</label>
                     <input
+                      data-testid="filter-department"
                       type="text"
                       value={filters.department}
                       onChange={(e) => setFilters(f => ({ ...f, department: e.target.value }))}
@@ -791,6 +840,7 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Degree</label>
                     <input
+                      data-testid="filter-degree-program"
                       type="text"
                       value={filters.degree_program}
                       onChange={(e) => setFilters(f => ({ ...f, degree_program: e.target.value }))}
@@ -803,6 +853,7 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Designation</label>
                     <input
+                      data-testid="filter-current-job-title"
                       type="text"
                       value={filters.current_job_title}
                       onChange={(e) => setFilters(f => ({ ...f, current_job_title: e.target.value }))}
@@ -815,6 +866,7 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Company</label>
                     <input
+                      data-testid="filter-company"
                       type="text"
                       value={filters.company}
                       onChange={(e) => setFilters(f => ({ ...f, company: e.target.value }))}
@@ -827,6 +879,7 @@ export default function DirectoryPage() {
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-slate-700">Location</label>
                     <input
+                      data-testid="filter-location"
                       type="text"
                       value={filters.location}
                       onChange={(e) => setFilters(f => ({ ...f, location: e.target.value }))}
@@ -842,6 +895,7 @@ export default function DirectoryPage() {
               <div className="border-t border-slate-200 p-4 bg-slate-50">
                 <div className="flex items-center justify-between gap-4">
                   <button
+                    data-testid="filter-clear-all"
                     type="button"
                     onClick={() => { setFilters({ graduation_year: '', department: '', degree_program: '', current_job_title: '', company: '', location: '' }); }}
                     className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-slate-100 text-slate-800 font-medium hover:bg-slate-200 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
@@ -849,6 +903,7 @@ export default function DirectoryPage() {
                     Clear All
                   </button>
                   <button
+                    data-testid="filter-apply"
                     type="button"
                     onClick={() => { closeFilters(); setCurrentPage(1); }}
                     className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-medium shadow-sm hover:from-ocean-600 hover:to-ocean-700 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"

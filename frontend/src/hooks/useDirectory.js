@@ -1,6 +1,7 @@
 // frontend/src/hooks/useDirectory.js
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../utils/supabase';
+import { withRetry, withTimeout } from '../utils/withRetry';
 
 export default function useDirectory({ query = '', filters = {}, sort = 'name_asc', page = 1, pageSize = 24, source = 'rpc', adminFallback = false }) {
   const [all, setAll] = useState([]);
@@ -16,9 +17,15 @@ export default function useDirectory({ query = '', filters = {}, sort = 'name_as
       let err = null;
       try {
         const loadFromPublicView = async () => {
-          const res = await supabase
-            .from('alumni_directory_public')
-            .select('id, full_name, avatar_url, degree_program, graduation_year, current_job_title, company_name, location_city, location_country, achievements');
+          const res = await withRetry(
+            () => withTimeout(
+              supabase
+                .from('alumni_directory_public')
+                .select('id, full_name, avatar_url, degree_program, graduation_year, current_job_title, company_name, location_city, location_country, achievements'),
+              20000
+            ),
+            { maxRetries: 3, delayMs: 800 }
+          );
           if (res.error) throw res.error;
           const rows = Array.isArray(res.data) ? res.data : [];
           return rows.map(r => ({
@@ -28,7 +35,13 @@ export default function useDirectory({ query = '', filters = {}, sort = 'name_as
         };
 
         const loadBaseDirectory = async () => {
-          const res = await supabase.rpc('get_directory_profiles');
+          const res = await withRetry(
+            () => withTimeout(
+              supabase.rpc('get_directory_profiles'),
+              20000
+            ),
+            { maxRetries: 3, delayMs: 800 }
+          );
           if (res.error || !Array.isArray(res.data)) {
             throw res.error || new Error('Bad RPC payload');
           }
@@ -50,12 +63,18 @@ export default function useDirectory({ query = '', filters = {}, sort = 'name_as
         } else {
           const trimmedQuery = (query || '').trim();
           if (trimmedQuery) {
-            // 1) Attempt backend search RPC
-            const res = await supabase.rpc('get_directory_profiles_search', {
-              p_search: trimmedQuery,
-              p_limit: null,
-              p_offset: null,
-            });
+            // 1) Attempt backend search RPC (with retry)
+            const res = await withRetry(
+              () => withTimeout(
+                supabase.rpc('get_directory_profiles_search', {
+                  p_search: trimmedQuery,
+                  p_limit: null,
+                  p_offset: null,
+                }),
+                20000
+              ),
+              { maxRetries: 3, delayMs: 800 }
+            );
 
             const hasValidArray = Array.isArray(res.data) && res.data.length > 0;
 
@@ -77,9 +96,15 @@ export default function useDirectory({ query = '', filters = {}, sort = 'name_as
         // On error, attempt admin fallback to public view if enabled and source is rpc
         if (source === 'rpc' && adminFallback) {
           try {
-            const pub = await supabase
-              .from('alumni_directory_public')
-              .select('id, full_name, avatar_url, degree_program, graduation_year, current_job_title, company_name, location_city, location_country, achievements');
+            const pub = await withRetry(
+              () => withTimeout(
+                supabase
+                  .from('alumni_directory_public')
+                  .select('id, full_name, avatar_url, degree_program, graduation_year, current_job_title, company_name, location_city, location_country, achievements'),
+                15000
+              ),
+              { maxRetries: 2, delayMs: 800 }
+            );
             if (!pub.error) {
               const rows = Array.isArray(pub.data) ? pub.data : [];
               data = rows.map(r => ({

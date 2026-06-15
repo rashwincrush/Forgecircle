@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { MapPinIcon, BriefcaseIcon, StarIcon, AcademicCapIcon } from '@heroicons/react/24/solid';
 import { getDegreeLabel } from '../../hooks/useDegreePrograms';
@@ -39,7 +40,7 @@ const AlumniCard = ({ alumnus }) => {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm hover:shadow-lg overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col h-full">
+    <div data-testid="alumni-card" className="bg-white rounded-xl shadow-sm hover:shadow-lg overflow-hidden transition-all duration-300 border border-slate-200 flex flex-col h-full">
       {/* Card Header with Avatar */}
       <div className="relative pb-6 pt-10 px-6 flex flex-col items-center">
         <div className="absolute top-0 inset-x-0 h-20 bg-gradient-to-r from-blue-500 to-indigo-600" aria-hidden="true"></div>
@@ -124,6 +125,27 @@ const AlumniCard = ({ alumnus }) => {
       </div>
     </div>
   );
+};
+
+AlumniCard.propTypes = {
+  alumnus: PropTypes.shape({
+    id: PropTypes.string,
+    full_name: PropTypes.string,
+    fullName: PropTypes.string,
+    avatar_url: PropTypes.string,
+    avatar: PropTypes.string,
+    current_job_title: PropTypes.string,
+    company_name: PropTypes.string,
+    location: PropTypes.string,
+    locationLabel: PropTypes.string,
+    degree_program: PropTypes.string,
+    degree: PropTypes.string,
+    graduation_year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    gradYear: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    skills: PropTypes.oneOfType([PropTypes.array, PropTypes.string]),
+    isMentor: PropTypes.bool,
+    isPrivate: PropTypes.object,
+  }).isRequired,
 };
 
 export default AlumniCard;

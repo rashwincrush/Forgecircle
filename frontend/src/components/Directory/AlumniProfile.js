@@ -357,7 +357,7 @@ const AlumniProfile = () => {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto p-6 text-center">
+      <div data-testid="profile-loading" className="max-w-4xl mx-auto p-6 text-center">
         <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-600 mb-4" aria-hidden="true"></div>
         <p className="text-slate-600">Loading alumni profile...</p>
       </div>
@@ -366,7 +366,7 @@ const AlumniProfile = () => {
 
   if (error) {
     return (
-      <div className="max-w-4xl mx-auto p-6 text-center">
+      <div data-testid="profile-error" className="max-w-4xl mx-auto p-6 text-center">
         <div className="text-red-500 text-5xl mb-4" aria-hidden="true">⚠️</div>
         <h2 className="text-xl font-semibold text-slate-900 mb-2">Profile Not Found</h2>
         <p className="text-slate-600 mb-6">{error}</p>
@@ -383,7 +383,7 @@ const AlumniProfile = () => {
 
   if (!alumnus) {
     return (
-      <div className="max-w-4xl mx-auto p-6 text-center">
+      <div data-testid="profile-not-available" className="max-w-4xl mx-auto p-6 text-center">
         <div className="text-slate-500 text-5xl mb-4" aria-hidden="true">🔍</div>
         <h2 className="text-xl font-semibold text-slate-900 mb-2">Profile Not Available</h2>
         <p className="text-slate-600 mb-6">The requested alumni profile could not be found.</p>
@@ -491,13 +491,13 @@ const AlumniProfile = () => {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
             {/* About */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-about" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-3">About</h2>
               <p className="text-slate-700 leading-relaxed">{alumnus.about || 'No biography provided.'}</p>
             </div>
 
             {/* Experience */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-experience" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-4">Experience</h2>
               <div className="space-y-6">
                 {Array.isArray(alumnus.experience) && alumnus.experience.length > 0 ? (
@@ -523,7 +523,7 @@ const AlumniProfile = () => {
             </div>
 
             {/* Education */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-education" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-4">Education</h2>
               <div className="space-y-4">
                 {educationList.length > 0 ? (
@@ -585,7 +585,7 @@ const AlumniProfile = () => {
             </div>
 
             {/* Achievements */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-achievements" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-4">Key Achievements</h2>
               {achievementsLoading ? (
                 <p className="text-slate-500 text-sm">Loading achievements...</p>
@@ -610,7 +610,7 @@ const AlumniProfile = () => {
           {/* Right Sidebar */}
           <div className="space-y-6">
             {/* Contact Info (email/phone only when backend RPC allows) */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-contact-info" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-4">Contact Information</h3>
               <div className="space-y-3">
                 <div className="flex items-center">
@@ -642,7 +642,7 @@ const AlumniProfile = () => {
             {role === 'student' && <MentorContactPanel mentorId={alumnus.id} />}
 
             {/* Skills */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div data-testid="profile-skills" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-4">Skills</h3>
               <div className="flex flex-wrap gap-2">
                 {Array.isArray(alumnus.skills) && alumnus.skills.length > 0 ? (
@@ -662,7 +662,7 @@ const AlumniProfile = () => {
 
             {/* Social Links (safe to show for all roles) */}
             {(
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+              <div data-testid="profile-social-links" className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
                 <h3 className="text-lg font-semibold text-slate-900 mb-4">Social Links</h3>
                 <div className="space-y-2">
                   {alumnus.socialLinks && Object.values(alumnus.socialLinks).some(link => link) ? (

@@ -300,6 +300,7 @@ const AlumniDirectory = () => {
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               type="text"
+              data-testid="alumni-directory-search"
               placeholder="Search by name, degree, company, location, or department"
               value={searchTerm}
               onChange={(e) => {
@@ -316,6 +317,7 @@ const AlumniDirectory = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <input
               type="number"
+              data-testid="filter-graduation-year"
               name="graduation_year"
               value={filters.graduation_year || ''}
               onChange={handleFilterChange}
@@ -324,6 +326,7 @@ const AlumniDirectory = () => {
             />
             <input
               type="text"
+              data-testid="filter-department"
               name="department"
               value={filters.department || ''}
               onChange={handleFilterChange}
@@ -332,6 +335,7 @@ const AlumniDirectory = () => {
             />
             <input
               type="text"
+              data-testid="filter-degree-program"
               name="degree_program"
               value={filters.degree_program || ''}
               onChange={handleFilterChange}
@@ -340,6 +344,7 @@ const AlumniDirectory = () => {
             />
             <input
               type="text"
+              data-testid="filter-current-job-title"
               name="current_job_title"
               value={filters.current_job_title || ''}
               onChange={handleFilterChange}
@@ -348,6 +353,7 @@ const AlumniDirectory = () => {
             />
             <input
               type="text"
+              data-testid="filter-location"
               name="location"
               value={filters.location || ''}
               onChange={handleFilterChange}
@@ -360,7 +366,7 @@ const AlumniDirectory = () => {
             >
               Clear
             </button>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">
+            <select data-testid="sort-dropdown" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50">
               <option value="full_name,asc">Name (A-Z)</option>
               <option value="full_name,desc">Name (Z-A)</option>
               <option value="graduation_year,desc">Graduation (Newest)</option>
@@ -421,6 +427,7 @@ const AlumniDirectory = () => {
                       <div className="border-t w-full pt-6">
                           <div className="flex justify-center items-center gap-4">
                               <button
+                                data-testid="pagination-previous"
                                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
                                 aria-label="Go to previous page"
@@ -428,10 +435,11 @@ const AlumniDirectory = () => {
                               >
                                   Previous
                               </button>
-                              <span aria-current="page" className="min-h-[44px] px-4 py-2 rounded-lg bg-ocean-600 text-white font-medium flex items-center">
+                              <span data-testid="pagination-current" aria-current="page" className="min-h-[44px] px-4 py-2 rounded-lg bg-ocean-600 text-white font-medium flex items-center">
                                 Page {currentPage} of {totalPages}
                               </span>
                               <button
+                                data-testid="pagination-next"
                                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                 disabled={currentPage === totalPages}
                                 aria-label="Go to next page"
