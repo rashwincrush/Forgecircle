@@ -20,6 +20,8 @@ import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings } from '../../api/payments';
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { validateEventForm } from '../../utils/eventValidation';
+import { captureException } from '../../utils/sentry';
 
 const CreateEvent = () => {
   const navigate = useNavigate();
@@ -195,76 +197,15 @@ const CreateEvent = () => {
   const validateForm = () => {
     logger.log('Entering validateForm...');
     try {
-      const newErrors = {};
-
-      if (!formData.title.trim()) newErrors.title = 'Event title is required';
-      if (!formData.description.trim()) newErrors.description = 'Description is required';
-      if (!formData.date) newErrors.date = 'Date is required';
-      if (!formData.startTime) newErrors.startTime = 'Start time is required';
-      if (!formData.endTime) newErrors.endTime = 'End time is required';
-      if (formData.type === 'in-person') {
-        if (!formData.venue.trim()) newErrors.venue = 'Venue name is required';
-        if (!formData.address.trim()) newErrors.address = 'Address is required';
-      }
-      if (formData.type === 'virtual' && !formData.virtualLink.trim()) {
-        newErrors.virtualLink = 'Virtual meeting link is required';
-      }
-      // Validate maxAttendees - required field
-      if (!formData.maxAttendees || formData.maxAttendees.toString().trim() === '') {
-        newErrors.maxAttendees = 'Maximum attendees is required';
-      } else {
-        const maxAttendeesNum = parseInt(formData.maxAttendees, 10);
-        if (isNaN(maxAttendeesNum)) {
-          newErrors.maxAttendees = 'Maximum attendees must be a valid number';
-        } else if (maxAttendeesNum < 1) {
-          newErrors.maxAttendees = 'Maximum attendees must be at least 1';
-        }
-      }
-      // Ensure price is treated as a number for comparison
-      const priceNum = parseFloat(formData.price);
-      if (formData.priceType === 'paid' && (isNaN(priceNum) || priceNum < 0)) {
-        newErrors.price = 'Price must be a valid number for paid events';
-      }
-      if (!formData.organizerName.trim()) newErrors.organizerName = 'Organizer name is required';
-      if (!formData.organizerEmail.trim()) newErrors.organizerEmail = 'Organizer email is required';
-
-      // Validate date is not in the past
-      if (formData.date) {
-        const eventDate = new Date(formData.date);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0); // Compare date part only
-        // Check if eventDate is a valid date before comparison
-        if (!isNaN(eventDate.getTime())) {
-          if (eventDate < today) {
-            newErrors.date = 'Event date cannot be in the past';
-          }
-        } else {
-          newErrors.date = 'Invalid date format';
-        }
-      } else {
-        // If date is not set, it's already caught by '!formData.date' check
-      }
-
-      // Validate end time is after start time
-      if (formData.startTime && formData.endTime) {
-        const [startHours, startMinutes] = formData.startTime.split(':').map(Number);
-        const [endHours, endMinutes] = formData.endTime.split(':').map(Number);
-
-        if (startHours > endHours || (startHours === endHours && startMinutes >= endMinutes)) {
-          newErrors.endTime = 'End time must be after start time';
-        }
-      }
-
+      const { isValid, errors: newErrors } = validateEventForm(formData, userRole);
       setErrors(newErrors);
-      const isValid = Object.keys(newErrors).length === 0;
-      logger.log('validateForm - newErrors (inside try):', JSON.stringify(newErrors));
-      logger.log('validateForm - isValid (inside try):', isValid);
+      logger.log('validateForm - errors:', JSON.stringify(newErrors));
+      logger.log('validateForm - isValid:', isValid);
       return isValid;
     } catch (error) {
       logger.error('Error caught inside validateForm:', error);
       setErrors(prevErrors => ({ ...prevErrors, form: 'An unexpected error occurred during validation.' }));
-      logger.log('validateForm - returning false due to internal error');
-      return false; // Ensure it returns false if an error happens
+      return false;
     }
   };
 
@@ -282,46 +223,9 @@ const CreateEvent = () => {
       logger.log('Form validation starting...');
       const isFormValid = validateForm();
       if (!isFormValid) {
-        // Get current validation errors directly from the validation result
-        const newErrors = {};
-        if (!formData.title.trim()) newErrors.title = 'Event title is required';
-        if (!formData.description.trim()) newErrors.description = 'Description is required';
-        if (!formData.date) newErrors.date = 'Date is required';
-        if (!formData.startTime) newErrors.startTime = 'Start time is required';
-        if (!formData.endTime) newErrors.endTime = 'End time is required';
-        if (formData.type === 'in-person') {
-          if (!formData.venue.trim()) newErrors.venue = 'Venue name is required';
-          if (!formData.address.trim()) newErrors.address = 'Address is required';
-        }
-        if (formData.type === 'virtual' && !formData.virtualLink.trim()) {
-          newErrors.virtualLink = 'Virtual meeting link is required';
-        }
-        if (!formData.maxAttendees || formData.maxAttendees.toString().trim() === '') {
-          newErrors.maxAttendees = 'Maximum attendees is required';
-        } else {
-          const maxAttendeesNum = parseInt(formData.maxAttendees, 10);
-          if (isNaN(maxAttendeesNum)) {
-            newErrors.maxAttendees = 'Maximum attendees must be a valid number';
-          } else if (maxAttendeesNum < 1) {
-            newErrors.maxAttendees = 'Maximum attendees must be at least 1';
-          }
-        }
-        if (!formData.organizerName.trim()) newErrors.organizerName = 'Organizer name is required';
-        if (!formData.organizerEmail.trim()) newErrors.organizerEmail = 'Organizer email is required';
-
-        // Build specific error message
-        const errorList = Object.values(newErrors);
-        let errorMessage;
-        if (errorList.length === 1) {
-          errorMessage = errorList[0];
-        } else if (errorList.length <= 3) {
-          errorMessage = `Please fix the following: ${errorList.join(', ')}`;
-        } else {
-          errorMessage = `Please fix ${errorList.length} errors marked in the form`;
-        }
-
-        logger.log('handleSubmit: Form validation failed. Errors:', JSON.stringify(newErrors));
-        toast.error(errorMessage);
+        const { errorMessage } = validateEventForm(formData, userRole);
+        logger.log('handleSubmit: Form validation failed.');
+        toast.error(errorMessage || 'Please fix the errors in the form');
         return;
       }
       logger.log('Form validation passed');
@@ -364,6 +268,8 @@ const CreateEvent = () => {
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(t => t),
         featured_image_url: null,
         agenda: JSON.stringify(formData.agenda.filter(item => item.time && item.activity)),
+        requirements: formData.requirements.filter(r => r.trim()),
+        amenities: formData.amenities.filter(a => a.trim()),
         is_published: true,
         is_public: true,
         approval_status: userRole === 'admin' || userRole === 'super_admin' ? 'approved' : 'pending',
@@ -374,26 +280,26 @@ const CreateEvent = () => {
         organizer_name: formData.organizerName,
         organizer_email: formData.organizerEmail,
         organizer_phone: formData.organizerPhone,
+        allow_volunteering: formData.allowVolunteering,
+        allow_waitlist: formData.allowWaitingList,
         // Legacy user_id used elsewhere in analytics
         user_id: user.id,
       };
 
-      logger.log('Submitting event data to Supabase:', eventData);
-      const { data: row, error: insertError } = await supabase
-        .from('events')
-        .insert([eventData])
-        .select('id, featured_image_path')
-        .single();
-      logger.log('Response from insert:', { data: row, error: insertError });
+      logger.log('Submitting event data via RPC:', eventData);
+      const { data: rpcResult, error: insertError } = await supabase
+        .rpc('create_event_safe', { p_event_data: eventData });
+      logger.log('Response from create_event_safe:', { data: rpcResult, error: insertError });
 
       if (insertError) {
-        logger.error('Supabase insert error:', insertError);
+        logger.error('create_event_safe RPC error:', insertError);
         throw insertError;
       }
 
-      if (!row) {
-        logger.error('Event created but no data returned. Check RLS policies.');
-        throw new Error('Event was not created successfully. You may not have permission to view it.');
+      const row = rpcResult;
+      if (!row || !row.id) {
+        logger.error('Event created but no ID returned from RPC.');
+        throw new Error('Event was not created successfully. Please try again.');
       }
 
       // Create payment settings if event is paid and feature is enabled
@@ -450,6 +356,7 @@ const CreateEvent = () => {
     } catch (error) {
       logger.error('Top level error caught in handleSubmit:', error);
       logger.error('Error creating event:', error);
+      captureException(error, { component: 'CreateEvent', action: 'handleSubmit' });
       toast.error(getFriendlyErrorMessage(error, 'Unable to create event. Please try again.'));
     } finally {
       if (isMountedRef.current) {
@@ -846,6 +753,24 @@ const CreateEvent = () => {
 
           {/* Additional Options */}
           <div className="mt-6 space-y-4">
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="allowWaitingList"
+                name="allowWaitingList"
+                data-testid="event-allow-waiting-list-checkbox"
+                checked={formData.allowWaitingList}
+                onChange={handleInputChange}
+                className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+              />
+              <label htmlFor="allowWaitingList" className="ml-2 block text-sm text-gray-700">
+                Enable waiting list when event reaches capacity
+              </label>
+            </div>
+            <p className="text-xs text-gray-500 ml-6">
+              If the event is full, new registrants will be placed on a waitlist and automatically promoted if spots open up.
+            </p>
+
             <div className="flex items-center">
               <input
                 type="checkbox"

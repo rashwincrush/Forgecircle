@@ -689,10 +689,11 @@ const JobAlerts = () => {
 
             {/* Alert Title */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="alert_name" className="block text-sm font-medium text-gray-700 mb-1">
                 Alert Title <span className="text-red-500">*</span>
               </label>
               <input
+                id="alert_name"
                 type="text"
                 name="alert_name"
                 value={formData.alert_name}

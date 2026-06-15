@@ -42,11 +42,8 @@ export async function getAlumniGivingItemsForEntity(linkType, linkedEntityId) {
 }
 
 export async function listActiveAlumniGivingItems() {
-  const { data, error } = await supabase
-    .from('alumni_giving_items')
-    .select('*')
-    .eq('status', 'active')
-    .order('created_at', { ascending: false });
+  // Use the RPC that returns stats + items instead of direct table access
+  const { data, error } = await supabase.rpc('list_active_alumni_giving_items_with_stats');
   if (error) throw error;
   return data || [];
 }
@@ -125,11 +122,9 @@ export async function validateBackfillStatus() {
 }
 
 export async function getAlumniGivingItemById(itemId) {
-  const { data, error } = await supabase
-    .from('alumni_giving_items')
-    .select('*')
-    .eq('id', itemId)
-    .single();
+  const { data, error } = await supabase.rpc('get_alumni_giving_item_by_id', {
+    p_item_id: itemId,
+  });
   if (error) throw error;
   return data;
 }
@@ -199,6 +194,42 @@ export async function getMyAlumniGivingContributions() {
 export async function getAlumniGivingAdminQueue(statusFilter) {
   const { data, error } = await supabase.rpc('get_alumni_giving_admin_queue', {
     p_status_filter: statusFilter || null,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
+// ============================================================================
+// Enterprise: Audit Export (SIEM / GDPR)
+// ============================================================================
+
+export async function exportAlumniGivingAuditEvents({
+  startDate = null,
+  endDate = null,
+  itemId = null,
+  limit = 1000,
+}) {
+  const { data, error } = await supabase.rpc('export_alumni_giving_audit_events', {
+    p_start_date: startDate,
+    p_end_date: endDate,
+    p_item_id: itemId,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function exportAlumniGivingAnalytics({
+  startDate = null,
+  endDate = null,
+  itemId = null,
+  limit = 1000,
+}) {
+  const { data, error } = await supabase.rpc('export_alumni_giving_analytics', {
+    p_start_date: startDate,
+    p_end_date: endDate,
+    p_item_id: itemId,
+    p_limit: limit,
   });
   if (error) throw error;
   return data || [];

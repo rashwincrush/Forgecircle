@@ -115,7 +115,8 @@
     "moduleNameMapper": {
       "^react$": "<rootDir>/node_modules/react",
       "^react-dom$": "<rootDir>/node_modules/react-dom",
-      "^react-dom/test-utils$": "<rootDir>/node_modules/react-dom/test-utils"
+      "^react-dom/test-utils$": "<rootDir>/node_modules/react-dom/test-utils",
+      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js"
     }
   },
   "msw": {

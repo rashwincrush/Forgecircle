@@ -6,7 +6,7 @@
 /* eslint-disable testing-library/no-wait-for-multiple-assertions */
 
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import FitScoreCard from '../FitScoreCard';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
@@ -27,11 +27,19 @@ jest.mock('../../../utils/supabase', () => ({
   },
 }));
 
+jest.mock('../../../utils/retryWithBackoff', () => ({
+  retryWithBackoff: (fn) => fn(),
+}));
+
 // ─── Test Suite ─────────────────────────────────────────────────────────────
 
 describe('FitScoreCard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
   });
 
   // ── A. Idle State ───────────────────────────────────────────────────────
@@ -134,7 +142,7 @@ describe('FitScoreCard', () => {
     // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText('40%')).toBeInTheDocument();
-      expect(screen.getByText(/Potential/i)).toBeInTheDocument();
+      expect(screen.getByText('Potential')).toBeInTheDocument();
     });
   });
 
@@ -156,7 +164,7 @@ describe('FitScoreCard', () => {
     // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
     await waitFor(() => {
       expect(screen.getByText('0%')).toBeInTheDocument();
-      expect(screen.getByText(/Potential/i)).toBeInTheDocument();
+      expect(screen.getByText('Potential')).toBeInTheDocument();
     });
   });
 

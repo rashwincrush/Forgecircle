@@ -28,7 +28,7 @@ const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
 
 const Navigation = () => {
   const location = useLocation();
-  const { signOut, getUserRole, hasPermission, isAdmin } = useAuth();
+  const { signOut, getUserRole, hasPermission, isAdmin, profile } = useAuth();
 
   // Collapsible sidebar state — persisted to localStorage
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -88,12 +88,28 @@ const Navigation = () => {
     { path: '/profile', label: 'Profile Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null, section: 'bottom' },
   ];
 
-  // Filter menu items based on user's permissions and feature flags
+  const plan = profile?.plan || 'starter';
+  const role = getUserRole();
+  const isAdminLike = role === 'admin' || role === 'super_admin';
+
+  // Tier gates for navigation (mirrors useFeatureFlag TIER_GATES)
+  const navTierGates = {
+    '/alumni-giving': ['plus', 'enterprise', 'employer_pro'],
+    '/mentorship': ['plus', 'enterprise', 'employer_pro'],
+  };
+
+  // Filter menu items based on user's permissions, feature flags, and plan tier
   const getMenuItems = () => {
-    const role = getUserRole();
     return allMenuItems.filter(item => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
       if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(role)) return false;
+
+      // Plan tier check for tier-gated nav items (admins bypass)
+      const requiredPlans = navTierGates[item.path];
+      if (requiredPlans && !isAdminLike && !requiredPlans.includes(plan)) {
+        return false;
+      }
+
       if (item.flag && !featureFlags?.[item.flag]) return false;
       if (item.adminOnly) {
         if (!isAdmin) return false;

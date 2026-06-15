@@ -20,6 +20,8 @@ import {
   backfillLegacyEventPayments,
   backfillLegacyGroupCampaigns,
   validateBackfillStatus,
+  exportAlumniGivingAuditEvents,
+  exportAlumniGivingAnalytics,
 } from '../api/alumniGiving';
 import { captureException } from '../utils/sentry';
 
@@ -253,5 +255,25 @@ export function useBackfillLegacyGroupCampaigns() {
       queryClient.invalidateQueries({ queryKey: ['validateBackfillStatus'] });
       queryClient.invalidateQueries({ queryKey: ['allAlumniGivingItems'] });
     },
+  });
+}
+
+// ============================================================================
+// Enterprise: Audit Export Hook
+// ============================================================================
+
+export function useExportAlumniGivingAuditEvents() {
+  return useMutation({
+    mutationFn: exportAlumniGivingAuditEvents,
+  });
+}
+
+// ============================================================================
+// Enterprise: Analytics Export Hook
+// ============================================================================
+
+export function useExportAlumniGivingAnalytics() {
+  return useMutation({
+    mutationFn: exportAlumniGivingAnalytics,
   });
 }

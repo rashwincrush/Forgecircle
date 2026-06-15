@@ -14,6 +14,8 @@ import {
   useValidateBackfillStatus,
   useBackfillLegacyEventPayments,
   useBackfillLegacyGroupCampaigns,
+  useExportAlumniGivingAuditEvents,
+  useExportAlumniGivingAnalytics,
   contributionStatusLabels,
   contributionStatusColors,
   itemPurposeTypeLabels,
@@ -35,6 +37,7 @@ const decisionButtons = [
   { key: 'verify', label: 'Verify', icon: CheckCircle, color: 'bg-green-600 hover:bg-green-700 text-white', requiresNotes: false },
   { key: 'reject', label: 'Reject', icon: XCircle, color: 'bg-red-600 hover:bg-red-700 text-white', requiresNotes: true },
   { key: 'cancel', label: 'Cancel', icon: Ban, color: 'bg-gray-600 hover:bg-gray-700 text-white', requiresNotes: true },
+  { key: 'refund', label: 'Refund', icon: Ban, color: 'bg-orange-600 hover:bg-orange-700 text-white', requiresNotes: true },
 ];
 
 const HIGH_VALUE_THRESHOLD = 10000;
@@ -68,10 +71,11 @@ const transitionableStatus = {
 };
 
 export default function AdminAlumniGivingPage() {
-  const { isAdmin, getUserRole, user } = useAuth();
-  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = userRole === 'admin' || userRole === 'super_admin';
+  const { isAdminLike, user } = useAuth();
+  const canAccess = isAdminLike === true;
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
+  const auditExportEnabled = useFeatureFlag('alumni_giving_audit_siem_export_enabled');
+  const analyticsExportEnabled = useFeatureFlag('alumni_giving_analytics_export_enabled');
   const currentUserId = user?.id;
 
   const [activeTab, setActiveTab] = useState('items');
@@ -110,6 +114,10 @@ export default function AdminAlumniGivingPage() {
   const { data: queue, isLoading: queueLoading } = useAlumniGivingAdminQueue(statusFilter || undefined);
   const verifyMutation = useVerifyAlumniGivingContribution();
   const confirmMutation = useConfirmAlumniGivingContribution();
+  const exportMutation = useExportAlumniGivingAuditEvents();
+  const [exportResult, setExportResult] = useState(null);
+  const analyticsExportMutation = useExportAlumniGivingAnalytics();
+  const [analyticsExportResult, setAnalyticsExportResult] = useState(null);
 
   useEffect(() => {
     if (!canAccess || !showLink) return;
@@ -244,6 +252,26 @@ export default function AdminAlumniGivingPage() {
     setActionContrib(null);
     setActionDecision('');
     setActionNotes('');
+  };
+
+  const handleExportAudit = async () => {
+    try {
+      const data = await exportMutation.mutateAsync({ limit: 5000 });
+      setExportResult(data);
+      toast.success(`Exported ${data?.length || 0} audit events.`);
+    } catch (err) {
+      toast.error(err?.message || 'Export failed');
+    }
+  };
+
+  const handleExportAnalytics = async () => {
+    try {
+      const data = await analyticsExportMutation.mutateAsync({ limit: 1000 });
+      setAnalyticsExportResult(data);
+      toast.success(`Exported analytics for ${(data?.length || 0) - 1} campaign(s).`);
+    } catch (err) {
+      toast.error(err?.message || 'Analytics export failed');
+    }
   };
 
   const handleConfirmAction = async () => {
@@ -772,16 +800,44 @@ export default function AdminAlumniGivingPage() {
                                     <XCircle className="w-3 h-3" />
                                     Reject
                                   </button>
+                                  <button
+                                    onClick={() => openActionModal(c, 'cancel')}
+                                    className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-gray-50 text-gray-700 hover:bg-gray-100"
+                                    disabled={isOwn}
+                                  >
+                                    <Ban className="w-3 h-3" />
+                                    Cancel
+                                  </button>
                                 </>
                               )}
                               {c.status === 'admin_verified' && (
+                                <>
+                                  <button
+                                    onClick={() => openActionModal(c, 'confirm')}
+                                    className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                    disabled={isOwn}
+                                  >
+                                    <ClipboardCheck className="w-3 h-3" />
+                                    Confirm
+                                  </button>
+                                  <button
+                                    onClick={() => openActionModal(c, 'cancel')}
+                                    className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-gray-50 text-gray-700 hover:bg-gray-100"
+                                    disabled={isOwn}
+                                  >
+                                    <Ban className="w-3 h-3" />
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
+                              {(c.status === 'confirmed' || c.status === 'admin_verified') && (
                                 <button
-                                  onClick={() => openActionModal(c, 'confirm')}
-                                  className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                  onClick={() => openActionModal(c, 'refund')}
+                                  className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-orange-50 text-orange-700 hover:bg-orange-100"
                                   disabled={isOwn}
                                 >
-                                  <ClipboardCheck className="w-3 h-3" />
-                                  Confirm
+                                  <Ban className="w-3 h-3" />
+                                  Refund
                                 </button>
                               )}
                             </div>
@@ -802,6 +858,7 @@ export default function AdminAlumniGivingPage() {
                   {actionDecision === 'confirm' ? 'Confirm Contribution' :
                     actionDecision === 'verify' ? 'Verify Contribution' :
                     actionDecision === 'reject' ? 'Reject Contribution' :
+                    actionDecision === 'refund' ? 'Refund Contribution' :
                     'Cancel Contribution'}
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
@@ -811,6 +868,8 @@ export default function AdminAlumniGivingPage() {
                     ? 'This will mark the contribution as admin verified.'
                     : actionDecision === 'reject'
                     ? 'This will mark the contribution as failed.'
+                    : actionDecision === 'refund'
+                    ? 'This will mark the contribution as refunded.'
                     : 'This will mark the contribution as cancelled.'}
                 </p>
                 <div className="bg-gray-50 rounded-lg p-3 mb-4 text-sm space-y-1">
@@ -854,6 +913,100 @@ export default function AdminAlumniGivingPage() {
 
       {activeTab === 'backfill' && (
         <BackfillReadinessTab />
+      )}
+
+      {/* Enterprise Audit Export */}
+      {auditExportEnabled && (
+        <div className="bg-white rounded-lg border shadow-sm p-6 mt-6">
+          <h3 className="text-base font-semibold text-gray-900 mb-2">Enterprise Audit Export</h3>
+          <p className="text-sm text-gray-600 mb-4">
+            Export Alumni Giving audit events for SIEM integration or compliance review.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={handleExportAudit}
+              disabled={exportMutation.isPending}
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:opacity-50"
+            >
+              {exportMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin inline mr-1" /> : null}
+              Export Audit Events
+            </button>
+            {exportResult && (
+              <button
+                onClick={() => {
+                  const blob = new Blob([JSON.stringify(exportResult, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `alumni-giving-audit-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg"
+              >
+                Download JSON
+              </button>
+            )}
+          </div>
+          {exportResult && (
+            <div className="mt-4 bg-gray-50 rounded-lg p-4 text-sm">
+              <p className="font-medium text-gray-900">Exported {exportResult.length} event(s)</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Enterprise Analytics Export */}
+      {analyticsExportEnabled && (
+        <div className="bg-white rounded-lg border shadow-sm p-6 mt-6" data-testid="analytics-export-section">
+          <h3 className="text-base font-semibold text-gray-900 mb-2">Enterprise Analytics Export</h3>
+          <p className="text-sm text-gray-600 mb-4">
+            Export campaign-level analytics including total raised, contributor counts, conversion rates, and status breakdowns.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={handleExportAnalytics}
+              disabled={analyticsExportMutation.isPending}
+              className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50"
+              data-testid="export-analytics-btn"
+            >
+              {analyticsExportMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin inline mr-1" /> : null}
+              Export Analytics
+            </button>
+            {analyticsExportResult && (
+              <button
+                onClick={() => {
+                  const blob = new Blob([JSON.stringify(analyticsExportResult, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `alumni-giving-analytics-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg"
+                data-testid="download-analytics-btn"
+              >
+                Download JSON
+              </button>
+            )}
+          </div>
+          {analyticsExportResult && (
+            <div className="mt-4 bg-gray-50 rounded-lg p-4 text-sm">
+              <p className="font-medium text-gray-900">
+                Exported analytics for {(analyticsExportResult.length || 0) - 1} campaign(s)
+              </p>
+              {analyticsExportResult.length > 0 && analyticsExportResult[0].is_aggregate && (
+                <div className="mt-2 space-y-1 text-gray-700">
+                  <p><span className="text-gray-500">Total Raised:</span> {analyticsExportResult[0].currency || 'INR'} {analyticsExportResult[0].total_raised}</p>
+                  <p><span className="text-gray-500">Total Contributors:</span> {analyticsExportResult[0].contributor_count}</p>
+                  <p><span className="text-gray-500">Avg Contribution:</span> {analyticsExportResult[0].currency || 'INR'} {analyticsExportResult[0].avg_contribution}</p>
+                  <p><span className="text-gray-500">Confirmed:</span> {analyticsExportResult[0].confirmed_count} · <span className="text-gray-500">Verified:</span> {analyticsExportResult[0].verified_count} · <span className="text-gray-500">Pending:</span> {analyticsExportResult[0].pending_count}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

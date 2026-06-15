@@ -17,8 +17,9 @@
 | **Enterprise** | Custom | Universities, large chapters | 48 + admin | SSO, White-Label, API Access |
 | **Add-Ons** | $3–$15/mo | Any tier | — | AI Pack, Giving Pack, Advanced Analytics, Campaigns |
 
-**Current State:** 34 feature flags exist. **NO backend tier enforcement.** Pricing pages are UI-only mocks.
-**Required Work:** Add `plan` or `tier` column to `profiles`, create `user_subscriptions` table, wire tier checks into `useFeatureFlag` + RLS.
+**Current State:** 34+ feature flags exist. **Backend tier enforcement is now implemented** via `plan` column on `profiles`, `user_subscriptions` table, `get_user_plan()` RPC, and `useFeatureFlag` TIER_GATES. Pricing pages still UI-only; subscription billing integration remains future work.
+**Completed Work (2026-06-15):** Schema changes (`profiles.plan`, `user_subscriptions`), `get_user_plan()` helper, tier gating in `useFeatureFlag`, secure RPCs for Alumni Giving, audit export capability, admin Cancel/Refund UI.
+**Remaining Work:** Payment gateway integration for actual subscription billing, webhook handling for plan changes, automated plan downgrade/upgrades.
 
 ---
 
@@ -32,12 +33,12 @@
 | 2 | Dashboard | Module 2 | 55–69 | ✅ Updated | 2026-06-15 | Added Health Widget, Export, Customization |
 | 3 | Alumni Directory | Module 3 | 72–85 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 4 | Job Portal | Module 4 | 89–117 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 5 | Events | Module 5 | 120–137 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 5 | Events | Module 5 | 120–144 | ✅ Updated | 2026-06-15 | Added Waiting List; RPC hardening (create/update via SECURITY DEFINER); Sentry observability; 29 unit tests |
 | 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 7 | Mentorship | Module 7 | 162–183 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 8 | Messaging | Module 8 | 186–201 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 9 | News | Module 9 | 204–213 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 10 | Alumni Giving | Module 10 | 216–231 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 10 | Alumni Giving | Module 10 | 216–231 | ✅ Updated | 2026-06-15 | Added plan column + user_subscriptions + get_user_plan(); tier enforcement in useFeatureFlag; new flags: analytics_export, audit_siem_export, recurring, white_label; admin Cancel/Refund buttons; audit export RPC + analytics export RPC; backend rate limiting; secure RPCs for item detail + list active |
 | 11 | Admin Console | Module 11 | 234–261 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 12 | AI Features | Module 12 | 264–275 | ✅ Baseline | 2026-06-15 | Initial mapping |
 
@@ -151,8 +152,9 @@
 | Events | **Event Payments** | Pay for paid events | ❌ | ✅ | ✅ | `event_payments_enabled` | — | HIGH |
 | Events | **Early Access** | Pre-registration window | ❌ | ✅ | ✅ | `events_early_access_enabled` | — | NEW FLAG 🔴 |
 | Events | Admin Moderation | Content moderation | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Events | **Waiting List** | Auto-promotion FIFO on cancel | ❌ | ✅ | ✅ | `event_waitlist_enabled` | — | NEW FLAG 🔴 |
 
-**Recommendation:** Basic events = free (community builder). Event payments = Plus (revenue feature). Early access = Plus perk. Create events = admin/Enterprise only (institutions host events).
+**Recommendation:** Basic events = free (community builder). Event payments = Plus (revenue feature). Early access = Plus perk. Create events = admin/Enterprise only (institutions host events). **Waiting list = Plus** (capacity management for popular/paid events). **Infra note:** All event mutations (create, update, delete) now use SECURITY DEFINER RPCs with role checks + audit trail — zero direct frontend writes.
 
 ---
 
@@ -230,15 +232,18 @@
 
 | Submodule | Feature | Sub-feature | **Starter** | **Plus** | **Enterprise** | **Flag Key** | **Add-On?** | **Consensus** |
 |-----------|---------|-------------|:-----------:|:--------:|:------------:|:-------------|:-----------:|:--------------|
-| Giving | Browse Items | List active items | ❌ | ❌ | ✅ | `alumni_giving_enabled` | **Giving Pack** | HIGH |
-| Giving | Item Detail | View + contribute | ❌ | ❌ | ✅ | `alumni_giving_enabled` | **Giving Pack** | HIGH |
-| Giving | My Contributions | Track history | ❌ | ❌ | ✅ | `alumni_giving_enabled` | **Giving Pack** | HIGH |
-| Giving | Campaigns (Group) | Group fundraising | ❌ | ❌ | ✅ | `group_campaigns_enabled` | **Giving Pack** | HIGH |
+| Giving | Browse Items | List active items | ❌ | ✅ | ✅ | `alumni_giving_enabled` | — | HIGH |
+| Giving | Item Detail | View + contribute | ❌ | ✅ | ✅ | `alumni_giving_enabled` | — | HIGH |
+| Giving | My Contributions | Track history | ❌ | ✅ | ✅ | `alumni_giving_enabled` | — | HIGH |
+| Giving | Campaigns (Group) | Group fundraising | ❌ | ❌ | ✅ | `group_campaigns_enabled` | **Campaigns Add-On** | HIGH |
 | Giving | Mock Contributions | Test mode | ❌ | ❌ | ✅ | `alumni_giving_mock_mode_enabled` | — | LOW NEED |
-| Giving | Admin Queue | Verify contributions | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
-| Giving | Admin Analytics | Giving reports | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Giving | Admin Queue | Verify / reject / cancel / refund | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Giving | Admin Analytics | Giving reports + JSON export | ❌ | ❌ | ✅ | `alumni_giving_analytics_export_enabled` | — | IMPLEMENTED ✅ |
+| Giving | Audit SIEM Export | JSON export of audit events | ❌ | ❌ | ✅ | `alumni_giving_audit_siem_export_enabled` | — | NEW FLAG 🔴 |
+| Giving | Recurring Contributions | Scheduled giving | ❌ | ❌ | ✅ | `alumni_giving_recurring_enabled` | — | NEW FLAG 🔴 |
+| Giving | White-Label Giving | Custom branding on giving pages | ❌ | ❌ | ✅ | `alumni_giving_white_label_enabled` | **White-Label Add-On** | NEW FLAG 🔴 |
 
-**Recommendation:** Giving = **Giving Pack add-on** ($5/mo) or bundled in Enterprise. Not for individual Plus — it requires institutional setup (payment provider, campaigns). Students excluded by design.
+**Recommendation:** Alumni Giving Hub is included in Plus and Enterprise (community engagement driver). Campaigns remain Enterprise-only (or Campaigns Add-On). Mock mode = Enterprise only (test infrastructure). Admin analytics + SIEM export + recurring = Enterprise features. White-label = separate add-on.
 
 ---
 
@@ -289,9 +294,9 @@
 | Add-On Name | Price | Included In | Features | Target Buyer |
 |-------------|-------|-------------|----------|--------------|
 | **AI Pack** | $5/mo | Enterprise | Profile Genie, Job Post Assistant, Career Fit, Smart Digest, Mentor Match AI | Individual alumni |
-| **Giving Pack** | $5/mo | Enterprise | Alumni Giving Hub, Campaigns, My Contributions | Chapter leaders |
-| **Advanced Analytics** | $3/mo | Plus, Enterprise | Profile analytics, message search, directory insights | Power users |
+| **Giving Pack** | $5/mo | Plus, Enterprise | Alumni Giving Hub, My Contributions | Chapter leaders |
 | **Campaigns** | $10/mo | Enterprise | Group fundraising campaigns, payment processing | Group admins |
+| **Advanced Analytics** | $3/mo | Plus, Enterprise | Profile analytics, message search, directory insights | Power users |
 | **SSO** | Custom | Enterprise only | SAML/OIDC, SCIM provisioning | IT departments |
 | **White-Label** | Custom | Enterprise only | Custom domain, colors, logo, remove "Powered by" | Institutions |
 | **API Access** | Custom | Enterprise only | REST API keys, webhooks, rate limits | Developers/IT |
@@ -301,7 +306,7 @@
 
 ## Schema Changes Required
 
-### 1. Add `plan` / `tier` to `profiles`
+### ✅ 1. Add `plan` / `tier` to `profiles` (IMPLEMENTED 2026-06-15)
 
 ```sql
 ALTER TABLE public.profiles
@@ -312,7 +317,9 @@ ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT 'starter'
 UPDATE public.profiles SET plan = 'starter' WHERE plan IS NULL;
 ```
 
-### 2. Create `user_subscriptions` table
+**Migration:** `supabase/migrations/20260615_alumni_giving_enterprise_readiness.sql`
+
+### ✅ 2. Create `user_subscriptions` table (IMPLEMENTED 2026-06-15)
 
 ```sql
 CREATE TABLE IF NOT EXISTS public.user_subscriptions (
@@ -330,6 +337,7 @@ CREATE TABLE IF NOT EXISTS public.user_subscriptions (
 );
 
 ALTER TABLE public.user_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_subscriptions FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY "user_subscriptions_self_all"
   ON public.user_subscriptions
@@ -337,12 +345,20 @@ CREATE POLICY "user_subscriptions_self_all"
   TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
+
+CREATE POLICY "user_subscriptions_admin_read"
+  ON public.user_subscriptions
+  FOR SELECT
+  TO authenticated
+  USING (public.app_is_admin_of(auth.uid()));
 ```
 
-### 3. Add `plan` helper function
+**Migration:** `supabase/migrations/20260615_alumni_giving_enterprise_readiness.sql`
+
+### ✅ 3. Add `plan` helper function (IMPLEMENTED 2026-06-15)
 
 ```sql
-CREATE OR REPLACE FUNCTION public.get_user_plan()
+CREATE OR REPLACE FUNCTION public.get_user_plan(p_user_id uuid DEFAULT auth.uid())
 RETURNS TEXT
 LANGUAGE sql
 STABLE
@@ -351,16 +367,18 @@ SET search_path = 'public', 'pg_temp'
 AS $$
   SELECT COALESCE(
     (SELECT plan FROM public.user_subscriptions
-     WHERE user_id = auth.uid() AND status = 'active'
+     WHERE user_id = p_user_id AND status = 'active'
      ORDER BY current_period_end DESC NULLS LAST
      LIMIT 1),
-    (SELECT plan FROM public.profiles WHERE id = auth.uid()),
+    (SELECT plan FROM public.profiles WHERE id = p_user_id),
     'starter'
   );
 $$;
 ```
 
-### 4. Update `useFeatureFlag` hook (frontend)
+**Migration:** `supabase/migrations/20260615_alumni_giving_enterprise_readiness.sql`
+
+### ✅ 4. Update `useFeatureFlag` hook (frontend) (IMPLEMENTED 2026-06-15)
 
 ```javascript
 // Add plan-aware check
@@ -371,11 +389,25 @@ export function useFeatureFlag(flagName) {
 
   useEffect(() => { setHydrated(true); }, []);
 
-  if (!hydrated || isLoading || error) return false;
-  if (!flagName) return false;
+  const plan = profile?.plan || 'starter';
+  const role = profile?.role || '';
+  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const requiredTiers = TIER_GATES[flagName];
 
-  const enabled = featureFlags?.[flagName] === true;
-  if (!enabled) return false;
+  return useMemo(() => {
+    if (!hydrated || isLoading || error) return false;
+    if (!flagName) return false;
+    if (featureFlags?.[flagName] !== true) return false;
+    // Tier enforcement (admins bypass)
+    if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+      return false;
+    }
+    return true;
+  }, [hydrated, isLoading, error, flagName, featureFlags, requiredTiers, isAdminLike, plan]);
+}
+```
+
+**File:** `frontend/src/hooks/useFeatureFlag.js`
 
   // Tier enforcement (example)
   const tierGates = {

@@ -75,6 +75,97 @@ function Avatar({ src, alt, size = 40 }) {
   );
 }
 
+function RejectionReasonModal({ open, userName, onConfirm, onCancel, isLoading }) {
+  const modalRef = React.useRef(null);
+  const textareaRef = React.useRef(null);
+  const [reason, setReason] = React.useState('');
+
+  React.useEffect(() => {
+    if (!open) {
+      setReason('');
+      return;
+    }
+    textareaRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Tab') return;
+      const focusable = modalRef.current?.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
+  if (!open) return null;
+  const canSubmit = reason.trim().length >= 3;
+  const titleId = 'rejection-reason-modal-title';
+
+  return (
+    <div ref={modalRef}
+         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+         role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900">Reject mentor application</h3>
+        <p className="text-sm text-gray-600 mt-2">
+          {userName ? 'Please provide a reason for rejecting ' + userName + ' as a mentor. This helps applicants understand your decision.' : 'Please provide a rejection reason.'}
+        </p>
+        <div className="mt-4">
+          <label htmlFor="rejection-reason" className="block text-sm font-medium text-gray-700 mb-1">
+            Reason <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            ref={textareaRef}
+            id="rejection-reason"
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="e.g., insufficient experience, incomplete profile..."
+            className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+            aria-required="true"
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            {reason.trim().length}/500 characters (minimum 3)
+          </p>
+        </div>
+        <div className="flex justify-end gap-2 mt-6">
+          <button
+            onClick={onCancel}
+            disabled={isLoading}
+            className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onConfirm(reason.trim())}
+            disabled={isLoading || !canSubmit}
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 flex items-center gap-1.5"
+          >
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ConfirmModal({ open, title, description, confirmLabel, confirmColor, onConfirm, onCancel, isLoading }) {
   const modalRef = React.useRef(null);
   const cancelBtnRef = React.useRef(null);
@@ -154,7 +245,7 @@ function CheckItem({ label, ok, detail }) {
       {ok ? (
         <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
       ) : (
-        <XCircle className="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0" />
+        <XCircle className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
       )}
       <div>
         <span className={ok ? 'text-gray-700' : 'text-gray-600'}>{label}</span>
@@ -305,11 +396,11 @@ const AdminMentorApprovals = () => {
   /* ---- actions ---- */
   const canApprove = userRole === 'admin' || userRole === 'super_admin';
 
-  const handleDecision = async (userId, decision) => {
+  const handleDecision = async (userId, decision, reason) => {
     setMutatingId(userId + ':' + decision);
     setConfirmModal(null);
     try {
-      await adminUpdateMentorStatus(userId, decision);
+      await adminUpdateMentorStatus(userId, decision, reason);
       toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
       setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
     } catch (e) {

@@ -19,6 +19,7 @@ import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { captureException } from '../../utils/sentry';
 
 const EditEvent = () => {
   const { id } = useParams();
@@ -57,6 +58,7 @@ const EditEvent = () => {
     organizerEmail: '',
     organizerPhone: '',
     allowVolunteering: false,
+    allowWaitingList: true,
     sponsorInfo: '',
     image: null,
     agenda: [{ time: '', activity: '' }]
@@ -174,6 +176,7 @@ const EditEvent = () => {
         organizerEmail: fallbackOrganizerEmail,
         organizerPhone: fallbackOrganizerPhone,
         allowVolunteering: data.allow_volunteering ?? false,
+        allowWaitingList: data.allow_waitlist ?? true,
         sponsorInfo: data.sponsor_info || '',
         agenda: data.agenda && data.agenda.length > 0 ? data.agenda : [{ time: '', activity: '' }]
       };
@@ -307,19 +310,6 @@ const EditEvent = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Function to filter out fields that don't exist in Supabase schema
-  const filterValidFields = (data) => {
-    // Updated allowed fields based on actual schema
-    const allowed = [
-      'title', 'description', 'long_description', 'start_date', 'end_date', 'venue', 'address',
-      'virtual_link', 'max_attendees', 'price',
-      'tags', 'category', 'event_type', 'organizer_name', 'organizer_email', 'organizer_phone',
-      'agenda', 'featured_image_url', 'updated_at', 'updated_by',
-      'registration_deadline', 'has_cost', 'sponsor_info', 'allow_volunteering'
-    ];
-    return Object.fromEntries(Object.entries(data).filter(([k]) => allowed.includes(k)));
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -339,7 +329,6 @@ const EditEvent = () => {
         category: formData.category,
         event_type: formData.type,
         // Use mergeAndConvertToUTC to properly convert dates to UTC
-        // Use the corrected mergeAndConvertToUTC to properly handle timezone conversion
         start_date: mergeAndConvertToUTC(new Date(formData.date), new Date(`2000-01-01T${formData.startTime}`)),
         end_date: formData.endTime ? mergeAndConvertToUTC(new Date(formData.date), new Date(`2000-01-01T${formData.endTime}`)) : null,
         registration_deadline: formData.registrationDeadline
@@ -353,6 +342,7 @@ const EditEvent = () => {
         has_cost: formData.priceType === 'paid',
         sponsor_info: formData.sponsorInfo || null,
         allow_volunteering: !!formData.allowVolunteering,
+        allow_waitlist: !!formData.allowWaitingList,
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag !== ''),
         organizer_name: formData.organizerName,
         organizer_email: formData.organizerEmail,
@@ -362,15 +352,9 @@ const EditEvent = () => {
         updated_by: user?.id
       };
 
-      // Filter out any fields that don't exist in the Supabase schema
-      const validEventData = filterValidFields(eventData);
-      logger.log('Submitting filtered event data:', validEventData); // Debug log
-
-      // Update event in database
+      logger.log('Submitting event data via update_event_safe RPC:', eventData);
       const { error: updateError } = await supabase
-        .from('events')
-        .update(validEventData)
-        .eq('id', id);
+        .rpc('update_event_safe', { p_event_id: id, p_event_data: eventData });
 
       if (updateError) throw updateError;
 
@@ -419,6 +403,7 @@ const EditEvent = () => {
       navigate(`/events/${id}`);
     } catch (err) {
       logger.error('Error updating event:', err);
+      captureException(err, { component: 'EditEvent', action: 'handleSubmit' });
       toast.error('Failed to update event');
     } finally {
       if (isMountedRef.current) {
@@ -622,6 +607,23 @@ const EditEvent = () => {
 
           {/* Additional Options */}
           <div className="mt-6 space-y-4">
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="allowWaitingList"
+                name="allowWaitingList"
+                checked={formData.allowWaitingList}
+                onChange={handleInputChange}
+                className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+              />
+              <label htmlFor="allowWaitingList" className="ml-2 block text-sm text-gray-700">
+                Enable waiting list when event reaches capacity
+              </label>
+            </div>
+            <p className="text-xs text-gray-500 ml-6">
+              If the event is full, new registrants will be placed on a waitlist and automatically promoted if spots open up.
+            </p>
+
             <div className="flex items-center">
               <input
                 type="checkbox"

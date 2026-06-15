@@ -13,10 +13,11 @@ export async function adminUpdateMenteeStatus(userId, status) {
   if (error) throw error;
 }
 
-export async function adminUpdateMentorStatus(userId, status) {
+export async function adminUpdateMentorStatus(userId, status, reason) {
   const { error } = await supabase.rpc('admin_update_mentor_status', {
     p_user_id: userId,
     p_status: status,
+    p_reason: reason ?? null,
   });
   if (error) throw error;
 }

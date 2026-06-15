@@ -25,6 +25,7 @@ import {
 } from '../../hooks/usePayments';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
+import { captureException } from '../../utils/sentry';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -101,8 +102,9 @@ const EventDetail = () => {
   // Computed values
   const { startISO, endISO, eventStarted, eventEnded } = useEventComputedFlags(event);
   const rsvpStatusVal = myRsvp?.attendance_status?.toLowerCase() || '';
-  const iAmAttendee = ['going', 'attended', 'checked_in', 'attending'].includes(rsvpStatusVal);
-  const canShowFeedback = eventEnded && iAmAttendee && !myFeedback;
+  const iAmWaitlisted = myRsvp?.is_waitlisted === true;
+  const iAmAttendee = ['going', 'attended', 'checked_in', 'attending'].includes(rsvpStatusVal) || iAmWaitlisted;
+  const canShowFeedback = eventEnded && (iAmAttendee || iAmWaitlisted) && !myFeedback;
   const isOrganizer = user?.id === event?.organizer_id;
   const isOrganizerOrAdmin = isOrganizer || !!isAdmin;
 
@@ -249,6 +251,7 @@ const EventDetail = () => {
             id,
             user_id,
             attendance_status,
+            is_waitlisted,
             profiles:profiles(
               id,
               full_name,
@@ -316,7 +319,7 @@ const EventDetail = () => {
   // Check capacity when event or attendee list changes
   useEffect(() => {
     const check = async () => {
-      if (!event?.max_attendees || iAmAttendee) {
+      if (!event?.max_attendees || (iAmAttendee && !iAmWaitlisted)) {
         setIsAtCapacity(false);
         return;
       }
@@ -324,7 +327,8 @@ const EventDetail = () => {
         .from('event_attendees')
         .select('*', { count: 'exact', head: true })
         .eq('event_id', id)
-        .eq('attendance_status', 'going');
+        .eq('attendance_status', 'going')
+        .eq('is_waitlisted', false);
       if (error) {
         logger.error('Capacity check error:', error);
         setIsAtCapacity(false);
@@ -333,7 +337,7 @@ const EventDetail = () => {
       setIsAtCapacity((count || 0) >= event.max_attendees);
     };
     check();
-  }, [event?.max_attendees, attendees.length, id, iAmAttendee]);
+  }, [event?.max_attendees, attendees.length, id, iAmAttendee, iAmWaitlisted]);
 
   const normalizedAttendees = useMemo(() => {
     return (attendees || [])
@@ -368,6 +372,7 @@ const EventDetail = () => {
     const { error } = await supabase.rpc('delete_event_safe', { p_event_id: id });
     if (error) {
       logger.error('Error deleting event:', error);
+      captureException(error, { component: 'EventDetail', action: 'confirmDelete' });
       const msg = String(error.message || '');
       if (!isMountedRef.current) return;
       if (msg.toLowerCase().includes('permission')) {
@@ -423,6 +428,7 @@ const EventDetail = () => {
       }
     } catch (err) {
       logger.error('Error during RSVP:', err);
+      captureException(err, { component: 'EventDetail', action: 'handleAttend' });
       const msg = String(err?.message || '');
       if (msg.toLowerCase().includes('permission denied')) {
         setError('You do not have permission to register for this event.');
@@ -434,14 +440,15 @@ const EventDetail = () => {
     }
   };
 
-  // Capacity check helper
+  // Capacity check helper (excludes waitlisted)
   const checkCapacity = async () => {
     if (!event?.max_attendees) return true; // no limit
     const { count, error } = await supabase
       .from('event_attendees')
       .select('*', { count: 'exact', head: true })
       .eq('event_id', id)
-      .eq('attendance_status', 'going');
+      .eq('attendance_status', 'going')
+      .eq('is_waitlisted', false);
     if (error) {
       logger.error('Error checking capacity:', error);
       return false; // fail safe
@@ -463,11 +470,16 @@ const EventDetail = () => {
       return;
     }
 
+    let willBeWaitlisted = false;
     if (status === 'going') {
       const hasCapacity = await checkCapacity();
       if (!hasCapacity) {
-        setError('This event is full. Registration is closed.');
-        return;
+        if (event?.allow_waitlist) {
+          willBeWaitlisted = true;
+        } else {
+          setError('This event is full. Registration is closed.');
+          return;
+        }
       }
     }
 
@@ -480,7 +492,8 @@ const EventDetail = () => {
             {
               event_id: id,
               user_id: user.id,
-              attendance_status: 'going'
+              attendance_status: 'going',
+              is_waitlisted: willBeWaitlisted
             },
             { onConflict: 'event_id,user_id' }
           );
@@ -489,6 +502,9 @@ const EventDetail = () => {
         if (!isMountedRef.current) return;
         setShowRsvpSuccess(true);
         setRsvpBanner(true);
+        if (willBeWaitlisted) {
+          toast.success('You have been added to the waiting list. You will be automatically promoted if a spot opens up.');
+        }
       } else {
         const { error } = await supabase
           .from('event_attendees')
@@ -505,6 +521,7 @@ const EventDetail = () => {
       await refetchRsvp();
     } catch (err) {
       logger.error('Error updating RSVP:', err);
+      captureException(err, { component: 'EventDetail', action: 'updateRsvpStatus', extra: { status } });
       const msg = String(err?.message || '');
       if (isMountedRef.current) {
         if (msg.toLowerCase().includes('permission denied')) {
@@ -546,6 +563,7 @@ const EventDetail = () => {
       await refetchMyPayment();
     } catch (err) {
       logger.error('Error submitting payment:', err);
+      captureException(err, { component: 'EventDetail', action: 'handlePaymentSubmit' });
       const msg = String(err?.message || '');
       toast.error(msg || 'Failed to submit payment. Please try again.');
     } finally {
@@ -567,6 +585,7 @@ const EventDetail = () => {
       await refetchMyPayment();
     } catch (err) {
       logger.error('Error submitting mock payment:', err);
+      captureException(err, { component: 'EventDetail', action: 'handleMockPayment' });
       toast.error(err?.message || 'Failed to submit mock payment.');
     } finally {
       setPaymentSubmitting(false);
@@ -578,7 +597,7 @@ const EventDetail = () => {
       setShowLoginPrompt(true);
       return;
     }
-    if (!iAmAttendee) {
+    if (!iAmAttendee && !iAmWaitlisted) {
       toast.error('Please RSVP before volunteering.');
       return;
     }
@@ -930,17 +949,39 @@ const EventDetail = () => {
                   <h3 className="font-bold text-lg mb-3 text-center">Register for this event</h3>
                   {event?.max_attendees > 0 && (
                     <div className="text-center text-sm text-gray-600 mb-2">
-                      Capacity: {attendees.length} / {event.max_attendees} registered
+                      Capacity: {attendees.filter(a => !a.is_waitlisted).length} / {event.max_attendees} confirmed
+                      {attendees.filter(a => a.is_waitlisted).length > 0 && (
+                        <span className="block text-xs text-gray-500">
+                          {attendees.filter(a => a.is_waitlisted).length} on waitlist
+                        </span>
+                      )}
                     </div>
                   )}
                   {error && <div className="text-center p-2 mb-3 bg-red-100 text-red-700 rounded">{error}</div>}
-                  {rsvpBanner && (
+                  {rsvpBanner && !iAmWaitlisted && (
                     <div className="mb-3 rounded-md border p-3 bg-blue-50 text-blue-800 text-center">
                     Your attendance is confirmed!
                     </div>
                   )}
                   {eventEnded ? (
                     <div className="text-center text-gray-500">Event ended</div>
+                  ) : iAmWaitlisted && !eventStarted ? (
+                    <div className="text-center">
+                      <div className="flex items-center justify-center text-amber-600 font-semibold mb-2">
+                        <Clock className="w-5 h-5 mr-2"/> You are on the waitlist
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        You will be automatically promoted if a spot opens up.
+                      </p>
+                      <button
+                        data-testid="event-cancel-rsvp-button"
+                        onClick={handleRsvp('not_going')}
+                        disabled={rsvpLoading}
+                        className="text-sm text-red-500 hover:underline"
+                      >
+                        Cancel registration
+                      </button>
+                    </div>
                   ) : iAmAttendee && !eventStarted ? (
                     <div className="text-center">
                       <div className="flex items-center justify-center text-green-600 font-semibold mb-2">
@@ -959,10 +1000,10 @@ const EventDetail = () => {
                     <button
                       data-testid="event-rsvp-button"
                       onClick={handleRsvp('going')}
-                      disabled={rsvpLoading || eventStarted || isAtCapacity}
+                      disabled={rsvpLoading || eventStarted || (isAtCapacity && !event?.allow_waitlist)}
                       className="inline-flex items-center justify-center w-full min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white font-bold hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 disabled:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {rsvpLoading ? 'Processing...' : isAtCapacity ? 'Event Full' : 'Attend Event'}
+                      {rsvpLoading ? 'Processing...' : (isAtCapacity && event?.allow_waitlist) ? 'Join Waiting List' : isAtCapacity ? 'Event Full' : 'Attend Event'}
                     </button>
                   )}
                   <div className="mt-4 pt-4 border-t text-left">

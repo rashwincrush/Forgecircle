@@ -1,10 +1,63 @@
 // frontend/src/api/mentorshipApi.ts
 import { supabase } from '../utils/supabase';
+import { withRetry } from '../utils/withRetry';
+import logger from '../utils/logger';
+import type { MentorshipExport } from '../types/mentorship';
 
 /**
  * Canonical API wrapper for all mentorship write operations.
  * All mentorship components must use these functions instead of calling RPCs directly.
+ *
+ * Enterprise readiness features:
+ * - Input validation and sanitization
+ * - Retry with exponential backoff for network resilience
+ * - GDPR data export support
  */
+
+/* ---------- validation helpers ---------- */
+
+const MAX_MESSAGE_LENGTH = 2000;
+const MAX_GOALS_LENGTH = 2000;
+const MAX_REASON_LENGTH = 500;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value);
+}
+
+function trimToNull(value: string | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function validateUuid(label: string, value: string): void {
+  if (!value || !isValidUuid(value)) {
+    throw new Error(`${label} must be a valid UUID`);
+  }
+}
+
+function validateLength(label: string, value: string | undefined, max: number): void {
+  if (value && value.length > max) {
+    throw new Error(`${label} must be ${max} characters or fewer`);
+  }
+}
+
+/* ---------- retry wrapper ---------- */
+
+async function mentorshipRpc<T>(
+  rpcName: string,
+  params: Record<string, any>
+): Promise<T> {
+  return withRetry(
+    async () => {
+      const { data, error } = await supabase.rpc(rpcName, params);
+      if (error) throw error;
+      return data as T;
+    },
+    { maxRetries: 3, delayMs: 800, timeoutMs: 15000 }
+  );
+}
 
 /**
  * Create a mentorship request from the current mentee to the given mentor.
@@ -15,15 +68,15 @@ export async function createMentorshipRequest(
   message: string,
   goals?: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('mentorship_request_create', {
-    p_mentor_id: mentorId,
-    p_message: message ?? null,
-    p_goals: goals ?? null,
-  });
+  validateUuid('mentorId', mentorId);
+  validateLength('message', message, MAX_MESSAGE_LENGTH);
+  validateLength('goals', goals, MAX_GOALS_LENGTH);
 
-  if (error) {
-    throw error;
-  }
+  await mentorshipRpc('mentorship_request_create', {
+    p_mentor_id: mentorId,
+    p_message: trimToNull(message),
+    p_goals: trimToNull(goals),
+  });
 }
 
 /**
@@ -35,14 +88,13 @@ export async function endAllMentorshipsWithUser(
   otherUserId: string,
   reason?: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('mentorship_end_all_between', {
-    p_other_user_id: otherUserId,
-    p_reason: reason ?? null,
-  });
+  validateUuid('otherUserId', otherUserId);
+  validateLength('reason', reason, MAX_REASON_LENGTH);
 
-  if (error) {
-    throw error;
-  }
+  await mentorshipRpc('mentorship_end_all_between', {
+    p_other_user_id: otherUserId,
+    p_reason: trimToNull(reason),
+  });
 }
 
 /**
@@ -55,14 +107,13 @@ export async function fullDisconnectFromUser(
   otherUserId: string,
   reason?: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('mentorship_full_disconnect', {
-    p_other_user_id: otherUserId,
-    p_reason: reason ?? null,
-  });
+  validateUuid('otherUserId', otherUserId);
+  validateLength('reason', reason, MAX_REASON_LENGTH);
 
-  if (error) {
-    throw error;
-  }
+  await mentorshipRpc('mentorship_full_disconnect', {
+    p_other_user_id: otherUserId,
+    p_reason: trimToNull(reason),
+  });
 }
 
 /**
@@ -72,13 +123,11 @@ export async function fullDisconnectFromUser(
 export async function cancelMentorshipRequest(
   requestId: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('mentorship_request_cancel', {
+  validateUuid('requestId', requestId);
+
+  await mentorshipRpc('mentorship_request_cancel', {
     p_request_id: requestId,
   });
-
-  if (error) {
-    throw error;
-  }
 }
 
 /**
@@ -91,17 +140,15 @@ export async function respondToMentorshipRequest(
   status: 'accepted' | 'rejected' | 'cancelled',
   reason?: string
 ): Promise<{ relationshipId: string | null }> {
-  const { data, error } = await supabase.rpc('mentorship_request_respond_v2', {
+  validateUuid('requestId', requestId);
+  validateLength('reason', reason, MAX_REASON_LENGTH);
+
+  const data = await mentorshipRpc<any>('mentorship_request_respond_v2', {
     p_request_id: requestId,
     p_action: status,
-    p_reason: reason ?? null,
+    p_reason: trimToNull(reason),
   });
 
-  if (error) {
-    throw error;
-  }
-
-  // Normalize to { relationshipId: string | null }
   const relationshipId =
     (data && (data as any).relationship_id) ??
     (typeof data === 'string' ? data : null) ??
@@ -118,14 +165,13 @@ export async function endMentorshipRelationship(
   relationshipId: string,
   reason?: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('mentorship_relationship_end', {
-    p_relationship_id: relationshipId,
-    p_reason: reason ?? null,
-  });
+  validateUuid('relationshipId', relationshipId);
+  validateLength('reason', reason, MAX_REASON_LENGTH);
 
-  if (error) {
-    throw error;
-  }
+  await mentorshipRpc('mentorship_relationship_end', {
+    p_relationship_id: relationshipId,
+    p_reason: trimToNull(reason),
+  });
 }
 
 /**
@@ -136,14 +182,16 @@ export async function cancelMentorshipSession(
   requestId: string,
   reason: string
 ): Promise<{ success: boolean; message: string }> {
-  const { data, error } = await supabase.rpc('cancel_mentorship_session', {
-    p_request_id: requestId,
-    p_reason: reason,
-  });
-
-  if (error) {
-    throw error;
+  validateUuid('requestId', requestId);
+  if (!reason || reason.trim().length < 3) {
+    throw new Error('Cancellation reason must be at least 3 characters');
   }
+  validateLength('reason', reason, MAX_REASON_LENGTH);
+
+  const data = await mentorshipRpc<any>('cancel_mentorship_session', {
+    p_request_id: requestId,
+    p_reason: reason.trim(),
+  });
 
   return (data as any) ?? { success: true, message: 'Session cancelled successfully' };
 }
@@ -156,13 +204,11 @@ export async function cancelMentorshipSession(
 export async function openMentorshipChat(
   relationshipId: string
 ): Promise<{ conversationId: string }> {
-  const { data, error } = await supabase.rpc('mentorship_open_chat', {
+  validateUuid('relationshipId', relationshipId);
+
+  const data = await mentorshipRpc<any>('mentorship_open_chat', {
     p_relationship_id: relationshipId,
   });
-
-  if (error) {
-    throw error;
-  }
 
   const conversationId =
     (typeof data === 'string' ? data : (data as any)?.conversation_id) ?? null;
@@ -185,12 +231,33 @@ export async function blockUser(
   otherUserId: string,
   reason?: string
 ): Promise<void> {
-  const { error } = await supabase.rpc('user_block', {
+  validateUuid('otherUserId', otherUserId);
+  validateLength('reason', reason, MAX_REASON_LENGTH);
+
+  await mentorshipRpc('user_block', {
     p_other_user_id: otherUserId,
-    p_reason: reason ?? null,
+    p_reason: trimToNull(reason),
+  });
+}
+
+/**
+ * GDPR Data Subject Access Request (DSAR) export for mentorship data.
+ * Returns all mentorship-related data for the authenticated user.
+ * RPC: mentorship_export_user_data(p_user_id uuid)
+ */
+export async function exportMentorshipData(userId?: string): Promise<MentorshipExport> {
+  const targetId = userId || '';
+  if (targetId && !isValidUuid(targetId)) {
+    throw new Error('userId must be a valid UUID');
+  }
+
+  const data = await mentorshipRpc<MentorshipExport>('mentorship_export_user_data', {
+    p_user_id: targetId || null,
   });
 
-  if (error) {
-    throw error;
+  if (!data) {
+    throw new Error('Export failed – no data returned.');
   }
+
+  return data;
 }
