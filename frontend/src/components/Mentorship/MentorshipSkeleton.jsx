@@ -1,5 +1,4 @@
 import React from 'react';
-import clsx from 'clsx';
 
 /**
  * Reusable skeleton loader for mentorship panels.

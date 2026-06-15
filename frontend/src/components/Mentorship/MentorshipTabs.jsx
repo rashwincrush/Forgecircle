@@ -18,15 +18,8 @@ export default function MentorshipTabs() {
 
   // Build role-aware tab configuration
   const tabs = useMemo(() => {
-    const {
-      isMenteeApproved,
-      hasMentorProfile,
-      isDualRole,
-      isStudent,
-      menteeActiveCount,
-      menteeRequestsSentCount,
-      menteeRequestsReceivedCount,
-    } = roleContext;
+    // eslint-disable-next-line no-unused-vars
+    const { isMenteeApproved, hasMentorProfile, isDualRole, isStudent, menteeActiveCount, menteeRequestsSentCount, menteeRequestsReceivedCount } = roleContext;
 
     const allTabs = [];
 

@@ -137,6 +137,21 @@
 
 **Recommendation:** Job alerts = Plus (time-sensitive value). Priority alerts = Plus differentiator. AI job assistant = Enterprise or AI Pack. Offer letters = Plus (completes the hiring loop).
 
+#### 🏗️ Job Portal Infrastructure (Implemented 2026-06-15)
+
+| Component | File | Purpose | Status |
+|-----------|------|---------|--------|
+| `useJobTierAccess` | `frontend/src/hooks/useJobTierAccess.js` | Reads `profile.plan` + feature flags; returns booleans for each gated feature | ✅ Implemented + Unit Tested |
+| `TierGate` | `frontend/src/components/Jobs/TierGate.jsx` | Soft UI gate: shows children if allowed, upgrade prompt if blocked | ✅ Implemented + Unit Tested |
+| `jobAnalytics` | `frontend/src/utils/jobAnalytics.js` | Structured event tracking for all major job workflows (apply, alert, offer, status change, fit score) | ✅ Implemented |
+| `jobPrivacyExport` | `frontend/src/utils/jobPrivacyExport.js` | GDPR/DPDP data export for job applications, alerts, bookmarks, offers | ✅ Implemented + Unit Tested |
+| `withRetry` | `frontend/src/services/jobService.js` | All critical RPCs wrapped with `withRetry` (max 3, 800ms delay) | ✅ Implemented |
+| `PropTypes` | `JobCard.jsx`, `FitScoreCard.jsx`, `PinButton.js`, `OfferLetterView.jsx`, `OfferLetterActions.jsx` | Runtime prop validation for key reusable components | ✅ Implemented |
+| `jobErrors` | `frontend/src/utils/jobErrors.js` | Case-insensitive error mapping, retryable detection, status code extraction | ✅ Fixed + Unit Tested |
+| Accessibility | `JobAlerts.js` | Added `htmlFor`/`id` label association to form inputs | ✅ Fixed |
+
+**Unit Test Coverage:** 79 tests across 8 suites (JobAlerts, FitScoreCard, JobCard, jobService, jobErrors, jobPrivacyExport, useJobTierAccess, TierGate).
+
 ---
 
 ### Module 5: Events
@@ -246,9 +261,11 @@
 | Giving | Mock Contributions | Test mode | ❌ | ❌ | ✅ | `alumni_giving_mock_mode_enabled` | — | LOW NEED |
 | Giving | Admin Queue | Verify / reject / cancel / refund | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
 | Giving | Admin Analytics | Giving reports + JSON export | ❌ | ❌ | ✅ | `alumni_giving_analytics_export_enabled` | — | IMPLEMENTED ✅ |
-| Giving | Audit SIEM Export | JSON export of audit events | ❌ | ❌ | ✅ | `alumni_giving_audit_siem_export_enabled` | — | NEW FLAG 🔴 |
-| Giving | Recurring Contributions | Scheduled giving | ❌ | ❌ | ✅ | `alumni_giving_recurring_enabled` | — | NEW FLAG 🔴 |
-| Giving | White-Label Giving | Custom branding on giving pages | ❌ | ❌ | ✅ | `alumni_giving_white_label_enabled` | **White-Label Add-On** | NEW FLAG 🔴 |
+| Giving | Audit SIEM Export | JSON export of audit events | ❌ | ❌ | ✅ | `alumni_giving_audit_siem_export_enabled` | — | IMPLEMENTED ✅ |
+| Giving | Recurring Contributions | Scheduled giving (reminder model) | ❌ | ❌ | ✅ | `alumni_giving_recurring_enabled` | — | IMPLEMENTED ✅ |
+| Giving | White-Label Giving | Custom branding on giving pages | ❌ | ❌ | ✅ | `alumni_giving_white_label_enabled` | **White-Label Add-On** | IMPLEMENTED ✅ |
+| Giving | Public Leaderboard | Top campaigns by contributions | ❌ | ❌ | ✅ | `alumni_giving_leaderboard_enabled` | — | IMPLEMENTED ✅ |
+| Giving | Receipt PDF | Contribution receipt download | ❌ | ✅ | ✅ | `alumni_giving_enabled` | — | IMPLEMENTED ✅ |
 
 **Recommendation:** Alumni Giving Hub is included in Plus and Enterprise (community engagement driver). Campaigns remain Enterprise-only (or Campaigns Add-On). Mock mode = Enterprise only (test infrastructure). Admin analytics + SIEM export + recurring = Enterprise features. White-label = separate add-on.
 

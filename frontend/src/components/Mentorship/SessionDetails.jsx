@@ -22,7 +22,6 @@ import {
   AccessTime as TimeIcon,
   Link as LinkIcon,
   CheckCircle as CheckIcon,
-  Cancel as CancelIcon,
 } from '@mui/icons-material';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';

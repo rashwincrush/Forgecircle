@@ -117,12 +117,8 @@ export default function MentorshipHub() {
   // Uses auth.profile (synchronous, already loaded) instead of the async
   // mentorProfile query to avoid flash-of-wrong-tab on initial render.
   const allowedTabs = useMemo(() => {
-    const {
-      isDualRole,
-      hasMentorProfile,
-      isMenteeApproved,
-      mentorStatus,
-    } = roleContext;
+    // eslint-disable-next-line no-unused-vars
+    const { isDualRole, hasMentorProfile, isMenteeApproved, mentorStatus } = roleContext;
 
     // Prefer synchronous profile fields over async query results
     const syncIsMentor = !!profile?.is_mentor;
@@ -222,7 +218,7 @@ export default function MentorshipHub() {
   };
 
   return (
-    <div className="mentorship-hub">
+    <div className="mentorship-hub" role="main" aria-label="Mentorship hub">
       {renderPanel()}
     </div>
   );

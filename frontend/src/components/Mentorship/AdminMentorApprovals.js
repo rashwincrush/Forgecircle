@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck, GraduationCap, Clock, MapPin, Briefcase,
@@ -667,7 +668,7 @@ const AdminMentorApprovals = () => {
                         </div>
                       )}
                     </div>
-                    <ChevronRight className={'w-4 h-4 flex-shrink-0 mt-2 transition-colors ' + (isSelected ? 'text-ocean-400' : 'text-gray-300 group-hover:text-gray-400')} />
+                    <ChevronRight className={'w-4 h-4 flex-shrink-0 mt-2 transition-colors ' + (isSelected ? 'text-ocean-400' : 'text-gray-400 group-hover:text-gray-500')} />
                   </button>
                 );
               })}
@@ -965,5 +966,48 @@ const AdminMentorApprovals = () => {
     </div>
   );
 };
+
+Avatar.propTypes = {
+  src: PropTypes.string,
+  alt: PropTypes.string,
+  size: PropTypes.number,
+};
+
+CheckItem.propTypes = {
+  label: PropTypes.string.isRequired,
+  ok: PropTypes.bool,
+  detail: PropTypes.string,
+};
+
+ActionBar.propTypes = {
+  canApprove: PropTypes.bool,
+  mutatingId: PropTypes.string,
+  applicantId: PropTypes.string,
+  applicantName: PropTypes.string,
+  onApprove: PropTypes.func.isRequired,
+  onReject: PropTypes.func.isRequired,
+  position: PropTypes.oneOf(['header', 'footer']),
+};
+
+ConfirmModal.propTypes = {
+  open: PropTypes.bool.isRequired,
+  title: PropTypes.string.isRequired,
+  description: PropTypes.string,
+  confirmLabel: PropTypes.string.isRequired,
+  confirmColor: PropTypes.oneOf(['green', 'red']).isRequired,
+  onConfirm: PropTypes.func.isRequired,
+  onCancel: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
+};
+
+RejectionReasonModal.propTypes = {
+  open: PropTypes.bool.isRequired,
+  userName: PropTypes.string,
+  onConfirm: PropTypes.func.isRequired,
+  onCancel: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool,
+};
+
+AdminMentorApprovals.propTypes = {};
 
 export default AdminMentorApprovals;

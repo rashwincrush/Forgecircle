@@ -41,7 +41,6 @@ export default function MentorshipRequestCard({
   goals = null,
 }) {
   const { openChat, loadingId } = useOpenMentorshipChat();
-  const statusCopy = MENTORSHIP_COPY.chips.statuses.request;
   const buttonCopy = MENTORSHIP_COPY.buttons;
   const dialogCopy = MENTORSHIP_COPY.dialogs.rejectRequest;
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
@@ -52,8 +51,6 @@ export default function MentorshipRequestCard({
   const isSent = direction === 'sent';
   const isPending = status === 'pending';
   const isAccepted = status === 'accepted';
-  const isRejected = status === 'rejected';
-  const isCancelled = status === 'cancelled_by_user' || status === 'cancelled_by_system';
   const hasDetails = !!(message || goals);
 
   // Status chip via shared component

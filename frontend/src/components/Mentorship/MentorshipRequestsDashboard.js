@@ -76,6 +76,8 @@ const MentorshipRequestsDashboard = () => {
 
         const hydrated = (rows || []).map(r => ({
           ...r,
+          message: r.message,
+          goals: r.goals,
           mentor: idMap.get(r.mentor_id) || { id: r.mentor_id, full_name: 'Mentor', avatar_url: null },
           mentee: idMap.get(r.mentee_id) || { id: r.mentee_id, full_name: 'Mentee', avatar_url: null }
         }));
@@ -109,6 +111,8 @@ const MentorshipRequestsDashboard = () => {
             created_at: r.created_at,
             mentor_id: r.mentor_id,
             mentee_id: r.mentee_id,
+            message: r.message,
+            goals: r.goals,
             mentor: {
               id: r.mentor_id,
               full_name: profile?.full_name || 'You',
@@ -126,6 +130,8 @@ const MentorshipRequestsDashboard = () => {
             created_at: r.created_at,
             mentor_id: r.mentor_id,
             mentee_id: r.mentee_id,
+            message: r.message,
+            goals: r.goals,
             mentor: {
               id: r.mentor_id,
               full_name: r.mentor_full_name || 'Mentor',
@@ -236,6 +242,26 @@ const MentorshipRequestsDashboard = () => {
                 <Typography variant="body2" color="textSecondary">
                   Requested at: {req.created_at ? new Date(req.created_at).toLocaleString() : '—'}
                 </Typography>
+                {req.message && (
+                  <Box sx={{ mt: 1, p: 1.5, bgcolor: 'grey.50', borderRadius: 1 }}>
+                    <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
+                      Message from mentee:
+                    </Typography>
+                    <Typography variant="body2" color="textPrimary" sx={{ whiteSpace: 'pre-wrap' }}>
+                      {req.message}
+                    </Typography>
+                  </Box>
+                )}
+                {req.goals && (
+                  <Box sx={{ mt: 1, p: 1.5, bgcolor: 'grey.50', borderRadius: 1 }}>
+                    <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
+                      Goals:
+                    </Typography>
+                    <Typography variant="body2" color="textPrimary" sx={{ whiteSpace: 'pre-wrap' }}>
+                      {req.goals}
+                    </Typography>
+                  </Box>
+                )}
                 {req.is_video_session_scheduled && (
                   <Box sx={{ mt: 1 }}>
                     <Typography variant="body2" color="success.main">

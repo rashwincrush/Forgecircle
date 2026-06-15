@@ -76,7 +76,9 @@ describe('jobPrivacyExport', () => {
 
   test('downloadBlob triggers anchor click', () => {
     const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
     URL.createObjectURL = jest.fn(() => 'blob:test');
+    URL.revokeObjectURL = jest.fn();
 
     const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue({
       click: jest.fn(),
@@ -90,6 +92,7 @@ describe('jobPrivacyExport', () => {
     expect(createElementSpy).toHaveBeenCalledWith('a');
 
     URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
     createElementSpy.mockRestore();
     appendSpy.mockRestore();
     removeSpy.mockRestore();

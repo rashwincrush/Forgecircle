@@ -52,8 +52,6 @@ export default function MentorshipRelationshipCard({
 }) {
   const navigate = useNavigate();
   const { openChat, loadingId } = useOpenMentorshipChat();
-  const statusCopy = MENTORSHIP_COPY.chips.statuses.relationship;
-  const roleCopy = MENTORSHIP_COPY.chips.roles;
   const buttonCopy = MENTORSHIP_COPY.buttons;
   const dialogCopy = MENTORSHIP_COPY.dialogs.endMentorship;
   const [showMenu, setShowMenu] = useState(false);
@@ -229,8 +227,8 @@ export default function MentorshipRelationshipCard({
       setShowMenu(false);
     } catch (error) {
       logger.error('Error ending mentorship:', error);
-      const { code, message } = mapMentorshipError(error);
-      if (code === 'ALREADY_ENDED') {
+      const { message } = mapMentorshipError(error);
+      if (message === 'ALREADY_ENDED') {
         toast.success('Mentorship ended');
       } else {
         toast.error(message || 'Something went wrong. Please try again.');
@@ -265,7 +263,7 @@ export default function MentorshipRelationshipCard({
       setShowMenu(false);
     } catch (error) {
       logger.error('Error cancelling session:', error);
-      const { code, message } = mapMentorshipError(error);
+      const { message } = mapMentorshipError(error);
       toast.error(message || 'Failed to cancel session. Please try again.');
     } finally {
       setIsCancelling(false);

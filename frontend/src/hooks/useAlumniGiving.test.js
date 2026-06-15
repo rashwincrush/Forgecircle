@@ -12,6 +12,13 @@ import {
   getMyAlumniGivingContributions,
   getAlumniGivingAdminQueue,
   submitAlumniGivingContribution,
+  exportAlumniGivingAnalytics,
+  createRecurringSchedule,
+  getMyRecurringSchedules,
+  cancelRecurringSchedule,
+  getOrgBranding,
+  updateOrgBranding,
+  getAlumniGivingLeaderboard,
 } from '../api/alumniGiving';
 import {
   useActiveAlumniGivingItems,
@@ -20,6 +27,13 @@ import {
   useMyAlumniGivingContributions,
   useAlumniGivingAdminQueue,
   useSubmitAlumniGivingContribution,
+  useExportAlumniGivingAnalytics,
+  useMyRecurringSchedules,
+  useCreateRecurringSchedule,
+  useCancelRecurringSchedule,
+  useOrgBranding,
+  useUpdateOrgBranding,
+  useAlumniGivingLeaderboard,
   contributionStatusLabels,
   contributionStatusColors,
   itemPurposeTypeLabels,
@@ -42,6 +56,15 @@ jest.mock('../api/alumniGiving', () => ({
   backfillLegacyEventPayments: jest.fn(),
   backfillLegacyGroupCampaigns: jest.fn(),
   validateBackfillStatus: jest.fn(),
+  exportAlumniGivingAuditEvents: jest.fn(),
+  exportAlumniGivingAnalytics: jest.fn(),
+  createRecurringSchedule: jest.fn(),
+  getMyRecurringSchedules: jest.fn(),
+  cancelRecurringSchedule: jest.fn(),
+  advanceRecurringSchedule: jest.fn(),
+  getOrgBranding: jest.fn(),
+  updateOrgBranding: jest.fn(),
+  getAlumniGivingLeaderboard: jest.fn(),
 }));
 
 const queryClient = new QueryClient({
@@ -256,5 +279,139 @@ describe('useSubmitAlumniGivingContribution', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error.message).toBe('Validation failed');
+  });
+});
+
+// ============================================================================
+// useExportAlumniGivingAnalytics (mutation)
+// ============================================================================
+
+describe('useExportAlumniGivingAnalytics', () => {
+  test('mutates and returns data on success', async () => {
+    const mockData = [{ is_aggregate: true, total_raised: 50000 }];
+    exportAlumniGivingAnalytics.mockResolvedValue(mockData);
+
+    const { result } = renderHook(() => useExportAlumniGivingAnalytics(), { wrapper: Wrapper });
+
+    result.current.mutate({});
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(exportAlumniGivingAnalytics).toHaveBeenCalled();
+    expect(result.current.data).toEqual(mockData);
+  });
+});
+
+// ============================================================================
+// useMyRecurringSchedules
+// ============================================================================
+
+describe('useMyRecurringSchedules', () => {
+  test('returns loading then success', async () => {
+    const mockData = [{ schedule_id: 'rs-1', status: 'active' }];
+    getMyRecurringSchedules.mockResolvedValue(mockData);
+
+    const { result } = renderHook(() => useMyRecurringSchedules(), { wrapper: Wrapper });
+
+    expect(result.current.isLoading).toBe(true);
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual(mockData);
+  });
+});
+
+// ============================================================================
+// useCreateRecurringSchedule (mutation)
+// ============================================================================
+
+describe('useCreateRecurringSchedule', () => {
+  test('mutates and invalidates on success', async () => {
+    const mockPayload = { givingItemId: 'item-1', amount: 1000, frequency: 'monthly' };
+    const mockResponse = { id: 'rs-1' };
+    createRecurringSchedule.mockResolvedValue(mockResponse);
+
+    const { result } = renderHook(() => useCreateRecurringSchedule(), { wrapper: Wrapper });
+
+    result.current.mutate(mockPayload);
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(createRecurringSchedule).toHaveBeenCalledWith(mockPayload);
+  });
+});
+
+// ============================================================================
+// useCancelRecurringSchedule (mutation)
+// ============================================================================
+
+describe('useCancelRecurringSchedule', () => {
+  test('mutates and invalidates on success', async () => {
+    cancelRecurringSchedule.mockResolvedValue({ id: 'rs-1', status: 'cancelled' });
+
+    const { result } = renderHook(() => useCancelRecurringSchedule(), { wrapper: Wrapper });
+
+    result.current.mutate('rs-1');
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(cancelRecurringSchedule).toHaveBeenCalledWith('rs-1');
+  });
+});
+
+// ============================================================================
+// useOrgBranding
+// ============================================================================
+
+describe('useOrgBranding', () => {
+  test('fetches branding data', async () => {
+    const mockBranding = { primaryColor: '#2563eb', logoUrl: 'https://example.com/logo.png' };
+    getOrgBranding.mockResolvedValue(mockBranding);
+
+    const { result } = renderHook(() => useOrgBranding(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual(mockBranding);
+  });
+});
+
+// ============================================================================
+// useUpdateOrgBranding (mutation)
+// ============================================================================
+
+describe('useUpdateOrgBranding', () => {
+  test('mutates and invalidates on success', async () => {
+    const mockPayload = { primaryColor: '#ff0000' };
+    updateOrgBranding.mockResolvedValue(mockPayload);
+
+    const { result } = renderHook(() => useUpdateOrgBranding(), { wrapper: Wrapper });
+
+    result.current.mutate(mockPayload);
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(updateOrgBranding).toHaveBeenCalledWith(mockPayload);
+  });
+});
+
+// ============================================================================
+// useAlumniGivingLeaderboard
+// ============================================================================
+
+describe('useAlumniGivingLeaderboard', () => {
+  test('fetches leaderboard data', async () => {
+    const mockData = [{ rank: 1, item_title: 'Scholarship Fund', total_raised: 100000 }];
+    getAlumniGivingLeaderboard.mockResolvedValue(mockData);
+
+    const { result } = renderHook(() => useAlumniGivingLeaderboard(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual(mockData);
+    expect(getAlumniGivingLeaderboard).toHaveBeenCalledWith(20);
+  });
+
+  test('fetches with custom limit', async () => {
+    const mockData = [{ rank: 1, item_title: 'Fund A', total_raised: 50000 }];
+    getAlumniGivingLeaderboard.mockResolvedValue(mockData);
+
+    const { result } = renderHook(() => useAlumniGivingLeaderboard(10), { wrapper: Wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getAlumniGivingLeaderboard).toHaveBeenCalledWith(10);
   });
 });

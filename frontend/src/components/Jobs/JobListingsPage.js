@@ -37,6 +37,7 @@ import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import ApplyDialog from './ApplyDialog';
 import { getAppliedJobIdsForCurrentUser } from '../../utils/jobApplications';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
+import { useSLOTracker } from '../../hooks/useSLOTracker';
 
 /* ---------- Helpers ---------- */
 // eslint-disable-next-line no-unused-vars
@@ -842,6 +843,7 @@ const JobListingsPage = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const notification = useNotification();
+  const jobListSLO = useSLOTracker('job_listings_fetch', 3000);
   const [viewMode, setViewMode] = useState(searchParams.get('view') || 'grid');
   const [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState([]);
@@ -958,6 +960,7 @@ const JobListingsPage = () => {
     fetchController.current = new AbortController();
 
     setLoading(true);
+    jobListSLO.start();
     if (process.env.NODE_ENV !== 'production') {
       logger.log('Fetching jobs with filters:', { searchQuery, sortBy, currentPage });
     }
@@ -1152,6 +1155,7 @@ const JobListingsPage = () => {
       setJobs([]);
       setTotalJobs(0);
       setLoading(false);
+      jobListSLO.end(false);
       return;
     }
 
@@ -1284,6 +1288,7 @@ const JobListingsPage = () => {
 
     setJobs(uniqueRows);
     setLoading(false);
+    jobListSLO.end(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, sortBy, currentPage, user, userRole, pageSize, filters.experience, filters.jobType, filters.postedWithin, filters.salaryRange, sourceFilter, approvalFilter, matchMyEducation, statusFilter, statusFilterAllowed]);
 

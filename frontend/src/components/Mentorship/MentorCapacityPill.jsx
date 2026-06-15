@@ -19,7 +19,6 @@ export default function MentorCapacityPill({
   const hasLimit = typeof max === 'number' && max > 0;
   const atCapacity = hasLimit && current >= max;
   const accepting = isAvailable && !atCapacity;
-  const notAccepting = !isAvailable;
 
   // Size variants
   const sizeClasses = {
