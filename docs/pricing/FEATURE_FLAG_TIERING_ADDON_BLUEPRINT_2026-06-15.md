@@ -22,6 +22,34 @@
 
 ---
 
+## Living Document — Module Update Tracker
+
+**How to use this:** As you finish work on each module, update that module's table below with any new, removed, or changed features. Update the `Last Updated` column and add a brief note in `Changes`.
+
+| # | Module | Section | Lines | Status | Last Updated | Changes |
+|---|--------|---------|-------|--------|--------------|---------|
+| 1 | Auth & Onboarding | Module 1 | 40–51 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 2 | Dashboard | Module 2 | 55–69 | ✅ Updated | 2026-06-15 | Added Health Widget, Export, Customization |
+| 3 | Alumni Directory | Module 3 | 72–85 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 4 | Job Portal | Module 4 | 89–117 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 5 | Events | Module 5 | 120–137 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 7 | Mentorship | Module 7 | 162–183 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 8 | Messaging | Module 8 | 186–201 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 9 | News | Module 9 | 204–213 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 10 | Alumni Giving | Module 10 | 216–231 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 11 | Admin Console | Module 11 | 234–261 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 12 | AI Features | Module 12 | 264–275 | ✅ Baseline | 2026-06-15 | Initial mapping |
+
+**What to update per module:**
+- Add/remove rows for new or deleted sub-features
+- Update `Flag Key` if new flags were created or renamed
+- Update `Starter` / `Plus` / `Enterprise` checkmarks if tier access changed
+- Update `Add-On?` if a feature moved to or from an add-on
+- Update `Persona Consensus` if risk level changed (e.g., from MODERATE to HIGH)
+
+---
+
 ## Persona Consensus on Tiering Philosophy
 
 | Persona | Recommendation |
