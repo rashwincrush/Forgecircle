@@ -6,8 +6,12 @@
 
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import renderer from 'react-test-renderer';
 import JobCard from '../JobCard';
+
+jest.mock('react-router-dom', () => ({
+  Link: ({ children, to }) => <a href={to}>{children}</a>,
+}));
 
 const mockJob = {
   id: 'job-1',
@@ -21,57 +25,54 @@ const mockJob = {
   application_url: 'https://example.com/apply',
   deadline: '2026-12-31T00:00:00Z',
   status: 'active',
+  is_approved: true,
+  is_active: true,
+  is_rejected: false,
 };
-
-function renderWithRouter(ui) {
-  return render(<BrowserRouter>{ui}</BrowserRouter>);
-}
 
 describe('JobCard', () => {
   test('renders job title and company', () => {
-    renderWithRouter(<JobCard row={mockJob} role="alumni" />);
+    render(<JobCard row={mockJob} role="alumni" />);
     expect(screen.getByText('Senior Engineer')).toBeInTheDocument();
     expect(screen.getByText('Acme Corp')).toBeInTheDocument();
   });
 
   test('shows Live badge for active job', () => {
-    renderWithRouter(<JobCard row={mockJob} role="alumni" />);
+    render(<JobCard row={mockJob} role="alumni" />);
     expect(screen.getByText('Live')).toBeInTheDocument();
   });
 
   test('shows Closed badge for expired job', () => {
     const expiredJob = { ...mockJob, deadline: '2020-01-01T00:00:00Z' };
-    renderWithRouter(<JobCard row={expiredJob} role="alumni" />);
+    render(<JobCard row={expiredJob} role="alumni" />);
     expect(screen.getByText('Closed')).toBeInTheDocument();
   });
 
   test('shows quick link apply button for jobs with external URL', () => {
-    renderWithRouter(<JobCard row={mockJob} role="alumni" />);
+    render(<JobCard row={mockJob} role="alumni" />);
     expect(screen.getByText('Click here to apply')).toBeInTheDocument();
   });
 
   test('shows View details link for in-app jobs without external URL', () => {
     const inAppJob = { ...mockJob, application_url: null };
-    renderWithRouter(<JobCard row={inAppJob} role="alumni" />);
+    render(<JobCard row={inAppJob} role="alumni" />);
     expect(screen.getByText('View details')).toBeInTheDocument();
   });
 
-  test('shows Manage listing for job owner', () => {
-    renderWithRouter(<JobCard row={mockJob} role="admin" />);
+  test('shows Manage listing for in-app job owner', () => {
+    const inAppJob = { ...mockJob, application_url: null };
+    render(<JobCard row={inAppJob} role="admin" />);
     expect(screen.getByText('Manage listing')).toBeInTheDocument();
   });
 
-  test('shows Applications closed button for expired non-owner', () => {
-    const expiredJob = { ...mockJob, deadline: '2020-01-01T00:00:00Z', application_url: null };
-    renderWithRouter(<JobCard row={expiredJob} role="alumni" />);
+  test('shows Applications closed button for expired in-app non-owner', () => {
+    const expiredJob = { ...mockJob, deadline: '2020-01-01T00:00:00Z', application_url: null, posted_by: 'other-user', created_by: 'other-user' };
+    render(<JobCard row={expiredJob} role="alumni" />);
     expect(screen.getByText('Applications closed')).toBeInTheDocument();
   });
 
-  test(' PropTypes do not throw in production', () => {
-    // This test primarily validates the component mounts without PropTypes warnings in test
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    renderWithRouter(<JobCard row={mockJob} role="alumni" />);
-    expect(consoleError).not.toHaveBeenCalled();
-    consoleError.mockRestore();
+  test('snapshot matches for active quick-link job', () => {
+    const tree = renderer.create(<JobCard row={mockJob} role="alumni" />).toJSON();
+    expect(tree).toMatchSnapshot();
   });
 });

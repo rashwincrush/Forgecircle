@@ -1,0 +1,67 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ManageJobApplications snapshots renders default state correctly 1`] = `
+<div
+  className="container mx-auto px-4 py-8"
+>
+  <div
+    aria-atomic="true"
+    aria-live="assertive"
+    style={
+      Object {
+        "borderWidth": "0",
+        "clip": "rect(0, 0, 0, 0)",
+        "height": "1px",
+        "margin": "-1px",
+        "overflow": "hidden",
+        "padding": "0",
+        "position": "absolute",
+        "whiteSpace": "nowrap",
+        "width": "1px",
+      }
+    }
+  />
+  <div
+    className="flex items-center mb-6"
+  >
+    <button
+      aria-label="Go back"
+      className="p-1 hover:bg-gray-100 rounded-full transition-colors mr-4"
+      onClick={[Function]}
+    >
+      <svg
+        className="h-6 w-6 text-gray-600"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+        />
+      </svg>
+    </button>
+    <div>
+      <h1
+        className="text-3xl font-bold mb-2"
+      >
+        Manage Applications
+      </h1>
+      <h2
+        className="text-xl text-gray-600"
+      >
+        For: 
+        Unknown job
+      </h2>
+    </div>
+  </div>
+  <div
+    className="mb-6 p-4 rounded-md bg-yellow-50 text-yellow-800 border border-yellow-100"
+  >
+    You are not authorized to view applications for this job.
+  </div>
+</div>
+`;

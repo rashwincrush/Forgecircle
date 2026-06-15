@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`FitScoreCard snapshots renders default state correctly 1`] = `
+<button
+  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-100 transition-colors"
+  onClick={[Function]}
+>
+  <span>
+    ✨
+  </span>
+   Check my fit for this role
+</button>
+`;

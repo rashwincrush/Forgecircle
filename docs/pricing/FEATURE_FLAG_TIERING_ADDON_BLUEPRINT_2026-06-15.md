@@ -34,8 +34,8 @@
 | 3 | Alumni Directory | Module 3 | 72–85 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 4 | Job Portal | Module 4 | 89–117 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 5 | Events | Module 5 | 120–144 | ✅ Updated | 2026-06-15 | Added Waiting List; RPC hardening (create/update via SECURITY DEFINER); Sentry observability; 29 unit tests |
-| 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 7 | Mentorship | Module 7 | 162–183 | ✅ Updated | 2026-06-15 | Added GDPR Export, Analytics, Admin Rejection Reason, Session Reschedule/Cancel, Rate Limiting, Audit Pagination, Soft Delete, Input Validation, Retry Logic |
+| 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Updated | 2026-06-16 | Eliminated legacy group_memberships frontend queries; RequireGroupAdmin route guard supports moderators; comments API hardened (guardEmployers + sanitizeText); withRetry on all critical RPCs; groupAnalytics + groupPrivacyExport utilities; PropTypes on all tab components; 37 new unit tests (ACL + privacy export); post reactions table + RLS; post reporting RPC + RLS; archive auto-delete (30-day TTL) + moderator role support |
+| 7 | Mentorship | Module 7 | 162–183 | ✅ Updated | 2026-06-15 | Zero build warnings; full PropTypes on helpers; message/goals in admin request view; color contrast fixed; GDPR Export, Analytics, Admin Rejection Reason, Session Reschedule/Cancel, Rate Limiting, Audit Pagination, Soft Delete, Input Validation, Retry Logic |
 | 8 | Messaging | Module 8 | 186–201 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 9 | News | Module 9 | 204–213 | ✅ Baseline | 2026-06-15 | Initial mapping |
 | 10 | Alumni Giving | Module 10 | 216–231 | ✅ Updated | 2026-06-15 | Added plan column + user_subscriptions + get_user_plan(); tier enforcement in useFeatureFlag; new flags: analytics_export, audit_siem_export, recurring, white_label; admin Cancel/Refund buttons; audit export RPC + analytics export RPC; backend rate limiting; secure RPCs for item detail + list active |
@@ -180,14 +180,18 @@
 | Groups | Group List | Browse, search, join public | ✅ | ✅ | ✅ | `groups_enabled` | — | MODERATE |
 | Groups | Group Detail | Info, tabs | ✅ | ✅ | ✅ | `groups_enabled` | — | MODERATE |
 | Groups | Group Posts | Feed, composer | ✅ | ✅ | ✅ | `group_posts_enabled` | — | MODERATE |
+| Groups | **Post Reactions** | Emoji reactions on posts | ✅ | ✅ | ✅ | `group_posts_enabled` | — | IMPLEMENTED ✅ |
+| Groups | **Post Reporting** | Report posts with reason | ✅ | ✅ | ✅ | `group_posts_enabled` | — | IMPLEMENTED ✅ |
 | Groups | Announcements | News tab | ✅ | ✅ | ✅ | `news_enabled` | — | MODERATE |
 | Groups | Members List | View members | ✅ | ✅ | ✅ | *(none)* | — | LOW NEED |
 | Groups | Polls | Create/vote | ✅ | ✅ | ✅ | *(none)* | — | LOW NEED |
 | Groups | Resources | File sharing | ✅ | ✅ | ✅ | *(none)* | — | LOW NEED |
 | Groups | Create Group | Form with category | ❌ | ✅ | ✅ | `groups_enabled` + `groups:create` | — | MODERATE |
-| Groups | **Manage Group** | Settings, approvals | ❌ | ✅ | ✅ | `group_management_enabled` | — | NEW FLAG 🔴 |
+| Groups | **Manage Group** | Settings, approvals | ❌ | ✅ | ✅ | `group_management_enabled` | — | IMPLEMENTED ✅ |
 | Groups | **Campaigns** | Fundraising | ❌ | ❌ | ✅ | `group_campaigns_enabled` | **Giving Pack** | HIGH |
-| Groups | Alumni Only Groups | Restricted access | ❌ | ✅ | ✅ | `alumni_only_groups_enabled` | — | NEW FLAG 🔴 |
+| Groups | Alumni Only Groups | Restricted access | ❌ | ✅ | ✅ | `alumni_only_groups_enabled` | — | IMPLEMENTED ✅ |
+| Groups | **Moderator Role** | Moderator management | ❌ | ✅ | ✅ | `group_management_enabled` | — | IMPLEMENTED ✅ |
+| Groups | **Archive Auto-Delete** | 30-day TTL for archived groups | ❌ | ❌ | ✅ | `admin_console_enabled` | — | IMPLEMENTED ✅ |
 
 **Recommendation:** Create groups = Plus (community leadership). Group campaigns = Enterprise or Giving Pack (revenue). Alumni-only groups = Plus (exclusivity perk).
 

@@ -1,0 +1,93 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`OfferLetterView snapshots renders closed modal correctly 1`] = `null`;
+
+exports[`OfferLetterView snapshots renders open modal correctly 1`] = `
+<div
+  className="fixed inset-0 z-50 overflow-y-auto"
+>
+  <div
+    className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0"
+  >
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+      onClick={[MockFunction]}
+    />
+    <div
+      className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full"
+    >
+      <div
+        className="bg-gray-50 px-4 py-3 sm:px-6 flex justify-between items-center border-b border-gray-200"
+      >
+        <div>
+          <h3
+            className="text-lg leading-6 font-medium text-gray-900"
+          >
+            Offer Letter
+          </h3>
+          <p
+            className="mt-1 text-sm text-gray-500"
+          >
+            Test Offer.pdf
+          </p>
+        </div>
+        <button
+          className="bg-white rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          onClick={[MockFunction]}
+          type="button"
+        >
+          <span
+            className="sr-only"
+          >
+            Close
+          </span>
+          <svg
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M6 18L18 6M6 6l12 12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+            />
+          </svg>
+        </button>
+      </div>
+      <div
+        className="px-4 py-5 sm:p-6"
+      >
+        <div
+          className="mb-4 p-3 bg-purple-50 border border-purple-200 rounded-lg"
+        >
+          <p
+            className="text-sm text-purple-800"
+          >
+            <span
+              className="font-semibold"
+            >
+              Note from employer:
+            </span>
+             
+            Congratulations!
+          </p>
+        </div>
+      </div>
+      <div
+        className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-gray-200"
+      >
+        <button
+          className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+          onClick={[MockFunction]}
+          type="button"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
