@@ -57,6 +57,16 @@ All API responses include: `X-API-Version: 1.0`
 | `get_feature_flags()` | No | Get all feature flag states |
 | `get_security_context()` | Yes | Get current auth context |
 
+### Dashboard
+| Function | Auth Required | Description | Rate Limit |
+|----------|:-------------:|-------------|:----------:|
+| `get_dashboard_summary_for_user(p_user_id)` | Yes | Personalized dashboard metrics, events, jobs | 60/min |
+| `get_admin_dashboard_metrics()` | Admin | Admin overview: alumni, jobs, events, mentorships | 60/min |
+| `get_admin_registration_chart(p_days)` | Admin | Daily user registrations for chart widget | 60/min |
+| `get_unread_message_count(p_user_id)` | Yes | Real-time unread DM count | 120/min |
+| `export_admin_metrics(p_format)` | Admin | Structured metrics export (JSON/CSV-ready) | 10/min |
+| `check_dashboard_rate_limit(p_rpc_name, p_max_calls, p_window_minutes)` | Yes | Internal rate limit enforcer | — |
+
 ---
 
 ## Error Codes

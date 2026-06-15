@@ -22,6 +22,9 @@ import NewsWidget from './NewsWidget';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { adminUsersUpdateProfileApproval } from '../../api/adminUsers';
 import { toast } from 'react-hot-toast';
+import HealthDashboard from '../Admin/HealthDashboard';
+import DashboardPreferences from './DashboardPreferences';
+import DOMPurify from 'dompurify';
 import {
   AreaChart,
   Area,
@@ -94,6 +97,11 @@ const AdminDashboard = ({ user }) => {
   const [chartData, setChartData] = useState([]);
   const [chartLoading, setChartLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const [visibleWidgets, setVisibleWidgets] = useState({
+    stats: true, pendingUsers: true, chart: true,
+    pendingJobs: true, pendingEvents: true, recentActivity: true, news: true,
+  });
 
   useEffect(() => {
     fetchMetrics();
@@ -191,33 +199,36 @@ const AdminDashboard = ({ user }) => {
     }
   };
 
+  const handleExportMetrics = async () => {
+    try {
+      setExporting(true);
+      const { data, error } = await supabase.rpc('export_admin_metrics', { p_format: 'json' });
+      if (error) throw error;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `forgecircle-metrics-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Metrics exported successfully');
+    } catch (err) {
+      toast.error(`Export failed: ${err.message || 'Unknown error'}`);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handlePrintDashboard = () => {
+    window.print();
+  };
+
   const fetchChartData = async () => {
     try {
       setChartLoading(true);
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('created_at')
-        .gt('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-        .is('is_deleted', false);
+      const { data, error } = await supabase.rpc('get_admin_registration_chart', { p_days: 30 });
       if (error) throw error;
-
-      const counts = {};
-      const today = new Date();
-      for (let i = 29; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(d.getDate() - i);
-        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        counts[label] = 0;
-      }
-
-      (data || []).forEach(row => {
-        const d = new Date(row.created_at);
-        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        if (counts[label] !== undefined) counts[label]++;
-      });
-
-      const result = Object.entries(counts).map(([date, count]) => ({ date, count }));
-      setChartData(result);
+      setChartData(Array.isArray(data) ? data : []);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.warn('Chart data fetch failed:', err?.message || err);
@@ -359,6 +370,24 @@ const AdminDashboard = ({ user }) => {
                 </Link>
               );
             })}
+            <button
+              onClick={handleExportMetrics}
+              disabled={exporting}
+              className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors disabled:opacity-50"
+            >
+              {exporting ? '…' : 'Export'}
+            </button>
+            <button
+              onClick={handlePrintDashboard}
+              className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors"
+            >
+              Print
+            </button>
+            <DashboardPreferences onChange={(widgets) => {
+              const next = {};
+              widgets.forEach(w => { next[w.id] = w.visible; });
+              setVisibleWidgets(prev => ({ ...prev, ...next }));
+            }} />
           </div>
         </div>
       </div>
@@ -366,19 +395,22 @@ const AdminDashboard = ({ user }) => {
       <AdminNarrativeCard />
 
       {/* Latest Announcements — only when feature flag is enabled */}
-      {newsEnabled && <NewsWidget />}
+      {newsEnabled && visibleWidgets.news && <NewsWidget />}
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, i) => (
-          <StatCard key={i} {...stat} />
-        ))}
-      </div>
+      {visibleWidgets.stats && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((stat, i) => (
+            <StatCard key={i} {...stat} />
+          ))}
+        </div>
+      )}
 
       {/* Main Content: Pending Users + Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Pending User Approvals — takes 2/3 */}
         <div className="lg:col-span-2 space-y-6">
+          {visibleWidgets.pendingUsers && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
@@ -457,8 +489,10 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
+          )}
 
           {/* Registration Trend Chart */}
+          {visibleWidgets.chart && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -518,11 +552,16 @@ const AdminDashboard = ({ user }) => {
               </ResponsiveContainer>
             )}
           </div>
+          )}
         </div>
 
         {/* Right Sidebar — takes 1/3 */}
         <div className="space-y-6">
+          {/* System Health — Enterprise observability */}
+          <HealthDashboard />
+
           {/* Pending Jobs */}
+          {visibleWidgets.pendingJobs && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
@@ -559,8 +598,10 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
+          )}
 
           {/* Pending Events */}
+          {visibleWidgets.pendingEvents && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
@@ -597,8 +638,10 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
+          )}
 
           {/* Recent Activity */}
+          {visibleWidgets.recentActivity && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-semibold text-gray-900">Recent Activity</h3>
@@ -626,7 +669,9 @@ const AdminDashboard = ({ user }) => {
                         {row.target_type && <span className="text-gray-500"> {row.target_type}</span>}
                       </p>
                       {row.description && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">{row.description}</p>
+                        <p className="text-xs text-gray-400 mt-0.5 truncate">
+                          {DOMPurify.sanitize(row.description, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })}
+                        </p>
                       )}
                       <p className="text-xs text-gray-400 mt-0.5">{formatRelativeTime(row.created_at)}</p>
                     </div>
@@ -635,6 +680,7 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
     </div>

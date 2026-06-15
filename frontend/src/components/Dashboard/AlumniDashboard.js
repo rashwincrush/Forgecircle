@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase'; // Updated Supabase client import
 import toast from 'react-hot-toast'; // For error notifications
 import logger from '../../utils/logger';
+import { useSLOTracker } from '../../hooks/useSLOTracker';
 import MyGroupsWidget from './MyGroupsWidget';
 import ActivitiesWidget from './ActivitiesWidget';
 import NewsWidget from './NewsWidget';
@@ -94,6 +95,7 @@ const AlumniDashboard = () => {
   const isTrulyPending = effectiveApprovalStatus === 'pending';
   const isRestricted = isReadOnlyAccount || isBlocked;
   const isMountedRef = useRef(true);
+  const { start: sloStart, end: sloEnd } = useSLOTracker('fetchDashboardData', 2000);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -175,20 +177,28 @@ const AlumniDashboard = () => {
     logger.log('AlumniDashboard: fetchDashboardData started.');
     if (!isMountedRef.current) return;
     setLoading(true);
+    sloStart();
 
     try {
-      const { data, error } = await supabase.rpc('get_dashboard_summary_for_user', {
+      // P1-4: 8s client-side timeout prevents indefinite spinner / screenshot timeout
+      const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', {
         p_user_id: user.id,
       });
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('timeout')), 8000)
+      );
+      const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
 
       if (error) {
         logger.error('Error fetching dashboard summary:', error);
         toast.error('Failed to load dashboard data. Please try again.');
+        sloEnd(false);
         return;
       }
 
       if (!data) {
         logger.warn('Dashboard summary RPC returned no data');
+        sloEnd(true);
         return;
       }
 
@@ -206,8 +216,10 @@ const AlumniDashboard = () => {
           jobRecommendationsList: Array.isArray(data.recommended_jobs_list) ? data.recommended_jobs_list : [],
         }));
       }
+      sloEnd(true);
     } catch (error) {
       logger.error('Error fetching dashboard data:', error);
+      sloEnd(false);
       if (error.message && error.message.includes('timeout')) {
         toast.error('Dashboard data is taking longer than expected to load. Some features may be limited.');
       } else if (error.message && error.message.includes('network')) {
@@ -284,6 +296,39 @@ const AlumniDashboard = () => {
       }
     }
   }, [user?.id, authLoading, fetchDashboardData, checkEventReminders]);
+
+  // P2-1: Real-time unread message count subscription
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel('dashboard-unread-messages')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'dm_messages',
+        },
+        async () => {
+          try {
+            const { data, error } = await supabase.rpc('get_unread_message_count', {
+              p_user_id: user.id,
+            });
+            if (!error && isMountedRef.current) {
+              setDashboardData(prev => ({ ...prev, unreadMessagesCount: data ?? 0 }));
+            }
+          } catch (e) {
+            logger.error('Realtime unread count failed:', e);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (location.state?.showToast) {
