@@ -120,6 +120,7 @@ import AlumniGivingItemDetailPage from './pages/AlumniGivingItemDetailPage';
 import MyContributionsPage from './pages/MyContributionsPage';
 import AdminAlumniGivingPage from './pages/AdminAlumniGivingPage';
 import RecurringSchedulesPage from './pages/RecurringSchedulesPage';
+import GivingLeaderboardPage from './pages/GivingLeaderboardPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -458,6 +459,7 @@ function AppContent() {
                 <Route path="/alumni-giving/:itemId" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
                 <Route path="/alumni-giving/my-contributions" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
                 <Route path="/alumni-giving/recurring" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><RecurringSchedulesPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving/leaderboard" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><GivingLeaderboardPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
               </>
             )}
             {!isEnabled('alumni_giving_enabled') && (

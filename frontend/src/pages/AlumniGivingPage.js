@@ -7,7 +7,7 @@ import {
   useActiveAlumniGivingItems,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
-import { HeartHandshake, ArrowRight, Target, ShieldCheck, Eye, Clock, RotateCcw } from 'lucide-react';
+import { HeartHandshake, ArrowRight, Target, ShieldCheck, Eye, Clock, RotateCcw, Trophy } from 'lucide-react';
 import { useCountdown } from '../hooks/useCountdown';
 
 function CountdownBadge({ endsAt }) {
@@ -84,6 +84,15 @@ export default function AlumniGivingPage() {
             </Link>
           </div>
         )}
+        <Link
+          to="/alumni-giving/leaderboard"
+          className="inline-flex items-center gap-2 text-sm font-medium text-amber-600 hover:text-amber-700"
+          aria-label="Giving Leaderboard"
+          data-testid="giving-leaderboard-link"
+        >
+          <Trophy className="w-4 h-4" aria-hidden="true" />
+          Leaderboard
+        </Link>
         {isAdminLike && (
           <Link
             to="/admin/alumni-giving"

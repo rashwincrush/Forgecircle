@@ -275,6 +275,36 @@ export async function advanceRecurringSchedule(scheduleId) {
 }
 
 // ============================================================================
+// White-Label Branding
+// ============================================================================
+
+export async function getOrgBranding() {
+  const { data, error } = await supabase.rpc('get_org_branding');
+  if (error) throw error;
+  return data || {};
+}
+
+export async function updateOrgBranding(branding) {
+  const { data, error } = await supabase.rpc('update_org_branding', {
+    p_org_branding: branding,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// ============================================================================
+// Public Leaderboard
+// ============================================================================
+
+export async function getAlumniGivingLeaderboard(limit = 20) {
+  const { data, error } = await supabase.rpc('get_alumni_giving_leaderboard', {
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
+// ============================================================================
 // Item Links (direct table access for linking items to entities)
 // ============================================================================
 

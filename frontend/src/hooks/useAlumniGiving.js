@@ -26,6 +26,9 @@ import {
   getMyRecurringSchedules,
   cancelRecurringSchedule,
   advanceRecurringSchedule,
+  getOrgBranding,
+  updateOrgBranding,
+  getAlumniGivingLeaderboard,
 } from '../api/alumniGiving';
 import { captureException } from '../utils/sentry';
 
@@ -320,5 +323,37 @@ export function useAdvanceRecurringSchedule() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['myRecurringSchedules'] });
     },
+  });
+}
+
+// ============================================================================
+// White-Label Branding
+// ============================================================================
+
+export function useOrgBranding() {
+  return useQuery({
+    queryKey: ['orgBranding'],
+    queryFn: getOrgBranding,
+  });
+}
+
+export function useUpdateOrgBranding() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateOrgBranding,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orgBranding'] });
+    },
+  });
+}
+
+// ============================================================================
+// Public Leaderboard
+// ============================================================================
+
+export function useAlumniGivingLeaderboard(limit = 20) {
+  return useQuery({
+    queryKey: ['alumniGivingLeaderboard', limit],
+    queryFn: () => getAlumniGivingLeaderboard(limit),
   });
 }
