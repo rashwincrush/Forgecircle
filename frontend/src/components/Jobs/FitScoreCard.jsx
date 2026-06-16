@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { retryWithBackoff } from '../../utils/retryWithBackoff';
 import { jobAnalytics } from '../../utils/jobAnalytics';
 
@@ -17,12 +18,18 @@ function getTier(pct) {
 
 export default function FitScoreCard({ jobId }) {
   const { user } = useAuth();
+  const isCareerFitEnabled = useFeatureFlag('career_fit_enabled');
   const [state, setState] = useState('idle'); // idle | loading | done | error
   const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
   const analyse = async () => {
     if (!user?.id) return;
+    if (!isCareerFitEnabled) {
+      setErrorMsg('Career Fit analysis is not available on your current plan');
+      setState('error');
+      return;
+    }
     setState('loading');
     setErrorMsg('');
     try {

@@ -159,8 +159,14 @@ export default function NewsDetailPage() {
     }
   };
 
+  const MAX_COMMENT_LENGTH = 2000;
+
   const handlePostComment = async () => {
     if (!commentText.trim() || !article?.id || !user?.id) return;
+    if (commentText.trim().length > MAX_COMMENT_LENGTH) {
+      toast.error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+      return;
+    }
     setCommentLoading(true);
     try {
       const newComment = await createNewsComment({
@@ -180,6 +186,10 @@ export default function NewsDetailPage() {
 
   const handleEditComment = async (commentId) => {
     if (!editText.trim()) return;
+    if (editText.trim().length > MAX_COMMENT_LENGTH) {
+      toast.error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+      return;
+    }
     try {
       await updateNewsComment(commentId, editText);
       setComments((prev) =>
@@ -457,10 +467,16 @@ export default function NewsDetailPage() {
                     placeholder="Share your thoughts on this article..."
                     className="mb-3"
                   />
-                  <div className="flex justify-end">
+                  <div className="flex items-center justify-between">
+                    <span className={cn(
+                      'text-xs font-medium',
+                      commentText.length > MAX_COMMENT_LENGTH ? 'text-red-500' : 'text-gray-400'
+                    )}>
+                      {commentText.length} / {MAX_COMMENT_LENGTH}
+                    </span>
                     <button
                       onClick={handlePostComment}
-                      disabled={commentLoading || !commentText.trim()}
+                      disabled={commentLoading || !commentText.trim() || commentText.length > MAX_COMMENT_LENGTH}
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-medium hover:bg-ocean-700 disabled:opacity-50 transition-colors shadow-sm"
                     >
                       <Send className="w-4 h-4" />

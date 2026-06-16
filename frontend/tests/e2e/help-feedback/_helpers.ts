@@ -111,9 +111,9 @@ export const SUPPORT_SELECTORS = {
   actionsTab: 'button:has-text("Actions")',
   reportTab: 'button:has-text("Report")',
   ticketsTab: 'button:has-text("Tickets")',
-  // Support Queue nav link (admin only)
-  supportQueueNav: 'text=Support Queue',
-  // Admin queue page
-  adminQueueHeading: 'text=Support Queue',
+  // Bugs & Issues nav link (super_admin only)
+  supportQueueNav: 'text=Bugs & Issues',
+  // Admin bugs tracker page
+  adminQueueHeading: 'text=Bugs & Issues Tracker',
   refreshButton: 'text=Refresh',
 } as const;

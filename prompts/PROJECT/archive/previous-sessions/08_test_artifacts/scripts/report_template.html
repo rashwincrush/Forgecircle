@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E2E Test Report - {{RUN_ID}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-passed {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-failed {
+            background: #ef4444;
+            color: white;
+        }
+
+        .status-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-skipped {
+            background: #6b7280;
+            color: white;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .summary-card .label {
+            font-size: 0.85em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .summary-card .value.passed {
+            color: #10b981;
+        }
+
+        .summary-card .value.failed {
+            color: #ef4444;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .stage-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stage-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stage-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1.1em;
+        }
+
+        .stage-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stage-status.passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stage-status.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stage-status.skipped {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .stage-message {
+            color: #64748b;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .stage-duration {
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .table th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tr:hover {
+            background: #f8fafc;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .footer {
+            background: #f8fafc;
+            padding: 20px 30px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9em;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.failed {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .header {
+                background: #667eea;
+                color: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>E2E Test Report</h1>
+            <div class="subtitle">Alumni Standalone - Automated Test Suite</div>
+            <div class="status-badge status-{{STATUS}}">{{STATUS}}</div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card">
+                <div class="label">Run ID</div>
+                <div class="value">{{RUN_ID}}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Timestamp</div>
+                <div class="value timestamp">{{TIMESTAMP}}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Total Stages</div>
+                <div class="value">{{TOTAL_STAGES}}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Passed</div>
+                <div class="value passed">{{PASSED_COUNT}}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Failed</div>
+                <div class="value failed">{{FAILED_COUNT}}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Skipped</div>
+                <div class="value">{{SKIPPED_COUNT}}</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">Test Stages</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill {{STATUS}}" style="width: {{PASS_PERCENTAGE}}%"></div>
+                </div>
+                <br>
+                {{STAGES_HTML}}
+            </div>
+
+            {{FAILED_TESTS_SECTION}}
+
+            <div class="section">
+                <h2 class="section-title">Database State</h2>
+                <pre class="pre">{{DATABASE_STATE}}</pre>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Full Results (JSON)</h2>
+                <pre class="pre">{{FULL_JSON}}</pre>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated automatically by E2E Test Suite • {{TIMESTAMP}}</p>
+            <p>Alumni Standalone • Version 1.0.0</p>
+        </div>
+    </div>
+
+    <script>
+        // Template variables will be replaced by the script
+        // This is a placeholder for the actual template rendering
+        const templateData = {
+            RUN_ID: '{{RUN_ID}}',
+            TIMESTAMP: '{{TIMESTAMP}}',
+            STATUS: '{{STATUS}}',
+            TOTAL_STAGES: '{{TOTAL_STAGES}}',
+            PASSED_COUNT: '{{PASSED_COUNT}}',
+            FAILED_COUNT: '{{FAILED_COUNT}}',
+            SKIPPED_COUNT: '{{SKIPPED_COUNT}}',
+            PASS_PERCENTAGE: '{{PASS_PERCENTAGE}}',
+            STAGES_HTML: '{{STAGES_HTML}}',
+            FAILED_TESTS_SECTION: '{{FAILED_TESTS_SECTION}}',
+            DATABASE_STATE: '{{DATABASE_STATE}}',
+            FULL_JSON: '{{FULL_JSON}}'
+        };
+    </script>
+</body>
+</html>

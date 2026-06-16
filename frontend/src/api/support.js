@@ -4,6 +4,7 @@
 
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { withRetry } from '../utils/withRetry';
 
 const MAX_SUBJECT_LEN = 500;
 const MAX_DESCRIPTION_LEN = 5000;
@@ -12,6 +13,12 @@ const MAX_BODY_LEN = 5000;
 function sanitizeText(value, maxLen) {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, maxLen);
+}
+
+function clampInt(value, fallback, min, max) {
+  const n = Number(value);
+  const valid = Number.isFinite(n) ? n : fallback;
+  return Math.min(Math.max(valid, min), max);
 }
 
 // ============================================================================
@@ -50,7 +57,7 @@ export async function createSupportTicket(payload) {
     throw new Error('Invalid severity');
   }
 
-  const { data, error } = await supabase.rpc('create_support_ticket', {
+  const { data, error } = await withRetry(() => supabase.rpc('create_support_ticket', {
     p_ticket_type: ticket_type,
     p_subject: cleanSubject,
     p_description: cleanDescription,
@@ -59,7 +66,7 @@ export async function createSupportTicket(payload) {
     p_severity: severity,
     p_screenshot_path: screenshot_path ? String(screenshot_path).slice(0, 500) : null,
     p_diagnostics: diagnostics && typeof diagnostics === 'object' ? diagnostics : {},
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('create_support_ticket RPC error:', error);
@@ -74,14 +81,14 @@ export async function createSupportTicket(payload) {
 // ============================================================================
 
 export async function listMySupportTickets({ status = null, limit = 20, offset = 0 } = {}) {
-  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
-  const safeOffset = Math.max(Number(offset) || 0, 0);
+  const safeLimit = clampInt(limit, 20, 1, 100);
+  const safeOffset = clampInt(offset, 0, 0, Number.MAX_SAFE_INTEGER);
 
-  const { data, error } = await supabase.rpc('list_my_support_tickets', {
+  const { data, error } = await withRetry(() => supabase.rpc('list_my_support_tickets', {
     p_status: status || null,
     p_limit: safeLimit,
     p_offset: safeOffset,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('list_my_support_tickets RPC error:', error);
@@ -98,9 +105,9 @@ export async function listMySupportTickets({ status = null, limit = 20, offset =
 export async function getSupportTicketDetail(ticketId) {
   if (!ticketId) throw new Error('ticketId is required');
 
-  const { data, error } = await supabase.rpc('get_support_ticket_detail', {
+  const { data, error } = await withRetry(() => supabase.rpc('get_support_ticket_detail', {
     p_ticket_id: ticketId,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('get_support_ticket_detail RPC error:', error);
@@ -128,12 +135,12 @@ export async function addSupportTicketMessage(payload) {
     ? attachment_paths.filter((p) => typeof p === 'string').map((p) => p.slice(0, 500))
     : [];
 
-  const { data, error } = await supabase.rpc('add_support_ticket_message', {
+  const { data, error } = await withRetry(() => supabase.rpc('add_support_ticket_message', {
     p_ticket_id: ticket_id,
     p_body: cleanBody,
     p_attachment_paths: safeAttachments,
     p_is_internal: Boolean(is_internal),
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('add_support_ticket_message RPC error:', error);
@@ -149,13 +156,13 @@ export async function addSupportTicketMessage(payload) {
 
 export async function searchSupportArticles({ query = '', module = null, limit = 10 } = {}) {
   const cleanQuery = sanitizeText(query, 200);
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
+  const safeLimit = clampInt(limit, 10, 1, 50);
 
-  const { data, error } = await supabase.rpc('search_support_articles', {
+  const { data, error } = await withRetry(() => supabase.rpc('search_support_articles', {
     p_query: cleanQuery,
     p_module: module ? String(module).slice(0, 100) : null,
     p_limit: safeLimit,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('search_support_articles RPC error:', error);
@@ -202,10 +209,10 @@ export async function adminListSupportTickets({
   limit = 50,
   offset = 0,
 } = {}) {
-  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
-  const safeOffset = Math.max(Number(offset) || 0, 0);
+  const safeLimit = clampInt(limit, 50, 1, 100);
+  const safeOffset = clampInt(offset, 0, 0, Number.MAX_SAFE_INTEGER);
 
-  const { data, error } = await supabase.rpc('admin_list_support_tickets', {
+  const { data, error } = await withRetry(() => supabase.rpc('admin_list_support_tickets', {
     p_status: status || null,
     p_module: module || null,
     p_severity: severity || null,
@@ -213,7 +220,7 @@ export async function adminListSupportTickets({
     p_search: search ? String(search).slice(0, 200) : null,
     p_limit: safeLimit,
     p_offset: safeOffset,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('admin_list_support_tickets RPC error:', error);
@@ -235,11 +242,11 @@ export async function adminUpdateSupportTicketStatus({ ticketId, newStatus, reas
     throw new Error('Invalid status');
   }
 
-  const { data, error } = await supabase.rpc('admin_update_support_ticket_status', {
+  const { data, error } = await withRetry(() => supabase.rpc('admin_update_support_ticket_status', {
     p_ticket_id: ticketId,
     p_new_status: newStatus,
     p_reason: reason ? String(reason).slice(0, 500) : null,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('admin_update_support_ticket_status RPC error:', error);
@@ -256,10 +263,10 @@ export async function adminUpdateSupportTicketStatus({ ticketId, newStatus, reas
 export async function adminAssignSupportTicket({ ticketId, assignedTo }) {
   if (!ticketId) throw new Error('ticketId is required');
 
-  const { data, error } = await supabase.rpc('admin_assign_support_ticket', {
+  const { data, error } = await withRetry(() => supabase.rpc('admin_assign_support_ticket', {
     p_ticket_id: ticketId,
     p_assigned_to: assignedTo || null,
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('admin_assign_support_ticket RPC error:', error);
@@ -285,12 +292,12 @@ export async function adminAddSupportTicketMessage({ ticketId, body, isInternal 
     ? attachmentPaths.filter((p) => typeof p === 'string').map((p) => p.slice(0, 500))
     : [];
 
-  const { data, error } = await supabase.rpc('add_support_ticket_message', {
+  const { data, error } = await withRetry(() => supabase.rpc('add_support_ticket_message', {
     p_ticket_id: ticketId,
     p_body: cleanBody,
     p_attachment_paths: safeAttachments,
     p_is_internal: Boolean(isInternal),
-  });
+  }), { maxRetries: 2, delayMs: 500, timeoutMs: 15000 });
 
   if (error) {
     logger.error('add_support_ticket_message RPC error (admin):', error);

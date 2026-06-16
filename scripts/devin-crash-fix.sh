@@ -1,8 +1,18 @@
 #!/bin/bash
 # Devin Crash Self-Recovery Script
 # Run this when Devin crashes immediately upon opening a project folder
+#
+# IMPORTANT: Run this from an EXTERNAL Terminal, NOT from inside Devin.
+# If run from within Devin, it will kill Devin itself.
 
 set -e
+
+# Safety guard: abort if running inside Devin
+if [ -n "$DEVIN_SESSION_ID" ] || [ -n "$WINDSURF_SESSION_ID" ] || [ -n "$VSCODE_PID" ]; then
+  echo "ERROR: Do not run this script inside Devin/Windsurf."
+  echo "Open a separate Terminal.app window and run it from there."
+  exit 1
+fi
 
 echo "=== Devin Crash Self-Recovery ==="
 echo ""

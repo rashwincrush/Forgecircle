@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
 const TONES = [
   { value: 'professional', label: 'Professional' },
@@ -29,12 +30,14 @@ export default function ToneAssistant({
   ariaLabel = 'Type a message',
 }) {
   const { user } = useAuth();
+  const isAiEnabled = useFeatureFlag('ai_features_enabled');
   const [tone, setTone] = useState('professional');
   const [state, setState] = useState('idle'); // idle | loading | done | error
   const [rewritten, setRewritten] = useState('');
   const [changesMade, setChangesMade] = useState('');
 
   const rewrite = async () => {
+    if (!isAiEnabled) return;
     if (!value?.trim()) return;
     setState('loading');
     try {
@@ -77,33 +80,35 @@ export default function ToneAssistant({
       />
 
       {/* Tone toolbar */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-gray-500">Say it better:</span>
-        <div className="flex gap-1">
-          {TONES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              onClick={() => setTone(t.value)}
-              className={`px-2 py-0.5 rounded-full text-xs border transition-colors ${
-                tone === t.value
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-400'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+      {isAiEnabled && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-gray-500">Say it better:</span>
+          <div className="flex gap-1">
+            {TONES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setTone(t.value)}
+                className={`px-2 py-0.5 rounded-full text-xs border transition-colors ${
+                  tone === t.value
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-400'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={rewrite}
+            disabled={!value?.trim() || state === 'loading'}
+            className="ml-auto px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-medium hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {state === 'loading' ? 'Rewriting…' : '✨ Rewrite'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={rewrite}
-          disabled={!value?.trim() || state === 'loading'}
-          className="ml-auto px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-medium hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {state === 'loading' ? 'Rewriting…' : '✨ Rewrite'}
-        </button>
-      </div>
+      )}
 
       {/* Suggestion */}
       {state === 'done' && rewritten && (

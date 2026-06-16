@@ -2,6 +2,8 @@ import React, { useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
 import { useAuth } from '../../contexts/AuthContext.js';
+import { useFeatureFlags } from '../../hooks/usePayments.js';
+import { FeatureUnavailable } from '../common/FeatureUnavailable';
 
 // Panel imports (to be created)
 import FindMentorsPanel from './panels/FindMentorsPanel';
@@ -164,6 +166,10 @@ export default function MentorshipHub() {
 
   const activeTab = tabParam || defaultTab;
 
+  // Feature flag gate — hooks must come before any early return
+  const { data: featureFlags, isLoading: flagsLoading } = useFeatureFlags();
+  const mentorshipEnabled = featureFlags?.mentorship_enabled === true; // fail-closed: undefined = disabled
+
   // Redirect unauthorized tabs to the default allowed tab
   useEffect(() => {
     if (tabParam && !allowedTabs.includes(tabParam)) {
@@ -216,6 +222,19 @@ export default function MentorshipHub() {
         return <FindMentorsPanel />;
     }
   };
+
+  // Feature flag guard must be AFTER all hooks
+  if (flagsLoading) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-ocean-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!mentorshipEnabled) {
+    return <FeatureUnavailable title="Mentorship Unavailable" message="Mentorship is not enabled on your current plan. Upgrade to access this feature." />;
+  }
 
   return (
     <div className="mentorship-hub" role="main" aria-label="Mentorship hub">

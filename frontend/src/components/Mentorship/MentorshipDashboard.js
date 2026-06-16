@@ -1,3 +1,5 @@
+// DEPRECATED: This component is not mounted in any route. Use MentorshipHub instead.
+// TODO: Remove after confirming no downstream references.
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';

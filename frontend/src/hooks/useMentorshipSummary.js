@@ -77,8 +77,60 @@ export function useMentorshipSummary() {
     }
 
     fetchSummary();
+
+    // Real-time subscription for live updates
+    const channels = [];
+    if (user?.id) {
+      const reqChannel = supabase
+        .channel('mentorship_summary_requests')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'mentorship_requests',
+            filter: `mentee_id=eq.${user.id}`,
+          },
+          () => {
+            if (!isCancelled) fetchSummary();
+          }
+        )
+        .subscribe();
+      channels.push(reqChannel);
+
+      const relChannel = supabase
+        .channel('mentorship_summary_relationships')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'mentorship_relationships',
+            filter: `mentee_id=eq.${user.id}`,
+          },
+          () => {
+            if (!isCancelled) fetchSummary();
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'mentorship_relationships',
+            filter: `mentor_id=eq.${user.id}`,
+          },
+          () => {
+            if (!isCancelled) fetchSummary();
+          }
+        )
+        .subscribe();
+      channels.push(relChannel);
+    }
+
     return () => {
       isCancelled = true;
+      channels.forEach((ch) => supabase.removeChannel(ch));
     };
   }, [user?.id, refetchTrigger]);
 

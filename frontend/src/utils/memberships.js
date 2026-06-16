@@ -24,9 +24,9 @@ export async function fetchMembershipMap(supabase, groupIds) {
     return acc;
   }, {});
 
-  // Pending join requests from group_memberships
+  // Pending join requests from canonical group_members table
   const { data: pendingRows, error: pendingErr } = await supabase
-    .from('group_memberships')
+    .from('group_members')
     .select('group_id, status')
     .in('group_id', groupIds)
     .eq('user_id', userId)

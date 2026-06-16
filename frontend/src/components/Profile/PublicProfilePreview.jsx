@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { EyeIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import AlumniProfile from '../Directory/AlumniProfile';
 
 /**
  * PublicProfilePreview - Shows how the user's profile appears to others
@@ -129,6 +129,10 @@ export default function PublicProfilePreview({ userId }) {
     </div>
   );
 }
+
+PublicProfilePreview.propTypes = {
+  userId: PropTypes.string.isRequired,
+};
 
 /**
  * AlumniProfilePreviewContainer - Wraps AlumniProfile for preview mode
@@ -338,3 +342,12 @@ function PublicProfileView({ data, originalData }) {
     </div>
   );
 }
+
+AlumniProfilePreviewContainer.propTypes = {
+  profileData: PropTypes.object.isRequired,
+};
+
+PublicProfileView.propTypes = {
+  data: PropTypes.object.isRequired,
+  originalData: PropTypes.object.isRequired,
+};

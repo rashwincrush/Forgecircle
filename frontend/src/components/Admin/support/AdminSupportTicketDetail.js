@@ -8,6 +8,7 @@ import {
 } from '../../../hooks/useSupportAdmin';
 import { uploadSupportAttachment, validateSupportAttachment } from '../../../api/supportAttachments';
 import useSignedImage from '../../../hooks/useSignedImage';
+import { escapeHtml } from '../../../utils/escapeHtml';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
@@ -274,7 +275,7 @@ export default function AdminSupportTicketDetail() {
     return (
       <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-3">
         <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          Could not load ticket details. Please try again.
+          Could not load bug report details. Please try again.
         </div>
         <button
           type="button"
@@ -290,7 +291,7 @@ export default function AdminSupportTicketDetail() {
   if (!data || !data.ticket) {
     return (
       <div className="max-w-4xl mx-auto p-4 sm:p-6 text-sm text-gray-500 text-center">
-        Ticket not found.
+        Bug report not found.
       </div>
     );
   }
@@ -307,7 +308,7 @@ export default function AdminSupportTicketDetail() {
           onClick={() => navigate('/admin/support')}
           className="text-sm text-indigo-600 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded px-1"
         >
-          ← Back to queue
+          ← Back to tracker
         </button>
       </div>
 
@@ -325,13 +326,13 @@ export default function AdminSupportTicketDetail() {
           </div>
         </div>
 
-        <h2 className="text-base font-semibold text-gray-900">{ticket.subject}</h2>
+        <h2 className="text-base font-semibold text-gray-900">{escapeHtml(ticket.subject)}</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-500">
-          <span>Type: <span className="font-medium text-gray-700">{TICKET_TYPE_LABELS[ticket.ticket_type] || ticket.ticket_type}</span></span>
-          <span>Module: <span className="font-medium text-gray-700">{ticket.module || '-'}</span></span>
-          <span>Page: <span className="font-medium text-gray-700">{ticket.page || '/'}</span></span>
-          <span>Role at creation: <span className="font-medium text-gray-700">{ticket.role_at_creation || '-'}</span></span>
+          <span>Category: <span className="font-medium text-gray-700">{TICKET_TYPE_LABELS[ticket.ticket_type] || ticket.ticket_type}</span></span>
+          <span>Module: <span className="font-medium text-gray-700">{escapeHtml(ticket.module) || '-'}</span></span>
+          <span>Page: <span className="font-medium text-gray-700">{escapeHtml(ticket.page) || '/'}</span></span>
+          <span>Role at creation: <span className="font-medium text-gray-700">{escapeHtml(ticket.role_at_creation) || '-'}</span></span>
           <span>User ID: <span className="font-medium text-gray-700">{ticket.user_id}</span></span>
           <span>Created: <span className="font-medium text-gray-700">{dayjs(ticket.created_at).format('YYYY-MM-DD HH:mm')}</span></span>
           <span>Updated: <span className="font-medium text-gray-700">{dayjs(ticket.updated_at).format('YYYY-MM-DD HH:mm')}</span></span>
@@ -341,7 +342,7 @@ export default function AdminSupportTicketDetail() {
         </div>
 
         <div className="text-sm text-gray-800 bg-gray-50 rounded-md p-3 border border-gray-100">
-          {ticket.description}
+          {escapeHtml(ticket.description)}
         </div>
 
         {ticket.diagnostics && Object.keys(ticket.diagnostics).length > 0 && (
@@ -554,7 +555,7 @@ export default function AdminSupportTicketDetail() {
                   </div>
                   <span className="text-xs text-gray-500" title={dayjs(msg.created_at).format()}>{dayjs(msg.created_at).fromNow()}</span>
                 </div>
-                <p className="whitespace-pre-wrap text-gray-900">{msg.body}</p>
+                <p className="whitespace-pre-wrap text-gray-900">{escapeHtml(msg.body)}</p>
                 {(msg.attachment_paths || []).length > 0 && (
                   <div className="mt-1 space-y-1">
                     {msg.attachment_paths.map((p, idx) => (
@@ -585,7 +586,7 @@ export default function AdminSupportTicketDetail() {
                   ) : (
                     <span className="font-medium">{STATUS_LABELS[h.new_status] || h.new_status}</span>
                   )}
-                  {h.reason && <span className="text-gray-500 ml-1">— {h.reason}</span>}
+                  {h.reason && <span className="text-gray-500 ml-1">— {escapeHtml(h.reason)}</span>}
                 </span>
                 <span className="text-gray-400" title={dayjs(h.created_at).format()}>{dayjs(h.created_at).fromNow()}</span>
               </div>

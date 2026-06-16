@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import {
@@ -761,5 +762,37 @@ const ActivityLogs = () => {
     </div>
   );
 };
+
+CategoryBadge.propTypes = {
+  category: PropTypes.string,
+};
+
+EntityBadge.propTypes = {
+  entityType: PropTypes.string,
+  entityName: PropTypes.string,
+};
+
+UserAvatar.propTypes = {
+  name: PropTypes.string,
+  avatarUrl: PropTypes.string,
+  size: PropTypes.string,
+};
+
+DetailsPanel.propTypes = {
+  log: PropTypes.object,
+  isExpanded: PropTypes.bool,
+};
+
+EmptyState.propTypes = {
+  hasFilters: PropTypes.bool,
+  onReset: PropTypes.func,
+};
+
+ErrorState.propTypes = {
+  error: PropTypes.string,
+  onRetry: PropTypes.func,
+};
+
+ActivityLogs.propTypes = {};
 
 export default ActivityLogs;

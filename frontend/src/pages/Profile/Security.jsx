@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Paper, Divider, Button, Alert, CircularProgress, Link } from '@mui/material';
+import { Box, Typography, Paper, Divider, Button, Alert, CircularProgress } from '@mui/material';
 import { Download, FileDownload } from '@mui/icons-material';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import SecurityPasswordForm from '../../components/Profile/SecurityPasswordForm';
 import SecurityQuestionForm from '../../components/Profile/SecurityQuestionForm';
+import { profileAnalytics } from '../../utils/profileAnalytics';
 import { toast } from 'react-hot-toast';
 
 export default function Security() {
@@ -92,6 +93,7 @@ function DataExportSection() {
         toast.success(data.message || 'Your data export is ready!');
         setExportData(data);
         setRecentExport(data);
+        profileAnalytics.dataExportRequested();
       } else {
         toast.error(data?.error || 'Failed to create export');
       }
@@ -126,6 +128,7 @@ function DataExportSection() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         toast.success('Download started!');
+        profileAnalytics.dataExportDownloaded();
       } else {
         toast.error(data?.error || 'Export not available');
       }

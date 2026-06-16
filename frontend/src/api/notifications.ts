@@ -4,6 +4,7 @@
  * Supports both user and admin notification flows
  */
 import { supabase } from '../utils/supabase';
+import { withRetry } from '../utils/withRetry';
 
 // ============================================================================
 // CANONICAL NOTIFICATION TYPES
@@ -276,11 +277,14 @@ export async function fetchNotifications(options: FetchNotificationsOptions = {}
   if (readOnly) p_is_read = true;
 
   // Call RPC with limit capped at 12 per spec and optional is_read filter
-  const { data, error } = await supabase.rpc('get_notifications_paginated', {
-    p_limit: Math.min(limit, 12),
-    p_offset: offset,
-    p_is_read
-  });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('get_notifications_paginated', {
+      p_limit: Math.min(limit, 12),
+      p_offset: offset,
+      p_is_read
+    }),
+    { maxRetries: 2, delayMs: 500 }
+  );
 
   if (error) throw error;
 
@@ -292,9 +296,10 @@ export async function fetchNotifications(options: FetchNotificationsOptions = {}
  * RPC enforces recipient_id = auth.uid() ownership check
  */
 export async function markOneRead(id: string) {
-  const { error } = await supabase.rpc('mark_notification_read', {
-    p_notification_id: id
-  });
+  const { error } = await withRetry(
+    () => supabase.rpc('mark_notification_read', { p_notification_id: id }),
+    { maxRetries: 2, delayMs: 300 }
+  );
   if (error) throw error;
 }
 
@@ -303,9 +308,10 @@ export async function markOneRead(id: string) {
  * RPC enforces recipient_id = auth.uid() ownership check
  */
 export async function markOneUnread(id: string) {
-  const { error } = await supabase.rpc('mark_notification_unread', {
-    p_notification_id: id,
-  });
+  const { error } = await withRetry(
+    () => supabase.rpc('mark_notification_unread', { p_notification_id: id }),
+    { maxRetries: 2, delayMs: 300 }
+  );
   if (error) throw error;
 }
 
@@ -314,7 +320,10 @@ export async function markOneUnread(id: string) {
  * RPC enforces recipient_id = auth.uid()
  */
 export async function markAllRead() {
-  const { error } = await supabase.rpc('mark_all_notifications_read');
+  const { error } = await withRetry(
+    () => supabase.rpc('mark_all_notifications_read'),
+    { maxRetries: 2, delayMs: 300 }
+  );
   if (error) throw error;
 }
 
@@ -323,7 +332,10 @@ export async function markAllRead() {
  * Uses get_unread_notification_count (new spec-compliant name)
  */
 export async function getBellUnreadCount(): Promise<number> {
-  const { data, error } = await supabase.rpc('get_unread_notification_count');
+  const { data, error } = await withRetry(
+    () => supabase.rpc('get_unread_notification_count'),
+    { maxRetries: 2, delayMs: 300 }
+  );
   if (error) {
     // eslint-disable-next-line no-console
     console.error('Error fetching unread count:', error);
@@ -391,7 +403,7 @@ export async function fetchAdminNotifications(options: FetchAdminNotificationsOp
     query = query.eq('is_read', false);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await withRetry(() => query, { maxRetries: 2, delayMs: 500 });
   if (error) throw error;
 
   return (data || []) as AdminNotification[];
@@ -401,7 +413,10 @@ export async function fetchAdminNotifications(options: FetchAdminNotificationsOp
  * Gets unread admin notification count for current admin user
  */
 export async function getAdminUnreadCount(): Promise<number> {
-  const { data, error } = await supabase.rpc('get_admin_unread_count');
+  const { data, error } = await withRetry(
+    () => supabase.rpc('get_admin_unread_count'),
+    { maxRetries: 2, delayMs: 300 }
+  );
   if (error) {
     // eslint-disable-next-line no-console
     console.error('Error fetching admin unread count:', error);

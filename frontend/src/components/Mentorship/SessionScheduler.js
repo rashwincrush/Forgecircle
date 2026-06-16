@@ -1,3 +1,5 @@
+// DEPRECATED: This component is not mounted anywhere. Use ScheduleVideoSessionModal or ScheduleSession instead.
+// TODO: Remove after confirming no downstream references.
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
@@ -268,7 +270,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <CalendarIcon className="w-5 h-5 text-gray-400" />
+                  <CalendarIcon className="w-5 h-5 text-gray-500" />
                 </div>
                 <input
                   type="date"
@@ -288,7 +290,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <ClockIcon className="w-5 h-5 text-gray-400" />
+                  <ClockIcon className="w-5 h-5 text-gray-500" />
                 </div>
                 <input
                   type="time"
@@ -329,7 +331,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <VideoCameraIcon className="w-5 h-5 text-gray-400" />
+                <VideoCameraIcon className="w-5 h-5 text-gray-500" />
               </div>
               <input
                 type="url"
@@ -349,7 +351,7 @@ const SessionScheduler = ({ mentorshipRequestId, onSuccess }) => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <DocumentTextIcon className="w-5 h-5 text-gray-400" />
+                <DocumentTextIcon className="w-5 h-5 text-gray-500" />
               </div>
               <textarea
                 name="notes"

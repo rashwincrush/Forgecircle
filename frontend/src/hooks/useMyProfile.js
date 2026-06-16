@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase, onPostgresChangesOnce } from '../utils/supabase';
+import { onPostgresChangesOnce } from '../utils/supabase';
 import { getMyProfile, updateMyProfile as svcUpdate } from '../services/profile';
 
 export function useMyProfile(userId) {

@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useMobileNav } from './MobileNavContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { TIER_GATES } from '../../hooks/useFeatureFlag';
 
 const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
 
@@ -80,10 +81,10 @@ const Navigation = () => {
     { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
     { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
     // Admin Console items — primary nav, admin-only
-    { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: null, adminOnly: true },
-    { path: '/admin/support', label: 'Support Queue', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: null, adminOnly: true },
-    { path: '/admin/messaging', label: 'Messaging Moderation', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: null, adminOnly: true },
-    { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'alumni_giving_enabled', adminOnly: true },
+    { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
+    { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+    { path: '/admin/messaging', label: 'Messaging Moderation', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
+    { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
     // ─── Bottom Utility Nav ───
     { path: '/profile', label: 'Profile Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null, section: 'bottom' },
   ];
@@ -92,20 +93,14 @@ const Navigation = () => {
   const role = getUserRole();
   const isAdminLike = role === 'admin' || role === 'super_admin';
 
-  // Tier gates for navigation (mirrors useFeatureFlag TIER_GATES)
-  const navTierGates = {
-    '/alumni-giving': ['plus', 'enterprise', 'employer_pro'],
-    '/mentorship': ['plus', 'enterprise', 'employer_pro'],
-  };
-
   // Filter menu items based on user's permissions, feature flags, and plan tier
   const getMenuItems = () => {
     return allMenuItems.filter(item => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
       if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(role)) return false;
 
-      // Plan tier check for tier-gated nav items (admins bypass)
-      const requiredPlans = navTierGates[item.path];
+      // Plan tier check derived from TIER_GATES (admins bypass)
+      const requiredPlans = item.flag ? TIER_GATES[item.flag] : undefined;
       if (requiredPlans && !isAdminLike && !requiredPlans.includes(plan)) {
         return false;
       }
@@ -113,8 +108,8 @@ const Navigation = () => {
       if (item.flag && !featureFlags?.[item.flag]) return false;
       if (item.adminOnly) {
         if (!isAdmin) return false;
-        // Preserve existing behavior: hide admin settings when admin_console_enabled is explicitly false
-        if ((item.path === '/admin/settings' || item.path === '/admin/support') && featureFlags?.admin_console_enabled === false) return false;
+        // superAdminOnly items require super_admin role
+        if (item.superAdminOnly && role !== 'super_admin') return false;
       }
       return hasPermission(item.permission);
     });
@@ -150,7 +145,7 @@ const Navigation = () => {
         aria-label="Main navigation"
         className={`
           hidden md:flex md:flex-col
-          md:bg-gray-50 md:border-r md:border-gray-200/80
+          md:bg-gray-50
           md:sticky md:top-0 md:h-[100dvh]
           transition-all duration-300 ease-in-out
           ${isCollapsed ? 'md:w-16' : 'md:w-60'}
@@ -164,9 +159,9 @@ const Navigation = () => {
         </a>
 
         {/* Logo */}
-        <div className={`flex items-center justify-center transition-all duration-300 ${isCollapsed ? 'py-3 px-2' : 'py-4 px-5'}`}>
+        <div className={`flex items-center justify-center transition-all duration-300 mb-2 ${isCollapsed ? 'py-3 px-2' : 'py-4 px-5'}`}>
           <Logo
-            className={`object-contain transition-all duration-300 ${isCollapsed ? 'h-8 w-8' : 'h-10 w-auto'}`}
+            className={`object-contain transition-all duration-300 ${isCollapsed ? 'h-10 w-10' : 'h-14 w-auto'}`}
             alt="Forgecircle"
             showLabel={false}
           />

@@ -1,3 +1,5 @@
+// DEPRECATED: This component is not imported anywhere. Use ScheduleVideoSessionModal or ScheduleSession instead.
+// TODO: Remove after confirming no downstream references.
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';

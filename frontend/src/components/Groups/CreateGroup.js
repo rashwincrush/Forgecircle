@@ -8,6 +8,7 @@ import { canCreateGroup } from '../../utils/acl';
 import { createGroup, updateGroupAvatarRpc } from '../../api/groups';
 import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
+import { validateImageFile } from '../../utils/fileValidation';
 
 const CreateGroup = () => {
   const [name, setName] = useState('');
@@ -71,6 +72,13 @@ const CreateGroup = () => {
           const MAX = 2 * 1024 * 1024; // 2MB
           if (avatarFile.size > MAX) {
             toast.error('Image must be 2 MB or smaller.', { id: toastId });
+            setLoading(false);
+            return;
+          }
+          // Validate actual file content via magic bytes (prevents forged MIME types)
+          const { valid: magicValid, error: magicError } = await validateImageFile(avatarFile);
+          if (!magicValid) {
+            toast.error(`Security validation failed: ${magicError}`, { id: toastId });
             setLoading(false);
             return;
           }
@@ -289,5 +297,7 @@ const CreateGroup = () => {
     </div>
   );
 };
+
+
 
 export default CreateGroup;

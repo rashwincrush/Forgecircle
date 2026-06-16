@@ -17,6 +17,10 @@ jest.mock(
   { virtual: true }
 );
 
+jest.mock('../../../../hooks/usePayments', () => ({
+  useFeatureFlags: () => ({ data: { mentorship_enabled: true }, isLoading: false }),
+}));
+
 jest.mock('../../../../utils/supabase', () => ({
   supabase: {
     from: (table) => ({

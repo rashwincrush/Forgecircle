@@ -1,5 +1,5 @@
 /**
- * Support Queue — Production-Level Mock Data
+ * Bugs & Issues Tracker — Production-Level Mock Data
  * Returns realistic ticket data for localhost development.
  * Activated automatically when admin_list_support_tickets RPC is unavailable.
  */

@@ -68,8 +68,8 @@ test.describe('Help & Feedback OS — Full Lifecycle Smoke', () => {
 
     await logout(page);
 
-    // ── 5. Admin: Access Support Queue ─────────────────────────────────────
-    await loginAs(page, 'admin');
+    // ── 5. Super Admin: Access Bugs & Issues Tracker ─────────────────────────
+    await loginAs(page, 'superAdmin');
     await page.waitForLoadState('networkidle');
 
     await page.goto('http://localhost:3000/admin/support');
@@ -78,7 +78,7 @@ test.describe('Help & Feedback OS — Full Lifecycle Smoke', () => {
     const queueHeading = page.locator(SUPPORT_SELECTORS.adminQueueHeading).first();
     await expect(queueHeading).toBeVisible({ timeout: 5000 });
 
-    // Verify queue has refresh button
+    // Verify tracker has refresh button
     const refreshBtn = page.locator(SUPPORT_SELECTORS.refreshButton).first();
     await expect(refreshBtn).toBeVisible({ timeout: 3000 });
   });

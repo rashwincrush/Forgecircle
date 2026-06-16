@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { MagnifyingGlassIcon, FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const ROLE_OPTIONS = [
@@ -133,3 +134,10 @@ export default function UserFiltersBar({
     </div>
   );
 }
+
+UserFiltersBar.propTypes = {
+  search: PropTypes.string,
+  onSearchChange: PropTypes.func,
+  filters: PropTypes.object,
+  onFiltersChange: PropTypes.func,
+};

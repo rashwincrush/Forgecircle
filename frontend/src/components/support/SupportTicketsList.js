@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { useMySupportTickets } from '../../hooks/useSupportTickets';
 import logger from '../../utils/logger';
 import dayjs from 'dayjs';
@@ -180,3 +181,8 @@ export default function SupportTicketsList({ onSelectTicket, onOpenReport }) {
     </div>
   );
 }
+
+SupportTicketsList.propTypes = {
+  onSelectTicket: PropTypes.func,
+  onOpenReport: PropTypes.func,
+};

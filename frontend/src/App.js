@@ -108,6 +108,7 @@ import NotificationSettings from './pages/Settings/NotificationSettings';
 
 // FADOS V4: New feature pages
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
+import { FeatureUnavailable } from './components/shared';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
@@ -187,22 +188,6 @@ function AppContent() {
     // All other roles (alumni, student, employer) see AlumniDashboard
     return <AlumniDashboard user={profile || user} />;
   };
-
-  // Fallback for disabled feature routes
-  const FeatureUnavailable = () => (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-ocean-50 to-ocean-100 p-6">
-      <div className="max-w-md w-full px-6 py-8 bg-white shadow-md rounded-lg text-center">
-        <h2 className="text-2xl font-bold text-gray-900">Feature Unavailable</h2>
-        <p className="mt-2 text-gray-600">This feature is currently disabled.</p>
-        <button
-          onClick={() => navigate('/dashboard', { replace: true })}
-          className="mt-6 inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ocean-500"
-        >
-          Return to Dashboard
-        </button>
-      </div>
-    </div>
-  );
 
   // Employer-restricted route notice
   const EmployerRestrictedNotice = ({ feature, redirectTo, redirectLabel }) => (
@@ -284,10 +269,10 @@ function AppContent() {
                 <ProtectedRoute requiredPermission="access:dashboard">{getDashboardComponent()}</ProtectedRoute>
               </RequireCompleteProfile>
             } />
-            <Route path="/profile" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><Profile user={profile || user} /></ProtectedRoute></RequireCompleteProfile>} />
+            <Route path="/profile" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
             {/* Security settings and password management */}
-            <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><Security /></ProtectedRoute>} />
-            <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><NotificationSettings /></ProtectedRoute>} />
+            <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
+            <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
             {/* Allow password update page for logged-in users too (e.g., via header button) */}
             <Route path="/update-password" element={<UpdatePassword />} />
             <Route path="/companies/:id" element={<PublicCompanyProfile />} />
@@ -300,7 +285,6 @@ function AppContent() {
                 <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/:id/feedback" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
               </>
             )}
@@ -370,8 +354,6 @@ function AppContent() {
             {!isEnabled('directory_enabled') && (
               <Route path="/directory/*" element={<FeatureUnavailable />} />
             )}
-
-            <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
 
             {/* Mentorship Module - Canonical UUX-∞ Atomic Structure */}
             {isEnabled('mentorship_enabled') && (
@@ -477,7 +459,7 @@ function AppContent() {
             )}
             {/* Notifications route */}
             {isEnabled('notifications_enabled') && (
-              <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><NotificationsPage /></ProtectedRoute></RequireCompleteProfile>} />
+              <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationsPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
             )}
             {!isEnabled('notifications_enabled') && (
               <Route path="/notifications" element={<FeatureUnavailable />} />
@@ -485,29 +467,29 @@ function AppContent() {
             {/* Admin Console routes */}
             {isEnabled('admin_console_enabled') && (
               <>
-                <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><Analytics /></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminUsersPage /></ProtectedRoute>} />
-                <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ActivityLogs /></ProtectedRoute>} />
-                <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSettings /></ProtectedRoute>} />
-                <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CSVImportExport /></ProtectedRoute>} />
-                <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataTools /></ProtectedRoute>} />
-                <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventFeedbackReport /></ProtectedRoute>} />
-                <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminMentorApprovals /></ProtectedRoute>} />
-                <Route path="/admin/verify" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><DataVerificationDashboard /></ProtectedRoute>} />
-                <Route path="/admin/groups" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGroupsPage /></ProtectedRoute>} />
-                <Route path="/admin/email-templates" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateManager /></ProtectedRoute>} />
-                <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
-                <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EmailTemplateEditor /></ProtectedRoute>} />
-                <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><PaymentVerificationQueue /></ProtectedRoute>} />
-                <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><CampaignReviewQueue /></ProtectedRoute>} />
+                <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminUsersPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><ActivityLogs /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSettings /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><CSVImportExport /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><DataTools /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/verify" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/groups" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/email-templates" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><PaymentVerificationQueue /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
-                <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminAlumniGivingPage /></ProtectedRoute>} />
-                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminMessagingPage /></ProtectedRoute>} />
-                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><FeedbackReport /></ProtectedRoute>} />
-                <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/support" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSupportQueue /></ProtectedRoute>} />
-                <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminSupportTicketDetail /></ProtectedRoute>} />
-                <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminNewsPage /></ProtectedRoute>} />
+                <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminMessagingPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><ErrorBoundary><FeedbackReport /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminNewsPage /></ErrorBoundary></ProtectedRoute>} />
               </>
             )}
             {!isEnabled('admin_console_enabled') && (

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, EnvelopeIcon, MapPinIcon, BriefcaseIcon, ShieldCheckIcon, ClockIcon, EyeIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
@@ -294,3 +295,9 @@ const ImpersonateButton = ({ targetUserId, targetUserName, onClose }) => {
 };
 
 export default UserDetailsModal;
+
+UserDetailsModal.propTypes = {
+  user: PropTypes.object,
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+};

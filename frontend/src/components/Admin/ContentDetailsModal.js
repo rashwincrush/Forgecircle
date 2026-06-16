@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, CalendarIcon, UserCircleIcon, BriefcaseIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 import { formatDate } from '../../utils/dateUtils';
@@ -160,3 +161,9 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
 };
 
 export default ContentDetailsModal;
+
+ContentDetailsModal.propTypes = {
+  item: PropTypes.object,
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+};

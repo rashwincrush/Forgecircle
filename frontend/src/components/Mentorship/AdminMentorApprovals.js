@@ -5,11 +5,11 @@ import {
   ShieldCheck, GraduationCap, Clock, MapPin, Briefcase,
   CheckCircle, XCircle, Loader2, AlertCircle, Inbox,
   ChevronLeft, Award, Users, BookOpen, Timer, Star,
-  Search, ChevronRight, FileCheck, ListChecks,
+  Search, ChevronRight, FileCheck, ListChecks, Square, CheckSquare,
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { adminUpdateMentorStatus } from '../../services/adminMentorship';
+import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk } from '../../services/adminMentorship';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 
@@ -76,7 +76,7 @@ function Avatar({ src, alt, size = 40 }) {
   );
 }
 
-function RejectionReasonModal({ open, userName, onConfirm, onCancel, isLoading }) {
+function RejectionReasonModal({ open, userName, onConfirm, onCancel, isLoading, title }) {
   const modalRef = React.useRef(null);
   const textareaRef = React.useRef(null);
   const [reason, setReason] = React.useState('');
@@ -123,9 +123,9 @@ function RejectionReasonModal({ open, userName, onConfirm, onCancel, isLoading }
          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
          role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-        <h3 id={titleId} className="text-lg font-semibold text-gray-900">Reject mentor application</h3>
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900">{title || 'Reject mentor application'}</h3>
         <p className="text-sm text-gray-600 mt-2">
-          {userName ? 'Please provide a reason for rejecting ' + userName + ' as a mentor. This helps applicants understand your decision.' : 'Please provide a rejection reason.'}
+          {userName ? 'Please provide a reason for rejecting ' + userName + '. This helps applicants understand your decision.' : 'Please provide a rejection reason.'}
         </p>
         <div className="mt-4">
           <label htmlFor="rejection-reason" className="block text-sm font-medium text-gray-700 mb-1">
@@ -246,7 +246,7 @@ function CheckItem({ label, ok, detail }) {
       {ok ? (
         <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
       ) : (
-        <XCircle className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+        <XCircle className="w-4 h-4 text-gray-500 mt-0.5 flex-shrink-0" />
       )}
       <div>
         <span className={ok ? 'text-gray-700' : 'text-gray-600'}>{label}</span>
@@ -274,7 +274,7 @@ function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onAppro
             ? 'bg-green-100 text-green-700 cursor-wait'
             : canApprove
             ? 'bg-green-700 text-white hover:bg-green-800 active:bg-green-900 shadow-sm'
-            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+            : 'bg-gray-100 text-gray-500 cursor-not-allowed'
           )}
       >
         {isApproving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
@@ -289,7 +289,7 @@ function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onAppro
             ? 'bg-red-50 text-red-700 cursor-wait'
             : canApprove
             ? 'bg-white text-red-600 border-gray-300 hover:bg-red-50 hover:border-red-200 active:bg-red-100'
-            : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+            : 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed'
           )}
       >
         {isRejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
@@ -312,6 +312,8 @@ const AdminMentorApprovals = () => {
   const [selectedId, setSelectedId] = useState(null);
   const [mutatingId, setMutatingId] = useState(null);
   const [confirmModal, setConfirmModal] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [bulkRejectOpen, setBulkRejectOpen] = useState(false);
 
   /* ---- data fetch ---- */
   const fetchPending = useCallback(async () => {
@@ -416,6 +418,117 @@ const AdminMentorApprovals = () => {
 
   const openConfirm = (type, userId, userName) => {
     setConfirmModal({ type, userId, userName });
+  };
+
+  /* ---- bulk selection ---- */
+  const applicantIds = useMemo(
+    () => new Set(filteredQueue.map((r) => r.applicant?.id).filter(Boolean)),
+    [filteredQueue]
+  );
+
+  const toggleSelect = (userId) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  };
+
+  const selectAll = () => {
+    setSelectedIds(new Set(applicantIds));
+  };
+
+  const clearSelection = () => {
+    setSelectedIds(new Set());
+  };
+
+  const isAllSelected = applicantIds.size > 0 && selectedIds.size === applicantIds.size;
+
+  const handleBulkApprove = async () => {
+    if (selectedIds.size === 0) return;
+    setMutatingId('bulk:approve');
+    try {
+      const results = await adminUpdateMentorStatusBulk(Array.from(selectedIds), 'approved');
+      const succeeded = results.filter((r) => r.success);
+      const failed = results.filter((r) => !r.success);
+      toast.success(`Approved ${succeeded.length} mentor${succeeded.length !== 1 ? 's' : ''}`);
+      if (failed.length > 0) {
+        toast.error(`${failed.length} failed: ${failed.map((f) => f.message).join(', ')}`);
+      }
+      setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
+      setSelectedIds(new Set());
+    } catch (e) {
+      logger.error('Bulk approve error:', e);
+      toast.error('Bulk approve failed: ' + (e?.message || 'Unknown error'));
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  const handleBulkReject = async (reason) => {
+    if (selectedIds.size === 0) return;
+    setBulkRejectOpen(false);
+    setMutatingId('bulk:reject');
+    try {
+      const results = await adminUpdateMentorStatusBulk(Array.from(selectedIds), 'rejected', reason);
+      const succeeded = results.filter((r) => r.success);
+      const failed = results.filter((r) => !r.success);
+      toast.success(`Rejected ${succeeded.length} mentor${succeeded.length !== 1 ? 's' : ''}`);
+      if (failed.length > 0) {
+        toast.error(`${failed.length} failed: ${failed.map((f) => f.message).join(', ')}`);
+      }
+      setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
+      setSelectedIds(new Set());
+    } catch (e) {
+      logger.error('Bulk reject error:', e);
+      toast.error('Bulk reject failed: ' + (e?.message || 'Unknown error'));
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  /* ---- csv export ---- */
+  const handleExportCSV = () => {
+    const rows = filteredQueue.map((item) => ({
+      Name: item.applicant?.full_name || '',
+      Email: item.applicant?.email || '',
+      Role: item.applicant?.role || '',
+      Job: item.applicant?.current_job_title || '',
+      Company: item.applicant?.company_name || '',
+      Location: item.applicant?.location || '',
+      'Grad Year': item.applicant?.graduation_year || '',
+      'Max Mentees': item.max_mentees || '',
+      'Hours/Month': item.mentoring_capacity_hours_per_month || '',
+      'Experience Years': item.mentoring_experience_years || '',
+      Expertise: (item.expertise || []).join(', '),
+      Statement: (item.mentoring_statement || '').replace(/\n/g, ' '),
+      'Applied At': item.created_at || '',
+    }));
+    if (rows.length === 0) {
+      toast.error('No data to export');
+      return;
+    }
+    const headers = Object.keys(rows[0]);
+    const csv = [
+      headers.join(','),
+      ...rows.map((r) =>
+        headers.map((h) => {
+          const val = r[h] || '';
+          const escaped = String(val).replace(/"/g, '""');
+          return `"${escaped}"`;
+        }).join(',')
+      ),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `mentor-applicants-${activeTab}-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href);
+    toast.success(`Exported ${rows.length} applicants to CSV`);
   };
 
   /* ---- loading skeleton ---- */
@@ -539,7 +652,7 @@ const AdminMentorApprovals = () => {
 
           <div className="flex items-center gap-2 flex-1 sm:justify-end">
             <div className="relative flex-1 sm:flex-initial sm:w-64">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
                 type="text"
                 placeholder="Search name, email, company..."
@@ -550,7 +663,7 @@ const AdminMentorApprovals = () => {
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 text-xs"
                 >
                   Clear
                 </button>
@@ -569,11 +682,58 @@ const AdminMentorApprovals = () => {
           </div>
         </div>
 
-        {/* Showing count */}
-        <p className="text-xs text-gray-500 mb-3 px-1">
-          Showing {filteredQueue.length} {activeTab} application{filteredQueue.length !== 1 ? 's' : ''}
-          {searchQuery && ' matching "' + searchQuery + '"'}
-        </p>
+        {/* Showing count + Bulk bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 px-1">
+          <p className="text-xs text-gray-500">
+            Showing {filteredQueue.length} {activeTab} application{filteredQueue.length !== 1 ? 's' : ''}
+            {searchQuery && ' matching "' + searchQuery + '"'}
+          </p>
+          <div className="flex items-center gap-2">
+            {filteredQueue.length > 0 && (
+              <button
+                onClick={handleExportCSV}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ocean-600 hover:text-ocean-800"
+                title="Export to CSV"
+              >
+                <FileCheck className="w-4 h-4" />
+                Export CSV
+              </button>
+            )}
+            {filteredQueue.length > 0 && (
+              <>
+                <button
+                  onClick={isAllSelected ? clearSelection : selectAll}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900"
+                >
+                  {isAllSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                  {isAllSelected ? 'Deselect all' : 'Select all'}
+                </button>
+                {selectedIds.size > 0 && (
+                  <>
+                    <span className="text-xs text-gray-400">|</span>
+                    <span className="text-xs font-medium text-ocean-700">{selectedIds.size} selected</span>
+                    <button
+                      onClick={handleBulkApprove}
+                      disabled={mutatingId !== null}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-green-600 hover:bg-green-700 text-white disabled:opacity-50"
+                    >
+                      {mutatingId === 'bulk:approve' && <Loader2 className="w-3 h-3 animate-spin" />}
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => setBulkRejectOpen(true)}
+                      disabled={mutatingId !== null}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-red-600 hover:bg-red-700 text-white disabled:opacity-50"
+                    >
+                      {mutatingId === 'bulk:reject' && <Loader2 className="w-3 h-3 animate-spin" />}
+                      Reject
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </div>
 
         {/* Empty state */}
         {filteredQueue.length === 0 ? (
@@ -611,11 +771,11 @@ const AdminMentorApprovals = () => {
                 const isSelected = selectedRecord?.id === row.id;
                 const isProcessing = mutatingId !== null;
 
+                const isRowSelected = selectedIds.has(a.id);
+
                 return (
-                  <button
+                  <div
                     key={row.id}
-                    onClick={() => setSelectedId(row.id)}
-                    disabled={isProcessing}
                     className={'group w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all relative overflow-hidden ' +
                       (isSelected
                         ? 'border-ocean-300 bg-white shadow-sm ring-1 ring-ocean-200/50'
@@ -625,8 +785,31 @@ const AdminMentorApprovals = () => {
                   >
                     {/* Selected accent bar */}
                     {isSelected && (
-                      <div className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ocean-400" />
+                      <div className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ocean-600" />
                     )}
+                    {/* Bulk checkbox */}
+                    <div className="pt-1 flex-shrink-0">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSelect(a.id);
+                        }}
+                        className="p-1 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-ocean-500"
+                        aria-label={isRowSelected ? 'Deselect ' + name : 'Select ' + name}
+                      >
+                        {isRowSelected ? (
+                          <CheckSquare className="w-4 h-4 text-ocean-600" />
+                        ) : (
+                          <Square className="w-4 h-4 text-gray-400" />
+                        )}
+                      </button>
+                    </div>
+                    {/* Row click area */}
+                    <button
+                      onClick={() => setSelectedId(row.id)}
+                      disabled={isProcessing}
+                      className="flex-1 min-w-0 flex items-start gap-3 text-left bg-transparent border-none p-0 cursor-pointer disabled:cursor-not-allowed"
+                    >
                     <div className={isSelected ? 'pl-1' : ''}>
                       <Avatar src={a.avatar_url} alt={name} size={40} />
                     </div>
@@ -668,8 +851,9 @@ const AdminMentorApprovals = () => {
                         </div>
                       )}
                     </div>
-                    <ChevronRight className={'w-4 h-4 flex-shrink-0 mt-2 transition-colors ' + (isSelected ? 'text-ocean-400' : 'text-gray-400 group-hover:text-gray-500')} />
+                    <ChevronRight className={'w-4 h-4 flex-shrink-0 mt-2 transition-colors ' + (isSelected ? 'text-ocean-600' : 'text-gray-500 group-hover:text-gray-500')} />
                   </button>
+                  </div>
                 );
               })}
             </div>
@@ -790,7 +974,7 @@ const AdminMentorApprovals = () => {
                           {(selectedRecord.applicant?.current_job_title || selectedRecord.applicant?.company_name) && (
                             <div className="flex items-start gap-3">
                               <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
-                                <Briefcase className="w-4 h-4 text-gray-400" />
+                                <Briefcase className="w-4 h-4 text-gray-500" />
                               </div>
                               <div>
                                 <p className="font-medium text-gray-800">{selectedRecord.applicant?.current_job_title || '—'}</p>
@@ -803,7 +987,7 @@ const AdminMentorApprovals = () => {
                           {selectedRecord.applicant?.location && (
                             <div className="flex items-start gap-3">
                               <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
-                                <MapPin className="w-4 h-4 text-gray-400" />
+                                <MapPin className="w-4 h-4 text-gray-500" />
                               </div>
                               <p className="text-gray-700 mt-1.5">{selectedRecord.applicant.location}</p>
                             </div>
@@ -811,7 +995,7 @@ const AdminMentorApprovals = () => {
                           {selectedRecord.applicant?.graduation_year && (
                             <div className="flex items-start gap-3">
                               <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
-                                <Award className="w-4 h-4 text-gray-400" />
+                                <Award className="w-4 h-4 text-gray-500" />
                               </div>
                               <div>
                                 <p className="text-gray-700 mt-1.5">Class of {selectedRecord.applicant.graduation_year}</p>
@@ -879,21 +1063,21 @@ const AdminMentorApprovals = () => {
                         })()}>
                           {selectedRecord.mentoring_experience_years !== null && (
                             <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
-                              <BookOpen className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <BookOpen className="w-5 h-5 text-ocean-600 mx-auto mb-1.5" />
                               <p className="text-xl font-bold text-gray-800">{selectedRecord.mentoring_experience_years}</p>
                               <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Years</p>
                             </div>
                           )}
                           {selectedRecord.max_mentees !== null && (
                             <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
-                              <Users className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <Users className="w-5 h-5 text-ocean-600 mx-auto mb-1.5" />
                               <p className="text-xl font-bold text-gray-800">{selectedRecord.max_mentees}</p>
                               <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Max mentees</p>
                             </div>
                           )}
                           {selectedRecord.mentoring_capacity_hours_per_month !== null && (
                             <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
-                              <Timer className="w-5 h-5 text-ocean-400 mx-auto mb-1.5" />
+                              <Timer className="w-5 h-5 text-ocean-600 mx-auto mb-1.5" />
                               <p className="text-xl font-bold text-gray-800">{selectedRecord.mentoring_capacity_hours_per_month}</p>
                               <p className="text-[11px] text-gray-500 font-medium uppercase tracking-wide mt-0.5">Hrs/mo</p>
                             </div>
@@ -962,6 +1146,14 @@ const AdminMentorApprovals = () => {
           onCancel={() => setConfirmModal(null)}
           isLoading={mutatingId !== null}
         />
+        <RejectionReasonModal
+          open={bulkRejectOpen}
+          userName={selectedIds.size + ' mentor application' + (selectedIds.size !== 1 ? 's' : '')}
+          title="Bulk reject mentor applications"
+          onConfirm={handleBulkReject}
+          onCancel={() => setBulkRejectOpen(false)}
+          isLoading={mutatingId !== null}
+        />
       </div>
     </div>
   );
@@ -1006,6 +1198,7 @@ RejectionReasonModal.propTypes = {
   onConfirm: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
   isLoading: PropTypes.bool,
+  title: PropTypes.string,
 };
 
 AdminMentorApprovals.propTypes = {};

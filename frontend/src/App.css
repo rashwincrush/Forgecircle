@@ -72,22 +72,22 @@
   box-shadow: 0 4px 12px 0 rgba(14, 165, 233, 0.15);
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar — transparent for clean look */
 ::-webkit-scrollbar {
   width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--ocean-50);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--ocean-300);
+  background: transparent;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ocean-400);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 /* Button Styles */
@@ -134,8 +134,8 @@
   font-weight: 600;
 }
 
-/* Optional: tiny accent dot on the left for active items */
-.nav-active::before {
+/* Optional: tiny accent dot on the left for active items — disabled per design request */
+/* .nav-active::before {
   content: '';
   position: absolute;
   left: 0;
@@ -145,7 +145,7 @@
   height: 16px;
   background: var(--ocean-500);
   border-radius: 0 4px 4px 0;
-}
+} */
 
 /* Form Styles */
 .form-input {

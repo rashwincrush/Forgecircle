@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 
 export default function SupportLauncher({ onClick, isOpen, unreadCount = 0 }) {
@@ -23,3 +24,9 @@ export default function SupportLauncher({ onClick, isOpen, unreadCount = 0 }) {
     </button>
   );
 }
+
+SupportLauncher.propTypes = {
+  onClick: PropTypes.func.isRequired,
+  isOpen: PropTypes.bool.isRequired,
+  unreadCount: PropTypes.number,
+};

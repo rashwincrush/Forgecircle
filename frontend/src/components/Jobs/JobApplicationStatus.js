@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { Link } from 'react-router-dom';
 import logger from '../../utils/logger';
@@ -30,8 +31,7 @@ const getResumePathFromValue = (value) => {
 
 const JobApplicationStatus = () => {
   const { user } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const offerLettersEnabled = featureFlags?.offer_letters === true;
+  const offerLettersEnabled = useFeatureFlag('offer_letters_enabled');
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

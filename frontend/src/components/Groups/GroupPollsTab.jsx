@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
+import { captureException, captureMessage } from '../../utils/sentry';
+import { trackGroupEvent } from '../../utils/groupAnalytics';
 import {
   BarChart3, Plus, X, Check, Loader2, Lock, Clock,
   Vote, Trash2
@@ -55,6 +58,9 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
   }, [fetchPolls, isMember, isAdmin, isModerator]);
 
   const handleVote = async (pollId, optionId) => {
+    // Debounce: prevent double-submit while request in flight
+    if (votingPollId === pollId) return;
+
     setVotingPollId(pollId);
     try {
       const { error } = await supabase.from('group_poll_votes').insert({
@@ -64,13 +70,24 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
       });
       if (error) {
         if (error.code === '23505') {
+          captureMessage('User attempted duplicate poll vote', 'warning', {
+            component: 'GroupPollsTab',
+            action: 'vote',
+            extra: { pollId, optionId, userId: user?.id },
+          });
           toast.error('You already voted in this poll');
         } else throw error;
       } else {
         toast.success('Vote recorded');
+        trackGroupEvent('poll_voted', { pollId, groupId });
         fetchPolls();
       }
     } catch (err) {
+      captureException(err, {
+        component: 'GroupPollsTab',
+        action: 'vote',
+        extra: { pollId, optionId, userId: user?.id },
+      });
       toast.error(err.message || 'Failed to vote');
     } finally {
       setVotingPollId(null);
@@ -84,6 +101,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
       toast.success('Poll closed');
       fetchPolls();
     } catch (err) {
+      captureException(err, { component: 'GroupPollsTab', action: 'close_poll', extra: { pollId, groupId } });
       toast.error('Failed to close poll');
     }
   };
@@ -102,6 +120,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
       toast.success('Poll deleted');
       fetchPolls();
     } catch (err) {
+      captureException(err, { component: 'GroupPollsTab', action: 'delete_poll', extra: { pollId: pollToDelete, groupId } });
       toast.error('Failed to delete');
     } finally {
       setDeleteLoading(false);
@@ -370,3 +389,27 @@ function CreatePollForm({ groupId, userId, onSuccess, onCancel }) {
     </form>
   );
 }
+
+GroupPollsTab.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  isMember: PropTypes.bool,
+  isAdmin: PropTypes.bool,
+  isModerator: PropTypes.bool,
+};
+
+PollCard.propTypes = {
+  poll: PropTypes.object.isRequired,
+  userId: PropTypes.string,
+  isAdmin: PropTypes.bool,
+  onVote: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  voting: PropTypes.bool,
+};
+
+CreatePollForm.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  userId: PropTypes.string,
+  onSuccess: PropTypes.func.isRequired,
+  onCancel: PropTypes.func.isRequired,
+};

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { XMarkIcon, CalendarIcon, ClockIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { generateAllCalendarLinks } from '../../utils/googleCalendarLinkGenerator';
@@ -20,7 +20,9 @@ export default function ScheduleVideoSessionModal({
   initialDate = null,
   initialStartTime = null,
   initialEndTime = null,
+  timezone = null,
 }) {
+  const userTimezone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const [loading, setLoading] = useState(false);
   const [scheduledTime, setScheduledTime] = useState({
     date: initialDate || '',
@@ -65,7 +67,7 @@ export default function ScheduleVideoSessionModal({
         startTime: startDateTime.toISOString(),
         endTime: endDateTime.toISOString(),
         videoMeetingLink: meetingLink,
-        timezone: 'Asia/Kolkata',
+        timezone: userTimezone,
       });
 
       setCalendarLinks(links);
@@ -76,7 +78,7 @@ export default function ScheduleVideoSessionModal({
         p_mentorship_request_id: mentorshipRequestId,
         p_scheduled_start_time: startDateTime.toISOString(),
         p_scheduled_end_time: endDateTime.toISOString(),
-        p_timezone: 'Asia/Kolkata',
+        p_timezone: userTimezone,
         p_meeting_url: meetingLink,
         p_session_notes: null,
         p_duration_minutes: durationMinutes,
@@ -154,6 +156,7 @@ export default function ScheduleVideoSessionModal({
               onChange={(e) => setScheduledTime({ ...scheduledTime, date: e.target.value })}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
+            <p className="text-xs text-slate-500 mt-1">Timezone: {userTimezone}</p>
           </div>
 
           {/* Start Time */}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import logger from '../../utils/logger';
 
 const STAT_CARDS = [
@@ -75,18 +76,13 @@ const STAT_CARDS = [
   },
 ];
 
-const TYPE_STYLES = {
-  positive: { bg: 'bg-green-50', border: 'border-green-200', icon: '✅', text: 'text-green-800' },
-  warning:  { bg: 'bg-amber-50',  border: 'border-amber-200',  icon: '⚠️', text: 'text-amber-800'  },
-  insight:  { bg: 'bg-blue-50',   border: 'border-blue-200',   icon: '💡', text: 'text-blue-800'   },
-};
-
 export default function AdminNarrativeCard() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [narrative, setNarrative] = useState(null);
   const [narrativeState, setNarrativeState] = useState('idle'); // idle | loading | done | error
+  const isAiEnabled = useFeatureFlag('ai_features_enabled');
 
   // Fetch stats directly from Supabase (always available, no rate limit)
   useEffect(() => {
@@ -96,10 +92,10 @@ export default function AdminNarrativeCard() {
 
   // Fetch AI narrative separately (optional, can fail)
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !isAiEnabled) return;
     fetchNarrative();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]); // intentionally omitting fetchNarrative — defined in component body, stable
+  }, [user?.id, isAiEnabled]); // intentionally omitting fetchNarrative — defined in component body, stable
 
   const fetchStats = async () => {
     setStatsLoading(true);
@@ -118,7 +114,7 @@ export default function AdminNarrativeCard() {
       ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('is_approved', false).eq('is_deleted', false),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
         supabase.from('jobs').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending'),
         supabase.from('events').select('*', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthAhead),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
@@ -209,61 +205,63 @@ export default function AdminNarrativeCard() {
         </div>
       ) : null}
 
-      {/* AI narrative sections (optional — shown if available) */}
-      {narrativeState === 'loading' && (
-        <div className="animate-pulse space-y-2">
-          <div className="h-10 bg-gray-200 rounded w-full" />
-          <div className="h-10 bg-gray-200 rounded w-full" />
-        </div>
-      )}
-
-      {narrativeState === 'error' && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-          <p className="text-sm text-gray-500">AI briefing unavailable. Stats above are real-time.</p>
-          <button
-            onClick={fetchNarrative}
-            className="text-xs text-indigo-600 hover:text-indigo-800 underline mt-1"
-          >
-            Retry AI briefing
-          </button>
-        </div>
-      )}
-
-      {narrativeState === 'done' && Array.isArray(narrative.sections) && narrative.sections.length > 0 && (
+      {/* Briefing banners — generated client-side from real stats so numbers always match the cards above */}
+      {!statsLoading && stats && (
         <div className="space-y-2">
-          {narrative.sections.map((section, i) => {
-            const style = TYPE_STYLES[section.type] || TYPE_STYLES.insight;
-            return (
-              <div
-                key={i}
-                className={`rounded-lg border ${style.border} ${style.bg} px-4 py-3 flex items-start gap-3`}
-              >
-                <span className="text-base mt-0.5">{style.icon}</span>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm ${style.text}`}>{section.text}</p>
-                  {section.cta && section.ctaLink && (
-                    <Link
-                      to={section.ctaLink}
-                      className="inline-block mt-1 text-xs font-medium text-indigo-600 hover:underline"
-                    >
-                      {section.cta} →
-                    </Link>
-                  )}
-                </div>
+          {stats.newThisWeek > 0 && (
+            <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 flex items-start gap-3">
+              <span className="text-base mt-0.5">✅</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-green-800">
+                  <strong>{stats.newThisWeek}</strong> new {stats.newThisWeek === 1 ? 'user' : 'users'} this week!
+                </p>
+                <Link to="/admin/users" className="inline-block mt-1 text-xs font-medium text-indigo-600 hover:underline">
+                  Review registrations →
+                </Link>
               </div>
-            );
-          })}
+            </div>
+          )}
+          {stats.pendingJobs > 0 && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 flex items-start gap-3">
+              <span className="text-base mt-0.5">⚠️</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-amber-800">
+                  <strong>{stats.pendingJobs}</strong> pending {stats.pendingJobs === 1 ? 'job' : 'jobs'} need approval
+                </p>
+                <Link to="/admin/settings?tab=content&type=jobs&status=pending" className="inline-block mt-1 text-xs font-medium text-indigo-600 hover:underline">
+                  Review and approve →
+                </Link>
+              </div>
+            </div>
+          )}
+          {stats.pendingUsers > 0 && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 flex items-start gap-3">
+              <span className="text-base mt-0.5">💡</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-blue-800">
+                  <strong>{stats.pendingUsers}</strong> pending {stats.pendingUsers === 1 ? 'user' : 'users'} need review
+                </p>
+                <Link to="/admin/users?status=pending" className="inline-block mt-1 text-xs font-medium text-indigo-600 hover:underline">
+                  View all →
+                </Link>
+              </div>
+            </div>
+          )}
+          {stats.pendingUsers === 0 && stats.pendingJobs === 0 && stats.newThisWeek === 0 && (
+            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+              <p className="text-sm text-gray-500">All caught up! Nothing needs your attention right now.</p>
+            </div>
+          )}
         </div>
       )}
 
-      {narrativeState === 'done' && (
-        <button
-          onClick={fetchNarrative}
-          className="text-xs text-gray-400 hover:text-gray-600 underline flex items-center gap-1"
-        >
-          Refresh briefing
-        </button>
+      {/* AI greeting source indicator */}
+      {narrativeState === 'error' && (
+        <div className="text-xs text-gray-400">
+          AI greeting unavailable. Showing default greeting.
+        </div>
       )}
     </div>
   );
 }
+

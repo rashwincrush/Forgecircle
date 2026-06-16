@@ -6,6 +6,7 @@ import { getMyMentorProfile, upsertMentor, updateMentorProfile } from '../../ser
 import logger from '../../utils/logger';
 import { useNotification } from '../common/NotificationCenter';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext';
+import { useBeforeUnload } from '../../hooks/useBeforeUnload';
 import {
   XMarkIcon,
   InformationCircleIcon,
@@ -40,6 +41,9 @@ const MentorRegistrationForm = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
+  const [isDirty, setIsDirty] = useState(false);
+
+  useBeforeUnload(isDirty);
 
   const hasFetchedRef = useRef(false);
 
@@ -106,6 +110,7 @@ const MentorRegistrationForm = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setIsDirty(true);
   };
 
   const handleTagChange = (e) => {
@@ -204,6 +209,7 @@ const MentorRegistrationForm = () => {
         if (data?.status) {
           setExistingMentorStatus(data.status);
         }
+        setIsDirty(false);
         setTimeout(() => navigate('/mentorship/me'), 800);
       }
     } finally {
@@ -439,6 +445,7 @@ const MentorRegistrationForm = () => {
                     <input
                       type="number"
                       min="0"
+                      max="168"
                       name="mentoring_capacity_hours_per_month"
                       id="mentoring_capacity_hours_per_month"
                       value={formData.mentoring_capacity_hours_per_month}
@@ -455,6 +462,7 @@ const MentorRegistrationForm = () => {
                     <input
                       type="number"
                       min="1"
+                      max="50"
                       name="max_mentees"
                       id="max_mentees"
                       value={formData.max_mentees}
@@ -571,6 +579,7 @@ const MentorRegistrationForm = () => {
                       name="mentoring_statement"
                       id="mentoring_statement"
                       rows="4"
+                      maxLength={1000}
                       value={formData.mentoring_statement}
                       onChange={handleChange}
                       required
@@ -589,6 +598,7 @@ const MentorRegistrationForm = () => {
                       name="mentoring_experience_description"
                       id="mentoring_experience_description"
                       rows="4"
+                      maxLength={2000}
                       value={formData.mentoring_experience_description}
                       onChange={handleChange}
                       className="form-input"

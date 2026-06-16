@@ -83,3 +83,9 @@ export {
   DeleteConfirmationDialog,
   LeaveConfirmationDialog,
 } from './ConfirmationDialog';
+
+// Feature Unavailable fallback
+export { default as FeatureUnavailable } from './FeatureUnavailable';
+
+// Error Boundary
+export { ErrorBoundary } from './ErrorBoundary';

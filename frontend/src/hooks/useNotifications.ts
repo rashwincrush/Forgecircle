@@ -75,7 +75,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
     staleTime: 10_000, // Consider data fresh for 10s
   });
 
-  const all = (query.data || []) as BellNotification[];
+  const all = useMemo(() => (query.data || []) as BellNotification[], [query.data]);
 
   // Server-side filtering by is_read is now handled in fetchNotifications via RPC
   // Only apply type filter in memory
@@ -310,7 +310,7 @@ export function useAdminNotifications(options: UseAdminNotificationsOptions = {}
     staleTime: 10_000,
   });
 
-  const all = (query.data || []) as AdminNotification[];
+  const all = useMemo(() => (query.data || []) as AdminNotification[], [query.data]);
 
   // Apply tab filter
   const items = useMemo(() => {
@@ -436,7 +436,7 @@ export function useAdminUnreadCount() {
         supabase.removeChannel(subRef.current);
       }
     };
-  }, [user?.id, isAdmin, qc]);
+  }, [user, isAdmin, qc]);
 
   return {
     count: query.data || 0,

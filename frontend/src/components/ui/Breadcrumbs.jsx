@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 /**
@@ -8,45 +8,31 @@ import { cn } from '../../lib/utils';
  *
  * @param {Array<{label: string, href?: string}>} items - Breadcrumb segments
  * @param {string} className - Additional classes
- * @param {boolean} showHome - Show home icon as first item
  */
-export function Breadcrumbs({ items = [], className, showHome = true }) {
+export function Breadcrumbs({ items = [], className }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className={cn('py-3', className)}>
-      <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
-        {showHome && (
-          <li className="flex items-center">
-            <Link
-              to="/dashboard"
-              className="flex items-center hover:text-ocean-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 rounded"
-              aria-label="Home"
-            >
-              <Home className="w-4 h-4" />
-            </Link>
-            <ChevronRight className="w-4 h-4 mx-1 text-gray-400" aria-hidden="true" />
-          </li>
-        )}
+    <nav aria-label="Breadcrumb" className={cn('py-2', className)}>
+      <ol className="flex flex-wrap items-center text-sm">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
             <li key={index} className="flex items-center">
+              {index > 0 && (
+                <ChevronRight className="w-4 h-4 mx-1.5 text-gray-300" strokeWidth={1.5} aria-hidden="true" />
+              )}
               {item.href && !isLast ? (
-                <>
-                  <Link
-                    to={item.href}
-                    className="hover:text-ocean-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 rounded px-1"
-                  >
-                    {item.label}
-                  </Link>
-                  <ChevronRight className="w-4 h-4 mx-1 text-gray-400" aria-hidden="true" />
-                </>
+                <Link
+                  to={item.href}
+                  className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                >
+                  {item.label}
+                </Link>
               ) : (
                 <span
                   className={cn(
-                    'font-medium',
-                    isLast ? 'text-gray-900' : 'text-gray-500'
+                    isLast ? 'font-semibold text-gray-900' : 'font-medium text-gray-600'
                   )}
                   aria-current={isLast ? 'page' : undefined}
                 >

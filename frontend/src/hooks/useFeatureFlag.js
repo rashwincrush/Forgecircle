@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useFeatureFlags } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
+import logger from '../utils/logger';
 
 /**
  * Tier gates for plan-aware feature flags.
  * Maps flag names to arrays of allowed plans.
  * Admin/super_admin bypass plan checks.
  */
-const TIER_GATES = {
+export const TIER_GATES = {
   // Alumni Giving — Enterprise or Giving Pack add-on
   alumni_giving_enabled: ['plus', 'enterprise', 'employer_pro'],
   alumni_giving_mock_mode_enabled: ['enterprise'],
@@ -15,6 +16,7 @@ const TIER_GATES = {
   alumni_giving_audit_siem_export_enabled: ['enterprise'],
   alumni_giving_recurring_enabled: ['enterprise'],
   alumni_giving_white_label_enabled: ['enterprise'],
+  alumni_giving_leaderboard_enabled: [], // Available to all tiers when giving is enabled
 
   // Directory
   directory_advanced_filters_enabled: ['plus', 'enterprise', 'employer_pro'],
@@ -22,6 +24,7 @@ const TIER_GATES = {
 
   // Mentorship
   mentorship_enabled: ['plus', 'enterprise', 'employer_pro'],
+  mentorship_scheduling: ['plus', 'enterprise', 'employer_pro'],
   mentor_match_ai_enabled: ['enterprise'],
 
   // Messaging
@@ -32,12 +35,16 @@ const TIER_GATES = {
 
   // Events
   event_payments_enabled: ['plus', 'enterprise', 'employer_pro'],
+  event_rsvps_enabled: ['plus', 'enterprise', 'employer_pro'],
   events_early_access_enabled: ['plus', 'enterprise', 'employer_pro'],
   event_waitlist_enabled: ['plus', 'enterprise', 'employer_pro'],
   event_feedback_enabled: ['plus', 'enterprise', 'employer_pro'],
+  mock_payments_enabled: [], // Admin-only, no tier restriction
+  payments_mock_mode_enabled: [], // Admin-only, no tier restriction
 
   // Groups
   group_management_enabled: ['plus', 'enterprise', 'employer_pro'],
+  group_posts_enabled: ['plus', 'enterprise', 'employer_pro'],
   group_campaigns_enabled: ['enterprise'],
   alumni_only_groups_enabled: ['plus', 'enterprise', 'employer_pro'],
 
@@ -69,6 +76,9 @@ const TIER_GATES = {
 
   // News
   news_push_notifications_enabled: ['plus', 'enterprise', 'employer_pro'],
+
+  // Profile Settings
+  viewProfileAsPreview: ['plus', 'enterprise', 'employer_pro'],
 };
 
 /**
@@ -98,6 +108,12 @@ export function useFeatureFlag(flagName) {
 
     // Tier enforcement (admins bypass)
     if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+      // Telemetry: log tier-gate denial for product analytics
+      logger.metric('feature_flag_tier_denied', 1, {
+        flag: flagName,
+        user_plan: plan,
+        required_tiers: requiredTiers.join(','),
+      });
       return false;
     }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
@@ -48,8 +49,7 @@ const getResumePathFromValue = (value) => {
 
 const ApplicationTracking = () => {
   const { user, userRole } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const offerLettersEnabled = featureFlags?.offer_letters === true;
+  const offerLettersEnabled = useFeatureFlag('offer_letters_enabled');
   const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);

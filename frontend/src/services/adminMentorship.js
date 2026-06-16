@@ -21,3 +21,18 @@ export async function adminUpdateMentorStatus(userId, status, reason) {
   });
   if (error) throw error;
 }
+
+/**
+ * Bulk update mentor status for multiple users.
+ * Returns per-row results so the UI can show partial failures.
+ * RPC: admin_update_mentor_status_bulk(p_user_ids uuid[], p_status text, p_reason text)
+ */
+export async function adminUpdateMentorStatusBulk(userIds, status, reason) {
+  const { data, error } = await supabase.rpc('admin_update_mentor_status_bulk', {
+    p_user_ids: userIds,
+    p_status: status,
+    p_reason: reason ?? null,
+  });
+  if (error) throw error;
+  return data || [];
+}

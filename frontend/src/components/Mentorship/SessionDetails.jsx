@@ -30,7 +30,6 @@ import { toast } from 'react-hot-toast';
 
 const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) => {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [savingFeedback, setSavingFeedback] = useState(false);
 
@@ -111,7 +110,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
     try {
       const isMentor = user?.id === mentorshipRequest?.mentor_id;
 
-      const { data, error } = await supabase.rpc('update_session_feedback', {
+      const { error } = await supabase.rpc('update_session_feedback', {
         p_session_history_id: completedSession.id,
         p_mentor_feedback: isMentor ? feedback.mentorFeedback : null,
         p_mentor_rating: isMentor ? feedback.mentorRating : null,
@@ -417,7 +416,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={loading || savingFeedback || isCompleting}>
+        <Button onClick={onClose} disabled={savingFeedback || isCompleting}>
           Close
         </Button>
       </DialogActions>

@@ -31,6 +31,10 @@ const ContentApproval = () => {
   const [filter, setFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('pending');
   const [viewMode, setViewMode] = useState('list');
+  const [groupsPage, setGroupsPage] = useState(1);
+  /* eslint-disable-next-line no-unused-vars */
+  const [hasMoreGroups, setHasMoreGroups] = useState(false); // TODO: wire up Load More button
+  const GROUPS_PAGE_SIZE = 50;
 
   // Deep-link support: read ?type= and ?status= from URL on mount
   useEffect(() => {
@@ -76,9 +80,12 @@ const ContentApproval = () => {
       if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
       else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
       else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
-      const { data: groups, error: ge } = await gq.order('created_at', { ascending: false });
+      const { data: groups, error: ge } = await gq
+        .order('created_at', { ascending: false })
+        .range(0, GROUPS_PAGE_SIZE - 1);
       if (ge) throw ge;
       setPendingGroups((groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles })));
+      setHasMoreGroups((groups || []).length === GROUPS_PAGE_SIZE);
 
       let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, email)');
       if (statusFilter === 'pending') oc = oc.eq('status', 'pending');
@@ -94,6 +101,32 @@ const ContentApproval = () => {
   }, [statusFilter]);
 
   useEffect(() => { fetchPendingContent(); }, [fetchPendingContent]);
+
+  // Reset groups pagination when status filter changes
+  useEffect(() => { setGroupsPage(1); setHasMoreGroups(false); }, [statusFilter]);
+
+  /* eslint-disable-next-line no-unused-vars */
+  const loadMoreGroups = useCallback(async () => {
+    const nextPage = groupsPage + 1;
+    const offset = (nextPage - 1) * GROUPS_PAGE_SIZE;
+    try {
+      let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
+      if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
+      else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
+      else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
+      const { data: groups, error: ge } = await gq
+        .order('created_at', { ascending: false })
+        .range(offset, offset + GROUPS_PAGE_SIZE - 1);
+      if (ge) throw ge;
+      const mapped = (groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles }));
+      setPendingGroups(prev => [...prev, ...mapped]);
+      setHasMoreGroups(mapped.length === GROUPS_PAGE_SIZE);
+      setGroupsPage(nextPage);
+    } catch (err) {
+      logger.error('ContentApproval loadMoreGroups error:', err);
+      toast.error('Failed to load more groups');
+    }
+  }, [groupsPage, statusFilter]);
 
   const allContent = useMemo(() => [...pendingJobs, ...pendingEvents, ...pendingGroups, ...pendingOtherContent], [pendingJobs, pendingEvents, pendingGroups, pendingOtherContent]);
   const filteredContent = useMemo(() => filter === 'all' ? allContent : allContent.filter(i => i.content_type === filter), [allContent, filter]);
@@ -409,3 +442,4 @@ const ContentApproval = () => {
 };
 
 export default ContentApproval;
+

@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
@@ -34,23 +35,26 @@ const getResumePathFromValue = (value) => {
 const STATUS_MAP = {
   'Submitted': 'submitted',
   'Under review': 'under_review',
-  'Shortlisted': 'interviewing',
+  'Shortlisted': 'shortlisted',
+  'Interviewing': 'interviewing',
   'Offered': 'offered',
+  'Hired': 'hired',
   'Rejected': 'rejected',
+  'Withdrawn': 'withdrawn',
 };
 
-const CANONICAL_DB_VALUES = new Set(Object.values(STATUS_MAP));
+const CANONICAL_DB_VALUES = new Set([...Object.values(STATUS_MAP), 'reviewed', 'applied']);
 
 const DB_TO_LABEL = {
   'submitted': 'Submitted',
   'under_review': 'Under review',
   'reviewed': 'Under review',
-  'interviewing': 'Shortlisted',
+  'shortlisted': 'Shortlisted',
+  'interviewing': 'Interviewing',
   'offered': 'Offered',
+  'hired': 'Hired',
   'rejected': 'Rejected',
   'applied': 'Submitted',
-  'shortlisted': 'Shortlisted',
-  'hired': 'Offered',
   'withdrawn': 'Withdrawn',
 };
 
@@ -128,7 +132,7 @@ const ManageJobApplications = () => {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
-  const offerLettersEnabled = featureFlags?.offer_letters === true;
+  const offerLettersEnabled = useFeatureFlag('offer_letters_enabled');
   const [applications, setApplications] = useState([]);
   const [savingIds, setSavingIds] = useState(new Set());
   const [job, setJob] = useState(null);
@@ -638,7 +642,7 @@ const ManageJobApplications = () => {
   // Check if applicant is eligible for offer (shortlisted or interviewing)
   const canSendOffer = (status) => {
     const normalized = normalizeStatus(status);
-    return ['shortlisted', 'interviewing', 'reviewed'].includes(normalized);
+    return ['shortlisted', 'interviewing'].includes(normalized);
   };
 
   // Check if application is withdrawn
@@ -1267,10 +1271,13 @@ const ManageJobApplications = () => {
                                   <option value={app.status} disabled>{currentLabel} (legacy)</option>
                                 )}
                                 <option value="submitted">Submitted</option>
-                                <option value="reviewed">Under review</option>
-                                <option value="interviewing">Shortlisted</option>
+                                <option value="under_review">Under review</option>
+                                <option value="shortlisted">Shortlisted</option>
+                                <option value="interviewing">Interviewing</option>
                                 <option value="offered">Offered</option>
+                                <option value="hired">Hired</option>
                                 <option value="rejected">Rejected</option>
+                                <option value="withdrawn">Withdrawn</option>
                               </select>
                             );
                           })()}
@@ -1406,10 +1413,13 @@ const ManageJobApplications = () => {
                                     <option value={app.status} disabled>{currentLabel} (legacy)</option>
                                   )}
                                   <option value="submitted">Submitted</option>
-                                  <option value="reviewed">Under review</option>
-                                  <option value="interviewing">Shortlisted</option>
+                                  <option value="under_review">Under review</option>
+                                  <option value="shortlisted">Shortlisted</option>
+                                  <option value="interviewing">Interviewing</option>
                                   <option value="offered">Offered</option>
+                                  <option value="hired">Hired</option>
                                   <option value="rejected">Rejected</option>
+                                  <option value="withdrawn">Withdrawn</option>
                                 </select>
                               );
                             })()}

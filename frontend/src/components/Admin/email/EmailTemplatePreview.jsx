@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { XMarkIcon, DocumentTextIcon, CodeBracketIcon } from '@heroicons/react/24/outline';
 
 const SAMPLE_DATA = {
@@ -136,6 +137,13 @@ export default function EmailTemplatePreview({ subject, htmlContent, textContent
     </div>
   );
 }
+
+EmailTemplatePreview.propTypes = {
+  subject: PropTypes.string,
+  htmlContent: PropTypes.string,
+  textContent: PropTypes.string,
+  onClose: PropTypes.func,
+};
 
 function replaceVariables(template, data) {
   if (!template) return '';

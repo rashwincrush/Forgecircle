@@ -996,35 +996,32 @@ export const getMyGroupMembership = async (groupId) => {
 };
 
 // Fetch members for a group (role + profile), load on-demand for Members tab
-// PERFORMANCE: Reduced default limit, added lightweight count-only option
+// PERFORMANCE: Server-side pagination via RPC (fixes client-side slicing of full result set)
 export const fetchGroupMembers = async (groupId, limit = 50, offset = 0) => {
-  // Use RPC to bypass RLS join restrictions on profiles while keeping row-level auth
-  const { data, error } = await supabase.rpc('list_group_members', { p_group_id: groupId });
+  const { data, error } = await supabase.rpc('list_group_members_paged', {
+    p_group_id: groupId,
+    p_limit: limit,
+    p_offset: offset,
+  });
   if (error) return { data: null, error };
   const rows = Array.isArray(data) ? data : [];
-  // Map RPC rows to legacy shape expected by callers
-  const mapped = rows
-    .slice(offset, offset + limit)
-    .map(r => ({
-      role: r.role,
-      created_at: r.joined_at,
-      user: {
-        id: r.user_id,
-        full_name: r.full_name,
-        avatar_url: r.avatar_url,
-        headline: r.headline,
-      }
-    }));
+  const mapped = rows.map(r => ({
+    role: r.role,
+    created_at: r.joined_at,
+    user: {
+      id: r.user_id,
+      full_name: r.full_name,
+      avatar_url: r.avatar_url,
+      headline: r.headline,
+    }
+  }));
   return { data: mapped, error: null };
 };
 
-// PERFORMANCE: Lightweight member count without fetching full profiles
+// Total member count for hasMore pagination in UI (uses efficient RPC)
 export const fetchGroupMemberCount = async (groupId) => {
-  const { count, error } = await supabase
-    .from('group_members')
-    .select('user_id', { count: 'exact', head: true })
-    .eq('group_id', groupId);
-  return { count: count ?? 0, error };
+  const { data, error } = await supabase.rpc('count_group_members', { p_group_id: groupId });
+  return { count: data ?? 0, error };
 };
 
 // Create a new group (backend triggers will set creator/admin membership)
@@ -1217,24 +1214,25 @@ export const deleteGroup = async (groupId) => {
 
 /**
  * Fetch a compact summary of the current user's most recent group memberships.
- * Combines active memberships (group_members) and pending requests (group_memberships)
- * and annotates each row with a membership state: 'active' | 'pending'.
+ * Uses the canonical group_members table for both active and pending states.
+ * Annotates each row with a membership state: 'active' | 'pending'.
  */
 export async function fetchMyGroupsSummary(limit = 3, userId) {
   if (!userId) return { data: [], error: null };
 
   const max = Math.max(1, limit || 1);
 
-  // Fetch active memberships and pending requests in parallel
+  // Fetch active memberships and pending requests in parallel from canonical table
   const [activeRes, pendingRes] = await Promise.all([
     supabase
       .from('group_members')
       .select('group_id, joined_at, created_at')
       .eq('user_id', userId)
+      .eq('status', 'active')
       .order('joined_at', { ascending: false })
       .limit(max * 2),
     supabase
-      .from('group_memberships')
+      .from('group_members')
       .select('group_id, status, created_at')
       .eq('user_id', userId)
       .eq('status', 'pending')

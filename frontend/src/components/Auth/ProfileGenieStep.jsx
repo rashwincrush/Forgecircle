@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
 export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
+  const isProfileGenieEnabled = useFeatureFlag('profile_genie_enabled');
   const [state, setState] = useState('idle'); // idle | loading | done | error
   const [result, setResult] = useState(null);
   const [headline, setHeadline] = useState('');
@@ -9,9 +11,9 @@ export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
   const [skills, setSkills] = useState([]);
   const [newSkill, setNewSkill] = useState('');
 
-  // Auto-generate on mount
+  // Auto-generate on mount (only if feature flag is enabled)
   useEffect(() => {
-    if (userData?.name && userData?.department) {
+    if (isProfileGenieEnabled && userData?.name && userData?.department) {
       generate();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

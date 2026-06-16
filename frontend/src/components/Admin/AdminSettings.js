@@ -20,6 +20,8 @@ import {
   ChatBubbleLeftRightIcon,
   CircleStackIcon,
   NewspaperIcon,
+  EnvelopeIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import AdminNewsPage from '../../pages/AdminNewsPage';
 import PermissionGate from '../PermissionGate';
@@ -27,11 +29,32 @@ import SecurityCheck from './SecurityCheck';
 import MobileTabSheet from '../common/MobileTabSheet';
 import HealthDashboard from './HealthDashboard';
 
-// Reports component that includes CSV Export functionality and Feedback Report
+// Reports component that includes CSV Export functionality, Metrics Export, and Feedback Report
 const Reports = () => {
   const { getUserRole } = useAuth();
   const userRole = getUserRole();
   const isSuperAdmin = userRole === 'super_admin';
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportMetrics = async () => {
+    try {
+      setExporting(true);
+      const { data, error } = await supabase.rpc('export_admin_metrics', { p_format: 'json' });
+      if (error) throw error;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `forgecircle-metrics-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Metrics exported successfully');
+    } catch (err) {
+      toast.error(`Export failed: ${err.message || 'Unknown error'}`);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="p-4">
@@ -54,6 +77,23 @@ const Reports = () => {
           </Link>
         </div>
       )}
+
+      <div className="mb-6 bg-white shadow rounded-lg p-4 border border-blue-100">
+        <h3 className="text-md font-medium mb-4 flex items-center text-blue-700">
+          <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+          Export Admin Metrics
+        </h3>
+        <p className="mb-4 text-sm text-gray-600">
+          Download a JSON snapshot of current platform metrics for offline analysis or support tickets.
+        </p>
+        <button
+          onClick={handleExportMetrics}
+          disabled={exporting}
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+        >
+          {exporting ? 'Exporting…' : 'Export Metrics'}
+        </button>
+      </div>
 
       <div className="mb-6 bg-white shadow rounded-lg p-4 border border-purple-100">
         <h3 className="text-md font-medium mb-4 flex items-center text-purple-700">
@@ -314,6 +354,27 @@ const AdminSettings = () => {
       superAdminOnly: false,
     },
     {
+      name: 'Email',
+      icon: EnvelopeIcon,
+      component: (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+          <EnvelopeIcon className="w-10 h-10 text-ocean-500 mx-auto mb-3" />
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Email Templates</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Manage transactional, marketing, notification, and system email templates.
+          </p>
+          <Link
+            to="/admin/email-templates"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700 transition-colors"
+          >
+            Open Email Templates
+          </Link>
+        </div>
+      ),
+      permission: 'access:all',
+      superAdminOnly: false,
+    },
+    {
       name: 'Mentors',
       icon: ShieldCheckIcon,
       component: (
@@ -495,3 +556,4 @@ const AdminSettings = () => {
 }
 
 export default AdminSettings;
+

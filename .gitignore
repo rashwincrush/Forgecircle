@@ -46,6 +46,7 @@ __MACOSX/
 # Archives/backups
 project_archive/
 cleanup_review/
+Achieved/
 *.zip
 *.tar
 *.tar.gz

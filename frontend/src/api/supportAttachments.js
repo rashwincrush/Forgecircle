@@ -3,6 +3,7 @@
 
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { withRetry } from '../utils/withRetry';
 
 const BUCKET = 'support_attachments';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -18,7 +19,7 @@ const ALLOWED_MIME_TYPES = [
 
 const ALLOWED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'pdf'];
 
-function getSafeExtension(file) {
+export function getSafeExtension(file) {
   const mime = (file?.type || '').toLowerCase();
   if (mime.includes('png')) return 'png';
   if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
@@ -29,7 +30,7 @@ function getSafeExtension(file) {
   return ALLOWED_EXTENSIONS.includes(ext) ? ext : 'bin';
 }
 
-function generateRandomFileName(extension) {
+export function generateRandomFileName(extension) {
   const id = typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).substring(2, 10)}`;
@@ -75,13 +76,16 @@ export async function uploadSupportAttachment({ ticketId, file }) {
   const fileName = generateRandomFileName(ext);
   const objectPath = `tickets/${ticketId}/${fileName}`;
 
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(objectPath, file, {
-      upsert: false,
-      contentType: file.type || `application/octet-stream`,
-      cacheControl: '3600',
-    });
+  const { error: uploadError } = await withRetry(
+    () => supabase.storage
+      .from(BUCKET)
+      .upload(objectPath, file, {
+        upsert: false,
+        contentType: file.type || `application/octet-stream`,
+        cacheControl: '3600',
+      }),
+    { maxRetries: 2, delayMs: 500, timeoutMs: 15000 }
+  );
 
   if (uploadError) {
     logger.error('Support attachment upload failed:', uploadError);

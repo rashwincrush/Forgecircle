@@ -45,6 +45,7 @@ import { generateProfileCompletionSuggestions } from '../../services/groqService
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ProfileViewToggle from '../Profile/ProfileViewToggle';
 import PublicProfilePreview from '../Profile/PublicProfilePreview';
+import { profileAnalytics } from '../../utils/profileAnalytics';
 
 // Normalize phone to strict E.164 (+digits, 7-15 digits) or null to satisfy DB constraint chk_phone_e164
 const normalizePhone = (raw) => {
@@ -122,6 +123,7 @@ const Profile = () => {
   const [imageFile, setImageFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [,] = useState(0);
   const initialFormRef = useRef(null);
   // DB-driven academics catalog
@@ -137,6 +139,7 @@ const Profile = () => {
   // Profile Preview feature: view mode toggle (only for approved alumni)
   const [viewMode, setViewMode] = useState('my'); // 'my' | 'public'
   const isViewProfileAsEnabled = useFeatureFlag('viewProfileAsPreview');
+  const isProfileGenieEnabled = useFeatureFlag('profile_genie_enabled');
 
   // Telegram notification connection status
   const [telegram, setTelegram] = useState({
@@ -610,6 +613,23 @@ const Profile = () => {
     };
   }, [isEditing, formData]);
 
+  // Keyboard navigation: Escape cancels edit mode; Enter on chips already handled
+  useEffect(() => {
+    if (!isEditing) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        const hasInitial = !!initialFormRef.current;
+        const hasUnsaved = hasInitial && JSON.stringify(formData) !== JSON.stringify(initialFormRef.current);
+        if (!hasUnsaved || window.confirm('Discard unsaved changes?')) {
+          setIsEditing(false);
+          profileAnalytics.editCancelled();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isEditing, formData]);
+
   // Add conditional rendering AFTER all hooks are defined
   if (isComponentLoading || loading) {
     return (
@@ -646,6 +666,8 @@ const Profile = () => {
 
     setImageFile(file);
     setImageUrl(URL.createObjectURL(file));
+    setUploadProgress(0);
+    profileAnalytics.avatarUploaded();
   };
 
   const handleDeleteAvatar = async () => {
@@ -658,6 +680,7 @@ const Profile = () => {
       setImageUrl(null); // Clear local preview
       setImageFile(null); // Clear any pending upload
       toast.success('Profile photo removed successfully');
+      profileAnalytics.avatarDeleted();
     } catch (err) {
       logger.error('[Profile] avatar delete error', err);
       toast.error(err?.message || 'Failed to remove profile photo');
@@ -979,6 +1002,7 @@ const Profile = () => {
 
       toast.success('Profile updated successfully!');
       setIsEditing(false);
+      profileAnalytics.saved(Object.keys(profileUpdates));
       if (isEmployer) {
         navigate('/jobs');
       }
@@ -989,6 +1013,7 @@ const Profile = () => {
       }
     } catch (error) {
       logger.error('Profile update error:', error);
+      profileAnalytics.saveFailed(error?.message || 'Unknown error');
       toast.error(
         error.message && error.message.includes('timed out')
           ? 'Request timed out. Please try again.'
@@ -1069,6 +1094,10 @@ const Profile = () => {
   };
 
   const handleGenerateAiSuggestions = async () => {
+    if (!isProfileGenieEnabled) {
+      toast.error('AI profile suggestions are not available on your current plan');
+      return;
+    }
     setLoadingAiSuggestions(true);
     const result = await generateProfileCompletionSuggestions(formData);
     if (result.success) {
@@ -1130,11 +1159,17 @@ const Profile = () => {
                   className="border-2 border-white shadow-md"
                   loading="eager"
                 />
+                {uploadProgress > 0 && uploadProgress < 100 && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
+                    <span className="text-white text-xs font-medium">{uploadProgress}%</span>
+                  </div>
+                )}
                 {isEditing && (
                   <label className="absolute bottom-0 right-0 bg-ocean-500 text-white p-2 rounded-full hover:bg-ocean-600 transition-colors cursor-pointer shadow-md">
                     <CameraIcon className="w-4 h-4" />
                     <input
                       type="file"
+                      aria-label="Change profile photo"
                       className="hidden"
                       accept="image/jpeg, image/png, image/gif, image/webp"
                       onChange={handleImageChange}
@@ -1191,7 +1226,11 @@ const Profile = () => {
             </button>
 
             <button
-              onClick={() => setIsEditing(!isEditing)}
+              onClick={() => {
+                const enteringEdit = !isEditing;
+                setIsEditing(enteringEdit);
+                if (enteringEdit) profileAnalytics.editStarted();
+              }}
               className="btn-ocean px-4 py-2 rounded-lg flex items-center transition-all hover:scale-105"
               disabled={viewMode === 'public'}
             >
@@ -1453,15 +1492,17 @@ const Profile = () => {
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-medium text-gray-700">Skills</label>
-                <button
-                  type="button"
-                  onClick={handleGenerateAiSuggestions}
-                  disabled={loadingAiSuggestions}
-                  className="text-xs text-ocean-600 hover:text-ocean-700 font-medium flex items-center gap-1 disabled:opacity-50"
-                >
-                  <SparklesIcon className="w-4 h-4" />
-                  {loadingAiSuggestions ? 'Generating...' : 'AI Complete Profile'}
-                </button>
+                {isProfileGenieEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleGenerateAiSuggestions}
+                    disabled={loadingAiSuggestions}
+                    className="text-xs text-ocean-600 hover:text-ocean-700 font-medium flex items-center gap-1 disabled:opacity-50"
+                  >
+                    <SparklesIcon className="w-4 h-4" />
+                    {loadingAiSuggestions ? 'Generating...' : 'AI Complete Profile'}
+                  </button>
+                )}
               </div>
               <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-ocean-500">
                 <div className="flex flex-wrap gap-2">

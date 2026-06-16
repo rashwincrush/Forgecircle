@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
+import { captureException } from '../../utils/sentry';
+import { trackGroupEvent } from '../../utils/groupAnalytics';
 import {
   Link2, FileText, Image, Video, Pin, PinOff,
   ExternalLink, Trash2, Plus, Loader2, File
@@ -81,6 +84,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
       toast.success(currentPinned ? 'Unpinned' : 'Pinned');
       fetchResources();
     } catch (err) {
+      captureException(err, { component: 'GroupResourcesTab', action: 'toggle_pin', extra: { resourceId: id, groupId } });
       toast.error('Failed to update pin');
     }
   };
@@ -99,6 +103,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
       toast.success('Resource deleted');
       fetchResources();
     } catch (err) {
+      captureException(err, { component: 'GroupResourcesTab', action: 'delete_resource', extra: { resourceId: resourceToDelete, groupId } });
       toast.error('Failed to delete');
     } finally {
       setDeleteLoading(false);
@@ -111,14 +116,28 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
     if (resource.url) {
       window.open(resource.url, '_blank', 'noopener,noreferrer');
     }
-    // Increment download count
+    // Increment download count atomically via RPC (fixes race condition)
     try {
-      await supabase
-        .from('group_resources')
-        .update({ download_count: (resource.download_count || 0) + 1 })
-        .eq('id', resource.id);
-    } catch {
-      // Non-critical
+      const { data: newCount, error } = await supabase.rpc(
+        'increment_resource_download_count',
+        { p_resource_id: resource.id }
+      );
+      if (error) throw error;
+      // Optimistically update local state with server-returned count
+      setResources(prev =>
+        prev.map(r => (r.id === resource.id ? { ...r, download_count: newCount } : r))
+      );
+      trackGroupEvent('resource_downloaded', {
+        resourceId: resource.id,
+        groupId,
+        resourceType: resource.resource_type,
+      });
+    } catch (err) {
+      captureException(err, {
+        component: 'GroupResourcesTab',
+        action: 'increment_download_count',
+        extra: { resourceId: resource.id, groupId },
+      });
     }
   };
 
@@ -344,3 +363,17 @@ function CreateResourceForm({ groupId, userId, onSuccess, onCancel }) {
     </form>
   );
 }
+
+GroupResourcesTab.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  isMember: PropTypes.bool,
+  isAdmin: PropTypes.bool,
+  isModerator: PropTypes.bool,
+};
+
+CreateResourceForm.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  userId: PropTypes.string,
+  onSuccess: PropTypes.func.isRequired,
+  onCancel: PropTypes.func.isRequired,
+};

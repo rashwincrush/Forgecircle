@@ -1,5 +1,8 @@
 // src/api/comments.js
-import { supabase } from '../utils/supabase'
+import { supabase, guardEmployers } from '../utils/supabase'
+import { sanitizeText } from '../utils/sanitize'
+import { withRetry } from '../utils/withRetry'
+import logger from '../utils/logger'
 
 export async function fetchComments(postId) {
   const { data, error } = await supabase
@@ -12,19 +15,23 @@ export async function fetchComments(postId) {
 }
 
 export async function addComment(postId, content, groupId) {
-  const trimmed = (content || '').trim()
+  await guardEmployers()
+  const trimmed = sanitizeText((content || '').trim())
   if (!trimmed) throw new Error('Comment cannot be empty')
   // fetch current user id for explicit user_id insert
   const { data: auth } = await supabase.auth.getUser()
   const uid = auth?.user?.id || null
   try {
-    const { data, error } = await supabase
-      .from('group_comments')
-      // Schema uses author_id; there is no group_id column. Group membership and
-      // visibility are enforced via RLS using the post's group_id.
-      .insert({ post_id: postId, author_id: uid, content: trimmed })
-      .select()
-      .single()
+    const { data, error } = await withRetry(
+      () => supabase
+        .from('group_comments')
+        // Schema uses author_id; there is no group_id column. Group membership and
+        // visibility are enforced via RLS using the post's group_id.
+        .insert({ post_id: postId, author_id: uid, content: trimmed })
+        .select()
+        .single(),
+      { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[addComment] retrying...', err?.message) }
+    )
     if (error) throw error
     return data
   } catch (error) {
@@ -38,14 +45,18 @@ export async function addComment(postId, content, groupId) {
 }
 
 export async function editComment(commentId, content) {
-  const trimmed = (content || '').trim()
+  await guardEmployers()
+  const trimmed = sanitizeText((content || '').trim())
   if (!trimmed) throw new Error('Comment cannot be empty')
-  const { data, error } = await supabase
-    .from('group_comments')
-    .update({ content: trimmed })
-    .eq('id', commentId)
-    .select()
-    .single()
+  const { data, error } = await withRetry(
+    () => supabase
+      .from('group_comments')
+      .update({ content: trimmed })
+      .eq('id', commentId)
+      .select()
+      .single(),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[editComment] retrying...', err?.message) }
+  )
   if (error) throw error
   return data
 }

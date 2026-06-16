@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
@@ -92,3 +93,11 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
 };
 
 export default EditUserModal;
+
+EditUserModal.propTypes = {
+  user: PropTypes.object,
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+  onSave: PropTypes.func,
+  isSuperAdminActor: PropTypes.bool,
+};

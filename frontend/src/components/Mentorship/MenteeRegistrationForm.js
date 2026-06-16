@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useNotification } from '../common/NotificationCenter';
+import { useBeforeUnload } from '../../hooks/useBeforeUnload';
 import { XMarkIcon, PlusIcon } from '@heroicons/react/24/outline';
 
 const MenteeRegistrationForm = () => {
@@ -22,8 +23,11 @@ const MenteeRegistrationForm = () => {
   };
 
   const [formData, setFormData] = useState(initialFormData);
+  const [isDirty, setIsDirty] = useState(false);
   const [currentAreaTag, setCurrentAreaTag] = useState('');
   const [currentSkillTag, setCurrentSkillTag] = useState('');
+
+  useBeforeUnload(isDirty);
 
   const fetchUserAndProfile = useCallback(async (sessionUser) => {
     try {
@@ -69,6 +73,7 @@ const MenteeRegistrationForm = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setIsDirty(true);
   };
 
   const handleTagInput = (type, value, setValue, addTag) => {
@@ -121,6 +126,7 @@ const MenteeRegistrationForm = () => {
       if (error) throw error;
 
       notification.showSuccess('Mentee profile saved successfully!');
+      setIsDirty(false);
       navigate('/dashboard');
     } catch (error) {
       notification.showError(`Failed to save profile: ${error.message}`);
@@ -178,7 +184,7 @@ const MenteeRegistrationForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
               <label htmlFor="career_goals" className="form-label">Career Goals</label>
-              <textarea id="career_goals" name="career_goals" value={formData.career_goals} onChange={handleChange} rows="4" className="form-input" placeholder="Describe your short-term and long-term career aspirations."></textarea>
+              <textarea id="career_goals" name="career_goals" value={formData.career_goals} onChange={handleChange} rows="4" maxLength={1000} className="form-input" placeholder="Describe your short-term and long-term career aspirations."></textarea>
             </div>
 
             {renderTagInput('Areas Seeking Mentorship', 'areas_seeking_mentorship', currentAreaTag, setCurrentAreaTag, addTag)}
@@ -186,7 +192,7 @@ const MenteeRegistrationForm = () => {
 
             <div>
               <label htmlFor="preferred_mentor_characteristics" className="form-label">Preferred Mentor Characteristics</label>
-              <input type="text" id="preferred_mentor_characteristics" name="preferred_mentor_characteristics" value={formData.preferred_mentor_characteristics} onChange={handleChange} className="form-input" placeholder="e.g., Industry, experience, communication style"/>
+              <input type="text" id="preferred_mentor_characteristics" name="preferred_mentor_characteristics" value={formData.preferred_mentor_characteristics} onChange={handleChange} maxLength={500} className="form-input" placeholder="e.g., Industry, experience, communication style"/>
             </div>
 
             <div>
@@ -207,7 +213,7 @@ const MenteeRegistrationForm = () => {
 
             <div className="md:col-span-2">
               <label htmlFor="statement_of_expectations" className="form-label">Statement of Expectations</label>
-              <textarea id="statement_of_expectations" name="statement_of_expectations" value={formData.statement_of_expectations} onChange={handleChange} rows="4" className="form-input" placeholder="What do you hope to gain from this mentorship?"></textarea>
+              <textarea id="statement_of_expectations" name="statement_of_expectations" value={formData.statement_of_expectations} onChange={handleChange} rows="4" maxLength={1000} className="form-input" placeholder="What do you hope to gain from this mentorship?"></textarea>
             </div>
           </div>
 

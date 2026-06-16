@@ -111,11 +111,11 @@ test.describe('Dashboard Role-State Matrix', () => {
     await expect(page.locator('select').filter({ hasText: 'Pending' }).first()).toBeVisible();
   });
 
-  test('admin Email Templates quick action routes to real page without 404', async ({ page }) => {
+  test('admin Email Templates accessible from Admin Settings Email tab without 404', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.goto(`${BASE_URL}/admin/settings?tab=email`);
     await page.waitForLoadState('networkidle');
-    await page.locator('a:has-text("Email Templates")').first().click();
+    await page.locator('a:has-text("Open Email Templates")').first().click();
     await page.waitForURL(`${BASE_URL}/admin/email-templates`, { timeout: 10000 });
     expect(page.url()).toBe(`${BASE_URL}/admin/email-templates`);
     // Should not show 404 or FeatureUnavailable
@@ -237,7 +237,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('alumni.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isPendingPage = url.includes('/pending-approval');
     const hasPendingBanner = body.toLowerCase().includes('pending approval');
     expect(isPendingPage || hasPendingBanner).toBe(true);
@@ -247,7 +247,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('student.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isPendingPage = url.includes('/pending-approval');
     const hasPendingBanner = body.toLowerCase().includes('pending approval');
     expect(isPendingPage || hasPendingBanner).toBe(true);
@@ -257,7 +257,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('employer.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isPendingPage = url.includes('/pending-approval');
     const hasPendingBanner = body.toLowerCase().includes('pending approval');
     expect(isPendingPage || hasPendingBanner).toBe(true);
@@ -267,7 +267,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('alumni.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isRejectionPage = url.includes('/rejection');
     const hasRejectionText = body.toLowerCase().includes('rejected') || body.toLowerCase().includes('not approved');
     expect(isRejectionPage || hasRejectionText).toBe(true);
@@ -277,7 +277,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('student.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isRejectionPage = url.includes('/rejection');
     const hasRejectionText = body.toLowerCase().includes('rejected') || body.toLowerCase().includes('not approved');
     expect(isRejectionPage || hasRejectionText).toBe(true);
@@ -287,7 +287,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await loginAs(page, testEmail('employer.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
-    const body = await page.locator('body').textContent().catch(() => '');
+    const body = await page.locator('body').textContent().catch(() => '') || '';
     const isRejectionPage = url.includes('/rejection');
     const hasRejectionText = body.toLowerCase().includes('rejected') || body.toLowerCase().includes('not approved');
     expect(isRejectionPage || hasRejectionText).toBe(true);

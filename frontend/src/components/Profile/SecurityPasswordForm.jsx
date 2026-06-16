@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { Box, TextField, Button, Alert } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 import { validatePassword } from '../../utils/passwordPolicy';
 import { log } from '../../utils/log';
+import { profileAnalytics } from '../../utils/profileAnalytics';
 
 export default function SecurityPasswordForm({ user, providers = [] }) {
   const isOAuthOnly = useMemo(() => {
@@ -42,6 +44,7 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
 
       setOk(isOAuthOnly ? 'Password has been set.' : 'Password changed successfully.');
       setCurrent(''); setNext(''); setConfirm('');
+      profileAnalytics.passwordChanged(isOAuthOnly);
 
       // Sign out after password change for security (optional)
       if (!isOAuthOnly) {
@@ -50,6 +53,7 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
     } catch (err) {
       log('password-change', err);
       setError(err.message || 'Could not update password.');
+      profileAnalytics.passwordChangeFailed(err.message || 'Unknown error');
     } finally {
       setLoading(false);
     }
@@ -61,24 +65,32 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
         <TextField
           type="password" label="Current password" fullWidth margin="normal"
           value={current} onChange={e => setCurrent(e.target.value)}
+          inputProps={{ 'data-testid': 'security-current-password' }}
           required
         />
       )}
       <TextField
         type="password" label={isOAuthOnly ? 'New password' : 'New password'} fullWidth margin="normal"
         value={next} onChange={e => setNext(e.target.value)}
+        inputProps={{ 'data-testid': 'security-new-password' }}
         required
       />
       <TextField
         type="password" label="Confirm new password" fullWidth margin="normal"
         value={confirm} onChange={e => setConfirm(e.target.value)}
+        inputProps={{ 'data-testid': 'security-confirm-password' }}
         required
       />
       {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
       {ok && <Alert severity="success" sx={{ mt: 1 }}>{ok}</Alert>}
-      <Button type="submit" variant="contained" sx={{ mt: 2 }} disabled={loading}>
+      <Button type="submit" variant="contained" sx={{ mt: 2 }} disabled={loading} data-testid="security-password-submit">
         {isOAuthOnly ? 'Set Password' : 'Change Password'}
       </Button>
     </Box>
   );
 }
+
+SecurityPasswordForm.propTypes = {
+  user: PropTypes.object,
+  providers: PropTypes.arrayOf(PropTypes.string),
+};

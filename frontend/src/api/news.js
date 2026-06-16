@@ -1,5 +1,9 @@
 import { supabase } from '../utils/supabase';
 import DOMPurify from 'dompurify';
+import { withRetry } from '../utils/withRetry';
+
+// ─── Constants ─────────────────────────────────────────────────────────────
+const MAX_COMMENT_LENGTH = 2000;
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 const NEWS_TABLE = 'news';
@@ -39,41 +43,45 @@ function buildSlug(title) {
 // ─── Reader APIs ─────────────────────────────────────────────────────────────
 
 export async function fetchPublishedNews({ categoryId, search, offset = 0, limit = 20 } = {}) {
-  let query = supabase
-    .from(NEWS_TABLE)
-    .select(PUBLISHED_FIELDS, { count: 'exact' })
-    .eq('status', 'published')
-    .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-    .order('featured', { ascending: false })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+  return withRetry(async () => {
+    let query = supabase
+      .from(NEWS_TABLE)
+      .select(PUBLISHED_FIELDS, { count: 'exact' })
+      .eq('status', 'published')
+      .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
 
-  if (categoryId && categoryId !== 'all') {
-    query = query.eq('category_id', categoryId);
-  }
-  if (search?.trim?.()) {
-    query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
-  }
+    if (categoryId && categoryId !== 'all') {
+      query = query.eq('category_id', categoryId);
+    }
+    if (search?.trim?.()) {
+      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+    }
 
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return { items: data || [], count: count || 0 };
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { items: data || [], count: count || 0 };
+  }, { maxRetries: 2, delayMs: 800 });
 }
 
 export async function fetchNewsBySlug(slug) {
-  const { data, error } = await supabase
-    .from(NEWS_TABLE)
-    .select(`
-      id, title, slug, excerpt, content, featured, status, view_count, featured_image_url,
-      published_at, created_at, updated_at, group_id,
-      author:author_id(id, full_name, avatar_url),
-      category:category_id(id, name, slug)
-    `)
-    .eq('slug', slug)
-    .limit(1);
+  return withRetry(async () => {
+    const { data, error } = await supabase
+      .from(NEWS_TABLE)
+      .select(`
+        id, title, slug, excerpt, content, featured, status, view_count, featured_image_url,
+        published_at, created_at, updated_at, group_id,
+        author:author_id(id, full_name, avatar_url),
+        category:category_id(id, name, slug)
+      `)
+      .eq('slug', slug)
+      .limit(1);
 
-  if (error) throw error;
-  return data?.[0] || null;
+    if (error) throw error;
+    return data?.[0] || null;
+  }, { maxRetries: 2, delayMs: 800 });
 }
 
 export async function fetchNewsCategories() {
@@ -86,42 +94,46 @@ export async function fetchNewsCategories() {
 }
 
 export async function fetchWidgetNews(limit = 5) {
-  const { data, error } = await supabase
-    .from(NEWS_TABLE)
-    .select(`
-      id, title, slug, excerpt, featured, featured_image_url, published_at,
-      author:author_id(full_name),
-      category:category_id(name)
-    `)
-    .eq('status', 'published')
-    .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
-    .order('featured', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(limit);
+  return withRetry(async () => {
+    const { data, error } = await supabase
+      .from(NEWS_TABLE)
+      .select(`
+        id, title, slug, excerpt, featured, featured_image_url, published_at,
+        author:author_id(full_name),
+        category:category_id(name)
+      `)
+      .eq('status', 'published')
+      .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
 
-  if (error) throw error;
-  return data || [];
+    if (error) throw error;
+    return data || [];
+  }, { maxRetries: 2, delayMs: 800 });
 }
 
 // ─── Admin APIs ──────────────────────────────────────────────────────────────
 
 export async function fetchAllNews({ status, search, offset = 0, limit = 25 } = {}) {
-  let query = supabase
-    .from(NEWS_TABLE)
-    .select(ADMIN_FIELDS, { count: 'exact' })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+  return withRetry(async () => {
+    let query = supabase
+      .from(NEWS_TABLE)
+      .select(ADMIN_FIELDS, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
 
-  if (status && status !== 'all') {
-    query = query.eq('status', status);
-  }
-  if (search?.trim?.()) {
-    query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
-  }
+    if (status && status !== 'all') {
+      query = query.eq('status', status);
+    }
+    if (search?.trim?.()) {
+      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+    }
 
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return { items: data || [], count: count || 0 };
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { items: data || [], count: count || 0 };
+  }, { maxRetries: 2, delayMs: 800 });
 }
 
 export async function createNewsArticle({ title, excerpt, content, categoryId, status, expiresAt, scheduledAt, seoTitle, seoDescription, imageFile, userId }) {
@@ -431,6 +443,15 @@ export async function fetchNewsComments(newsId) {
 export async function createNewsComment({ newsId, userId, content, parentId }) {
   const sanitized = DOMPurify.sanitize(content.trim());
   if (!sanitized) throw new Error('Comment cannot be empty');
+  if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+  // Backend rate-limiting check
+  const { data: rateOk, error: rateErr } = await supabase.rpc('check_news_comment_rate_limit', { p_user_id: userId });
+  if (rateErr) {
+    // If RPC doesn't exist, fall through silently
+    if (!/function.*does not exist/i.test(rateErr.message)) throw rateErr;
+  } else if (rateOk === false) {
+    throw new Error('Rate limit exceeded. Please wait before posting more comments.');
+  }
   const { data, error } = await supabase
     .from('news_comments')
     .insert({ news_id: newsId, user_id: userId, content: sanitized, parent_id: parentId || null })
@@ -442,6 +463,8 @@ export async function createNewsComment({ newsId, userId, content, parentId }) {
 
 export async function updateNewsComment(id, content) {
   const sanitized = DOMPurify.sanitize(content.trim());
+  if (!sanitized) throw new Error('Comment cannot be empty');
+  if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
   const { error } = await supabase
     .from('news_comments')
     .update({ content: sanitized })
@@ -480,6 +503,18 @@ export async function fetchNewsCategoryStats() {
 export async function fetchNewsAdminStats() {
   const { data, error } = await supabase.rpc('get_news_admin_stats');
   if (error && /function.*does not exist|procedure.*does not exist/i.test(error.message)) {
+    return [];
+  }
+  if (error) throw error;
+  return data || [];
+}
+
+export async function exportNewsAnalytics({ format = 'json', days = 30 } = {}) {
+  const { data, error } = await supabase.rpc('export_news_analytics', {
+    p_format: format,
+    p_days: days,
+  });
+  if (error && /function.*does not exist/i.test(error.message)) {
     return [];
   }
   if (error) throw error;

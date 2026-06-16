@@ -1,13 +1,9 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { EyeIcon, UserIcon } from '@heroicons/react/24/outline';
 
 /**
  * ProfileViewToggle - Segmented control for switching between My View and Public View
- *
- * @param {Object} props
- * @param {('my'|'public')} props.mode - Current view mode
- * @param {Function} props.onChange - Callback when mode changes (receives new mode)
- * @param {boolean} props.disabled - Whether the toggle is disabled
  */
 export default function ProfileViewToggle({ mode, onChange, disabled = false }) {
   return (
@@ -54,3 +50,9 @@ export default function ProfileViewToggle({ mode, onChange, disabled = false }) 
     </div>
   );
 }
+
+ProfileViewToggle.propTypes = {
+  mode: PropTypes.oneOf(['my', 'public']).isRequired,
+  onChange: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+};

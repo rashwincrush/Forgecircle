@@ -15,7 +15,7 @@ const DEFAULT_WIDGETS = [
   { id: 'news', label: 'News Widget', visible: true },
 ];
 
-export default function DashboardPreferences({ onChange }) {
+export default function DashboardPreferences({ onChange, triggerClassName }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [widgets, setWidgets] = useState(DEFAULT_WIDGETS);
@@ -82,7 +82,7 @@ export default function DashboardPreferences({ onChange }) {
     <div className="relative">
       <button
         onClick={() => setOpen(v => !v)}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+        className={triggerClassName || 'inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors'}
         aria-label="Dashboard preferences"
         aria-expanded={open}
       >

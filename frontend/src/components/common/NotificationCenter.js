@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import PropTypes from 'prop-types';
 import { toast, Toaster } from 'react-hot-toast';
 import {
   CheckCircleIcon,
@@ -200,6 +201,10 @@ export const NotificationProvider = ({ children }) => {
       />
     </NotificationContext.Provider>
   );
+};
+
+NotificationProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };
 
 export default NotificationProvider;

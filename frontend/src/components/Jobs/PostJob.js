@@ -11,6 +11,7 @@ import { toISODate } from '../../utils/dateClean';
 import { isValidUrl, isValidEmail, validateJobUrls } from '../../utils/validators';
 import { confirmJobPosted } from '../../utils/emailService';
 import { callJobPostAI } from '../../services/aiJobService';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   Box,
   Stepper,
@@ -93,6 +94,7 @@ const PostJob = () => {
   const lastSavedRef = useRef(null);
 
   // AI suggestions state
+  const isAIFeaturesEnabled = useFeatureFlag('ai_features_enabled');
   const [jobText, setJobText] = useState('');
   const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
   const [showAiCard, setShowAiCard] = useState(true);
@@ -142,6 +144,10 @@ const PostJob = () => {
   };
 
   const handleTestAiSuggestions = async () => {
+    if (!isAIFeaturesEnabled) {
+      toast.error('AI job posting assistant is not available on your current plan. Upgrade to Enterprise to unlock AI-powered job description analysis.');
+      return;
+    }
     if (!jobText.trim()) {
       toast.error('Please paste job description text');
       return;
@@ -1128,7 +1134,7 @@ const PostJob = () => {
             </Typography>
 
             {/* AI Text Input Section */}
-            {!showSelectionScreen && postingType === 'form' && showAiCard && (
+            {!showSelectionScreen && postingType === 'form' && showAiCard && isAIFeaturesEnabled && (
               <Card sx={{
                 mb: 3,
                 background: 'linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)',

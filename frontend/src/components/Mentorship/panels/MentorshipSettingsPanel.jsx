@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../../utils/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useFeatureFlags } from '../../../hooks/usePayments';
 import { useToggleMentorAvailability } from '../../../hooks/useMentorshipMutations';
 import logger from '../../../utils/logger';
 import MentorRegistrationForm from '../MentorRegistrationForm';
@@ -15,6 +16,8 @@ export default function MentorshipSettingsPanel({ mode }) {
   const isMenteeMode = mode === 'mentee';
   const isMentorMode = mode === 'mentor';
   const { user, profile, fetchUserProfile } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
   const isStudent = (profile?.role || '').toLowerCase() === 'student';
   const [isAvailable, setIsAvailable] = useState(false);
   const [loadingAvailability, setLoadingAvailability] = useState(true);
@@ -63,6 +66,7 @@ export default function MentorshipSettingsPanel({ mode }) {
     return () => {
       isCancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, profile?.is_available_for_mentorship]);
 
   // Fetch mentor profile status for the default view
@@ -181,6 +185,8 @@ export default function MentorshipSettingsPanel({ mode }) {
   if (isMenteeMode) {
     return <MenteeSettingsPanel userId={user?.id} />;
   }
+
+  if (!mentorshipEnabled) return null;
 
   // Default: show both options
   return (
@@ -321,7 +327,7 @@ function MenteeSettingsPanel({ userId }) {
                 <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{latestGoals.message}</p>
               </div>
             )}
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
               From your {latestGoals.status} request · {new Date(latestGoals.created_at).toLocaleDateString()}
             </p>
           </div>

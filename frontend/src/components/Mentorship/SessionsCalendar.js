@@ -276,7 +276,7 @@ const SessionsCalendar = () => {
         </div>
       ) : sessions.length === 0 ? (
         <div className="text-center py-10">
-          <CalendarIcon className="w-16 h-16 mx-auto text-gray-400" />
+          <CalendarIcon className="w-16 h-16 mx-auto text-gray-500" />
           <p className="mt-2 text-gray-500">
             {activeTab === 'upcoming'
               ? 'No upcoming mentorship sessions scheduled.'

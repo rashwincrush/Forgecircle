@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import Avatar from '../../common/Avatar';
@@ -278,3 +279,21 @@ export default function UserDetailDrawer({
     </Transition.Root>
   );
 }
+
+UserDetailDrawer.propTypes = {
+  user: PropTypes.object,
+  open: PropTypes.bool,
+  onClose: PropTypes.func,
+  onApproveUser: PropTypes.func,
+  onRejectUser: PropTypes.func,
+  onToggleActiveUser: PropTypes.func,
+  onSoftDeleteUser: PropTypes.func,
+  onRestoreUser: PropTypes.func,
+  onPurgeUser: PropTypes.func,
+  onDeleteAuthUser: PropTypes.func,
+  canPurge: PropTypes.bool,
+  canHardDelete: PropTypes.bool,
+  currentUserId: PropTypes.string,
+  onMentorAction: PropTypes.func,
+  isBusy: PropTypes.bool,
+};

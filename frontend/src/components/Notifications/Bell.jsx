@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 import { BellIcon } from '@heroicons/react/24/outline';
 import NotificationsPanel from './NotificationsPanel';
 import { useBellUnreadCount } from '../../hooks/useNotifications';
 import { useLocation } from 'react-router-dom';
 
 export default function Bell() {
+  // PropTypes defined after declaration for runtime validation
   const { count: badgeCount } = useBellUnreadCount();
   const [open, setOpen] = useState(false);
   const [showNewAlert, setShowNewAlert] = useState(false);
@@ -85,7 +87,6 @@ export default function Bell() {
             style={{
               animation: 'bellPulse 0.5s ease-in-out 6', // Blink 6 times over 3 seconds
             }}
-            aria-hidden
           />
         )}
         <style>{`
@@ -106,3 +107,7 @@ export default function Bell() {
     </div>
   );
 }
+
+Bell.propTypes = {
+  onClose: PropTypes.func,
+};

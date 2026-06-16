@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { useAuth } from '../../contexts/AuthContext';
 import { getActionsForRole } from '../../constants/supportActions';
 import { useNavigate } from 'react-router-dom';
@@ -47,3 +48,8 @@ export default function SupportQuickActions({ onOpenForm, onChangeTab }) {
     </div>
   );
 }
+
+SupportQuickActions.propTypes = {
+  onOpenForm: PropTypes.func,
+  onChangeTab: PropTypes.func,
+};

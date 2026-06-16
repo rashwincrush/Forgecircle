@@ -31,9 +31,10 @@ export default function RequireGroupAdmin({ children }) {
   if (isLoading) return null;
 
   const isSiteAdmin = profile?.is_admin === true;
-  const isGroupAdmin = !!membership && membership.role === 'admin';
+  const isGroupAdmin = !!membership && (membership.role === 'admin' || membership.role === 'owner');
+  const isGroupModerator = !!membership && membership.role === 'moderator';
 
-  if (!isSiteAdmin && !isGroupAdmin) {
+  if (!isSiteAdmin && !isGroupAdmin && !isGroupModerator) {
     return <Navigate to={`/groups/${id}`} replace />;
   }
 

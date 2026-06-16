@@ -17,11 +17,11 @@ async function loginAs(page: any, email: string, password: string = TEST_PASSWOR
 
 const OUT_DIR = '/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/docs/audits/screenshots/admin-support-mock';
 
-test.describe('Admin Support Queue — Production Mock Data', () => {
+test.describe('Bugs & Issues Tracker — Production Mock Data', () => {
   test.setTimeout(30000);
 
-  test('admin support queue shows 26 production mock tickets', async ({ page }) => {
-    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+  test('super_admin bugs tracker shows 26 production mock tickets', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.superAdmin.email);
     await page.goto(`${BASE_URL}/admin/support`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
@@ -53,7 +53,7 @@ test.describe('Admin Support Queue — Production Mock Data', () => {
   });
 
   test('filter by status works', async ({ page }) => {
-    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await loginAs(page, CANONICAL_ACCOUNTS.superAdmin.email);
     await page.goto(`${BASE_URL}/admin/support`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);
@@ -71,7 +71,7 @@ test.describe('Admin Support Queue — Production Mock Data', () => {
   });
 
   test('filter by severity works', async ({ page }) => {
-    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+    await loginAs(page, CANONICAL_ACCOUNTS.superAdmin.email);
     await page.goto(`${BASE_URL}/admin/support`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);
@@ -89,8 +89,8 @@ test.describe('Admin Support Queue — Production Mock Data', () => {
     await page.screenshot({ path: `${OUT_DIR}/03-filtered-critical-severity.png`, fullPage: true });
   });
 
-  test('search by ticket number works', async ({ page }) => {
-    await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
+  test('search by bug report number works', async ({ page }) => {
+    await loginAs(page, CANONICAL_ACCOUNTS.superAdmin.email);
     await page.goto(`${BASE_URL}/admin/support`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);

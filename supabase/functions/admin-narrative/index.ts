@@ -38,6 +38,18 @@ serve(async (req) => {
 
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
+    // Verify admin role
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', adminId)
+      .single();
+    if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: admin role required' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Rate limit: max 30 calls/minute per admin (generous for real usage + tests)
     const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
     const { count } = await supabase
@@ -74,7 +86,7 @@ serve(async (req) => {
     ] = await Promise.all([
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('is_approved', false).eq('is_deleted', false),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
       supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
       supabase.from('events').select('id', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthStart),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
 import { addComment, editComment, fetchComments } from '../../api/comments'
 import { supabase } from '../../utils/supabase'
 import { canCommentOnGroup, isEmployer, getGroupStatus } from '../../utils/acl'
@@ -244,4 +245,17 @@ function CommentItem({ comment, avatarUrl, canEdit, onSave }) {
       </div>
     </li>
   )
+}
+
+CommentsThread.propTypes = {
+  postId: PropTypes.string.isRequired,
+  group: PropTypes.object,
+  isMember: PropTypes.bool,
+}
+
+CommentItem.propTypes = {
+  comment: PropTypes.object.isRequired,
+  avatarUrl: PropTypes.string,
+  canEdit: PropTypes.bool,
+  onSave: PropTypes.func.isRequired,
 }

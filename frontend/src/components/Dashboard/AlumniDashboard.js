@@ -12,6 +12,7 @@ import MyGroupsWidget from './MyGroupsWidget';
 import ActivitiesWidget from './ActivitiesWidget';
 import NewsWidget from './NewsWidget';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
 import {
   UsersIcon,
@@ -407,7 +408,11 @@ const AlumniDashboard = () => {
         )}
 
         {/* Latest Announcements — only when feature flag is enabled */}
-        {newsEnabled && <NewsWidget />}
+        {newsEnabled && (
+          <ErrorBoundary fallback={<div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6 shadow-sm text-sm text-gray-500">Announcements unavailable</div>}>
+            <NewsWidget />
+          </ErrorBoundary>
+        )}
 
         {/* Welcome Guide for first-time users — hidden for restricted accounts */}
         {!isRestricted && <WelcomeGuide className="mb-6" />}

@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
+import { profileAnalytics } from '../../utils/profileAnalytics';
 import {
-  BellIcon, EnvelopeIcon, ChatBubbleLeftRightIcon, ShieldCheckIcon,
+  ChatBubbleLeftRightIcon, ShieldCheckIcon,
   UserGroupIcon, BriefcaseIcon, AcademicCapIcon, CalendarIcon,
-  ClockIcon, PaperAirplaneIcon, ExclamationTriangleIcon
+  PaperAirplaneIcon, ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 
 // ============================================================================
@@ -178,7 +179,7 @@ export default function NotificationSettings() {
 
     load();
     return () => { mounted = false; };
-  }, [user?.id]);
+  }, [user]);
 
   // --------------------------------------------------------------------------
   // SAVE CATEGORY PREFERENCE
@@ -209,6 +210,7 @@ export default function NotificationSettings() {
         ...prev,
         [category]: { ...prev[category], ...updates },
       }));
+      profileAnalytics.notificationPrefChanged(category);
     }
 
     setSaving(false);
@@ -237,6 +239,7 @@ export default function NotificationSettings() {
 
     if (!error) {
       setQuietHours(next);
+      profileAnalytics.quietHoursUpdated();
     }
 
     setSaving(false);

@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "sb-sjksibkuxvduuuvakwqx-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjU3ZTNiNDBjLTFmMDUtNDZhYy05NGUzLTNiZDZlOTkxOGMyNyIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3Nqa3NpYmt1eHZkdXV1dmFrd3F4LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJiYjcwYzBiYy0yZDIwLTRiNmEtODg2ZC00YTJmODE5N2RhMTEiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzgwODgzMjM1LCJpYXQiOjE3ODA4Nzk2MzUsImVtYWlsIjoiZTJlLnN0dWRlbnRAZm9yZ2VjaXJjbGUudGVzdCIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsicm9sZSI6InN0dWRlbnQifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwxIiwiYW1yIjpbeyJtZXRob2QiOiJwYXNzd29yZCIsInRpbWVzdGFtcCI6MTc4MDg3OTYzNX1dLCJzZXNzaW9uX2lkIjoiNzEwNWQ1MjEtMjMwZS00YzljLThkNmUtNjJjZjRkOTMyODJhIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.YNvOhKXZINegHH0ZIOySP8w3xOa3iG3Bo7QJI3ISfII-sVUVeBaSG6xgQDqJ8ZuWuNheWrinVl5Jwa6q5-wzMQ\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1780883235,\"refresh_token\":\"m37zrrg2pqrl\",\"user\":{\"id\":\"bb70c0bc-2d20-4b6a-886d-4a2f8197da11\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"e2e.student@forgecircle.test\",\"email_confirmed_at\":\"2026-06-07T11:52:35.158644Z\",\"phone\":\"\",\"confirmed_at\":\"2026-06-07T11:52:35.158644Z\",\"last_sign_in_at\":\"2026-06-08T00:47:15.071127206Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"role\":\"student\"},\"identities\":[],\"created_at\":\"2026-06-07T11:52:35.158644Z\",\"updated_at\":\"2026-06-08T00:47:15.162796Z\",\"is_anonymous\":false},\"weak_password\":null}"
+        }
+      ]
+    }
+  ]
+}

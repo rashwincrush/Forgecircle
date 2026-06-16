@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
+import { useFeatureFlags } from '../../hooks/usePayments.js';
 import clsx from 'clsx';
 import MobileTabSheet from '../common/MobileTabSheet';
 
@@ -13,6 +14,8 @@ export default function MentorshipTabs() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
 
   const tabParam = searchParams.get('tab');
 
@@ -138,7 +141,7 @@ export default function MentorshipTabs() {
     }
   };
 
-  if (tabs.length === 0) return null;
+  if (!mentorshipEnabled || tabs.length === 0) return null;
 
   return (
     <>

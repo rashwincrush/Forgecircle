@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { validateImageFile } from '../../utils/fileValidation';
 import {
   fetchGroupDetails,
   fetchGroupPosts,
@@ -837,6 +838,12 @@ const GroupDetail = () => {
     }
     if (file.size > MAX) {
       toast.error('Image must be 2 MB or smaller.');
+      return;
+    }
+    // Validate actual file content via magic bytes (prevents forged MIME types)
+    const { valid: magicValid, error: magicError } = await validateImageFile(file);
+    if (!magicValid) {
+      toast.error(`Security validation failed: ${magicError}`);
       return;
     }
 

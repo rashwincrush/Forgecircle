@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Box, TextField, Button, Alert } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 
@@ -47,3 +48,7 @@ export default function ChangeEmailForm({ currentEmail }) {
     </Box>
   );
 }
+
+ChangeEmailForm.propTypes = {
+  currentEmail: PropTypes.string,
+};

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useFeatureFlags } from '../../../hooks/usePayments';
 import { fetchMenteeRequests, fetchMentorRequests } from '../../../lib/queries/mentorship';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
 import { respondToMentorshipRequest, cancelMentorshipRequest } from '../../../api/mentorshipApi';
@@ -18,11 +19,12 @@ import { RequestCardSkeleton } from '../MentorshipSkeleton';
  */
 export default function RequestsPanel({ sub, highlightRequestId }) {
   const { user } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSub, setActiveSub] = useState(sub === 'received' ? 'received' : 'sent');
   const isSent = activeSub === 'sent';
   const highlightRef = useRef(null);
-  const [processingId, setProcessingId] = useState(null);
   const { openChat } = useOpenMentorshipChat();
 
   const handleSubChange = (nextSub) => {
@@ -81,12 +83,9 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
   }, [highlightRequestId]);
 
   const handleAccept = async (request) => {
-    setProcessingId(request.id);
     try {
       const { relationshipId } = await respondToMentorshipRequest(request.id, 'accepted');
       toast.success('Mentorship request accepted');
-      // Connection is now created atomically inside mentorship_request_respond_v2 RPC.
-      // No fire-and-forget needed here.
       refetch();
       if (relationshipId) {
         openChat(relationshipId);
@@ -94,13 +93,10 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     } catch (error) {
       const mapped = mapMentorshipError(error);
       toast.error(mapped.message);
-    } finally {
-      setProcessingId(null);
     }
   };
 
   const handleReject = async (requestId, reason) => {
-    setProcessingId(requestId);
     try {
       await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
@@ -108,13 +104,10 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     } catch (error) {
       const mapped = mapMentorshipError(error);
       toast.error(mapped.message);
-    } finally {
-      setProcessingId(null);
     }
   };
 
   const handleCancel = async (requestId) => {
-    setProcessingId(requestId);
     try {
       await cancelMentorshipRequest(requestId);
       toast.success('Request cancelled');
@@ -122,8 +115,6 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     } catch (error) {
       const mapped = mapMentorshipError(error);
       toast.error(mapped.message);
-    } finally {
-      setProcessingId(null);
     }
   };
 
@@ -141,6 +132,8 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       </div>
     );
   }
+
+  if (!mentorshipEnabled) return null;
 
   return (
     <div className="space-y-6">

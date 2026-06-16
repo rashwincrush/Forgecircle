@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';
+import DOMPurify from 'dompurify';
 import {
   fetchGroupAnnouncements,
   fetchNewsCategories,
@@ -391,7 +393,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
           {!item.excerpt && item.content && (
             <div
               className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-3"
-              dangerouslySetInnerHTML={{ __html: item.content }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.content) }}
             />
           )}
 
@@ -714,7 +716,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
               {/* Full content */}
               <div
                 className="prose prose-sm sm:prose-base max-w-none text-gray-700 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: viewingItem.content }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(viewingItem.content) }}
               />
 
               {/* Footer actions */}
@@ -755,3 +757,11 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
     </div>
   );
 }
+
+GroupAnnouncementsTab.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  isMember: PropTypes.bool,
+  isAdmin: PropTypes.bool,
+  isModerator: PropTypes.bool,
+  onCountChange: PropTypes.func,
+};

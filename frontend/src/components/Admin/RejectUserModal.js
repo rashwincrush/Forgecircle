@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
@@ -97,3 +98,10 @@ const RejectUserModal = ({ user, isOpen, onClose, onReject }) => {
 };
 
 export default RejectUserModal;
+
+RejectUserModal.propTypes = {
+  user: PropTypes.object,
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+  onReject: PropTypes.func,
+};

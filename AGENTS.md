@@ -108,6 +108,7 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 - **Devin Rule:** `.devin/rules/fados-core.md`
 - **Windsurf Rule:** `.windsurf/rules/fados-core.md`
 - **Canonical FADOS:** `prompts/FADOS_V4/`
+- **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, FADOS artifacts, and run manifests
 
 ---
 

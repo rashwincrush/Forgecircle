@@ -13,7 +13,7 @@ import clsx from 'clsx';
  * @param {string} [props.className] - Additional CSS classes
  */
 export function MentorshipStatusChip(props) {
-  const { type, status, endedBy, className } = props;
+  const { type, status, className } = props;
 
   let label = '';
   let variant = 'muted'; // info | success | warning | danger | muted

@@ -1,6 +1,6 @@
 /**
  * Help & Feedback OS — Role Visibility E2E Tests
- * Verifies SupportWidget / Support Queue visibility for different roles when flag is ON.
+ * Verifies SupportWidget / Bugs & Issues visibility for different roles when flag is ON.
  *
  * PREREQUISITES:
  * 1. Frontend dev server running on http://localhost:3000
@@ -52,17 +52,9 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
     await expect(launcher).toBeVisible({ timeout: 5000 });
   });
 
-  // ── Admin / Super Admin should see Support Queue nav ─────────────────────
+  // ── Super Admin should see Bugs & Issues nav ────────────────────────────
 
-  test('ADMIN sees Support Queue nav link', async ({ page }) => {
-    await loginAs(page, 'admin');
-    await page.waitForLoadState('networkidle');
-
-    const navLink = page.locator(SUPPORT_SELECTORS.supportQueueNav).first();
-    await expect(navLink).toBeVisible({ timeout: 5000 });
-  });
-
-  test('SUPER ADMIN sees Support Queue nav link', async ({ page }) => {
+  test('SUPER ADMIN sees Bugs & Issues nav link', async ({ page }) => {
     await loginAs(page, 'superAdmin');
     await page.waitForLoadState('networkidle');
 
@@ -70,9 +62,17 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
     await expect(navLink).toBeVisible({ timeout: 5000 });
   });
 
-  // ── Normal approved users should NOT see Support Queue nav ───────────────
+  // ── Admin and normal approved users should NOT see Bugs & Issues nav ──────
 
-  test('approved STUDENT does NOT see Support Queue nav link', async ({ page }) => {
+  test('ADMIN does NOT see Bugs & Issues nav link', async ({ page }) => {
+    await loginAs(page, 'admin');
+    await page.waitForLoadState('networkidle');
+
+    const navLink = page.locator(SUPPORT_SELECTORS.supportQueueNav).first();
+    await expect(navLink).not.toBeVisible({ timeout: 3000 });
+  });
+
+  test('approved STUDENT does NOT see Bugs & Issues nav link', async ({ page }) => {
     await loginAs(page, 'approvedStudent');
     await page.waitForLoadState('networkidle');
 
@@ -80,7 +80,7 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
     await expect(navLink).not.toBeVisible({ timeout: 3000 });
   });
 
-  test('approved ALUMNI does NOT see Support Queue nav link', async ({ page }) => {
+  test('approved ALUMNI does NOT see Bugs & Issues nav link', async ({ page }) => {
     await loginAs(page, 'approvedAlumni');
     await page.waitForLoadState('networkidle');
 
@@ -88,7 +88,7 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
     await expect(navLink).not.toBeVisible({ timeout: 3000 });
   });
 
-  test('approved EMPLOYER does NOT see Support Queue nav link', async ({ page }) => {
+  test('approved EMPLOYER does NOT see Bugs & Issues nav link', async ({ page }) => {
     await loginAs(page, 'approvedEmployer');
     await page.waitForLoadState('networkidle');
 

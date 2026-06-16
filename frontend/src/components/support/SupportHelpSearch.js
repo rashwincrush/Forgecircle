@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useSupportArticleSearch, useRecordSupportSearch } from '../../hooks/useSupportArticles';
 import { getSupportContext } from '../../utils/supportContext';
 import logger from '../../utils/logger';
@@ -112,3 +113,7 @@ export default function SupportHelpSearch({ onOpenReport }) {
     </div>
   );
 }
+
+SupportHelpSearch.propTypes = {
+  onOpenReport: PropTypes.func,
+};

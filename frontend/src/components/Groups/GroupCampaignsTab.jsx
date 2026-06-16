@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useAuth } from '../../contexts/AuthContext';
@@ -363,3 +364,9 @@ export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
     </div>
   );
 }
+
+GroupCampaignsTab.propTypes = {
+  groupId: PropTypes.string.isRequired,
+  isAdmin: PropTypes.bool,
+  isModerator: PropTypes.bool,
+};

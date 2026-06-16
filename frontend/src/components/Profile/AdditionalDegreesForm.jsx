@@ -8,10 +8,6 @@ import { useProfileDegrees } from '../../hooks/useProfileDegrees';
 
 export default function AdditionalDegreesForm() {
   const {
-    // eslint-disable-next-line no-unused-vars
-    degrees,
-    // eslint-disable-next-line no-unused-vars
-    primaryDegree,
     additionalDegrees,
     isLoading,
     isSaving,
@@ -19,8 +15,6 @@ export default function AdditionalDegreesForm() {
     addDegree,
     updateDegree,
     deleteDegree,
-    // eslint-disable-next-line no-unused-vars
-    setPrimaryDegree,
   } = useProfileDegrees();
 
   const [isAdding, setIsAdding] = useState(false);

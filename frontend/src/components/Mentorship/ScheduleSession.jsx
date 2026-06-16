@@ -21,6 +21,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { scheduleMentorshipSession, checkSchedulingConflicts } from '../../api/mentorshipApi';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlags } from '../../hooks/usePayments';
 import logger from '../../utils/logger';
 import { sendMentorshipSessionScheduledEmail } from '../../utils/emailService';
 
@@ -45,6 +46,8 @@ const DURATION_OPTIONS = [
 
 const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
   const { user } = useAuth();
+  const { data: featureFlags } = useFeatureFlags();
+  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(null);
@@ -193,6 +196,22 @@ const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
     setConflict(null);
     onClose();
   };
+
+  if (!mentorshipSchedulingEnabled) {
+    return (
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        <DialogTitle>Feature Unavailable</DialogTitle>
+        <DialogContent>
+          <Alert severity="info" sx={{ mt: 2 }}>
+            Session scheduling is not enabled on your current plan.
+          </Alert>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCreateSupportTicket } from '../../hooks/useSupportTickets';
 import { getSupportContext } from '../../utils/supportContext';
@@ -82,7 +83,12 @@ export default function SupportTicketForm({ onSuccess, initialType, initialSubje
       if (onSuccess) onSuccess(result);
     } catch (err) {
       logger.error('Support ticket creation failed:', err);
-      setError(err?.message || 'Failed to submit ticket. Please try again.');
+      const msg = err?.message || '';
+      if (msg.toLowerCase().includes('rate_limit') || msg.toLowerCase().includes('max 5 tickets')) {
+        setError('You have reached the limit of 5 tickets per hour. Please try again later.');
+      } else {
+        setError(msg || 'Failed to submit ticket. Please try again.');
+      }
     }
   };
 
@@ -215,3 +221,9 @@ export default function SupportTicketForm({ onSuccess, initialType, initialSubje
     </form>
   );
 }
+
+SupportTicketForm.propTypes = {
+  onSuccess: PropTypes.func,
+  initialType: PropTypes.string,
+  initialSubject: PropTypes.string,
+};

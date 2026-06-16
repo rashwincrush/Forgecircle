@@ -23,7 +23,26 @@ serve(async (req) => {
     }
 
     const auth = req.headers.get("authorization") || req.headers.get("Authorization");
-    // Optional: restrict by bearer token or referer allowlist if desired
+    if (!auth || !auth.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    }
+
+    const token = auth.replace("Bearer ", "");
+    // Verify the calling user is an admin via Supabase auth
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    }
+
+    // Role check: caller must be admin or super_admin
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (profileError || !profile || (profile.role !== "admin" && profile.role !== "super_admin")) {
+      return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), { status: 403, headers: { "Content-Type": "application/json" } });
+    }
 
     const { email, user_metadata } = await req.json();
     if (!email || typeof email !== "string") {

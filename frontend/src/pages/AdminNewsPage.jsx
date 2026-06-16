@@ -7,10 +7,12 @@ import TiptapEditor from '../components/ui/TiptapEditor';
 import {
   Newspaper, Plus, CheckCircle, XCircle, Eye, Edit2, Trash2,
   Search, Calendar, X, Filter, Image as ImageIcon, ChevronDown, MonitorPlay,
-  BarChart3, FileText, CheckCircle2, ArchiveRestore
+  BarChart3, FileText, CheckCircle2, ArchiveRestore, Archive, Send,
+  MessageSquare
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
+import { supabase } from '../utils/supabase';
 import {
   fetchAllNews,
   fetchNewsCategories,
@@ -23,6 +25,7 @@ import {
   updateNewsImage,
   validateNewsImage,
   fetchNewsAdminStats,
+  exportNewsAnalytics,
 } from '../api/news';
 
 const AUTOSAVE_KEY = 'forgecircle_news_draft';
@@ -42,6 +45,12 @@ export default function AdminNewsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [adminStats, setAdminStats] = useState({});
   const searchTimeoutRef = useRef(null);
+
+  // Comment moderation state
+  const [activeTab, setActiveTab] = useState('articles');
+  const [comments, setComments] = useState([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentSearch, setCommentSearch] = useState('');
 
   const fetchNews = useCallback(async (append = false, offset = 0) => {
     setLoading(true);
@@ -143,6 +152,83 @@ export default function AdminNewsPage() {
     }
   };
 
+  const handleBulkArchive = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    if (!window.confirm(`Archive ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`)) return;
+    try {
+      await Promise.all(ids.map((id) => changeNewsStatus(id, 'archived')));
+      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} archived`);
+      setSelectedIds(new Set());
+      fetchNews(false, 0);
+      fetchStats();
+    } catch {
+      toast.error('Failed to archive selected items');
+    }
+  };
+
+  const handleBulkPublish = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    if (!window.confirm(`Publish ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`)) return;
+    try {
+      await Promise.all(ids.map((id) => changeNewsStatus(id, 'published')));
+      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} published`);
+      setSelectedIds(new Set());
+      fetchNews(false, 0);
+      fetchStats();
+    } catch {
+      toast.error('Failed to publish selected items');
+    }
+  };
+
+  // ─── Comment Moderation ──────────────────────────────────────────────────
+  const fetchComments = useCallback(async () => {
+    setCommentsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('news_comments')
+        .select(`
+          id, content, created_at, updated_at,
+          user:user_id(id, full_name, avatar_url),
+          news:news_id(id, title, slug)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      let rows = data || [];
+      if (commentSearch.trim()) {
+        const q = commentSearch.trim().toLowerCase();
+        rows = rows.filter((c) =>
+          c.content?.toLowerCase().includes(q) ||
+          c.user?.full_name?.toLowerCase().includes(q) ||
+          c.news?.title?.toLowerCase().includes(q)
+        );
+      }
+      setComments(rows);
+    } catch {
+      toast.error('Failed to load comments');
+    } finally {
+      setCommentsLoading(false);
+    }
+  }, [commentSearch]);
+
+  const handleDeleteComment = async (commentId) => {
+    if (!window.confirm('Delete this comment?')) return;
+    try {
+      const { error } = await supabase.from('news_comments').delete().eq('id', commentId);
+      if (error) throw error;
+      toast.success('Comment deleted');
+      fetchComments();
+    } catch {
+      toast.error('Failed to delete comment');
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'comments') fetchComments();
+  }, [activeTab, fetchComments]);
+
   const toggleSelect = (id) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -192,15 +278,57 @@ export default function AdminNewsPage() {
           </div>
           <p className="text-gray-500 mt-1 text-sm">Create, approve, and manage institutional news</p>
         </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={async () => {
+              try {
+                const data = await exportNewsAnalytics({ format: 'json', days: 30 });
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `news-analytics-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                toast.success('Analytics exported');
+              } catch {
+                toast.error('Failed to export analytics');
+              }
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors"
+          >
+            <BarChart3 className="w-4 h-4" />
+            Export
+          </button>
+          <button
+            onClick={() => { setEditingItem(null); setShowCreateModal(true); }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-bold hover:bg-ocean-700 transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Create News
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-1 mb-6 bg-white rounded-xl border border-gray-200 p-1 w-fit">
         <button
-          onClick={() => { setEditingItem(null); setShowCreateModal(true); }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-ocean-600 text-white rounded-xl text-sm font-bold hover:bg-ocean-700 transition-colors shadow-sm"
+          onClick={() => setActiveTab('articles')}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'articles' ? 'bg-ocean-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
         >
-          <Plus className="w-4 h-4" />
-          Create News
+          Articles
+        </button>
+        <button
+          onClick={() => setActiveTab('comments')}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'comments' ? 'bg-ocean-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          Comments
         </button>
       </div>
 
+      {activeTab === 'articles' && (
+        <>
       {/* Filters */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -289,6 +417,20 @@ export default function AdminNewsPage() {
                   className="px-3 py-1.5 text-sm font-medium text-ocean-700 hover:bg-white rounded-lg transition-colors border border-ocean-200"
                 >
                   Clear
+                </button>
+                <button
+                  onClick={handleBulkArchive}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700 transition-colors shadow-sm"
+                >
+                  <Archive className="w-4 h-4" />
+                  Archive
+                </button>
+                <button
+                  onClick={handleBulkPublish}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors shadow-sm"
+                >
+                  <Send className="w-4 h-4" />
+                  Publish
                 </button>
                 <button
                   onClick={handleBulkDelete}
@@ -402,6 +544,87 @@ export default function AdminNewsPage() {
                 <ChevronDown className="w-4 h-4" />
                 Load more
               </button>
+            </div>
+          )}
+        </div>
+      )}
+        </>
+      )}
+
+      {activeTab === 'comments' && (
+        <div className="space-y-6">
+          {/* Comment search */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                value={commentSearch}
+                onChange={(e) => { setCommentSearch(e.target.value); }}
+                placeholder="Search comments by content, author, or article..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all"
+              />
+            </div>
+          </div>
+
+          {commentsLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-xl border border-gray-100 p-5">
+                  <Skeleton className="h-4 w-48 mb-3" />
+                  <Skeleton className="h-4 w-full mb-2" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+              ))}
+            </div>
+          ) : comments.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-gray-100 p-14 text-center">
+              <MessageSquare className="w-8 h-8 text-gray-300 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-gray-900 mb-1">No comments found</h3>
+              <p className="text-gray-500 text-sm">Comments will appear here once users start engaging with articles.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {comments.map((comment) => (
+                <div key={comment.id} className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+                  <div className="flex items-start gap-3 mb-3">
+                    {comment.user?.avatar_url ? (
+                      <img src={comment.user.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500">
+                        {comment.user?.full_name?.charAt(0) || '?'}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold text-gray-900">{comment.user?.full_name || 'Unknown'}</p>
+                        <button
+                          onClick={() => handleDeleteComment(comment.id)}
+                          className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                          title="Delete comment"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-gray-400">
+                        {format(new Date(comment.created_at), 'MMM d, yyyy • h:mm a')}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-700 leading-relaxed mb-3">{comment.content}</p>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-gray-400">On:</span>
+                    <a
+                      href={`/news/${comment.news?.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-ocean-600 hover:text-ocean-800 font-medium truncate"
+                    >
+                      {comment.news?.title || 'Unknown article'}
+                    </a>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

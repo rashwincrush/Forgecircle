@@ -12,6 +12,7 @@ import {
   fetchJobAlerts,
 } from '../../services/jobService';
 import { generateJobAlertSuggestions } from '../../services/groqService';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   BellIcon,
   PlusIcon,
@@ -73,6 +74,8 @@ const JobAlerts = () => {
   // Graduation transition suggestions
   const [transitionSuggestions, setTransitionSuggestions] = useState([]);
   const [, setLoadingTransitions] = useState(false);
+
+  const isAiEnabled = useFeatureFlag('ai_features_enabled');
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
@@ -434,6 +437,10 @@ const JobAlerts = () => {
   };
 
   const handleGenerateAiSuggestions = async () => {
+    if (!isAiEnabled) {
+      showError('AI suggestions are not available on your current plan');
+      return;
+    }
     if (!userDescription.trim()) {
       showError('Please describe what you are looking for');
       return;
@@ -650,7 +657,7 @@ const JobAlerts = () => {
           </h2>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* AI Suggestion Section */}
-            {showAiSuggestion && (
+            {showAiSuggestion && isAiEnabled && (
               <div
                 className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-200"
                 onClick={(e) => e.stopPropagation()}
@@ -1044,7 +1051,7 @@ const JobAlerts = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* AI Suggestion Section */}
-              {showAiSuggestion && !editingAlert && (
+              {showAiSuggestion && isAiEnabled && !editingAlert && (
                 <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-4 border border-purple-200">
                   <div className="flex items-start space-x-3 mb-3">
                     <SparklesIcon className="w-5 h-5 text-purple-600 mt-0.5" />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { useSupportTicketDetail, useAddSupportTicketMessage } from '../../hooks/useSupportTickets';
 import { uploadSupportAttachment, validateSupportAttachment } from '../../api/supportAttachments';
 import useSignedImage from '../../hooks/useSignedImage';
@@ -380,3 +381,8 @@ export default function SupportTicketDetail({ ticketId, onBack }) {
     </div>
   );
 }
+
+SupportTicketDetail.propTypes = {
+  ticketId: PropTypes.string.isRequired,
+  onBack: PropTypes.func,
+};

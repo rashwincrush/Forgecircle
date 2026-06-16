@@ -38,29 +38,56 @@ const SEVERITY_DOT_COLORS = {
   critical: 'bg-red-500',
 };
 
+const PAGE_SIZES = [25, 50, 100];
+
 export default function AdminSupportQueue() {
   const navigate = useNavigate();
   const [status, setStatus] = useState('');
   const [severity, setSeverity] = useState('');
   const [search, setSearch] = useState('');
+  const [limit, setLimit] = useState(50);
+  const [offset, setOffset] = useState(0);
 
   const { data: tickets, isLoading, error, refetch } = useAdminSupportTickets({
     status: status || null,
     module: null,
     severity: severity || null,
     search: search || null,
-    limit: 50,
+    limit,
+    offset,
   });
 
   const list = tickets || [];
 
+  // Keyboard shortcut: Ctrl+R to refresh
+  React.useEffect(() => {
+    const handleKey = (e) => {
+      if (e.ctrlKey && (e.key === 'r' || e.key === 'R')) {
+        e.preventDefault();
+        refetch();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [refetch]);
+
   const waitingCount = list.filter((t) => t.status === 'open' || t.status === 'waiting_user').length;
+
+  const handleClearFilters = () => {
+    setStatus('');
+    setSeverity('');
+    setSearch('');
+    setOffset(0);
+  };
+
+  const hasPrev = offset > 0;
+  const hasNext = list.length === limit;
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-gray-900">Support Queue</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Bugs & Issues Tracker</h1>
           {waitingCount > 0 && (
             <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
               {waitingCount} waiting
@@ -72,6 +99,8 @@ export default function AdminSupportQueue() {
             type="button"
             onClick={() => refetch()}
             className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            title="Refresh (Ctrl+R)"
+            aria-label="Refresh bugs tracker"
           >
             Refresh
           </button>
@@ -79,10 +108,10 @@ export default function AdminSupportQueue() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 items-center">
         <select
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
           className="rounded-md border-gray-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
         >
           <option value="">All statuses</option>
@@ -92,7 +121,7 @@ export default function AdminSupportQueue() {
         </select>
         <select
           value={severity}
-          onChange={(e) => setSeverity(e.target.value)}
+          onChange={(e) => { setSeverity(e.target.value); setOffset(0); }}
           className="rounded-md border-gray-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
         >
           <option value="">All severities</option>
@@ -103,14 +132,24 @@ export default function AdminSupportQueue() {
         <input
           type="text"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search ticket number, subject…"
+          onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
+          placeholder="Search bug report number, subject…"
           className="rounded-md border-gray-300 text-xs focus:border-indigo-500 focus:ring-indigo-500 min-w-[200px]"
         />
+        <select
+          value={limit}
+          onChange={(e) => { setLimit(Number(e.target.value)); setOffset(0); }}
+          className="rounded-md border-gray-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          title="Page size"
+        >
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>{n} / page</option>
+          ))}
+        </select>
         {(status || severity || search) && (
           <button
             type="button"
-            onClick={() => { setStatus(''); setSeverity(''); setSearch(''); }}
+            onClick={handleClearFilters}
             className="text-xs text-gray-500 hover:text-red-600"
           >
             Clear filters
@@ -119,7 +158,7 @@ export default function AdminSupportQueue() {
       </div>
 
       {isLoading && (
-        <div className="space-y-3 animate-pulse">
+        <div className="space-y-3 animate-pulse" role="status" aria-live="polite">
           <div className="h-10 bg-gray-200 rounded w-full" />
           <div className="h-10 bg-gray-200 rounded w-full" />
           <div className="h-10 bg-gray-200 rounded w-full" />
@@ -129,7 +168,7 @@ export default function AdminSupportQueue() {
       {error && (
         <div className="space-y-3">
           <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-            Could not load support queue. Please try again.
+            Could not load bugs tracker. Please try again.
           </div>
           <button
             type="button"
@@ -143,53 +182,80 @@ export default function AdminSupportQueue() {
 
       {!isLoading && !error && list.length === 0 && (
         <div className="text-sm text-gray-500 py-8 text-center">
-          No support tickets found.
+          No bug reports found.
         </div>
       )}
 
       {!isLoading && !error && list.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ticket</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Severity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {list.map((ticket) => {
-                const isWaiting = ticket.status === 'open' || ticket.status === 'waiting_user';
-                return (
-                  <tr
-                    key={ticket.id}
-                    onClick={() => navigate(`/admin/support/${ticket.id}`)}
-                    className={`hover:bg-gray-50 cursor-pointer transition ${isWaiting ? 'bg-orange-50/30' : ''}`}
-                  >
-                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{ticket.ticket_number}</td>
-                    <td className="px-3 py-2 text-xs text-gray-900 font-medium max-w-xs truncate">{ticket.subject}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_COLORS[ticket.status] || 'bg-gray-100 text-gray-700'}`}>
-                        {STATUS_LABELS[ticket.status] || ticket.status}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="flex items-center gap-1">
-                        <span className={`inline-flex h-1.5 w-1.5 rounded-full ${SEVERITY_DOT_COLORS[ticket.severity] || 'bg-gray-300'}`} />
-                        <span className="text-xs text-gray-600">{SEVERITY_LABELS[ticket.severity] || ticket.severity}</span>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{ticket.module || '-'}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{dayjs(ticket.updated_at).fromNow()}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ticket</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Severity</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {list.map((ticket) => {
+                  const isWaiting = ticket.status === 'open' || ticket.status === 'waiting_user';
+                  return (
+                    <tr
+                      key={ticket.id}
+                      onClick={() => navigate(`/admin/support/${ticket.id}`)}
+                      className={`hover:bg-gray-50 cursor-pointer transition ${isWaiting ? 'bg-orange-50/30' : ''}`}
+                    >
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{ticket.ticket_number}</td>
+                      <td className="px-3 py-2 text-xs text-gray-900 font-medium max-w-xs truncate">{ticket.subject}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_COLORS[ticket.status] || 'bg-gray-100 text-gray-700'}`}>
+                          {STATUS_LABELS[ticket.status] || ticket.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="flex items-center gap-1">
+                          <span className={`inline-flex h-1.5 w-1.5 rounded-full ${SEVERITY_DOT_COLORS[ticket.severity] || 'bg-gray-300'}`} />
+                          <span className="text-xs text-gray-600">{SEVERITY_LABELS[ticket.severity] || ticket.severity}</span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{ticket.module || '-'}</td>
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500">{dayjs(ticket.updated_at).fromNow()}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-gray-500">
+              Showing {offset + 1}–{offset + list.length}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setOffset((o) => Math.max(o - limit, 0))}
+                disabled={!hasPrev}
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                ← Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => setOffset((o) => o + limit)}
+                disabled={!hasNext}
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

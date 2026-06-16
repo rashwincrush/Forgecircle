@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
 function getPhaseLabel(week) {
   if (week <= 4) return { label: 'Foundation', color: 'bg-emerald-100 text-emerald-700' };
@@ -11,6 +12,7 @@ function getPhaseLabel(week) {
 
 export default function MentorMatchCard() {
   const { user } = useAuth();
+  const isMentorMatchAiEnabled = useFeatureFlag('mentor_match_ai_enabled');
   const navigate = useNavigate();
   const [state, setState] = useState('idle'); // idle | loading | done | no_match | error
   const [result, setResult] = useState(null);
@@ -19,6 +21,11 @@ export default function MentorMatchCard() {
 
   const findMatch = async () => {
     if (!user?.id) return;
+    if (!isMentorMatchAiEnabled) {
+      setErrorMsg('AI mentor matching is not available on your current plan');
+      setState('error');
+      return;
+    }
     setState('loading');
     setErrorMsg('');
     try {
@@ -134,7 +141,7 @@ export default function MentorMatchCard() {
                       <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${phase.color}`}>{phase.label}</span>
                       <span className="text-xs font-medium text-gray-800">Week {w.week}: {w.topic}</span>
                     </div>
-                    <svg className={`w-4 h-4 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className={`w-4 h-4 text-gray-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>

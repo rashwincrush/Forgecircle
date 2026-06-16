@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { createPortal } from 'react-dom';
 import Avatar from '../../common/Avatar';
 import { getAccountStatus, ACCOUNT_STATUS_META } from '../../../utils/accountStatus';
@@ -496,3 +497,31 @@ export default function UserTable({
     </div>
   );
 }
+
+UserTable.propTypes = {
+  rows: PropTypes.array,
+  loading: PropTypes.bool,
+  error: PropTypes.object,
+  page: PropTypes.number,
+  pageSize: PropTypes.number,
+  totalCount: PropTypes.number,
+  selectedIds: PropTypes.array,
+  onToggleSelect: PropTypes.func,
+  onToggleSelectAll: PropTypes.func,
+  onView: PropTypes.func,
+  onEditRole: PropTypes.func,
+  onApprove: PropTypes.func,
+  onReject: PropTypes.func,
+  onToggleActive: PropTypes.func,
+  onSoftDelete: PropTypes.func,
+  onRestoreUser: PropTypes.func,
+  onPurge: PropTypes.func,
+  onDeleteAuth: PropTypes.func,
+  canPurge: PropTypes.bool,
+  canHardDelete: PropTypes.bool,
+  currentUserId: PropTypes.string,
+  onPageChange: PropTypes.func,
+  onMenteeAction: PropTypes.func,
+  onMentorAction: PropTypes.func,
+  deriveMentorStatus: PropTypes.func,
+};

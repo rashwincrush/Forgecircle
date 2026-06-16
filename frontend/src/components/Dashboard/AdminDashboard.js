@@ -8,7 +8,6 @@ import {
   CheckCircleIcon,
   ClockIcon,
   RocketLaunchIcon,
-  EnvelopeIcon,
   UserGroupIcon,
   XMarkIcon,
   ArrowTrendingUpIcon,
@@ -20,6 +19,7 @@ import useRoleCounts from '../../hooks/useRoleCounts';
 import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
 import NewsWidget from './NewsWidget';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { adminUsersUpdateProfileApproval } from '../../api/adminUsers';
 import { toast } from 'react-hot-toast';
 import HealthDashboard from '../Admin/HealthDashboard';
@@ -97,7 +97,6 @@ const AdminDashboard = ({ user }) => {
   const [chartData, setChartData] = useState([]);
   const [chartLoading, setChartLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
-  const [exporting, setExporting] = useState(false);
   const [visibleWidgets, setVisibleWidgets] = useState({
     stats: true, pendingUsers: true, chart: true,
     pendingJobs: true, pendingEvents: true, recentActivity: true, news: true,
@@ -197,30 +196,6 @@ const AdminDashboard = ({ user }) => {
     } finally {
       setActivityLoading(false);
     }
-  };
-
-  const handleExportMetrics = async () => {
-    try {
-      setExporting(true);
-      const { data, error } = await supabase.rpc('export_admin_metrics', { p_format: 'json' });
-      if (error) throw error;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `forgecircle-metrics-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success('Metrics exported successfully');
-    } catch (err) {
-      toast.error(`Export failed: ${err.message || 'Unknown error'}`);
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const handlePrintDashboard = () => {
-    window.print();
   };
 
   const fetchChartData = async () => {
@@ -328,7 +303,6 @@ const AdminDashboard = ({ user }) => {
   const quickActions = [
     { title: 'User Management', icon: UsersIcon, link: '/admin/users', color: 'bg-blue-500' },
     { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings?tab=content', color: 'bg-amber-500' },
-    { title: 'Email Templates', icon: EnvelopeIcon, link: '/admin/email-templates', color: 'bg-indigo-500' },
   ];
 
   const getActionIcon = (type) => {
@@ -370,24 +344,14 @@ const AdminDashboard = ({ user }) => {
                 </Link>
               );
             })}
-            <button
-              onClick={handleExportMetrics}
-              disabled={exporting}
-              className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors disabled:opacity-50"
-            >
-              {exporting ? '…' : 'Export'}
-            </button>
-            <button
-              onClick={handlePrintDashboard}
-              className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors"
-            >
-              Print
-            </button>
-            <DashboardPreferences onChange={(widgets) => {
-              const next = {};
-              widgets.forEach(w => { next[w.id] = w.visible; });
-              setVisibleWidgets(prev => ({ ...prev, ...next }));
-            }} />
+            <DashboardPreferences
+              triggerClassName="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors text-white"
+              onChange={(widgets) => {
+                const next = {};
+                widgets.forEach(w => { next[w.id] = w.visible; });
+                setVisibleWidgets(prev => ({ ...prev, ...next }));
+              }}
+            />
           </div>
         </div>
       </div>
@@ -395,7 +359,11 @@ const AdminDashboard = ({ user }) => {
       <AdminNarrativeCard />
 
       {/* Latest Announcements — only when feature flag is enabled */}
-      {newsEnabled && visibleWidgets.news && <NewsWidget />}
+      {newsEnabled && visibleWidgets.news && (
+        <ErrorBoundary fallback={<div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6 shadow-sm text-sm text-gray-500">Announcements unavailable</div>}>
+          <NewsWidget />
+        </ErrorBoundary>
+      )}
 
       {/* Stat Cards */}
       {visibleWidgets.stats && (

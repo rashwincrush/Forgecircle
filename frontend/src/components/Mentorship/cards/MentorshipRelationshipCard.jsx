@@ -53,7 +53,6 @@ export default function MentorshipRelationshipCard({
   const navigate = useNavigate();
   const { openChat, loadingId } = useOpenMentorshipChat();
   const buttonCopy = MENTORSHIP_COPY.buttons;
-  const dialogCopy = MENTORSHIP_COPY.dialogs.endMentorship;
   const [showMenu, setShowMenu] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -507,7 +506,7 @@ export default function MentorshipRelationshipCard({
                         <span className="text-amber-600">Mentee rated: {sess.mentee_rating}/5</span>
                       )}
                       {!sess.mentor_rating && !sess.mentee_rating && (
-                        <span className="text-slate-400">No feedback yet</span>
+                        <span className="text-slate-500">No feedback yet</span>
                       )}
                     </div>
                   </div>
@@ -749,6 +748,7 @@ function MentorshipProgress({ relationshipId, role }) {
 
   useEffect(() => {
     fetchProgress();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationshipId]);
 
   const fetchProgress = async () => {

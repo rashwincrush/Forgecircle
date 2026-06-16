@@ -1,17 +1,22 @@
 import { supabase, ensureValidSession, guardEmployers } from '../utils/supabase';
 import { sanitizeText } from '../utils/sanitize';
+import { withRetry } from '../utils/withRetry';
+import logger from '../utils/logger';
 
 // Create (pending) via SECURITY DEFINER RPC
 export async function createGroup({ name, description = '', isPrivate = false, tags = [], category = null }) {
   await guardEmployers();
   await ensureValidSession();
-  const { data, error } = await supabase.rpc('create_group_and_add_admin', {
-    group_name: name.trim(),
-    group_description: (description || '').trim(),
-    group_is_private: !!isPrivate,
-    group_tags: Array.isArray(tags) ? tags :
-      (tags || '').split(',').map(t => t.trim()).filter(Boolean)
-  });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('create_group_and_add_admin', {
+      group_name: name.trim(),
+      group_description: (description || '').trim(),
+      group_is_private: !!isPrivate,
+      group_tags: Array.isArray(tags) ? tags :
+        (tags || '').split(',').map(t => t.trim()).filter(Boolean)
+    }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[createGroup] retrying...', err?.message) }
+  );
   if (error) throw error;
 
   // Update category if provided (RPC doesn't accept it yet)
@@ -34,7 +39,10 @@ export async function fetchGroups() {
 
 // Role-aware listing via secure RPC (preferred for new code)
 export async function fetchGroupsRpc() {
-  const { data, error } = await supabase.rpc('list_groups_for_current_user');
+  const { data, error } = await withRetry(
+    () => supabase.rpc('list_groups_for_current_user'),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchGroupsRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data || [];
 }
@@ -43,10 +51,13 @@ export async function fetchGroupsRpc() {
 // same visibility rules but only returns a window of rows per call so that
 // callers can implement server-side pagination.
 export async function fetchGroupsPagedRpc({ limit = 20, offset = 0 } = {}) {
-  const { data, error } = await supabase.rpc('list_groups_for_current_user_paged', {
-    p_limit: limit,
-    p_offset: offset,
-  });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('list_groups_for_current_user_paged', {
+      p_limit: limit,
+      p_offset: offset,
+    }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchGroupsPagedRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data || [];
 }
@@ -153,7 +164,10 @@ export async function deleteComment(id) {
 // Returns a membership state string: 'active' | 'pending'.
 export async function joinGroup(groupId) {
   await guardEmployers();
-  const { data, error } = await supabase.rpc('join_group', { p_group_id: groupId });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('join_group', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[joinGroup] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data; // expected to be 'active' or 'pending'
 }
@@ -165,71 +179,104 @@ export async function joinGroupRpc(groupId) {
 
 export async function inviteMemberByEmail(groupId, email) {
   await guardEmployers();
-  const { error } = await supabase.rpc('invite_member_by_email', { p_group_id: groupId, p_email: String(email || '').toLowerCase() });
+  const { error } = await withRetry(
+    () => supabase.rpc('invite_member_by_email', { p_group_id: groupId, p_email: String(email || '').toLowerCase() }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[inviteMemberByEmail] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function listPendingMembers(groupId) {
-  const { data, error } = await supabase.rpc('list_pending_members', { p_group_id: groupId });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('list_pending_members', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[listPendingMembers] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data || [];
 }
 
 export async function approveGroupMember(groupId, userId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('approve_group_member', { p_group_id: groupId, p_user_id: userId });
+  const { error } = await withRetry(
+    () => supabase.rpc('approve_group_member', { p_group_id: groupId, p_user_id: userId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[approveGroupMember] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function rejectGroupMember(groupId, userId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('reject_group_member', { p_group_id: groupId, p_user_id: userId });
+  const { error } = await withRetry(
+    () => supabase.rpc('reject_group_member', { p_group_id: groupId, p_user_id: userId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupMember] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function setMemberRoleRpc(groupId, userId, role) {
   await guardEmployers();
-  const { error } = await supabase.rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role });
+  const { error } = await withRetry(
+    () => supabase.rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[setMemberRoleRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function removeMemberRpc(groupId, userId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId });
+  const { error } = await withRetry(
+    () => supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[removeMemberRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function leaveGroupRpc(groupId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('leave_group', { p_group_id: groupId });
+  const { error } = await withRetry(
+    () => supabase.rpc('leave_group', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[leaveGroupRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 // Lifecycle RPC helpers matching TS API
 export async function approveGroupRpc(groupId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('approve_group', { p_group_id: groupId });
+  const { error } = await withRetry(
+    () => supabase.rpc('approve_group', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[approveGroupRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function rejectGroupRpc(groupId, reason) {
   await guardEmployers();
-  const { error } = await supabase.rpc('reject_group', {
-    p_group_id: groupId,
-    p_reason: reason || null,
-  });
+  const { error } = await withRetry(
+    () => supabase.rpc('reject_group', {
+      p_group_id: groupId,
+      p_reason: reason || null,
+    }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function archiveGroupRpc(groupId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('archive_group', { p_group_id: groupId, p_archived: true });
+  const { error } = await withRetry(
+    () => supabase.rpc('archive_group', { p_group_id: groupId, p_archived: true }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[archiveGroupRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
 export async function unarchiveGroupRpc(groupId) {
   await guardEmployers();
-  const { error } = await supabase.rpc('archive_group', { p_group_id: groupId, p_archived: false });
+  const { error } = await withRetry(
+    () => supabase.rpc('archive_group', { p_group_id: groupId, p_archived: false }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[unarchiveGroupRpc] retrying...', err?.message) }
+  );
   if (error) throw error;
 }
 
@@ -265,34 +312,46 @@ export async function fetchReactions(postIds) {
 
 export async function setAlumniOnly(groupId, alumniOnly) {
 	await guardEmployers();
-	const { error } = await supabase.rpc('set_group_alumni_only', {
-		p_group_id: groupId,
-		p_on: !!alumniOnly,
-	});
+	const { error } = await withRetry(
+		() => supabase.rpc('set_group_alumni_only', {
+			p_group_id: groupId,
+			p_on: !!alumniOnly,
+		}),
+		{ maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[setAlumniOnly] retrying...', err?.message) }
+	);
 	if (error) throw error;
 }
 
 // Update group avatar URL (used after uploading to storage)
 export async function updateGroupAvatarRpc(groupId, url) {
 	await guardEmployers();
-	const { error } = await supabase.rpc('update_group_avatar', {
-		p_group_id: groupId,
-		p_url: url || null,
-	});
+	const { error } = await withRetry(
+		() => supabase.rpc('update_group_avatar', {
+			p_group_id: groupId,
+			p_url: url || null,
+		}),
+		{ maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[updateGroupAvatarRpc] retrying...', err?.message) }
+	);
 	if (error) throw error;
 }
 
 // Allow a user to withdraw their own pending join request for a group.
 export async function withdrawJoinRequest(groupId) {
 	await guardEmployers();
-	const { error } = await supabase.rpc('cancel_group_join_request', { p_group_id: groupId });
+	const { error } = await withRetry(
+		() => supabase.rpc('cancel_group_join_request', { p_group_id: groupId }),
+		{ maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[withdrawJoinRequest] retrying...', err?.message) }
+	);
 	if (error) throw error;
 }
 
 // Accept a pending group invite or join request for the current user.
 export async function acceptGroupInvite(groupId) {
   await guardEmployers();
-  const { data, error } = await supabase.rpc('accept_group_invite', { p_group_id: groupId });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('accept_group_invite', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[acceptGroupInvite] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data;
 }
@@ -300,7 +359,10 @@ export async function acceptGroupInvite(groupId) {
 // Reject/decline a pending group invite for the current user.
 export async function rejectGroupInvite(groupId) {
   await guardEmployers();
-  const { data, error } = await supabase.rpc('reject_group_invite', { p_group_id: groupId });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('reject_group_invite', { p_group_id: groupId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupInvite] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data;
 }
@@ -308,7 +370,10 @@ export async function rejectGroupInvite(groupId) {
 // Cancel a group invite (by inviter or group admin).
 export async function cancelGroupInvite(inviteId) {
   await guardEmployers();
-  const { data, error } = await supabase.rpc('cancel_group_invite', { p_invite_id: inviteId });
+  const { data, error } = await withRetry(
+    () => supabase.rpc('cancel_group_invite', { p_invite_id: inviteId }),
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[cancelGroupInvite] retrying...', err?.message) }
+  );
   if (error) throw error;
   return data;
 }

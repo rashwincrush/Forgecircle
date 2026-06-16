@@ -1,4 +1,4 @@
-//**
+/**
  * Jobs Module Responsive Design Audit
  * Verifies key job pages render correctly across mobile, tablet, and desktop breakpoints.
  *
