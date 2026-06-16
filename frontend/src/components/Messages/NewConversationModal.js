@@ -1,5 +1,6 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { supabase, createThread } from '../../utils/supabase';
 import { mapDmErrorToMessage } from '../../api/dm';
@@ -149,6 +150,12 @@ const NewConversationModal = ({ isOpen, onClose, onConversationStarted }) => {
       </Dialog>
     </Transition>
   );
+};
+
+NewConversationModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onConversationStarted: PropTypes.func.isRequired,
 };
 
 export default NewConversationModal;

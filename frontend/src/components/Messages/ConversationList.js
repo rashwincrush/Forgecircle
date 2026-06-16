@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import { formatDistanceToNow } from 'date-fns';
 import { useProfileById } from '../../hooks/useProfileById';
 import { getDisplayName } from '../../utils/displayName';
@@ -92,11 +93,11 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
 };
 
 const ConversationList = ({
-  threads,
-  loading,
-  selectedThread,
+  threads = [],
+  loading = false,
+  selectedThread = null,
   onSelectThread,
-  currentUser
+  currentUser = null
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -199,6 +200,36 @@ const ConversationList = ({
       </div>
     </div>
   );
+};
+
+ConversationList.propTypes = {
+  threads: PropTypes.arrayOf(
+    PropTypes.shape({
+      thread_id: PropTypes.string,
+      other_user_id: PropTypes.string,
+      other_user_name: PropTypes.string,
+      other_user_title: PropTypes.string,
+      other_user_company: PropTypes.string,
+      other_user_role: PropTypes.string,
+      can_send: PropTypes.bool,
+      unread_count: PropTypes.number,
+      last_message_excerpt: PropTypes.string,
+      last_message_at: PropTypes.string,
+      latest_message_at: PropTypes.string,
+      last_dm_at: PropTypes.string,
+      updated_at: PropTypes.string,
+      created_at: PropTypes.string,
+      context_type: PropTypes.string,
+    })
+  ),
+  loading: PropTypes.bool,
+  selectedThread: PropTypes.shape({
+    thread_id: PropTypes.string,
+  }),
+  onSelectThread: PropTypes.func.isRequired,
+  currentUser: PropTypes.shape({
+    id: PropTypes.string,
+  }),
 };
 
 export default ConversationList;

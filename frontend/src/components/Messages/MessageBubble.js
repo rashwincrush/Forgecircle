@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircleIcon, PaperClipIcon, FlagIcon } from '@heroicons/react/24/outline';
+import PropTypes from 'prop-types';
+import { CheckIcon, PaperClipIcon, FlagIcon } from '@heroicons/react/24/outline';
 import DOMPurify from 'dompurify';
 import { reportDmMessage } from '../../api/dm';
 import toast from 'react-hot-toast';
@@ -13,7 +14,7 @@ const REPORT_REASONS = [
   'Other',
 ];
 
-const MessageBubble = ({ message, isOwn, timestamp, readStatus }) => {
+const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt = null }) => {
   const { isFullyApproved, isBlocked } = useAuth();
   const [isReporting, setIsReporting] = useState(false);
   const [reportReason, setReportReason] = useState('');
@@ -155,8 +156,13 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus }) => {
         {/* Timestamp and read receipt */}
         <div className="flex items-center justify-end mt-1 space-x-1">
           {isOwn && readStatus && (
-            <span className="text-xs">
-              <CheckCircleIcon className="h-3 w-3 inline" /> Read
+            <span
+              className="text-xs flex items-center gap-0.5"
+              title={readAt ? `Read at ${new Date(readAt).toLocaleString()}` : 'Read'}
+              aria-label={readAt ? `Read at ${new Date(readAt).toLocaleString()}` : 'Read'}
+            >
+              <CheckIcon className="h-3 w-3" />
+              <CheckIcon className="h-3 w-3 -ml-1.5" />
             </span>
           )}
           <span className="text-xs">{timestamp}</span>
@@ -217,6 +223,23 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus }) => {
       </div>
     </div>
   );
+};
+
+MessageBubble.propTypes = {
+  message: PropTypes.shape({
+    id: PropTypes.string,
+    body: PropTypes.string,
+    content: PropTypes.string,
+    message_type: PropTypes.string,
+    attachment_url: PropTypes.string,
+    file_url: PropTypes.string,
+    file_size: PropTypes.number,
+    attachment_size: PropTypes.number,
+  }).isRequired,
+  isOwn: PropTypes.bool.isRequired,
+  timestamp: PropTypes.string.isRequired,
+  readStatus: PropTypes.bool,
+  readAt: PropTypes.string,
 };
 
 export default MessageBubble;

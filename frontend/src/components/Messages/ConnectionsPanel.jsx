@@ -1,6 +1,7 @@
 import logger from '../../utils/logger';
 // frontend/src/components/Messages/ConnectionsPanel.jsx
 import React, { useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import useConnectionsPanel from '../../hooks/useConnectionsPanel';
 import { supabase } from '../../utils/supabase';
@@ -58,7 +59,25 @@ function Row({ peer, onAccept, onReject, onCancel, onMessage, onDisconnect }) {
   );
 }
 
-function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact }) {
+function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact, checkingImpact }) {
+  DisconnectConfirmDialog.propTypes = {
+    peer: PropTypes.object,
+    onConfirm: PropTypes.func.isRequired,
+    onCancel: PropTypes.func.isRequired,
+    impact: PropTypes.shape({
+      mentorships: PropTypes.number,
+      applications: PropTypes.number,
+      events: PropTypes.number,
+      messages: PropTypes.number,
+    }),
+    checkingImpact: PropTypes.bool,
+  };
+
+  DisconnectConfirmDialog.defaultProps = {
+    peer: null,
+    impact: null,
+    checkingImpact: false,
+  };
   const name = peer?.full_name || `${peer?.first_name || ''} ${peer?.last_name || ''}`.trim() || 'this person';
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onCancel}>
@@ -83,16 +102,24 @@ function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact }) {
         </p>
 
         <div className="flex gap-3 justify-end">
+          {checkingImpact && (
+            <span className="text-sm text-gray-500 flex items-center gap-2">
+              <span className="w-4 h-4 border-2 border-gray-300 border-t-ocean-500 rounded-full animate-spin" />
+              Checking impact...
+            </span>
+          )}
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg"
+            disabled={checkingImpact}
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg disabled:opacity-50"
             data-testid="disconnect-cancel"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg"
+            disabled={checkingImpact}
+            className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50"
             data-testid="disconnect-confirm"
           >
             Disconnect Anyway
@@ -103,7 +130,7 @@ function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact }) {
   );
 }
 
-export default function ConnectionsPanel({ currentUserId, initialTab = 'received' }) {
+export default function ConnectionsPanel({ currentUserId = null, initialTab = 'received' }) {
   const navigate = useNavigate();
   const { loading, lists, counts, actions } = useConnectionsPanel(currentUserId);
   const [active, setActive] = useState(initialTab);
@@ -250,8 +277,16 @@ export default function ConnectionsPanel({ currentUserId, initialTab = 'received
           impact={disconnectImpact}
           onConfirm={handleDisconnectConfirm}
           onCancel={handleDisconnectCancel}
+          checkingImpact={checkingImpact}
         />
       )}
     </div>
   );
 }
+
+ConnectionsPanel.propTypes = {
+  currentUserId: PropTypes.string,
+  initialTab: PropTypes.oneOf(['received', 'sent', 'accepted']),
+};
+
+

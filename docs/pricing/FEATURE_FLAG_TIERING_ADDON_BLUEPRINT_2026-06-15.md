@@ -36,11 +36,12 @@
 | 5 | Events | Module 5 | 120–144 | ✅ Updated | 2026-06-15 | Added Waiting List; RPC hardening (create/update via SECURITY DEFINER); Sentry observability; 29 unit tests |
 | 6 | Groups / Chapters | Module 6 | 140–159 | ✅ Updated | 2026-06-16 | Eliminated legacy group_memberships frontend queries; RequireGroupAdmin route guard supports moderators; comments API hardened (guardEmployers + sanitizeText); withRetry on all critical RPCs; groupAnalytics + groupPrivacyExport utilities; PropTypes on all tab components; 37 new unit tests (ACL + privacy export); post reactions table + RLS; post reporting RPC + RLS; archive auto-delete (30-day TTL) + moderator role support |
 | 7 | Mentorship | Module 7 | 162–183 | ✅ Updated | 2026-06-15 | Zero build warnings; full PropTypes on helpers; message/goals in admin request view; color contrast fixed; GDPR Export, Analytics, Admin Rejection Reason, Session Reschedule/Cancel, Rate Limiting, Audit Pagination, Soft Delete, Input Validation, Retry Logic |
-| 8 | Messaging | Module 8 | 186–201 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 9 | News | Module 9 | 204–213 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 10 | Alumni Giving | Module 10 | 216–231 | ✅ Updated | 2026-06-15 | Added plan column + user_subscriptions + get_user_plan(); tier enforcement in useFeatureFlag; new flags: analytics_export, audit_siem_export, recurring, white_label; admin Cancel/Refund buttons; audit export RPC + analytics export RPC; backend rate limiting; secure RPCs for item detail + list active |
-| 11 | Admin Console | Module 11 | 234–261 | ✅ Baseline | 2026-06-15 | Initial mapping |
-| 12 | AI Features | Module 12 | 264–275 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 8 | Messaging | Module 8 | 186–201 | ✅ Updated | 2026-06-16 | Added message search UI, read receipts, moderation, rate limiting, retention, pagination, PropTypes, unit tests, admin batch stats, keyboard navigation |
+| 9 | News | Module 9 | 204–217 | ✅ Updated | 2026-06-16 | Added Article Comments row; Scheduled Publishing row; Bulk Operations row; News Analytics Export row; withRetry on all critical news RPCs; DOMPurify on GroupAnnouncementsTab dangerouslySetInnerHTML; comment length validation + backend rate limiting; bulk archive/publish in AdminNewsPage; news analytics export RPC + UI; error boundaries around NewsWidget in dashboards; unit tests for newsUI.js and useAnnouncementReads.js |
+| 10 | Alumni Giving | Module 10 | 220–235 | ✅ Updated | 2026-06-15 | Added plan column + user_subscriptions + get_user_plan(); tier enforcement in useFeatureFlag; new flags: analytics_export, audit_siem_export, recurring, white_label; admin Cancel/Refund buttons; audit export RPC + analytics export RPC; backend rate limiting; secure RPCs for item detail + list active |
+| 11 | Admin Console | Module 11 | 238–271 | ✅ Updated | 2026-06-16 | ErrorBoundary on all admin routes; retry logic on admin APIs; 43 new unit tests (AdminGate, AppSettings, HealthDashboard, SecurityCheck, admin API, changeUserRole); E2E tests for settings workflows; fixed PermissionsManagement placeholder → real role-permission matrix; fixed edge function auth (admin-invite-user + admin-narrative); removed duplicate route in App.js |
+| 12 | AI Features | Module 12 | 268–279 | ✅ Baseline | 2026-06-15 | Initial mapping |
+| 13 | Help & Feedback | Module 13 | 334–360 | ✅ Updated | 2026-06-16 | New module. Support Widget (user), Ticket Creation, My Tickets, Ticket Detail with attachments/reply, Help Article Search, Admin Support Queue with filters/pagination/keyboard nav, Admin Ticket Detail (status/assign/reply/notes), Browser Diagnostics, withRetry on all support RPCs, escapeHtml XSS hardening, 90 unit tests (supportContext, supportActions, supportAttachments, support API, browserDiagnostics, escapeHtml), 5 E2E specs (role-visibility, ticket-lifecycle, admin-workflow, full-lifecycle-smoke, admin-mock-verify), error boundaries on admin routes |
 
 **What to update per module:**
 - Add/remove rows for new or deleted sub-features
@@ -232,12 +233,20 @@
 | Messaging | Direct Messages | 1:1 chat | ✅ | ✅ | ✅ | `messaging_enabled` | — | MODERATE |
 | Messaging | Chat Window | Real-time | ✅ | ✅ | ✅ | `messaging_enabled` | — | MODERATE |
 | Messaging | Conversations List | Sidebar | ✅ | ✅ | ✅ | `messaging_enabled` | — | MODERATE |
+| Messaging | **Connection Gating** | Only connected users can message | ✅ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Rate Limiting** | 50/msg/min, 20 threads/hr | ✅ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Message Retention** | Soft delete + 30-day cleanup | ✅ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **File Attachments** | Upload in DMs (10MB limit) | ❌ | ✅ | ✅ | `dm_attachments_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Message Search** | Full-text search in conversation | ❌ | ❌ | ✅ | `message_search_enabled` | **Analytics Add-On** | IMPLEMENTED ✅ |
+| Messaging | **Read Receipts** | Double-check seen status | ❌ | ✅ | ✅ | `read_receipts_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Message Moderation** | Report + admin resolve dashboard | ❌ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Admin Batch Stats** | Optimized moderation stats | ❌ | ❌ | ✅ | `admin_console_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Pagination** | Load more / cursor pagination | ✅ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
+| Messaging | **Keyboard Navigation** | Enter send, Escape close search | ✅ | ✅ | ✅ | `messaging_enabled` | — | IMPLEMENTED ✅ |
 | Messaging | **Group Messaging** | Within groups | ❌ | ✅ | ✅ | `group_messaging_enabled` | — | NEW FLAG 🔴 |
-| Messaging | **File Attachments** | Upload in DMs | ❌ | ✅ | ✅ | `dm_attachments_enabled` | — | NEW FLAG 🔴 |
-| Messaging | **Message Search** | Full-text search | ❌ | ❌ | ✅ | `message_search_enabled` | **Analytics Add-On** | NEW FLAG 🔴 |
-| Messaging | **Read Receipts** | Seen status | ❌ | ✅ | ✅ | `read_receipts_enabled` | — | NEW FLAG 🔴 |
+| Messaging | **GDPR Data Export** | Self-service DM export | ❌ | ✅ | ✅ | `data_export_enabled` | — | NEW FLAG 🔴 |
 
-**Recommendation:** Basic DM = free (engagement loop). Group messaging = Plus (community). File attachments = Plus (productivity). Message search = Enterprise or add-on (infra cost). Read receipts = Plus (ego).
+**Recommendation:** Basic DM = free (engagement loop). Group messaging = Plus (community). File attachments = Plus (productivity). Message search = Enterprise or add-on (infra cost). Read receipts = Plus (ego). Moderation and rate limiting = core safety (all tiers). Admin batch stats = Enterprise admin productivity.
 
 ---
 
@@ -247,10 +256,14 @@
 |-----------|---------|-------------|:-----------:|:--------:|:------------:|:-------------|:-----------:|:--------------|
 | News | News Feed | Browse articles | ✅ | ✅ | ✅ | `news_enabled` | — | MODERATE |
 | News | Article Detail | Read full | ✅ | ✅ | ✅ | `news_enabled` | — | MODERATE |
+| News | **Article Comments** | Threaded comments with rate limiting | ✅ | ✅ | ✅ | `news_enabled` | — | MODERATE |
 | News | Admin News Manager | Create/edit/delete | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
-| News | **Push Notifications** | Breaking news | ❌ | ✅ | ✅ | `news_push_notifications_enabled` | — | NEW FLAG 🔴 |
+| News | **Scheduled Publishing** | Auto-publish at future date/time | ❌ | ❌ | ✅ | `admin_console_enabled` | — | IMPLEMENTED ✅ |
+| News | **Bulk Operations** | Bulk archive / publish / delete | ❌ | ❌ | ✅ | `admin_console_enabled` | — | IMPLEMENTED ✅ |
+| News | **News Analytics Export** | JSON export of article analytics | ❌ | ❌ | ✅ | `admin_console_enabled` | — | NEW FLAG 🔴 |
+| News | **Push Notifications** | Breaking news | ❌ | ✅ | ✅ | `news_push_notifications_enabled` | — | NEW FLAG 🔴 (not wired) |
 
-**Recommendation:** News = free (content keeps users returning). Push notifications = Plus (attention).
+**Recommendation:** News = free (content keeps users returning). Comments = free (engagement). Push notifications = Plus (attention). Scheduled publishing, bulk ops, and analytics export = Enterprise admin productivity.
 
 ---
 
@@ -298,6 +311,9 @@
 | Admin | **Custom Branding** | Colors, logo | ❌ | ❌ | ✅ | `custom_branding_enabled` | **White-Label Add-On** | HIGH |
 | Admin | **API Keys** | Integration tokens | ❌ | ❌ | ✅ | `api_access_enabled` | **API Access Add-On** | HIGH |
 | Admin | **Bulk Operations** | Mass email, invites | ❌ | ❌ | ✅ | `bulk_operations_enabled` | — | NEW FLAG 🔴 |
+| Admin | **Health Dashboard** | DB latency, system status | ❌ | ❌ | ✅ | `health_dashboard_enabled` | — | NEW FLAG 🔴 |
+| Admin | **Security Check** | Security self-check panel | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Admin | **Role & Permissions Matrix** | Read-only role capability reference | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
 
 **Recommendation:** Admin console = Enterprise only. SSO = separate add-on ($500+/mo institutional). Custom branding = White-Label add-on. API access = separate add-on (developer tier).
 
@@ -314,6 +330,27 @@
 | AI | Mentor Match AI | Smart pairing | ❌ | ❌ | ✅ | `mentor_match_ai_enabled` | **AI Pack** | HIGH |
 
 **Recommendation:** Bundle all AI features into **"AI Pack" add-on** ($5/mo for Plus, included in Enterprise). Metered usage via Groq API key. Profile Genie = lowest friction entry point.
+
+---
+
+### Module 13: Help & Feedback / Support
+
+| Submodule | Feature | Sub-feature | **Starter** | **Plus** | **Enterprise** | **Flag Key** | **Add-On?** | **Consensus** |
+|-----------|---------|-------------|:-----------:|:--------:|:------------:|:-------------|:-----------:|:--------------|
+| Support | **Support Widget** | Floating launcher + panel | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | CORE INFRA |
+| Support | **Help Search** | Article search with debounce | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | LOW NEED |
+| Support | **Quick Actions** | Role-aware contextual shortcuts | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | LOW NEED |
+| Support | **Create Ticket** | Bug/feature/question/access/payment/data | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | MODERATE |
+| Support | **My Tickets** | List + filter by status | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | MODERATE |
+| Support | **Ticket Detail** | Thread view + reply + attachments | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | MODERATE |
+| Support | **Browser Diagnostics** | Safe non-PII context capture | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | LOW NEED |
+| Support | **Support Attachments** | Private bucket upload (5MB, images/PDF) | ✅ | ✅ | ✅ | `support_assistant_enabled` | — | LOW NEED |
+| Admin | **Support Queue** | Admin ticket queue with filters/pagination | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Admin | **Ticket Management** | Status change, assign, reply, internal notes | ❌ | ❌ | ✅ | `admin_console_enabled` | — | LOW NEED |
+| Admin | **Queue Analytics** | Search logs + ticket metrics | ❌ | ❌ | ✅ | `admin_console_enabled` | — | NEW FLAG 🔴 |
+| Admin | **Feedback Reports** | User feedback aggregation | ❌ | ❌ | ✅ | `view:feedback_reports` | — | LOW NEED |
+
+**Recommendation:** Support is core infrastructure — available to all approved users. Admin queue = Enterprise only (requires `admin_console_enabled`). Attachments use private Supabase bucket with RLS. All RPCs are SECURITY DEFINER with rate limiting (5 tickets/hour). Queue analytics = future Enterprise add-on.
 
 ---
 

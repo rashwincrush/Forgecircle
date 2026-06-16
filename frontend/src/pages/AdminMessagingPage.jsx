@@ -4,8 +4,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import {
-  MessageSquare, Flag, CheckCircle, XCircle, Search, Filter,
-  ShieldAlert, ChevronDown, BarChart3, User,
+  MessageSquare, Flag, Search,
+  ShieldAlert, User,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { supabase } from '../utils/supabase';
@@ -17,6 +17,9 @@ export default function AdminMessagingPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [stats, setStats] = useState({ open: 0, under_review: 0, resolved: 0, dismissed: 0 });
+  const [page, setPage] = useState(0);
+  const [pageSize] = useState(50);
+  const [, setTotalCount] = useState(0);
 
   const canAccess = isAdmin || hasPermission?.('access:all');
 
@@ -24,48 +27,34 @@ export default function AdminMessagingPage() {
     if (!canAccess) return;
     setLoading(true);
     try {
-      let query = supabase
-        .from('reported_messages')
-        .select('*, reporter:profiles!reporter_id(full_name, email), message:dm_messages!message_id(body, sender_id, created_at), resolver:profiles!resolved_by(full_name)')
-        .order('created_at', { ascending: false });
-
-      if (statusFilter !== 'all') {
-        query = query.eq('status', statusFilter);
-      }
-
-      if (searchQuery.trim()) {
-        const term = searchQuery.trim();
-        // Use coalesce to handle NULL details safely in ilike search
-        query = query.or(`reason.ilike.%${term}%,details.ilike.%${term}%`);
-      }
-
-      const { data, error } = await query.limit(100);
+      const { data, error } = await supabase.rpc('admin_message_reports_paginated', {
+        p_status: statusFilter === 'all' ? null : statusFilter,
+        p_search: searchQuery.trim() || null,
+        p_limit: pageSize,
+        p_offset: page * pageSize,
+      });
       if (error) throw error;
       setReports(data || []);
+      setTotalCount((prev) => (data || []).length < pageSize ? page * pageSize + (data || []).length : prev);
     } catch (err) {
       toast.error('Failed to load reports');
-      // Error logged to monitoring service in production
     } finally {
       setLoading(false);
     }
-  }, [canAccess, statusFilter, searchQuery]);
+  }, [canAccess, statusFilter, searchQuery, page, pageSize]);
 
   const fetchStats = useCallback(async () => {
     if (!canAccess) return;
     try {
+      const { data, error } = await supabase.rpc('admin_message_report_stats');
+      if (error) throw error;
       const counts = { open: 0, under_review: 0, resolved: 0, dismissed: 0 };
-      const statuses = ['open', 'under_review', 'resolved', 'dismissed'];
-      for (const status of statuses) {
-        const { count, error } = await supabase
-          .from('reported_messages')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', status);
-        if (error) throw error;
-        counts[status] = count || 0;
-      }
+      (data || []).forEach((row) => {
+        counts[row.status] = Number(row.count);
+      });
       setStats(counts);
     } catch (err) {
-      // Error logged to monitoring service in production
+      toast.error('Failed to load stats');
     }
   }, [canAccess]);
 
@@ -73,6 +62,10 @@ export default function AdminMessagingPage() {
     fetchReports();
     fetchStats();
   }, [fetchReports, fetchStats]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [statusFilter, searchQuery]);
 
   const handleResolve = async (reportId, status) => {
     try {
@@ -268,6 +261,31 @@ export default function AdminMessagingPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && reports.length > 0 && (
+          <div className="px-4 py-3 border-t flex items-center justify-between">
+            <div className="text-sm text-gray-500">
+              Page {page + 1} · {reports.length} result{reports.length !== 1 ? 's' : ''}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0}
+                className="px-3 py-1 text-sm border rounded disabled:opacity-50 hover:bg-gray-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setPage((p) => p + 1)}
+                disabled={reports.length < pageSize}
+                className="px-3 py-1 text-sm border rounded disabled:opacity-50 hover:bg-gray-50"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
       </div>

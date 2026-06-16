@@ -1,8 +1,12 @@
 import { supabase } from '../utils/supabase';
+import { withRetry } from '../utils/withRetry';
 
 const inflight = new Map();
 const sleep = (n) => new Promise((r) => setTimeout(r, n));
 const isUuid = (s) => !!s && /^[0-9a-f-]{36}$/i.test(s);
+
+const MAX_BODY_LENGTH = 4000;
+const MAX_REASON_LENGTH = 500;
 
 export async function ensureDmThreadWith(otherUserId, metadata = {}) {
   if (!otherUserId) throw new Error('otherUserId required');
@@ -29,13 +33,13 @@ export async function ensureDmThreadWith(otherUserId, metadata = {}) {
     };
 
     try {
-      return await call();
+      return await withRetry(call, { maxRetries: 2, delayMs: 600, timeoutMs: 12000 });
     } catch (e) {
       const code = e?.code || '';
       const msg = String(e?.message || '');
       if (code === '404' || code === '400' || /not\s*found/i.test(msg)) {
         await sleep(500 + Math.random() * 1000);
-        return await call();
+        return await withRetry(call, { maxRetries: 1, delayMs: 600, timeoutMs: 12000 });
       }
       throw e;
     }
@@ -48,6 +52,8 @@ export async function ensureDmThreadWith(otherUserId, metadata = {}) {
 
 export async function sendDmMessage(threadId, body, metadata = null) {
   if (!threadId) throw new Error('threadId required');
+  if (!body || !body.trim()) throw new Error('Message body cannot be empty');
+  if (body.length > MAX_BODY_LENGTH) throw new Error(`Message must be ${MAX_BODY_LENGTH} characters or fewer`);
 
   const p_meta = metadata
     ? {
@@ -59,24 +65,30 @@ export async function sendDmMessage(threadId, body, metadata = null) {
       }
     : {};
 
-  const { data, error } = await supabase.rpc('send_dm_message', {
-    p_thread_id: threadId,
-    p_body:      body,
-    p_client_id: null,
-    p_meta,
-  });
-  if (!error) return typeof data === 'string' ? data : data?.id;
+  const call = async () => {
+    const { data, error } = await supabase.rpc('send_dm_message', {
+      p_thread_id: threadId,
+      p_body:      body.trim(),
+      p_client_id: null,
+      p_meta,
+    });
+    if (error) throw error;
+    return typeof data === 'string' ? data : data?.id;
+  };
 
-  throw error;
+  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 }
 
 export async function fetchMyThreads() {
-  const { data, error } = await supabase
-    .from('v_my_dm_threads')
-    .select('*')
-    .order('thread_id', { ascending: false });
-  if (error) throw error;
-  return data || [];
+  const call = async () => {
+    const { data, error } = await supabase
+      .from('v_my_dm_threads')
+      .select('*')
+      .order('thread_id', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  };
+  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 }
 
 export async function findMyThreadById(threadId) {
@@ -115,19 +127,36 @@ export function mapDmErrorToMessage(error) {
 export async function reportDmMessage(messageId, reason, details = null) {
   if (!messageId) throw new Error('messageId required');
   if (!reason || !reason.trim()) throw new Error('reason required');
+  if (reason.length > MAX_REASON_LENGTH) throw new Error(`Reason must be ${MAX_REASON_LENGTH} characters or fewer`);
+  if (details && details.length > 2000) throw new Error('Details must be 2000 characters or fewer');
 
-  const { data, error } = await supabase.rpc('report_dm_message', {
-    p_message_id: messageId,
-    p_reason: reason.trim(),
-    p_details: details,
-  });
+  const call = async () => {
+    const { data, error } = await supabase.rpc('report_dm_message', {
+      p_message_id: messageId,
+      p_reason: reason.trim(),
+      p_details: details || null,
+    });
+    if (error) throw error;
+    return data;
+  };
 
-  if (error) throw error;
-  return data;
+  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
+}
+
+export async function exportDmData(userId = null) {
+  const call = async () => {
+    const { data, error } = await supabase.rpc('dm_export_user_data', {
+      p_user_id: userId,
+    });
+    if (error) throw error;
+    return data || { threads: [], messages: [], reports_sent: [], reports_received: [] };
+  };
+  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 20000 });
 }
 
 export async function fetchThreadMessages(threadId, options = {}) {
-  const { since } = options || {};
+  if (!threadId) throw new Error('threadId required');
+  const { since, before, limit = 100 } = options || {};
   let query = supabase
     .from('dm_messages')
     .select('id, thread_id, sender_id, body, created_at, read_at, client_id, metadata')
@@ -137,17 +166,25 @@ export async function fetchThreadMessages(threadId, options = {}) {
   if (since) {
     query = query.gte('created_at', since);
   }
+  if (before) {
+    query = query.lt('created_at', before);
+  }
 
-  const { data, error } = await query.order('created_at', { ascending: true });
-  if (error) throw error;
+  const call = async () => {
+    const { data, error } = await query
+      .order('created_at', { ascending: true })
+      .limit(limit);
+    if (error) throw error;
+    return (data || []).map((msg) => ({
+      ...msg,
+      content:        msg.body,
+      message_type:   msg.metadata?.message_type   ?? 'text',
+      attachment_url: msg.metadata?.attachment_url  ?? null,
+      file_name:      msg.metadata?.file_name       ?? null,
+      file_size:      msg.metadata?.file_size       ?? null,
+      mime_type:      msg.metadata?.mime_type       ?? null,
+    }));
+  };
 
-  return (data || []).map((msg) => ({
-    ...msg,
-    content:        msg.body,
-    message_type:   msg.metadata?.message_type   ?? 'text',
-    attachment_url: msg.metadata?.attachment_url  ?? null,
-    file_name:      msg.metadata?.file_name       ?? null,
-    file_size:      msg.metadata?.file_size       ?? null,
-    mime_type:      msg.metadata?.mime_type       ?? null,
-  }));
+  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 }

@@ -1,5 +1,6 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { supabase, createThread, checkConnectionStatus } from '../../utils/supabase';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { idempotentConnect, getLatestEdge, acceptPending, declinePending, cancelPending } from '../../utils/connections';
@@ -9,7 +10,9 @@ import {
   ExclamationTriangleIcon,
   UserPlusIcon,
   ArrowLeftIcon,
-  PaperClipIcon
+  PaperClipIcon,
+  MagnifyingGlassIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import MessageBubble from './MessageBubble';
@@ -21,6 +24,7 @@ import { useAvatar } from '../../hooks/useAvatar';
 import { ensureDmThreadWith, sendDmMessage, mapDmErrorToMessage, fetchThreadMessages } from '../../api/dm';
 import { useProfileById } from '../../hooks/useProfileById';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
@@ -31,7 +35,7 @@ const ALLOWED_FILE_TYPES = [
   'text/plain', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 ];
 
-const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, onBack }) => {
+const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, onConnectionAccepted = null, onBack = null }) => {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -39,6 +43,9 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
   const [isUploading, setIsUploading] = useState(false);
   const [otherProfile, setOtherProfile] = useState(null);
   const [activeThread, setActiveThread] = useState(thread || null);
+  const [messageSearchQuery, setMessageSearchQuery] = useState('');
+  const [showMessageSearch, setShowMessageSearch] = useState(false);
+  const searchEnabled = useFeatureFlag('message_search_enabled');
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -340,6 +347,17 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       });
     }, [])
   );
+
+  // Filter messages by search query
+  const filteredMessages = useMemo(() => {
+    if (!messageSearchQuery.trim()) return messages;
+    const q = messageSearchQuery.toLowerCase();
+    return messages.filter((m) => {
+      const text = (m.body || m.content || '').toLowerCase();
+      const fileName = (m.file_name || '').toLowerCase();
+      return text.includes(q) || fileName.includes(q);
+    });
+  }, [messages, messageSearchQuery]);
 
   // Check connection status
   const checkConnection = useCallback(async () => {
@@ -727,6 +745,40 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
               )}
             </div>
           </div>
+          {/* Search toggle */}
+          {searchEnabled && (
+            <div className="ml-auto flex items-center">
+              {showMessageSearch ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={messageSearchQuery}
+                    onChange={(e) => setMessageSearchQuery(e.target.value)}
+                    placeholder="Search messages..."
+                    className="w-40 sm:w-56 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-ocean-500"
+                    aria-label="Search messages"
+                    autoFocus
+                  />
+                  <button
+                    onClick={() => { setShowMessageSearch(false); setMessageSearchQuery(''); }}
+                    className="p-1 rounded hover:bg-gray-100"
+                    aria-label="Close search"
+                  >
+                    <XMarkIcon className="w-4 h-4 text-gray-500" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowMessageSearch(true)}
+                  className="p-2 rounded hover:bg-gray-100"
+                  aria-label="Search messages"
+                  title="Search messages"
+                >
+                  <MagnifyingGlassIcon className="w-5 h-5 text-gray-500" />
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -787,16 +839,22 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
           <>
             {/* Screen reader announcement for new messages */}
             <div className="sr-only" aria-live="assertive" aria-atomic="true">
-              {messages.length > 0 && `${messages.length} messages in conversation`}
+              {filteredMessages.length > 0 && `${filteredMessages.length} messages in conversation`}
             </div>
-            {messages.map((message, index) => (
+            {messageSearchQuery && (
+              <div className="px-4 py-2 bg-gray-50 border-b text-xs text-gray-600">
+                {filteredMessages.length} result{filteredMessages.length !== 1 ? 's' : ''} for &quot;{messageSearchQuery}&quot;
+              </div>
+            )}
+            {filteredMessages.map((message, index) => (
               <MessageBubble
                 key={message.id}
                 message={{ ...message, content: message.content ?? message.body }}
                 isOwn={message.sender_id === currentUser?.id}
                 timestamp={formatMessageDate(message.created_at)}
                 readStatus={message.sender_id === currentUser?.id && !!message.read_at}
-                aria-label={`Message ${index + 1} of ${messages.length}`}
+                readAt={message.read_at || null}
+                aria-label={`Message ${index + 1} of ${filteredMessages.length}`}
               />
             ))}
             <div ref={messagesEndRef} aria-hidden="true" />
@@ -804,7 +862,9 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
         ) : (
           <div className="flex flex-col items-center justify-center h-64 text-center" role="status">
             <ChatBubbleLeftRightIcon className="w-12 h-12 text-gray-300 mb-3" aria-hidden="true" />
-            <p className="text-gray-500">No messages yet. Start the conversation!</p>
+            <p className="text-gray-500">
+              {messageSearchQuery ? `No messages match "${messageSearchQuery}"` : 'No messages yet. Start the conversation!'}
+            </p>
           </div>
         )}
       </div>
@@ -1067,6 +1127,26 @@ const ChatWindow = ({ thread, currentUser, onMessageSent, onConnectionAccepted, 
       </div>
     </div>
   );
+};
+
+ChatWindow.propTypes = {
+  thread: PropTypes.shape({
+    thread_id: PropTypes.string,
+    other_user_id: PropTypes.string,
+    other_user_name: PropTypes.string,
+    other_user_full_name: PropTypes.string,
+    other_user_role: PropTypes.string,
+    other_user_company: PropTypes.string,
+    can_send: PropTypes.bool,
+  }),
+  currentUser: PropTypes.shape({
+    id: PropTypes.string,
+    email: PropTypes.string,
+    role: PropTypes.string,
+  }),
+  onMessageSent: PropTypes.func,
+  onConnectionAccepted: PropTypes.func,
+  onBack: PropTypes.func,
 };
 
 export default ChatWindow;
