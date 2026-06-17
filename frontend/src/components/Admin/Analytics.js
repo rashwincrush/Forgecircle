@@ -206,6 +206,12 @@ const Analytics = () => {
           .select('id', { count: 'exact', head: true });
         if (eventsError) throw eventsError;
 
+        // Real metrics: RSVP Rate and Event Satisfaction
+        const [{ data: rsvpData }, { data: satData }] = await Promise.all([
+          supabase.rpc('get_rsvp_rate'),
+          supabase.rpc('get_event_satisfaction'),
+        ]);
+
         if (!isMounted) return;
         setEventMetrics((prev) => prev.map((m) => {
           if (m.title === 'Total Attendees') {
@@ -213,6 +219,12 @@ const Analytics = () => {
           }
           if (m.title === 'Total Events') {
             return { ...m, value: eventsCount?.toLocaleString?.() || String(eventsCount ?? '0') };
+          }
+          if (m.title === 'Average RSVP Rate') {
+            return { ...m, value: rsvpData != null ? rsvpData + '%' : '—' };
+          }
+          if (m.title === 'Event Satisfaction') {
+            return { ...m, value: satData != null ? satData + '/5' : '—' };
           }
           return m;
         }));
@@ -242,6 +254,28 @@ const Analytics = () => {
     return () => { mounted = false; };
   }, []);
 
+  const [realJobMetrics, setRealJobMetrics] = useState({ successRate: '—', avgTimeToFill: '—' });
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const [{ data: sr }, { data: tf }] = await Promise.all([
+          supabase.rpc('get_job_success_rate', { p_days: 90 }),
+          supabase.rpc('get_avg_time_to_fill', { p_days: 90 }),
+        ]);
+        if (!mounted) return;
+        setRealJobMetrics({
+          successRate: sr?.success_rate != null ? sr.success_rate + '%' : '—',
+          avgTimeToFill: tf != null ? tf + ' days' : '—',
+        });
+      } catch (e) {
+        logger.error('Real job metrics fetch error:', e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
   const jobMetrics = [
     {
       title: 'Job Postings',
@@ -257,17 +291,43 @@ const Analytics = () => {
     },
     {
       title: 'Success Rate',
-      value: '—',
+      value: realJobMetrics.successRate,
       change: '',
-      description: 'Applications to hire ratio'
+      description: 'Applications to hire ratio (90d)'
     },
     {
       title: 'Avg. Time to Fill',
-      value: '—',
+      value: realJobMetrics.avgTimeToFill,
       change: '',
-      description: 'Days to fill position'
+      description: 'Days to fill position (90d)'
     }
   ];
+
+  const [realMentorshipMetrics, setRealMentorshipMetrics] = useState({
+    requestsThisMonth: '—', successRate: '—', avgRating: '—'
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const [{ data: reqCount }, { data: msr }, { data: ar }] = await Promise.all([
+          supabase.rpc('get_mentorship_requests_this_month'),
+          supabase.rpc('get_mentorship_success_rate', { p_days: 90 }),
+          supabase.rpc('get_avg_session_rating'),
+        ]);
+        if (!mounted) return;
+        setRealMentorshipMetrics({
+          requestsThisMonth: reqCount != null ? Number(reqCount).toLocaleString() : '—',
+          successRate: msr != null ? msr + '%' : '—',
+          avgRating: ar != null ? ar + '/5' : '—',
+        });
+      } catch (e) {
+        logger.error('Real mentorship metrics fetch error:', e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   const mentorshipMetrics = [
     {
@@ -278,19 +338,19 @@ const Analytics = () => {
     },
     {
       title: 'Mentorship Requests',
-      value: '—',
+      value: realMentorshipMetrics.requestsThisMonth,
       change: '',
       description: 'Total requests this month'
     },
     {
       title: 'Success Rate',
-      value: '—',
+      value: realMentorshipMetrics.successRate,
       change: '',
-      description: 'Completed mentorships'
+      description: 'Completed mentorships (90d)'
     },
     {
       title: 'Avg. Session Rating',
-      value: '—',
+      value: realMentorshipMetrics.avgRating,
       change: '',
       description: 'Mentor session rating'
     }

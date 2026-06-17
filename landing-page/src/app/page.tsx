@@ -1,3 +1,5 @@
+import StickyNav from '@/components/StickyNav'
+import ScrollProgress from '@/components/ScrollProgress'
 import Hero from '@/components/sections/Hero'
 import Problem from '@/components/sections/Problem'
 import Solution from '@/components/sections/Solution'
@@ -12,18 +14,36 @@ import Footer from '@/components/sections/Footer'
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <Hero />
-      <Problem />
-      <Solution />
-      <CaseStudy />
-      <WhyForgecircle />
-      <HowItWorks />
-      <TrustedBy />
-      <Technology />
-      <FAQ />
-      <CTA />
-      <Footer />
-    </div>
+    <>
+      <ScrollProgress />
+      <StickyNav />
+      <main className="min-h-screen">
+        <Hero />
+        <div id="problem">
+          <Problem />
+        </div>
+        <div id="solution">
+          <Solution />
+        </div>
+        <div id="case-study">
+          <CaseStudy />
+        </div>
+        <WhyForgecircle />
+        <div id="how-it-works">
+          <HowItWorks />
+        </div>
+        <TrustedBy />
+        <div id="technology">
+          <Technology />
+        </div>
+        <div id="faq">
+          <FAQ />
+        </div>
+        <div id="cta">
+          <CTA />
+        </div>
+        <Footer />
+      </main>
+    </>
   )
 }

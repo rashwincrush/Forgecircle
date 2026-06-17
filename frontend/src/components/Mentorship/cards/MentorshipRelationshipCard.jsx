@@ -110,20 +110,50 @@ export default function MentorshipRelationshipCard({
       setShowHistory(false);
       return;
     }
-    if (!requestId && !relationshipId) {
+    if (!relationshipId) {
       setShowHistory(true);
       return;
     }
     setHistoryLoading(true);
     try {
-      // Fetch all session history records for this mentor+mentee pair
-      const { data, error } = await supabase
-        .from('sessions_history')
-        .select('*')
-        .or(`mentorship_request_id.eq.${requestId},mentor_id.eq.${otherUser?.id}`)
-        .order('created_at', { ascending: false });
-      if (error && error.code !== 'PGRST116') throw error;
-      setHistoryList(data || []);
+      // P2-1: Try enriched mentorship session history RPC (notes, goals, feedback)
+      // Fallback to legacy sessions_history query if RPC not yet deployed
+      let data = null;
+      let rpcError = null;
+      try {
+        const result = await supabase.rpc('get_mentorship_session_history', {
+          p_relationship_id: relationshipId
+        });
+        data = result.data;
+        rpcError = result.error;
+      } catch (e) {
+        rpcError = e;
+      }
+
+      if (rpcError || !data) {
+        // Fallback: legacy sessions_history query
+        const fallback = await supabase
+          .from('sessions_history')
+          .select('*')
+          .or(`mentorship_request_id.eq.${relationshipId},mentor_id.eq.${otherUser?.id}`)
+          .order('created_at', { ascending: false });
+        if (fallback.error && fallback.error.code !== 'PGRST116') throw fallback.error;
+        data = fallback.data || [];
+      }
+
+      // Normalize to legacy shape for backward-compat rendering
+      const normalized = (data || []).map((s) => ({
+        id: s.session_id || s.id,
+        scheduled_start_time: s.scheduled_at || s.scheduled_time || s.scheduled_start_time,
+        session_status: s.status || s.session_status,
+        duration_minutes: s.duration_minutes,
+        mentor_rating: s.rating || s.mentor_rating,
+        mentor_notes: s.mentor_notes,
+        goals: s.goals,
+        feedback_text: s.feedback_text,
+        created_at: s.scheduled_at || s.created_at,
+      }));
+      setHistoryList(normalized);
     } catch (err) {
       logger.error('Error fetching session history list:', err);
       setHistoryList([]);

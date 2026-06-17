@@ -328,12 +328,23 @@ export default function NotificationSettings() {
         Control which notifications you receive and how they are delivered. In-app remains the primary source.
       </p>
 
+      {/* Channel status bar */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        <ChannelBadge label="Email" status="active" />
+        <ChannelBadge label="In-App" status="active" />
+        <ChannelBadge label="Telegram" status={telegram.connected ? 'active' : 'disabled'} />
+        <ChannelBadge label="Push" status="coming_soon" />
+        <ChannelBadge label="WhatsApp" status="coming_soon" />
+        <ChannelBadge label="SMS" status="coming_soon" />
+      </div>
+
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg">
         {[
           { id: 'channels', label: 'Channels & Categories' },
           { id: 'quiet', label: 'Quiet Hours' },
           { id: 'telegram', label: 'Telegram' },
+          { id: 'providers', label: 'Providers' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -537,6 +548,9 @@ export default function NotificationSettings() {
           setSaving={setSaving}
         />
       )}
+
+      {/* PROVIDERS TAB */}
+      {activeTab === 'providers' && <ProvidersPanel />}
     </div>
   );
 }
@@ -666,6 +680,108 @@ function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
           <li>Return here and refresh — your account will be linked</li>
           <li>Use the Channels tab to choose which categories go to Telegram</li>
           <li>Critical notifications (security, admin) always go to in-app</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// CHANNEL BADGE
+// ============================================================================
+
+function ChannelBadge({ label, status }) {
+  const styles = {
+    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    disabled: 'bg-gray-50 text-gray-400 border-gray-200',
+    coming_soon: 'bg-amber-50 text-amber-700 border-amber-200',
+  };
+  const labels = {
+    active: 'Active',
+    disabled: 'Disabled',
+    coming_soon: 'Soon',
+  };
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status] || styles.disabled}`}>
+      {label}
+      <span className="opacity-75">{labels[status]}</span>
+    </span>
+  );
+}
+
+// ============================================================================
+// PROVIDERS PANEL
+// ============================================================================
+
+function ProvidersPanel() {
+  const [configs, setConfigs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data } = await supabase
+        .from('notification_provider_configs')
+        .select('key, enabled, is_mock')
+        .order('key');
+      setConfigs(data || []);
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  if (loading) {
+    return <div className="bg-white rounded-lg border shadow-sm p-6 text-sm text-gray-500">Loading...</div>;
+  }
+
+  const providerLabels = {
+    email_resend: 'Email (Resend)',
+    telegram: 'Telegram',
+    push_fcm: 'Push Notifications (FCM)',
+    whatsapp: 'WhatsApp',
+    sms: 'SMS',
+  };
+
+  return (
+    <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
+      <div>
+        <h3 className="font-semibold text-gray-900 mb-1">Notification Providers</h3>
+        <p className="text-sm text-gray-600">
+          System-level provider status. Changes here affect how notifications are delivered.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        {configs.map((cfg) => {
+          const label = providerLabels[cfg.key] || cfg.key;
+          return (
+            <div key={cfg.key} className="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition">
+              <div className="flex items-center gap-3">
+                <div className={`w-2 h-2 rounded-full ${cfg.enabled ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{label}</p>
+                  <p className="text-xs text-gray-500">
+                    {cfg.enabled ? (cfg.is_mock ? 'Mock mode — no real messages sent' : 'Live') : 'Disabled'}
+                  </p>
+                </div>
+              </div>
+              <span className={`text-xs font-medium px-2 py-1 rounded-md ${
+                cfg.enabled
+                  ? cfg.is_mock ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
+                  : 'bg-gray-50 text-gray-500'
+              }`}>
+                {cfg.enabled ? (cfg.is_mock ? 'Mock' : 'Enabled') : 'Disabled'}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="bg-blue-50 rounded-lg p-4 text-sm text-blue-800">
+        <p className="font-medium mb-1">About provider modes</p>
+        <ul className="space-y-1 list-disc list-inside">
+          <li><strong>Enabled:</strong> Notifications are actively sent through this channel.</li>
+          <li><strong>Mock:</strong> Messages are logged but never sent externally. Safe for testing.</li>
+          <li><strong>Disabled:</strong> This channel is completely inactive.</li>
         </ul>
       </div>
     </div>

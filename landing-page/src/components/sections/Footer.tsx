@@ -1,5 +1,8 @@
+'use client'
+
 import { Mail } from 'lucide-react'
 import Image from 'next/image'
+import FadeIn from '@/components/FadeIn'
 
 // Custom social icons
 const SocialLinkedin = (props: any) => (
@@ -24,97 +27,99 @@ const SocialFacebook = (props: any) => (
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-white py-16">
+    <footer className="bg-[#0a0f1c] text-white py-16 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-4 gap-12 mb-12">
-          {/* Company Info */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <Image
-                src="/Forgecircle Whitelogo.png"
-                alt="Forgecircle white logo"
-                width={150}
-                height={60}
-                className="h-12 w-auto"
-              />
+        <FadeIn>
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
+            {/* Company Info */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <Image
+                  src="/Forgecircle Whitelogo.png"
+                  alt="Forgecircle white logo"
+                  width={150}
+                  height={60}
+                  className="h-12 w-auto brightness-0 invert"
+                />
+              </div>
+              <p className="text-slate-400 leading-relaxed">
+                The alumni engagement platform built for Indian universities. Proven with a launch partner. Ready for yours.
+              </p>
+              <p className="text-slate-500 text-sm">
+                Made for Indian universities, by people who understand Indian higher education.
+              </p>
             </div>
-            <p className="text-gray-400">
-              The alumni engagement platform built for Indian universities. Proven with a launch partner. Ready for yours.
-            </p>
-            <p className="text-gray-400 text-sm">
-              Made for Indian universities, by people who understand Indian higher education.
-            </p>
-          </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-bold mb-4">Quick Links</h4>
-            <ul className="space-y-2">
-              <li><a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a></li>
-              <li><a href="#case-study" className="text-gray-400 hover:text-white transition-colors">Case Studies</a></li>
-              <li><a href="#about" className="text-gray-400 hover:text-white transition-colors">About</a></li>
-              <li><a href="#contact" className="text-gray-400 hover:text-white transition-colors">Contact</a></li>
-            </ul>
-          </div>
+            {/* Quick Links */}
+            <div>
+              <h4 className="font-bold mb-4 text-slate-200">Quick Links</h4>
+              <ul className="space-y-2">
+                <li><a href="#features" className="text-slate-400 hover:text-white transition-colors text-sm">Features</a></li>
+                <li><a href="#case-study" className="text-slate-400 hover:text-white transition-colors text-sm">Case Studies</a></li>
+                <li><a href="#about" className="text-slate-400 hover:text-white transition-colors text-sm">About</a></li>
+                <li><a href="#contact" className="text-slate-400 hover:text-white transition-colors text-sm">Contact</a></li>
+              </ul>
+            </div>
 
-          {/* Legal */}
-          <div>
-            <h4 className="font-bold mb-4">Legal</h4>
-            <ul className="space-y-2">
-              <li><a href="/privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="/terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-              <li><a href="/cookies" className="text-gray-400 hover:text-white transition-colors">Cookie Policy</a></li>
-            </ul>
-          </div>
+            {/* Legal */}
+            <div>
+              <h4 className="font-bold mb-4 text-slate-200">Legal</h4>
+              <ul className="space-y-2">
+                <li><a href="/privacy" className="text-slate-400 hover:text-white transition-colors text-sm">Privacy Policy</a></li>
+                <li><a href="/terms" className="text-slate-400 hover:text-white transition-colors text-sm">Terms of Service</a></li>
+                <li><a href="/cookies" className="text-slate-400 hover:text-white transition-colors text-sm">Cookie Policy</a></li>
+              </ul>
+            </div>
 
-          {/* Newsletter */}
-          <div>
-            <h4 className="font-bold mb-4">Stay Updated</h4>
-            <p className="text-gray-400 text-sm mb-4">
-              Get alumni engagement best practices for Indian institutions.
-            </p>
-            <form className="space-y-2">
-              <input
-                type="email"
-                placeholder="Your email"
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-              <button
-                type="submit"
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
-              >
-                Subscribe
-              </button>
-            </form>
+            {/* Newsletter */}
+            <div>
+              <h4 className="font-bold mb-4 text-slate-200">Stay Updated</h4>
+              <p className="text-slate-400 text-sm mb-4 leading-relaxed">
+                Get alumni engagement best practices for Indian institutions.
+              </p>
+              <form className="space-y-2" onSubmit={(e) => e.preventDefault()}>
+                <input
+                  type="email"
+                  placeholder="Your email"
+                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none text-sm"
+                />
+                <button
+                  type="submit"
+                  className="w-full px-4 py-2.5 bg-blue-700 text-white rounded-xl hover:bg-blue-600 transition-colors font-semibold text-sm"
+                >
+                  Subscribe
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Social Links & CTA */}
-        <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <div className="flex space-x-6 mb-4 md:mb-0">
-            <a href="https://linkedin.com/company/forgecircle" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-              <SocialLinkedin className="w-6 h-6" />
+        <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex space-x-4">
+            <a href="https://linkedin.com/company/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+              <SocialLinkedin className="w-5 h-5" />
             </a>
-            <a href="https://twitter.com/forgecircle" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-              <SocialTwitter className="w-6 h-6" />
+            <a href="https://twitter.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+              <SocialTwitter className="w-5 h-5" />
             </a>
-            <a href="https://facebook.com/forgecircle" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-              <SocialFacebook className="w-6 h-6" />
+            <a href="https://facebook.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+              <SocialFacebook className="w-5 h-5" />
             </a>
-            <a href="mailto:connect@forgecircle.in" className="text-gray-400 hover:text-white transition-colors">
-              <Mail className="w-6 h-6" />
+            <a href="mailto:connect@forgecircle.in" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+              <Mail className="w-5 h-5" />
             </a>
           </div>
 
-          <button className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">
+          <button className="inline-flex items-center justify-center px-6 py-3 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl text-sm">
             Schedule Demo
           </button>
         </div>
 
         {/* Copyright */}
-        <div className="mt-8 text-center text-gray-500 text-sm">
+        <div className="mt-8 text-center text-slate-600 text-sm">
           <p>© {new Date().getFullYear()} Forgecircle. All rights reserved.</p>
-          <p className="mt-2">Built for Indian universities. Made with ❤️ in India.</p>
+          <p className="mt-2">Built for Indian universities. Made with care in India.</p>
         </div>
       </div>
     </footer>

@@ -28,6 +28,8 @@ import PermissionGate from '../PermissionGate';
 import SecurityCheck from './SecurityCheck';
 import MobileTabSheet from '../common/MobileTabSheet';
 import HealthDashboard from './HealthDashboard';
+import AppSettings from './AppSettings';
+import SuperAdminPanel from './SuperAdminPanel';
 
 // Reports component that includes CSV Export functionality, Metrics Export, and Feedback Report
 const Reports = () => {
@@ -408,6 +410,22 @@ const AdminSettings = () => {
       component: <SecurityCheck />,
       permission: 'manage_settings',
       superAdminOnly: false,
+    },
+    {
+      name: 'App Settings',
+      icon: Cog6ToothIcon,
+      component: <AppSettings />,
+      permission: 'manage_settings',
+      allowedRoles: ['super_admin'],
+      superAdminOnly: true,
+    },
+    {
+      name: 'Super Admin',
+      icon: ShieldCheckIcon,
+      component: <SuperAdminPanel />,
+      permission: 'manage_settings',
+      allowedRoles: ['super_admin'],
+      superAdminOnly: true,
     },
   ];
 

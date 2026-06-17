@@ -80,6 +80,7 @@ import AdminNarrativeCard from './components/Admin/AdminNarrativeCard';
 
 import AdminSettings from './components/Admin/AdminSettings';
 import AdminUsersPage from './components/Admin/users/AdminUsersPage';
+import SuperAdminPanel from './components/Admin/SuperAdminPanel';
 import FeedbackReport from './components/Admin/FeedbackReport';
 import ActivityLogs from './components/Admin/ActivityLogs';
 import EventModerationPanel from './components/Events/EventModerationPanel';
@@ -113,6 +114,7 @@ import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
 import AdminMessagingPage from './pages/AdminMessagingPage';
+import AdminWorklistPage from './pages/AdminWorklistPage';
 import PricingPage from './pages/PricingPage';
 import PlanUpgradePage from './pages/PlanUpgradePage';
 
@@ -467,6 +469,7 @@ function AppContent() {
             {/* Admin Console routes */}
             {isEnabled('admin_console_enabled') && (
               <>
+                <Route path="/admin/worklist" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminWorklistPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminUsersPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><ActivityLogs /></ErrorBoundary></ProtectedRoute>} />
@@ -489,6 +492,7 @@ function AppContent() {
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminNewsPage /></ErrorBoundary></ProtectedRoute>} />
               </>
             )}

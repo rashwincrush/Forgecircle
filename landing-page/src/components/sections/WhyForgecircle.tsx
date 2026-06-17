@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X, ChevronRight } from 'lucide-react'
+import FadeIn from '@/components/FadeIn'
 
 export default function WhyForgecircle() {
   const [showComparison, setShowComparison] = useState(false)
@@ -19,137 +20,153 @@ export default function WhyForgecircle() {
     { feature: 'Event & chapter coordination', forgecircle: true, linkedin: false, facebook: true, manual: false },
   ]
 
+  const advantages = [
+    {
+      title: 'Institution-Focused',
+      description: 'Unlike LinkedIn which is individual-focused, Forgecircle is built around your institution\'s brand and community identity.',
+    },
+    {
+      title: 'Unified Ecosystem',
+      description: 'One platform for jobs, mentorship, events, directory, and messaging. No more juggling multiple tools and systems.',
+    },
+    {
+      title: 'Admin Control',
+      description: 'Full visibility and control over your alumni community. Track engagement, manage content, and measure impact.',
+    },
+    {
+      title: 'India-Ready',
+      description: 'Designed for Indian universities with features like regional chapters, local compliance, and India-based support.',
+    },
+    {
+      title: 'Proven Results',
+      description: 'Battle-tested with a launch partner institution and measurable results: 40% engagement increase, 3.2x placements, and significant growth in alumni giving.',
+    },
+    {
+      title: 'Dedicated Support',
+      description: 'White-glove onboarding, dedicated success manager, and ongoing support to ensure your success.',
+    },
+  ]
+
   return (
-    <section className="py-20 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Why Indian Universities Choose Forgecircle
-          </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Unlike generic platforms, Forgecircle is specifically designed for the unique needs of Indian higher education institutions.
-          </p>
-        </div>
+    <section className="py-24 bg-gray-50 relative overflow-hidden">
+      <div className="absolute inset-0 mesh-gradient opacity-30" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <FadeIn>
+          <div className="text-center mb-16">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-sm font-semibold mb-4 border border-indigo-100">
+              Why Us
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+              Why Indian Universities Choose Forgecircle
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Unlike generic platforms, Forgecircle is specifically designed for the unique needs of Indian higher education institutions.
+            </p>
+          </div>
+        </FadeIn>
 
         {/* Comparison Table */}
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-12">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-blue-900 text-white">
-                <tr>
-                  <th className="px-6 py-4 text-left font-semibold">Feature</th>
-                  <th className="px-6 py-4 text-center font-semibold bg-blue-800">Forgecircle</th>
-                  <th className="px-6 py-4 text-center font-semibold">LinkedIn</th>
-                  <th className="px-6 py-4 text-center font-semibold">Facebook Groups</th>
-                  <th className="px-6 py-4 text-center font-semibold">Manual</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparisons.map((item, index) => (
-                  <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="px-6 py-4 text-gray-900 font-medium">{item.feature}</td>
-                    <td className="px-6 py-4 text-center bg-blue-50">
-                      {item.forgecircle ? <Check className="w-6 h-6 text-green-600 mx-auto" /> : <X className="w-6 h-6 text-red-600 mx-auto" />}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {item.linkedin ? <Check className="w-6 h-6 text-green-600 mx-auto" /> : <X className="w-6 h-6 text-red-600 mx-auto" />}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {item.facebook ? <Check className="w-6 h-6 text-green-600 mx-auto" /> : <X className="w-6 h-6 text-red-600 mx-auto" />}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {item.manual ? <Check className="w-6 h-6 text-green-600 mx-auto" /> : <X className="w-6 h-6 text-red-600 mx-auto" />}
-                    </td>
+        <FadeIn delay={100}>
+          <div className="bg-white rounded-2xl shadow-lg overflow-hidden mb-16 border border-gray-100">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-[#0f172a]">
+                    <th className="px-6 py-5 text-left font-semibold text-white">Feature</th>
+                    <th className="px-6 py-5 text-center font-semibold bg-blue-700 text-white">
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                        Forgecircle
+                      </div>
+                    </th>
+                    <th className="px-6 py-5 text-center font-semibold text-slate-300">LinkedIn</th>
+                    <th className="px-6 py-5 text-center font-semibold text-slate-300">Facebook Groups</th>
+                    <th className="px-6 py-5 text-center font-semibold text-slate-300">Manual</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparisons.map((item, index) => (
+                    <tr
+                      key={index}
+                      className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'} hover:bg-blue-50/30 transition-colors`}
+                    >
+                      <td className="px-6 py-4 text-gray-900 font-medium">{item.feature}</td>
+                      <td className="px-6 py-4 text-center bg-blue-50/50">
+                        {item.forgecircle ? <Check className="w-6 h-6 text-emerald-500 mx-auto" /> : <X className="w-6 h-6 text-red-400 mx-auto" />}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {item.linkedin ? <Check className="w-6 h-6 text-emerald-500 mx-auto" /> : <X className="w-6 h-6 text-red-300 mx-auto" />}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {item.facebook ? <Check className="w-6 h-6 text-emerald-500 mx-auto" /> : <X className="w-6 h-6 text-red-300 mx-auto" />}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {item.manual ? <Check className="w-6 h-6 text-emerald-500 mx-auto" /> : <X className="w-6 h-6 text-red-300 mx-auto" />}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Key Advantages */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Institution-Focused</h3>
-            <p className="text-gray-600">
-              Unlike LinkedIn which is individual-focused, Forgecircle is built around your institution's brand and community identity.
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Unified Ecosystem</h3>
-            <p className="text-gray-600">
-              One platform for jobs, mentorship, events, directory, and messaging. No more juggling multiple tools and systems.
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Admin Control</h3>
-            <p className="text-gray-600">
-              Full visibility and control over your alumni community. Track engagement, manage content, and measure impact.
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">India-Ready</h3>
-            <p className="text-gray-600">
-              Designed for Indian universities with features like regional chapters, local compliance, and India-based support.
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Proven Results</h3>
-            <p className="text-gray-600">
-              Battle-tested with a launch partner institution and measurable results: 40% engagement increase, 3.2x placements, and significant growth in alumni giving.
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Dedicated Support</h3>
-            <p className="text-gray-600">
-              White-glove onboarding, dedicated success manager, and ongoing support to ensure your success.
-            </p>
-          </div>
+          {advantages.map((adv, index) => (
+            <FadeIn key={index} delay={index * 100} animation="fadeUp">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover-lift group">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <span className="text-lg font-bold text-blue-700">{String(index + 1).padStart(2, '0')}</span>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">{adv.title}</h3>
+                <p className="text-gray-600 leading-relaxed">{adv.description}</p>
+              </div>
+            </FadeIn>
+          ))}
         </div>
 
-        <div className="text-center">
-          <button
-            onClick={() => setShowComparison(true)}
-            className="inline-flex items-center justify-center px-8 py-4 bg-blue-900 text-white font-semibold rounded-lg hover:bg-blue-800 transition-all"
-          >
-            Compare Full Feature Set
-          </button>
-        </div>
+        <FadeIn delay={200}>
+          <div className="text-center">
+            <button
+              onClick={() => setShowComparison(true)}
+              className="inline-flex items-center justify-center px-8 py-4 bg-[#0f172a] text-white font-semibold rounded-xl hover:bg-slate-800 transition-all shadow-lg hover:shadow-xl group"
+            >
+              Compare Full Feature Set
+              <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        </FadeIn>
 
         {/* Comparison Modal */}
         {showComparison && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">Complete Feature Comparison</h3>
-              <div className="space-y-4">
-                <div className="border-b pb-4">
-                  <h4 className="font-bold text-gray-900 mb-2">Jobs & Career</h4>
-                  <p className="text-gray-600">Forgecircle: AI-powered job matching, alumni job postings, student applications. LinkedIn: General job search, no institution-specific matching.</p>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+            <FadeIn animation="scaleIn" duration={400}>
+              <div className="bg-white rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+                <h3 className="text-2xl font-bold text-gray-900 mb-6">Complete Feature Comparison</h3>
+                <div className="space-y-6">
+                  {[
+                    { title: 'Jobs & Career', text: 'Forgecircle: AI-powered job matching, alumni job postings, student applications. LinkedIn: General job search, no institution-specific matching.' },
+                    { title: 'Mentorship', text: 'Forgecircle: Structured mentorship programs, calendar integration, progress tracking. Others: No dedicated mentorship features.' },
+                    { title: 'Events', text: 'Forgecircle: RSVP management, automated reminders, chapter coordination. Facebook: Basic event creation, no institutional branding.' },
+                    { title: 'Directory', text: 'Forgecircle: Verified alumni profiles, advanced search, privacy controls. LinkedIn: Public profiles, no verification, limited search.' },
+                    { title: 'Analytics', text: 'Forgecircle: Engagement metrics, ROI tracking, custom reports. Others: Limited or no analytics capabilities.' },
+                  ].map((section, i) => (
+                    <div key={i} className="border-b border-gray-100 pb-4 last:border-0">
+                      <h4 className="font-bold text-gray-900 mb-2">{section.title}</h4>
+                      <p className="text-gray-600">{section.text}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="border-b pb-4">
-                  <h4 className="font-bold text-gray-900 mb-2">Mentorship</h4>
-                  <p className="text-gray-600">Forgecircle: Structured mentorship programs, calendar integration, progress tracking. Others: No dedicated mentorship features.</p>
-                </div>
-                <div className="border-b pb-4">
-                  <h4 className="font-bold text-gray-900 mb-2">Events</h4>
-                  <p className="text-gray-600">Forgecircle: RSVP management, automated reminders, chapter coordination. Facebook: Basic event creation, no institutional branding.</p>
-                </div>
-                <div className="border-b pb-4">
-                  <h4 className="font-bold text-gray-900 mb-2">Directory</h4>
-                  <p className="text-gray-600">Forgecircle: Verified alumni profiles, advanced search, privacy controls. LinkedIn: Public profiles, no verification, limited search.</p>
-                </div>
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-2">Analytics</h4>
-                  <p className="text-gray-600">Forgecircle: Engagement metrics, ROI tracking, custom reports. Others: Limited or no analytics capabilities.</p>
-                </div>
+                <button
+                  onClick={() => setShowComparison(false)}
+                  className="mt-6 w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-200 transition-colors"
+                >
+                  Close
+                </button>
               </div>
-              <button
-                onClick={() => setShowComparison(false)}
-                className="mt-6 w-full bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-all"
-              >
-                Close
-              </button>
-            </div>
+            </FadeIn>
           </div>
         )}
       </div>

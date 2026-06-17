@@ -7,6 +7,7 @@ import SecurityPasswordForm from '../../components/Profile/SecurityPasswordForm'
 import SecurityQuestionForm from '../../components/Profile/SecurityQuestionForm';
 import { profileAnalytics } from '../../utils/profileAnalytics';
 import { toast } from 'react-hot-toast';
+import DeleteAccount from '../../components/Profile/DeleteAccount';
 
 export default function Security() {
   const { user } = useAuth();
@@ -42,6 +43,9 @@ export default function Security() {
 
       {/* GAP 3 FIX: GDPR Data Export */}
       <DataExportSection />
+
+      {/* P2-2: GDPR Account Deletion */}
+      <DeleteAccount />
 
       {/* Future: Add 2FA toggle here */}
     </Box>

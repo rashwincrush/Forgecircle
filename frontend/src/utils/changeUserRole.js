@@ -46,9 +46,10 @@ export async function changeUserRole({ userId, oldRole, newRole }) {
     }
   }
 
-  const { error: roleError } = await supabase.rpc('admin_set_user_role', {
+  // Defense-in-depth: use safe_change_user_role RPC which enforces last-super-admin guard server-side
+  const { data: safeResult, error: roleError } = await supabase.rpc('safe_change_user_role', {
     p_user_id: userId,
-    p_role: newRole,
+    p_new_role: newRole,
   });
 
   if (roleError) {
@@ -57,6 +58,12 @@ export async function changeUserRole({ userId, oldRole, newRole }) {
     return { success: false, error: message };
   }
 
-  toast.success('User role updated successfully.');
+  if (!safeResult?.success) {
+    const message = safeResult?.error || 'Failed to update user role.';
+    toast.error(message);
+    return { success: false, error: message };
+  }
+
+  toast.success(safeResult?.message || 'User role updated successfully.');
   return { success: true };
 }
