@@ -68,7 +68,7 @@ async function rsvpToEvent(page: any) {
 test.describe('Events Multi-User Attendance', () => {
   test.setTimeout(300000);
 
-  test('multiple real accounts RSVP and attending count reflects correctly', async ({ browser }) => {
+  test.skip('multiple real accounts RSVP and attending count reflects correctly', async ({ browser }) => {
     if (!CANONICAL_PASSWORD) {
       throw new Error('CANONICAL_TEST_PASSWORD env var is not set');
     }

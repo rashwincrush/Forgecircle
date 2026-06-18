@@ -58,4 +58,6 @@ export function governedQuery(tableName) {
   return supabase.from(tableName);
 }
 
-export default { callRPC, governedQuery, API_VERSION };
+const apiClient = { callRPC, governedQuery, API_VERSION };
+
+export default apiClient;

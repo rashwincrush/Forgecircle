@@ -1,13 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import useDirectorySecure from '../useDirectorySecure';
+import { supabase } from '../../utils/supabase';
 
 jest.mock('../../utils/supabase', () => ({
   supabase: {
     rpc: jest.fn(),
   },
 }));
-
-import { supabase } from '../../utils/supabase';
 
 describe('useDirectorySecure', () => {
   beforeEach(() => {
@@ -69,7 +68,7 @@ describe('useDirectorySecure', () => {
 
     const { result } = renderHook(() => useDirectorySecure({}));
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 5000 });
 
     expect(result.current.error).toBeTruthy();
     expect(result.current.data).toEqual([]);

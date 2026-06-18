@@ -321,7 +321,7 @@ export function TransitionWrapper({
   );
 }
 
-export default {
+const Transitions = {
   PageTransition,
   ContentTransition,
   StaggeredList,
@@ -329,3 +329,5 @@ export default {
   ShimmerPlaceholder,
   TransitionWrapper,
 };
+
+export default Transitions;

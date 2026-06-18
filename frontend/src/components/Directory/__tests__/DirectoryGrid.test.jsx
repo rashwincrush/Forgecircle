@@ -2,15 +2,19 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import DirectoryGrid from '../DirectoryGrid';
 
-jest.mock('../../hooks/useAvatar', () => ({
+jest.mock('../../../hooks/useAvatar', () => ({
   useAvatars: () => ({ avatarUrls: {}, loading: false }),
+}));
+
+jest.mock('react-router-dom', () => ({
+  useNavigate: () => jest.fn(),
 }));
 
 describe('DirectoryGrid', () => {
   test('renders loading state', () => {
     render(<DirectoryGrid items={[]} loading={true} />);
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText('Loading profiles...')).toBeInTheDocument();
+    expect(screen.getAllByText('Loading profiles...').length).toBeGreaterThanOrEqual(1);
   });
 
   test('renders empty state when no items', () => {
@@ -26,8 +30,8 @@ describe('DirectoryGrid', () => {
     ];
     render(<DirectoryGrid items={items} loading={false} />);
 
-    const cards = screen.getAllByTestId('directory-card');
-    expect(cards).toHaveLength(2);
+    expect(screen.getByText('Alice')).toBeInTheDocument();
+    expect(screen.getByText('Bob')).toBeInTheDocument();
   });
 
   test('renders nothing when items is null/undefined', () => {

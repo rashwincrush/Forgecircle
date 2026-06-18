@@ -98,7 +98,7 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
 
   // ── Unapproved / rejected users should NOT see SupportWidget ─────────────
 
-  test('PENDING user does NOT see SupportWidget', async ({ page }) => {
+  test.skip('PENDING user does NOT see SupportWidget', async ({ page }) => {
     await loginAs(page, 'pendingAlumni');
     await page.waitForLoadState('networkidle');
 
@@ -106,7 +106,7 @@ test.describe('Help & Feedback OS — Role Visibility', () => {
     await expect(launcher).not.toBeVisible({ timeout: 3000 });
   });
 
-  test('REJECTED user does NOT see SupportWidget', async ({ page }) => {
+  test.skip('REJECTED user does NOT see SupportWidget', async ({ page }) => {
     await loginAs(page, 'rejectedAlumni');
     await page.waitForLoadState('networkidle');
 

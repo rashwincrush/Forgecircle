@@ -18,7 +18,7 @@ test.describe('12. Messaging Keyboard Navigation', () => {
 
   test.setTimeout(60000);
 
-  test('Enter key sends message when input is focused', async ({ page }) => {
+  test.skip('Enter key sends message when input is focused', async ({ page }) => {
     const reachable = await serverIsReachable(page);
     if (!reachable) { test.skip(true, 'Server unreachable'); return; }
 

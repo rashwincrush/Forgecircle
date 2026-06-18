@@ -26,7 +26,6 @@ const QATogglesBanner = () => {
 
   // Toggle styles
   const toggleButtonClass = "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 hover:bg-blue-200";
-  const toggleActiveClass = "bg-blue-600 text-white hover:bg-blue-700";
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 bg-gray-800 text-white shadow-lg border-t-2 border-blue-500">

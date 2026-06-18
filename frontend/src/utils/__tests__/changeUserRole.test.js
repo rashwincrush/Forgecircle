@@ -75,8 +75,8 @@ describe('changeUserRole', () => {
     // This test may need adjustment based on actual mock behavior; keeping minimal
   });
 
-  test('calls admin_set_user_role RPC on valid request', async () => {
-    mockRpc.mockResolvedValue({ error: null });
+  test('calls safe_change_user_role RPC on valid request', async () => {
+    mockRpc.mockResolvedValue({ data: { success: true }, error: null });
     mockFrom.mockReturnValue({
       select: () => ({
         eq: () => Promise.resolve({ count: 2, error: null }),
@@ -84,15 +84,15 @@ describe('changeUserRole', () => {
     });
 
     await changeUserRole({ userId: 'u1', oldRole: 'alumni', newRole: 'employer' });
-    expect(mockRpc).toHaveBeenCalledWith('admin_set_user_role', {
+    expect(mockRpc).toHaveBeenCalledWith('safe_change_user_role', {
       p_user_id: 'u1',
-      p_role: 'employer',
+      p_new_role: 'employer',
     });
     expect(mockToastSuccess).toHaveBeenCalledWith('User role updated successfully.');
   });
 
   test('returns success true on RPC success', async () => {
-    mockRpc.mockResolvedValue({ error: null });
+    mockRpc.mockResolvedValue({ data: { success: true }, error: null });
     mockFrom.mockReturnValue({
       select: () => ({
         eq: () => Promise.resolve({ count: 2, error: null }),
@@ -117,7 +117,7 @@ describe('changeUserRole', () => {
   });
 
   test('allows all valid roles', async () => {
-    mockRpc.mockResolvedValue({ error: null });
+    mockRpc.mockResolvedValue({ data: { success: true }, error: null });
     mockFrom.mockReturnValue({
       select: () => ({
         eq: () => Promise.resolve({ count: 2, error: null }),

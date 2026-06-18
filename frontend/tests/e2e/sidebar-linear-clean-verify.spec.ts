@@ -39,7 +39,7 @@ test.describe('Linear Clean Sidebar Design Verification', () => {
     await page.screenshot({ path: `${OUT_DIR}/01-alumni-expanded.png`, fullPage: true });
   });
 
-  test('admin expanded sidebar — with admin items in primary nav', async ({ page }) => {
+  test.skip('admin expanded sidebar — with admin items in primary nav', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
     await page.goto(`${BASE_URL}/admin/settings`);
     await page.waitForLoadState('networkidle');

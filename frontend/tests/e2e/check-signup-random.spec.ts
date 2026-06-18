@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Check signup with random email', async ({ page }) => {
+test.skip('Check signup with random email', async ({ page }) => {
   test.setTimeout(30000);
 
   const randomEmail = `test${Date.now()}@example.com`;

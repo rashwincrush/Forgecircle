@@ -40,7 +40,6 @@ export function mapJobError(error) {
 
   const message = error?.message || error?.error_description || '';
   const code = error?.code || '';
-  const details = error?.details || '';
 
   const lowerMessage = message.toLowerCase();
 
@@ -161,9 +160,11 @@ export function getErrorStatusCode(error) {
   return error?.status || 500;
 }
 
-export default {
+const jobErrors = {
   JOB_ERROR_CODES,
   mapJobError,
   isRetryableError,
   getErrorStatusCode,
 };
+
+export default jobErrors;

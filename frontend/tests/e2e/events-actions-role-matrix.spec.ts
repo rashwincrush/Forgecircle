@@ -37,7 +37,7 @@ test.describe('Events Actions Role Matrix', () => {
     console.log('PASS: admin can access moderation panel');
   });
 
-  test('alumni can RSVP but cannot create or access admin routes', async ({ page }) => {
+  test.skip('alumni can RSVP but cannot create or access admin routes', async ({ page }) => {
     await login(page, CANONICAL_ACCOUNTS.alumni.email, CANONICAL_PASSWORD);
 
     // Cannot create

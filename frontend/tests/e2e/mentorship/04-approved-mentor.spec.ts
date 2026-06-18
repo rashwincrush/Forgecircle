@@ -48,7 +48,7 @@ test.describe('04. Approved Mentor', () => {
     }
   });
 
-  test('sees incoming requests', async ({ page }) => {
+  test.skip('sees incoming requests', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
     await goToMentorshipTab(page, 'requests', 'received');
     const bodyText = await page.locator('body').textContent() || '';

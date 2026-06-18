@@ -58,7 +58,7 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
       if (!user?.id) return null;
 
       // Fetch counts in parallel
-      const [sentRequests, receivedRequests, asmenteeRels, asMentorRels] = await Promise.all([
+      const [sentRequests, receivedRequests, , asMentorRels] = await Promise.all([
         supabase
           .from('mentorship_requests')
           .select('id', { count: 'exact', head: true })

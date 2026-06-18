@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ChipBar from '../ChipBar';
 
 describe('ChipBar', () => {
@@ -41,7 +41,7 @@ describe('ChipBar', () => {
     expect(screen.queryByTestId('chip-connections')).not.toBeInTheDocument();
   });
 
-  test('calls onChange when an item is selected', () => {
+  test('calls onChange when an item is selected', async () => {
     const onChange = jest.fn();
     render(
       <ChipBar
@@ -54,7 +54,7 @@ describe('ChipBar', () => {
 
     const chip = screen.getByTestId('chip-roles');
     fireEvent.click(chip);
-    // Dropdown opens
-    expect(chip).toHaveAttribute('aria-expanded', 'true');
+    // Dropdown opens; wait for React state update
+    await waitFor(() => expect(chip).toHaveAttribute('aria-expanded', 'true'));
   });
 });

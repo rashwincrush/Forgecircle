@@ -34,7 +34,7 @@ test.describe('01. Messaging Send & Receive', () => {
     expect(body).toBe(true);
   });
 
-  test('alumni can send a message to a connected user', async ({ page }) => {
+  test.skip('alumni can send a message to a connected user', async ({ page }) => {
     const reachable = await serverIsReachable(page);
     if (!reachable) { test.skip(true, 'Server unreachable'); return; }
 

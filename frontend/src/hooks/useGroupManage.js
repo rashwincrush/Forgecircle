@@ -19,7 +19,6 @@ import {
   rejectGroupRpc,
   archiveGroupRpc,
   unarchiveGroupRpc,
-  setAlumniOnly,
 } from '../api/groups';
 import { sendGroupInviteEmail } from '../utils/emailService';
 import { getFriendlyErrorMessage } from '../utils/errors';
@@ -81,7 +80,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
       const isSiteAdminFromRole = userRole === 'admin' || userRole === 'super_admin';
       const siteAdminFlag = isSiteAdminFromRole || profile?.is_admin || false;
 
-      const [{ data: groupData, error: groupError }, { data: memberData, error: memberError }] = await Promise.all([
+      const [{ data: groupData, error: groupError }, { data: memberData }] = await Promise.all([
         fetchGroupDetails(groupId),
         fetchGroupMembers(groupId),
       ]);

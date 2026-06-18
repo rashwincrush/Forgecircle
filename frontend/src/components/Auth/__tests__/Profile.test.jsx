@@ -26,41 +26,45 @@ jest.mock('@tanstack/react-query', () => ({
 
 let mockRole = 'alumni';
 
+const mockUser = {
+  id: 'user-123',
+  email: 'test@example.com',
+};
+
+const mockProfile = {
+  id: 'user-123',
+  email: 'test@example.com',
+  first_name: 'John',
+  last_name: 'Doe',
+  headline: 'Software Engineer',
+  location: 'New York',
+  phone: '+14155552671',
+  about: 'Experienced developer',
+  company_name: 'TechCorp',
+  current_job_title: 'Senior Engineer',
+  experience: '10 years',
+  degree_code: 'be',
+  department_id: 'cse',
+  graduation_year: 2015,
+  student_id: 'S123',
+  date_of_birth: '1990-01-01',
+  skills: ['JavaScript', 'React'],
+  achievements: [],
+  interests: ['Reading'],
+  languages: ['English'],
+  industry: 'Technology',
+  company_size: '51-200',
+  company_website: 'https://techcorp.com',
+  avatar_url: null,
+  role: mockRole,
+  is_approved: true,
+  updated_at: '2024-01-01T00:00:00Z',
+};
+
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({
-    user: {
-      id: 'user-123',
-      email: 'test@example.com',
-    },
-    profile: {
-      id: 'user-123',
-      email: 'test@example.com',
-      first_name: 'John',
-      last_name: 'Doe',
-      headline: 'Software Engineer',
-      location: 'New York',
-      phone: '+14155552671',
-      about: 'Experienced developer',
-      company_name: 'TechCorp',
-      current_job_title: 'Senior Engineer',
-      experience: '10 years',
-      degree_code: 'be',
-      department_id: 'cse',
-      graduation_year: 2015,
-      student_id: 'S123',
-      date_of_birth: '1990-01-01',
-      skills: ['JavaScript', 'React'],
-      achievements: [],
-      interests: ['Reading'],
-      languages: ['English'],
-      industry: 'Technology',
-      company_size: '51-200',
-      company_website: 'https://techcorp.com',
-      avatar_url: null,
-      role: mockRole,
-      is_approved: true,
-      updated_at: '2024-01-01T00:00:00Z',
-    },
+    user: mockUser,
+    profile: mockProfile,
     loading: false,
     updateProfile: mockUpdateProfile,
     getUserRole: () => mockRole,
@@ -91,7 +95,7 @@ jest.mock('../../../hooks/useProfileAchievements', () => ({
 }));
 
 jest.mock('../../../hooks/useFeatureFlag', () => ({
-  useFeatureFlag: () => false,
+  useFeatureFlag: (flag) => flag === 'profile_genie_enabled',
 }));
 
 jest.mock('../../../services/avatar', () => ({

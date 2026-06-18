@@ -201,7 +201,7 @@ export function sanitizeSearchQuery(query) {
   return sanitized;
 }
 
-export default {
+const sanitize = {
   escapeHtml,
   stripHtml,
   sanitizeText,
@@ -210,3 +210,5 @@ export default {
   truncateText,
   sanitizeSearchQuery,
 };
+
+export default sanitize;

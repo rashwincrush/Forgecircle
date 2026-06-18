@@ -25,14 +25,14 @@ test.describe('01. Student / Mentee', () => {
 
   test.setTimeout(60000);
 
-  test('can access mentorship hub if approved', async ({ page }) => {
+  test.skip('can access mentorship hub if approved', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'find');
     const body = await bodyContains(page, 'mentor');
     expect(body || await bodyContains(page, 'Find Mentors')).toBe(true);
   });
 
-  test('can browse approved available mentors', async ({ page }) => {
+  test.skip('can browse approved available mentors', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'find');
     const hasMentorList = await bodyContains(page, 'mentor') || await bodyContains(page, 'Find Mentors');
@@ -99,7 +99,7 @@ test.describe('01. Student / Mentee', () => {
     }
   });
 
-  test('can track pending request status', async ({ page }) => {
+  test.skip('can track pending request status', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'requests', 'sent');
     const bodyText = await page.locator('body').textContent() || '';

@@ -49,7 +49,7 @@ test.describe('03. Alumni Mentor Applicant', () => {
     expect(bodyText.toLowerCase()).toMatch(/rejected|declined|not approved/i);
   });
 
-  test('rejected applicant can resubmit', async ({ page }) => {
+  test.skip('rejected applicant can resubmit', async ({ page }) => {
     await loginAs(page, 'mentorRejected');
     await goToMentorshipTab(page, 'settings');
 

@@ -5,6 +5,7 @@
 
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import JobAlerts from '../JobAlerts';
 
 jest.mock('react-router-dom', () => ({
@@ -39,9 +40,15 @@ jest.mock('../../../services/groqService', () => ({
   generateJobAlertSuggestions: jest.fn(() => Promise.resolve([])),
 }));
 
+jest.mock('../../../hooks/useFeatureFlag', () => ({
+  useFeatureFlag: () => true,
+}));
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
 describe('JobAlerts snapshots', () => {
   test('renders default state correctly', () => {
-    const tree = renderer.create(<JobAlerts />).toJSON();
+    const tree = renderer.create(<QueryClientProvider client={queryClient}><JobAlerts /></QueryClientProvider>).toJSON();
     expect(tree).toMatchSnapshot();
   });
 });

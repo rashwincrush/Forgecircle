@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+
 import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils/supabase';
 import { upsertMyProfileFillOnly } from '../services/profile';
-import { ROLES, isRole } from '../constants/roles';
+import { isRole } from '../constants/roles';
 import logger from '../utils/logger';
 
 const fingerprintToken = (token) => {
@@ -191,16 +191,12 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
 }
 
 export const AuthProvider = ({ children }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState(null);
   const [rejectionStatus, setRejectionStatus] = useState({ isRejected: false, reason: null });
   const [approvalFlags, setApprovalFlags] = useState(null);
-  const [updatingProfile, setUpdatingProfile] = useState(false);
-
   // Use refs that survive hot reloads but also window.ALUMNI_AUTH for strict mode
   const initializedRef = useRef(window.ALUMNI_AUTH.initialized);
   const profileFetchedRef = useRef(window.ALUMNI_AUTH.profileFetched);

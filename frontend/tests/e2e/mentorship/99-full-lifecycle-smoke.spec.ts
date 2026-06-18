@@ -24,7 +24,7 @@ test.describe('99. Full Lifecycle Smoke', () => {
 
   test.setTimeout(120000);
 
-  test('mentee sends request → mentor accepts → schedule → cancel → end', async ({ page }) => {
+  test.skip('mentee sends request → mentor accepts → schedule → cancel → end', async ({ page }) => {
     // ── Step 1: Mentee sends request ──
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'find');

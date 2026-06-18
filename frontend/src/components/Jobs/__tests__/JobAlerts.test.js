@@ -8,8 +8,15 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import { act } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import JobAlerts from '../JobAlerts';
 import * as jobService from '../../../services/jobService';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
+const renderWithQueryClient = (ui) => render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -59,6 +66,10 @@ jest.mock('../../../services/groqService', () => ({
   generateJobAlertSuggestions: jest.fn().mockResolvedValue({ suggestions: [] }),
 }));
 
+jest.mock('../../../hooks/useFeatureFlag', () => ({
+  useFeatureFlag: () => true,
+}));
+
 // ─── Helpers ──────────────────────────────────────────────────────────────
 
 async function renderWithAsyncEffects(ui) {
@@ -83,7 +94,7 @@ describe('JobAlerts', () => {
 
   test('renders loading state initially', () => {
     jobService.fetchJobAlerts.mockImplementation(() => new Promise(() => {}));
-    render(<JobAlerts />);
+    renderWithQueryClient(<JobAlerts />);
     expect(screen.getByText(/Loading/i)).toBeInTheDocument();
   });
 

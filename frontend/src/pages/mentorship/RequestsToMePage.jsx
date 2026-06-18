@@ -80,14 +80,6 @@ export default function RequestsToMePage() {
     }
   }
 
-  function openDeclineDialog(requestId) {
-    setConfirmDialog({
-      type: 'decline',
-      requestId,
-      description: 'Are you sure you want to decline this request?',
-    });
-  }
-
   async function handleDecline(requestId) {
     try {
       setActionLoading(requestId);

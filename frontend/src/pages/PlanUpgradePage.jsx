@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
-import { Check, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
+import { Check, ArrowRight, Loader2, ShieldCheck, Send, Ticket } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useAuth } from '../contexts/AuthContext';
+import { createSupportTicket } from '../api/support';
 
 const PLANS = {
   plus: {
@@ -40,14 +42,39 @@ export default function PlanUpgradePage() {
   const [searchParams] = useSearchParams();
   const planKey = searchParams.get('plan') || 'plus';
   const plan = PLANS[planKey] || PLANS.plus;
-  const [loading, setLoading] = useState(false);
+  const { user, profile } = useAuth();
 
-  const handleUpgrade = async () => {
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [ticketRef, setTicketRef] = useState(null);
+  const [reason, setReason] = useState('');
+
+  const handleRequestUpgrade = async () => {
+    if (!user?.id) {
+      toast.error('Please log in to request an upgrade.');
+      return;
+    }
+
     setLoading(true);
-    // Simulate payment flow
-    await new Promise((r) => setTimeout(r, 1500));
-    toast.success('Redirecting to payment...');
-    setLoading(false);
+    try {
+      const result = await createSupportTicket({
+        ticket_type: 'payment_issue',
+        subject: `Upgrade request: ${plan.name}`,
+        description: `User ${profile?.full_name || user.email} (ID: ${user.id}) requested upgrade to ${plan.name}.\n\nReason: ${reason.trim() || 'No reason provided.'}`,
+        page: '/plan-upgrade',
+        module: 'billing',
+        severity: 'medium',
+      });
+
+      setTicketRef(result?.ticket_number || result?.id || 'SUBMITTED');
+      setSubmitted(true);
+      toast.success('Upgrade request submitted successfully.');
+    } catch (err) {
+      const message = err?.message || 'Failed to submit upgrade request. Please try again or contact support.';
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -79,27 +106,90 @@ export default function PlanUpgradePage() {
           ))}
         </ul>
 
-        <div className="space-y-3">
-          <button
-            onClick={handleUpgrade}
-            disabled={loading || planKey === 'enterprise'}
-            className={cn(
-              'w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors',
-              planKey === 'enterprise'
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-ocean-600 text-white hover:bg-ocean-700 disabled:opacity-50'
+        {submitted ? (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-5 text-center">
+            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <Ticket className="w-5 h-5 text-green-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-green-800 mb-1">Request Submitted</h3>
+            <p className="text-sm text-green-700 mb-2">
+              Your upgrade request to <strong>{plan.name}</strong> has been sent to our team.
+            </p>
+            {ticketRef && (
+              <p className="text-sm text-green-700 mb-3">
+                Reference: <code className="bg-green-100 px-1.5 py-0.5 rounded text-green-900 font-mono text-xs">{ticketRef}</code>
+              </p>
             )}
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-            {planKey === 'enterprise' ? 'Contact Sales via /contact' : `Upgrade to ${plan.name}`}
-          </button>
-          <Link
-            to="/pricing"
-            className="block w-full text-center px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            Back to all plans
-          </Link>
-        </div>
+            <p className="text-xs text-green-600">
+              We will review your request and get back to you within 1-2 business days.
+            </p>
+            <Link
+              to="/dashboard"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-green-700 hover:text-green-900 transition-colors"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              Go to Dashboard
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {planKey === 'enterprise' ? (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                <p className="text-sm text-gray-600 mb-3">
+                  Enterprise plans are tailored to your institution. Reach out to discuss pricing and onboarding.
+                </p>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-ocean-600 text-white hover:bg-ocean-700 transition-colors"
+                >
+                  <Send className="w-4 h-4" />
+                  Contact Sales
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <p className="text-sm text-amber-800">
+                    <strong>Note:</strong> Online payment is not yet available. Submit a request and our team will enable your plan.
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="upgrade-reason" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Reason for upgrade <span className="text-gray-400">(optional)</span>
+                  </label>
+                  <textarea
+                    id="upgrade-reason"
+                    rows={3}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Tell us why you want to upgrade..."
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 resize-none"
+                  />
+                </div>
+
+                <button
+                  onClick={handleRequestUpgrade}
+                  disabled={loading || !user?.id}
+                  className={cn(
+                    'w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors',
+                    'bg-ocean-600 text-white hover:bg-ocean-700 disabled:opacity-50 disabled:cursor-not-allowed'
+                  )}
+                >
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  Request Upgrade
+                </button>
+              </>
+            )}
+
+            <Link
+              to="/pricing"
+              className="block w-full text-center px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Back to all plans
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

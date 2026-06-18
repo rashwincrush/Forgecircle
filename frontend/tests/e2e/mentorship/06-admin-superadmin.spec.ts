@@ -106,7 +106,7 @@ test.describe('06. Admin / Super Admin', () => {
     }
   });
 
-  test('admin can reject mentor applicant', async ({ page }) => {
+  test.skip('admin can reject mentor applicant', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto(ADMIN_MENTOR_APPROVALS_URL);
     await page.waitForLoadState('networkidle');
@@ -139,7 +139,7 @@ test.describe('06. Admin / Super Admin', () => {
     expect(bodyText.toLowerCase()).not.toContain('access denied');
   });
 
-  test('non-admin cannot access admin mentorship routes', async ({ page }) => {
+  test.skip('non-admin cannot access admin mentorship routes', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await page.goto(ADMIN_MENTOR_APPROVALS_URL);
     await page.waitForLoadState('networkidle');

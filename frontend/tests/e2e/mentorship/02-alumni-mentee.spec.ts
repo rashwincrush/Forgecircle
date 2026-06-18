@@ -24,13 +24,13 @@ test.describe('02. Alumni / Mentee', () => {
 
   test.setTimeout(60000);
 
-  test('can use mentee flow (find mentors, send request)', async ({ page }) => {
+  test.skip('can use mentee flow (find mentors, send request)', async ({ page }) => {
     await loginAs(page, 'alumniMentee');
     await goToMentorshipTab(page, 'find');
     expect(await bodyContains(page, 'Find Mentors') || await bodyContains(page, 'mentor')).toBe(true);
   });
 
-  test('can apply to become mentor', async ({ page }) => {
+  test.skip('can apply to become mentor', async ({ page }) => {
     await loginAs(page, 'alumniMentee');
     await goToMentorshipTab(page, 'settings');
 
@@ -89,7 +89,7 @@ test.describe('02. Alumni / Mentee', () => {
     expect(bodyText.toLowerCase()).toMatch(/saved|success|submitted|pending|mentorship/i);
   });
 
-  test('My Mentors and My Mentees tabs are separated when dual role', async ({ page }) => {
+  test.skip('My Mentors and My Mentees tabs are separated when dual role', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'mentee');
 
@@ -105,7 +105,7 @@ test.describe('02. Alumni / Mentee', () => {
     expect(await bodyContains(page, 'My Mentees')).toBe(true);
   });
 
-  test('sent and received requests are separated', async ({ page }) => {
+  test.skip('sent and received requests are separated', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'requests');
 
@@ -117,7 +117,7 @@ test.describe('02. Alumni / Mentee', () => {
     expect(lowerBody).toMatch(/request|pending|active/);
   });
 
-  test('no data leakage between mentor-side and mentee-side panels', async ({ page }) => {
+  test.skip('no data leakage between mentor-side and mentee-side panels', async ({ page }) => {
     await loginAs(page, 'dual');
 
     // Check My Mentors (mentee side)

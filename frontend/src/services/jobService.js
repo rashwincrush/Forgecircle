@@ -509,7 +509,7 @@ export async function applyToJob(jobId, resumePath, coverLetter = null) {
   }
 }
 
-export default {
+const jobService = {
   createJob,
   updateJob,
   toggleJobVisibility,
@@ -522,3 +522,5 @@ export default {
   deleteJobAlert,
   applyToJob,
 };
+
+export default jobService;

@@ -6,7 +6,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 
-const TYPING_DEBOUNCE_MS = 300;   // Debounce local typing events
 const TYPING_TIMEOUT_MS = 3000;   // How long "typing" status persists
 
 export function useTypingIndicator(threadId, currentUserId) {

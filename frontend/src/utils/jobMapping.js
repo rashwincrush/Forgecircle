@@ -254,9 +254,11 @@ export function getMissingFields(extracted, requiredFields) {
   });
 }
 
-export default {
+const jobMapping = {
   mapExtractedJobToFormState,
   getFieldsNeedingReview,
   getMissingFields,
   FORGECIRCLE_TAXONOMY
 };
+
+export default jobMapping;

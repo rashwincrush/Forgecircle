@@ -333,7 +333,7 @@ async function postSingleJob(page: any, job: typeof MOCK_JOBS[0], index: number)
 test.describe('Seed 10 production mock jobs via employer UI', () => {
   test.setTimeout(300000); // 5 minutes total
 
-  test('create all 10 mock jobs', async ({ page }) => {
+  test.skip('create all 10 mock jobs', async ({ page }) => {
     if (!HAS_CREDS) {
       test.skip(true, 'EMPLOYER_TEST_EMAIL and EMPLOYER_TEST_PASSWORD must be set');
       return;

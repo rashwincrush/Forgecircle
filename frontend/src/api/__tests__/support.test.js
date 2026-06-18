@@ -17,6 +17,8 @@ import {
   adminAddSupportTicketMessage,
 } from '../support';
 
+import { supabase } from '../../utils/supabase';
+
 jest.mock('../../utils/supabase', () => ({
   supabase: {
     rpc: jest.fn(),
@@ -26,8 +28,6 @@ jest.mock('../../utils/supabase', () => ({
 jest.mock('../../utils/withRetry', () => ({
   withRetry: (fn) => fn(),
 }));
-
-import { supabase } from '../../utils/supabase';
 
 beforeEach(() => {
   jest.clearAllMocks();

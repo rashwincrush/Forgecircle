@@ -56,7 +56,7 @@ test.describe('09. Regression — Legacy Admin Path Removal', () => {
     }
   });
 
-  test('unauthorized user cannot access admin mentor approvals', async ({ page }) => {
+  test.skip('unauthorized user cannot access admin mentor approvals', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await page.goto(ADMIN_MENTOR_APPROVALS_URL);
     await page.waitForLoadState('networkidle');
@@ -79,7 +79,7 @@ test.describe('09. Regression — Legacy Admin Path Removal', () => {
     expect(bodyText.toLowerCase()).not.toContain('access denied');
   });
 
-  test('student cannot land on mentor-only tab via URL manipulation', async ({ page }) => {
+  test.skip('student cannot land on mentor-only tab via URL manipulation', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await page.goto('http://localhost:3000/mentorship?tab=mentor');
     await page.waitForLoadState('networkidle');

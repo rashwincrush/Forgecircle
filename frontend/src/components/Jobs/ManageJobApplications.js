@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
@@ -131,7 +130,6 @@ const ManageJobApplications = () => {
   const { jobId, id } = useParams();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
   const offerLettersEnabled = useFeatureFlag('offer_letters_enabled');
   const [applications, setApplications] = useState([]);
   const [savingIds, setSavingIds] = useState(new Set());

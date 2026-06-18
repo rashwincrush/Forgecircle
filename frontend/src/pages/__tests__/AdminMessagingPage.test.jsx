@@ -182,7 +182,7 @@ describe('AdminMessagingPage', () => {
     mockUseAuth.mockReturnValue({ isAdmin: true, hasPermission: () => false, getUserRole: () => 'admin' });
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
-    fireEvent.click(await screen.findByText('Resolve'));
+    fireEvent.click(await screen.findByTitle('Resolve'));
     await waitFor(() => {
       expect(mockResolve).toHaveBeenCalledWith({ reportId: 'r1', status: 'resolved', notes: null });
     });
@@ -192,7 +192,7 @@ describe('AdminMessagingPage', () => {
     mockUseAuth.mockReturnValue({ isAdmin: true, hasPermission: () => false, getUserRole: () => 'admin' });
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
-    fireEvent.click(await screen.findByText('Review'));
+    fireEvent.click(await screen.findByTitle('Mark under review'));
     await waitFor(() => {
       expect(mockResolve).toHaveBeenCalledWith({ reportId: 'r1', status: 'under_review', notes: null });
     });
@@ -202,7 +202,7 @@ describe('AdminMessagingPage', () => {
     mockUseAuth.mockReturnValue({ isAdmin: true, hasPermission: () => false, getUserRole: () => 'admin' });
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
-    fireEvent.click(await screen.findByText('Dismiss'));
+    fireEvent.click(await screen.findByTitle('Dismiss'));
     await waitFor(() => {
       expect(mockResolve).toHaveBeenCalledWith({ reportId: 'r1', status: 'dismissed', notes: null });
     });
@@ -216,11 +216,11 @@ describe('AdminMessagingPage', () => {
     mockUseAuth.mockReturnValue({ isAdmin: true, hasPermission: () => false, getUserRole: () => 'admin' });
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
-    fireEvent.click(await screen.findByText('Add notes'));
-    const textarea = screen.getByLabelText('Resolution notes');
+    fireEvent.click(await screen.findByText('+ Add note'));
+    const textarea = screen.getByPlaceholderText('Add resolution note...');
     fireEvent.change(textarea, { target: { value: 'Verified spam' } });
-    fireEvent.click(screen.getByText('Done'));
-    fireEvent.click(screen.getByText('Resolve'));
+    fireEvent.click(screen.getByText('Save'));
+    fireEvent.click(await screen.findByTitle('Resolve'));
     await waitFor(() => {
       expect(mockResolve).toHaveBeenCalledWith({ reportId: 'r1', status: 'resolved', notes: 'Verified spam' });
     });
@@ -247,9 +247,8 @@ describe('AdminMessagingPage', () => {
     fireEvent.click(checkboxes[0]);
     fireEvent.click(checkboxes[1]);
     await screen.findByText('2 selected');
-    // Click the Resolve button in the bulk bar (rendered above the table rows)
-    const resolveButtons = screen.getAllByRole('button', { name: /resolve/i });
-    fireEvent.click(resolveButtons[0]);
+    // Click the Resolve button in the bulk bar (visible text; row buttons are icon-only)
+    fireEvent.click(screen.getByText('Resolve'));
     await waitFor(() => {
       expect(mockBulkResolve).toHaveBeenCalledWith({
         reportIds: expect.arrayContaining(['r1', 'r2']),
@@ -281,7 +280,7 @@ describe('AdminMessagingPage', () => {
     mockUseAuth.mockReturnValue({ isAdmin: true, hasPermission: () => true, getUserRole: () => 'super_admin' });
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
-    expect(await screen.findByLabelText('Delete report')).toBeInTheDocument();
+    expect(await screen.findByTitle('Delete permanently')).toBeInTheDocument();
   });
 
   test('does not show delete button for regular admin', async () => {
@@ -289,7 +288,7 @@ describe('AdminMessagingPage', () => {
     mockList.mockResolvedValue([baseReport('r1')]);
     render(<AdminMessagingPage />);
     await screen.findByText('Spam');
-    expect(screen.queryByLabelText('Delete report')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Delete permanently')).not.toBeInTheDocument();
   });
 
   test('delete calls delete RPC for super_admin', async () => {
@@ -297,7 +296,7 @@ describe('AdminMessagingPage', () => {
     mockList.mockResolvedValue([baseReport('r1')]);
     window.confirm = jest.fn(() => true);
     render(<AdminMessagingPage />);
-    fireEvent.click(await screen.findByLabelText('Delete report'));
+    fireEvent.click(await screen.findByTitle('Delete permanently'));
     await waitFor(() => {
       expect(mockDelete).toHaveBeenCalledWith('r1');
     });

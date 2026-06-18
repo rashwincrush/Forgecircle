@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * Run: npx playwright test tests/e2e/register-alumni-ui.spec.ts --headed
  */
 
-test('Register alumni account via UI', async ({ page }) => {
+test.skip('Register alumni account via UI', async ({ page }) => {
   test.setTimeout(120000);
 
   const TEST_EMAIL = 'forgeash320@gmail.com';

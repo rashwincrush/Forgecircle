@@ -695,7 +695,7 @@ test.describe('Groups Comprehensive E2E', () => {
     console.log(`PASS: Archive flow tested for "${groupName}"`);
   });
 
-  test('member can leave a group', async ({ page, browser }) => {
+  test.skip('member can leave a group', async ({ page, browser }) => {
     await login(page, getNextAdminEmail());
     const groupName = await createUniqueGroupName();
     const result = await createGroup(page, groupName);

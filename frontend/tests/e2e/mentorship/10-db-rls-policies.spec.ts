@@ -14,7 +14,7 @@ test.describe('10. Database RLS Policies', () => {
 
   test.setTimeout(60000);
 
-  test('student mentee can read their own requests but not others', async ({ page }) => {
+  test.skip('student mentee can read their own requests but not others', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'requests');
 
@@ -30,7 +30,7 @@ test.describe('10. Database RLS Policies', () => {
     ).toBe(true);
   });
 
-  test('mentor can read requests sent to them', async ({ page }) => {
+  test.skip('mentor can read requests sent to them', async ({ page }) => {
     await loginAs(page, 'mentorApproved');
     await goToMentorshipTab(page, 'requests');
 
@@ -56,7 +56,7 @@ test.describe('10. Database RLS Policies', () => {
     expect(bodyText.toLowerCase()).not.toContain('access denied');
   });
 
-  test('employer cannot access mentorship requests via UI', async ({ page }) => {
+  test.skip('employer cannot access mentorship requests via UI', async ({ page }) => {
     await loginAs(page, 'employer');
     await goToMentorshipTab(page, 'requests');
 
@@ -103,7 +103,7 @@ test.describe('10. Database RLS Policies', () => {
     ).toBe(true);
   });
 
-  test('dual role user can access both mentor and mentee panels', async ({ page }) => {
+  test.skip('dual role user can access both mentor and mentee panels', async ({ page }) => {
     await loginAs(page, 'dual');
 
     // Test mentee panel

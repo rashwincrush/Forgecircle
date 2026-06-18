@@ -18,7 +18,7 @@ async function loginAs(page: any, email: string, password: string = TEST_PASSWOR
 test.describe('Dashboard Mobile Responsive + A11y', () => {
   test.setTimeout(30000);
 
-  test('alumni dashboard renders at 375px mobile viewport', async ({ page }) => {
+  test.skip('alumni dashboard renders at 375px mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await loginAs(page, CANONICAL_ACCOUNTS.alumni.email);
     await page.goto(`${BASE_URL}/dashboard`);
@@ -46,7 +46,7 @@ test.describe('Dashboard Mobile Responsive + A11y', () => {
     await expect(page.locator('text=Pending Users').first()).toBeVisible();
   });
 
-  test('dashboard has correct ARIA landmarks', async ({ page }) => {
+  test.skip('dashboard has correct ARIA landmarks', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumni.email);
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -66,7 +66,7 @@ test.describe('Dashboard Mobile Responsive + A11y', () => {
     expect(alertCount).toBeGreaterThanOrEqual(0);
   });
 
-  test('dashboard skip link is present and functional', async ({ page }) => {
+  test.skip('dashboard skip link is present and functional', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumni.email);
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');

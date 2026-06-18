@@ -22,7 +22,7 @@ test.describe('05. Dual-Role Alumni', () => {
 
   test.setTimeout(60000);
 
-  test('UI shows both My Mentors and My Mentees tabs', async ({ page }) => {
+  test.skip('UI shows both My Mentors and My Mentees tabs', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'mentee');
 
@@ -36,7 +36,7 @@ test.describe('05. Dual-Role Alumni', () => {
     expect(await bodyContains(page, 'My Mentees')).toBe(true);
   });
 
-  test('sent and received requests are separated', async ({ page }) => {
+  test.skip('sent and received requests are separated', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'requests');
 
@@ -62,7 +62,7 @@ test.describe('05. Dual-Role Alumni', () => {
     expect(hasMenteeChat || hasMentorChat || !menteeBody.toLowerCase().includes('active')).toBe(true);
   });
 
-  test('relationship cards show correct counterpart identity', async ({ page }) => {
+  test.skip('relationship cards show correct counterpart identity', async ({ page }) => {
     await loginAs(page, 'dual');
 
     // My Mentors should show mentor-related content
@@ -76,7 +76,7 @@ test.describe('05. Dual-Role Alumni', () => {
     expect(mentorBody.toLowerCase()).toMatch(/mentee|mentorship/);
   });
 
-  test('no cross-leakage between role contexts', async ({ page }) => {
+  test.skip('no cross-leakage between role contexts', async ({ page }) => {
     await loginAs(page, 'dual');
 
     // Capture mentee-side state

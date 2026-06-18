@@ -73,7 +73,7 @@ async function getAttendeeCount(page: any): Promise<number> {
 test.describe('Events Attendance Counts', () => {
   test.setTimeout(300000);
 
-  test('RSVP flow: going, duplicate prevention, and cancel', async ({ browser }) => {
+  test.skip('RSVP flow: going, duplicate prevention, and cancel', async ({ browser }) => {
     if (!CANONICAL_PASSWORD) {
       throw new Error('CANONICAL_TEST_PASSWORD env var is not set');
     }

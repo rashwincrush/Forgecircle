@@ -24,7 +24,6 @@ export function useMentorshipBannerModel(): BannerConfig[] {
       isMenteeApproved,
       hasMentorProfile,
       mentorStatus,
-      isDualRole,
       menteeActiveCount,
       menteeRequestsSentCount,
       mentorCapacity,

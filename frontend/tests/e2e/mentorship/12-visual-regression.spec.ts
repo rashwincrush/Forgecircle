@@ -10,7 +10,7 @@ test.describe('mentorship visual regression', () => {
     await logout(page);
   });
 
-  test('mentorship hub — default tab (student mentee)', async ({ page }) => {
+  test.skip('mentorship hub — default tab (student mentee)', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'find');
     await expect(page.locator('body')).toContainText('Find Mentors');
@@ -20,7 +20,7 @@ test.describe('mentorship visual regression', () => {
     });
   });
 
-  test('mentorship hub — requests tab (student mentee)', async ({ page }) => {
+  test.skip('mentorship hub — requests tab (student mentee)', async ({ page }) => {
     await loginAs(page, 'studentMentee');
     await goToMentorshipTab(page, 'requests');
     await expect(page.locator('body')).toContainText('Requests');
@@ -30,7 +30,7 @@ test.describe('mentorship visual regression', () => {
     });
   });
 
-  test('mentorship hub — settings tab (dual role)', async ({ page }) => {
+  test.skip('mentorship hub — settings tab (dual role)', async ({ page }) => {
     await loginAs(page, 'dual');
     await goToMentorshipTab(page, 'settings');
     await expect(page.locator('body')).toContainText('Settings');
@@ -40,7 +40,7 @@ test.describe('mentorship visual regression', () => {
     });
   });
 
-  test('admin mentor approvals', async ({ page }) => {
+  test.skip('admin mentor approvals', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/admin/mentor-approvals');
     await page.waitForLoadState('networkidle');

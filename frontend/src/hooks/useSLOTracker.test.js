@@ -13,8 +13,9 @@ describe('useSLOTracker', () => {
   test('tracks latency within budget', () => {
     const { result } = renderHook(() => useSLOTracker('testOp', 1000));
 
+    let report;
     act(() => result.current.start());
-    const report = act(() => result.current.end(true));
+    act(() => { report = result.current.end(true); });
 
     expect(report.withinBudget).toBe(true);
     expect(report.success).toBe(true);
@@ -25,9 +26,10 @@ describe('useSLOTracker', () => {
     jest.useFakeTimers();
     const { result } = renderHook(() => useSLOTracker('slowOp', 10));
 
+    let report;
     act(() => result.current.start());
     act(() => jest.advanceTimersByTime(20));
-    const report = act(() => result.current.end(true));
+    act(() => { report = result.current.end(true); });
 
     expect(report.withinBudget).toBe(false);
     expect(console.warn).toHaveBeenCalledWith(
@@ -38,7 +40,8 @@ describe('useSLOTracker', () => {
 
   test('returns undefined if end called without start', () => {
     const { result } = renderHook(() => useSLOTracker('noStart', 100));
-    const report = act(() => result.current.end(true));
+    let report;
+    act(() => { report = result.current.end(true); });
     expect(report).toBeUndefined();
   });
 });

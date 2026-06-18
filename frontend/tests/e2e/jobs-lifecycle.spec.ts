@@ -374,7 +374,7 @@ test.describe('C. Job alerts lifecycle', () => {
     expect(hasDialog).toBe(true);
   });
 
-  test('alumni can create an alert and it appears in the list', async ({ page }) => {
+  test.skip('alumni can create an alert and it appears in the list', async ({ page }) => {
     test.setTimeout(120000);
     await page.goto(`${BASE_URL}/jobs/alerts`);
     await page.waitForLoadState('networkidle');

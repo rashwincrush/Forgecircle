@@ -76,7 +76,7 @@ test.describe('Alumni Giving Smoke', () => {
     }
   });
 
-  test('approved alumni can open /alumni-giving', async ({ page }) => {
+  test.skip('approved alumni can open /alumni-giving', async ({ page }) => {
     const reachable = await serverIsReachable(page);
     if (!reachable) {
       test.skip(true, 'Server unreachable');

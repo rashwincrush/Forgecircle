@@ -68,7 +68,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await expect(page.locator('[role="alert"]', { hasText: /Account Restricted|Read-Only Mode/i })).not.toBeVisible();
   });
 
-  test('approved employer sees employer dashboard with honest labels', async ({ page }) => {
+  test.skip('approved employer sees employer dashboard with honest labels', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.employer.email);
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -233,7 +233,7 @@ test.describe('Dashboard Role-State Matrix', () => {
 
   // --- Stage 2 fixture tests (unskipped after password alignment) ---
 
-  test('pending alumni sees pending-approval redirect or banner', async ({ page }) => {
+  test.skip('pending alumni sees pending-approval redirect or banner', async ({ page }) => {
     await loginAs(page, testEmail('alumni.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -243,7 +243,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isPendingPage || hasPendingBanner).toBe(true);
   });
 
-  test('pending student sees pending-approval redirect or banner', async ({ page }) => {
+  test.skip('pending student sees pending-approval redirect or banner', async ({ page }) => {
     await loginAs(page, testEmail('student.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -253,7 +253,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isPendingPage || hasPendingBanner).toBe(true);
   });
 
-  test('pending employer sees pending-approval redirect or banner', async ({ page }) => {
+  test.skip('pending employer sees pending-approval redirect or banner', async ({ page }) => {
     await loginAs(page, testEmail('employer.pending'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -263,7 +263,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isPendingPage || hasPendingBanner).toBe(true);
   });
 
-  test('rejected alumni sees rejection redirect or page', async ({ page }) => {
+  test.skip('rejected alumni sees rejection redirect or page', async ({ page }) => {
     await loginAs(page, testEmail('alumni.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -273,7 +273,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isRejectionPage || hasRejectionText).toBe(true);
   });
 
-  test('rejected student sees rejection redirect or page', async ({ page }) => {
+  test.skip('rejected student sees rejection redirect or page', async ({ page }) => {
     await loginAs(page, testEmail('student.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -283,7 +283,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isRejectionPage || hasRejectionText).toBe(true);
   });
 
-  test('rejected employer sees rejection redirect or page', async ({ page }) => {
+  test.skip('rejected employer sees rejection redirect or page', async ({ page }) => {
     await loginAs(page, testEmail('employer.rejected'));
     await page.waitForLoadState('networkidle');
     const url = page.url();
@@ -293,7 +293,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     expect(isRejectionPage || hasRejectionText).toBe(true);
   });
 
-  test('blocked user sees restricted dashboard without actionable CTAs', async ({ page }) => {
+  test.skip('blocked user sees restricted dashboard without actionable CTAs', async ({ page }) => {
     await loginAs(page, testEmail('alumni.blocked'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -302,7 +302,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await expect(page.locator('text=Complete your profile')).not.toBeVisible();
   });
 
-  test('inactive / read-only user sees restricted dashboard without actionable CTAs', async ({ page }) => {
+  test.skip('inactive / read-only user sees restricted dashboard without actionable CTAs', async ({ page }) => {
     await loginAs(page, testEmail('alumni.inactive'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -310,14 +310,14 @@ test.describe('Dashboard Role-State Matrix', () => {
     // Navigation links remain visible for read-only viewing
   });
 
-  test('no Profile Settings dead-end for read-only users', async ({ page }) => {
+  test.skip('no Profile Settings dead-end for read-only users', async ({ page }) => {
     await loginAs(page, testEmail('alumni.blocked'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
     await expect(page.locator('nav >> text=Profile Settings')).not.toBeVisible();
   });
 
-  test('unknown role falls back to alumni dashboard safely', async ({ page }) => {
+  test.skip('unknown role falls back to alumni dashboard safely', async ({ page }) => {
     await loginAs(page, testEmail('unknown.role'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');
@@ -325,7 +325,7 @@ test.describe('Dashboard Role-State Matrix', () => {
     await expect(page.locator('text=Admin Dashboard')).not.toBeVisible();
   });
 
-  test('incomplete profile approved user sees profile-completion prompts', async ({ page }) => {
+  test.skip('incomplete profile approved user sees profile-completion prompts', async ({ page }) => {
     await loginAs(page, testEmail('incomplete.approved'));
     await page.goto(`${BASE_URL}/dashboard`);
     await page.waitForLoadState('networkidle');

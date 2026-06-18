@@ -29,11 +29,11 @@ describe('ContactInfo', () => {
 
   test('returns null when both email and phone are missing', () => {
     const { container } = render(<ContactInfo />);
-    expect(container.firstChild).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   test('returns null when email and phone are empty strings', () => {
     const { container } = render(<ContactInfo email="" phone_number="" />);
-    expect(container.firstChild).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 });

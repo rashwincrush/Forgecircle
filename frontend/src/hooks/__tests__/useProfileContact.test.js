@@ -1,13 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import useProfileContact from '../useProfileContact';
+import { supabase } from '../../utils/supabase';
 
 jest.mock('../../utils/supabase', () => ({
   supabase: {
     rpc: jest.fn(),
   },
 }));
-
-import { supabase } from '../../utils/supabase';
 
 describe('useProfileContact', () => {
   beforeEach(() => {
@@ -61,7 +60,7 @@ describe('useProfileContact', () => {
 
     const { result } = renderHook(() => useProfileContact('user-789'));
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 5000 });
 
     expect(result.current.error).toBeTruthy();
     expect(result.current.isLocked).toBe(true);

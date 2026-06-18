@@ -712,7 +712,7 @@ const AlumniProfile = () => {
           </button>
           <img
             src={avatarSrc}
-            alt={`${alumnus.name}'s profile picture`}
+            alt={`${alumnus.name}`}
             className="max-h-[70vh] max-w-[80vw] sm:max-w-[60vw] md:max-w-[50vw] object-contain rounded-xl"
           />
         </div>

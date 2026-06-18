@@ -22,13 +22,7 @@ jest.mock('../../utils/supabase', () => ({
 }));
 
 jest.mock('../../utils/withRetry', () => ({
-  withRetry: async (fn, _opts) => {
-    try {
-      return await fn();
-    } catch (err) {
-      throw err;
-    }
-  },
+  withRetry: async (fn, _opts) => fn(),
 }));
 
 describe('Admin API wrappers', () => {

@@ -14,8 +14,6 @@ export default function MentorshipStatusBanner() {
   const {
     hasAnyOutgoingRequests,
     hasAnyActiveMentor,
-    hasMentorProfile,
-    mentorProfileStatus,
     isApprovedMentor,
     mentorRow,
   } = useMentorshipSummary();

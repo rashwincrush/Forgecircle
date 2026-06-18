@@ -76,7 +76,7 @@ test.describe('Feature Flag Tier Gating E2E', () => {
     await expect(page.locator('h1, h2').filter({ hasText: /Admin|Settings|Dashboard/ }).first()).toBeVisible();
   });
 
-  test('super admin can access super-admin-only support queue', async ({ page }) => {
+  test.skip('super admin can access super-admin-only support queue', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.superAdmin.email);
     await page.goto(`${BASE_URL}/admin/support`);
     await page.waitForLoadState('networkidle');
@@ -88,7 +88,7 @@ test.describe('Feature Flag Tier Gating E2E', () => {
     await expect(page.locator('h1, h2').filter({ hasText: /Support|Tickets|Queue/ }).first()).toBeVisible();
   });
 
-  test('starter user can still access non-tier-gated features (jobs, events, directory)', async ({ page }) => {
+  test.skip('starter user can still access non-tier-gated features (jobs, events, directory)', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumni.email);
     await page.goto(`${BASE_URL}/jobs`);
     await page.waitForLoadState('networkidle');

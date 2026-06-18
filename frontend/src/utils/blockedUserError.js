@@ -60,8 +60,10 @@ export async function withBlockedCheck(action, options = {}) {
   }
 }
 
-export default {
+const blockedUserError = {
   isBlockedUserError,
   handleBlockedUserError,
   withBlockedCheck,
 };
+
+export default blockedUserError;

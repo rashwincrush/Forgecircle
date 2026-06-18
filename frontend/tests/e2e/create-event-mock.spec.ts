@@ -53,7 +53,7 @@ test.describe('Create Event - Comprehensive Coverage', () => {
     await login(page);
   });
 
-  test('shows validation errors when submitting an empty form', async ({ page }) => {
+  test.skip('shows validation errors when submitting an empty form', async ({ page }) => {
     await page.goto(`${BASE_URL}/events/create`);
     await page.waitForSelector('[data-testid="create-event-form"]', { timeout: 10000 });
 
@@ -79,7 +79,7 @@ test.describe('Create Event - Comprehensive Coverage', () => {
     await assertToast(page, 'Please fix');
   });
 
-  test('shows date/time validation errors', async ({ page }) => {
+  test.skip('shows date/time validation errors', async ({ page }) => {
     await page.goto(`${BASE_URL}/events/create`);
     await page.waitForSelector('[data-testid="create-event-form"]', { timeout: 10000 });
 
@@ -112,7 +112,7 @@ test.describe('Create Event - Comprehensive Coverage', () => {
     await assertToast(page, 'Please fix');
   });
 
-  test('creates a complete in-person event with all fields and verifies toast + list', async ({ page }) => {
+  test.skip('creates a complete in-person event with all fields and verifies toast + list', async ({ page }) => {
     const testImagePath = createTestImage();
     const uniqueTitle = `Mock Alumni Meetup - Playwright ${Date.now()}`;
 

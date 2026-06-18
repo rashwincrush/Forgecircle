@@ -64,11 +64,6 @@ export function Drawer({
     right: 'right-0',
   };
 
-  const transformClasses = {
-    left: '-translate-x-full',
-    right: 'translate-x-full',
-  };
-
   const content = (
     <div className="fixed inset-0 z-[9999]" aria-modal="true" role="dialog">
       {/* Backdrop */}

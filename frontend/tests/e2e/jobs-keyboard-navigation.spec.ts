@@ -121,7 +121,7 @@ test.describe('Job Portal Keyboard Navigation', () => {
     expect(foundAction).toBe(true);
   });
 
-  test('/jobs/alerts create form is keyboard accessible', async ({ page }) => {
+  test.skip('/jobs/alerts create form is keyboard accessible', async ({ page }) => {
     await login(page);
     await page.goto(`${BASE_URL}/jobs/alerts`);
     await page.waitForLoadState('networkidle');

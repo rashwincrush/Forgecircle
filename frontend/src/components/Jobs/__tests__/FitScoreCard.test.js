@@ -7,7 +7,12 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import FitScoreCard from '../FitScoreCard';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -31,6 +36,10 @@ jest.mock('../../../utils/retryWithBackoff', () => ({
   retryWithBackoff: (fn) => fn(),
 }));
 
+jest.mock('../../../hooks/useFeatureFlag', () => ({
+  useFeatureFlag: (flag) => flag === 'career_fit_enabled',
+}));
+
 // ─── Test Suite ─────────────────────────────────────────────────────────────
 
 describe('FitScoreCard', () => {
@@ -44,8 +53,10 @@ describe('FitScoreCard', () => {
 
   // ── A. Idle State ───────────────────────────────────────────────────────
 
+  const renderWithQueryClient = (ui) => render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+
   test('renders idle state with trigger button', () => {
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
 
     const button = screen.getByRole('button', { name: /check my fit/i });
     expect(button).toBeInTheDocument();
@@ -57,7 +68,7 @@ describe('FitScoreCard', () => {
   test('shows loading state after clicking analyze', async () => {
     mockInvoke.mockImplementation(() => new Promise(() => {}));
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     const button = screen.getByRole('button', { name: /check my fit/i });
     fireEvent.click(button);
 
@@ -80,7 +91,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     const button = screen.getByRole('button', { name: /check my fit/i });
     fireEvent.click(button);
 
@@ -114,7 +125,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-456" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-456" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
@@ -136,7 +147,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-789" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-789" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
@@ -158,7 +169,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-000" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-000" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     // eslint-disable-next-line testing-library/no-wait-for-multiple-assertions
@@ -176,7 +187,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     await waitFor(() => {
@@ -187,7 +198,7 @@ describe('FitScoreCard', () => {
   test('shows graceful error when Edge Function throws', async () => {
     mockInvoke.mockRejectedValue(new Error('Network timeout'));
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     await waitFor(() => {
@@ -201,7 +212,7 @@ describe('FitScoreCard', () => {
       error: { message: 'Function not found' },
     });
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     await waitFor(() => {
@@ -223,7 +234,7 @@ describe('FitScoreCard', () => {
       error: null,
     });
 
-    render(<FitScoreCard jobId="job-123" />);
+    renderWithQueryClient(<FitScoreCard jobId="job-123" />);
     fireEvent.click(screen.getByRole('button', { name: /check my fit/i }));
 
     await screen.findByText(/Career Fit Score/i);

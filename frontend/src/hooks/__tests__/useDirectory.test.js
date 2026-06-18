@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import useDirectory from '../useDirectory';
+import { supabase } from '../../utils/supabase';
 
 jest.mock('../../utils/supabase', () => ({
   supabase: {
@@ -14,8 +15,6 @@ jest.mock('../../utils/supabase', () => ({
     rpc: jest.fn(),
   },
 }));
-
-import { supabase } from '../../utils/supabase';
 
 describe('useDirectory', () => {
   beforeEach(() => {
@@ -78,7 +77,7 @@ describe('useDirectory', () => {
 
     const { result } = renderHook(() => useDirectory({ source: 'rpc' }));
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 5000 });
 
     expect(result.current.error).toBeTruthy();
     expect(result.current.items).toHaveLength(0);
