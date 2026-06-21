@@ -1,0 +1,20 @@
+Command: supabase start (required before supabase db reset)
+Working directory: /Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE
+Error: Port 54322 already allocated by another local Supabase project.
+
+Exact output:
+Starting database from backup...
+Stopping containers...
+failed to start docker container "supabase_db_forgecircle": Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint supabase_db_forgecircle (...): Bind for 0.0.0.0:54322 failed: port is already allocated
+
+Try stopping the running project with supabase stop --project-id school-reviews-saas-pr1-review
+Or configure a different db port in supabase/config.toml
+
+Occupying project (cannot safely stop - unrelated live project):
+  Project ID: school-reviews-saas-pr1-review
+  Container: supabase_db_school-reviews-saas-pr1-review
+  Status: Up 38 hours (healthy)
+  Ports in use: 54321->8000, 54322->5432, 54323->3000, 54324->8025, 54327->4000
+  Current repo project ID: forgecircle
+
+Action taken: Did NOT stop the unrelated project. Did NOT change config.toml ports.
