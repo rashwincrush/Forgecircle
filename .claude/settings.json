@@ -1,0 +1,47 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git branch*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(ls*)",
+      "Bash(find*)",
+      "Bash(cat automation/*)",
+      "Bash(cat .devin/reviews/*)",
+      "Bash(cd * && npm run build)",
+      "Bash(npm run build)",
+      "Bash(cd * && npx eslint*)",
+      "Bash(npx eslint*)",
+      "Bash(npm test*)",
+      "Bash(npx playwright test* --list*)",
+      "Bash(supabase status*)",
+      "Bash(docker ps*)",
+      "Bash(scripts/devin-mcp.sh*)",
+      "Bash(wc*)",
+      "Bash(grep*)",
+      "Bash(head*)",
+      "Bash(tail*)",
+      "Bash(PGPASSWORD=postgres psql*)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git merge*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(rm -rf*)",
+      "Bash(supabase db push*)",
+      "Bash(supabase migration repair*)",
+      "Bash(supabase functions deploy*)",
+      "Bash(docker stop*)",
+      "Bash(docker rm*)",
+      "Bash(vercel*)",
+      "Bash(npm install*)",
+      "Bash(npm audit fix*)",
+      "Bash(cat *.env*)",
+      "Bash(cat .env*)",
+      "Read(.env*)",
+      "Read(*.env)"
+    ]
+  }
+}
