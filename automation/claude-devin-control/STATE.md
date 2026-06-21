@@ -10,7 +10,8 @@
 **Queue Item 1 — Local Supabase Reset Unblock** → COMPLETE
 **Queue Item 2 — Commit-Safe Review** → COMPLETE
 **Queue Item 2 — Commits Executed** → COMPLETE (2026-06-22, 3 commits: 5c275f3, 7ee96a6, 8bb4e6f)
-**Queue Item 3A — Devin MCP Dry Run** → BLOCKED (Devin out_of_quota — 2026-06-22)
+**Queue Item 3A — Devin MCP Dry Run** → BLOCKED (out_of_quota — 2026-06-22)
+**Queue Item 3A — Kimi 2.7 Retry** → BLOCKED (REPO_VISIBILITY_BLOCKED + MODEL_SELECTION_BLOCKED — 2026-06-22)
 
 ## Branch
 `fados-role-workflow-closure-2026-06-17`
@@ -53,11 +54,15 @@
 ## Active Devin Session
 NONE — QUEUE-3A session creation blocked (403 out_of_quota). See SESSION_REGISTRY.md.
 
-## QUEUE-3A Blocker
-**Root cause:** Devin org quota exceeded.
-**Required action:** Ashwin must resolve Devin billing at devin.ai → Settings → Billing.
-**Secondary finding:** `forgeashtechnologies-wq/Alumni-Standalone` is not in Devin's visible repos list (4 visible repos are all under `rashwincrush`). Repo must be added via GitHub integration after quota is resolved.
-**P0B2 status:** BLOCKED pending QUEUE-3A dry run pass.
+## QUEUE-3A Blockers (3 open — all must be resolved before retry)
+
+| # | Blocker | Status | Required Action |
+|---|---------|--------|-----------------|
+| 1 | Devin org quota (`out_of_quota`) | UNKNOWN (not retested in Kimi retry) | Resolve billing at devin.ai → Account → Billing |
+| 2 | Repo not visible (`forgeashtechnologies-wq/Alumni-Standalone`) | CONFIRMED BLOCKED | Add org to Devin GitHub integration at devin.ai → Integrations → GitHub |
+| 3 | Kimi 2.7 not in `devin_session_create` schema | CONFIRMED BLOCKED | Confirm Kimi 2.7 availability with Devin support OR set as org default model |
+
+**P0B2 status:** BLOCKED — all 3 blockers must be resolved and QUEUE-3A dry run must pass first.
 
 ## Next Queue Item (after 3A dry run passes)
 **Queue Item 3 (P0B2)** — Export hardening (first Devin code-change task)

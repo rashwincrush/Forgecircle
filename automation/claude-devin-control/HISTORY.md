@@ -133,3 +133,44 @@ Devin currently lists 4 repos under `rashwincrush`. The target repo `forgeashtec
 - Root cause: Devin org quota exceeded (`out_of_quota`)
 - Required action: Ashwin must resolve Devin billing/quota at devin.ai before P0B2 export hardening can begin
 - P0B2 is BLOCKED pending this resolution
+
+---
+
+## 2026-06-22 — QUEUE-3A Kimi 2.7 Retry
+
+**Session:** CT-2026-06-22-002
+**Operator:** Claude Code
+**Requested:** Retry QUEUE-3A using Kimi 2.7 model only
+
+### Steps Executed
+1. `git branch --show-current` → `fados-role-workflow-closure-2026-06-17` ✓
+2. `git status --short` → 599 deferred lines, no new local changes ✓
+3. Devin MCP tools confirmed available (ToolSearch) ✓
+4. `list_available_repos` → 4 repos (all `rashwincrush/*`) — SAME AS BEFORE
+5. `forgeashtechnologies-wq/Alumni-Standalone` → STILL NOT VISIBLE
+6. Per task step 6: STOPPED before session creation
+7. Inspected `devin_session_create` schema for Kimi 2.7 support
+8. `devin_mode` values: normal / fast / lite / ultra — NO Kimi option
+
+### Findings
+| Item | Result |
+|------|--------|
+| Repo `forgeashtechnologies-wq/Alumni-Standalone` visible to Devin | NO (unchanged) |
+| Kimi 2.7 selectable via `devin_mode` | NO — not in MCP schema |
+| Session created | NO — stopped at step 6 |
+| Quota status | UNKNOWN — not retested (repo check stopped us first) |
+| Code changed | NONE |
+| DB touched | NONE |
+
+### Two-Blocker Summary
+1. **REPO_VISIBILITY_BLOCKED** — `forgeashtechnologies-wq/Alumni-Standalone` not in Devin's GitHub integration. Needs org auth grant at devin.ai → Integrations → GitHub.
+2. **MODEL_SELECTION_BLOCKED** — Devin MCP `devin_session_create` exposes only agent-tier modes (normal/fast/lite/ultra). Kimi 2.7 cannot be explicitly requested or verified via the MCP interface.
+
+### Required Actions Before Next Retry
+1. Authorize `forgeashtechnologies-wq` in Devin GitHub integration
+2. Confirm Kimi 2.7 availability — contact Devin support or check devin.ai Settings → Model for org-default model selection
+3. Resolve billing quota if still active
+4. Re-run QUEUE-3A dry run only after all three items above are resolved
+
+### Verdict
+**REPO_VISIBILITY_BLOCKED** (primary) + **MODEL_SELECTION_BLOCKED** (secondary)

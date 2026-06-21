@@ -27,8 +27,19 @@ Tracks all Devin sessions created by this control tower.
 
 ---
 
+## SESSION-QUEUE3A-002
+- Task: QUEUE-3A Retry — Kimi 2.7 Devin MCP Dry Run
+- Created: 2026-06-22
+- Status: BLOCKED — stopped before session creation (two pre-flight blockers)
+- Devin Session ID: N/A (not attempted)
+- Final Gate Tag: REPO_VISIBILITY_BLOCKED + MODEL_SELECTION_BLOCKED
+- Outcome: Repo `forgeashtechnologies-wq/Alumni-Standalone` still not visible to Devin. Additionally, Kimi 2.7 is not an exposed option in `devin_session_create` schema (`devin_mode` accepts: normal/fast/lite/ultra only). Per task step 6, stopped before creating any session. No code changed. No DB touched.
+
+---
+
 ## Watchdog Counters
 
 | Task | Sessions Used | Max Allowed | Status |
 |------|--------------|-------------|--------|
-| QUEUE-3A (dry run) | 0 | 1 | BLOCKED — quota exceeded |
+| QUEUE-3A (dry run, attempt 1) | 0 | 1 | BLOCKED — quota exceeded |
+| QUEUE-3A (Kimi retry, attempt 2) | 0 | 1 | BLOCKED — repo not visible + model not in schema |
