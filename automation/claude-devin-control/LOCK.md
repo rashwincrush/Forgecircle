@@ -1,9 +1,9 @@
 # LOCK FILE
 
 **Status:** UNLOCKED
-**Last Holder:** CT-2026-06-22-001 (Supabase Reset Unblock)
+**Last Holder:** CT-2026-06-22-004 (QUEUE-3B Local IDE Dry Run)
 **Released:** 2026-06-22
-**Next Acquirer:** TBD (Queue Item 6 — commit-safe review)
+**Next Acquirer:** TBD (QUEUE-4 — P0B2 Export Hardening)
 
 ---
 
@@ -18,3 +18,5 @@
 | Timestamp | Action | Session | Task |
 |-----------|--------|---------|------|
 | 2026-06-22 | UNLOCKED | CT-2026-06-22-001 | QUEUE-1-SUPABASE-RESET |
+| 2026-06-22 | LOCKED | CT-2026-06-22-004 | QUEUE-3B-LOCAL-IDE-DRY-RUN |
+| 2026-06-22 | UNLOCKED | CT-2026-06-22-004 | QUEUE-3B-LOCAL-IDE-DRY-RUN — PASSED |

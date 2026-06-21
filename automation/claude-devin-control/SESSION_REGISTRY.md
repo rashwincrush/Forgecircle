@@ -47,10 +47,21 @@ Tracks all Devin sessions created by this control tower.
 
 ---
 
+## SESSION-QUEUE3B-001 (LOCAL)
+- Task: QUEUE-3B — Local IDE Dry Run
+- Created: 2026-06-22
+- Status: COMPLETED — PASSED ✓
+- Type: LOCAL (no cloud session)
+- Worker: `/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin`
+- Command: `devin -p "<no-op prompt>" --permission-mode auto`
+- Final Gate Tag: LOCAL_DEVIN_IDE_READY
+- Outcome: Devin CLI responded correctly. Reported cwd (`/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE`) and branch (`fados-role-workflow-closure-2026-06-17`). Exited cleanly. No files changed. No cloud session. No DB touched.
+
+---
+
 ## Watchdog Counters
 
 | Task | Sessions Used | Max Allowed | Status |
 |------|--------------|-------------|--------|
-| QUEUE-3A (dry run, attempt 1) | 0 | 1 | BLOCKED — quota exceeded |
-| QUEUE-3A (Kimi retry, attempt 2) | 0 | 1 | BLOCKED — repo not visible + model not in schema |
-| QUEUE-3A (hidden MCP retry, attempt 3) | 0 | 1 | BLOCKED — repo not visible (auth now working) |
+| QUEUE-3A (cloud dry run, attempts 1–3) | 0 | N/A | CLOSED — Devin Cloud not used |
+| QUEUE-3B (local dry run) | 1 (local) | 1 | COMPLETE — PASSED |

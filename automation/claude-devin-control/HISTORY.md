@@ -204,3 +204,41 @@ devin.ai → Settings → Integrations → GitHub → Configure → add org
 
 ### Verdict
 **REPO_VISIBILITY_BLOCKED** — auth resolved, quota likely resolved, one GitHub org grant remains
+
+---
+
+## 2026-06-22 — LOCAL IDE MODE PIVOT (Ashwin Decision)
+
+**Session:** CT-2026-06-22-004
+**Operator:** Claude Code
+
+### Decision
+Ashwin confirmed: NOT using Devin Cloud for this project. All three QUEUE-3A cloud
+attempts (quota / repo visibility / auth) are closed by strategy decision. Pivot to
+LOCAL IDE MODE using local Devin Desktop + Devin CLI.
+
+### Actions Taken
+1. Inspected local Devin availability:
+   - Binary: `/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin`
+   - Version: `2026.7.23 (3bd47f77)`
+   - Status: RUNNING (`/Applications/Devin.app` active, `devin acp` processes live)
+   - Workspace `Alumni-Standalone-CLEAN-RESCUE` already open in Devin Desktop
+2. Confirmed CLI non-interactive mode: `devin -p "..."` (local, no cloud required)
+3. Confirmed `devin cloud` is the cloud boundary — base `devin` command is local-only
+4. Acquired LOCK.md
+5. Ran QUEUE-3B no-op dry run: `devin -p "<read-only prompt>" --permission-mode auto`
+6. Devin responded: cwd + branch confirmed; exited cleanly
+7. Git status: +1 line (LOCK.md only, intentional); no app files changed
+8. Released LOCK.md
+9. Rewrote control tower files for LOCAL IDE MODE:
+   - STATE.md, RUNBOOK.md, SAFETY_GATES.md, QUEUE.md
+   - SESSION_REGISTRY.md, HISTORY.md, LOCK.md
+   - REPORTS/REPORT-LOCAL-IDE-MODE-PIVOT-2026-06-22.md
+
+### QUEUE-3B Result
+**LOCAL_DEVIN_IDE_READY** — local Devin CLI validated, no-op dry run passed
+
+### Updated Queue
+QUEUE-3B: COMPLETE
+QUEUE-4 (was QUEUE-3): P0B2 Export Hardening → PENDING (next)
+QUEUE-5 through QUEUE-14: all rebased from prior QUEUE-4 through QUEUE-13

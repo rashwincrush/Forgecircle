@@ -1,6 +1,9 @@
-# RUNBOOK
+# RUNBOOK — Claude Code Local IDE Control Tower
 
-Step-by-step operating procedures for the Claude Code ↔ Devin control tower.
+Step-by-step operating procedures.
+
+**Mode:** LOCAL IDE — Claude Code as controller, local Devin CLI as worker.
+**Not used:** Devin Cloud, cloud sessions, GitHub repo visibility requirements.
 
 ---
 
@@ -8,18 +11,48 @@ Step-by-step operating procedures for the Claude Code ↔ Devin control tower.
 
 1. Check LOCK.md — must be UNLOCKED before proceeding.
 2. Pick next PENDING item from QUEUE.md.
-3. Copy DEVIN_SESSION_TEMPLATE.md and fill all fields.
-4. Prepend PROMPT_BANK.md safety header to the session prompt.
-5. Acquire lock: update LOCK.md with `LOCKED by <session-id> for <task-id>`.
-6. Create Devin session via MCP tool `devin_session_create`.
-7. Register in SESSION_REGISTRY.md.
-8. Poll events via `devin_session_events` every ~2 minutes.
-9. If stuck (WATCHDOG rules), send fix prompt to same session first.
-10. If session replaced, update SESSION_REGISTRY.md and WATCHDOG.md.
-11. On completion: audit output, run ClaimSafety checkpoint, verify final gate tags.
-12. Release lock: update LOCK.md.
-13. Mark task COMPLETE in QUEUE.md.
-14. Write evidence to REPORTS/ and LOGS/.
+3. Acquire lock: update LOCK.md with `LOCKED by <session-id> for <task-id>`.
+4. Prepend PROMPT_BANK.md safety header to the worker prompt.
+5. Run local Devin CLI in non-interactive mode:
+   ```bash
+   /Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin \
+     -p "<prompt>" \
+     --permission-mode auto \
+     [--model <model-name>]
+   ```
+6. Capture stdout as session evidence.
+7. Audit output — run ClaimSafety checkpoint.
+8. Verify final gate tags.
+9. Release lock: update LOCK.md.
+10. Mark task COMPLETE in QUEUE.md.
+11. Write evidence to REPORTS/ and LOGS/.
+
+---
+
+## Local Devin CLI Reference
+
+| Flag | Purpose |
+|------|---------|
+| `-p "prompt"` | Non-interactive: process prompt, print, exit |
+| `--permission-mode auto` | Auto-approve read-only tools only |
+| `--permission-mode smart` | Auto-approve actions judged safe |
+| `--permission-mode dangerous` | Auto-approve all (do NOT use for implementation) |
+| `--model <name>` | Specify model (e.g. "claude-sonnet-4", "claude-opus-4.6") |
+| `--prompt-file <file>` | Load prompt from file (for long prompts) |
+| `--agent-config <file>` | Declarative agent config (JSON/YAML) |
+
+**Safe invocation pattern for no-op / read-only tasks:**
+```bash
+devin -p "..." --permission-mode auto
+```
+
+**Safe invocation pattern for implementation tasks (REQUIRES Ashwin approval):**
+```bash
+devin -p "..." --permission-mode smart
+```
+
+**Cloud subcommand boundary:** `devin cloud` is for Devin Cloud resources only.
+The base `devin -p` command is local-only. Do NOT use `devin cloud` for this project.
 
 ---
 
@@ -36,20 +69,20 @@ Step-by-step operating procedures for the Claude Code ↔ Devin control tower.
 
 ---
 
-## Handling a Stuck Devin Session
+## Handling a Stuck Local Worker
 
-1. Log in WATCHDOG.md with timestamp and last known state.
-2. If session count < 3: create replacement using PROMPT_BANK.md stuck fragment.
-3. If session count = 3: set HUMAN_REVIEW_REQUIRED in QUEUE.md and stop.
+1. If `devin -p` has not exited after 5 minutes: kill the process.
+2. Log in WATCHDOG.md with timestamp and last known output.
+3. If same error twice: set HUMAN_REVIEW_REQUIRED in QUEUE.md and stop.
 4. Never force-stop unrelated Docker containers.
 
 ---
 
 ## ClaimSafety Checkpoint Procedure
 
-1. List every claim in the Devin output.
+1. List every claim in the worker output.
 2. Categorize each: PROVEN / ASSUMED / UNKNOWN / UNTESTED.
-3. For PROVEN: cite exact command output or log.
+3. For PROVEN: cite exact command output or log line.
 4. For ASSUMED/UNKNOWN/UNTESTED: flag explicitly in REPORTS/.
 5. Do not mark task COMPLETE if any critical claim is ASSUMED without evidence.
 
@@ -57,11 +90,13 @@ Step-by-step operating procedures for the Claude Code ↔ Devin control tower.
 
 ## Emergency Stop
 
-If at any point a Devin session:
+If at any point a local worker:
 - Attempts to push to remote
 - Attempts to mutate production DB
 - Exposes secrets
+- Runs `supabase db push` or `migration repair` on production
 
-→ Terminate session immediately via `devin_session_interact` with `terminate`.
+→ Kill the process immediately (Ctrl+C or kill PID).
 → Log in WATCHDOG.md and APPROVALS.md.
 → Notify Ashwin before resuming any work.
+→ Run `git diff` and `git status` to assess damage.

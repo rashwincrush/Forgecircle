@@ -1,18 +1,48 @@
-# CONTROL TOWER STATE
+# CLAUDE CODE LOCAL IDE CONTROL TOWER — STATE
 
 **Updated:** 2026-06-22
-**Session:** CT-2026-06-22-001
-**Operator:** Claude Code (control tower) + Ashwin (approver)
+**Session:** CT-2026-06-22-004
+**Operator:** Claude Code (controller/orchestrator/reviewer)
+**Mode:** LOCAL IDE — no Devin Cloud sessions
+
+---
+
+## Operating Mode
+
+**PIVOT DECISION (2026-06-22, Ashwin):**
+- NOT using Devin Cloud for this project
+- NOT using Devin GitHub repo visibility
+- NOT requiring GitHub repo creation for Devin
+- NOT using cloud Devin sessions for implementation
+
+**Local stack:**
+- Claude Code → controller / orchestrator / reviewer
+- Local Devin Desktop / Devin CLI → worker (local, no cloud)
+- Local repo + local branch only
+- Supabase MCP → DB source-of-truth (read-only unless explicitly approved)
+- Local commits → evidence layer
+- No push unless explicitly approved
+
+**Devin CLI path:** `/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin`
+**Devin version:** `2026.7.23 (3bd47f77)`
+**Non-interactive flag:** `-p "prompt"` (prints and exits, no cloud needed)
+**Model flag:** `--model <name>` (e.g. "claude-sonnet-4", "claude-opus-4.6")
+**Permission modes:** auto (read-only) / smart / dangerous
 
 ---
 
 ## Current Phase
-**Queue Item 1 — Local Supabase Reset Unblock** → COMPLETE
-**Queue Item 2 — Commit-Safe Review** → COMPLETE
-**Queue Item 2 — Commits Executed** → COMPLETE (2026-06-22, 3 commits: 5c275f3, 7ee96a6, 8bb4e6f)
-**Queue Item 3A — Devin MCP Dry Run** → BLOCKED (out_of_quota — 2026-06-22)
-**Queue Item 3A — Kimi 2.7 Retry** → BLOCKED (REPO_VISIBILITY_BLOCKED + MODEL_SELECTION_BLOCKED — 2026-06-22)
-**Queue Item 3A — Hidden MCP Retry** → BLOCKED (REPO_VISIBILITY_BLOCKED — auth now working, one action remains — 2026-06-22)
+
+| Queue Item | Status |
+|-----------|--------|
+| QUEUE-1 — Supabase Reset Unblock | COMPLETE |
+| QUEUE-2 — Commit-Safe Review | COMPLETE |
+| QUEUE-2 — Commits Executed (3 commits) | COMPLETE |
+| QUEUE-3A — Devin Cloud Dry Run (x3 attempts) | CLOSED — Devin Cloud not used for this project |
+| QUEUE-3B — Local IDE Dry Run | **COMPLETE — PASSED** ✓ |
+| QUEUE-4 — P0B2 Export Hardening | PENDING (next) |
+
+---
 
 ## Branch
 `fados-role-workflow-closure-2026-06-17`
@@ -20,59 +50,78 @@
 ## Remote
 `https://github.com/forgeashtechnologies-wq/Alumni-Standalone.git`
 
-## Supabase Reset
+---
+
+## Committed Baseline
+| Commit | SHA | Files |
+|--------|-----|-------|
+| feat(migrations): baseline+privacy chain | `5c275f3` | 304 files |
+| chore(automation): control tower + allowlist | `7ee96a6` | 18 files |
+| docs(evidence): baseline recovery reports | `8bb4e6f` | 10 files |
+| chore(automation): QUEUE-3A state (attempt 1) | `52b41b6` | 4 files |
+| chore(automation): QUEUE-3A Kimi retry | `67927ea` | 4 files |
+| chore(automation): QUEUE-3A hidden MCP retry | `64aca7b` | 4 files |
+
+---
+
+## Supabase Reset (from QUEUE-1)
 - **Method:** Temporary port override (55421-55424, 55427)
 - **Result:** PASSED
-- **config.toml:** Restored to original ports (54321-54324, 54327). Zero diff.
+- **config.toml:** Restored to original ports. Zero diff.
 
 ## DB Verification (Local Reset — 2026-06-22)
 | Check | Result |
 |-------|--------|
 | baseline migration applied | PASS |
 | privacy migration applied | PASS |
-| 10 privacy tables present | PASS (all 10 confirmed) |
+| 10 privacy tables present | PASS |
 | RLS enabled on 9 privacy tables | PASS |
 | feature_flags all default false (9 rows) | PASS |
 | export_audit_logs_immutable trigger | PASS |
 | execute_approved_export → EXPORT_EXECUTION_DEFERRED | PASS |
-| Non-super-admin export denied in RPC | PASS |
-| export_audit_logs_select_super_admin policy | PASS |
 | Total tables | 198 |
 | Total RLS policies | 656 |
 | Total triggers (non-internal) | 246 |
 
-## Build/Lint (verified QUEUE-2)
-- **Build:** PASS (0 errors, "Compiled with warnings")
-- **Lint:** PASS — 51 warnings, 0 errors (max-warnings 60 → under threshold)
+## Build/Lint (QUEUE-2)
+- **Build:** PASS (0 errors)
+- **Lint:** PASS — 51 warnings ≤ 60 threshold
 
-## Committed Baseline
-| Commit | SHA | Files |
-|--------|-----|-------|
-| feat(migrations): baseline+privacy chain | `5c275f3` | 304 files (migrations + legacy) |
-| chore(automation): control tower + allowlist | `7ee96a6` | 18 files |
-| docs(evidence): baseline recovery reports | `8bb4e6f` | 10 files |
+---
 
-## Active Devin Session
-NONE — QUEUE-3A session creation blocked (403 out_of_quota). See SESSION_REGISTRY.md.
+## QUEUE-3A Cloud Blockers — CLOSED BY STRATEGY DECISION
+All three QUEUE-3A attempts (out_of_quota, repo not visible, auth working but still not visible) are
+**closed by strategy decision — Devin Cloud not used for this project.**
 
-## QUEUE-3A Blockers (updated after hidden MCP retry)
+| Blocker | Prior Status | Current Status |
+|---------|-------------|----------------|
+| Devin org quota (out_of_quota) | BLOCKED | CLOSED — not relevant |
+| forgeashtechnologies-wq/Alumni-Standalone not visible | BLOCKED | CLOSED — not relevant |
+| Kimi 2.7 not in MCP schema | NOTE | CLOSED — not relevant |
 
-| # | Blocker | Status | Required Action |
-|---|---------|--------|-----------------|
-| 1 | Devin MCP auth | **RESOLVED** — hidden credential working ✓ | None |
-| 2 | Devin org quota (`out_of_quota`) | LIKELY RESOLVED (MCP calls succeed; session not tested) | None / confirm on next retry |
-| 3 | Repo not visible (`forgeashtechnologies-wq/Alumni-Standalone`) | **STILL BLOCKED** | Grant Devin GitHub App to `forgeashtechnologies-wq` org at devin.ai → Integrations → GitHub |
-| 4 | Kimi 2.7 not in schema | NOTE ONLY (non-blocking for no-op dry run per updated rules) | Proceed with default mode for dry run; investigate Kimi 2.7 separately |
+---
 
-**One action remains to unblock QUEUE-3A:** GitHub org grant at devin.ai → Settings → Integrations → GitHub → Configure → add `forgeashtechnologies-wq`.
+## Active Local Worker
+NONE — LOCK released. Ready for QUEUE-4.
 
-**P0B2 status:** BLOCKED pending QUEUE-3A pass.
+## Next Queue Item
+**QUEUE-4 — P0B2 Export Hardening**
+See QUEUE.md for full scope.
 
-## Next Queue Item (after 3A dry run passes)
-**Queue Item 3 (P0B2)** — Export hardening (first Devin code-change task)
+---
 
-## Unblocked Ports (verified free)
-55421, 55422, 55423, 55424, 55427
+## QUEUE-3B Local Dry Run — Evidence
+- Binary: `/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin`
+- Command: `devin -p "<prompt>" --permission-mode auto`
+- Response: Reported cwd + branch correctly, exited cleanly
+- Files changed: NONE (git status +1 only from LOCK.md, intentional)
+- Cloud session created: NO
+- DB touched: NO
+
+---
 
 ## Occupied Ports (school-reviews-saas-pr1-review — DO NOT STOP)
 54321, 54322, 54323, 54324, 54327
+
+## Unblocked Ports (verified free 2026-06-22)
+55421, 55422, 55423, 55424, 55427

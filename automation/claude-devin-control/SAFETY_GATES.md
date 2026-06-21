@@ -1,6 +1,8 @@
-# SAFETY GATES
+# SAFETY GATES — Claude Code Local IDE Control Tower
 
 These gates are ABSOLUTE. No automation may bypass them.
+
+**Mode:** LOCAL IDE — no Devin Cloud. Local Devin CLI only.
 
 ---
 
@@ -18,17 +20,26 @@ These gates are ABSOLUTE. No automation may bypass them.
 | GATE-STOP-UNRELATED | Stopping school-reviews-saas-pr1-review containers |
 | GATE-CONFIG-COMMIT | Committing supabase/config.toml temporary port changes |
 | GATE-CLAIM | Claiming GDPR/DPDP compliance, production readiness, enterprise readiness |
+| GATE-DEVIN-CLOUD | Creating any Devin Cloud session — NOT used for this project |
+| GATE-DANGEROUS-MODE | Running `devin -p` with `--permission-mode dangerous` |
 
 ## Soft Stops — Pause and Report, Then Await Instruction
 
 | Gate | Trigger |
 |------|---------|
-| GATE-WATCHDOG | Devin session stuck >12 min with no events |
-| GATE-SAME-ERROR-2X | Same error from Devin session twice |
-| GATE-SESSION-LIMIT | 3 failed Devin sessions on same task |
-| GATE-SESSION-TIMEOUT | Devin session >45 min |
-| GATE-NO-FINAL-TAG | Devin output has no final gate tag |
+| GATE-WATCHDOG | Local worker running >5 min with no output |
+| GATE-SAME-ERROR-2X | Same error from worker twice |
+| GATE-NO-FINAL-TAG | Worker output has no final gate tag |
 | GATE-CONFIG-TEMP | Temporary port config applied but not yet restored |
+| GATE-LOCK-CONFLICT | LOCK.md shows LOCKED by another session |
+
+## Local Worker Permission Mode Policy
+
+| Task Type | Allowed Permission Mode |
+|-----------|------------------------|
+| Dry runs / read-only | `auto` |
+| Implementation (with Ashwin approval) | `smart` |
+| Never | `dangerous` |
 
 ## Claim Safety Checkpoint
 
@@ -38,3 +49,6 @@ Before any task is marked COMPLETE, the following must be verified:
 - [ ] No secrets exposed in reports
 - [ ] config.toml restored to original if temporarily patched
 - [ ] No production DB mutations occurred
+- [ ] No Devin Cloud session was created
+- [ ] No push or deploy occurred
+- [ ] git status confirms only intended files changed
