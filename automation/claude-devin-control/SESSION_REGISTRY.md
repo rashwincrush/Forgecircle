@@ -17,7 +17,13 @@ Tracks all Devin sessions created by this control tower.
 
 ## History
 
-_(No Devin sessions created yet. Control tower initialized 2026-06-22.)_
+## SESSION-QUEUE3A-001
+- Task: QUEUE-3A — Devin MCP Dry Run (no-code connectivity test)
+- Created: 2026-06-22
+- Status: FAILED — 403 out_of_quota (session never started)
+- Devin Session ID: N/A (creation rejected)
+- Final Gate Tag: QUEUE_3A_DEVIN_MCP_DRY_RUN_BLOCKED
+- Outcome: Devin API returned `403 Forbidden — out_of_quota`. Organization billing quota exceeded. No session was created. No code changed. No repo access attempted.
 
 ---
 
@@ -25,4 +31,4 @@ _(No Devin sessions created yet. Control tower initialized 2026-06-22.)_
 
 | Task | Sessions Used | Max Allowed | Status |
 |------|--------------|-------------|--------|
-| (none yet) | 0 | 3 | — |
+| QUEUE-3A (dry run) | 0 | 1 | BLOCKED — quota exceeded |

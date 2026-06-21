@@ -66,3 +66,70 @@ Chronological log of all significant control tower actions.
 - 474 tracked deletions outside supabase/migrations/
 - 77 untracked new files (e2e tests, placement, presentations, k6/results)
 These require a separate commit pass with their own gate review.
+
+---
+
+## 2026-06-22 — QUEUE-2 Commits Executed (Ashwin Approved)
+
+**Session:** CT-2026-06-22-001
+**Operator:** Claude Code
+**Approved by:** Ashwin
+
+### Commits Created
+
+| # | SHA | Message |
+|---|-----|---------|
+| 1 | `5c275f3` | feat(migrations): baseline+privacy chain; archive 287 legacy migrations |
+| 2 | `7ee96a6` | chore(automation): add Claude-Devin control tower and permission allowlist |
+| 3 | `8bb4e6f` | docs(evidence): baseline schema recovery and privacy P0B1 validation reports |
+
+### Post-Commit Verification
+
+| Check | Result |
+|-------|--------|
+| No out-of-scope frontend/k6/e2e/generated files committed | PASS |
+| Active migrations: exactly 2 .sql + 1 .bak (gitignored) | PASS |
+| .bak still gitignored (not committed) | PASS |
+| .claude/settings.json — only key: `permissions` (no secrets) | PASS |
+| Legacy migrations: 287 files archived | PASS |
+| Remaining uncommitted changes are all pre-existing deferred items | PASS |
+| No push, no deploy, no live DB write | PASS |
+
+### Status
+**COMMITS_EXECUTED** — all 3 commits landed on `fados-role-workflow-closure-2026-06-17`.
+Proceeding to QUEUE-3A (Devin MCP Dry Run).
+
+---
+
+## 2026-06-22 — QUEUE-3A Devin MCP Dry Run
+
+**Session:** CT-2026-06-22-001
+**Operator:** Claude Code
+
+### Steps Executed
+1. Loaded Devin MCP tools via ToolSearch → SUCCESS (5 tools resolved)
+2. Called `list_available_repos` → 4 repos visible (all under `rashwincrush`) → SUCCESS
+3. Called `list_integrations(filter=installed)` → GitHub integration installed → SUCCESS
+4. Checked actual git remote → `forgeashtechnologies-wq/Alumni-Standalone` → NOT in Devin-visible repos
+5. Attempted `devin_session_create` with no-op prompt → **403 Forbidden — out_of_quota**
+
+### Findings
+| Item | Result |
+|------|--------|
+| Devin MCP tools reachable | YES — 5 tools loaded |
+| GitHub integration installed | YES |
+| Devin API authenticated | YES (403 is quota, not auth) |
+| Devin session creation | BLOCKED — out_of_quota |
+| Target repo visible to Devin | UNKNOWN — session never started |
+| Code changed by Devin | NO |
+| Files modified | NONE |
+| Live DB touched | NO |
+
+### Repo Visibility Note
+Devin currently lists 4 repos under `rashwincrush`. The target repo `forgeashtechnologies-wq/Alumni-Standalone` is not in the list. This may require adding the repo via GitHub integration settings at devin.ai before P0B2 begins. Cannot confirm branch visibility until quota is resolved.
+
+### Verdict
+**QUEUE_3A_DEVIN_MCP_DRY_RUN_BLOCKED**
+- Root cause: Devin org quota exceeded (`out_of_quota`)
+- Required action: Ashwin must resolve Devin billing/quota at devin.ai before P0B2 export hardening can begin
+- P0B2 is BLOCKED pending this resolution

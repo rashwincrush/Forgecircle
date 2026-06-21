@@ -8,7 +8,9 @@
 
 ## Current Phase
 **Queue Item 1 — Local Supabase Reset Unblock** → COMPLETE
-**Queue Item 2 — Commit-Safe Review** → COMPLETE (awaiting Ashwin approval to execute commits)
+**Queue Item 2 — Commit-Safe Review** → COMPLETE
+**Queue Item 2 — Commits Executed** → COMPLETE (2026-06-22, 3 commits: 5c275f3, 7ee96a6, 8bb4e6f)
+**Queue Item 3A — Devin MCP Dry Run** → BLOCKED (Devin out_of_quota — 2026-06-22)
 
 ## Branch
 `fados-role-workflow-closure-2026-06-17`
@@ -41,15 +43,24 @@
 - **Build:** PASS (0 errors, "Compiled with warnings")
 - **Lint:** PASS — 51 warnings, 0 errors (max-warnings 60 → under threshold)
 
+## Committed Baseline
+| Commit | SHA | Files |
+|--------|-----|-------|
+| feat(migrations): baseline+privacy chain | `5c275f3` | 304 files (migrations + legacy) |
+| chore(automation): control tower + allowlist | `7ee96a6` | 18 files |
+| docs(evidence): baseline recovery reports | `8bb4e6f` | 10 files |
+
 ## Active Devin Session
-None
+NONE — QUEUE-3A session creation blocked (403 out_of_quota). See SESSION_REGISTRY.md.
 
-## Pending Approval Gate
-Ashwin must approve and execute proposed commits (3 commits) before Queue Item 3 begins.
-See REPORTS/REPORT-QUEUE-2-2026-06-22.md Section 8 for exact git add commands.
+## QUEUE-3A Blocker
+**Root cause:** Devin org quota exceeded.
+**Required action:** Ashwin must resolve Devin billing at devin.ai → Settings → Billing.
+**Secondary finding:** `forgeashtechnologies-wq/Alumni-Standalone` is not in Devin's visible repos list (4 visible repos are all under `rashwincrush`). Repo must be added via GitHub integration after quota is resolved.
+**P0B2 status:** BLOCKED pending QUEUE-3A dry run pass.
 
-## Next Queue Item (after commit approval)
-**Queue Item 3** — P0B2 export hardening (first Devin-eligible task)
+## Next Queue Item (after 3A dry run passes)
+**Queue Item 3 (P0B2)** — Export hardening (first Devin code-change task)
 
 ## Unblocked Ports (verified free)
 55421, 55422, 55423, 55424, 55427
