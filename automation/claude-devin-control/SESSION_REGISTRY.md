@@ -37,9 +37,20 @@ Tracks all Devin sessions created by this control tower.
 
 ---
 
+## SESSION-QUEUE3A-003
+- Task: QUEUE-3A Hidden MCP Retry — Devin MCP Dry Run
+- Created: 2026-06-22
+- Status: BLOCKED — stopped at step 7 (repo still not visible)
+- Devin Session ID: N/A (not attempted)
+- Final Gate Tag: REPO_VISIBILITY_BLOCKED
+- Outcome: Hidden credential setup confirmed working (auth OK, no 401/403 auth errors). `forgeashtechnologies-wq/Alumni-Standalone` still not in Devin repo list. GitHub App not granted to `forgeashtechnologies-wq` org. No session created. No code changed.
+
+---
+
 ## Watchdog Counters
 
 | Task | Sessions Used | Max Allowed | Status |
 |------|--------------|-------------|--------|
 | QUEUE-3A (dry run, attempt 1) | 0 | 1 | BLOCKED — quota exceeded |
 | QUEUE-3A (Kimi retry, attempt 2) | 0 | 1 | BLOCKED — repo not visible + model not in schema |
+| QUEUE-3A (hidden MCP retry, attempt 3) | 0 | 1 | BLOCKED — repo not visible (auth now working) |

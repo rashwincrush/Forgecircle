@@ -12,6 +12,7 @@
 **Queue Item 2 — Commits Executed** → COMPLETE (2026-06-22, 3 commits: 5c275f3, 7ee96a6, 8bb4e6f)
 **Queue Item 3A — Devin MCP Dry Run** → BLOCKED (out_of_quota — 2026-06-22)
 **Queue Item 3A — Kimi 2.7 Retry** → BLOCKED (REPO_VISIBILITY_BLOCKED + MODEL_SELECTION_BLOCKED — 2026-06-22)
+**Queue Item 3A — Hidden MCP Retry** → BLOCKED (REPO_VISIBILITY_BLOCKED — auth now working, one action remains — 2026-06-22)
 
 ## Branch
 `fados-role-workflow-closure-2026-06-17`
@@ -54,15 +55,18 @@
 ## Active Devin Session
 NONE — QUEUE-3A session creation blocked (403 out_of_quota). See SESSION_REGISTRY.md.
 
-## QUEUE-3A Blockers (3 open — all must be resolved before retry)
+## QUEUE-3A Blockers (updated after hidden MCP retry)
 
 | # | Blocker | Status | Required Action |
 |---|---------|--------|-----------------|
-| 1 | Devin org quota (`out_of_quota`) | UNKNOWN (not retested in Kimi retry) | Resolve billing at devin.ai → Account → Billing |
-| 2 | Repo not visible (`forgeashtechnologies-wq/Alumni-Standalone`) | CONFIRMED BLOCKED | Add org to Devin GitHub integration at devin.ai → Integrations → GitHub |
-| 3 | Kimi 2.7 not in `devin_session_create` schema | CONFIRMED BLOCKED | Confirm Kimi 2.7 availability with Devin support OR set as org default model |
+| 1 | Devin MCP auth | **RESOLVED** — hidden credential working ✓ | None |
+| 2 | Devin org quota (`out_of_quota`) | LIKELY RESOLVED (MCP calls succeed; session not tested) | None / confirm on next retry |
+| 3 | Repo not visible (`forgeashtechnologies-wq/Alumni-Standalone`) | **STILL BLOCKED** | Grant Devin GitHub App to `forgeashtechnologies-wq` org at devin.ai → Integrations → GitHub |
+| 4 | Kimi 2.7 not in schema | NOTE ONLY (non-blocking for no-op dry run per updated rules) | Proceed with default mode for dry run; investigate Kimi 2.7 separately |
 
-**P0B2 status:** BLOCKED — all 3 blockers must be resolved and QUEUE-3A dry run must pass first.
+**One action remains to unblock QUEUE-3A:** GitHub org grant at devin.ai → Settings → Integrations → GitHub → Configure → add `forgeashtechnologies-wq`.
+
+**P0B2 status:** BLOCKED pending QUEUE-3A pass.
 
 ## Next Queue Item (after 3A dry run passes)
 **Queue Item 3 (P0B2)** — Export hardening (first Devin code-change task)

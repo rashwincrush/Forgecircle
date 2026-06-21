@@ -174,3 +174,33 @@ Devin currently lists 4 repos under `rashwincrush`. The target repo `forgeashtec
 
 ### Verdict
 **REPO_VISIBILITY_BLOCKED** (primary) + **MODEL_SELECTION_BLOCKED** (secondary)
+
+---
+
+## 2026-06-22 — QUEUE-3A Hidden MCP Retry
+
+**Session:** CT-2026-06-22-003
+**Operator:** Claude Code
+**Setup:** Hidden credential (macOS Keychain + ~/.local/bin/devin-mcp-headers.sh)
+
+### Steps Executed
+1. Repo path confirmed: `/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE` ✓
+2. Branch: `fados-role-workflow-closure-2026-06-17` ✓
+3. Git status: 599 deferred lines, no new changes ✓
+4. Devin MCP auth: CONFIRMED WORKING — API responding, no auth error ✓
+5. `list_available_repos` → 4 repos (all `rashwincrush/*`) — STILL UNCHANGED
+6. `forgeashtechnologies-wq/Alumni-Standalone` → STILL NOT VISIBLE
+7. `list_integrations(installed)` → GitHub installed, no new orgs
+8. Stopped per step 7 — no session created
+
+### Key Progress vs Prior Runs
+- **Auth layer: RESOLVED** — hidden credential setup is working
+- **Quota: UNKNOWN** — MCP calls succeed, session creation not tested (blocked by repo check)
+- **Repo visibility: STILL BLOCKED** — GitHub App not granted to `forgeashtechnologies-wq` org
+
+### Remaining Single Action
+Grant Devin GitHub App access to `forgeashtechnologies-wq` at:
+devin.ai → Settings → Integrations → GitHub → Configure → add org
+
+### Verdict
+**REPO_VISIBILITY_BLOCKED** — auth resolved, quota likely resolved, one GitHub org grant remains
