@@ -37,6 +37,13 @@ Records all actions that required explicit Ashwin approval.
 - Decision: APPROVED
 - Notes: Control tower file updates + CLI probe tests only. No app code changes. No migrations. No push.
 
+## APPROVAL-4
+- Date: 2026-06-22
+- Gate: GATE-QUEUE + GATE-IMPLEMENTATION
+- Action Requested: Execute QUEUE-4 — P0B2 Export Hardening (local Devin CLI, --permission-mode dangerous, --model kimi-k2.7)
+- Decision: APPROVED ("Go ahead for Q4")
+- Notes: Worker writes one new migration file only. No frontend changes. No supabase db push. No prod DB write. No push to remote. ClaimSafety + git diff audit required before commit.
+
 ---
 
 ## Standing Decisions (permanent, from session context)

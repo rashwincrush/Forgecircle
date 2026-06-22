@@ -270,3 +270,39 @@ RUNBOOK.md, SAFETY_GATES.md, QUEUE.md, LOCK.md
 
 ### Verdict
 **QUEUE-3C COMPLETE — AUTOMATION_HARDENING_COMPLETE**
+
+---
+
+## 2026-06-22 — QUEUE-4 P0B2 Export Hardening
+
+**Session:** CT-2026-06-22-006
+**Operator:** Claude Code (orchestrator) + Devin kimi-k2.7 (worker)
+**Approval:** APPROVAL-4 (Ashwin: "Go ahead for Q4")
+
+### Pre-flight
+- Audited existing execute_approved_export: super_admin check present, success logs present, NO denial logging, NO rate limiting
+- Verified export_audit_logs schema: action CHECK includes 'denied', export_scope NOT NULL, metadata JSONB available
+- Confirmed no frontend references to export RPC
+- Timestamp for migration: 20260622090026
+
+### Devin Run
+- Command: `devin -p --prompt-file /tmp/q4_p0b2_prompt.txt --permission-mode dangerous --model kimi-k2.7`
+- Output: All 8 gate tags confirmed by Devin
+
+### Post-run Audit (Claude Code)
+- Migration file verified line by line: 133 lines, all required elements present
+- git status: +1 file only (migration); all frontend M/? files are pre-existing deferred items
+- No frontend files created or modified by Devin
+- ClaimSafety: 10/10 claims PROVEN
+
+### Migration Delivered
+`supabase/migrations/20260622090026_p0b2_export_hardening.sql` (133 lines):
+- Feature flags: export_rate_limit_enabled (false), export_daily_limit_super_admin (false)
+- execute_approved_export: denial logging with EXCEPTION guard
+- execute_approved_export: rate limit check (max 10/24h) behind feature flag
+- execute_approved_export: rate limit denial also logged
+- Original success path: unchanged
+- GRANT EXECUTE + SECURITY DEFINER: preserved
+
+### Verdict
+**QUEUE-4 COMPLETE — MIGRATION_FILE_WRITTEN, CLAIMSAFETY_PASS**

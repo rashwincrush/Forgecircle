@@ -70,6 +70,17 @@ Tracks all Devin sessions created by this control tower.
 
 ---
 
+## SESSION-QUEUE4-001 (LOCAL)
+- Task: QUEUE-4 — P0B2 Export Hardening
+- Created: 2026-06-22
+- Status: COMPLETED — PASSED ✓
+- Type: LOCAL (Devin CLI, kimi-k2.7, --permission-mode dangerous)
+- Files written: supabase/migrations/20260622090026_p0b2_export_hardening.sql (133 lines)
+- Final Gate Tag: MIGRATION_FILE_WRITTEN + CLAIMSAFETY_PASS
+- Outcome: Migration hardens execute_approved_export with denial audit logging (EXCEPTION-guarded) and rate limiting (behind feature flag). No frontend changes. No DB push. No secrets.
+
+---
+
 ## Watchdog Counters
 
 | Task | Sessions Used | Max Allowed | Status |

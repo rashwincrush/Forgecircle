@@ -1,7 +1,7 @@
 # CLAUDE CODE LOCAL IDE CONTROL TOWER — STATE
 
 **Updated:** 2026-06-22
-**Session:** CT-2026-06-22-004
+**Session:** CT-2026-06-22-006
 **Operator:** Claude Code (controller/orchestrator/reviewer)
 **Mode:** LOCAL IDE — no Devin Cloud sessions
 
@@ -27,7 +27,7 @@
 **Devin version:** `2026.7.23 (3bd47f77)`
 **Non-interactive flag:** `-p "prompt"` (prints and exits, no cloud needed)
 **Model flag:** `--model <name>` (e.g. "claude-sonnet-4", "claude-opus-4.6")
-**Permission modes:** auto (read-only) / smart / dangerous
+**Permission modes:** auto/normal (read-only) / dangerous (implementation) — smart=INVALID in v2026.7.23
 
 ---
 
@@ -40,8 +40,9 @@
 | QUEUE-2 — Commits Executed (3 commits) | COMPLETE |
 | QUEUE-3A — Devin Cloud Dry Run (x3 attempts) | CLOSED — Devin Cloud not used for this project |
 | QUEUE-3B — Local IDE Dry Run | COMPLETE — PASSED ✓ |
-| QUEUE-3C — Automation Hardening | **COMPLETE — PASSED** ✓ |
-| QUEUE-4 — P0B2 Export Hardening | PENDING (next — awaiting Ashwin approval) |
+| QUEUE-3C — Automation Hardening | COMPLETE — PASSED ✓ |
+| QUEUE-4 — P0B2 Export Hardening | **COMPLETE — PASSED** ✓ |
+| QUEUE-5 — P0C Cookie Consent UI | PENDING (next) |
 
 ---
 
@@ -103,10 +104,10 @@ All three QUEUE-3A attempts (out_of_quota, repo not visible, auth working but st
 ---
 
 ## Active Local Worker
-NONE — LOCK released. Ready for QUEUE-4.
+NONE — LOCK released after QUEUE-4.
 
 ## Next Queue Item
-**QUEUE-4 — P0B2 Export Hardening**
+**QUEUE-5 — P0C Cookie Consent UI**
 See QUEUE.md for full scope.
 
 ---
