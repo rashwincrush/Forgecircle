@@ -39,8 +39,9 @@
 | QUEUE-2 — Commit-Safe Review | COMPLETE |
 | QUEUE-2 — Commits Executed (3 commits) | COMPLETE |
 | QUEUE-3A — Devin Cloud Dry Run (x3 attempts) | CLOSED — Devin Cloud not used for this project |
-| QUEUE-3B — Local IDE Dry Run | **COMPLETE — PASSED** ✓ |
-| QUEUE-4 — P0B2 Export Hardening | PENDING (next) |
+| QUEUE-3B — Local IDE Dry Run | COMPLETE — PASSED ✓ |
+| QUEUE-3C — Automation Hardening | **COMPLETE — PASSED** ✓ |
+| QUEUE-4 — P0B2 Export Hardening | PENDING (next — awaiting Ashwin approval) |
 
 ---
 

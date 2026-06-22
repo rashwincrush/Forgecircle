@@ -35,11 +35,11 @@ These gates are ABSOLUTE. No automation may bypass them.
 
 ## Local Worker Permission Mode Policy
 
-| Task Type | Allowed Permission Mode |
-|-----------|------------------------|
-| Dry runs / read-only | `auto` |
-| Implementation (with Ashwin approval) | `smart` |
-| Never | `dangerous` |
+| Task Type | Allowed Permission Mode | Notes |
+|-----------|------------------------|-------|
+| Dry runs / read-only | `auto` (alias: `normal`) | Shell exec blocked in `-p` mode; file reads work |
+| Implementation (with Ashwin approval) | `dangerous` | Must have tightly scoped prompt; Ashwin must approve |
+| INVALID — do not use | `smart` | Rejected at runtime in v2026.7.23 |
 
 ## Claim Safety Checkpoint
 

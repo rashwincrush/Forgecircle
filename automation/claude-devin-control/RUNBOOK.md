@@ -34,22 +34,39 @@ Step-by-step operating procedures.
 | Flag | Purpose |
 |------|---------|
 | `-p "prompt"` | Non-interactive: process prompt, print, exit |
-| `--permission-mode auto` | Auto-approve read-only tools only |
-| `--permission-mode smart` | Auto-approve actions judged safe |
-| `--permission-mode dangerous` | Auto-approve all (do NOT use for implementation) |
-| `--model <name>` | Specify model (e.g. "claude-sonnet-4", "claude-opus-4.6") |
-| `--prompt-file <file>` | Load prompt from file (for long prompts) |
+| `-p --prompt-file <file>` | Non-interactive with file prompt (MUST combine `-p` with `--prompt-file`) |
+| `--permission-mode auto` | Auto-approve read-only tools only (alias: `normal`) |
+| `--permission-mode dangerous` | Auto-approve all tools (use only for approved impl tasks) |
+| `--model <name>` | Specify model (see validated list in PROMPT_BANK.md) |
 | `--agent-config <file>` | Declarative agent config (JSON/YAML) |
+
+**⚠️ INVALID:** `--permission-mode smart` — rejected at runtime in v2026.7.23 despite appearing in help text.
+
+**Default model for this project:** `kimi-k2.7` (confirmed available locally 2026-06-22)
 
 **Safe invocation pattern for no-op / read-only tasks:**
 ```bash
-devin -p "..." --permission-mode auto
+/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin \
+  -p "..." --permission-mode auto --model kimi-k2.7
 ```
 
-**Safe invocation pattern for implementation tasks (REQUIRES Ashwin approval):**
+**Invocation pattern for implementation tasks (REQUIRES Ashwin approval):**
 ```bash
-devin -p "..." --permission-mode smart
+/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin \
+  -p "..." --permission-mode dangerous --model kimi-k2.7
 ```
+
+**Long prompt pattern (file must be cleaned up after):**
+```bash
+echo "your long prompt" > /tmp/devin_prompt.txt
+/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin/devin \
+  -p --prompt-file /tmp/devin_prompt.txt --permission-mode auto --model kimi-k2.7
+rm /tmp/devin_prompt.txt
+```
+
+**Note on `-p` + `auto` mode shell restrictions:**
+In `-p` mode with `auto`, Devin cannot execute shell commands but CAN read files.
+For tasks requiring shell execution (building, running tests), use `dangerous` mode with explicit approval.
 
 **Cloud subcommand boundary:** `devin cloud` is for Devin Cloud resources only.
 The base `devin -p` command is local-only. Do NOT use `devin cloud` for this project.

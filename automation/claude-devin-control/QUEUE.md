@@ -32,6 +32,12 @@
   - Confirmed: cwd + branch visible, no files changed, no cloud session, no DB touch
   - Evidence: REPORTS/REPORT-LOCAL-IDE-MODE-PIVOT-2026-06-22.md
 
+- [COMPLETE] QUEUE-3C — Automation Hardening
+  - Result: PASSED ✓
+  - Findings: 6 stale/incorrect control tower issues fixed; `kimi-k2.7` confirmed locally available; `--permission-mode smart` confirmed INVALID; `--prompt-file` confirmed requires `-p` flag; valid modes are `auto`/`normal` and `dangerous`
+  - Files updated: PROMPT_BANK.md, DEVIN_SESSION_TEMPLATE.md, WATCHDOG.md, APPROVALS.md, RUNBOOK.md, SAFETY_GATES.md, QUEUE.md
+  - Evidence: REPORTS/REPORT-QUEUE-3C-2026-06-22.md
+
 ---
 
 ## Queue

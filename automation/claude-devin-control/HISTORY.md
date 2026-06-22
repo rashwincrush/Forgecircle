@@ -242,3 +242,31 @@ LOCAL IDE MODE using local Devin Desktop + Devin CLI.
 QUEUE-3B: COMPLETE
 QUEUE-4 (was QUEUE-3): P0B2 Export Hardening → PENDING (next)
 QUEUE-5 through QUEUE-14: all rebased from prior QUEUE-4 through QUEUE-13
+
+---
+
+## 2026-06-22 — QUEUE-3C Automation Hardening
+
+**Session:** CT-2026-06-22-005
+**Operator:** Claude Code
+
+### Probes Run
+1. `--prompt-file` standalone → FAIL (scrollback TTY error)
+2. `-p --prompt-file` combined → PASS (correct migration count returned)
+3. `--permission-mode smart` → FAIL (invalid at runtime in v2026.7.23)
+4. `--permission-mode normal` → PASS (shell exec correctly blocked)
+5. `--model claude-sonnet-4` → FAIL (unknown model — exposed full model list)
+6. `--model kimi-k2.7` → PASS (cwd + branch correct)
+
+### Key Findings
+1. `--permission-mode smart` INVALID — RUNBOOK was wrong; corrected to `dangerous`
+2. `--prompt-file` requires `-p` flag for non-TTY use
+3. `kimi-k2.7` IS available locally — cloud MODEL_SELECTION_BLOCKED is irrelevant
+4. 24 models available locally including Claude, Kimi, GPT, Gemini, SWE variants
+
+### Files Updated
+PROMPT_BANK.md, DEVIN_SESSION_TEMPLATE.md, WATCHDOG.md, APPROVALS.md,
+RUNBOOK.md, SAFETY_GATES.md, QUEUE.md, LOCK.md
+
+### Verdict
+**QUEUE-3C COMPLETE — AUTOMATION_HARDENING_COMPLETE**

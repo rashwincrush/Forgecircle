@@ -59,6 +59,17 @@ Tracks all Devin sessions created by this control tower.
 
 ---
 
+## SESSION-QUEUE3C-001 (LOCAL)
+- Task: QUEUE-3C — Automation Hardening
+- Created: 2026-06-22
+- Status: COMPLETED — PASSED ✓
+- Type: LOCAL (Claude Code + targeted Devin CLI probes)
+- Workers used: 3 Devin CLI probe invocations (all read-only, no changes)
+- Final Gate Tag: AUTOMATION_HARDENING_COMPLETE
+- Outcome: 6 stale/incorrect control tower items fixed. kimi-k2.7 confirmed available. `--permission-mode smart` confirmed invalid. `--prompt-file` pattern corrected. APPROVALS.md updated with 3 approvals + 5 standing decisions.
+
+---
+
 ## Watchdog Counters
 
 | Task | Sessions Used | Max Allowed | Status |
