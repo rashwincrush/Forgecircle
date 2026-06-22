@@ -1,7 +1,7 @@
 # CLAUDE CODE LOCAL IDE CONTROL TOWER — STATE
 
 **Updated:** 2026-06-22
-**Session:** CT-2026-06-22-006
+**Session:** CT-2026-06-22-007
 **Operator:** Claude Code (controller/orchestrator/reviewer)
 **Mode:** LOCAL IDE — no Devin Cloud sessions
 
@@ -42,7 +42,8 @@
 | QUEUE-3B — Local IDE Dry Run | COMPLETE — PASSED ✓ |
 | QUEUE-3C — Automation Hardening | COMPLETE — PASSED ✓ |
 | QUEUE-4 — P0B2 Export Hardening | **COMPLETE — PASSED** ✓ |
-| QUEUE-5 — P0C Cookie Consent UI | PENDING (next) |
+| QUEUE-5 — P0C Cookie Consent UI | **COMPLETE — PASSED** ✓ |
+| QUEUE-6 — P0D Privacy Rights UI | PENDING (next) |
 
 ---
 
@@ -104,10 +105,10 @@ All three QUEUE-3A attempts (out_of_quota, repo not visible, auth working but st
 ---
 
 ## Active Local Worker
-NONE — LOCK released after QUEUE-4.
+NONE — LOCK released after QUEUE-5.
 
 ## Next Queue Item
-**QUEUE-5 — P0C Cookie Consent UI**
+**QUEUE-6 — P0D Privacy Rights UI**
 See QUEUE.md for full scope.
 
 ---

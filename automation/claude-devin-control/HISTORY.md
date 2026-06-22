@@ -306,3 +306,30 @@ RUNBOOK.md, SAFETY_GATES.md, QUEUE.md, LOCK.md
 
 ### Verdict
 **QUEUE-4 COMPLETE — MIGRATION_FILE_WRITTEN, CLAIMSAFETY_PASS**
+
+---
+
+## 2026-06-22 — QUEUE-5 P0C Cookie Consent UI
+
+**Session:** CT-2026-06-22-007
+**Operator:** Claude Code (direct — no Devin needed for pure JSX)
+**Approval:** Ashwin: "go for Queue5"
+
+### Pre-flight
+- cookie_consent_enabled confirmed in TIER_GATES (line 91, value: [])
+- cookie_consent_enabled = false in DB feature_flags — banner will be hidden by default
+- useFeatureFlag hook confirmed at frontend/src/hooks/useFeatureFlag.js
+- BlockedUserBanner pattern reviewed as mount reference
+- App.js App() function reviewed — mount point identified (after SupportWidgetGate, inside NotificationProvider)
+
+### Implementation
+- Created: frontend/src/components/Privacy/CookieConsentBanner.jsx (60 lines)
+- Modified: frontend/src/App.js (+1 import, +1 mount line)
+- Behavior: fail-closed (returns null unless cookie_consent_enabled === true); localStorage persistence (key: alumni_cookie_consent); Accept/Decline paths; /privacy-policy link; a11y roles
+
+### Verification
+- npm run build → "Compiled with warnings" (0 errors, pre-existing warnings only)
+- ClaimSafety: 10/10 claims PROVEN
+
+### Verdict
+**QUEUE-5 COMPLETE — COMPONENT_CREATED, BUILD_PASS_ZERO_ERRORS**

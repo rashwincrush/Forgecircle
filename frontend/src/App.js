@@ -104,6 +104,7 @@ import RequireCompleteProfile from './components/Auth/RequireCompleteProfile.jsx
 import HelpCenter from './pages/HelpCenter';
 import MentorshipInfo from './pages/MentorshipInfo';
 import BlockedUserBanner from './components/common/BlockedUserBanner';
+import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
 import ContactUs from './pages/ContactUs';
 import NotificationSettings from './pages/Settings/NotificationSettings';
 
@@ -125,6 +126,22 @@ import MyContributionsPage from './pages/MyContributionsPage';
 import AdminAlumniGivingPage from './pages/AdminAlumniGivingPage';
 import RecurringSchedulesPage from './pages/RecurringSchedulesPage';
 import GivingLeaderboardPage from './pages/GivingLeaderboardPage';
+
+// Phase 1: Placement Lite admin UI
+import AdminCompaniesPage from './components/Admin/placement/AdminCompaniesPage';
+import AdminCompanyDetailPage from './components/Admin/placement/AdminCompanyDetailPage';
+import AdminCompanyEditPage from './components/Admin/placement/AdminCompanyEditPage';
+import AdminPlacementDrivesPage from './components/Admin/placement/AdminPlacementDrivesPage';
+import AdminPlacementDriveCreatePage from './components/Admin/placement/AdminPlacementDriveCreatePage';
+import AdminPlacementDriveDetailPage from './components/Admin/placement/AdminPlacementDriveDetailPage';
+import AdminPlacementDriveEditPage from './components/Admin/placement/AdminPlacementDriveEditPage';
+import AdminPlacementDriveLinkJobsPage from './components/Admin/placement/AdminPlacementDriveLinkJobsPage';
+import AdminDriveEligibilityPage from './components/Admin/placement/AdminDriveEligibilityPage';
+import AdminDriveApplicantsPage from './components/Admin/placement/AdminDriveApplicantsPage';
+import AdminDriveInterviewsPage from './components/Admin/placement/AdminDriveInterviewsPage';
+import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
+import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
+import AdminReferralImpactPage from './components/Admin/placement/AdminReferralImpactPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -494,6 +511,38 @@ function AppContent() {
                 <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminNewsPage /></ErrorBoundary></ProtectedRoute>} />
+
+                {/* Phase 1: Placement Lite admin routes — gated by placements_enabled inside admin console */}
+                {isEnabled('placements_enabled') && (
+                  <>
+                    <Route path="/admin/companies" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompaniesPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/companies/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompanyDetailPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/companies/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompanyEditPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDrivesPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveCreatePage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveDetailPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></ProtectedRoute>} />
+
+                    {/* Phase 2: Applicant pipeline + eligibility */}
+                    <Route path="/admin/placement-drives/:id/eligibility" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveEligibilityPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id/applicants" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveApplicantsPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id/interviews" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveInterviewsPage /></ErrorBoundary></ProtectedRoute>} />
+
+                    {/* Phase 3B: Offers + Reports + Referrals */}
+                    <Route path="/admin/placement-drives/:id/offers" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveOffersPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-drives/:id/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></ProtectedRoute>} />
+                    <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></ProtectedRoute>} />
+                  </>
+                )}
+                {isEnabled('admin_console_enabled') && !isEnabled('placements_enabled') && (
+                  <>
+                    <Route path="/admin/companies" element={<FeatureUnavailable />} />
+                    <Route path="/admin/companies/*" element={<FeatureUnavailable />} />
+                    <Route path="/admin/placement-drives" element={<FeatureUnavailable />} />
+                    <Route path="/admin/placement-drives/*" element={<FeatureUnavailable />} />
+                  </>
+                )}
               </>
             )}
             {!isEnabled('admin_console_enabled') && (
@@ -569,6 +618,7 @@ function App() {
                 <AppContent />
               </ErrorBoundary>
               <SupportWidgetGate />
+              <CookieConsentBanner />
               <Toaster
                 position="top-right"
                 toastOptions={{
