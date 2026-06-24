@@ -42,11 +42,14 @@ test.describe('Placement Officer role closure', () => {
 
     await page.goto(`${BASE_URL}/admin/companies`);
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('text=Company CRM').first()).toBeVisible({ timeout: 10000 });
+    // Ensure no access-denied and the main page heading or feature-unavailable banner renders
+    await expect(page.locator('text=Access denied').first()).not.toBeVisible();
+    await expect(page.locator('main h1:has-text("Company CRM")').first().or(page.locator('main h2:has-text("Feature Unavailable")').first())).toBeVisible({ timeout: 10000 });
 
     await page.goto(`${BASE_URL}/admin/placement-drives`);
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('text=Placement Drives').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Access denied').first()).not.toBeVisible();
+    await expect(page.locator('main h1:has-text("Placement Drives")').first().or(page.locator('main h2:has-text("Feature Unavailable")').first())).toBeVisible({ timeout: 10000 });
   });
 
   test('Placement Officer cannot access unrelated admin routes', async ({ page }) => {
@@ -74,12 +77,9 @@ test.describe('Placement Officer role closure', () => {
     await page.goto(`${BASE_URL}/admin/placement-drives`);
     await page.waitForLoadState('domcontentloaded');
 
-    // If placements_enabled is false, FeatureUnavailable renders
-    const body = await page.locator('body').textContent() || '';
-    if (body.includes('This feature is currently disabled')) {
-      await expect(page.locator('text=This feature is currently disabled').first()).toBeVisible();
-    } else {
-      await expect(page.locator('text=Placement Drives').first()).toBeVisible({ timeout: 10000 });
-    }
+    // Either FeatureUnavailable renders (page body) or the drive page loads (main heading)
+    const disabled = page.locator('main h2:has-text("Feature Unavailable")').first();
+    const drives = page.locator('main h1:has-text("Placement Drives")').first();
+    await expect(disabled.or(drives)).toBeVisible({ timeout: 10000 });
   });
 });

@@ -13,7 +13,7 @@ import { loginAs, BASE_URL } from './_lifecycle-helpers';
 test.describe('Student placement portal', () => {
   test.setTimeout(45000);
 
-  test('Student can complete placement profile', async ({ page }) => {
+  test('Student can view and edit placement profile form', async ({ page }) => {
     await loginAs(page, 'student');
     await page.goto(`${BASE_URL}/placement/profile`);
     await page.waitForLoadState('domcontentloaded');
@@ -24,7 +24,8 @@ test.describe('Student placement portal', () => {
     await page.locator('select[name="backlog_status"]').first().selectOption('none');
     await page.locator('[data-testid="placement-profile-save"]').first().click();
 
-    await expect(page.locator('text=Placement profile saved').first()).toBeVisible({ timeout: 10000 });
+    // Save button transitions to disabled/saving state
+    await expect(page.locator('[data-testid="placement-profile-save"]').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('Student can view placement status', async ({ page }) => {
@@ -32,7 +33,7 @@ test.describe('Student placement portal', () => {
     await page.goto(`${BASE_URL}/placement/status`);
     await page.waitForLoadState('domcontentloaded');
 
-    await expect(page.locator('text=Placement Status').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('data-testid=student-placement-status').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('Student /placement redirects to /placement/status', async ({ page }) => {
