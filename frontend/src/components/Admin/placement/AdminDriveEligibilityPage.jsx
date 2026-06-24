@@ -20,7 +20,7 @@ import EligibilityRuleForm from '../../Placement/EligibilityRuleForm';
 
 export default function AdminDriveEligibilityPage() {
   const { id } = useParams();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [rules, setRules] = useState([]);
@@ -40,24 +40,24 @@ export default function AdminDriveEligibilityPage() {
     ]);
 
     if (driveRes.error) {
-      addNotification('Failed to load drive', 'error');
+      showError('Failed to load drive');
     } else {
       setDrive(driveRes.data);
     }
 
     if (jobsRes.error) {
-      addNotification('Failed to load jobs', 'error');
+      showError('Failed to load jobs');
     } else {
       setJobs(jobsRes.data || []);
     }
 
     if (rulesRes.error) {
-      addNotification('Failed to load eligibility rules', 'error');
+      showError('Failed to load eligibility rules');
     } else {
       setRules(rulesRes.data || []);
     }
     setLoading(false);
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   useEffect(() => {
     loadAll();
@@ -71,9 +71,9 @@ export default function AdminDriveEligibilityPage() {
     setSaving(false);
 
     if (error) {
-      addNotification(`Failed to save rule: ${error.message}`, 'error');
+      showError(`Failed to save rule: ${error.message}`);
     } else {
-      addNotification('Rule saved', 'success');
+      showSuccess('Rule saved');
       setEditingRule(null);
       loadAll();
     }
@@ -83,9 +83,9 @@ export default function AdminDriveEligibilityPage() {
     if (!window.confirm('Delete this eligibility rule?')) return;
     const { error } = await deleteEligibilityRule(ruleId);
     if (error) {
-      addNotification(`Failed to delete rule: ${error.message}`, 'error');
+      showError(`Failed to delete rule: ${error.message}`);
     } else {
-      addNotification('Rule deleted', 'success');
+      showSuccess('Rule deleted');
       loadAll();
     }
   };
@@ -96,7 +96,7 @@ export default function AdminDriveEligibilityPage() {
     const { data, error } = await fetchEligibleStudentsForDrive(id, jobId);
     setPreviewLoading(false);
     if (error) {
-      addNotification(`Failed to load preview: ${error.message}`, 'error');
+      showError(`Failed to load preview: ${error.message}`);
       setPreview(null);
     } else {
       setPreview(data || []);

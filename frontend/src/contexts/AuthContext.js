@@ -132,6 +132,8 @@ const BASE_PERMISSIONS = {
     'manage:company_crm',
     'manage:placement_drives',
     'view:placement_reports',
+    'post:jobs',
+    'view:jobs',
     'access:profile_settings',
   ],
 };

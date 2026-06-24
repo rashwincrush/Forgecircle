@@ -498,6 +498,7 @@ const ApplicationTracking = () => {
                             </button>
                             <OfferLetterActions
                               applicationId={application.id}
+                              offerId={offerLetters[application.id]?.id}
                               offerStatus={offerLetters[application.id]?.status}
                               onRespond={(response, message) => {
                                 // Update local state

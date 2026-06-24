@@ -10,7 +10,7 @@ import { useNotification } from '../../../hooks/useNotification';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 
 export default function AdminReferralImpactPage() {
-  const { addNotification } = useNotification();
+  const { showError } = useNotification();
   const [referrals, setReferrals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
@@ -24,14 +24,14 @@ export default function AdminReferralImpactPage() {
       setLoading(true);
       const { data, error } = await fetchAdminReferralImpact();
       if (error) {
-        addNotification(`Failed to load referrals: ${error.message}`, 'error');
+        showError(`Failed to load referrals: ${error.message}`);
       } else {
         setReferrals(data || []);
       }
       setLoading(false);
     };
     load();
-  }, [addNotification]);
+  }, [showError]);
 
   const filtered = referrals.filter((r) => {
     const matchAlumni = !filters.alumniName ||

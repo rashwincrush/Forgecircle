@@ -26,6 +26,15 @@ export async function fetchCompanyForCrm(id) {
   return { data, error };
 }
 
+export async function createCompanyCrm(payload) {
+  const { data, error } = await supabase
+    .from('companies')
+    .insert(payload)
+    .select()
+    .single();
+  return { data, error };
+}
+
 export async function updateCompanyCrm(id, updates) {
   const { data, error } = await supabase
     .from('companies')
@@ -72,6 +81,40 @@ export async function createPlacementDrive(payload) {
   const { data, error } = await supabase
     .from('placement_drives')
     .insert(payload)
+    .select()
+    .single();
+  return { data, error };
+}
+
+export async function createPlacementJobForDrive(payload) {
+  const { data, error } = await supabase
+    .from('jobs')
+    .insert(payload)
+    .select()
+    .single();
+  return { data, error };
+}
+
+export async function fetchOpenPlacementDrives() {
+  const { data, error } = await supabase
+    .from('placement_drives')
+    .select('id, title, description, academic_year, season, drive_type, status, open_at, close_at, companies(id, name)')
+    .eq('status', 'open')
+    .eq('is_deleted', false)
+    .order('created_at', { ascending: false });
+  return { data: data || [], error };
+}
+
+export async function applyToPlacementDrive(driveId, jobId, applicantId) {
+  const { data, error } = await supabase
+    .from('job_applications')
+    .insert({
+      applicant_id: applicantId,
+      placement_drive_id: driveId,
+      job_id: jobId,
+      placement_status: 'applied',
+      status: 'submitted',
+    })
     .select()
     .single();
   return { data, error };

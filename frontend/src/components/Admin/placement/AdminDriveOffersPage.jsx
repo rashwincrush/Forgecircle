@@ -21,7 +21,7 @@ import OfferLetterView from '../../Jobs/OfferLetterView';
 
 export default function AdminDriveOffersPage() {
   const { id } = useParams();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
   const [offers, setOffers] = useState([]);
   const [applicants, setApplicants] = useState([]);
@@ -39,24 +39,24 @@ export default function AdminDriveOffersPage() {
     ]);
 
     if (driveRes.error) {
-      addNotification('Failed to load drive', 'error');
+      showError('Failed to load drive');
     } else {
       setDrive(driveRes.data);
     }
 
     if (offersRes.error) {
-      addNotification(`Failed to load offers: ${offersRes.error.message}`, 'error');
+      showError(`Failed to load offers: ${offersRes.error.message}`);
     } else {
       setOffers(offersRes.data || []);
     }
 
     if (applicantsRes.error) {
-      addNotification(`Failed to load applicants: ${applicantsRes.error.message}`, 'error');
+      showError(`Failed to load applicants: ${applicantsRes.error.message}`);
     } else {
       setApplicants(applicantsRes.data || []);
     }
     setLoading(false);
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   useEffect(() => {
     loadAll();
@@ -79,7 +79,7 @@ export default function AdminDriveOffersPage() {
         .from('offer-letters')
         .upload(uploadPath, file);
       if (uploadError) {
-        addNotification(`Upload failed: ${uploadError.message}`, 'error');
+        showError(`Upload failed: ${uploadError.message}`);
         setLoadingIds((prev) => {
           const next = new Set(prev);
           next.delete(offerModal.application_id);
@@ -109,9 +109,9 @@ export default function AdminDriveOffersPage() {
     });
 
     if (error) {
-      addNotification(`Failed to create offer: ${error.message}`, 'error');
+      showError(`Failed to create offer: ${error.message}`);
     } else {
-      addNotification('Offer created successfully', 'success');
+      showSuccess('Offer created successfully');
       setOfferModal(null);
       loadAll();
     }
@@ -127,9 +127,9 @@ export default function AdminDriveOffersPage() {
     });
 
     if (error) {
-      addNotification(`Failed to withdraw: ${error.message}`, 'error');
+      showError(`Failed to withdraw: ${error.message}`);
     } else {
-      addNotification('Offer withdrawn', 'success');
+      showSuccess('Offer withdrawn');
       loadAll();
     }
   };
@@ -268,6 +268,7 @@ export default function AdminDriveOffersPage() {
                           onClick={() => setOfferModal(app)}
                           disabled={loadingIds.has(app.application_id)}
                           className="text-green-600 hover:text-green-900 text-sm font-medium"
+                          data-testid={`make-offer-${app.application_id}`}
                         >
                           Make Offer
                         </button>

@@ -20,7 +20,7 @@ import { useNotification } from '../../../hooks/useNotification';
 export default function AdminCompanyEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     name: '',
     industry: '',
@@ -46,20 +46,20 @@ export default function AdminCompanyEditPage() {
       ]);
 
       if (companyRes.error) {
-        addNotification('Failed to load company', 'error');
+        showError('Failed to load company');
       } else {
         setFormData((prev) => ({ ...prev, ...companyRes.data }));
       }
 
       if (ownersRes.error) {
-        addNotification('Failed to load placement owners', 'error');
+        showError('Failed to load placement owners');
       } else {
         setOwners(ownersRes.data || []);
       }
       setLoading(false);
     };
     load();
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,9 +91,9 @@ export default function AdminCompanyEditPage() {
     const { error } = await updateCompanyCrm(id, payload);
     setSaving(false);
     if (error) {
-      addNotification(`Failed to save company: ${error.message}`, 'error');
+      showError(`Failed to save company: ${error.message}`);
     } else {
-      addNotification('Company CRM updated successfully', 'success');
+      showSuccess('Company CRM updated successfully');
       navigate(`/admin/companies/${id}`);
     }
   };

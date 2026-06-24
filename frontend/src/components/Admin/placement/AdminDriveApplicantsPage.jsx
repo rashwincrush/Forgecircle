@@ -22,7 +22,7 @@ import InterviewFeedbackForm from '../../Placement/InterviewFeedbackForm';
 export default function AdminDriveApplicantsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
   const [applicants, setApplicants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,18 +38,18 @@ export default function AdminDriveApplicantsPage() {
     ]);
 
     if (driveRes.error) {
-      addNotification('Failed to load drive', 'error');
+      showError('Failed to load drive');
     } else {
       setDrive(driveRes.data);
     }
 
     if (applicantsRes.error) {
-      addNotification(`Failed to load applicants: ${applicantsRes.error.message}`, 'error');
+      showError(`Failed to load applicants: ${applicantsRes.error.message}`);
     } else {
       setApplicants(applicantsRes.data || []);
     }
     setLoading(false);
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   useEffect(() => {
     loadAll();
@@ -70,9 +70,9 @@ export default function AdminDriveApplicantsPage() {
     setLoadingId(applicationId, false);
 
     if (error) {
-      addNotification(`Failed to update status: ${error.message}`, 'error');
+      showError(`Failed to update status: ${error.message}`);
     } else {
-      addNotification('Status updated', 'success');
+      showSuccess('Status updated');
       loadAll();
     }
   };
@@ -88,9 +88,9 @@ export default function AdminDriveApplicantsPage() {
     setLoadingId(applicationId, false);
 
     if (error) {
-      addNotification(`Failed to schedule interview: ${error.message}`, 'error');
+      showError(`Failed to schedule interview: ${error.message}`);
     } else {
-      addNotification('Interview scheduled', 'success');
+      showSuccess('Interview scheduled');
       setScheduleModal(null);
       loadAll();
     }
@@ -107,9 +107,9 @@ export default function AdminDriveApplicantsPage() {
     setLoadingId(applicationId, false);
 
     if (error) {
-      addNotification(`Failed to record feedback: ${error.message}`, 'error');
+      showError(`Failed to record feedback: ${error.message}`);
     } else {
-      addNotification('Feedback recorded', 'success');
+      showSuccess('Feedback recorded');
       setFeedbackModal(null);
       loadAll();
     }
@@ -121,9 +121,9 @@ export default function AdminDriveApplicantsPage() {
     setLoadingId(applicationId, false);
 
     if (error) {
-      addNotification(`Failed to override: ${error.message}`, 'error');
+      showError(`Failed to override: ${error.message}`);
     } else {
-      addNotification('Eligibility override saved', 'success');
+      showSuccess('Eligibility override saved');
       loadAll();
     }
   };

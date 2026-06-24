@@ -26,21 +26,21 @@ const statusBadge = (status) => {
 export default function AdminPlacementDrivesPage() {
   const [drives, setDrives] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { addNotification } = useNotification();
+  const { showError } = useNotification();
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       const { data, error } = await fetchPlacementDrives();
       if (error) {
-        addNotification('Failed to load placement drives', 'error');
+        showError('Failed to load placement drives');
       } else {
         setDrives(data || []);
       }
       setLoading(false);
     };
     load();
-  }, [addNotification]);
+  }, [showError]);
 
   return (
     <div className="container mx-auto p-4">

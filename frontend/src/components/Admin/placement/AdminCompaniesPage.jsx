@@ -39,26 +39,33 @@ const relationshipBadge = (status) => {
 export default function AdminCompaniesPage() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { addNotification } = useNotification();
+  const { showError } = useNotification();
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       const { data, error } = await fetchCompaniesForCrm();
       if (error) {
-        addNotification('Failed to load companies', 'error');
+        showError('Failed to load companies');
       } else {
         setCompanies(data || []);
       }
       setLoading(false);
     };
     load();
-  }, [addNotification]);
+  }, [showError]);
 
   return (
     <div className="container mx-auto p-4">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Company CRM</h1>
+        <Link
+          to="/admin/companies/new"
+          data-testid="company-create-button"
+          className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+        >
+          Create Company
+        </Link>
       </div>
 
       {loading ? (

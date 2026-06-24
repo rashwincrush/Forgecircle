@@ -15,7 +15,7 @@ import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminPlacementDriveCreatePage() {
   const navigate = useNavigate();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -34,14 +34,16 @@ export default function AdminPlacementDriveCreatePage() {
   useEffect(() => {
     const load = async () => {
       const { data, error } = await fetchVerifiedCompanies();
+      // eslint-disable-next-line no-console
+      console.log('fetchVerifiedCompanies', { count: data?.length, error: error?.message });
       if (error) {
-        addNotification('Failed to load companies', 'error');
+        showError('Failed to load companies');
       } else {
         setCompanies(data || []);
       }
     };
     load();
-  }, [addNotification]);
+  }, [showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -69,9 +71,9 @@ export default function AdminPlacementDriveCreatePage() {
     const { data, error } = await createPlacementDrive(payload);
     setSaving(false);
     if (error) {
-      addNotification(`Failed to create drive: ${error.message}`, 'error');
+      showError(`Failed to create drive: ${error.message}`);
     } else {
-      addNotification('Draft placement drive created', 'success');
+      showSuccess('Draft placement drive created');
       navigate(`/admin/placement-drives/${data.id}`);
     }
   };

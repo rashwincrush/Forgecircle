@@ -16,7 +16,7 @@ import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminPlacementDriveDetailPage() {
   const { id } = useParams();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
   const [summary, setSummary] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -32,7 +32,7 @@ export default function AdminPlacementDriveDetailPage() {
     ]);
 
     if (driveRes.error) {
-      addNotification('Failed to load drive', 'error');
+      showError('Failed to load drive');
     } else {
       setDrive(driveRes.data);
     }
@@ -45,12 +45,12 @@ export default function AdminPlacementDriveDetailPage() {
     }
 
     if (jobsRes.error) {
-      addNotification('Failed to load linked jobs', 'error');
+      showError('Failed to load linked jobs');
     } else {
       setJobs(jobsRes.data || []);
     }
     setLoading(false);
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   useEffect(() => {
     loadAll();
@@ -61,9 +61,9 @@ export default function AdminPlacementDriveDetailPage() {
     const { error } = await updatePlacementDrive(id, { status });
     setPublishing(false);
     if (error) {
-      addNotification(`Failed to update status: ${error.message}`, 'error');
+      showError(`Failed to update status: ${error.message}`);
     } else {
-      addNotification(`Drive status updated to ${status}`, 'success');
+      showSuccess(`Drive status updated to ${status}`);
       loadAll();
     }
   };
@@ -72,9 +72,9 @@ export default function AdminPlacementDriveDetailPage() {
     if (!window.confirm('Remove this job from the drive?')) return;
     const { error } = await unlinkJobFromDrive(jobId);
     if (error) {
-      addNotification(`Failed to unlink job: ${error.message}`, 'error');
+      showError(`Failed to unlink job: ${error.message}`);
     } else {
-      addNotification('Job unlinked', 'success');
+      showSuccess('Job unlinked');
       loadAll();
     }
   };
@@ -114,6 +114,7 @@ export default function AdminPlacementDriveDetailPage() {
         <div className="space-x-2">
           <Link to="/admin/placement-drives" className="text-gray-600 hover:text-gray-900">← Back</Link>
           <Link to={`/admin/placement-drives/${id}/edit`} className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Edit</Link>
+          <Link to={`/admin/placement-drives/${id}/jobs/new`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-create-job">Create Job</Link>
           <Link to={`/admin/placement-drives/${id}/link-jobs`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-jobs">Link Jobs</Link>
           <Link to={`/admin/placement-drives/${id}/eligibility`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-eligibility">Eligibility</Link>
           <Link to={`/admin/placement-drives/${id}/applicants`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-applicants">Applicants</Link>

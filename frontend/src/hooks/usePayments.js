@@ -119,12 +119,14 @@ export function useConfirmEventPayment() {
 }
 
 export function useFeatureFlags() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['featureFlags'],
+    queryKey: ['featureFlags', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_feature_flags');
-      // Silently return empty flags on auth errors (e.g. unauthenticated public pages)
-      // to avoid 401 network noise. Authenticated users still get real flags.
+      // Silently return empty flags on auth errors so the gate can fail-closed
+      // without crashing the page. Query-key scoping by user.id prevents stale
+      // anon results from being reused after login.
       if (error) {
         const status = String(error?.status ?? '');
         const code = String(error?.code ?? '').toLowerCase();
@@ -139,6 +141,7 @@ export function useFeatureFlags() {
       });
       return map;
     },
+    enabled: !!user?.id,
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
 }

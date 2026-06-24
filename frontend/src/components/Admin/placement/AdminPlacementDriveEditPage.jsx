@@ -29,7 +29,7 @@ function toDatetimeLocal(value) {
 export default function AdminPlacementDriveEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -55,7 +55,7 @@ export default function AdminPlacementDriveEditPage() {
       ]);
 
       if (driveRes.error) {
-        addNotification('Failed to load drive', 'error');
+        showError('Failed to load drive');
       } else {
         const d = driveRes.data;
         setFormData({
@@ -72,14 +72,14 @@ export default function AdminPlacementDriveEditPage() {
       }
 
       if (companiesRes.error) {
-        addNotification('Failed to load companies', 'error');
+        showError('Failed to load companies');
       } else {
         setCompanies(companiesRes.data || []);
       }
       setLoading(false);
     };
     load();
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -111,9 +111,9 @@ export default function AdminPlacementDriveEditPage() {
     const { error } = await updatePlacementDrive(id, payload);
     setSaving(false);
     if (error) {
-      addNotification(`Failed to save drive: ${error.message}`, 'error');
+      showError(`Failed to save drive: ${error.message}`);
     } else {
-      addNotification('Placement drive updated', 'success');
+      showSuccess('Placement drive updated');
       navigate(`/admin/placement-drives/${id}`);
     }
   };

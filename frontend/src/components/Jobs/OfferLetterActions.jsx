@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 import { jobAnalytics } from '../../utils/jobAnalytics';
+import { respondToPlacementOffer } from '../../api/placementApi';
 
 /**
  * OfferLetterActions - Component with accept/decline buttons and confirmation modal
@@ -14,7 +15,7 @@ import { jobAnalytics } from '../../utils/jobAnalytics';
  * - onRespond: Optional callback after successful response (status, message)
  * - disabled: Boolean to disable buttons (e.g., already responded)
  */
-const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = false }) => {
+const OfferLetterActions = ({ applicationId, offerId, offerStatus, onRespond, disabled = false }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [pendingAction, setPendingAction] = useState(null); // 'accept' or 'decline'
   const [loading, setLoading] = useState(false);
@@ -33,16 +34,17 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
 
       const response = pendingAction === 'accept' ? 'accepted' : 'declined';
 
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'respond_to_offer', {
-        p_application_id: applicationId,
-        p_response: response
-      });
-
-      const { data, error } = await supabase.rpc('respond_to_offer', {
-        p_application_id: applicationId,
-        p_response: response,
-      });
+      let data, error;
+      if (offerId) {
+        // eslint-disable-next-line no-console
+        console.log('[RPC CALL]', 'respond_to_placement_offer', { p_offer_id: offerId, p_response: response });
+        ({ data, error } = await respondToPlacementOffer(offerId, response));
+      } else {
+        const rpcPayload = { p_offer_id: applicationId, p_response: response };
+        // eslint-disable-next-line no-console
+        console.log('[RPC CALL]', 'respond_to_offer', rpcPayload);
+        ({ data, error } = await supabase.rpc('respond_to_offer', rpcPayload));
+      }
 
       // eslint-disable-next-line no-console
       console.log('[RPC RESULT]', 'respond_to_offer', { data, error });
@@ -207,6 +209,7 @@ const OfferLetterActions = ({ applicationId, offerStatus, onRespond, disabled = 
 
 OfferLetterActions.propTypes = {
   applicationId: PropTypes.string.isRequired,
+  offerId: PropTypes.string,
   offerStatus: PropTypes.string.isRequired,
   onRespond: PropTypes.func,
   disabled: PropTypes.bool,

@@ -12,21 +12,21 @@ export default function AdminCompanyDetailPage() {
   const { id } = useParams();
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
-  const { addNotification } = useNotification();
+  const { showError } = useNotification();
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       const { data, error } = await fetchCompanyForCrm(id);
       if (error) {
-        addNotification('Failed to load company', 'error');
+        showError('Failed to load company');
       } else {
         setCompany(data);
       }
       setLoading(false);
     };
     load();
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   if (loading) {
     return (

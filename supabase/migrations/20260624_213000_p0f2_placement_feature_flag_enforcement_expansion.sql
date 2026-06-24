@@ -62,13 +62,7 @@ DECLARE
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    SELECT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) INTO v_is_admin;
+    v_is_admin := public.fc_is_placement_admin();
 
     IF NOT v_is_admin THEN
         RAISE EXCEPTION 'Admin access required';
@@ -156,13 +150,7 @@ DECLARE
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    SELECT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) INTO v_is_admin;
+    v_is_admin := public.fc_is_placement_admin();
 
     IF NOT v_is_admin THEN
         RAISE EXCEPTION 'Admin access required';
@@ -252,7 +240,7 @@ END $$;
 -- Placement feature-flag enforcement: withdraw_placement_offer
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION "public"."withdraw_placement_offer"("p_offer_id" "uuid") RETURNS "jsonb"
-    LANGUAGE "plpgsql"
+    LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
@@ -266,13 +254,7 @@ BEGIN
     RETURN jsonb_build_object('success', false, 'error', 'Not authenticated');
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1 FROM public.profiles p
-    WHERE p.id = v_user_id
-      AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-      AND p.approval_status = 'approved'::profile_approval_status
-      AND COALESCE(p.is_deleted, false) = false
-  ) INTO v_is_admin;
+  v_is_admin := public.fc_is_placement_admin(v_user_id);
 
   IF NOT v_is_admin THEN
     RETURN jsonb_build_object('success', false, 'error', 'Admin access required');
@@ -306,7 +288,7 @@ END $$;
 -- Placement feature-flag enforcement: respond_to_placement_offer
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION "public"."respond_to_placement_offer"("p_offer_id" "uuid", "p_response" "text", "p_notes" "text" DEFAULT NULL::"text") RETURNS "jsonb"
-    LANGUAGE "plpgsql"
+    LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
@@ -384,13 +366,7 @@ DECLARE
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    SELECT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) INTO v_is_admin;
+    v_is_admin := public.fc_is_placement_admin();
 
     IF NOT v_is_admin THEN
         RAISE EXCEPTION 'Admin access required';
@@ -480,13 +456,7 @@ DECLARE
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    SELECT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) INTO v_is_admin;
+    v_is_admin := public.fc_is_placement_admin();
 
     IF NOT v_is_admin THEN
         RAISE EXCEPTION 'Admin access required';
@@ -556,13 +526,7 @@ DECLARE
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    SELECT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) INTO v_is_admin;
+    v_is_admin := public.fc_is_placement_admin();
 
     IF NOT v_is_admin THEN
         RAISE EXCEPTION 'Admin access required';
@@ -618,13 +582,7 @@ CREATE OR REPLACE FUNCTION "public"."get_placement_drive_summary"("p_placement_d
 BEGIN
     PERFORM public.require_feature_flag('placements_enabled');
 
-    IF NOT EXISTS (
-        SELECT 1 FROM public.profiles p
-        WHERE p.id = auth.uid()
-          AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-          AND p.approval_status = 'approved'::profile_approval_status
-          AND COALESCE(p.is_deleted, false) = false
-    ) THEN
+    IF NOT public.fc_is_placement_admin() THEN
         RAISE EXCEPTION 'Admin access required';
     END IF;
 
@@ -726,7 +684,7 @@ END $$;
 -- Placement feature-flag enforcement: create_placement_offer
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION "public"."create_placement_offer"("p_application_id" "uuid", "p_file_path" "text" DEFAULT NULL::"text", "p_file_name" "text" DEFAULT NULL::"text", "p_notes" "text" DEFAULT NULL::"text", "p_ctc" numeric DEFAULT NULL::numeric, "p_role" "text" DEFAULT NULL::"text", "p_location" "text" DEFAULT NULL::"text", "p_joining_date" "date" DEFAULT NULL::"date", "p_expires_at" timestamp with time zone DEFAULT NULL::timestamp with time zone) RETURNS "jsonb"
-    LANGUAGE "plpgsql"
+    LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
@@ -744,13 +702,7 @@ BEGIN
     RETURN jsonb_build_object('success', false, 'error', 'Not authenticated');
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1 FROM public.profiles p
-    WHERE p.id = v_user_id
-      AND p.role = ANY (ARRAY['admin'::text, 'super_admin'::text]::app_role_enum[])
-      AND p.approval_status = 'approved'::profile_approval_status
-      AND COALESCE(p.is_deleted, false) = false
-  ) INTO v_is_admin;
+  v_is_admin := public.fc_is_placement_admin(v_user_id);
 
   IF NOT v_is_admin THEN
     RETURN jsonb_build_object('success', false, 'error', 'Admin access required');

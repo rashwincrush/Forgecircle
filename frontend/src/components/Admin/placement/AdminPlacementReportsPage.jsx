@@ -31,7 +31,7 @@ const TABS = [
 
 export default function AdminPlacementReportsPage() {
   const { id } = useParams();
-  const { addNotification } = useNotification();
+  const { showError } = useNotification();
   const [drive, setDrive] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -67,29 +67,29 @@ export default function AdminPlacementReportsPage() {
           result = { data: null, error: null };
       }
       if (result.error) {
-        addNotification(`Failed to load ${tab} report: ${result.error.message}`, 'error');
+        showError(`Failed to load ${tab} report: ${result.error.message}`);
       } else {
         setData((prev) => ({ ...prev, [tab]: result.data }));
       }
     } catch (err) {
-      addNotification(`Error loading ${tab}: ${err.message}`, 'error');
+      showError(`Error loading ${tab}: ${err.message}`);
     } finally {
       setLoading(false);
     }
-  }, [id, addNotification]);
+  }, [id, showError]);
 
   useEffect(() => {
     const loadDrive = async () => {
       const { data, error } = await fetchPlacementDrive(id);
       if (error) {
-        addNotification('Failed to load drive', 'error');
+        showError('Failed to load drive');
       } else {
         setDrive(data);
       }
     };
     loadDrive();
     loadTabData('overview');
-  }, [id, addNotification, loadTabData]);
+  }, [id, showError, loadTabData]);
 
   useEffect(() => {
     if (!data[activeTab]) {

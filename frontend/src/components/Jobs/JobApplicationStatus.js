@@ -230,6 +230,7 @@ const JobApplicationStatus = () => {
                             </button>
                             <OfferLetterActions
                               applicationId={app.id}
+                              offerId={offerLetters[app.id]?.id}
                               offerStatus={offerLetters[app.id]?.status}
                               onRespond={(response, message) => {
                                 // Update local state

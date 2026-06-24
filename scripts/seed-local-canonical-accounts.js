@@ -98,6 +98,18 @@ const ACCOUNTS = [
     batch: '2020',
     department: 'Engineering',
   },
+  {
+    email: 'forgeash83@gmail.com',
+    role: 'employer',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Employer',
+    last_name: 'User',
+    full_name: 'Employer User',
+    batch: '2020',
+    department: 'Engineering',
+  },
 ];
 
 async function adminApi(path, method, body) {
@@ -116,15 +128,21 @@ async function adminApi(path, method, body) {
 
 async function dbQuery(table, action, options = {}) {
   let url = `${SUPABASE_URL}/rest/v1/${table}`;
-  if (options.eq) url += `?${options.eq.col}=eq.${encodeURIComponent(options.eq.val)}`;
-  if (options.limit) url += (url.includes('?') ? '&' : '?') + `limit=${options.limit}`;
+  const params = new URLSearchParams();
+  if (options.eq) params.set(options.eq.col, `eq.${options.eq.val}`);
+  if (options.limit) params.set('limit', String(options.limit));
+  const query = params.toString();
+  if (query) url += `?${query}`;
+  const prefer = [];
+  if (action === 'insert' || action === 'update') prefer.push('return=representation');
+  if (options.prefer) prefer.push(options.prefer);
   const res = await fetch(url, {
     method: action === 'insert' ? 'POST' : action === 'update' ? 'PATCH' : 'GET',
     headers: {
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       apikey: SERVICE_ROLE_KEY,
       'Content-Type': 'application/json',
-      Prefer: action === 'insert' ? 'return=representation' : action === 'update' ? 'return=representation' : '',
+      Prefer: prefer.join(',') || undefined,
     },
     body: action !== 'select' && options.body ? JSON.stringify(options.body) : undefined,
   });
@@ -166,8 +184,31 @@ async function ensureProfile(userId, fields) {
   return ok;
 }
 
+async function ensureFeatureFlags() {
+  const flags = [
+    { key: 'admin_console_enabled', enabled: true },
+    { key: 'placements_enabled', enabled: true },
+    { key: 'jobs_enabled', enabled: true },
+    { key: 'events_enabled', enabled: true },
+    { key: 'directory_enabled', enabled: true },
+    { key: 'messaging_enabled', enabled: true },
+    { key: 'notifications_enabled', enabled: true },
+  ];
+  const { ok, data } = await dbQuery('feature_flags', 'insert', {
+    body: flags,
+    prefer: 'resolution=merge-duplicates',
+  });
+  if (!ok) {
+    console.error('[seed-local-canonical-accounts] Failed to ensure feature flags:', JSON.stringify(data));
+    return false;
+  }
+  console.log(`[seed-local-canonical-accounts] Ensured ${flags.length} feature flags.`);
+  return true;
+}
+
 async function main() {
   console.log(`[seed-local-canonical-accounts] RUN_ID=${result.runId}. Creating ${ACCOUNTS.length} accounts...`);
+  await ensureFeatureFlags();
   for (const account of ACCOUNTS) {
     const userId = await createAuthUser(account.email);
     if (!userId) {

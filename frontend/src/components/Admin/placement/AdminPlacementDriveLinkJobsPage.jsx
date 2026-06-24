@@ -10,7 +10,7 @@ import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminPlacementDriveLinkJobsPage() {
   const { id } = useParams();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError, showInfo } = useNotification();
   const [jobs, setJobs] = useState([]);
   const [selected, setSelected] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,14 +21,14 @@ export default function AdminPlacementDriveLinkJobsPage() {
       setLoading(true);
       const { data, error } = await fetchLinkableJobs();
       if (error) {
-        addNotification('Failed to load jobs', 'error');
+        showError('Failed to load jobs');
       } else {
         setJobs(data || []);
       }
       setLoading(false);
     };
     load();
-  }, [addNotification]);
+  }, [showError]);
 
   const toggleJob = (jobId) => {
     setSelected((prev) =>
@@ -39,16 +39,16 @@ export default function AdminPlacementDriveLinkJobsPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (selected.length === 0) {
-      addNotification('Select at least one job', 'warning');
+      showInfo('Select at least one job');
       return;
     }
     setSaving(true);
     const { data, error } = await linkJobsToDrive(id, selected);
     setSaving(false);
     if (error) {
-      addNotification(`Failed to link jobs: ${error.message}`, 'error');
+      showError(`Failed to link jobs: ${error.message}`);
     } else {
-      addNotification(`Linked ${data?.length || selected.length} jobs`, 'success');
+      showSuccess(`Linked ${data?.length || selected.length} jobs`);
       setSelected([]);
     }
   };

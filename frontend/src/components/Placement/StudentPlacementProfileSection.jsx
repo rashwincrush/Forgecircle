@@ -21,13 +21,14 @@ import { useNotification } from '../../hooks/useNotification';
 
 export default function StudentPlacementProfileSection() {
   const { profile } = useAuth();
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     cgpa: '',
     backlog_status: 'none',
     certifications: [],
   });
   const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -44,7 +45,7 @@ export default function StudentPlacementProfileSection() {
       setLoading(true);
       const { data, error } = await fetchStudentPlacementProfile(profile.id);
       if (error && error.code !== 'PGRST116') {
-        addNotification('Failed to load placement profile', 'error');
+        showError('Failed to load placement profile');
       } else if (data) {
         setFormData({
           cgpa: data.cgpa ?? '',
@@ -55,13 +56,16 @@ export default function StudentPlacementProfileSection() {
       setLoading(false);
     };
     load();
-  }, [profile?.id, addNotification]);
+  }, [profile?.id, showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+    if (saveError) {
+      setSaveError(null);
     }
   };
 
@@ -84,6 +88,7 @@ export default function StudentPlacementProfileSection() {
     }
 
     setSaving(true);
+    setSaveError(null);
     const payload = {
       profile_id: profile.id,
       cgpa: formData.cgpa === '' ? null : Number(formData.cgpa),
@@ -91,22 +96,36 @@ export default function StudentPlacementProfileSection() {
       certifications: formatCertificationsForDb(formData.certifications),
     };
 
-    const { error: upsertError } = await upsertStudentPlacementProfile(payload);
-    const complete = isPlacementProfileComplete({
-      cgpa: payload.cgpa,
-      backlog_status: payload.backlog_status,
-    });
-    const { error: profileUpdateError } = await updatePlacementProfileComplete(profile.id, complete);
+    try {
+      const { error: upsertError } = await upsertStudentPlacementProfile(payload);
+      if (upsertError) {
+        setSaving(false);
+        setSaveError(`Failed to save placement profile: ${upsertError.message}`);
+        showError(`Failed to save placement profile: ${upsertError.message}`);
+        return;
+      }
 
-    setSaving(false);
-    if (upsertError || profileUpdateError) {
-      addNotification(
-        `Failed to save placement profile: ${upsertError?.message || profileUpdateError?.message}`,
-        'error'
-      );
-    } else {
-      addNotification('Placement profile saved', 'success');
+      const complete = isPlacementProfileComplete({
+        cgpa: payload.cgpa,
+        backlog_status: payload.backlog_status,
+      });
+
+      // Best-effort update of the profile-level completion flag.
+      // Failure here should not block the primary save or keep the form locked.
+      const { error: profileUpdateError } = await updatePlacementProfileComplete(profile.id, complete);
+      if (profileUpdateError) {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to update placement_profile_complete flag:', profileUpdateError.message);
+      }
+
+      showSuccess('Placement profile saved');
       setIsEditing(false);
+    } catch (err) {
+      const message = err?.message || 'Unexpected error while saving';
+      setSaveError(`Failed to save placement profile: ${message}`);
+      showError(`Failed to save placement profile: ${message}`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -190,6 +209,12 @@ export default function StudentPlacementProfileSection() {
             />
             {errors.certifications && <p className="text-red-600 text-sm mt-1">{errors.certifications}</p>}
           </div>
+
+          {saveError && (
+            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" data-testid="placement-profile-save-error">
+              {saveError}
+            </div>
+          )}
 
           <div className="flex justify-end space-x-3">
             <button

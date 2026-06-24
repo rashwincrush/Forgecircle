@@ -141,17 +141,20 @@ export function useFeatureFlagChecker() {
 
   const isEnabled = useCallback(
     (flag) => {
-      if (!flag) return false;
-      if (!hydrated || isLoading || error) return false;
-      if (featureFlags === undefined || featureFlags === null) return false;
-      if (featureFlags[flag] !== true) return false;
+      const result = (() => {
+        if (!flag) return false;
+        if (!hydrated || isLoading || error) return false;
+        if (featureFlags === undefined || featureFlags === null) return false;
+        if (featureFlags[flag] !== true) return false;
 
-      const requiredTiers = TIER_GATES[flag];
-      if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-        return false;
-      }
+        const requiredTiers = TIER_GATES[flag];
+        if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+          return false;
+        }
 
-      return true;
+        return true;
+      })();
+      return result;
     },
     [hydrated, isLoading, error, featureFlags, plan, isAdminLike]
   );
