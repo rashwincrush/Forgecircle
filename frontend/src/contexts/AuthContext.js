@@ -126,6 +126,14 @@ const BASE_PERMISSIONS = {
     'message:users',
     'access:profile_settings',
   ],
+  placement_officer: [
+    'access:dashboard',
+    'access:placement',
+    'manage:company_crm',
+    'manage:placement_drives',
+    'view:placement_reports',
+    'access:profile_settings',
+  ],
 };
 
 function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
@@ -133,8 +141,8 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
   const approvalStatus = approvalFlags?.approvalStatus || 'pending';
   const isFullyApproved = approvalFlags?.isFullyApproved ?? false;
 
-  // Admin & super_admin always keep full permissions
-  if (role === 'admin' || role === 'super_admin') {
+  // Admin, super_admin, and placement_officer always keep full permissions
+  if (role === 'admin' || role === 'super_admin' || role === 'placement_officer') {
     return base;
   }
 
@@ -846,6 +854,10 @@ export const AuthProvider = ({ children }) => {
   // Helper functions for role checks (do not break existing boolean isAdmin)
   const isSuperAdminFn = useCallback(() => userRole === 'super_admin', [userRole]);
   const isAdminFn = useCallback(() => userRole === 'admin' || userRole === 'super_admin', [userRole]);
+  const isPlacementStaffFn = useCallback(() =>
+    userRole === 'admin' || userRole === 'super_admin' || userRole === 'placement_officer',
+    [userRole]
+  );
 
   const getEffectivePermissions = useCallback(() => {
     const isReadOnlyAccount = !!profile && (profile.is_deleted === true || profile.is_active === false);
@@ -933,6 +945,7 @@ export const AuthProvider = ({ children }) => {
     // New helpers
     isAdminFn,
     isSuperAdmin: isSuperAdminFn,
+    isPlacementStaff: isPlacementStaffFn,
     isReadOnlyAccount,
     approvalStatus,
     isApproved,
