@@ -17,34 +17,32 @@
 --
 -- ============================================================================
 
-BEGIN;
-
 -- 1. Add placement_officer to the role enum
 ALTER TYPE "public"."app_role_enum" ADD VALUE IF NOT EXISTS 'placement_officer';
 
--- 2. Recreate profiles_role_check to include placement_officer
+-- 2. Recreate profiles_role_check to include placement_officer.
+--    Cast to text to avoid the "unsafe use of new enum value" error inside the
+--    migration transaction.
 ALTER TABLE "public"."profiles" DROP CONSTRAINT IF EXISTS "profiles_role_check";
 ALTER TABLE "public"."profiles" ADD CONSTRAINT "profiles_role_check"
-  CHECK (("role" = ANY (ARRAY[
-    'student'::"public"."app_role_enum",
-    'alumni'::"public"."app_role_enum",
-    'employer'::"public"."app_role_enum",
-    'admin'::"public"."app_role_enum",
-    'super_admin'::"public"."app_role_enum",
-    'mentor'::"public"."app_role_enum",
-    'placement_officer'::"public"."app_role_enum"
+  CHECK (("role"::text = ANY (ARRAY[
+    'student'::text,
+    'alumni'::text,
+    'employer'::text,
+    'admin'::text,
+    'super_admin'::text,
+    'mentor'::text,
+    'placement_officer'::text
   ])));
 
 -- 3. Recreate valid_role to include placement_officer
 ALTER TABLE "public"."profiles" DROP CONSTRAINT IF EXISTS "valid_role";
 ALTER TABLE "public"."profiles" ADD CONSTRAINT "valid_role"
-  CHECK (("role" = ANY (ARRAY[
-    'student'::"public"."app_role_enum",
-    'alumni'::"public"."app_role_enum",
-    'employer'::"public"."app_role_enum",
-    'admin'::"public"."app_role_enum",
-    'super_admin'::"public"."app_role_enum",
-    'placement_officer'::"public"."app_role_enum"
+  CHECK (("role"::text = ANY (ARRAY[
+    'student'::text,
+    'alumni'::text,
+    'employer'::text,
+    'admin'::text,
+    'super_admin'::text,
+    'placement_officer'::text
   ])));
-
-COMMIT;
