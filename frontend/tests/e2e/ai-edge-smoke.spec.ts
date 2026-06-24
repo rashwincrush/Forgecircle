@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test';
 import { CANONICAL_ACCOUNTS, CANONICAL_PASSWORD } from './_canonical-accounts';
 
 const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
-const AI_SMOKE_ENABLED = false; // Set to true only after DevOps confirms deployed edge function + provider key
+const AI_SMOKE_ENABLED = process.env.AI_SMOKE_ENABLED === 'true';
 
 async function login(page: any, email: string) {
   await page.goto(`${BASE_URL}/login?test-mode=1`);
@@ -46,11 +46,7 @@ test.describe('AI edge function smoke', () => {
     await login(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
 
     const { data, error } = await invokeAiEdgeFunction(page, 'ai-job-post-assistant', {
-      title: 'Junior Frontend Engineer',
-      company: 'Example Corp',
-      description: 'Build user interfaces with React and TypeScript.',
-      requirements: 'React, TypeScript, CSS',
-      location: 'Remote',
+      jobText: 'Junior Frontend Engineer at Example Corp. Build user interfaces with React and TypeScript. Requirements: React, TypeScript, CSS. Location: Remote. Full-time role for a maritime logistics SaaS team.',
     });
 
     expect(error).toBeFalsy();

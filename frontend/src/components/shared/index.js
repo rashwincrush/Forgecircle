@@ -87,5 +87,8 @@ export {
 // Feature Unavailable fallback
 export { default as FeatureUnavailable } from './FeatureUnavailable';
 
+// Feature Gate with loading state
+export { default as FeatureGate } from './FeatureGate';
+
 // Error Boundary
 export { ErrorBoundary } from './ErrorBoundary';

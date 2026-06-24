@@ -13,7 +13,7 @@ import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 // Common Components
 
 // Home Page
-import HomePage from './components/Landing/HomePage';
+import LandingPage from './components/Landing/LandingPage';
 
 // Notifications Component - Use NotificationsPage (canonical) instead of legacy Notifications.js
 import NotificationsPage from './components/Notifications/NotificationsPage';
@@ -71,6 +71,7 @@ import Messages from './components/Messages/Messages';
 // REMOVED: JobApplication - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 import ApplicationTracking from './components/Jobs/ApplicationTracking';
 import EditJob from './components/Jobs/EditJob';
+import MyJobPostings from './components/Jobs/MyJobPostings';
 // New mentorship module components
 import MentorshipLayout from './components/Mentorship/MentorshipLayout';
 import MentorProfile from './components/Mentorship/MentorProfile';
@@ -110,7 +111,7 @@ import NotificationSettings from './pages/Settings/NotificationSettings';
 
 // FADOS V4: New feature pages
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
-import { FeatureUnavailable } from './components/shared';
+import { FeatureUnavailable, FeatureGate } from './components/shared';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
@@ -266,7 +267,7 @@ function AppContent() {
         <Header user={profile || user} />
         <main
           id="main-content"
-          className="flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-3 sm:p-4 md:p-6 lg:p-8"
+          className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-3 sm:p-4 md:p-6 lg:p-8"
           role="main"
           aria-label="Main content"
           tabIndex={-1}
@@ -319,6 +320,8 @@ function AppContent() {
                 <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Legacy create route now redirects to canonical PostJob */}
                 <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
+                {/* Canonical manage route for alumni and employers */}
+                <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/applications/:id" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/:jobId/apply" element={<JobApplyRedirect />} />
@@ -512,42 +515,29 @@ function AppContent() {
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><ErrorBoundary><AdminNewsPage /></ErrorBoundary></ProtectedRoute>} />
 
-                {/* Phase 1: Placement Lite admin routes — gated by placements_enabled inside admin console */}
-                {isEnabled('placements_enabled') && (
-                  <>
-                    <Route path="/admin/companies" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompaniesPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/companies/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompanyDetailPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/companies/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><ErrorBoundary><AdminCompanyEditPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDrivesPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveCreatePage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveDetailPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></ProtectedRoute>} />
+                {/* Phase 1-3: Placement Lite admin routes — always registered, gate shows loading until flags resolve */}
+                <Route path="/admin/companies" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompaniesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/companies/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/companies/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDrivesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreatePage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
-                    {/* Phase 2: Applicant pipeline + eligibility */}
-                    <Route path="/admin/placement-drives/:id/eligibility" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveEligibilityPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id/applicants" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveApplicantsPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id/interviews" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveInterviewsPage /></ErrorBoundary></ProtectedRoute>} />
+                {/* Phase 2: Applicant pipeline + eligibility */}
+                <Route path="/admin/placement-drives/:id/eligibility" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveEligibilityPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id/applicants" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveApplicantsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id/interviews" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveInterviewsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
-                    {/* Phase 3B: Offers + Reports + Referrals */}
-                    <Route path="/admin/placement-drives/:id/offers" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminDriveOffersPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-drives/:id/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></ProtectedRoute>} />
-                    <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></ProtectedRoute>} />
-                  </>
-                )}
-                {isEnabled('admin_console_enabled') && !isEnabled('placements_enabled') && (
-                  <>
-                    <Route path="/admin/companies" element={<FeatureUnavailable />} />
-                    <Route path="/admin/companies/*" element={<FeatureUnavailable />} />
-                    <Route path="/admin/placement-drives" element={<FeatureUnavailable />} />
-                    <Route path="/admin/placement-drives/*" element={<FeatureUnavailable />} />
-                  </>
-                )}
+                {/* Phase 3B: Offers + Reports + Referrals */}
+                <Route path="/admin/placement-drives/:id/offers" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveOffersPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-drives/:id/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+                <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
               </>
             )}
-            {!isEnabled('admin_console_enabled') && (
-              <Route path="/admin/*" element={<FeatureUnavailable />} />
-            )}
+            {/* Admin catch-all: gated so FeatureUnavailable only renders after the flag has resolved */}
+            <Route path="/admin/*" element={<FeatureGate flag="admin_console_enabled" fallback={<FeatureUnavailable />}><Navigate to="/dashboard" replace /></FeatureGate>} />
             {/* FADOS V4: News Module */}
             {isEnabled('news_enabled') && (
               <>
@@ -572,8 +562,8 @@ function AppContent() {
     </div>
   ) : (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/home" element={<HomePage />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/home" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/register" element={<EnhancedRegister />} />

@@ -71,6 +71,11 @@ test.describe('Alumni lifecycle', () => {
     await page.waitForLoadState('domcontentloaded');
     // Pending alumni should still reach dashboard (not be rejected), but see limited UI.
     await page.waitForURL((url: URL) => url.pathname.includes('/dashboard'), { timeout: 10000 });
+    // Wait for the React app to hydrate beyond the static fallback text.
+    await page.waitForFunction(
+      () => document.body?.innerText?.length > 200,
+      { timeout: 10000 }
+    );
     const body = await page.locator('body').textContent() || '';
     expect(body).toMatch(/pending|awaiting approval|limited access|dashboard/i);
   });

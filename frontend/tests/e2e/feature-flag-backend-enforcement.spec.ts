@@ -20,7 +20,7 @@ import { test, expect } from '@playwright/test';
 import { CANONICAL_ACCOUNTS, CANONICAL_PASSWORD } from './_canonical-accounts';
 
 const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
-const MIGRATION_APPLIED = false; // Set to true only after staging verification
+const MIGRATION_APPLIED = process.env.LOCAL_MIGRATION_APPLIED === 'true'; // Enable for local Supabase verification
 
 async function login(page: any, email: string) {
   await page.goto(`${BASE_URL}/login?test-mode=1`);
