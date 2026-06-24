@@ -14,7 +14,7 @@ const baseURL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: 'placement-feature-flag.spec.ts',
+  testMatch: '*placement*.spec.ts',
   fullyParallel: false,
   workers: 1,
   reporter: 'line',
