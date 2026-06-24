@@ -1,5 +1,12 @@
+// AI Edge Function — deployment marker v1.0.0 (2026-06-24)
+// Runbook: deploy via `supabase functions deploy`, verify with frontend/tests/e2e/ai-edge-smoke.spec.ts
+// Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { validateRequiredFields } from "../_shared/responseHelpers.ts";
+import { redactName } from "../_shared/pii.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,10 +26,45 @@ serve(async (req) => {
       );
     }
 
-    const apiKey = Deno.env.get("GROQ_API_KEY");
-    const prompt = `You are a professional profile writer for Indian college students and alumni. Write a LinkedIn-style profile for this person.
+    // Extract user ID from auth if available. Onboarding may be anonymous,
+    // so this is optional and only used for rate-limiting/logging.
+    let userId: string | null = null;
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      try {
+        const supabaseUser = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          {
+            auth: { persistSession: false, autoRefreshToken: false },
+            global: { headers: { Authorization: authHeader } },
+          }
+        );
+        const { data: { user } } = await supabaseUser.auth.getUser();
+        userId = user?.id ?? null;
+      } catch {
+        userId = null;
+      }
+    }
 
-Name: ${name}
+    if (userId) {
+      const limit = await checkRateLimit("generate-profile", userId, 10);
+      if (!limit.allowed) {
+        return new Response(
+          JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
+    const redactedName = redactName(name);
+
+    const messages: LLMMessage[] = [
+      {
+        role: "user",
+        content: `You are a professional profile writer for Indian college students and alumni. Write a LinkedIn-style profile for this person.
+
+Profile Subject: ${redactedName}
 Graduation Year / Batch: ${batchYear ?? "Recent graduate"}
 Department / Field: ${department}
 
@@ -40,73 +82,43 @@ Rules:
 - Never fabricate specific company names, project names, or achievements.
 - If department is engineering: include relevant technical skills (e.g., CAD, MATLAB, or programming based on branch)
 - If department is management: include skills like project management, communication, analysis
-- suggestedSkills: exactly 6-8 items, mix of technical and interpersonal`;
-
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+- suggestedSkills: exactly 6-8 items, mix of technical and interpersonal`,
       },
-      body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.5,
-        max_tokens: 400,
-      }),
+    ];
+
+    const result = await callLLM({
+      feature: "generate-profile",
+      messages,
+      userId,
+      jsonMode: true,
     });
 
-    const data = await res.json();
-    const content = data.choices?.[0]?.message?.content ?? "{}";
-    const cleaned = content.replace(/```json\n?/gi, "").replace(/```\n?/gi, "").trim();
-    const result = JSON.parse(cleaned);
-
-    // Log successful generation to ai_usage_logs
-    try {
-      const supabase = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-      );
-      
-      await supabase.from("ai_usage_logs").insert({
-        feature: "generate_profile",
-        action: "generate",
-        model_used: "llama-3.1-8b-instant",
-        status: "success",
-        metadata: {
-          name: name,
-          department: department,
-        },
-      }).catch(() => {
-        // Silently fail if logging fails — don't break the feature
-      });
-    } catch (_err) {
-      // Ignore logging errors
+    if (!result.parsedJson) {
+      throw new Error("AI response was not valid JSON");
     }
 
-    return new Response(JSON.stringify(result), {
+    if (!validateRequiredFields(result.parsedJson, ["headline", "bio", "suggestedSkills"])) {
+      throw new Error("AI response missing required fields");
+    }
+
+    const output = {
+      headline: result.parsedJson.headline,
+      bio: result.parsedJson.bio,
+      suggestedSkills: Array.isArray(result.parsedJson.suggestedSkills)
+        ? result.parsedJson.suggestedSkills
+        : [],
+      _meta: {
+        source: result.fallbackUsed ? "fallback" : "ai",
+        provider: result.provider,
+        model: result.model,
+      },
+    };
+
+    return new Response(JSON.stringify(output), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-
   } catch (error) {
     console.error("generate-profile error:", error);
-    
-    // Log the error
-    try {
-      const supabase = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-      );
-      
-      await supabase.from("ai_usage_logs").insert({
-        feature: "generate_profile",
-        action: "generate",
-        model_used: "llama-3.1-8b-instant",
-        status: "error",
-        error_message: error instanceof Error ? error.message : String(error),
-      }).catch(() => {});
-    } catch (_) {}
-    
     return new Response(
       JSON.stringify({ fallback: true, message: "Profile generation failed. Fill in manually." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

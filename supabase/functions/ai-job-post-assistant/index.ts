@@ -1,28 +1,18 @@
-// @ts-nocheck
-// Supabase Edge Function — runs on Deno runtime, not Node.js.
-// IDE TypeScript errors for Deno/jsr imports are expected false positives.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+// AI Edge Function — deployment marker v1.0.0 (2026-06-24)
+// Runbook: deploy via `supabase functions deploy`, verify with frontend/tests/e2e/ai-edge-smoke.spec.ts
+// Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
 
-const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-// Service-role client for internal ops (analytics, lookups without RLS)
-const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
 };
 
-// Rate limiting: 10 requests per user per minute
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-
-Deno.serve(async (req: Request) => {
-  // Handle CORS preflight
+serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -35,7 +25,6 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Only POST allowed
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
       status: 405,
@@ -44,7 +33,6 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    // Validate JWT — create a user-scoped client with the request's auth header
     const authHeader = req.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
@@ -53,19 +41,24 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const supabaseUser = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } }
     });
 
     const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
-
     if (authError || !user) {
       return new Response(JSON.stringify({ success: false, error: 'Invalid token' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
+
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
     // Check role (employer, admin, or super_admin allowed)
     const { data: profile } = await supabaseAdmin
@@ -82,27 +75,15 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Rate limiting check
-    const now = Date.now();
-    const userRateLimit = rateLimitMap.get(user.id);
-    
-    if (userRateLimit) {
-      if (now > userRateLimit.resetTime) {
-        // Reset window
-        rateLimitMap.set(user.id, { count: 1, resetTime: now + 60000 });
-      } else if (userRateLimit.count >= 10) {
-        return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Please try again in a moment.' }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      } else {
-        userRateLimit.count++;
-      }
-    } else {
-      rateLimitMap.set(user.id, { count: 1, resetTime: now + 60000 });
+    // Rate limit: 10 requests per user per minute
+    const limit = await checkRateLimit('ai-job-post-assistant', user.id, 10);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Please try again in a moment.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
 
-    // Parse request body
     const body = await req.json();
     const { jobText } = body;
 
@@ -127,30 +108,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    if (!GROQ_API_KEY) {
-      return new Response(JSON.stringify({ success: false, error: 'AI service not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-
-    // Call Groq API with timeout
-    const startTime = Date.now();
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-    const response = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        messages: [
-          { 
-            role: 'system', 
-            content: `You are a job posting assistant for ForgeCircle, an alumni career platform focused on marine engineering, naval architecture, shipping, logistics, and offshore industries.
+    const messages: LLMMessage[] = [
+      {
+        role: 'system',
+        content: `You are a job posting assistant for ForgeCircle, an alumni career platform focused on marine engineering, naval architecture, shipping, logistics, and offshore industries.
 
 Read the pasted job text and return a structured analysis.
 
@@ -224,79 +185,43 @@ Required JSON schema:
     "application_url": "high|medium|low|missing"
   }
 }`
-          },
-          { role: 'user', content: jobText }
-        ],
-        temperature: 0.2,
-        max_tokens: 2000,
-        response_format: { type: "json_object" }
-      }),
-      signal: controller.signal
+      },
+      { role: 'user', content: jobText }
+    ];
+
+    const result = await callLLM({
+      feature: 'ai-job-post-assistant',
+      messages,
+      userId: user.id,
+      jsonMode: true,
     });
 
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Failed to parse job text');
-    }
-
-    const data = await response.json();
-    let content = data.choices[0]?.message?.content;
-
-    if (!content) {
-      return new Response(JSON.stringify({ success: false, error: 'No response from AI' }), {
+    if (!result.parsedJson || typeof result.parsedJson !== 'object') {
+      return new Response(JSON.stringify({ success: false, error: 'Unexpected AI response. Please try again.' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
-    // Strip markdown code blocks if present
-    content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const suggestions = result.parsedJson;
 
-    // Parse JSON response
-    const suggestions = JSON.parse(content);
-
-    // Log usage analytics (fire and forget, don't block response)
-    const latency = Date.now() - startTime;
-    const fieldsExtracted = Object.keys(suggestions).filter(key => 
-      suggestions[key] !== null && suggestions[key] !== undefined && suggestions[key] !== ''
-    ).length;
-    const missingFieldsCount = suggestions.missing_fields?.length || 0;
-
-    // Log usage analytics (fire and forget, don't block response)
-    try {
-      await supabaseAdmin.from('ai_usage_logs').insert({
-        feature_name: 'ai-job-post-assistant',
-        user_id: user.id,
-        action: 'extract',
-        input_length: jobText.length,
-        fields_extracted: fieldsExtracted,
-        missing_fields_count: missingFieldsCount,
-        readiness_status: suggestions.readiness_status,
-        latency_ms: latency,
-        model_used: 'llama-3.3-70b-versatile'
-      });
-    } catch (err: unknown) {
-      console.error('Failed to log AI usage:', err);
-    }
-
-    return new Response(JSON.stringify({ success: true, suggestions }), {
+    return new Response(JSON.stringify({
+      success: true,
+      suggestions,
+      _meta: {
+        source: result.fallbackUsed ? 'fallback' : 'ai',
+        provider: result.provider,
+        model: result.model,
+      }
+    }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
 
-  } catch (error: unknown) {
+  } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       return new Response(JSON.stringify({ success: false, error: 'Request took too long. Try a shorter description.' }), {
         status: 408,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-
-    if (error instanceof SyntaxError) {
-      return new Response(JSON.stringify({ success: false, error: 'Unexpected AI response. Please try again.' }), {
-        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }

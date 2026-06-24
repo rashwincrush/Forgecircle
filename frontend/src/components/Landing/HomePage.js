@@ -28,14 +28,14 @@ const WHO_TABS = [
     id: 'institution', label: 'Institutions', icon: BuildingOfficeIcon,
     headline: 'For College Leadership',
     pain: 'Most colleges lose 80% alumni contact within 2 years.',
-    benefits: ['Centralize alumni data — goodbye Excel spreadsheets', 'Measure alumni impact on NIRF/rankings', 'Enable institutional giving (scholarships, infrastructure)', '2–4 week implementation, full white-label available'],
+    benefits: ['Centralize alumni data — goodbye Excel spreadsheets', 'Measure alumni impact on NIRF/rankings', 'Enable institutional giving (scholarships, infrastructure)', '2–4 week pilot setup; CSS branding available, custom domain on roadmap'],
     cta: 'Request Demo', ctaTo: '/contact',
   },
   {
     id: 'placement', label: 'Placement Officers', icon: BriefcaseIcon,
     headline: 'For Career Services',
-    pain: 'Average 40% increase in placements with ForgeCircle.',
-    benefits: ['Job board with education-matched recommendations', 'Alumni hiring network — who\'s hiring where', 'Automated placement tracking and reporting', 'Measurable ROI with proven placement outcomes'],
+    pain: 'Pilot partners report improved placement coordination with ForgeCircle.',
+    benefits: ['Job board with education-matched recommendations', 'Alumni hiring network — who\'s hiring where', 'Automated placement tracking and reporting', 'Measurable engagement metrics (outcomes depend on adoption)'],
     cta: 'Request Case Study', ctaTo: '/contact',
   },
   {
@@ -65,7 +65,7 @@ const USE_CASES = [
   {
     college: 'Launch Partner Institution', type: 'Multi-disciplinary University',
     challenge: 'A structured approach to alumni engagement was needed beyond fragmented messaging groups and spreadsheets — spanning diverse career ecosystems from maritime and engineering to management and technology.',
-    results: ['15,000+ verified alumni profiles across multiple countries', '500+ job placements annually through the alumni network', 'Active mentorship connecting seniors with juniors', 'Unified platform for events, jobs, groups, and institutional engagement'],
+    results: ['Launch partner: 15,000+ verified alumni profiles across multiple countries', 'Launch partner: 500+ job placements annually through the alumni network', 'Active mentorship connecting seniors with juniors', 'Unified platform for events, jobs, groups, and institutional engagement'],
   },
 ];
 
@@ -77,9 +77,9 @@ const FAQS = [
   { cat: 'Features', q: 'Can I customise the platform to my college\'s branding?', a: 'Yes, on Growth and Enterprise plans — custom domain, logo, colors, email templates. Starter uses ForgeCircle branding.' },
   { cat: 'Features', q: 'Can alumni access the platform on mobile?', a: 'Yes, fully responsive. Works on iOS, Android, and web. All features available on mobile.' },
   { cat: 'Features', q: 'What happens if an alumnus wants to delete their profile?', a: 'Alumni can deactivate anytime. Full deletion available on request. Data retained for institutional records (anonymised in public views).' },
-  { cat: 'Data & Security', q: 'Where is our data stored? Is it secure?', a: 'Enterprise-grade cloud infrastructure with encryption at rest and in transit. Automated daily backups. SOC 2 Type II compliant. Full technical specifications available upon request.' },
-  { cat: 'Data & Security', q: 'Is ForgeCircle GDPR compliant?', a: 'Yes. GDPR-ready with data processing agreements available. Alumni can request data export, deletion, or correction anytime.' },
-  { cat: 'Data & Security', q: 'Do you comply with India\'s DPDP Act?', a: 'Yes. Consent management, data minimisation, retention policies, and right to be forgotten. Details in our Privacy Policy.' },
+  { cat: 'Data & Security', q: 'Where is our data stored? Is it secure?', a: 'Data is hosted on Supabase cloud infrastructure. We follow standard security practices including encryption at rest and in transit, automated daily backups, and access controls. SOC 2 and other compliance specifics are available upon request once verified.' },
+  { cat: 'Data & Security', q: 'Is ForgeCircle GDPR compliant?', a: 'We are not yet GDPR compliant. We are building GDPR technical readiness and the privacy policy is under legal review. Until legal approval is complete, do not use the platform for regulated personal data. Alumni can request data export, deletion, or correction through the Profile Security page.' },
+  { cat: 'Data & Security', q: 'Do you comply with India\'s DPDP Act?', a: 'We are not yet DPDP compliant. We are working toward DPDP readiness and have built technical scaffolding for consent management, data minimisation, retention policies, and deletion requests. Final legal review and policy approval are pending.' },
   { cat: 'Pricing', q: 'What is included in the setup fee?', a: 'Setup is FREE — not a separate cost. Includes data migration, configuration, branding, team training, and go-live support.' },
   { cat: 'Pricing', q: 'What does ongoing support include?', a: 'All plans include platform updates, security patches, and email support. Custom support packages available based on your institution\'s requirements. Contact us for detailed support options.' },
   { cat: 'Pricing', q: 'Do you offer a pilot program?', a: 'Yes — we offer a free 14-day pilot with full platform access, no credit card required. This lets you test the platform with your team before making any commitment.' },
@@ -212,13 +212,13 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded focus:shadow-lg focus:text-blue-700 focus:font-semibold">Skip to main content</a>
+      <a href="#main-content" data-testid="home-skip-link" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded focus:shadow-lg focus:text-blue-700 focus:font-semibold">Skip to main content</a>
 
       {/* ── STICKY NAV ── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm" role="banner">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm" role="banner" data-testid="home-header">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            <Link to="/" className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" aria-label="ForgeCircle home">
+            <Link to="/" data-testid="home-nav-logo" className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" aria-label="ForgeCircle home">
               <img src="/Forgecircle logo.png" alt="ForgeCircle logo" className="h-16 w-auto object-contain" />
             </Link>
 
@@ -228,6 +228,7 @@ const HomePage = () => {
               <div className="relative" ref={prodRef}>
                 <button
                   onClick={() => setProductOpen(v => !v)}
+                  data-testid="home-nav-product-button"
                   className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   aria-expanded={productOpen}
                   aria-haspopup="true"
@@ -238,6 +239,7 @@ const HomePage = () => {
                   <div className="absolute top-full left-0 mt-1 w-52 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50" role="menu">
                     {[['#how-it-works','How it Works'],['#demo','Product Demo'],['#use-cases','Use Cases'],['#features','Features']].map(([href, label]) => (
                       <a key={href} href={href} role="menuitem" onClick={() => setProductOpen(false)}
+                        data-testid={`home-nav-product-${label.toLowerCase().replace(/\s+/g, '-')}`}
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-700 transition-colors focus-visible:outline-none focus-visible:bg-gray-50">
                         {label}
                       </a>
@@ -246,13 +248,13 @@ const HomePage = () => {
                 )}
               </div>
               {[['#features','Features'],['#pricing','Pricing'],['#blog','Resources']].map(([href, label]) => (
-                <a key={href} href={href} className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{label}</a>
+                <a key={href} href={href} data-testid={`home-nav-${label.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{label}</a>
               ))}
             </nav>
 
             <div className="hidden lg:flex items-center gap-3">
-              <Link to="/login" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">Sign In</Link>
-              <Link to="/register" className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">Get Started</Link>
+              <Link to="/login" data-testid="home-nav-sign-in" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">Sign In</Link>
+              <Link to="/register" data-testid="home-nav-get-started" className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">Get Started</Link>
             </div>
 
             {/* Mobile hamburger */}
@@ -261,6 +263,7 @@ const HomePage = () => {
               onClick={() => setMobileOpen(v => !v)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              data-testid="home-mobile-menu-button"
             >
               {mobileOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
             </button>
@@ -272,13 +275,14 @@ const HomePage = () => {
           <div ref={menuRef} className="lg:hidden border-t border-gray-200 bg-white px-4 pb-4 pt-2 space-y-1" role="dialog" aria-label="Mobile navigation">
             {[['#how-it-works','How it Works'],['#features','Features'],['#pricing','Pricing'],['#faq','FAQ'],['#blog','Resources']].map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMobileOpen(false)}
+                data-testid={`home-mobile-nav-${label.toLowerCase().replace(/\s+/g, '-')}`}
                 className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
                 {label}
               </a>
             ))}
             <div className="pt-3 flex flex-col gap-2 border-t border-gray-100">
-              <Link to="/login" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg">Sign In</Link>
-              <Link to="/register" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-xl text-center">Get Started Free</Link>
+              <Link to="/login" onClick={() => setMobileOpen(false)} data-testid="home-mobile-nav-sign-in" className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg">Sign In</Link>
+              <Link to="/register" onClick={() => setMobileOpen(false)} data-testid="home-mobile-nav-get-started" className="px-3 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-xl text-center">Get Started Free</Link>
             </div>
           </div>
         )}
@@ -291,7 +295,7 @@ const HomePage = () => {
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_#c9a227_0%,_transparent_60%)]" aria-hidden="true" />
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm font-medium text-blue-100 mb-6">
-              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" aria-hidden="true" /> Now powering alumni networks worldwide
+              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" aria-hidden="true" /> Now open for controlled pilot programs
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
               {PRODUCT_TAGLINE}
@@ -300,16 +304,16 @@ const HomePage = () => {
               The alumni engagement platform for institutions that think in decades. Connect alumni, power careers, enable giving — in one place.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Link to="/register" className="inline-flex items-center gap-2 bg-[#c9a227] hover:bg-yellow-500 text-gray-900 font-bold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900">
+              <Link to="/register" data-testid="home-hero-get-started" className="inline-flex items-center gap-2 bg-[#c9a227] hover:bg-yellow-500 text-gray-900 font-bold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900">
                 Get Started Free <ArrowRightIcon className="w-5 h-5" aria-hidden="true" />
               </Link>
-              <Link to="/contact" className="inline-flex items-center gap-2 border-2 border-white/40 hover:bg-white/10 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Link to="/contact" data-testid="home-hero-request-demo" className="inline-flex items-center gap-2 border-2 border-white/40 hover:bg-white/10 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 Request Demo
               </Link>
             </div>
             {/* Trust badges */}
             <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-blue-200">
-              {['Built for 15,000+ alumni', '8 integrated modules', 'Production-ready platform'].map(t => (
+              {['Built for pilot institutions', '8 integrated modules', 'Controlled pilot/demo-ready platform'].map(t => (
                 <span key={t} className="flex items-center gap-1.5"><CheckIcon className="w-4 h-4 text-green-400" aria-hidden="true" />{t}</span>
               ))}
             </div>
@@ -384,6 +388,7 @@ const HomePage = () => {
                 return (
                   <button key={t.id} role="tab" aria-selected={whoTab === t.id} aria-controls={`who-panel-${t.id}`}
                     onClick={() => setWhoTab(t.id)}
+                    data-testid={`home-who-tab-${t.id}`}
                     className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${whoTab === t.id ? 'bg-blue-700 text-white shadow' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" /> {t.label}
                   </button>
@@ -729,6 +734,7 @@ const HomePage = () => {
               {faqCategories.map(cat => (
                 <button key={cat} role="tab" aria-selected={faqCat === cat}
                   onClick={() => { setFaqCat(cat); setOpenFaq(null); }}
+                  data-testid={`home-faq-category-${cat.toLowerCase().replace(/\s+/g, '-')}`}
                   className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${faqCat === cat ? 'bg-blue-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                   {cat}
                 </button>
@@ -741,6 +747,7 @@ const HomePage = () => {
                     <button
                       onClick={() => setOpenFaq(openFaq === i ? null : i)}
                       aria-expanded={openFaq === i}
+                      data-testid={`home-faq-question-${faqCat.toLowerCase().replace(/\s+/g, '-')}-${i}`}
                       className="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset">
                       {faq.q}
                       <ChevronDownIcon className={`w-5 h-5 text-gray-400 shrink-0 ml-3 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -756,7 +763,7 @@ const HomePage = () => {
             </dl>
             <div className="mt-8 text-center">
               <p className="text-gray-500 text-sm mb-3">Still have questions?</p>
-              <Link to="/contact" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <Link to="/contact" data-testid="home-faq-chat-with-us" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 Chat with us
               </Link>
             </div>
@@ -791,10 +798,10 @@ const HomePage = () => {
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">Your Alumni Network Deserves a Platform That Scales.</h2>
             <p className="text-blue-100 text-base mb-8 max-w-xl mx-auto">Institutions worldwide are investing in their alumni. The platform is ready.</p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/contact" className="inline-flex items-center gap-2 bg-[#c9a227] hover:bg-yellow-500 text-gray-900 font-bold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900">
+              <Link to="/contact" data-testid="home-final-cta-request-demo" className="inline-flex items-center gap-2 bg-[#c9a227] hover:bg-yellow-500 text-gray-900 font-bold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900">
                 Request Demo
               </Link>
-              <Link to="/register" className="inline-flex items-center gap-2 border-2 border-white/40 hover:bg-white/10 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Link to="/register" data-testid="home-final-cta-get-started" className="inline-flex items-center gap-2 border-2 border-white/40 hover:bg-white/10 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 Get Started Free
               </Link>
             </div>
@@ -810,7 +817,7 @@ const HomePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-10">
             {/* Brand column */}
             <div className="lg:col-span-2">
-              <Link to="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded" aria-label="ForgeCircle home">
+              <Link to="/" data-testid="home-footer-logo" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded" aria-label="ForgeCircle home">
                 <img src="/Forgecircle logo.png" alt="ForgeCircle logo" className="h-12 w-auto object-contain mb-3" />
               </Link>
               <p className="text-sm text-gray-300 font-medium mb-1">Alumni Networks, Built to Last.</p>
@@ -820,8 +827,9 @@ const HomePage = () => {
               <form onSubmit={e => e.preventDefault()} className="flex gap-2">
                 <label htmlFor="footer-email" className="sr-only">Email address</label>
                 <input id="footer-email" type="email" placeholder="you@college.edu" required
+                  data-testid="home-footer-newsletter-input"
                   className="flex-1 bg-gray-800 border border-gray-700 text-white text-xs rounded-lg px-3 py-2 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <button type="submit" className="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Subscribe</button>
+                <button type="submit" data-testid="home-footer-subscribe-button" className="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Subscribe</button>
               </form>
               {/* Social */}
               <div className="flex gap-3 mt-5">
@@ -832,6 +840,7 @@ const HomePage = () => {
                 ].map(s => (
                   <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
                     aria-label={`ForgeCircle on ${s.label}`}
+                    data-testid={`home-footer-social-${s.label.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`}
                     className="w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center text-xs font-bold text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
                     {s.icon}
                   </a>
@@ -844,7 +853,7 @@ const HomePage = () => {
               <h3 className="text-white text-xs font-semibold uppercase tracking-widest mb-4">Product</h3>
               <ul className="space-y-2.5 text-sm">
                 {[['#features','Features'],['#how-it-works','How It Works'],['#pricing','Pricing']].map(([href, label]) => (
-                  <li key={href}><a href={href} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</a></li>
+                  <li key={href}><a href={href} data-testid={`home-footer-product-${label.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</a></li>
                 ))}
               </ul>
             </nav>
@@ -855,8 +864,8 @@ const HomePage = () => {
               <ul className="space-y-2.5 text-sm">
                 {[['/about','About Us'],['#blog','Blog'],['/contact','Contact'],['/contact','Careers']].map(([href, label]) => (
                   <li key={label}>
-                    {href.startsWith('/') ? <Link to={href} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</Link>
-                      : <a href={href} className="hover:text-white transition-colors">{label}</a>}
+                    {href.startsWith('/') ? <Link to={href} data-testid={`home-footer-company-${label.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</Link>
+                      : <a href={href} data-testid={`home-footer-company-${label.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-white transition-colors">{label}</a>}
                   </li>
                 ))}
               </ul>
@@ -867,7 +876,7 @@ const HomePage = () => {
               <h3 className="text-white text-xs font-semibold uppercase tracking-widest mb-4">Legal</h3>
               <ul className="space-y-2.5 text-sm">
                 {[['/privacy-policy','Privacy Policy'],['/terms-of-service','Terms of Service'],['/help','Help Center'],['/contact','Contact Support']].map(([href, label]) => (
-                  <li key={href}><Link to={href} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</Link></li>
+                  <li key={href}><Link to={href} data-testid={`home-footer-legal-${label.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">{label}</Link></li>
                 ))}
               </ul>
             </nav>

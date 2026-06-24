@@ -28,12 +28,12 @@ const PLANS = {
     period: '',
     description: 'For institutions. Contact us for a tailored plan.',
     features: [
-      'Custom branding',
+      'CSS branding (custom domain on roadmap)',
       'Admin analytics dashboard',
       'Bulk user imports',
       'Dedicated support',
-      'SSO integration',
-      'SLA guarantee',
+      'SSO-ready (requires Supabase Enterprise plan)',
+      'Uptime target (formal SLA on roadmap)',
     ],
   },
 };

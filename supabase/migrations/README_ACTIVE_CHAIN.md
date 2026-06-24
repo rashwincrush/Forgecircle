@@ -1,0 +1,59 @@
+# Active Migration Chain
+
+**Date:** 2026-06-22  
+**Source-of-truth DB:** `sjksibkuxvduuuvakwqx` (Alumni-Standalone)
+
+## Active Migration Files
+
+### Validated chain
+These migrations are validated and may run against a fresh local database.
+
+| Order | File | Purpose |
+|-------|------|---------|
+| 1 | `20241207_000000_baseline_schema.sql` | Baseline schema capture from production |
+| 2 | `20260622090026_p0b2_export_hardening.sql` | Export hardening — denial audit log + rate limiting |
+| 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
+
+### Proposed / pending staging review
+These files are present in the directory for review and diffing, but they are **not yet approved** as part of the active chain. They must be reviewed and applied against a confirmed staging/test database before being considered validated.
+
+| File | Purpose |
+|------|---------|
+| `20260624_210100_p0e1_storage_bucket_rls_active_chain.sql` | Storage bucket + RLS closure (awaiting staging confirmation) |
+| `20260624_210200_p0e3_feature_flag_backend_enforcement.sql` | Alumni Giving backend feature-flag enforcement (awaiting staging confirmation) |
+| `20260624_212800_p0f2_remaining_feature_flag_enforcement_proposal.sql` | Mentorship + placement offer creation feature-flag enforcement (awaiting staging confirmation) |
+| `20260624_213000_p0f2_placement_feature_flag_enforcement_expansion.sql` | **Expanded placement feature-flag enforcement for all 10 placement RPCs** (awaiting staging confirmation) |
+| `20260624_213000_p0f2_placement_feature_flag_enforcement_rollback.sql` | Rollback artifact for the expansion migration (recreates baseline versions) |
+
+> **Filename sort order:** `20241207_000000...` → `20260622090026...` → `20260623...` → `20260624...`. The active chain is intentionally ordered this way.
+>
+> To run a local reset **without** the proposed migrations, temporarily move them out of `supabase/migrations/` or use a targeted `psql` script.
+
+## Why Old Migrations Were Archived
+
+- Hundreds of legacy migrations were previously applied to production (`sjksibkuxvduuuvakwqx`) or superseded by the baseline schema capture.
+- Keeping them in `supabase/migrations/` caused confusion about which files were actually pending versus already applied.
+- To prevent accidental re-application, all legacy and superseded migrations were moved to `supabase/migrations_legacy_archived/`.
+
+## Local Reset / Fresh Database
+
+A local reset should use **only** the three validated migrations. Do not replay the legacy archive without a documented review. If the proposed `20260624` migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+
+```bash
+# Verify all files in the directory (proposed files will be visible)
+find supabase/migrations -maxdepth 1 -name "*.sql" -type f | sort
+
+# Local reset using only the validated chain (move proposed files aside first)
+mkdir -p supabase/migrations_proposed
+mv supabase/migrations/20260624_*.sql supabase/migrations_proposed/
+supabase db reset
+
+# Restore proposed files after review
+mv supabase/migrations_proposed/20260624_*.sql supabase/migrations/
+```
+
+## Important Rules
+
+- Do **not** replay legacy migrations from `supabase/migrations_legacy_archived/` without review.
+- Do **not** move additional migration files into this directory unless they are approved as part of the active chain.
+- The production database remains the source of truth; migrations are applied only when verified against it.

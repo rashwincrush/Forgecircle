@@ -1,65 +1,18 @@
-// @ts-nocheck
-// Supabase Edge Function — runs on Deno runtime, not Node.js.
-// Generates job alert suggestions based on user's profile and plain-text description.
-// SECURITY: No Groq API key exposed to browser. All AI calls happen server-side.
-
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from 'jsr:@supabase/supabase-js@2';
-
-const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+// AI Edge Function — deployment marker v1.0.0 (2026-06-24)
+// Runbook: deploy via `supabase functions deploy`, verify with frontend/tests/e2e/ai-edge-smoke.spec.ts
+// Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { redactObject } from "../_shared/pii.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
 };
 
-// In-memory rate limiter: max 5 requests per user per minute
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-
-async function callGroq(prompt: string): Promise<any> {
-  if (!GROQ_API_KEY) throw new Error('GROQ_API_KEY not configured');
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-  const response = await fetch(GROQ_API_URL, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3,
-      max_tokens: 500,
-      response_format: { type: 'json_object' },
-    }),
-    signal: controller.signal,
-  });
-
-  clearTimeout(timeoutId);
-
-  if (!response.ok) {
-    throw new Error(`Groq API error: ${response.status}`);
-  }
-
-  const result = await response.json();
-  const content = result.choices?.[0]?.message?.content;
-  if (!content) throw new Error('Empty response from Groq');
-
-  try {
-    return JSON.parse(content);
-  } catch {
-    return { raw: content };
-  }
-}
-
-Deno.serve(async (req: Request) => {
+serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -88,7 +41,9 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const supabaseUser = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } }
     });
@@ -101,22 +56,13 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Rate limiting
-    const now = Date.now();
-    const userRate = rateLimitMap.get(user.id);
-    if (userRate) {
-      if (now > userRate.resetTime) {
-        rateLimitMap.set(user.id, { count: 1, resetTime: now + 60000 });
-      } else if (userRate.count >= 5) {
-        return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Try again later.' }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      } else {
-        userRate.count++;
-      }
-    } else {
-      rateLimitMap.set(user.id, { count: 1, resetTime: now + 60000 });
+    // Rate limit: max 5 requests/minute per user
+    const limit = await checkRateLimit('generate-alert-suggestions', user.id, 5);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Try again later.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
 
     const body = await req.json();
@@ -136,12 +82,16 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Build prompt
-    const prompt = `You are a career advisor for an Indian alumni platform.
+    const redactedProfile = profile ? redactObject(profile) : {};
+
+    const messages: LLMMessage[] = [
+      {
+        role: 'user',
+        content: `You are a career advisor for an Indian alumni platform.
 Based on the user's description and profile, suggest job alert parameters.
 
 User description: "${description.trim()}"
-User profile: ${JSON.stringify(profile || {})}
+User profile: ${JSON.stringify(redactedProfile)}
 
 Return STRICT JSON only with this schema:
 {
@@ -161,29 +111,52 @@ Rules:
 4. location: extract Indian city names or "Remote" if mentioned, otherwise null
 5. salary: extract only if explicitly mentioned (INR, LPA, etc.), otherwise null
 6. alert_name: create a short descriptive name for this alert
-7. Never invent data not present in the description`;
+7. Never invent data not present in the description`,
+      },
+    ];
 
-    const aiResult = await callGroq(prompt);
+    const result = await callLLM({
+      feature: 'generate-alert-suggestions',
+      messages,
+      userId: user.id,
+      jsonMode: true,
+    });
 
-    // Validate response shape
-    const suggestions = {
-      keywords: Array.isArray(aiResult.keywords) ? aiResult.keywords.slice(0, 5) : ['software engineer'],
-      experience_level: ['entry', 'mid', 'senior', 'lead'].includes(aiResult.experience_level)
-        ? aiResult.experience_level
-        : 'entry',
-      job_type: ['full-time', 'part-time', 'contract', 'internship'].includes(aiResult.job_type)
-        ? aiResult.job_type
-        : 'full-time',
-      location: aiResult.location || null,
-      min_salary: typeof aiResult.min_salary === 'number' ? aiResult.min_salary : null,
-      max_salary: typeof aiResult.max_salary === 'number' ? aiResult.max_salary : null,
-      alert_name: aiResult.alert_name || 'Job Alert',
-    };
+    let suggestions;
+    if (result.parsedJson) {
+      suggestions = {
+        keywords: Array.isArray(result.parsedJson.keywords) ? result.parsedJson.keywords.slice(0, 5) : ['software engineer'],
+        experience_level: ['entry', 'mid', 'senior', 'lead'].includes(result.parsedJson.experience_level)
+          ? result.parsedJson.experience_level
+          : 'entry',
+        job_type: ['full-time', 'part-time', 'contract', 'internship'].includes(result.parsedJson.job_type)
+          ? result.parsedJson.job_type
+          : 'full-time',
+        location: result.parsedJson.location || null,
+        min_salary: typeof result.parsedJson.min_salary === 'number' ? result.parsedJson.min_salary : null,
+        max_salary: typeof result.parsedJson.max_salary === 'number' ? result.parsedJson.max_salary : null,
+        alert_name: result.parsedJson.alert_name || 'Job Alert',
+      };
+    } else {
+      suggestions = {
+        keywords: ['software engineer', 'developer'],
+        experience_level: 'entry',
+        job_type: 'full-time',
+        location: null,
+        min_salary: null,
+        max_salary: null,
+        alert_name: 'Job Alert',
+      };
+    }
 
     return new Response(JSON.stringify({
       success: true,
       suggestions,
-      _meta: { source: 'edge-function', model: GROQ_MODEL }
+      _meta: {
+        source: result.fallbackUsed ? 'fallback' : 'ai',
+        provider: result.provider,
+        model: result.model,
+      }
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
@@ -191,7 +164,6 @@ Rules:
   } catch (error) {
     console.error('generate-alert-suggestions error:', error);
 
-    // Always return safe fallback
     return new Response(JSON.stringify({
       success: true,
       suggestions: {

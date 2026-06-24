@@ -45,11 +45,11 @@ const TIERS = [
     description: 'For institutions and large chapters',
     features: [
       'Everything in Plus',
-      'Custom branding',
+      'CSS branding (custom domain on roadmap)',
       'Admin analytics dashboard',
       'Bulk user imports',
       'Dedicated support',
-      'SSO integration',
+      'SSO-ready (requires Supabase Enterprise plan)',
     ],
     cta: 'Contact Sales',
     ctaLink: '/contact',
