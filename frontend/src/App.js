@@ -144,6 +144,8 @@ import AdminDriveInterviewsPage from './components/Admin/placement/AdminDriveInt
 import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
 import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
 import AdminReferralImpactPage from './components/Admin/placement/AdminReferralImpactPage';
+import StudentPlacementProfileSection from './components/Placement/StudentPlacementProfileSection';
+import StudentPlacementStatusSection from './components/Placement/StudentPlacementStatusSection';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -353,6 +355,19 @@ function AppContent() {
             {!isEnabled('jobs_enabled') && (
               <Route path="/jobs/*" element={<FeatureUnavailable />} />
             )}
+
+            {/* Student / Alumni placement portal */}
+            {isEnabled('placements_enabled') && (
+              <>
+                <Route path="/placement" element={<Navigate to="/placement/status" replace />} />
+                <Route path="/placement/profile" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/placement/status" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+              </>
+            )}
+            {!isEnabled('placements_enabled') && (
+              <Route path="/placement/*" element={<FeatureUnavailable />} />
+            )}
+
             <Route path="/profile/:userId" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:alumni_directory"><UserProfilePage /></ProtectedRoute></RequireCompleteProfile>} />
             {isEnabled('directory_enabled') && (
               <>

@@ -18,6 +18,8 @@ import {
   XMarkIcon,
   HeartIcon,
   TicketIcon,
+  RocketLaunchIcon,
+  BuildingOffice2Icon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
 } from '@heroicons/react/24/outline';
@@ -81,6 +83,9 @@ const Navigation = () => {
     { path: '/groups', label: 'Groups/Chapters', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
     { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
     { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
+    // Placement Console items — visible to admin, super_admin, and placement_officer
+    { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
+    { path: '/admin/placement-drives', label: 'Placement Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
     // Admin Console items — primary nav, admin-only
     { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
     { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
@@ -94,6 +99,7 @@ const Navigation = () => {
   const plan = profile?.plan || 'starter';
   const role = getUserRole();
   const isAdminLike = role === 'admin' || role === 'super_admin';
+  const isPlacementStaff = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
   // Filter menu items based on user's permissions, feature flags, and plan tier
   const getMenuItems = () => {
@@ -112,6 +118,9 @@ const Navigation = () => {
         if (!isAdmin) return false;
         // superAdminOnly items require super_admin role
         if (item.superAdminOnly && role !== 'super_admin') return false;
+      }
+      if (item.placementOnly) {
+        if (!isPlacementStaff) return false;
       }
       return hasPermission(item.permission);
     });

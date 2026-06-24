@@ -13,7 +13,8 @@ import {
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   MinusIcon,
-  DocumentCheckIcon
+  DocumentCheckIcon,
+  BuildingOffice2Icon
 } from '@heroicons/react/24/outline';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
@@ -300,9 +301,17 @@ const AdminDashboard = ({ user }) => {
     },
   ];
 
+  const placementsEnabled = useFeatureFlag('placements_enabled');
+
   const quickActions = [
     { title: 'User Management', icon: UsersIcon, link: '/admin/users', color: 'bg-blue-500' },
     { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings?tab=content', color: 'bg-amber-500' },
+    ...(placementsEnabled
+      ? [
+          { title: 'Companies', icon: BuildingOffice2Icon, link: '/admin/companies', color: 'bg-emerald-500' },
+          { title: 'Placement Drives', icon: RocketLaunchIcon, link: '/admin/placement-drives', color: 'bg-purple-500' },
+        ]
+      : []),
   ];
 
   const getActionIcon = (type) => {
