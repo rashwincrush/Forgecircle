@@ -12,6 +12,10 @@ import * as path from 'path';
 const e2eEnvPath = path.resolve(__dirname, '.env.e2e.local');
 dotenv.config({ path: e2eEnvPath, override: false });
 
+// Load local env for the anon key used by the Supabase client in API tests
+const localEnvPath = path.resolve(__dirname, '.env.local');
+dotenv.config({ path: localEnvPath, override: false });
+
 const baseURL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 
 export default defineConfig({
