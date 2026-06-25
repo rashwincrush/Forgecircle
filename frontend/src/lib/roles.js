@@ -1,7 +1,7 @@
 // Single source of truth for app roles (JS runtime version)
 // If you migrate the app to TypeScript fully, you can use roles.ts; this JS file exists for bundlers not configured for TS.
 
-/** @typedef {'alumni'|'student'|'employer'|'admin'|'super_admin'} AppRole */
+/** @typedef {'alumni'|'student'|'employer'|'admin'|'super_admin'|'placement_officer'} AppRole */
 
 /** @type {Record<AppRole, string>} */
 export const ROLE_LABELS = {
@@ -10,6 +10,7 @@ export const ROLE_LABELS = {
   employer: 'Employer',
   admin: 'Admin',
   super_admin: 'Super Admin',
+  placement_officer: 'Placement Officer',
 };
 
 /** @type {Array<{label:string, value:AppRole}>} */
@@ -19,6 +20,8 @@ export const ROLE_OPTIONS = [
   { label: 'Employer', value: 'employer' },
   { label: 'Admin', value: 'admin' },
   { label: 'Super Admin', value: 'super_admin' },
+  // placement_officer is invite-only; explicitly excluded from public registration dropdowns
+  { label: 'Placement Officer', value: 'placement_officer' },
 ];
 
 /**
@@ -33,4 +36,10 @@ export const isAdminLike = (r) => r === 'admin' || r === 'super_admin';
  */
 export const isRole = (v) =>
   typeof v === 'string' &&
-  ['alumni', 'student', 'employer', 'admin', 'super_admin'].includes(v);
+  ['alumni', 'student', 'employer', 'admin', 'super_admin', 'placement_officer'].includes(v);
+
+/**
+ * Check if a role is a placement staff role (admin, super_admin, or placement_officer).
+ */
+export const isPlacementStaff = (role) =>
+  role === 'admin' || role === 'super_admin' || role === 'placement_officer';
