@@ -451,9 +451,49 @@ Updated status:
 7. Run production browser smoke checklist.
 8. Update this report with smoke results and set final verdict.
 
+## Vercel Re-Check After Claimed Access Fix — 2026-06-25
+
+### Re-Check Trigger
+
+- Added an empty commit `5807944` to force a fresh Vercel Git deployment check on PR #3.
+- Pushed to `fix-placement-lifecycle-e2e-closure-2026-06-24`.
+
+### Re-Check Result
+
+- **Vercel status context:** Still `FAILURE`.
+- **Failure link:** `https://vercel.com/teams/invite?...&teamId=team_Jc7moO8Yieus7rqyHHb9CB1y&teamName=ForgeAsh-free` (same team-invite error as before).
+- **GitHub Actions checks:** E2E Smoke Tests (P0) ✅, Smoke Test ✅, other performance/E2E checks skipped.
+- **Vercel Preview Comments:** ✅
+- **Conclusion:** Vercel team/repo access is **not yet resolved** for the GitHub-linked integration. The Git integration is still trying to deploy to team `ForgeAsh-free` (`team_Jc7moO8Yieus7rqyHHb9CB1y`) and failing because the linked GitHub user (`rashwincrush`) cannot access that team/project.
+
+### Updated Final Verdict
+
+`PLACEMENT_FRONTEND_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` — **NOT YET ACHIEVED**
+
+Updated status:
+- Backend/API: `PLACEMENT_PRODUCTION_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` ✅
+- Frontend code fix: `READY` ✅
+- Frontend build: `PASSED` ✅
+- Frontend deploy: `BLOCKED` ⚠️ (Vercel Git integration still requires team access/invite for `ForgeAsh-free`)
+- Smoke account rotation: `PENDING` ⏸️
+- Production browser smoke: `PENDING` ⏸️
+
+### Updated Recommended Next Steps
+
+1. Verify which Vercel team/project the GitHub repo `forgeashtechnologies-wq/Alumni-Standalone` is linked to in the Vercel dashboard.
+2. Ensure the linked user/account has access to that team/project, or re-link the repo to the correct Vercel project (likely the one serving `https://circle.forgeash.in`).
+3. Re-run the Vercel Git deployment check on PR #3 after the access fix.
+4. Merge PR #3 to `main` once Vercel builds successfully.
+5. Confirm `https://circle.forgeash.in` is live and the deployed bundle contains `placement_officer`.
+6. Confirm production frontend env points to `https://sjksibkuxvduuuvakwqx.supabase.co`.
+7. Rotate smoke-test account passwords via Supabase Auth.
+8. Run production browser smoke checklist.
+9. Update this report with smoke results and set final verdict.
+
 ### Notes
 
 - No Supabase migrations were run.
 - No production DB mutations were made.
 - No Vercel CLI `--prod` deployment was used.
 - No secrets were printed in this report.
+- An empty commit (`5807944`) was added solely to re-trigger the Vercel Git check and can be dropped or squashed before final merge if desired.
