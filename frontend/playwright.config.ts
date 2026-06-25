@@ -19,7 +19,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: 'line',
-  globalSetup: require.resolve('./tests/e2e/mentorship/global-setup.ts'),
+  globalSetup: require.resolve('./tests/e2e/global-setup.ts'),
   webServer: !process.env.PRODUCTION_E2E_BASE_URL
     ? {
         command: 'npm run start',

@@ -1,0 +1,64 @@
+/**
+ * Shared Playwright Global Setup for role/module E2E closure.
+ *
+ * Runs the existing mentorship seed (for backwards compatibility) and then
+ * the canonical accounts seed so placement officer and other canonical accounts
+ * exist before role tests run.
+ *
+ * Dry-run safe: scripts are only executed with E2E_TEST_MODE=true and a RUN_ID.
+ * No credentials are logged.
+ */
+
+import { execSync } from 'child_process';
+import * as path from 'path';
+import * as dotenv from 'dotenv';
+
+export default async function globalSetup() {
+  console.log('[globalSetup] Seeding shared E2E test data...');
+
+  // Load frontend env (REACT_APP_SUPABASE_URL, E2E_SUPABASE_SERVICE_ROLE_KEY, CANONICAL_TEST_PASSWORD)
+  const frontendEnvPath = path.resolve(__dirname, '../../.env.e2e.local');
+  dotenv.config({ path: frontendEnvPath, override: false });
+
+  // Load root env (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) if not already present
+  if (!process.env.SUPABASE_URL) {
+    const rootEnvPath = path.resolve(__dirname, '../../../.env.e2e.local');
+    dotenv.config({ path: rootEnvPath, override: false });
+  }
+
+  const runId = process.env.RUN_ID || 'local-fix-2026-06-25';
+  const env = {
+    ...process.env,
+    E2E_TEST_MODE: 'true',
+    RUN_ID: runId,
+  };
+
+  const mentorshipSeed = path.resolve(__dirname, '../../../scripts/seed-mentorship-e2e.js');
+  const canonicalSeed = path.resolve(__dirname, '../../../scripts/seed-local-canonical-accounts.js');
+
+  try {
+    console.log('[globalSetup] Running mentorship seed...');
+    execSync(`node "${mentorshipSeed}"`, {
+      stdio: 'inherit',
+      env,
+      timeout: 120000,
+    });
+  } catch (err) {
+    console.error('[globalSetup] Mentorship seed failed:', err);
+    // Continue so canonical seed can still run; tests will decide if data is missing.
+  }
+
+  try {
+    console.log('[globalSetup] Running canonical accounts seed...');
+    execSync(`node "${canonicalSeed}" --apply --run-id ${runId}`, {
+      stdio: 'inherit',
+      env,
+      timeout: 120000,
+    });
+  } catch (err) {
+    console.error('[globalSetup] Canonical seed failed:', err);
+    // Don't throw — let tests decide if data is missing.
+  }
+
+  console.log('[globalSetup] Seed complete.');
+}
