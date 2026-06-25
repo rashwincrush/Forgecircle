@@ -300,7 +300,7 @@ If rollback is required:
 4. Rebuild and redeploy frontend to Vercel.
 
 **After frontend fix:**
-1. Log in as `placement.officer.smoke.test@forgecircle.in` (password: `SmokeTest123!`).
+1. Log in as `placement.officer.smoke.test@forgecircle.in` (password: `[REDACTED_PASSWORD]`).
 2. Verify placement officer sees AdminDashboard.
 3. Verify `/admin/companies` and `/admin/placement-drives` load.
 4. Verify placement officer is redirected from unrelated admin routes (`/admin/users`, `/admin/settings`, `/admin/analytics`).

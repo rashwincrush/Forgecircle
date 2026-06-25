@@ -45,7 +45,7 @@
 
 ```bash
 supabase db reset
-E2E_SUPABASE_SERVICE_ROLE_KEY=... E2E_TEST_MODE=true node scripts/seed-local-canonical-accounts.js --apply --run-id placement-lifecycle-2026-06-24
+E2E_SUPABASE_SERVICE_ROLE_KEY=[REDACTED_SERVICE_ROLE_KEY] E2E_TEST_MODE=true node scripts/seed-local-canonical-accounts.js --apply --run-id placement-lifecycle-2026-06-24
 npx playwright test --config=playwright.placement-smoke.config.ts tests/e2e/placement-lifecycle-closure.spec.ts
 # => 4 passed
 
