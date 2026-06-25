@@ -502,6 +502,45 @@ Updated status:
 8. Run production browser smoke checklist.
 9. Update this report with smoke results and set final verdict.
 
+## Vercel Re-Check After Manual Team/Project Access Fix — 2026-06-25
+
+### Third Re-Check Trigger
+
+- Pushed report update commit `f8c649c` to re-trigger the Vercel Git check after the manual access fix.
+
+### Third Re-Check Result
+
+- **Vercel status context:** `FAILURE`.
+- **Failure link:** `https://vercel.com/teams/invite?commitId=f8c649cdd2ebaecfbfeab2396c94dab7fcebb803&...&teamId=team_Jc7moO8Yieus7rqyHHb9CB1y&teamName=ForgeAsh-free`
+- **GitHub checks message:** `Git author rashwincrush must have access to the project on Vercel to create deployments.`
+- **GitHub Actions checks:** E2E Smoke Tests (P0) ✅, Smoke Test ✅, other performance/E2E checks skipped.
+- **Vercel Preview Comments:** ✅
+- **Conclusion:** Team/project access is still **not fully resolved**. The Vercel Git integration requires the commit author (`rashwincrush`) to be a member of the `forge-ash-free/alumni-standalone` project on Vercel. The manual fix may have updated the team, but the specific GitHub user attached to the integration still lacks project access.
+
+### Updated Final Verdict
+
+`PLACEMENT_FRONTEND_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` — **NOT YET ACHIEVED**
+
+Updated status:
+- Backend/API: `PLACEMENT_PRODUCTION_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` ✅
+- Frontend code fix: `READY` ✅
+- Frontend build: `PASSED` ✅
+- Frontend deploy: `BLOCKED` ⚠️ (Vercel Git integration requires Git author `rashwincrush` to have access to `forge-ash-free/alumni-standalone`)
+- Smoke account rotation: `PENDING` ⏸️
+- Production browser smoke: `PENDING` ⏸️
+
+### Updated Recommended Next Steps
+
+1. In the Vercel dashboard for `forge-ash-free/alumni-standalone`, add the GitHub user `rashwincrush` as a project member (or ensure the GitHub integration is connected to a user/account that has project access).
+2. Alternatively, re-link the Vercel Git integration to a project where the commit author already has access (e.g., the AMET team project linked locally, if that is the one serving `https://circle.forgeash.in`).
+3. Re-run the Vercel Git deployment check on PR #3.
+4. Merge PR #3 to `main` once Vercel builds successfully.
+5. Confirm `https://circle.forgeash.in` is live and the deployed bundle contains `placement_officer`.
+6. Confirm production frontend env points to `https://sjksibkuxvduuuvakwqx.supabase.co`.
+7. Rotate smoke-test account passwords via Supabase Auth.
+8. Run production browser smoke checklist.
+9. Update this report with smoke results and set final verdict.
+
 ### Notes
 
 - No Supabase migrations were run.
