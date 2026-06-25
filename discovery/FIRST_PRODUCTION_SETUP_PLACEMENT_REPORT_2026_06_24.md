@@ -453,18 +453,30 @@ Updated status:
 
 ## Vercel Re-Check After Claimed Access Fix — 2026-06-25
 
-### Re-Check Trigger
+### First Re-Check Trigger
 
 - Added an empty commit `5807944` to force a fresh Vercel Git deployment check on PR #3.
 - Pushed to `fix-placement-lifecycle-e2e-closure-2026-06-24`.
 
-### Re-Check Result
+### First Re-Check Result
 
-- **Vercel status context:** Still `FAILURE`.
-- **Failure link:** `https://vercel.com/teams/invite?...&teamId=team_Jc7moO8Yieus7rqyHHb9CB1y&teamName=ForgeAsh-free` (same team-invite error as before).
+- **Vercel status context:** `FAILURE`.
+- **Failure link:** `https://vercel.com/teams/invite?...&teamId=team_Jc7moO8Yieus7rqyHHb9CB1y&teamName=ForgeAsh-free` (team-invite error).
+- **Conclusion:** Vercel team/repo access was **not yet resolved** for the GitHub-linked integration.
+
+### Second Re-Check Trigger
+
+- Pushed a report update commit `3139abe` to re-trigger the Vercel Git check after the claimed access fix.
+
+### Second Re-Check Result
+
+- **Vercel status context:** `FAILURE`.
+- **Failure link:** `https://vercel.com/forge-ash-free/alumni-standalone/FP4NoK5ZD6vs26v4nAwxsGFoySxu`
+- **Team-invite error:** Gone. The integration is now reaching a real project (`forge-ash-free/alumni-standalone`).
+- **Deployment status:** `Deployment was blocked` (per GitHub checks output).
 - **GitHub Actions checks:** E2E Smoke Tests (P0) ✅, Smoke Test ✅, other performance/E2E checks skipped.
 - **Vercel Preview Comments:** ✅
-- **Conclusion:** Vercel team/repo access is **not yet resolved** for the GitHub-linked integration. The Git integration is still trying to deploy to team `ForgeAsh-free` (`team_Jc7moO8Yieus7rqyHHb9CB1y`) and failing because the linked GitHub user (`rashwincrush`) cannot access that team/project.
+- **Conclusion:** Team access is resolved, but Vercel is now actively blocking the deployment for an unknown reason. The project `forge-ash-free/alumni-standalone` may be misconfigured, have a missing environment variable, or have a deployment protection/block policy. The Vercel CLI context is `amet`, so the dashboard for `forge-ash-free` cannot be inspected from this session.
 
 ### Updated Final Verdict
 
@@ -474,15 +486,15 @@ Updated status:
 - Backend/API: `PLACEMENT_PRODUCTION_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` ✅
 - Frontend code fix: `READY` ✅
 - Frontend build: `PASSED` ✅
-- Frontend deploy: `BLOCKED` ⚠️ (Vercel Git integration still requires team access/invite for `ForgeAsh-free`)
+- Frontend deploy: `BLOCKED` ⚠️ (Vercel deployment was blocked for project `forge-ash-free/alumni-standalone`)
 - Smoke account rotation: `PENDING` ⏸️
 - Production browser smoke: `PENDING` ⏸️
 
 ### Updated Recommended Next Steps
 
-1. Verify which Vercel team/project the GitHub repo `forgeashtechnologies-wq/Alumni-Standalone` is linked to in the Vercel dashboard.
-2. Ensure the linked user/account has access to that team/project, or re-link the repo to the correct Vercel project (likely the one serving `https://circle.forgeash.in`).
-3. Re-run the Vercel Git deployment check on PR #3 after the access fix.
+1. Open the Vercel dashboard for `https://vercel.com/forge-ash-free/alumni-standalone/FP4NoK5ZD6vs26v4nAwxsGFoySxu` and read the exact block/error message.
+2. Fix the underlying Vercel deployment blocker (e.g., missing env vars, build settings, deployment protection, or project ownership).
+3. Re-run the Vercel Git deployment check on PR #3.
 4. Merge PR #3 to `main` once Vercel builds successfully.
 5. Confirm `https://circle.forgeash.in` is live and the deployed bundle contains `placement_officer`.
 6. Confirm production frontend env points to `https://sjksibkuxvduuuvakwqx.supabase.co`.
@@ -496,4 +508,3 @@ Updated status:
 - No production DB mutations were made.
 - No Vercel CLI `--prod` deployment was used.
 - No secrets were printed in this report.
-- An empty commit (`5807944`) was added solely to re-trigger the Vercel Git check and can be dropped or squashed before final merge if desired.
