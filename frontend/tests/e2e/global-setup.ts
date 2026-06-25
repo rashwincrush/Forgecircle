@@ -27,10 +27,19 @@ export default async function globalSetup() {
   }
 
   const runId = process.env.RUN_ID || 'local-fix-2026-06-25';
+
+  // Ensure the canonical seed uses the same service-role key as the mentorship seed
+  // when both envs are loaded, because the frontend env key may target a different project.
+  const effectiveServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
+
   const env = {
     ...process.env,
     E2E_TEST_MODE: 'true',
     RUN_ID: runId,
+    ...(effectiveServiceRoleKey && {
+      SUPABASE_SERVICE_ROLE_KEY: effectiveServiceRoleKey,
+      E2E_SUPABASE_SERVICE_ROLE_KEY: effectiveServiceRoleKey,
+    }),
   };
 
   const mentorshipSeed = path.resolve(__dirname, '../../../scripts/seed-mentorship-e2e.js');
