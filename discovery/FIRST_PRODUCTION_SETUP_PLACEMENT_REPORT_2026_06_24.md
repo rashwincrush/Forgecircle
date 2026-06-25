@@ -541,6 +541,46 @@ Updated status:
 8. Run production browser smoke checklist.
 9. Update this report with smoke results and set final verdict.
 
+## Vercel Re-Check After Git Author Access Fix — 2026-06-25
+
+### Fourth Re-Check Trigger
+
+- Pushed empty commit `690b0c3` to re-trigger the Vercel Git check after the user confirmed `rashwincrush` has project access.
+
+### Fourth Re-Check Result
+
+- **Vercel status context:** `FAILURE`.
+- **Failure link:** `https://vercel.com/forge-ash-free/alumni-standalone/7E7QSbPUYR6JqmuRmaFEbCiPasqH`
+- **Git author access error:** Gone. The message no longer says `Git author rashwincrush must have access...`.
+- **Deployment status:** `Deployment was blocked` (per GitHub checks output).
+- **GitHub Actions checks:** E2E Smoke Tests (P0) ✅, Smoke Test ✅, other performance/E2E checks skipped.
+- **Vercel Preview Comments:** ✅
+- **Conclusion:** Git author access is resolved, but Vercel is actively blocking the deployment for a different reason. The dashboard must be checked to see the exact block (e.g., missing environment variables, build settings, deployment protection, quota, or billing). The Vercel CLI session only has access to the `amet` team, so the `forge-ash-free` dashboard cannot be inspected from this session.
+
+### Updated Final Verdict
+
+`PLACEMENT_FRONTEND_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` — **NOT YET ACHIEVED**
+
+Updated status:
+- Backend/API: `PLACEMENT_PRODUCTION_AUTH_SMOKE_PASSED_WITH_LIMITATIONS` ✅
+- Frontend code fix: `READY` ✅
+- Frontend build: `PASSED` ✅
+- Frontend deploy: `BLOCKED` ⚠️ (Vercel deployment was blocked for project `forge-ash-free/alumni-standalone` after author access was resolved)
+- Smoke account rotation: `PENDING` ⏸️
+- Production browser smoke: `PENDING` ⏸️
+
+### Updated Recommended Next Steps
+
+1. Open the Vercel dashboard for `https://vercel.com/forge-ash-free/alumni-standalone/7E7QSbPUYR6JqmuRmaFEbCiPasqH` and read the exact block/error message.
+2. Fix the underlying Vercel deployment blocker (e.g., missing env vars, build settings, deployment protection, quota, or billing).
+3. Re-run the Vercel Git deployment check on PR #3.
+4. Merge PR #3 to `main` once Vercel builds successfully.
+5. Confirm `https://circle.forgeash.in` is live and the deployed bundle contains `placement_officer`.
+6. Confirm production frontend env points to `https://sjksibkuxvduuuvakwqx.supabase.co`.
+7. Rotate smoke-test account passwords via Supabase Auth.
+8. Run production browser smoke checklist.
+9. Update this report with smoke results and set final verdict.
+
 ### Notes
 
 - No Supabase migrations were run.
