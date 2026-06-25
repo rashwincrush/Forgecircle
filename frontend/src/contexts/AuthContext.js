@@ -370,52 +370,67 @@ export const AuthProvider = ({ children }) => {
         }
       }
     } catch (error) {
-      logger.error('Error fetching profile:', error);
-      // Fallback: attempt to create a minimal profile row for the current user
-      try {
-        const { data: authData } = await supabase.auth.getUser();
-        const u = authData?.user;
-        if (u?.id === userId) {
-          const md = u.user_metadata || {};
-          const seed = {
-            id: u.id,
-            email: u.email,
-            first_name: md.first_name || null,
-            last_name: md.last_name || null,
-            location: md.location || null,
-            avatar_url: md.avatar_url || md.avatar || null,
-            created_at: new Date().toISOString(),
-          };
-          const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
-          const safePayload = pickSafeProfileFields(sanitized);
-          const { data: created } = await supabase
-            .from('profiles')
-            .upsert(safePayload)
-            .select()
-            .maybeSingle();
-          if (created) {
-            logger.log('Created minimal profile after fetch error');
-            setProfile(created);
-            const approvalStatus =
-              created?.approval_status ||
-              created?.alumni_verification_status ||
-              (created?.is_approved ? 'approved' : 'pending');
-            setApprovalFlags({
-              approvalStatus: approvalStatus || null,
-              isFullyApproved: approvalStatus === 'approved',
-            });
+      // Aborted fetch promises (page unload/navigation) surface as TypeError / "Failed to fetch".
+      // Treat them as transient warnings rather than critical errors, and skip the seed fallback.
+      const errorMessage = String(error?.message || error || '').toLowerCase();
+      const isAbortLike =
+        error instanceof TypeError ||
+        errorMessage.includes('failed to fetch') ||
+        errorMessage.includes('abort') ||
+        errorMessage.includes('networkerror');
+
+      if (isAbortLike) {
+        logger.warn('Profile fetch aborted or transient network error, skipping seed fallback:', error?.message || error);
+        setProfile(null);
+        setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
+      } else {
+        logger.error('Error fetching profile:', error);
+        // Fallback: attempt to create a minimal profile row for the current user
+        try {
+          const { data: authData } = await supabase.auth.getUser();
+          const u = authData?.user;
+          if (u?.id === userId) {
+            const md = u.user_metadata || {};
+            const seed = {
+              id: u.id,
+              email: u.email,
+              first_name: md.first_name || null,
+              last_name: md.last_name || null,
+              location: md.location || null,
+              avatar_url: md.avatar_url || md.avatar || null,
+              created_at: new Date().toISOString(),
+            };
+            const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
+            const safePayload = pickSafeProfileFields(sanitized);
+            const { data: created } = await supabase
+              .from('profiles')
+              .upsert(safePayload)
+              .select()
+              .maybeSingle();
+            if (created) {
+              logger.log('Created minimal profile after fetch error');
+              setProfile(created);
+              const approvalStatus =
+                created?.approval_status ||
+                created?.alumni_verification_status ||
+                (created?.is_approved ? 'approved' : 'pending');
+              setApprovalFlags({
+                approvalStatus: approvalStatus || null,
+                isFullyApproved: approvalStatus === 'approved',
+              });
+            } else {
+              setProfile(null);
+              setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
+            }
           } else {
             setProfile(null);
             setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
           }
-        } else {
+        } catch (seedErr) {
+          logger.warn('Profile seed after error failed:', seedErr);
           setProfile(null);
           setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
         }
-      } catch (seedErr) {
-        logger.warn('Profile seed after error failed:', seedErr);
-        setProfile(null);
-        setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
       }
     } finally {
       // Clear auth operation flag to allow subsequent operations

@@ -36,7 +36,7 @@ async function rpc(client: any, name: string, args: any = {}) {
 function isAuthError(error: any) {
   if (!error) return false;
   const msg = error.message || '';
-  return /admin access required|not authorized|permission denied|not allowed|must be|forbidden|admin only/i.test(msg);
+  return /admin access required|not authorized|permission denied|not allowed|must be|forbidden|admin only|only alumni and students|employers cannot access|cannot access groups/i.test(msg);
 }
 
 test.describe('Whole-App API Black-Box Validation', () => {
@@ -63,9 +63,8 @@ test.describe('Whole-App API Black-Box Validation', () => {
     const env = getEnv();
     const { client } = await signIn(CANONICAL_ACCOUNTS.alumniAdmin.email, env.password, env.url, env.key);
     expect((await rpc(client, 'fc_is_admin')).data).toBe(true);
-    // Note: the backend fc_is_super_admin() is implemented as is_site_admin(), which returns true for
-    // both admin and super_admin. The test documents this rather than treating it as a failure.
-    expect((await rpc(client, 'fc_is_super_admin')).data).toBe(true);
+    // After P1 fix, fc_is_super_admin() should be true only for super_admin, not admin.
+    expect((await rpc(client, 'fc_is_super_admin')).data).toBe(false);
     expect((await rpc(client, 'fc_is_placement_staff')).data).toBe(true);
   });
 
@@ -147,13 +146,12 @@ test.describe('Whole-App API Black-Box Validation', () => {
     expect(isAuthError(req.error)).toBe(false);
   });
 
-  test('employer mentorship RPC is not role-gated at backend (documented gap)', async () => {
+  test('employer is blocked from mentorship_request_create', async () => {
     const env = getEnv();
     const { client } = await signIn(CANONICAL_ACCOUNTS.employer.email, env.password, env.url, env.key);
     const { error } = await rpc(client, 'mentorship_request_create', { p_mentor_id: '00000000-0000-0000-0000-000000000000', p_message: 'test', p_goals: 'test' });
-    // The backend does not reject the employer; it only fails because the mentor is invalid.
-    // The frontend blocks access via route guards, but the RPC lacks role enforcement.
-    expect(isAuthError(error)).toBe(false);
+    expect(error).toBeTruthy();
+    expect(isAuthError(error)).toBe(true);
   });
 
   test('admin can call mentor management RPCs', async () => {
@@ -189,14 +187,13 @@ test.describe('Whole-App API Black-Box Validation', () => {
     expect(Array.isArray(list.data)).toBe(true);
   });
 
-  test('employer groups RPC is not role-gated at backend (documented gap)', async () => {
+  test('employer is blocked from list_groups_for_current_user', async () => {
     const env = getEnv();
     const { client } = await signIn(CANONICAL_ACCOUNTS.employer.email, env.password, env.url, env.key);
     const { data, error } = await rpc(client, 'list_groups_for_current_user');
-    // The backend returns an empty list rather than rejecting the employer. Route guards block UI
-    // access, but the RPC itself is not enforcing the role restriction.
-    expect(error).toBeNull();
-    expect(Array.isArray(data)).toBe(true);
+    expect(error).toBeTruthy();
+    expect(isAuthError(error)).toBe(true);
+    expect(data).toBeNull();
   });
 
   // --- Alumni Giving RPCs ---
@@ -224,16 +221,24 @@ test.describe('Whole-App API Black-Box Validation', () => {
     expect(Array.isArray(queue.data)).toBe(true);
   });
 
-  test('student and employer alumni giving RPCs are not role-gated at backend (documented gap)', async () => {
+  test('student and employer only see role-allowed alumni giving items', async () => {
     const env = getEnv();
     const { client: student } = await signIn(CANONICAL_ACCOUNTS.student.email, env.password, env.url, env.key);
     const { client: employer } = await signIn(CANONICAL_ACCOUNTS.employer.email, env.password, env.url, env.key);
-    // The backend returns empty lists rather than rejecting student/employer. The UI route guards
-    // block access, but the RPC itself is not enforcing the role restriction.
-    for (const roleClient of [student, employer]) {
-      const { data, error } = await rpc(roleClient, 'list_active_alumni_giving_items_with_stats');
+
+    const cases = [
+      { client: student, flag: 'allow_students' },
+      { client: employer, flag: 'allow_employers' },
+    ];
+
+    for (const { client, flag } of cases) {
+      const { data, error } = await rpc(client, 'list_active_alumni_giving_items_with_stats');
       expect(error).toBeNull();
       expect(Array.isArray(data)).toBe(true);
+      // If any items are returned, each must explicitly allow the caller's role.
+      for (const item of data) {
+        expect(item[flag]).toBe(true);
+      }
     }
   });
 

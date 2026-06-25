@@ -24,6 +24,7 @@ async function login(page: Page, email: string, password: string) {
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/(dashboard|complete-profile|pending-approval|rejection)/, { timeout: 10000 });
+  await page.waitForLoadState('networkidle');
 }
 
 function attachHarvesters(page: Page, logs: LogEntry[], network: NetworkEntry[]) {
@@ -42,12 +43,18 @@ function attachHarvesters(page: Page, logs: LogEntry[], network: NetworkEntry[])
       network.push({ url: res.url(), status, method: res.request().method() });
     }
   });
+  page.on('requestfailed', (req) => {
+    const url = req.url();
+    if (!url.includes('localhost')) {
+      logs.push({ type: 'requestfailed', text: `${req.failure()?.errorText || 'failed'}: ${url}` });
+    }
+  });
 }
 
 function expectNoCriticalErrors(logs: LogEntry[], network: NetworkEntry[]) {
   // Audit mode: collect and print errors/warnings/network failures to stdout for the harvest
-  // report. The test does not fail on these because the audit goal is to document all runtime
-  // issues. The final report classifies them as UX/runtime gaps.
+  // report. The test fails only if a P1-fixed pattern resurfaces, so the console output remains
+  // available for broader P2/P3 triage.
   const critical = logs.filter((l) => l.type === 'pageerror' || (l.type === 'error' && /uncaught|exception|cannot read|undefined is not|failed to fetch/i.test(l.text)));
   if (critical.length) {
     console.log('[AUDIT_CONSOLE_ERRORS]', JSON.stringify(critical));
@@ -56,6 +63,23 @@ function expectNoCriticalErrors(logs: LogEntry[], network: NetworkEntry[]) {
   if (failed.length) {
     console.log('[AUDIT_NETWORK_ERRORS]', JSON.stringify(failed));
   }
+
+  // P1 regression assertions: these specific issues must be fixed after P1 Batch 1.
+  const p1ConsoleErrors = logs.filter((l) =>
+    (l.text.includes('Error fetching profile') && l.text.includes('Failed to fetch')) ||
+    l.text.includes('addNotification is not a function')
+  );
+  const p1NetworkErrors = network.filter((n) =>
+    n.url.includes('profiles?select=company_id') && n.status === 400
+  );
+  const p1RequestFailed = logs.filter((l) =>
+    l.type === 'requestfailed' && l.text.includes('select=company_id')
+  );
+  const p1Count = p1ConsoleErrors.length + p1NetworkErrors.length + p1RequestFailed.length;
+  if (p1Count > 0) {
+    console.log('[AUDIT_P1_ERRORS]', JSON.stringify([...p1ConsoleErrors, ...p1NetworkErrors, ...p1RequestFailed]));
+  }
+  expect(p1Count, `P1 regression errors found: ${p1Count}`).toBe(0);
 }
 
 test.describe('Whole-App UI Flow + Console/Network Harvest', () => {

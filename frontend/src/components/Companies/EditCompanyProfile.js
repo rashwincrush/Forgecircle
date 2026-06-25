@@ -18,27 +18,25 @@ const EditCompanyProfileContent = ({ user }) => {
   });
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
-  const { addNotification } = useNotification();
+  const { showSuccess, showError } = useNotification();
 
   const fetchCompanyProfile = useCallback(async () => {
     if (!user) return;
 
     try {
       setLoading(true);
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('company_id')
-        .eq('id', user.id)
-        .single();
-
-      if (profileError || !profile.company_id) {
+      // The existing SECURITY DEFINER RPC ensures the employer has a company row and returns its
+      // id, avoiding the recursive RLS policy on company_team_members that otherwise causes a 500.
+      const { data: companyId, error: ensureError } = await supabase.rpc('ensure_employer_company');
+      if (ensureError) throw ensureError;
+      if (!companyId) {
         throw new Error('No company associated with this account.');
       }
 
       const { data: companyData, error: companyError } = await supabase
         .from('companies')
         .select('*')
-        .eq('id', profile.company_id)
+        .eq('id', companyId)
         .single();
 
       if (companyError) throw companyError;
@@ -54,11 +52,11 @@ const EditCompanyProfileContent = ({ user }) => {
       });
       setLogoPreview(companyData.logo_url);
     } catch (error) {
-      addNotification(error.message, 'error');
+      showError(error.message);
     } finally {
       setLoading(false);
     }
-  }, [user, addNotification]);
+  }, [user, showError]);
 
   useEffect(() => {
     fetchCompanyProfile();
@@ -76,11 +74,11 @@ const EditCompanyProfileContent = ({ user }) => {
       const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
       const MAX = 2 * 1024 * 1024; // 2MB
       if (!ACCEPT.includes(file.type)) {
-        addNotification('Please upload a JPG, PNG, or WebP image.', 'error');
+        showError('Please upload a JPG, PNG, or WebP image.');
         return;
       }
       if (file.size > MAX) {
-        addNotification('Logo image must be 2 MB or smaller.', 'error');
+        showError('Logo image must be 2 MB or smaller.');
         return;
       }
 
@@ -122,10 +120,10 @@ const EditCompanyProfileContent = ({ user }) => {
 
       if (updateError) throw updateError;
 
-      addNotification('Profile updated successfully!', 'success');
+      showSuccess('Profile updated successfully!');
       fetchCompanyProfile(); // Refresh data
     } catch (error) {
-      addNotification(`Error updating profile: ${error.message}`, 'error');
+      showError(`Error updating profile: ${error.message}`);
     } finally {
       setSaving(false);
     }
