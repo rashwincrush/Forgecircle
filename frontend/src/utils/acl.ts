@@ -1,4 +1,4 @@
-export type AppRole = 'alumni' | 'student' | 'employer' | 'admin' | 'super_admin';
+export type AppRole = 'alumni' | 'student' | 'employer' | 'admin' | 'super_admin' | 'placement_officer';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Role Checks
@@ -6,6 +6,9 @@ export type AppRole = 'alumni' | 'student' | 'employer' | 'admin' | 'super_admin
 
 export const isSiteAdmin = (role?: AppRole) =>
   role === 'admin' || role === 'super_admin';
+
+export const isPlacementStaff = (role?: AppRole) =>
+  role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
 export const isEmployer = (role?: AppRole) => role === 'employer';
 

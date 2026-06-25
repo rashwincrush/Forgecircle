@@ -20,7 +20,7 @@ export const ROLE_OPTIONS = [
   { label: 'Employer', value: 'employer' },
   { label: 'Admin', value: 'admin' },
   { label: 'Super Admin', value: 'super_admin' },
-  // placement_officer is invite-only; not available in public registration
+  // placement_officer is invite-only; explicitly excluded from public registration dropdowns
   { label: 'Placement Officer', value: 'placement_officer' },
 ];
 
