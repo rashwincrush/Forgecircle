@@ -23,9 +23,22 @@ if (!result.ok) {
 
 const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD;
 
 const ACCOUNTS = [
+  {
+    email: 'ashwinproject2024@gmail.com',
+    role: 'super_admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Super',
+    last_name: 'Admin',
+    full_name: 'Super Admin',
+    batch: '2020',
+    department: 'Engineering',
+  },
   {
     email: 'rashwin.kumar0120@gmail.com',
     role: 'admin',
@@ -117,7 +130,7 @@ async function adminApi(path, method, body) {
     method,
     headers: {
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-      apikey: SERVICE_ROLE_KEY,
+      apikey: ANON_KEY || SERVICE_ROLE_KEY,
       'Content-Type': 'application/json',
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -161,7 +174,17 @@ async function createAuthUser(email) {
   if (status === 422) {
     const { data: listData } = await adminApi('/users', 'GET');
     const existing = listData?.users?.find((u) => u.email === email);
-    if (existing) return existing.id;
+    if (existing) {
+      // Keep the canonical account password in sync with the current env password
+      // so existing users from prior seeds remain usable by E2E tests.
+      const putResult = await adminApi(`/users/${existing.id}`, 'PUT', { password: TEST_PASSWORD, email_confirm: true });
+      if (!putResult.ok) {
+        console.error(`[seed-local-canonical-accounts] Failed to update password for ${email}: status=${putResult.status}`, JSON.stringify(putResult.data));
+      } else {
+        console.log(`[seed-local-canonical-accounts] Updated password for ${email}.`);
+      }
+      return existing.id;
+    }
   }
   console.error(`Failed to create ${email}:`, data?.msg || data?.message || status);
   return null;

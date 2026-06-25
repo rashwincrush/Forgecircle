@@ -1,0 +1,21 @@
+Module,Score,HappyPath,FailurePath,Notifications,TestCoverage,P0,P1,P2,P3
+Auth/Login/Session,9,Yes,Yes,No,Yes,0,0,0,1
+Registration,8,Yes,Yes,No,Yes,0,0,1,0
+Approval/Rejection/Pending,6,Yes,Yes,No,Skipped,0,1,0,0
+Super Admin,7,Yes,N/A,No,None,0,0,1,0
+Admin User Management,7,Yes,Yes,No,Partial,0,1,0,0
+Placement,9,Yes,Yes,Partial,Yes,0,0,1,0
+Student Placement,8,Yes,Yes,No,Partial,0,0,1,0
+Alumni,7,Yes,Yes,No,Partial,0,0,1,0
+Employer,6,Yes,Yes,No,Skipped,0,1,0,0
+Jobs Lifecycle,7,Yes,Yes,No,Partial,0,1,0,0
+Mentorship,9,Yes,Yes,Yes,Yes,0,0,1,0
+Events,9,Yes,Yes,No,Yes,0,0,0,1
+Groups,7,Yes,Yes,No,Partial,0,0,1,0
+Messaging,7,Yes,Yes,No,Partial,0,0,1,0
+Notifications,8,Yes,N/A,Partial,Yes,0,0,1,0
+Reports/Analytics,6,Yes,Yes,No,Partial,0,0,1,0
+Privacy/Export/Audit,6,Yes,N/A,No,None,0,0,0,1
+Profile/Settings/Security,8,Yes,Yes,No,Yes,0,0,0,1
+Feature Flags/Gating,7,Yes,Yes,No,Yes,0,0,1,0
+AI/Payment/Edge Functions,6,Yes,Yes,No,Skipped,0,0,1,0

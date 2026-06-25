@@ -1,0 +1,28 @@
+Module,Route,Component,AllowedRoles,FeatureFlag,NavVisible,E2ECoverage,Risk
+Auth,/login,Login,All,None,Public,Yes,Low
+Auth,/register,EnhancedRegister,All,None,Public,Yes,Low
+Auth,/profile,Profile,All,None,Sidebar,Yes,Low
+Dashboard,/dashboard,AlumniDashboard/AdminDashboard/PlacementDashboard,All,None,Sidebar,Yes,P2: student/employer share alumni dashboard
+Directory,/directory,DirectoryPage,"student,alumni,admin,super_admin",directory_enabled,Sidebar,Yes,Low
+Events,/events,EventsPage,All,events_enabled,Sidebar,Yes,Low
+Events,/events/create,CreateEvent,"admin,super_admin",events_enabled,No,Yes,P3: duplicate with /events/new
+Jobs,/jobs,JobListingsPage,All,jobs_enabled,Sidebar,Yes,P1: many tests skipped
+Jobs,/jobs/post,PostJobSelection,"employer,admin,super_admin",jobs_enabled,Header,Yes,Low
+Jobs,/my-applications,ApplicationTracking,All,jobs_enabled,No,Yes,Low
+Mentorship,/mentorship,MentorshipLayout,"student,alumni,admin,super_admin",mentorship_enabled,Sidebar,Yes,Low
+Mentorship,/mentorship/find,Redirect,"student,alumni,admin,super_admin",mentorship_enabled,No,Indirect,P3: legacy redirect
+Groups,/groups,GroupsPage,"student,alumni,admin,super_admin",groups_enabled,Sidebar,Yes,P2: server-reachability skips
+AlumniGiving,/alumni-giving,AlumniGivingPage,"alumni,admin,super_admin",alumni_giving_enabled,Sidebar,Yes,Low
+PlacementStudent,/placement/drives,StudentPlacementDrivesSection,"student,alumni",placements_enabled,No,Yes,Low
+PlacementAdmin,/admin/companies,AdminCompaniesPage,"admin,super_admin,placement_officer",placements_enabled,Sidebar,Yes,Low
+PlacementAdmin,/admin/placement-drives,AdminPlacementDrivesPage,"admin,super_admin,placement_officer",placements_enabled,Sidebar,Yes,Low
+Admin,/admin/users,AdminUsersPage,"admin,super_admin",admin_console_enabled,No,Yes,Low
+Admin,/admin/settings,AdminSettings,"admin,super_admin",admin_console_enabled,Sidebar,Yes,Low
+Admin,/admin/super-admin,SuperAdminPanel,super_admin,admin_console_enabled,No,Yes,Low
+News,/news,NewsPage,All,news_enabled,Sidebar,Yes,P3: only basic lifecycle test
+Messages,/messages,Messages,All,messaging_enabled,Sidebar,Yes,P2: some tests skipped
+Support,/support,SupportPanel,All,None,No,Yes,Low
+Static,/pricing,PricingPage,All,None,Public,No,P3: no E2E
+Static,/help,HelpCenter,All,None,Public,No,P3: no E2E
+Static,/contact,ContactUs,All,None,Public,No,P3: no E2E
+Static,/about,AboutPage,All,None,Public,No,P3: no E2E
