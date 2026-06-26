@@ -164,17 +164,46 @@ const NotificationsPage = () => {
     }
   }, [currentUser?.id]);
 
+  // Keep callback refs stable so the subscription effect does not re-run
+  // every time a derived callback identity changes.
+  const fetchNotificationsRef = useRef(fetchNotifications);
+  const fetchConnectionRequestsRef = useRef(fetchConnectionRequests);
+  const handleNotificationsUpdateRef = useRef(handleNotificationsUpdate);
+  const handleConnectionsUpdateRef = useRef(handleConnectionsUpdate);
+
+  useEffect(() => {
+    fetchNotificationsRef.current = fetchNotifications;
+  }, [fetchNotifications]);
+  useEffect(() => {
+    fetchConnectionRequestsRef.current = fetchConnectionRequests;
+  }, [fetchConnectionRequests]);
+  useEffect(() => {
+    handleNotificationsUpdateRef.current = handleNotificationsUpdate;
+  }, [handleNotificationsUpdate]);
+  useEffect(() => {
+    handleConnectionsUpdateRef.current = handleConnectionsUpdate;
+  }, [handleConnectionsUpdate]);
+
+  // Fetch data on mount and whenever the active tab changes.
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    isMountedRef.current = true;
+    fetchNotifications();
+    fetchConnectionRequests();
+    fetchDigest();
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, [currentUser?.id, activeTab, fetchNotifications, fetchConnectionRequests, fetchDigest]);
+
+  // Realtime subscriptions depend only on the user identity.
   useEffect(() => {
     if (!currentUser?.id) return;
 
-    isMountedRef.current = true;
-
-    fetchNotifications();
-    fetchConnectionRequests();
-    fetchDigest(); // Fetch AI digest on mount
-
     // Use canonical TS realtime helper for notifications
-    notifSubRef.current = subscribeMyNotifications(currentUser.id, handleNotificationsUpdate);
+    notifSubRef.current = subscribeMyNotifications(currentUser.id, (payload) => {
+      handleNotificationsUpdateRef.current(payload);
+    });
 
     // Subscribe to connections changes
     connSubRef.current = supabase
@@ -182,12 +211,11 @@ const NotificationsPage = () => {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'connections' },
-        handleConnectionsUpdate
+        (payload) => handleConnectionsUpdateRef.current(payload)
       )
       .subscribe();
 
     return () => {
-      isMountedRef.current = false;
       if (notifSubRef.current) {
         supabase.removeChannel(notifSubRef.current);
       }
@@ -195,7 +223,7 @@ const NotificationsPage = () => {
         supabase.removeChannel(connSubRef.current);
       }
     };
-  }, [currentUser?.id, fetchNotifications, fetchConnectionRequests, fetchDigest, handleNotificationsUpdate, handleConnectionsUpdate]);
+  }, [currentUser?.id]);
 
 
 

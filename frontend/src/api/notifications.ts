@@ -5,6 +5,7 @@
  */
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
+import logger from '../utils/logger';
 
 // ============================================================================
 // CANONICAL NOTIFICATION TYPES
@@ -337,8 +338,7 @@ export async function getBellUnreadCount(): Promise<number> {
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error fetching unread count:', error);
+    logger.warn('Error fetching unread count:', error);
     return 0;
   }
   return data || 0;

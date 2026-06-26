@@ -143,7 +143,12 @@ export default function AdminNarrativeCard() {
         body: { adminId: user.id },
       });
       if (error) throw error;
-      if (data?.fallback || data?.error) throw new Error(data.message || 'Narrative unavailable');
+      if (data?.fallback || data?.error) {
+        // Graceful fallback: keep the default greeting and stat cards
+        logger.log('Admin narrative fallback:', data.message || 'Narrative unavailable');
+        setNarrativeState('error');
+        return;
+      }
       setNarrative(data);
       setNarrativeState('done');
     } catch (err) {

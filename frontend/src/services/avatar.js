@@ -19,10 +19,10 @@ class AvatarService {
           }
 
           if (error) {
-            logger.error('[AvatarService] getAvatarUrl RPC error', error);
+            logger.warn('[AvatarService] getAvatarUrl RPC error (will fallback to profiles)', error);
           }
         } catch (rpcErr) {
-          logger.error('[AvatarService] getAvatarUrl RPC threw', rpcErr);
+          logger.warn('[AvatarService] getAvatarUrl RPC threw (will fallback to profiles)', rpcErr);
         }
 
         // Fallback: read directly from profiles.avatar_url so UI keeps working
@@ -35,13 +35,13 @@ class AvatarService {
         .single();
 
       if (error) {
-        logger.error('[AvatarService] getAvatarUrl fallback error', error);
+        logger.warn('[AvatarService] getAvatarUrl fallback error', error);
         return null;
       }
 
       return data?.avatar_url || null;
     } catch (err) {
-      logger.error('[AvatarService] getAvatarUrl unexpected error', err);
+      logger.warn('[AvatarService] getAvatarUrl unexpected error', err);
       return null;
     }
   }
@@ -76,10 +76,10 @@ class AvatarService {
           }
 
           if (error) {
-            logger.error('[AvatarService] getAvatarUrls RPC error', error);
+            logger.warn('[AvatarService] getAvatarUrls RPC error (will fallback to profiles)', error);
           }
         } catch (rpcErr) {
-          logger.error('[AvatarService] getAvatarUrls RPC threw', rpcErr);
+          logger.warn('[AvatarService] getAvatarUrls RPC threw (will fallback to profiles)', rpcErr);
         }
         // If RPC failed or returned nothing useful, fall through to profiles table
       }
@@ -90,7 +90,7 @@ class AvatarService {
         .in('id', uniqueIds);
 
       if (error) {
-        logger.error('[AvatarService] getAvatarUrls fallback error', error);
+        logger.warn('[AvatarService] getAvatarUrls fallback error', error);
         return {};
       }
 
@@ -102,7 +102,7 @@ class AvatarService {
       }
       return map;
     } catch (err) {
-      logger.error('[AvatarService] getAvatarUrls unexpected error', err);
+      logger.warn('[AvatarService] getAvatarUrls unexpected error', err);
       return {};
     }
   }

@@ -28,8 +28,8 @@ export default function DashboardPreferences({ onChange, triggerClassName }) {
         .from('dashboard_preferences')
         .select('layout_json')
         .eq('user_id', user.id)
-        .single();
-      if (error && error.code !== 'PGRST116') {
+        .maybeSingle();
+      if (error) {
         logger.warn('Dashboard preferences load failed:', error.message);
         return;
       }

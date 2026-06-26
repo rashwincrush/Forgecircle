@@ -123,6 +123,30 @@ const ACCOUNTS = [
     batch: '2020',
     department: 'Engineering',
   },
+  {
+    email: 'forgeashtech924@gmail.com',
+    role: 'alumni',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Alumni',
+    last_name: 'Two',
+    full_name: 'Alumni Two',
+    batch: '2020',
+    department: 'Engineering',
+  },
+  {
+    email: 'forgeashtechnologies@gmail.com',
+    role: 'student',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Student',
+    last_name: 'Two',
+    full_name: 'Student Two',
+    batch: '2024',
+    department: 'Engineering',
+  },
 ];
 
 async function adminApi(path, method, body) {
@@ -216,6 +240,9 @@ async function ensureFeatureFlags() {
     { key: 'directory_enabled', enabled: true },
     { key: 'messaging_enabled', enabled: true },
     { key: 'notifications_enabled', enabled: true },
+    { key: 'ai_features_enabled', enabled: false },
+    { key: 'alumni_giving_enabled', enabled: true },
+    { key: 'mentorship_enabled', enabled: true },
   ];
   const { ok, data } = await dbQuery('feature_flags', 'insert', {
     body: flags,
