@@ -12,13 +12,16 @@
 git push origin local-source-of-truth-2026-06-25
 # To https://github.com/forgeashtechnologies-wq/Alumni-Standalone.git
 #    bb783de..34f47d9  local-source-of-truth-2026-06-25 -> local-source-of-truth-2026-06-25
+#    34f47d9..f10b7ea  local-source-of-truth-2026-06-25 -> local-source-of-truth-2026-06-25
 ```
 
-## Commit Pushed
+## Commits Pushed
 
-- **Hash:** `34f47d985b6582832f23333da2d5f024a1e659bc`
-- **Message:** `docs(p1): pre-push secret and artifact scan report`
-- **Preceding P1 fix commit:** `da16123 fix(p1): batch 1 fixes for whole-app audit P1 findings`
+- **Latest hash:** `f10b7ea`
+- **Latest message:** `docs(p1): GitHub sync report and next-gap decision`
+- **P1 fix commit:** `da16123 fix(p1): batch 1 fixes for whole-app audit P1 findings`
+- **DB source-of-truth capture:** `dd61d8e docs(p1): capture DB source-of-truth for P1 Fix Batch 1`
+- **Pre-push scan report:** `34f47d9 docs(p1): pre-push secret and artifact scan report`
 
 ## PR #4 Sync Status
 
@@ -29,8 +32,8 @@ git push origin local-source-of-truth-2026-06-25
 | Draft | Yes |
 | Base | `main` |
 | Head | `local-source-of-truth-2026-06-25` |
-| Head OID | `34f47d985b6582832f23333da2d5f024a1e659bc` |
-| Local HEAD | `34f47d985b6582832f23333da2d5f024a1e659bc` |
+| Head OID | `f10b7ea` |
+| Local HEAD | `f10b7ea` |
 | Synced | Yes |
 
 ## Confirmations
