@@ -26,8 +26,11 @@ async function publishDrive(page: Page) {
   const publishButton = page.locator('button:has-text("Publish")').first();
   await expect(publishButton).toBeVisible({ timeout: 10000 });
   await publishButton.click();
+  // Wait for the publish action to persist: Publish button must disappear and the
+  // Status field must show "Open" (not just the "Open At" label or the old draft state).
+  await expect(publishButton).not.toBeVisible({ timeout: 10000 });
   await expect(page.locator('text=Status').first()).toBeVisible();
-  await expect(page.locator('text=open').first()).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('dt:has-text("Status") + dd:has-text("Open")').first()).toBeVisible({ timeout: 10000 });
 }
 
 test.describe('Placement lifecycle closure', () => {
