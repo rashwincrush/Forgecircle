@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Playwright E2E: Comprehensive Create Event coverage
@@ -17,8 +18,8 @@ import * as path from 'path';
  */
 
 const BASE_URL = 'http://localhost:3000';
-const EMAIL = 'ashwinproject2024@gmail.com';
-const PASSWORD = 'Ashwin@12345';
+const EMAIL = CANONICAL_ACCOUNTS.superAdmin.email;
+const PASSWORD = CANONICAL_PASSWORD;
 
 // Helper: create a tiny 1x1 PNG for upload
 function createTestImage(): string {

@@ -610,6 +610,7 @@ function AppContent() {
       <Route path="/jobs/*" element={<Navigate to="/login" replace />} />
       <Route path="/mentorship" element={<Navigate to="/login" replace />} />
       <Route path="/mentorship/*" element={<Navigate to="/login" replace />} />
+      <Route path="/admin/*" element={<Navigate to="/login" replace />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

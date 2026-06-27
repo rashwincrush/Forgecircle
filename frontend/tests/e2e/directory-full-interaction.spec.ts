@@ -149,11 +149,12 @@ test.describe('Directory Full Interaction QA', () => {
     await goToDirectory(page);
 
     const searchInput = page.locator('[data-testid="directory-search-input"]');
-    await searchInput.fill('ForgeAsh');
+    // Search for the canonical alumni profile name (matches seed-local-canonical-accounts.js)
+    await searchInput.fill('Alumni User');
     await page.waitForTimeout(800); // debounce
 
     const bodyText = await page.locator('body').innerText();
-    expect(bodyText).toContain('ForgeAsh');
+    expect(bodyText).toContain('Alumni User');
 
     // Clear search
     await searchInput.fill('');

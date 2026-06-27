@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Groups Lifecycle E2E
@@ -7,8 +8,8 @@ import { test, expect } from '@playwright/test';
  */
 
 const BASE_URL = 'http://localhost:3000';
-const TEST_EMAIL = 'forgeash320@gmail.com';
-const TEST_PASSWORD = 'Ashwin@12345';
+const TEST_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+const TEST_PASSWORD = CANONICAL_PASSWORD;
 
 async function serverIsReachable(page: any): Promise<boolean> {
   try {

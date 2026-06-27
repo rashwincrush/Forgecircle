@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Quick check: can we log in with the target credentials?
@@ -7,8 +8,8 @@ import { test, expect } from '@playwright/test';
 test('Check if alumni account already exists', async ({ page }) => {
   test.setTimeout(30000);
 
-  const TEST_EMAIL = 'forgeash320@gmail.com';
-  const TEST_PASSWORD = 'Ashwin@12345';
+  const TEST_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+  const TEST_PASSWORD = CANONICAL_PASSWORD;
 
   await page.goto('http://127.0.0.1:3000/login');
   await page.waitForLoadState('networkidle');

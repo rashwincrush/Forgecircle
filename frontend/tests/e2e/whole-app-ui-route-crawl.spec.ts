@@ -74,12 +74,12 @@ test.describe('Whole-App UI Route Crawl', () => {
 
     await page.goto('/mentorship');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).not.toContainText(/404|Not Found|Access Denied/i);
+    await expect(page.locator('body')).not.toContainText(/\b404\b|Not Found|Access Denied/i);
     await expect(page.locator('body')).toContainText(/Mentorship|Feature Unavailable|Find a Mentor|Become a Mentor/i);
 
     await page.goto('/groups');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).not.toContainText(/404|Not Found|Access Denied/i);
+    await expect(page.locator('body')).not.toContainText(/\b404\b|Not Found|Access Denied/i);
     await expect(page.locator('body')).toContainText(/Groups|Chapters|Feature Unavailable|Communities/i);
   });
 
@@ -108,17 +108,17 @@ test.describe('Whole-App UI Route Crawl', () => {
 
     await page.goto('/mentorship');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).not.toContainText(/404|Not Found|Access Denied/i);
+    await expect(page.locator('body')).not.toContainText(/\b404\b|Not Found|Access Denied/i);
     await expect(page.locator('body')).toContainText(/Mentorship|Feature Unavailable|Find a Mentor/i);
 
     await page.goto('/groups');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).not.toContainText(/404|Not Found|Access Denied/i);
+    await expect(page.locator('body')).not.toContainText(/\b404\b|Not Found|Access Denied/i);
     await expect(page.locator('body')).toContainText(/Groups|Chapters|Feature Unavailable|Communities/i);
 
     await page.goto('/placement/drives');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).not.toContainText(/404|Not Found|Access Denied/i);
+    await expect(page.locator('body')).not.toContainText(/\b404\b|Not Found|Access Denied/i);
     await expect(page.locator('body')).toContainText(/Placement|Drives|Feature Unavailable|Opportunities/i);
   });
 

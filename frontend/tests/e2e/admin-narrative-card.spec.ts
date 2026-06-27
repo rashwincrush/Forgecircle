@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Playwright E2E: Admin Narrative Card — stat cards click-through
@@ -6,8 +7,8 @@ import { test, expect } from '@playwright/test';
  */
 
 const BASE_URL = 'http://localhost:3000';
-const EMAIL = 'ashwinproject2024@gmail.com';
-const PASSWORD = 'Ashwin@12345';
+const EMAIL = CANONICAL_ACCOUNTS.superAdmin.email;
+const PASSWORD = CANONICAL_PASSWORD;
 
 async function removeWebpackOverlay(page: any) {
   await page.evaluate(() => {

@@ -1,24 +1,22 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Groups Comprehensive E2E
  * Full lifecycle coverage for Groups/Chapters module.
  * Covers: private groups, invites, moderation, archive, reactions, reporting, polls, resources
  *
- * Test accounts:
- *   forgeash320@gmail.com  (Admin/Alumni — primary)
- *   forgeashtech@gmail.com  (Student — for join requests)
- *   forgeash83@gmail.com    (Employer — for blocked access)
- * Password: Ashwin@12345
+ * Uses canonical Stage 1 E2E accounts from ./_canonical-accounts.ts.
+ * Set CANONICAL_TEST_PASSWORD in your environment or .env.e2e (gitignored).
  */
 
 const BASE_URL = 'http://localhost:3000';
-const ADMIN_EMAIL = 'forgeash320@gmail.com';
-const ADMIN_EMAIL_2 = 'rashwin.kumar0120@gmail.com';
-const ADMIN_EMAIL_3 = 'ashwinproject2024@gmail.com';
-const STUDENT_EMAIL = 'forgeashtech@gmail.com';
-const EMPLOYER_EMAIL = 'forgeash83@gmail.com';
-const TEST_PASSWORD = 'Ashwin@12345';
+const ADMIN_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+const ADMIN_EMAIL_2 = CANONICAL_ACCOUNTS.alumniAdmin.email;
+const ADMIN_EMAIL_3 = CANONICAL_ACCOUNTS.superAdmin.email;
+const STUDENT_EMAIL = CANONICAL_ACCOUNTS.student.email;
+const EMPLOYER_EMAIL = CANONICAL_ACCOUNTS.employer.email;
+const TEST_PASSWORD = CANONICAL_PASSWORD;
 
 // Rotate through admin accounts to avoid rate limits (5 groups/day per user)
 const ADMIN_ACCOUNTS = [ADMIN_EMAIL, ADMIN_EMAIL_2, ADMIN_EMAIL_3];
@@ -55,7 +53,8 @@ async function createUniqueGroupName() {
 
 async function createGroup(page: any, name: string, isPrivate = false) {
   await page.goto(`${BASE_URL}/groups/new`);
-  await page.waitForTimeout(2000);
+  await page.waitForLoadState('domcontentloaded');
+  await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
   await page.locator('[data-testid="group-name-input"]').fill(name);
   await page.locator('textarea#description, textarea[placeholder*="What is this group about"]').fill('E2E comprehensive test group');
 

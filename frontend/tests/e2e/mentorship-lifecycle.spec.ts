@@ -13,6 +13,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 const BASE_URL = 'http://localhost:3000';
 
@@ -20,10 +21,10 @@ const BASE_URL = 'http://localhost:3000';
 // NOTE: The remote dev DB only has one active account (ashwinproject2024@gmail.com)
 // which is a super_admin with both mentee and mentor approval.
 // For full end-to-end request/accept flow, a second test user is required.
-const MENTEE_EMAIL = process.env.MENTEE_TEST_EMAIL || 'ashwinproject2024@gmail.com';
-const MENTEE_PASSWORD = process.env.MENTEE_TEST_PASSWORD || 'Ashwin@12345';
-const MENTOR_EMAIL = process.env.MENTOR_TEST_EMAIL || 'ashwinproject2024@gmail.com';
-const MENTOR_PASSWORD = process.env.MENTOR_TEST_PASSWORD || 'Ashwin@12345';
+const MENTEE_EMAIL = process.env.MENTEE_TEST_EMAIL || CANONICAL_ACCOUNTS.superAdmin.email;
+const MENTEE_PASSWORD = process.env.MENTEE_TEST_PASSWORD || CANONICAL_PASSWORD;
+const MENTOR_EMAIL = process.env.MENTOR_TEST_EMAIL || CANONICAL_ACCOUNTS.superAdmin.email;
+const MENTOR_PASSWORD = process.env.MENTOR_TEST_PASSWORD || CANONICAL_PASSWORD;
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 

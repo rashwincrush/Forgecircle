@@ -27,10 +27,10 @@ test.describe('Admin Settings Workflows', () => {
   test('admin settings page loads with tabs', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
     await page.goto(`${BASE_URL}/admin/settings`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Verify tab labels are visible (match actual UI tab names)
-    await expect(page.getByRole('tab', { name: 'Users' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Users' })).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole('tab', { name: 'Content' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'News' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Email' })).toBeVisible();

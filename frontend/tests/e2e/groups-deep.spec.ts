@@ -1,17 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 /**
  * Groups Deep E2E
  * Comprehensive coverage for Groups/Chapters module.
  * Requires local dev server running at BASE_URL.
  *
- * Test account: forgeash320@gmail.com / Ashwin@12345
- * This account appears to be admin-level, so we can test both alumni and admin flows.
+ * Uses canonical Stage 1 E2E accounts from ./_canonical-accounts.ts.
+ * Set CANONICAL_TEST_PASSWORD in your environment or .env.e2e (gitignored).
  */
 
 const BASE_URL = 'http://localhost:3000';
-const TEST_EMAIL = 'forgeash320@gmail.com';
-const TEST_PASSWORD = 'Ashwin@12345';
+const TEST_EMAIL = CANONICAL_ACCOUNTS.alumni.email;
+const TEST_PASSWORD = CANONICAL_PASSWORD;
 
 async function serverIsReachable(page: any): Promise<boolean> {
   try {
@@ -54,7 +55,8 @@ test.describe('Groups Deep E2E', () => {
   test('create public group and see pending state', async ({ page }) => {
     await login(page);
     await page.goto(`${BASE_URL}/groups/new`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
 
     const groupName = await createUniqueGroupName();
 
@@ -93,7 +95,8 @@ test.describe('Groups Deep E2E', () => {
 
     // First create a group
     await page.goto(`${BASE_URL}/groups/new`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
     const groupName = await createUniqueGroupName();
     await page.locator('[data-testid="group-name-input"]').fill(groupName);
     await page.locator('textarea#description, textarea[placeholder*="What is this group about"]').fill('E2E admin approval test');
@@ -181,7 +184,8 @@ test.describe('Groups Deep E2E', () => {
 
     // Create a group so we own it and all tabs are visible
     await page.goto(`${BASE_URL}/groups/new`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
     const groupName = await createUniqueGroupName();
     await page.locator('[data-testid="group-name-input"]').fill(groupName);
     await page.locator('textarea#description, textarea[placeholder*="What is this group about"]').fill('E2E tab visibility test');
@@ -239,7 +243,8 @@ test.describe('Groups Deep E2E', () => {
 
     // Create a group to manage
     await page.goto(`${BASE_URL}/groups/new`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
     const groupName = await createUniqueGroupName();
     await page.locator('[data-testid="group-name-input"]').fill(groupName);
     await page.locator('textarea#description, textarea[placeholder*="What is this group about"]').fill('E2E manage page test');
@@ -295,7 +300,8 @@ test.describe('Groups Deep E2E', () => {
 
     // Create a group
     await page.goto(`${BASE_URL}/groups/new`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('[data-testid="group-name-input"]')).toBeVisible({ timeout: 10000 });
     const groupName = await createUniqueGroupName();
     await page.locator('[data-testid="group-name-input"]').fill(groupName);
     await page.locator('button:has-text("Create Group/Chapter")').click();

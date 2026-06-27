@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 test('Check if alumni account exists by attempting login', async ({ page }) => {
   test.setTimeout(30000);
   await page.goto('http://localhost:3000/login');
   await page.waitForLoadState('networkidle');
 
-  await page.locator('input[name="email"], input[type="email"]').first().fill('forgeash320@gmail.com');
-  await page.locator('input[name="password"], input[type="password"]').first().fill('Ashwin@12345');
+  await page.locator('input[name="email"], input[type="email"]').first().fill(CANONICAL_ACCOUNTS.alumni.email);
+  await page.locator('input[name="password"], input[type="password"]').first().fill(CANONICAL_PASSWORD);
 
   // Click login submit
   await page.locator('button[type="submit"]').first().click();

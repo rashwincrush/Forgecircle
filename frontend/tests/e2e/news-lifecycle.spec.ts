@@ -26,16 +26,17 @@
  */
 
 import { test, expect, Page } from '@playwright/test';
+import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3000';
 
-const ALUMNI     = { email: 'forgeash320@gmail.com',               password: 'Ashwin@12345'   };
-const ADMIN      = { email: 'rashwin.kumar0120@gmail.com',          password: 'Ashwin@12345'   };
-const PENDING    = { email: 'alumni.pending@forgecircle.in',        password: 'Ashwin@12345'   };
-const STUDENT    = { email: 'forgeashtech@gmail.com',               password: 'Ashwin@12345'   };
-const EMPLOYER   = { email: 'forgeash83@gmail.com',                 password: 'Ashwin@12345'   };
-const REJECTED   = { email: 'alumni.rejected@forgecircle.in',       password: 'Ashwin@12345'   };
+const ALUMNI     = { email: CANONICAL_ACCOUNTS.alumni.email,        password: CANONICAL_PASSWORD };
+const ADMIN      = { email: CANONICAL_ACCOUNTS.alumniAdmin.email,   password: CANONICAL_PASSWORD };
+const PENDING    = { email: CANONICAL_ACCOUNTS.alumniPending.email, password: CANONICAL_PASSWORD };
+const STUDENT    = { email: CANONICAL_ACCOUNTS.student.email,       password: CANONICAL_PASSWORD };
+const EMPLOYER   = { email: CANONICAL_ACCOUNTS.employer.email,      password: CANONICAL_PASSWORD };
+const REJECTED   = { email: CANONICAL_ACCOUNTS.alumniRejected.email, password: CANONICAL_PASSWORD };
 
 const SEED_PUBLISHED_SLUG = 'uat-global-published-20260614';
 const SEED_DRAFT_SLUG     = 'uat-global-draft-20260614';
