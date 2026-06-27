@@ -152,7 +152,8 @@ test.describe('Placement → Job Portal boundary', () => {
     await page.waitForTimeout(1500);
 
     await expect(page.locator(`text=${DRIVE_JOB_TITLE}`).first()).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Placement Drive').first()).toBeVisible({ timeout: 10000 });
+    // JobCard attribution badge text is either "Drive: {title}" or "Placement Drive"
+    await expect(page.locator(`text=Drive: ${DRIVE_TITLE}`).first().or(page.locator('text=Placement Drive').first())).toBeVisible({ timeout: 10000 });
 
     // Cleanup: delete the fixture job, drive, and company to avoid cross-run conflicts
     await officerClient.from('jobs').delete().eq('id', driveJob?.id);

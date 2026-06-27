@@ -284,6 +284,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] flex-shrink-0 border ${quick ? 'bg-ocean-50 text-ocean-700 border-ocean-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
               {quick ? 'Quick link' : 'In-app'}
             </span>
+            {job?.placement_drive_id && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200 flex-shrink-0 truncate max-w-[160px]" title={job.placement_drive_title || 'Placement Drive'}>
+                {job.placement_drive_title ? `Drive: ${job.placement_drive_title}` : 'Placement Drive'}
+              </span>
+            )}
             {showMatchExplanation && matchKeywords.length > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-200">
                 🎓{' '}

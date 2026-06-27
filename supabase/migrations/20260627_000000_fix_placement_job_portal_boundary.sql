@@ -165,7 +165,12 @@ counted as (
   select b.*, count(*) over () as total_count
   from base b
 )
-select *
+select
+  id, title, description, company_id, company_name, company_logo_url, logo_url,
+  application_url, external_url, apply_url, source_type, application_deadline,
+  deadline, status, department, job_type, experience_level, industry, location,
+  salary_min, salary_max, skills, is_active, is_approved, created_at, total_count,
+  placement_drive_id, placement_drive_title
 from counted
 order by
   case when p_sort_by in ('created_at') and p_sort_order = 'asc'  then created_at          end asc  nulls last,
