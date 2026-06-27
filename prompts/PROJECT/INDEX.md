@@ -1,7 +1,7 @@
 # PROJECT DOCUMENTATION INDEX
 
 > Canonical index of all project knowledge under `prompts/PROJECT/`
-> **Total files indexed: 581**
+> **Total files indexed: 583**
 
 ## Navigation
 
@@ -12,7 +12,7 @@
 | [FADOS Run Artifacts](#fados-run-artifacts) | 1 | Auto-generated discovery, scorecard, hardening plan, and claim-safety artifacts from FADOS sessions |
 | [Module Docs — Alumni Giving](#module-docs--alumni-giving) | 20 | Alumni Giving module documentation, evidence, and artifacts |
 | [Module Docs — Audits](#module-docs--audits) | 20 | Audits module documentation, evidence, and artifacts |
-| [Module Docs — Compliance](#module-docs--compliance) | 4 | Compliance module documentation, evidence, and artifacts |
+| [Module Docs — Compliance](#module-docs--compliance) | 6 | Compliance module documentation, evidence, and artifacts |
 | [Module Docs — Events](#module-docs--events) | 6 | Events module documentation, evidence, and artifacts |
 | [Module Docs — Events & Groups](#module-docs--events-and-groups) | 10 | Events & Groups module documentation, evidence, and artifacts |
 | [Module Docs — Help & Feedback](#module-docs--help-and-feedback) | 28 | Help & Feedback module documentation, evidence, and artifacts |
@@ -132,6 +132,8 @@
 
 *Compliance module documentation, evidence, and artifacts*
 
+- `modules/compliance/BACKUP_ROLLBACK_AND_PENTEST_READINESS_REPORT_2026_06_27.md`
+- `modules/compliance/FREE_PENTEST_SCAN_RESULTS_2026_06_27.md`
 - `modules/compliance/GDPR_FERPA_CHECKLIST.md`
 - `modules/compliance/INCIDENT_RESPONSE_RUNBOOK.md`
 - `modules/compliance/PENETRATION_TEST_PREP.md`
