@@ -13,8 +13,10 @@ export function useOpenJobs({ role, search }) {
       .select(`
         id, title, description, company_id, company_name, location, job_type,
         experience_level, department, application_deadline, deadline, expires_at,
-        status, is_active, is_approved, posted_by, created_by, created_at
+        status, is_active, is_approved, posted_by, created_by, created_at,
+        placement_drive_id, placement_visibility
       `)
+      .or('placement_drive_id.is.null,placement_visibility.eq.all')
       .order('created_at', { ascending: false })
       .range(pageParam, pageParam + 49);
 

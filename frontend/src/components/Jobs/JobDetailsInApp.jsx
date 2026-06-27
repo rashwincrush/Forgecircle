@@ -37,6 +37,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
   const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
   const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || 'alumni';
   const sharerId = job?.shared_by_profile_id || sharer?.id;
+  const placementDriveTitle = job?.placement_drive_title || job?.placement_drive_name || null;
 
   useEffect(() => {
     let mounted = true;
@@ -103,9 +104,19 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
               <span className="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 In-app
               </span>
+              {job?.placement_drive_id && (
+                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                  {placementDriveTitle ? `Placement Drive: ${placementDriveTitle}` : 'Placement Drive'}
+                </span>
+              )}
             </div>
             {!!resolvedCompanyName && (
               <div className="mt-1 text-ocean-600 font-medium">{resolvedCompanyName}</div>
+            )}
+            {job?.placement_drive_id && (
+              <div className="mt-1 text-sm text-purple-700">
+                This job is part of {placementDriveTitle ? `the "${placementDriveTitle}" placement drive` : 'a placement drive'}.
+              </div>
             )}
             {isAlumniShared && (
               <div className="mt-2 text-sm text-gray-600">

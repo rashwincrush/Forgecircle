@@ -13,6 +13,7 @@ export default function JobCard({ row, role }) {
   const externalUrl = coalesceAppUrl(row);
   const deadline = getDeadline(row);
   const deadlineLabel = deadline ? dayjs(deadline).format('DD MMM YYYY') : '—';
+  const placementDriveTitle = row.placement_drive_title || row.placement_drive_name || null;
 
   const canManage =
     isAdmin(role) || row.posted_by === row?.__auth_user_id || row.created_by === row?.__auth_user_id;
@@ -25,16 +26,23 @@ export default function JobCard({ row, role }) {
           <p className="text-sm text-gray-600">{row.company_name ?? '—'}</p>
           <p className="text-xs text-gray-500">{row.location ?? '—'}</p>
         </div>
-        <span
-          className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
-            expired
-              ? 'bg-gray-100 text-gray-700 border-gray-200'
-              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          }`}
-          aria-label={expired ? 'Applications closed' : 'Live and accepting applications'}
-        >
-          {expired ? 'Closed' : 'Live'}
-        </span>
+        <div className="flex flex-col items-end gap-1.5">
+          <span
+            className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+              expired
+                ? 'bg-gray-100 text-gray-700 border-gray-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`}
+            aria-label={expired ? 'Applications closed' : 'Live and accepting applications'}
+          >
+            {expired ? 'Closed' : 'Live'}
+          </span>
+          {row.placement_drive_id && (
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+              {placementDriveTitle ? `Drive: ${placementDriveTitle}` : 'Placement Drive'}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="mt-3 text-sm text-gray-700 leading-relaxed line-clamp-3">{row.description}</div>

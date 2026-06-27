@@ -89,7 +89,11 @@ export async function createPlacementDrive(payload) {
 export async function createPlacementJobForDrive(payload) {
   const { data, error } = await supabase
     .from('jobs')
-    .insert(payload)
+    .insert({
+      ...payload,
+      placement_visibility: 'drive_only',
+      placement_status: 'drive_open',
+    })
     .select()
     .single();
   return { data, error };
@@ -164,7 +168,11 @@ export async function fetchDriveJobs(driveId) {
 export async function linkJobsToDrive(driveId, jobIds) {
   const { data, error } = await supabase
     .from('jobs')
-    .update({ placement_drive_id: driveId })
+    .update({
+      placement_drive_id: driveId,
+      placement_visibility: 'drive_only',
+      placement_status: 'drive_open',
+    })
     .in('id', jobIds)
     .select('id, title');
   return { data, error };
@@ -173,7 +181,11 @@ export async function linkJobsToDrive(driveId, jobIds) {
 export async function unlinkJobFromDrive(jobId) {
   const { data, error } = await supabase
     .from('jobs')
-    .update({ placement_drive_id: null })
+    .update({
+      placement_drive_id: null,
+      placement_visibility: 'all',
+      placement_status: 'not_participating',
+    })
     .eq('id', jobId)
     .select('id, title');
   return { data, error };
