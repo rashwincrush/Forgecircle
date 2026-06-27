@@ -1,10 +1,25 @@
 /**
  * AdminPlacementDriveDetailPage — Placement drive detail + summary
- * FADOS V4 Phase 1
+ * FADOS V4 Phase 1 / Design System Refresh
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import {
+  BriefcaseIcon,
+  UsersIcon,
+  ClipboardDocumentListIcon,
+  TrophyIcon,
+  CheckCircleIcon,
+  PlusIcon,
+  LinkIcon,
+  ClipboardIcon,
+  UserGroupIcon,
+  CalendarIcon,
+  GiftIcon,
+  ChartBarIcon,
+  TrashIcon,
+} from '@heroicons/react/24/outline';
 import {
   fetchPlacementDrive,
   updatePlacementDrive,
@@ -13,6 +28,21 @@ import {
   unlinkJobFromDrive,
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import { Button } from '../../../components/ui/button';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from '../../../components/ui/card';
+import {
+  AdminPageHeader,
+  StatusBadge,
+  DetailField,
+  StatCard,
+  EmptyState,
+} from './shared';
 
 export default function AdminPlacementDriveDetailPage() {
   const { id } = useParams();
@@ -38,7 +68,6 @@ export default function AdminPlacementDriveDetailPage() {
     }
 
     if (summaryRes.error) {
-      // Summary is best-effort; don't block the page.
       setSummary(null);
     } else {
       setSummary(summaryRes.data);
@@ -82,7 +111,7 @@ export default function AdminPlacementDriveDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -90,133 +119,255 @@ export default function AdminPlacementDriveDetailPage() {
   if (!drive) {
     return (
       <div className="container mx-auto p-4">
-        <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">Placement drive not found.</div>
+        <EmptyState
+          title="Drive not found"
+          description="The placement drive you are looking for does not exist or has been removed."
+          action={
+            <Button asChild variant="outline">
+              <Link to="/admin/placement-drives">Back to drives</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
 
-  const fields = [
-    { label: 'Title', value: drive.title, testId: 'drive-title' },
-    { label: 'Description', value: drive.description || '—', testId: 'drive-description' },
-    { label: 'Company', value: drive.companies?.name || '—' },
-    { label: 'Academic Year', value: drive.academic_year || '—' },
-    { label: 'Season', value: <span className="capitalize">{drive.season || '—'}</span> },
-    { label: 'Drive Type', value: <span className="capitalize">{drive.drive_type || '—'}</span> },
-    { label: 'Status', value: <span className="capitalize">{drive.status || '—'}</span> },
-    { label: 'Open At', value: drive.open_at ? new Date(drive.open_at).toLocaleString() : '—' },
-    { label: 'Close At', value: drive.close_at ? new Date(drive.close_at).toLocaleString() : '—' },
-  ];
+  const statusActions = (
+    <div className="flex flex-wrap gap-2">
+      {drive.status === 'draft' && (
+        <Button
+          onClick={() => handleStatusChange('open')}
+          disabled={publishing}
+          className="bg-green-600 hover:bg-green-700"
+        >
+          <CheckCircleIcon className="w-4 h-4 mr-1" />
+          Publish
+        </Button>
+      )}
+      {drive.status === 'open' && (
+        <Button
+          onClick={() => handleStatusChange('closed')}
+          disabled={publishing}
+        >
+          Close
+        </Button>
+      )}
+      {(drive.status === 'draft' || drive.status === 'open') && (
+        <Button
+          onClick={() => handleStatusChange('cancelled')}
+          disabled={publishing}
+          variant="destructive"
+        >
+          Cancel
+        </Button>
+      )}
+    </div>
+  );
+
+  const managementActions = (
+    <div className="flex flex-wrap gap-2">
+      <Button asChild variant="outline" size="sm" data-testid="drive-create-job">
+        <Link to={`/admin/placement-drives/${id}/jobs/new`}>
+          <PlusIcon className="w-4 h-4 mr-1" />
+          Create Job
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-jobs">
+        <Link to={`/admin/placement-drives/${id}/link-jobs`}>
+          <LinkIcon className="w-4 h-4 mr-1" />
+          Link Jobs
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-eligibility">
+        <Link to={`/admin/placement-drives/${id}/eligibility`}>
+          <ClipboardIcon className="w-4 h-4 mr-1" />
+          Eligibility
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-applicants">
+        <Link to={`/admin/placement-drives/${id}/applicants`}>
+          <UserGroupIcon className="w-4 h-4 mr-1" />
+          Applicants
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-interviews">
+        <Link to={`/admin/placement-drives/${id}/interviews`}>
+          <CalendarIcon className="w-4 h-4 mr-1" />
+          Interviews
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-offers">
+        <Link to={`/admin/placement-drives/${id}/offers`}>
+          <GiftIcon className="w-4 h-4 mr-1" />
+          Offers
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="sm" data-testid="drive-link-reports">
+        <Link to={`/admin/placement-drives/${id}/reports`}>
+          <ChartBarIcon className="w-4 h-4 mr-1" />
+          Reports
+        </Link>
+      </Button>
+    </div>
+  );
+
+  const formatDate = (date) => {
+    if (!date) return '—';
+    return new Date(date).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  };
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Placement Drive Detail</h1>
-        <div className="space-x-2">
-          <Link to="/admin/placement-drives" className="text-gray-600 hover:text-gray-900">← Back</Link>
-          <Link to={`/admin/placement-drives/${id}/edit`} className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Edit</Link>
-          <Link to={`/admin/placement-drives/${id}/jobs/new`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-create-job">Create Job</Link>
-          <Link to={`/admin/placement-drives/${id}/link-jobs`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-jobs">Link Jobs</Link>
-          <Link to={`/admin/placement-drives/${id}/eligibility`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-eligibility">Eligibility</Link>
-          <Link to={`/admin/placement-drives/${id}/applicants`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-applicants">Applicants</Link>
-          <Link to={`/admin/placement-drives/${id}/interviews`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-interviews">Interviews</Link>
-          <Link to={`/admin/placement-drives/${id}/offers`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-offers">Offers</Link>
-          <Link to={`/admin/placement-drives/${id}/reports`} className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" data-testid="drive-link-reports">Reports</Link>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-lg font-semibold">{drive.title}</h2>
-          <div className="space-x-2">
-            {drive.status === 'draft' && (
-              <button
-                onClick={() => handleStatusChange('open')}
-                disabled={publishing}
-                className="px-3 py-1 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50"
-              >
-                Publish
-              </button>
-            )}
-            {drive.status === 'open' && (
-              <button
-                onClick={() => handleStatusChange('closed')}
-                disabled={publishing}
-                className="px-3 py-1 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
-              >
-                Close
-              </button>
-            )}
-            {(drive.status === 'draft' || drive.status === 'open') && (
-              <button
-                onClick={() => handleStatusChange('cancelled')}
-                disabled={publishing}
-                className="px-3 py-1 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-            )}
+      <AdminPageHeader
+        title={drive.title}
+        subtitle={`${drive.companies?.name || 'No company'} • ${drive.academic_year || 'No academic year'} • ${drive.season ? drive.season.charAt(0).toUpperCase() + drive.season.slice(1) : 'No season'}`}
+        backTo="/admin/placement-drives"
+        backLabel="Back to drives"
+        statusComponent={<StatusBadge status={drive.status} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline">
+              <Link to={`/admin/placement-drives/${id}/edit`}>Edit</Link>
+            </Button>
+            {statusActions}
           </div>
-        </div>
-        <dl className="divide-y divide-gray-200">
-          {fields.map((field) => (
-            <div key={field.label} className="px-6 py-4 grid grid-cols-3 gap-4">
-              <dt className="text-sm font-medium text-gray-500">{field.label}</dt>
-              <dd data-testid={field.testId} className="text-sm text-gray-900 col-span-2">{field.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+        }
+      />
 
-      {summary && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-lg font-semibold mb-4">Drive Summary</h2>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="bg-gray-50 rounded p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{summary.total_jobs || 0}</div>
-              <div className="text-xs text-gray-500">Jobs</div>
-            </div>
-            <div className="bg-gray-50 rounded p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{summary.total_applications || 0}</div>
-              <div className="text-xs text-gray-500">Applications</div>
-            </div>
-            <div className="bg-gray-50 rounded p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{summary.shortlisted || 0}</div>
-              <div className="text-xs text-gray-500">Shortlisted</div>
-            </div>
-            <div className="bg-gray-50 rounded p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{summary.offers || 0}</div>
-              <div className="text-xs text-gray-500">Offers</div>
-            </div>
-            <div className="bg-gray-50 rounded p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{summary.hired || 0}</div>
-              <div className="text-xs text-gray-500">Hired</div>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Main column */}
+        <div className="flex-1 min-w-0 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Drive Overview</CardTitle>
+              <CardDescription>Key details about this placement drive.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <DetailField label="Title" value={drive.title} testId="drive-title" />
+                <DetailField label="Company" value={drive.companies?.name} />
+                <DetailField label="Academic Year" value={drive.academic_year} />
+                <DetailField label="Season" value={drive.season ? drive.season.charAt(0).toUpperCase() + drive.season.slice(1) : '—'} />
+                <DetailField label="Drive Type" value={drive.drive_type ? drive.drive_type.charAt(0).toUpperCase() + drive.drive_type.slice(1) : '—'} />
+                <DetailField label="Status" value={<StatusBadge status={drive.status} />} />
+                <DetailField label="Opens At" value={formatDate(drive.open_at)} />
+                <DetailField label="Closes At" value={formatDate(drive.close_at)} />
+                <DetailField label="Description" value={drive.description} />
+              </dl>
+            </CardContent>
+          </Card>
 
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-lg font-semibold mb-4">Linked Jobs</h2>
-        {jobs.length === 0 ? (
-          <p className="text-gray-500">No jobs linked yet.</p>
-        ) : (
-          <ul className="divide-y divide-gray-200">
-            {jobs.map((job) => (
-              <li key={job.id} data-job-id={job.id} className="py-3 flex justify-between items-center">
-                <div>
-                  <div className="text-sm font-medium text-gray-900">{job.title}</div>
-                  <div className="text-xs text-gray-500">{job.company_name} • {job.status}</div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Linked Jobs</CardTitle>
+              <CardDescription>Jobs associated with this drive.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {jobs.length === 0 ? (
+                <EmptyState
+                  title="No jobs linked yet"
+                  description="Create a new job or link existing jobs to start accepting applications."
+                  action={
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button asChild size="sm">
+                        <Link to={`/admin/placement-drives/${id}/jobs/new`}>
+                          <PlusIcon className="w-4 h-4 mr-1" />
+                          Create Job
+                        </Link>
+                      </Button>
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={`/admin/placement-drives/${id}/link-jobs`}>
+                          <LinkIcon className="w-4 h-4 mr-1" />
+                          Link Jobs
+                        </Link>
+                      </Button>
+                    </div>
+                  }
+                />
+              ) : (
+                <ul className="divide-y divide-gray-100">
+                  {jobs.map((job) => (
+                    <li
+                      key={job.id}
+                      data-job-id={job.id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-gray-900 truncate">{job.title}</div>
+                        <div className="text-xs text-gray-500 mt-0.5 flex flex-wrap items-center gap-2">
+                          <span>{job.company_name || drive.companies?.name || 'No company'}</span>
+                          <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                          <StatusBadge status={job.status} />
+                        </div>
+                      </div>
+                      <Button
+                        onClick={() => handleUnlinkJob(job.id)}
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 self-start"
+                      >
+                        <TrashIcon className="w-4 h-4 mr-1" />
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-80 xl:w-96 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Manage Drive</CardTitle>
+              <CardDescription>Quick actions for this drive.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">{managementActions}</CardContent>
+          </Card>
+
+          {summary && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Drive Summary</CardTitle>
+                <CardDescription>Application pipeline at a glance.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-3">
+                  <StatCard
+                    label="Jobs"
+                    value={summary.total_jobs || 0}
+                    icon={<BriefcaseIcon className="w-5 h-5" />}
+                  />
+                  <StatCard
+                    label="Applications"
+                    value={summary.total_applications || 0}
+                    icon={<ClipboardDocumentListIcon className="w-5 h-5" />}
+                  />
+                  <StatCard
+                    label="Shortlisted"
+                    value={summary.shortlisted || 0}
+                    icon={<UsersIcon className="w-5 h-5" />}
+                  />
+                  <StatCard
+                    label="Offers"
+                    value={summary.offers || 0}
+                    icon={<GiftIcon className="w-5 h-5" />}
+                  />
+                  <StatCard
+                    label="Hired"
+                    value={summary.hired || 0}
+                    icon={<TrophyIcon className="w-5 h-5" />}
+                  />
                 </div>
-                <button
-                  onClick={() => handleUnlinkJob(job.id)}
-                  className="text-red-600 hover:text-red-900 text-sm"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );

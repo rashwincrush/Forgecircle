@@ -1,12 +1,36 @@
 /**
  * AdminCompanyDetailPage — Company CRM detail view
- * FADOS V4 Phase 1
+ * FADOS V4 Phase 1 / Design System Refresh
  */
 
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import {
+  BuildingOfficeIcon,
+  GlobeAltIcon,
+  LinkIcon,
+  MapPinIcon,
+  UserIcon,
+  PencilIcon,
+  PlusIcon,
+  ClipboardDocumentListIcon,
+} from '@heroicons/react/24/outline';
 import { fetchCompanyForCrm } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import { Button } from '../../../components/ui/button';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from '../../../components/ui/card';
+import {
+  AdminPageHeader,
+  StatusBadge,
+  DetailField,
+  EmptyState,
+} from './shared';
 
 export default function AdminCompanyDetailPage() {
   const { id } = useParams();
@@ -31,7 +55,7 @@ export default function AdminCompanyDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -39,45 +63,235 @@ export default function AdminCompanyDetailPage() {
   if (!company) {
     return (
       <div className="container mx-auto p-4">
-        <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">Company not found.</div>
+        <EmptyState
+          title="Company not found"
+          description="The company you are looking for does not exist or has been removed."
+          action={
+            <Button asChild variant="outline">
+              <Link to="/admin/companies">Back to companies</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
 
-  const fields = [
-    { label: 'Name', value: company.name },
-    { label: 'Industry', value: company.industry || '—' },
-    { label: 'Website', value: company.website ? <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-900">{company.website}</a> : '—' },
-    { label: 'LinkedIn', value: company.linkedin_url ? <a href={company.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-900">{company.linkedin_url}</a> : '—' },
-    { label: 'Location', value: company.location || '—' },
-    { label: 'Verification Status', value: <span className="capitalize">{company.verification_status || 'pending'}</span> },
-    { label: 'Relationship Status', value: <span className="capitalize">{company.relationship_status || 'prospect'}</span> },
-    { label: 'Placement Owner', value: company.placement_owner_id || 'Unassigned' },
-    { label: 'Notes', value: company.notes || '—' },
-  ];
+  const hasWebsite = Boolean(company.website);
+  const hasLinkedIn = Boolean(company.linkedin_url);
+  const hasLocation = Boolean(company.location);
+  const hasNotes = Boolean(company.notes);
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Company CRM Detail</h1>
-        <div className="space-x-2">
-          <Link to="/admin/companies" className="text-gray-600 hover:text-gray-900">← Back</Link>
-          <Link to={`/admin/companies/${id}/edit`} className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Edit CRM</Link>
-        </div>
-      </div>
+    <div className="container mx-auto p-4 space-y-6">
+      <AdminPageHeader
+        title={company.name}
+        subtitle={company.industry || 'No industry listed'}
+        backTo="/admin/companies"
+        backLabel="Back to companies"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to={`/admin/companies/${id}/edit`}>
+                <PencilIcon className="w-4 h-4 mr-1" />
+                Edit CRM
+              </Link>
+            </Button>
+          </div>
+        }
+      />
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold">{company.name}</h2>
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Main details */}
+        <div className="flex-1 min-w-0 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BuildingOfficeIcon className="w-5 h-5 text-ocean-500" />
+                Company Overview
+              </CardTitle>
+              <CardDescription>
+                CRM details and verification status for {company.name}.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <DetailField label="Company Name" value={company.name} />
+                <DetailField label="Industry" value={company.industry} />
+                <DetailField
+                  label="Verification Status"
+                  value={<StatusBadge status={company.verification_status || 'pending'} />}
+                />
+                <DetailField
+                  label="Relationship Status"
+                  value={<StatusBadge status={company.relationship_status || 'prospect'} />}
+                />
+                <DetailField
+                  label="Placement Owner"
+                  value={
+                    company.placement_owner_id ? (
+                      <div className="flex items-center gap-2">
+                        <UserIcon className="w-4 h-4 text-gray-400" />
+                        <span>{company.placement_owner_id}</span>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 text-gray-500">
+                        <UserIcon className="w-4 h-4" />
+                        Unassigned
+                      </span>
+                    )
+                  }
+                />
+                <DetailField
+                  label="Location"
+                  value={
+                    hasLocation ? (
+                      <div className="flex items-center gap-2">
+                        <MapPinIcon className="w-4 h-4 text-gray-400" />
+                        <span>{company.location}</span>
+                      </div>
+                    ) : null
+                  }
+                />
+                <DetailField
+                  label="Website"
+                  value={
+                    hasWebsite ? (
+                      <a
+                        href={company.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline"
+                      >
+                        <GlobeAltIcon className="w-4 h-4" />
+                        <span className="truncate">{company.website}</span>
+                      </a>
+                    ) : null
+                  }
+                />
+                <DetailField
+                  label="LinkedIn"
+                  value={
+                    hasLinkedIn ? (
+                      <a
+                        href={company.linkedin_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline"
+                      >
+                        <LinkIcon className="w-4 h-4" />
+                        <span className="truncate">{company.linkedin_url}</span>
+                      </a>
+                    ) : null
+                  }
+                />
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ClipboardDocumentListIcon className="w-5 h-5 text-ocean-500" />
+                Notes
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {hasNotes ? (
+                <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                  {company.notes}
+                </p>
+              ) : (
+                <EmptyState
+                  title="No notes added"
+                  description="Add notes to track conversations, next steps, and context for this company."
+                  action={
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`/admin/companies/${id}/edit`}>
+                        <PlusIcon className="w-4 h-4 mr-1" />
+                        Add notes
+                      </Link>
+                    </Button>
+                  }
+                />
+              )}
+            </CardContent>
+          </Card>
         </div>
-        <dl className="divide-y divide-gray-200">
-          {fields.map((field) => (
-            <div key={field.label} className="px-6 py-4 grid grid-cols-3 gap-4">
-              <dt className="text-sm font-medium text-gray-500">{field.label}</dt>
-              <dd className="text-sm text-gray-900 col-span-2">{field.value}</dd>
-            </div>
-          ))}
-        </dl>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-80 xl:w-96 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>CRM Status</CardTitle>
+              <CardDescription>Current state in the pipeline.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-500">Verification</span>
+                <StatusBadge status={company.verification_status || 'pending'} />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-500">Relationship</span>
+                <StatusBadge status={company.relationship_status || 'prospect'} />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-500">Owner</span>
+                <span className="text-sm text-gray-900">
+                  {company.placement_owner_id ? 'Assigned' : 'Unassigned'}
+                </span>
+              </div>
+              <div className="pt-4 border-t border-gray-100">
+                <Button asChild className="w-full">
+                  <Link to={`/admin/companies/${id}/edit`}>
+                    <PencilIcon className="w-4 h-4 mr-1" />
+                    Edit CRM
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Links</CardTitle>
+              <CardDescription>External profiles and actions.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-start"
+                disabled={!hasWebsite}
+              >
+                <a
+                  href={company.website || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => !hasWebsite && e.preventDefault()}
+                >
+                  <GlobeAltIcon className="w-4 h-4 mr-2" />
+                  Visit website
+                </a>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-start"
+                disabled={!hasLinkedIn}
+              >
+                <a
+                  href={company.linkedin_url || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => !hasLinkedIn && e.preventDefault()}
+                >
+                  <LinkIcon className="w-4 h-4 mr-2" />
+                  Open LinkedIn
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

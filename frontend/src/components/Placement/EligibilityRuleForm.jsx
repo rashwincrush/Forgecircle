@@ -1,10 +1,19 @@
 /**
  * EligibilityRuleForm — Create/edit deterministic placement eligibility rule
- * FADOS V4 Phase 2
+ * FADOS V4 Phase 2 / Design System Refresh
  */
 
 import React, { useState, useEffect } from 'react';
 import { validateEligibilityRule, formatStringArray } from '../../utils/placementValidation';
+import { Button } from '../ui/button';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from '../ui/card';
+import { FormInput, FormSelect, FormCheckbox } from '../Admin/placement/shared';
 
 const INITIAL = {
   rule_name: '',
@@ -50,6 +59,9 @@ export default function EligibilityRuleForm({ driveId, jobs, existing, onSave, o
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
   };
 
   const handleSubmit = (e) => {
@@ -76,145 +88,119 @@ export default function EligibilityRuleForm({ driveId, jobs, existing, onSave, o
     onSave(payload);
   };
 
+  const jobOptions = [
+    { value: '', label: 'All jobs in this drive' },
+    ...(jobs || []).map((job) => ({ value: job.id, label: job.title })),
+  ];
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-white rounded-lg shadow p-6">
-      <h3 className="text-lg font-semibold">
-        {isEditing ? 'Edit Eligibility Rule' : 'New Eligibility Rule'}
-      </h3>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Rule Name</label>
-        <input
-          name="rule_name"
-          type="text"
-          value={form.rule_name}
-          onChange={handleChange}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          data-testid="eligibility-rule-name"
-        />
-        {errors.rule_name && <p className="text-sm text-red-600 mt-1">{errors.rule_name}</p>}
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Applies to Job (optional)</label>
-        <select
-          name="job_id"
-          value={form.job_id}
-          onChange={handleChange}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          data-testid="eligibility-rule-job"
-        >
-          <option value="">All jobs in this drive</option>
-          {jobs.map((job) => (
-            <option key={job.id} value={job.id}>{job.title}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Minimum CGPA</label>
-          <input
-            name="min_cgpa"
-            type="number"
-            step="0.01"
-            min="0"
-            max="10"
-            value={form.min_cgpa}
+    <Card>
+      <form onSubmit={handleSubmit}>
+        <CardHeader>
+          <CardTitle>{isEditing ? 'Edit Eligibility Rule' : 'New Eligibility Rule'}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <FormInput
+            label="Rule Name"
+            name="rule_name"
+            placeholder="e.g., CSE 2026 batch with 7.5 CGPA"
+            value={form.rule_name}
             onChange={handleChange}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-            data-testid="eligibility-rule-cgpa"
+            data-testid="eligibility-rule-name"
+            error={errors.rule_name}
+            className="md:col-span-2"
           />
-          {errors.min_cgpa && <p className="text-sm text-red-600 mt-1">{errors.min_cgpa}</p>}
-        </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Maximum Backlogs</label>
-          <input
-            name="max_backlogs"
-            type="number"
-            min="0"
-            value={form.max_backlogs}
+          <FormSelect
+            label="Applies to Job"
+            name="job_id"
+            options={jobOptions}
+            value={form.job_id}
             onChange={handleChange}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-            data-testid="eligibility-rule-backlogs"
+            data-testid="eligibility-rule-job"
+            hint="Leave as “All jobs” to apply this rule across the entire drive."
           />
-          {errors.max_backlogs && <p className="text-sm text-red-600 mt-1">{errors.max_backlogs}</p>}
-        </div>
-      </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Eligible Departments (comma-separated)</label>
-        <input
-          name="eligible_departments"
-          type="text"
-          value={form.eligible_departments}
-          onChange={handleChange}
-          placeholder="e.g. CSE, ECE, Mechanical"
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          data-testid="eligibility-rule-departments"
-        />
-        {errors.eligible_departments && <p className="text-sm text-red-600 mt-1">{errors.eligible_departments}</p>}
-      </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <FormInput
+              label="Minimum CGPA"
+              name="min_cgpa"
+              type="number"
+              step="0.01"
+              min="0"
+              max="10"
+              placeholder="e.g., 7.5"
+              value={form.min_cgpa}
+              onChange={handleChange}
+              data-testid="eligibility-rule-cgpa"
+              error={errors.min_cgpa}
+              hint="Leave blank to allow any CGPA."
+            />
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Eligible Batches (comma-separated)</label>
-        <input
-          name="eligible_batches"
-          type="text"
-          value={form.eligible_batches}
-          onChange={handleChange}
-          placeholder="e.g. 2026, 2027"
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          data-testid="eligibility-rule-batches"
-        />
-        {errors.eligible_batches && <p className="text-sm text-red-600 mt-1">{errors.eligible_batches}</p>}
-      </div>
+            <FormInput
+              label="Maximum Backlogs"
+              name="max_backlogs"
+              type="number"
+              min="0"
+              placeholder="e.g., 0"
+              value={form.max_backlogs}
+              onChange={handleChange}
+              data-testid="eligibility-rule-backlogs"
+              error={errors.max_backlogs}
+              hint="Leave blank to allow any number of backlogs."
+            />
+          </div>
 
-      <div className="flex items-center space-x-4">
-        <label className="flex items-center">
-          <input
-            name="manual_override_allowed"
-            type="checkbox"
-            checked={form.manual_override_allowed}
+          <FormInput
+            label="Eligible Departments"
+            name="eligible_departments"
+            placeholder="e.g., CSE, ECE, Mechanical"
+            value={form.eligible_departments}
             onChange={handleChange}
-            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-            data-testid="eligibility-rule-override"
+            data-testid="eligibility-rule-departments"
+            error={errors.eligible_departments}
+            hint="Comma-separated department codes."
           />
-          <span className="ml-2 text-sm text-gray-700">Allow manual override</span>
-        </label>
 
-        <label className="flex items-center">
-          <input
-            name="is_active"
-            type="checkbox"
-            checked={form.is_active}
+          <FormInput
+            label="Eligible Batches"
+            name="eligible_batches"
+            placeholder="e.g., 2026, 2027"
+            value={form.eligible_batches}
             onChange={handleChange}
-            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-            data-testid="eligibility-rule-active"
+            data-testid="eligibility-rule-batches"
+            error={errors.eligible_batches}
+            hint="Comma-separated graduating years."
           />
-          <span className="ml-2 text-sm text-gray-700">Active</span>
-        </label>
-      </div>
 
-      <div className="flex justify-end space-x-3 pt-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          disabled={loading}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={loading}
-          className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
-          data-testid="eligibility-rule-save"
-        >
-          {loading ? 'Saving...' : 'Save Rule'}
-        </button>
-      </div>
-    </form>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <FormCheckbox
+              name="manual_override_allowed"
+              label="Allow manual override"
+              hint="Admins can mark an ineligible student as eligible."
+              checked={form.manual_override_allowed}
+              onChange={handleChange}
+              data-testid="eligibility-rule-override"
+            />
+            <FormCheckbox
+              name="is_active"
+              label="Active"
+              hint="Inactive rules are ignored when evaluating eligibility."
+              checked={form.is_active}
+              onChange={handleChange}
+              data-testid="eligibility-rule-active"
+            />
+          </div>
+        </CardContent>
+        <CardFooter className="flex justify-end gap-3 border-t border-gray-100 pt-6">
+          <Button type="button" onClick={onCancel} variant="outline" disabled={loading}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={loading} data-testid="eligibility-rule-save">
+            {loading ? 'Saving...' : 'Save Rule'}
+          </Button>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }
