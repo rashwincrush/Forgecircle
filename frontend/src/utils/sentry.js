@@ -16,6 +16,38 @@ const MODE = process.env.NODE_ENV || 'development';
 const isProd = MODE === 'production';
 
 /**
+ * Sanitize values written to console logs to prevent log forging and
+ * control-character injection. Removes/replaces CR/LF and other control chars.
+ */
+const sanitizeLogString = (value) => {
+  if (value == null) return '';
+  return String(value)
+    .split('')
+    .map((char) => {
+      const code = char.charCodeAt(0);
+      // Allow printable ASCII; replace control characters with replacement char.
+      return code >= 32 && code <= 126 ? char : '\uFFFD';
+    })
+    .join('');
+};
+
+const sanitizeLogContext = (value) => {
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return sanitizeLogString(value);
+  if (typeof value === 'object') {
+    try {
+      return JSON.parse(JSON.stringify(value, (k, v) => {
+        if (typeof v === 'string') return sanitizeLogString(v);
+        return v;
+      }));
+    } catch {
+      return '[UNSERIALIZABLE_CONTEXT]';
+    }
+  }
+  return value;
+};
+
+/**
  * Parse tracesSampleRate safely with bounds checking
  */
 const getTracesSampleRate = () => {
@@ -126,9 +158,9 @@ export const initSentry = () => {
  */
 export const captureException = (error, context = {}) => {
   if (!isProd) {
-    // Log to console in development
+    // Log to console in development with constant format string and sanitized values
     // eslint-disable-next-line no-console
-    console.error('[Sentry] Would capture:', error, context);
+    console.error('[Sentry] Would capture: %s %o', sanitizeLogString(error?.message || error), sanitizeLogContext(context));
     return;
   }
 
@@ -168,7 +200,7 @@ export const captureException = (error, context = {}) => {
 export const captureMessage = (message, level = 'info', context = {}) => {
   if (!isProd) {
     // eslint-disable-next-line no-console
-    console.log(`[Sentry] ${level}:`, message, context);
+    console.log('[Sentry] %s: %s %o', sanitizeLogString(level), sanitizeLogString(message), sanitizeLogContext(context));
     return;
   }
 

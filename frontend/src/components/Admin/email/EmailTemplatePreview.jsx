@@ -150,8 +150,10 @@ function replaceVariables(template, data) {
 
   let result = template;
   Object.keys(data).forEach((key) => {
-    const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
-    result = result.replace(regex, data[key]);
+    // Use a literal string split/join instead of a dynamic RegExp to avoid
+    // regex injection / ReDoS risk from template variable keys.
+    const placeholder = `{{${key}}}`;
+    result = result.split(placeholder).join(String(data[key] ?? ''));
   });
 
   return result;
