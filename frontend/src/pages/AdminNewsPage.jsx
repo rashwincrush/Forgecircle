@@ -13,6 +13,7 @@ import {
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 import { supabase } from '../utils/supabase';
+import DOMPurify from 'dompurify';
 import {
   fetchAllNews,
   fetchNewsCategories,
@@ -1005,7 +1006,9 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
               )}
               <div
                 className="prose prose-lg prose-gray max-w-none text-gray-800 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: content || '<p class="text-gray-400 italic">No content yet...</p>' }}
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(content || '<p class="text-gray-400 italic">No content yet...</p>'),
+                }}
               />
             </div>
           </div>
