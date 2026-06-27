@@ -2,7 +2,7 @@
 
 **Status:** canonical draft  
 **Branch:** `local-source-of-truth-2026-06-25`  
-**Commit:** `286e4d6572f15d3e2256bcdb9c8893abd445245e`  
+**Commit:** `ee3fbd79eeba77cf0ae3c19bda128c03e7e6b2b4`  
 **Date:** 2026-06-27  
 
 ## 1. Source-of-truth rule
@@ -40,9 +40,11 @@ Older discovery reports (`RC_LOCAL_SUPABASE_VERIFICATION_REPORT_2026_06_24.md`, 
 ## 3. Current classification summary
 
 - `LOCAL_DEV_DB` (`forgecircle`): active and safe for local development and local-only E2E.
-- `PRIMARY_VALIDATION_DB` (`Alumni-Standalone`): active remote validation target only. Apply is allowed only after explicit Ashwin approval for a single, hash-verified migration.
+- `PRIMARY_VALIDATION_DB` (`Alumni-Standalone`): active remote validation target only. The following single-migration applies have been completed and verified on this target; every future apply still requires explicit Ashwin approval:
+  - Boundary migration `20260627_000000_fix_placement_job_portal_boundary.sql` — applied and E2E verified.
+  - Overload cleanup `20260627_020000_cleanup_search_jobs_with_education_overloads.sql` — applied and verified.
 - `STAGING_DB`: not currently assigned.
-- `PRODUCTION_DB`: not currently assigned / not configured.
+- `PRODUCTION_DB`: not currently assigned / not configured. No production clearance has been granted.
 - `Schoolsphere`: historical / do-not-use for this Alumni/ForgeCircle apply flow. No mutation allowed.
 
 ## 4. Current decision
@@ -78,12 +80,29 @@ The following actions are forbidden unless this registry explicitly authorizes t
 - Any MCP mutation without explicit Ashwin approval for the specific target and migration.
 - Using `Schoolsphere` for the Alumni/ForgeCircle boundary migration or any apply flow while it remains `HISTORICAL / DO_NOT_USE_FOR_ALUMNI_BOUNDARY_APPLY`.
 
-## 7. Current boundary migration status
+## 7. Applied migration status on `PRIMARY_VALIDATION_DB`
+
+### 7.1 Placement ↔ Job Portal boundary migration
 
 - **Source migration:** `supabase/migrations/20260627_000000_fix_placement_job_portal_boundary.sql`
-- **Stage 2 (registry + source-of-truth):** complete with this registry update.
-- **Stage 3 (target classification):** `PRIMARY_VALIDATION_DB` can now be set to `Alumni-Standalone` as a result of this registry update. The target is classified, but no apply has occurred yet.
-- **Stage 4 (runtime apply):** still **BLOCKED** until Ashwin explicitly approves the single-migration apply to `Alumni-Standalone`.
+- **Hash:** `9e7ea69cdb40cf2d44716e5739f3e5df04e92ec9a036a60248c0df6e059e7f07`
+- **Apply status:** ✅ Applied to `Alumni-Standalone` via `supabase db query --linked --file`.
+- **Runtime verification:** ✅ Boundary E2E `placement-job-portal-boundary.spec.ts` passed 2/2; jobs regression passed 16, skipped 30.
+- **Status:** `BOUNDARY_RUNTIME_PROVEN_ON_PRIMARY_VALIDATION_DB`
+
+### 7.2 Legacy `search_jobs_with_education` overload cleanup
+
+- **Source migration:** `supabase/migrations/20260627_020000_cleanup_search_jobs_with_education_overloads.sql`
+- **Hash:** `ce70129a790a296e9e5c4b1bfb10089e6453c96ff3682f133d141ef94ae23af6`
+- **Apply status:** ✅ Applied to `Alumni-Standalone` via `supabase db query --linked --file`.
+- **Verify result:** `overload_count = 1`, `boundary_aware_count = 1`, `legacy_unsafe_count = 0`, `active_app_signature_count = 1`.
+- **Runtime verification:** ✅ Boundary E2E passed 2/2; jobs regression passed 16, skipped 30.
+- **Status:** `ALL_SEARCH_JOB_OVERLOADS_BOUNDARY_SAFE_ON_PRIMARY_VALIDATION_DB`
+- **Ledger caveat:** This cleanup migration file maps to the same Supabase migration-ledger version `20260627` as the boundary migration, so it is not separately visible as a distinct `supabase migration list` entry. This registry is the authoritative evidence.
+
+### 7.3 Production status
+
+`PRODUCTION_DB` remains `NOT_CONFIGURED`. No production clearance has been granted and no production apply may occur until Ashwin explicitly creates/confirms a production target.
 
 ## 8. How to update this registry
 

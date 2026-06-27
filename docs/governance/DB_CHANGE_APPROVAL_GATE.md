@@ -2,7 +2,7 @@
 
 **Status:** canonical draft  
 **Branch:** `local-source-of-truth-2026-06-25`  
-**Commit:** `c744f2635e43c1f74bd3e279dca6263e0e038617`  
+**Commit:** `ee3fbd79eeba77cf0ae3c19bda128c03e7e6b2b4`  
 **Date:** 2026-06-27  
 
 ## 1. DB change lifecycle
@@ -65,6 +65,48 @@ For `LOCAL_DEV_DB` (`forgecircle` local stack):
 - Applying a single migration to local dev still requires the migration package and verification, but does not require a separate Ashwin approval unless the migration is not yet in the canonical migration chain.
 - Local credentials must never be committed.
 
-## 6. Current state
+## 6. Current applied validation migrations
 
-As of this commit, the boundary migration `20260627_000000_fix_placement_job_portal_boundary.sql` is at **Stage 2 (MIGRATION_PACKAGE_CREATED)**. It is blocked at **Stage 3 (TARGET_CONFIRMED)** because `Alumni-Standalone` and `Schoolsphere` are not yet classified in the target registry. No apply may proceed until Ashwin updates the registry and explicitly approves the apply.
+### 6.1 Placement ↔ Job Portal boundary migration
+
+| Stage | Status |
+| ----- | ------ |
+| 1 — SOURCE_COMMITTED | ✅ Complete |
+| 2 — MIGRATION_PACKAGE_CREATED | ✅ Complete |
+| 3 — TARGET_CONFIRMED | ✅ Complete — `Alumni-Standalone` confirmed as `PRIMARY_VALIDATION_DB` |
+| 4 — APPLY_APPROVED | ✅ Complete — Ashwin approved apply to `PRIMARY_VALIDATION_DB` |
+| 5 — APPLIED_TO_TEST / validation DB | ✅ Complete — applied via `supabase db query --linked --file` |
+| 6 — RUNTIME_VERIFIED | ✅ Complete — boundary E2E `placement-job-portal-boundary.spec.ts` passed 2/2; jobs regression passed 16, skipped 30 |
+| 7 — PRODUCTION_APPROVED | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+| 8 — APPLIED_TO_PRODUCTION | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+| 9 — PRODUCTION_VERIFIED | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+
+- **Source:** `supabase/migrations/20260627_000000_fix_placement_job_portal_boundary.sql`
+- **Hash:** `9e7ea69cdb40cf2d44716e5739f3e5df04e92ec9a036a60248c0df6e059e7f07`
+- **Target:** `PRIMARY_VALIDATION_DB` (`Alumni-Standalone`, ref `sjksibkuxvduuuvakwqx`)
+- **Apply method:** `supabase db query --linked --file <migration>` (no `supabase db push`)
+- **Status:** `BOUNDARY_RUNTIME_PROVEN_ON_PRIMARY_VALIDATION_DB`
+
+### 6.2 Legacy `search_jobs_with_education` overload cleanup
+
+| Stage | Status |
+| ----- | ------ |
+| 1 — SOURCE_COMMITTED | ✅ Complete |
+| 2 — MIGRATION_PACKAGE_CREATED | ✅ Complete |
+| 3 — TARGET_CONFIRMED | ✅ Complete — `Alumni-Standalone` confirmed as `PRIMARY_VALIDATION_DB` |
+| 4 — APPLY_APPROVED | ✅ Complete — Ashwin approved apply to `PRIMARY_VALIDATION_DB` |
+| 5 — APPLIED_TO_TEST / validation DB | ✅ Complete — applied via `supabase db query --linked --file` |
+| 6 — RUNTIME_VERIFIED | ✅ Complete — verify SQL confirmed 1 overload, 1 boundary-aware, 0 legacy; boundary E2E passed 2/2; jobs regression passed 16, skipped 30 |
+| 7 — PRODUCTION_APPROVED | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+| 8 — APPLIED_TO_PRODUCTION | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+| 9 — PRODUCTION_VERIFIED | ⛔ Not applicable — `PRODUCTION_DB` is `NOT_CONFIGURED` |
+
+- **Source:** `supabase/migrations/20260627_020000_cleanup_search_jobs_with_education_overloads.sql`
+- **Hash:** `ce70129a790a296e9e5c4b1bfb10089e6453c96ff3682f133d141ef94ae23af6`
+- **Target:** `PRIMARY_VALIDATION_DB` (`Alumni-Standalone`, ref `sjksibkuxvduuuvakwqx`)
+- **Apply method:** `supabase db query --linked --file <migration>` (no `supabase db push`)
+- **Status:** `ALL_SEARCH_JOB_OVERLOADS_BOUNDARY_SAFE_ON_PRIMARY_VALIDATION_DB`
+
+### 6.3 Migration ledger caveat
+
+The cleanup migration file (`20260627_020000_cleanup_search_jobs_with_education_overloads.sql`) maps to the same Supabase migration-ledger version `20260627` as the boundary migration. The boundary migration already occupied that ledger slot, so the cleanup SQL was applied directly via `supabase db query`. The cleanup is **not separately visible** as a distinct `supabase migration list` entry. Local governance docs and this gate are the authoritative evidence of the direct single-SQL apply. Do not misclaim separate ledger tracking.
