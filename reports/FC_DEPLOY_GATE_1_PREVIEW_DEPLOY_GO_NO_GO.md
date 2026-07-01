@@ -23,10 +23,10 @@ FC-DEPLOY-GATE-1 is **COMPLETE**. The go/no-go checklist is finished. Every prer
 |------|-------|--------|
 | Branch | `local-source-of-truth-2026-06-25` | ✅ pushed |
 | Milestone commit | `97e247a` | ✅ tagged `fc-outcome-evidence-2026-07-01` |
-| Latest report commit | `d40c709` | ✅ pushed (FC_OUTCOME_3E) |
-| Latest branch head | `50b6ac2` | ✅ pushed (FC_SALES_PROOF_1) |
+| Latest report commit | `04078c9` | ✅ pushed (FC_SALES_PROOF_2 + FC_PILOT_OPS_1 + FC_PILOT_PROPOSAL_1 + FC_DEPLOY_GATE_1) |
+| Latest branch head | `04078c9` | ✅ pushed |
 
-**Recommended deploy commit:** `50b6ac2` (latest branch head) or `d40c709` (last report before sales materials). The milestone code itself is in `97e247a`. Deploying the latest branch head ensures the most current documentation is in the repo, but the running app is the same for all three commits.
+**Recommended deploy commit:** `04078c9` (latest branch head). The milestone code itself is in `97e247a`. Deploying the latest branch head ensures the most current documentation is in the repo, but the running app is the same across all commits since the milestone commit.
 
 ---
 
@@ -182,7 +182,7 @@ Do not claim or imply during or after the preview deploy:
 
 Before running the deploy command, the founder must confirm:
 
-- [ ] I approve deploying commit `50b6ac2` (or `d40c709`) to the Vercel preview target `amet/ametalumni`.
+- [ ] I approve deploying commit `04078c9` (or `97e247a`) to the Vercel preview target `amet/ametalumni`.
 - [ ] I confirm the Supabase target is the Alumni-Standalone project.
 - [ ] I confirm no production promotion will occur.
 - [ ] I confirm the env vars are configured and I will not ask for their values to be printed.
