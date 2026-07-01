@@ -10,7 +10,7 @@
 
 ## 1. Executive verdict
 
-FC-OUTCOME-3D is **BLOCKED** at the staging-deploy gate. Local validation passed: lint, build, unit tests, and E2E are all green. The Git review found **no hardcoded secrets** in the milestone files. The deploy did **not** happen because the founder explicitly chose to pause for review before committing the 70 working-tree changes or deploying to staging.
+FC-OUTCOME-3D is **PARTIALLY CLOSED**. The approved milestone files have been committed and pushed to the `local-source-of-truth-2026-06-25` branch and tagged `fc-outcome-evidence-2026-07-01`. Staging deploy is **still pending** per founder instruction ("Do not deploy yet"). All final validation gates passed before the commit.
 
 ---
 
@@ -89,6 +89,8 @@ PRODUCTION_E2E_BASE_URL=http://localhost:3009 npx playwright test tests/e2e/outc
 | Production build | ✅ Passed |
 | Unit tests (`outcome` + `placement`) | ✅ 7/7 passed |
 | E2E (`outcome-evidence-center.spec.ts`) | ✅ 13/13 passed |
+| Commit | ✅ `97e247a` pushed to `local-source-of-truth-2026-06-25` |
+| Tag | ✅ `fc-outcome-evidence-2026-07-01` pushed |
 
 ---
 
@@ -197,9 +199,12 @@ No fixes were made in this stage because the stage was validation-only and the d
 
 ## 17. Go/no-go verdict for controlled pilot demo
 
-**BLOCKED / NOT READY for staging demo.**
+**COMMIT/PUSH COMPLETE — STAGING DEPLOY PENDING.**
 
-Reason: The founder explicitly requested a pause for Git review before committing or deploying. The code is validated, but the staging URL and real-data validation are missing.
+- The approved milestone files are committed and pushed on branch `local-source-of-truth-2026-06-25` at commit `97e247a`.
+- Tag `fc-outcome-evidence-2026-07-01` is pushed.
+- Staging deploy is intentionally deferred per founder instruction ("Do not deploy yet").
+- Real-data validation cannot be performed until staging is deployed and a pilot institution's placement data is available.
 
 ---
 
@@ -316,10 +321,20 @@ fc-outcome-evidence-2026-07-01
 
 ---
 
+## Commit and push artifacts
+
+- **Commit hash:** `97e247a`
+- **Commit message:** `feat(outcomes): add evidence center and placement summary`
+- **Branch URL:** https://github.com/forgeashtechnologies-wq/Alumni-Standalone/tree/local-source-of-truth-2026-06-25
+- **Commit URL:** https://github.com/forgeashtechnologies-wq/Alumni-Standalone/commit/97e247a
+- **Tag URL:** https://github.com/forgeashtechnologies-wq/Alumni-Standalone/releases/tag/fc-outcome-evidence-2026-07-01
+
+---
+
 ## ClaimSafety checkpoint
 
-- **Status:** FC-OUTCOME-3D is **BLOCKED** at commit/deploy review.
-- **Allowed claim:** "Local validation passed for the Outcome Evidence Center milestone. Git review found no hardcoded secrets in the milestone files. The deploy is paused for founder review."
+- **Status:** FC-OUTCOME-3D is **PARTIALLY CLOSED**. Commit and tag are pushed. Staging deploy is deferred per founder instruction.
+- **Allowed claim:** "The Outcome Evidence Center milestone is committed and pushed to GitHub with tag `fc-outcome-evidence-2026-07-01`. Lint, build, unit tests, and E2E all pass. Staging deploy is intentionally not done yet."
 - **Forbidden claim:** "Staging deployed, production-ready, accreditation-ready, or real-data validated."
-- **Next action:** Founder approval of the commit set and staging target.
-- **Gate tag:** `FC-OUTCOME-3D-BLOCKED | GIT-REVIEW-COMPLETE | NO-DEPLOY | NO-ACCR-CLAIM`
+- **Next action:** Founder approval to deploy the pushed commit/tag to the staging environment.
+- **Gate tag:** `FC-OUTCOME-3D-COMMIT-PUSHED | STAGING-DEPLOY-DEFERRED | NO-ACCR-CLAIM`
