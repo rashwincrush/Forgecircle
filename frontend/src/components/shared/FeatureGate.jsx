@@ -28,8 +28,9 @@ export default function FeatureGate({
   title = 'Feature Unavailable',
   message = 'This feature is currently disabled.',
   showUpgrade = false,
+  tierBypassRoles = ['admin', 'super_admin'],
 }) {
-  const { loading: authLoading, user, profile } = useAuth();
+  const { loading: authLoading, user, profile, userRole } = useAuth();
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
 
   const isResolving = authLoading || flagsLoading || !user;
@@ -50,11 +51,11 @@ export default function FeatureGate({
   }
 
   const flagEnabled = featureFlags?.[flag] === true;
-  const role = profile?.role || '';
+  const role = userRole || profile?.role || '';
   const plan = profile?.plan || 'starter';
-  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const isTierBypass = tierBypassRoles.map((r) => r.toLowerCase()).includes(role.toLowerCase());
   const requiredTiers = TIER_GATES[flag];
-  const tierAllowed = !requiredTiers || isAdminLike || requiredTiers.includes(plan);
+  const tierAllowed = !requiredTiers || isTierBypass || requiredTiers.includes(plan);
   const isEnabled = flagEnabled && tierAllowed;
 
   if (!isEnabled) {

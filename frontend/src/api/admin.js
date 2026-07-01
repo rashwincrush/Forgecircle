@@ -93,3 +93,36 @@ export async function adminGetProfileApprovalAudit({ profileId, limit = 50, offs
 		return data;
 	}, ADMIN_RETRY_OPTS);
 }
+
+/**
+ * FC-OUTCOME-2-P0: Fetch leadership summary metrics (admin-only, read-only).
+ * Returns 8 frozen lifetime metrics defined in
+ * reports/FC_OUTCOME_2A_METRIC_DEFINITION_FREEZE.md:
+ *   total_alumni, verified_alumni, active_mentorships, jobs_posted,
+ *   events_published, verified_donation_total, donor_count,
+ *   mentor_sessions_completed
+ * @returns {Promise<{ data: object | null, error: object | null }>}
+ */
+export async function fetchOutcomeLeadershipSummary() {
+	const { data, error } = await supabase.rpc('get_outcome_leadership_summary');
+	return { data: data || null, error };
+}
+
+/**
+ * FC-OUTCOME-3B: Fetch placement outcome summary (P1) for admin and placement officers.
+ * Returns 11 frozen cross-drive placement metrics defined in
+ * reports/FC_OUTCOME_3A_PLACEMENT_OUTCOME_DEFINITION_FREEZE.md.
+ * @param {{ academicYear?: string | null, department?: string | null, batch?: string | null }} params
+ * @returns {Promise<object>} RPC response data
+ */
+export async function fetchPlacementOutcomeSummary({ academicYear, department, batch } = {}) {
+	return withRetry(async () => {
+		const { data, error } = await supabase.rpc('get_placement_outcome_summary', {
+			p_academic_year: academicYear || null,
+			p_department: department || null,
+			p_batch: batch || null,
+		});
+		if (error) throw error;
+		return data || null;
+	}, ADMIN_RETRY_OPTS);
+}

@@ -1,0 +1,9 @@
+metric,label,value,definition,generated_at
+"total_alumni","Total Approved Alumni","10","Approved, non-deleted alumni profiles.","2026-07-01T12:42:36.908Z"
+"verified_alumni","Verified Alumni (Approval-Based)","10","For MVP, verified = approved. No separate identity-verification flag exists.","2026-07-01T12:42:36.908Z"
+"active_mentorships","Active Mentorships","2","Mentorship relationships with status = active.","2026-07-01T12:42:36.908Z"
+"jobs_posted","Active Approved Jobs","20","Jobs with status = active AND approval_status = approved.","2026-07-01T12:42:36.908Z"
+"events_published","Published Approved Events","0","Events with status = published AND approval_status = approved.","2026-07-01T12:42:36.908Z"
+"verified_donation_total","Verified Donations (Admin-Verified + Confirmed)","₹0","SUM(amount) where status IN (admin_verified, confirmed). Excludes pending, failed, refunded.","2026-07-01T12:42:36.908Z"
+"donor_count","Verified Donors","0","DISTINCT contributors with admin_verified or confirmed contributions.","2026-07-01T12:42:36.908Z"
+"mentor_sessions_completed","Completed Mentor Sessions","0","Mentorship sessions with status = completed.","2026-07-01T12:42:36.908Z"

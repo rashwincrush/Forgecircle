@@ -62,6 +62,7 @@ export const TIER_GATES = {
 
   // Admin / Enterprise
   admin_console_enabled: ['enterprise'],
+  outcome_evidence_center_enabled: ['enterprise'],
   analytics_enabled: ['enterprise'],
   sso_provider_enabled: ['enterprise'],
   custom_branding_enabled: ['enterprise'],

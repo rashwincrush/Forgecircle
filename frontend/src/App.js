@@ -118,6 +118,7 @@ import NewsDetailPage from './pages/NewsDetailPage';
 import AdminNewsPage from './pages/AdminNewsPage';
 import AdminMessagingPage from './pages/AdminMessagingPage';
 import AdminWorklistPage from './pages/AdminWorklistPage';
+import OutcomeEvidenceCenterPage from './components/Admin/OutcomeEvidenceCenterPage';
 import PricingPage from './pages/PricingPage';
 import PlanUpgradePage from './pages/PlanUpgradePage';
 
@@ -563,6 +564,9 @@ function AppContent() {
             <Route path="/admin/placement-drives/:id/offers" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveOffersPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
             <Route path="/admin/placement-drives/:id/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
             <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+
+            {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
+            <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
             {/* Admin catch-all: gated so FeatureUnavailable only renders after the flag has resolved */}
             <Route path="/admin/*" element={<FeatureGate flag="admin_console_enabled" fallback={<FeatureUnavailable />}><Navigate to="/dashboard" replace /></FeatureGate>} />

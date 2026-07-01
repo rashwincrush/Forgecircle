@@ -14,6 +14,7 @@ import {
   UserGroupIcon,
   ShieldCheckIcon,
   ClipboardDocumentCheckIcon,
+  ChartBarIcon,
   DocumentCheckIcon,
   XMarkIcon,
   HeartIcon,
@@ -92,6 +93,7 @@ const Navigation = () => {
     { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
     { path: '/admin/messaging', label: 'Messaging Moderation', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
     { path: '/admin/alumni-giving', label: 'Giving & Contributions', icon: ClipboardDocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+    { path: '/admin/outcomes', label: 'Outcome Evidence Center', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'outcome_evidence_center_enabled', placementOnly: true },
     // ─── Bottom Utility Nav ───
     { path: '/profile', label: 'Profile Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null, section: 'bottom' },
   ];
@@ -107,9 +109,10 @@ const Navigation = () => {
       if (role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
       if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(role)) return false;
 
-      // Plan tier check derived from TIER_GATES (admins bypass)
+      // Plan tier check derived from TIER_GATES (admins and placement staff bypass for placement-only items)
       const requiredPlans = item.flag ? TIER_GATES[item.flag] : undefined;
-      if (requiredPlans && !isAdminLike && !requiredPlans.includes(plan)) {
+      const canBypassPlanTier = isAdminLike || (item.placementOnly && isPlacementStaff);
+      if (requiredPlans && !canBypassPlanTier && !requiredPlans.includes(plan)) {
         return false;
       }
 
