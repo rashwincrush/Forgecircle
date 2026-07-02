@@ -45,6 +45,9 @@ BEGIN
   END IF;
 
   -- Update role
+  -- NOTE: The original function did not set app.allow_role_update. If the
+  -- trg_block_direct_role_updates trigger is still present, this direct UPDATE
+  -- will fail. If that is not desired, use admin_update_user_role instead.
   UPDATE public.profiles
   SET role = p_new_role::app_role_enum,
       updated_at = now()

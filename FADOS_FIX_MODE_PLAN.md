@@ -244,10 +244,12 @@
 | Verify `safe_change_user_role` source | `forgecircle_supabase_readonly.execute_sql` | Confirmed original function allows self-promotion to super_admin |
 | Verify `mentorship_request_create` source | `forgecircle_supabase_readonly.execute_sql` | Confirmed approval_status check exists |
 | Verify `profiles_privilege_guard_trigger` | `forgecircle_supabase_readonly.execute_sql` | Confirmed trigger exists on `profiles` |
-| Apply migration `20260703_000000_fc_p0_1a_self_role_change_guard` | `forgecircle_supabase_readonly.apply_migration` | **Blocked — server is read-only** |
-| Alternative write MCP | `leadops_supabase_admin_write` | Different project (jmzoadcvxvettpdcfttg); not ForgeCircle |
+| Apply migration `20260703_000000_fc_p0_1a_self_role_change_guard` | `forgecircle_supabase_admin_write.apply_migration` | **Applied** (v3: self-role-change guard + app.allow_role_update + activity_log audit fix) |
+| Verify `safe_change_user_role` source | `forgecircle_supabase_admin_write.execute_sql` | Confirmed function contains self-role-change guard and `set_config('app.allow_role_update', 'on', true)` |
+| Runtime verification | `forgecircle_supabase_admin_write.execute_sql` | 5 test scenarios passed in rolled-back transaction |
+| Alternative write MCP | `leadops_supabase_admin_write` | Not used (different project) |
 
-**DB migration is prepared but NOT applied.** It must be applied to the correct non-production ForgeCircle project via the appropriate write MCP or Supabase dashboard before the backend fix is live.
+**DB migration is applied and verified.** The backend self-role-change bypass is now closed in the non-production ForgeCircle project.
 
 ## Tests run
 
@@ -276,18 +278,19 @@
 
 ## Remaining risks
 
-- The SQL migration is **not applied** yet. Until it is, a regular admin could still self-promote to super_admin via `safe_change_user_role`.
-- The `forgecircle_supabase_readonly` MCP server is read-only; a write MCP server for the correct project is needed for future DB changes.
 - `ProtectedRoute.test.js` has a pre-existing failure (`react-router/dom` module missing) unrelated to this stage.
+- The migration applied to the non-production project; production/staging promotion is a separate approval.
 
 ## Verdict
 
-**PASS with blocker.** All frontend code changes are implemented, tested, and lint-free. The backend migration is prepared and reviewed, but it cannot be applied because the available ForgeCircle MCP server is read-only. Once the migration is applied to the correct non-production project, the P0-7 risk is fully closed.
+**PASS / CLOSED.** FC-P0-1A is complete in the non-production branch/environment:
+- Frontend code changes are implemented, tested, and lint-free.
+- Backend migration is applied and verified on the correct ForgeCircle project.
+- Runtime verification confirms admin self-role-change is blocked, admin-to-other role changes work, and non-admin privileged-field updates remain blocked.
 
 ## Recommended next stage
 
-1. **Immediate:** Apply `supabase/migrations/20260703_000000_fc_p0_1a_self_role_change_guard.sql` to the non-production ForgeCircle project via the correct write MCP.
-2. **Then:** Run FC-P0-1B — broad feature-flag/tier enforcement across RPCs (after exact RPC mapping).
+**FC-P0-1B** — broad feature-flag/tier enforcement across RPCs after exact RPC mapping.
 
 ---
 
@@ -299,42 +302,40 @@
 - Admin bulk actions and placement eligibility preview are missing (file inspection).
 - `profiles_privilege_guard_trigger` exists and is applied; it protects 34 privileged columns (DB query + file inspection).
 - `mentorship_request_create` already enforces `approval_status='approved'`, `is_deleted=false`, `is_active=true` (DB query + file inspection).
-- `safe_change_user_role` in the database currently allows self-promotion to `super_admin` (DB query). A migration is prepared to close this.
+- `safe_change_user_role` previously allowed self-promotion to `super_admin`; now it is fixed and applied in the non-production project (DB query + runtime verification).
 - Frontend self-role-change guard is implemented and tested in `changeUserRole.js` and `changeUserRole.test.js`.
 - `AdminGate` only allows `admin`/`super_admin`; `placement_officer` routes are intentionally outside `AdminGate` (file inspection + test).
 - Direct admin table queries (`AdminGroupsPage`, `ContentApproval`) are protected by RLS policies (file inspection).
 - Directory RPC fallback is safe because the 3-arg function calls the 5-arg security-definer function (file inspection).
+- Runtime verification in the non-production DB confirms: admin self-role-change fails, admin changing another user succeeds, non-admin self-updates of `role`/`plan`/`approval_status` are blocked.
 
 **What is assumed:**
-- The `forgecircle_supabase_readonly` MCP project is the correct ForgeCircle project; a write-capable MCP for the same project exists but is not currently exposed.
-- The 20260702 profile trigger correctly rejects all non-admin changes to privileged columns; live test with test data was blocked by read-only MCP.
+- The `forgecircle_supabase_admin_write` MCP project is the correct non-production ForgeCircle project.
+- The 20260702 profile trigger correctly rejects all non-admin changes to privileged columns; live test with test data was completed in the non-production project.
 
 **What is unknown:**
 - Exact list of RPCs that need flag/tier checks (requires grep scan of all RPCs — reserved for FC-P0-1B).
 - Whether the current test suite covers all role/state combinations.
-- Which MCP server or dashboard should be used to apply the prepared migration to the correct non-production project.
 
 **What is contradicted:**
 - README claims 72% completion / production-ready core; audit shows several core payment/workflow/security gaps.
 
 **What is not tested:**
-- Live DB test of `profiles_privilege_guard_trigger` with a test user (blocked by read-only MCP).
-- Live DB test of `safe_change_user_role` after migration (blocked by read-only MCP).
 - E2E proof for role boundaries and feature flags is pending.
+- Production/staging deployment verification.
 
 **What is blocked:**
-- DB migration application is blocked until the correct write MCP/server is identified for the ForgeCircle project.
 - Payment integration depends on external provider selection.
 - Production deployment depends on separate approval.
 
 **Allowed claim:**
-- "FC-P0-1A closes the verified role/profile privilege, mentorship approval-status, self-role-change, and directory/admin boundary issues in the current non-production branch/environment — with the caveat that the backend self-role-change migration is prepared but not yet applied via MCP."
+- "FC-P0-1A is closed in the current non-production environment for the backend self-role-change bypass and the verified role/profile privilege, mentorship approval-status, and directory/admin boundary issues."
 
 **Forbidden claim:**
-- "Production ready," "fully secure," "all P0s closed without applying the migration," or "all feature flag/tier gaps are fixed."
+- "Production ready," "fully secure," "all P0s closed," or "all feature flag/tier gaps are fixed."
 
 **Next action:**
-- Apply `supabase/migrations/20260703_000000_fc_p0_1a_self_role_change_guard.sql` to the correct non-production ForgeCircle project via the appropriate write MCP or Supabase dashboard.
+- Proceed to FC-P0-1B: feature-flag/tier RPC enforcement matrix.
 
-**Gate tag:** **STAGE-EVIDENCE** — FC-P0-1A code complete; DB migration pending MCP.
+**Gate tag:** **STAGE-CLOSED** — FC-P0-1A complete in non-production branch/environment.
 

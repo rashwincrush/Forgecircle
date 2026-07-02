@@ -49,15 +49,21 @@ BEGIN
   END IF;
 
   -- Update role
+  -- Set the session flag so the trg_block_direct_role_updates trigger allows this
+  -- trusted admin path (same pattern used by admin_update_user_role).
+  PERFORM set_config('app.allow_role_update', 'on', true);
   UPDATE public.profiles
   SET role = p_new_role::app_role_enum,
       updated_at = now()
   WHERE id = p_user_id;
 
   -- Audit log
-  INSERT INTO public.audit_logs (actor_id, target_id, action, entity_type, details)
-  VALUES (v_actor_id, p_user_id, 'role_changed', 'profile',
-          jsonb_build_object('old_role', v_current_role, 'new_role', p_new_role));
+  -- NOTE: The baseline schema references public.audit_logs, but that table does not
+  -- exist in this project. We use public.activity_log instead, which is the actual
+  -- audit table used by the rest of the application.
+  INSERT INTO public.activity_log (description, activity_type, user_id, metadata)
+  VALUES ('Admin changed user role', 'role_changed', v_actor_id,
+          jsonb_build_object('target_user_id', p_user_id, 'old_role', v_current_role, 'new_role', p_new_role));
 
   RETURN jsonb_build_object('success', true, 'message', 'Role updated successfully');
 END;
