@@ -130,4 +130,44 @@ describe('changeUserRole', () => {
       expect(result.success).toBe(true);
     }
   });
+
+  test('prevents self-role-change', async () => {
+    mockRpc.mockResolvedValue({ data: { success: true }, error: null });
+    mockFrom.mockReturnValue({
+      select: () => ({
+        eq: () => Promise.resolve({ count: 2, error: null }),
+      }),
+    });
+
+    const result = await changeUserRole({
+      userId: 'u1',
+      currentUserId: 'u1',
+      oldRole: 'admin',
+      newRole: 'super_admin',
+    });
+    expect(result.success).toBe(false);
+    expect(mockToastError).toHaveBeenCalledWith('You cannot change your own role.');
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  test('allows role change when currentUserId is different from userId', async () => {
+    mockRpc.mockResolvedValue({ data: { success: true }, error: null });
+    mockFrom.mockReturnValue({
+      select: () => ({
+        eq: () => Promise.resolve({ count: 2, error: null }),
+      }),
+    });
+
+    const result = await changeUserRole({
+      userId: 'u1',
+      currentUserId: 'u2',
+      oldRole: 'admin',
+      newRole: 'super_admin',
+    });
+    expect(result.success).toBe(true);
+    expect(mockRpc).toHaveBeenCalledWith('safe_change_user_role', {
+      p_user_id: 'u1',
+      p_new_role: 'super_admin',
+    });
+  });
 });

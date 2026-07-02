@@ -90,7 +90,8 @@ export default function AdminGroupsPage() {
     try {
       // Admin view intentionally uses direct query (not fetchGroupsRpc) so that
       // site admins can see all groups including pending, archived, and private.
-      // Route guard ensures only admins reach this page; RLS policies still apply.
+      // Route guard (AdminGate + ProtectedRoute) ensures only admin/super_admin reach this page.
+      // RLS policy groups_select_non_employer still enforces the final access boundary.
       let query = supabase
         .from('groups')
         .select(`

@@ -70,6 +70,8 @@ export default function useDirectorySecure({ search = '', page = 1, pageSize = 2
         rows = data;
       } catch (primaryErr) {
         // Fallback: try the legacy 3-arg RPC signature.
+        // The 3-arg function is a SECURITY DEFINER wrapper that calls the 5-arg function
+        // with default sort ('name', 'asc'), so role/privacy filtering is identical.
         // This keeps the directory functional even if newer DB migrations are not yet applied.
         logger.error('get_directory_profiles_secure with sort params failed, falling back to legacy signature', primaryErr);
 

@@ -454,7 +454,12 @@ const UserManagement = () => {
     }
 
     const oldRole = user.role;
-    const { success, error } = await changeUserRole({ userId, oldRole, newRole });
+    const { success, error } = await changeUserRole({
+      userId,
+      currentUserId: currentUser?.id,
+      oldRole,
+      newRole,
+    });
 
     if (!success) {
       // changeUserRole already surfaced a toast; just log for debugging

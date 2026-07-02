@@ -5,15 +5,17 @@ const ALLOWED_ROLES = ['alumni', 'student', 'employer', 'admin', 'super_admin'];
 
 /**
  * Shared helper for changing a user's role safely.
- * - Uses admin_set_user_role RPC
+ * - Uses safe_change_user_role RPC
  * - Enforces "last super_admin" guard on demotions
+ * - Enforces "no self-role-change" guard as defense in depth
  *
  * Manual test cases:
  * 1) With 2 super_admins, demote one to admin -> should succeed.
  * 2) With 1 super_admin, attempt demotion -> should show error toast and not change role.
  * 3) Change a non-super_admin role (e.g. alumni -> employer) -> should succeed.
+ * 4) Attempt to change your own role -> should show error toast and not change role.
  */
-export async function changeUserRole({ userId, oldRole, newRole }) {
+export async function changeUserRole({ userId, currentUserId, oldRole, newRole }) {
   if (!userId) {
     const message = 'Missing user id.';
     toast.error(message);
@@ -22,6 +24,13 @@ export async function changeUserRole({ userId, oldRole, newRole }) {
 
   if (!ALLOWED_ROLES.includes(newRole)) {
     const message = 'Invalid role';
+    toast.error(message);
+    return { success: false, error: message };
+  }
+
+  // Defense in depth: prevent any self-role-change (promotion or demotion)
+  if (currentUserId && userId === currentUserId) {
+    const message = 'You cannot change your own role.';
     toast.error(message);
     return { success: false, error: message };
   }

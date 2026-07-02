@@ -22,7 +22,7 @@ ReactModal.setAppElement('#root');
 // Roles are sourced from public.profiles.role enum only via ROLE_OPTIONS
 
 const RoleManagement = () => {
-  const { getUserRole } = useAuth();
+  const { getUserRole, user } = useAuth();
   const [users, setUsers] = useState([]);
   // Use static ROLE_OPTIONS for UI (single source of truth)
   const roles = ROLE_OPTIONS;
@@ -129,6 +129,7 @@ const RoleManagement = () => {
 
       const { success } = await changeUserRole({
         userId: selectedUser.id,
+        currentUserId: user?.id,
         oldRole,
         newRole,
       });

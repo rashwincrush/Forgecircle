@@ -180,6 +180,7 @@ export default function AdminUsersPage() {
     try {
       const { success, error } = await changeUserRole({
         userId,
+        currentUserId: currentUser?.id,
         oldRole,
         newRole,
       });

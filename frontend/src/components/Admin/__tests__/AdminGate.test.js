@@ -95,4 +95,13 @@ describe('AdminGate', () => {
     );
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
+
+  test('redirects placement_officer to home', () => {
+    mockUseAuth.mockReturnValue({ loading: false, getUserRole: () => 'placement_officer' });
+    render(
+      <AdminGate><TestChild /></AdminGate>
+    );
+    expect(mockNavigate).toHaveBeenCalledWith('/');
+    expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument();
+  });
 });

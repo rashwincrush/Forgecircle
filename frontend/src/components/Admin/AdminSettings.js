@@ -167,6 +167,7 @@ const SystemAdministration = () => {
 
       const { success } = await changeUserRole({
         userId: userIdToUpdate,
+        currentUserId: user?.id,
         oldRole,
         newRole,
       });
