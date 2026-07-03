@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const GROQ_API_KEY = Deno.env.get('GROQ_API_KEY');
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -56,6 +57,21 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Feature flag guard: weekly digest requires jobs and job alerts to be enabled
+    const jobsEnabled = await isFeatureFlagEnabled(supabase, 'jobs_enabled');
+    const jobAlertsEnabled = await isFeatureFlagEnabled(supabase, 'job_alerts_enabled');
+    if (!jobsEnabled || !jobAlertsEnabled) {
+      console.log('Weekly digest skipped: feature flags disabled', { jobsEnabled, jobAlertsEnabled });
+      return new Response(JSON.stringify({
+        success: false,
+        message: 'Weekly digest disabled by feature flags',
+        skipped: true
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
 
     console.log('Starting weekly digest generation...');
 

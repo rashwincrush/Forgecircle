@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getUserStatus, isActiveUser } from '../_shared/userStatus.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -170,6 +171,16 @@ async function processSingle(item: any, smtpSettings: any) {
 
     // Check user preferences for non-transactional emails
     if (item.recipient_user_id && template.category !== 'transactional') {
+      // Skip pending/rejected/blocked/suspended/deleted users for non-transactional emails
+      const status = await getUserStatus(supabase, item.recipient_user_id);
+      if (!isActiveUser(status)) {
+        await supabase.from('email_queue')
+          .update({ status: 'cancelled', error_message: 'recipient_inactive' })
+          .eq('id', item.id);
+        console.log(`Skipping non-transactional email for inactive user ${item.recipient_user_id}`);
+        return;
+      }
+
       const { data: prefs } = await supabase
         .from('email_preferences')
         .select('*')

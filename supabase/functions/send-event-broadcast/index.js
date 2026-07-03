@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const ALLOWED_ORIGINS = [
   'https://circle.forgeash.in',
@@ -40,6 +41,16 @@ export default async function handler(req) {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Feature flag guard: event broadcasting requires the events module to be enabled
+    const eventsEnabled = await isFeatureFlagEnabled(supabase, 'events_enabled');
+    if (!eventsEnabled) {
+      console.log('Event broadcast skipped: events_enabled is false');
+      return new Response(
+        JSON.stringify({ error: 'Event broadcasting is currently disabled' }),
+        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Verify the user's session
     const { data: { user }, error: authError } = await supabase.auth.getUser(

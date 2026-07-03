@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': req => {
@@ -43,8 +44,26 @@ export default async function handler(req) {
   }
 
   try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+
+    // Service-role client for server-side checks (feature flags are admin-only readable)
+    const serviceSupabase = createClient(
+      supabaseUrl,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+
+    // Feature flag guard: job notifications require the jobs module to be enabled
+    const jobsEnabled = await isFeatureFlagEnabled(serviceSupabase, 'jobs_enabled');
+    if (!jobsEnabled) {
+      console.log('Job notification skipped: jobs_enabled is false');
+      return new Response(
+        JSON.stringify({ error: 'Job notifications are currently disabled' }),
+        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
+      supabaseUrl,
       Deno.env.get('SUPABASE_ANON_KEY')!
     );
 

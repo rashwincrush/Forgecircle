@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 Deno.serve(async (req: Request) => {
   // Only allow POST requests
@@ -27,6 +28,22 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Feature flag guard: reminders require events and notifications to be enabled
+    const eventsEnabled = await isFeatureFlagEnabled(supabase, 'events_enabled');
+    const eventRsvpsEnabled = await isFeatureFlagEnabled(supabase, 'event_rsvps_enabled');
+    const notificationsEnabled = await isFeatureFlagEnabled(supabase, 'notifications_enabled');
+    if (!eventsEnabled || !eventRsvpsEnabled || !notificationsEnabled) {
+      console.log('Event reminders skipped: feature flags disabled', { eventsEnabled, eventRsvpsEnabled, notificationsEnabled });
+      return new Response(JSON.stringify({
+        success: false,
+        message: 'Event reminders disabled by feature flags',
+        skipped: true
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
 
     console.log('Starting event reminders processing...');
 

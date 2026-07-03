@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': req => {
@@ -54,8 +55,26 @@ export default async function handler(req) {
   }
 
   try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+
+    // Service-role client for server-side checks (feature flags are admin-only readable)
+    const serviceSupabase = createClient(
+      supabaseUrl,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+
+    // Feature flag guard: mentorship notifications require the mentorship module to be enabled
+    const mentorshipEnabled = await isFeatureFlagEnabled(serviceSupabase, 'mentorship_enabled');
+    if (!mentorshipEnabled) {
+      console.log('Mentorship notification skipped: mentorship_enabled is false');
+      return new Response(
+        JSON.stringify({ error: 'Mentorship notifications are currently disabled' }),
+        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
+      supabaseUrl,
       Deno.env.get('SUPABASE_ANON_KEY')!
     );
 
