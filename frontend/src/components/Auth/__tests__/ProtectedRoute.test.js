@@ -69,7 +69,8 @@ describe('ProtectedRoute admin route guards', () => {
 
   test.each(['alumni', 'student', 'employer', 'admin', 'placement_officer'])('redirects %s away from /admin/super-admin', (role) => {
     renderWithRouter('/admin/super-admin', role, role === 'admin' ? ['access:all'] : []);
-    expect(screen.getByTestId('access-denied')).toBeInTheDocument();
+    // ProtectedRoute redirects allowRoles mismatches to /dashboard for better UX.
+    expect(screen.getByTestId('dashboard')).toBeInTheDocument();
   });
 
   test('redirects unauthenticated users to login', () => {

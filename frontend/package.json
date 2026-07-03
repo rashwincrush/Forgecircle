@@ -119,13 +119,15 @@
       "^react$": "<rootDir>/node_modules/react",
       "^react-dom$": "<rootDir>/node_modules/react-dom",
       "^react-dom/test-utils$": "<rootDir>/node_modules/react-dom/test-utils",
+      "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
       "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js"
     },
     "watchPathIgnorePatterns": [
       "<rootDir>/tests/e2e/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(@heroicons/react|lucide-react|react-router-dom)/)"
+      "node_modules/(?!(@heroicons/react|lucide-react|react-router|react-router-dom)/)"
     ]
   },
   "msw": {
