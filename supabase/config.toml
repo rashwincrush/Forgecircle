@@ -305,6 +305,18 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# FC-P0-EDGE-2.7: disable JWT verification for cron-triggered functions because
+# they are invoked by postgres cron jobs via net.http_post without a valid JWT.
+# These functions are internal infrastructure, not user-facing endpoints.
+[functions.email-worker]
+verify_jwt = false
+
+[functions.send-event-reminders]
+verify_jwt = false
+
+[functions.send-weekly-digest]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
