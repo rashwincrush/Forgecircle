@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getUserStatus, isActiveUser } from '../_shared/userStatus.ts';
+import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -10,6 +11,62 @@ const supabase = createClient(
 const BASE_URL = Deno.env.get('BASE_URL') || 'https://circle.forgeash.in';
 const BATCH_SIZE = 50;
 const DEFAULT_RATE_LIMIT_PER_MINUTE = 100;
+
+/**
+ * FC-P0-EDGE-2.5: map an email category to the module feature flag that guards it.
+ * Returns null for categories that should always be allowed (transactional, security).
+ */
+function categoryToFeatureFlag(category: string | null): string | null {
+  const normalized = String(category || '').toLowerCase().replace(/[_\s-]+/g, '');
+  switch (normalized) {
+    case 'job':
+    case 'jobs':
+    case 'jobsapplications':
+    case 'application':
+    case 'applications':
+    case 'offer':
+    case 'offers':
+    case 'jobalert':
+    case 'jobalerts':
+      return 'jobs_enabled';
+    case 'event':
+    case 'events':
+    case 'rsvp':
+    case 'rsvps':
+      return 'events_enabled';
+    case 'mentorship':
+    case 'mentor':
+    case 'mentors':
+      return 'mentorship_enabled';
+    case 'group':
+    case 'groups':
+    case 'campaign':
+    case 'campaigns':
+      return 'groups_enabled';
+    case 'message':
+    case 'messages':
+    case 'conversation':
+    case 'conversations':
+    case 'messaging':
+      return 'messaging_enabled';
+    case 'admin_digest':
+    case 'digest':
+    case 'newsletter':
+    case 'marketing':
+    case 'system':
+      return 'notifications_enabled';
+    case 'transactional':
+    case 'account_security':
+    case 'security':
+    case 'welcome':
+    case 'accountapproved':
+      return null;
+    default:
+      // Unknown categories are treated as general notifications so they do not leak
+      // data from modules that may be disabled.
+      return 'notifications_enabled';
+  }
+}
 
 serve(async () => {
   await processQueueBatch();
@@ -167,6 +224,21 @@ async function processSingle(item: any, smtpSettings: any) {
         .update({ status: 'suppressed' })
         .eq('id', item.id);
       return;
+    }
+
+    // FC-P0-EDGE-2.5: feature-flag guard for module-specific non-transactional emails.
+    // Use the queue category when available; fall back to the template category.
+    const effectiveCategory = item.category || template.category;
+    const featureFlag = categoryToFeatureFlag(effectiveCategory);
+    if (featureFlag) {
+      const enabled = await isFeatureFlagEnabled(supabase, featureFlag);
+      if (!enabled) {
+        await supabase.from('email_queue')
+          .update({ status: 'cancelled', error_message: `feature_disabled:${featureFlag}` })
+          .eq('id', item.id);
+        console.log(`Email cancelled: feature flag ${featureFlag} disabled for category ${effectiveCategory} (queue_id:${item.id})`);
+        return;
+      }
     }
 
     // Check user preferences for non-transactional emails

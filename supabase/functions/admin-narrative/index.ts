@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -76,6 +77,30 @@ serve(async (req) => {
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const monthStart = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
+    // FC-P0-EDGE-2.5: filter module-specific admin stats by feature flags
+    const [
+      jobsEnabled,
+      eventsEnabled,
+      groupsEnabled,
+      mentorshipEnabled,
+      messagingEnabled,
+    ] = await Promise.all([
+      isFeatureFlagEnabled(supabase, 'jobs_enabled'),
+      isFeatureFlagEnabled(supabase, 'events_enabled'),
+      isFeatureFlagEnabled(supabase, 'groups_enabled'),
+      isFeatureFlagEnabled(supabase, 'mentorship_enabled'),
+      isFeatureFlagEnabled(supabase, 'messaging_enabled'),
+    ]);
+
+    const moduleEntityTypes = [
+      ...(eventsEnabled ? ['event', 'rsvp'] : []),
+      ...(jobsEnabled ? ['job', 'application'] : []),
+      ...(groupsEnabled ? ['group', 'campaign'] : []),
+      ...(mentorshipEnabled ? ['mentorship'] : []),
+      ...(messagingEnabled ? ['message', 'conversation'] : []),
+      'profile', 'system', 'connection', 'directory', 'notification',
+    ];
+
     const [
       alumniCount,
       studentCount,
@@ -89,11 +114,15 @@ serve(async (req) => {
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
-      supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
-      supabase.from('events').select('id', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthStart),
+      jobsEnabled
+        ? supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending')
+        : Promise.resolve({ count: 0, data: [] }),
+      eventsEnabled
+        ? supabase.from('events').select('id', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthStart)
+        : Promise.resolve({ count: 0, data: [] }),
       supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
       supabase.from('profiles').select('id, role, created_at').order('created_at', { ascending: false }).limit(5),
-      supabase.from('activity_events').select('action, target_type, created_at').order('created_at', { ascending: false }).limit(10),
+      supabase.from('activity_events').select('action_code, entity_type, created_at').in('entity_type', moduleEntityTypes).order('created_at', { ascending: false }).limit(10),
     ]);
 
     const stats = {
