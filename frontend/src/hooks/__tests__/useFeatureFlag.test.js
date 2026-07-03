@@ -192,7 +192,6 @@ describe('useFeatureFlag', () => {
       'directory_profile_analytics_enabled',
       'mentorship_enabled',
       'mentor_match_ai_enabled',
-      'group_messaging_enabled',
       'dm_attachments_enabled',
       'message_search_enabled',
       'read_receipts_enabled',

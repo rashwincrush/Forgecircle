@@ -141,6 +141,50 @@ describe('profile service', () => {
     expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ phone: undefined }));
   });
 
+  test('updateMyProfile strips privileged admin-only fields', async () => {
+    const updated = { id: 'user-123', full_name: 'Updated' };
+    mockSingle.mockResolvedValue({ data: updated, error: null });
+
+    await updateMyProfile({
+      full_name: 'Updated',
+      role: 'admin',
+      plan: 'enterprise',
+      approval_status: 'approved',
+      is_admin: true,
+      is_approved: true,
+    });
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        full_name: 'Updated',
+        updated_at: expect.any(String),
+      })
+    );
+    expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ role: 'admin' }));
+    expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ plan: 'enterprise' }));
+    expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ approval_status: 'approved' }));
+    expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ is_admin: true }));
+    expect(mockUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ is_approved: true }));
+  });
+
+  test('upsertMyProfileFillOnly strips privileged admin-only fields on insert', async () => {
+    const newProfile = { id: 'user-123', email: 'test@example.com' };
+    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+    mockSingle.mockResolvedValue({ data: newProfile, error: null });
+
+    await upsertMyProfileFillOnly({
+      email: 'test@example.com',
+      role: 'super_admin',
+      plan: 'enterprise',
+      approval_status: 'approved',
+      is_admin: true,
+    });
+    expect(mockInsert).toHaveBeenCalledWith([{ id: 'user-123', email: 'test@example.com' }]);
+    expect(mockInsert).not.toHaveBeenCalledWith(expect.objectContaining({ role: 'super_admin' }));
+    expect(mockInsert).not.toHaveBeenCalledWith(expect.objectContaining({ plan: 'enterprise' }));
+    expect(mockInsert).not.toHaveBeenCalledWith(expect.objectContaining({ approval_status: 'approved' }));
+    expect(mockInsert).not.toHaveBeenCalledWith(expect.objectContaining({ is_admin: true }));
+  });
+
   test('retries on transient failures', async () => {
     // Simulate transient failure then success
     mockSingle

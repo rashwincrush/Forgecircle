@@ -15,6 +15,7 @@ const mockFetchUserProfile = jest.fn();
 const mockRefetchAvatar = jest.fn();
 const mockFrom = jest.fn();
 const mockRpc = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
@@ -168,7 +169,22 @@ describe('Profile.js', () => {
     mockRole = 'alumni';
     mockGetUserRole.mockReturnValue('alumni');
     mockFrom.mockReturnValue({
-      select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { id: 'user-123' }, error: null }) }) }),
+      select: () => ({
+        eq: () => ({
+          neq: () => ({
+            single: () => Promise.resolve({ data: mockProfile, error: null }),
+            maybeSingle: () => Promise.resolve({ data: null, error: null }),
+          }),
+          single: () => Promise.resolve({ data: mockProfile, error: null }),
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
+        }),
+        single: () => Promise.resolve({ data: mockProfile, error: null }),
+        maybeSingle: () => Promise.resolve({ data: null, error: null }),
+      }),
+      update: (patch) => {
+        mockUpdate(patch);
+        return { eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: { ...mockProfile, ...patch }, error: null }) }) }) };
+      },
     });
     mockRpc.mockResolvedValue({ data: null, error: null });
     mockUpdateProfile.mockResolvedValue({
@@ -328,5 +344,31 @@ describe('Profile.js', () => {
     await waitFor(() => {
       expect(generateProfileCompletionSuggestions).toHaveBeenCalled();
     }, { timeout: 3000 });
+  });
+
+  test('profile save strips privileged admin-only fields before database update', async () => {
+    render(<Profile />);
+    await screen.findByText('Profile Settings', { timeout: 3000 });
+
+    fireEvent.click(screen.getByRole('button', { name: /edit profile/i }));
+    await screen.findByDisplayValue('John', { timeout: 3000 });
+
+    const saveBtn = screen.getByRole('button', { name: /save changes/i });
+    fireEvent.click(saveBtn);
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalled();
+    }, { timeout: 3000 });
+
+    const updatePayload = mockUpdate.mock.calls[0][0];
+    expect(updatePayload).toEqual(expect.any(Object));
+    expect(updatePayload).not.toHaveProperty('role');
+    expect(updatePayload).not.toHaveProperty('plan');
+    expect(updatePayload).not.toHaveProperty('approval_status');
+    expect(updatePayload).not.toHaveProperty('is_admin');
+    expect(updatePayload).not.toHaveProperty('is_approved');
+    // Legitimate fields should still be present
+    expect(updatePayload).toHaveProperty('first_name', 'John');
+    expect(updatePayload).toHaveProperty('last_name', 'Doe');
   });
 });
