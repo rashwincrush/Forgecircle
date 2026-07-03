@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { filterUserEditableProfileFields } from '../lib/profileFields';
 import logger from './logger';
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
@@ -484,10 +485,13 @@ export const fetchProfile = async (id) => {
 };
 
 export const updateProfile = async (id, updates) => {
+  // Defense-in-depth: strip privileged columns that must only be changed by admins via RPCs.
+  const safeUpdates = filterUserEditableProfileFields(updates);
+
   // Clean updates object by removing null/undefined and converting empty strings for numbers to null
   const cleanUpdates = {};
 
-  Object.entries(updates).forEach(([key, value]) => {
+  Object.entries(safeUpdates).forEach(([key, value]) => {
     // Skip null/undefined values
     if (value === null || value === undefined) return;
 

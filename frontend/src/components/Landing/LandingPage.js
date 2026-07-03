@@ -82,7 +82,7 @@ const FEATURES = [
   {
     icon: ChatBubbleLeftRightIcon,
     title: 'Messaging',
-    description: 'Real-time direct and group messaging with attachment support. Private, secure, and tied to verified profiles.',
+    description: 'Real-time direct messaging with attachment support. Private, secure, and tied to verified profiles.',
     link: '/messages',
     color: 'bg-sky-500',
     light: 'bg-sky-50',
@@ -154,7 +154,7 @@ const AUDIENCE_TABS = [
     benefits: [
       'Find jobs matched to your education and experience',
       'Request mentorship or become a mentor',
-      'Join groups and message batchmates',
+      'Join groups and connect with batchmates',
       'Contribute to causes that matter to you',
     ],
     cta: 'Join Free',

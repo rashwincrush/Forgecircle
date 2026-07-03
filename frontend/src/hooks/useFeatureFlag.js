@@ -28,7 +28,6 @@ export const TIER_GATES = {
   mentor_match_ai_enabled: ['enterprise'],
 
   // Messaging
-  group_messaging_enabled: ['plus', 'enterprise', 'employer_pro'],
   dm_attachments_enabled: ['plus', 'enterprise', 'employer_pro'],
   message_search_enabled: ['enterprise'],
   read_receipts_enabled: ['plus', 'enterprise', 'employer_pro'],

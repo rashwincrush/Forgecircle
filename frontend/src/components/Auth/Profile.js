@@ -23,6 +23,7 @@ import { useProfileAchievements } from '../../hooks/useProfileAchievements';
 import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/socialLinks.js';
+import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
 
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
@@ -913,11 +914,15 @@ const Profile = () => {
     // This avoids the error: column "is_profile_complete" can only be updated to DEFAULT
     delete profileUpdates.is_profile_complete;
 
-    logger.log('Updating profile in database with:', JSON.stringify(profileUpdates));
+    // Defense-in-depth: strip any privileged columns that may have been injected
+    // before sending the patch to the database.
+    const safeProfileUpdates = filterUserEditableProfileFields(profileUpdates);
+
+    logger.log('Updating profile in database with:', JSON.stringify(safeProfileUpdates));
     // Removed Promise.race to ensure the update completes
     const { data, error } = await supabase
       .from('profiles')
-      .update(profileUpdates)
+      .update(safeProfileUpdates)
       .eq('id', user.id)
       .select()
       .single();

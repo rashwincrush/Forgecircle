@@ -1,5 +1,12 @@
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
+import {
+  filterUserEditableProfileFields,
+  ADMIN_ONLY_PROFILE_FIELDS,
+} from '../lib/profileFields';
+
+// Re-export canonical field allowlist so existing consumers keep working.
+export { filterUserEditableProfileFields, ADMIN_ONLY_PROFILE_FIELDS };
 
 // Helper: get current auth user id
 async function getAuthUserId() {
@@ -11,15 +18,6 @@ async function getAuthUserId() {
 // Helper: normalize empty string to null
 function isEmpty(value) {
   return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
-}
-
-function sanitizePatch(patch) {
-  const out = {};
-  Object.entries(patch || {}).forEach(([k, v]) => {
-    if (v === undefined) return;
-    out[k] = v;
-  });
-  return out;
 }
 
 export async function getMyProfile() {
@@ -39,7 +37,7 @@ export async function getMyProfile() {
 export async function upsertMyProfileFillOnly(seed) {
   return withRetry(async () => {
     const userId = await getAuthUserId();
-    const seedClean = sanitizePatch(seed);
+    const seedClean = filterUserEditableProfileFields(seed);
 
     // Try to fetch existing row
     const { data: existing, error: fetchErr } = await supabase
@@ -85,7 +83,7 @@ export async function upsertMyProfileFillOnly(seed) {
 export async function updateMyProfile(patch) {
   return withRetry(async () => {
     const userId = await getAuthUserId();
-    const updates = sanitizePatch({ ...patch, updated_at: new Date().toISOString() });
+    const updates = filterUserEditableProfileFields({ ...patch, updated_at: new Date().toISOString() });
     const { data, error } = await supabase
       .from('profiles')
       .update(updates)

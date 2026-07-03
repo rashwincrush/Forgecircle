@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 
 import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils/supabase';
 import { upsertMyProfileFillOnly } from '../services/profile';
+import { filterUserEditableProfileFields } from '../lib/profileFields';
 import { isRole } from '../constants/roles';
 import logger from '../utils/logger';
 
@@ -20,33 +21,6 @@ const fingerprintToken = (token) => {
   }
 };
 
-// Whitelist of user-editable profile fields to avoid admin-only columns
-const SAFE_PROFILE_FIELDS = [
-  'id',
-  'email',
-  'full_name',
-  'first_name',
-  'last_name',
-  'phone',
-  'graduation_year',
-  'expected_graduation_year',
-  'degree_code',
-  'department_id',
-  'company_name',
-  'current_job_title',
-  'location',
-  'avatar_url',
-  'industry',
-  'company_size',
-  'company_website',
-  'role',
-];
-
-const pickSafeProfileFields = (src) => {
-  const out = {};
-  for (const k of SAFE_PROFILE_FIELDS) if (k in src) out[k] = src[k];
-  return out;
-};
 
 const AuthContext = createContext({});
 
@@ -308,7 +282,7 @@ export const AuthProvider = ({ children }) => {
               avatar_url: md.avatar_url || md.avatar || null,
             };
             const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
-            const safePayload = pickSafeProfileFields(sanitized);
+            const safePayload = filterUserEditableProfileFields(sanitized);
             let { data: created, error: createErr } = await supabase
               .from('profiles')
               .upsert(safePayload)
@@ -322,7 +296,7 @@ export const AuthProvider = ({ children }) => {
                 const minimal = { ...safePayload };
                 delete minimal.degree_code;
                 delete minimal.department_id;
-                const minimalSafe = pickSafeProfileFields(minimal);
+                const minimalSafe = filterUserEditableProfileFields(minimal);
                 ({ data: created } = await supabase
                   .from('profiles')
                   .upsert(minimalSafe)
@@ -401,7 +375,7 @@ export const AuthProvider = ({ children }) => {
               created_at: new Date().toISOString(),
             };
             const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
-            const safePayload = pickSafeProfileFields(sanitized);
+            const safePayload = filterUserEditableProfileFields(sanitized);
             const { data: created } = await supabase
               .from('profiles')
               .upsert(safePayload)
@@ -548,10 +522,10 @@ export const AuthProvider = ({ children }) => {
   const updateProfile = useCallback(async (updates) => {
     if (!user) throw new Error('No authenticated user');
 
-    const updatesToApply = {
+    const updatesToApply = filterUserEditableProfileFields({
       ...updates,
       updated_at: new Date().toISOString()
-    };
+    });
 
     const { data, error } = await supabase
       .from('profiles')
