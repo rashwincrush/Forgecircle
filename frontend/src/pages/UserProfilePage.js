@@ -178,7 +178,7 @@ const UserProfilePage = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -188,7 +188,7 @@ const UserProfilePage = () => {
       <div className="text-center py-10">
         <h2 className="text-2xl font-bold text-red-600">Error</h2>
         <p className="text-gray-600">{error || 'User not found.'}</p>
-        <Link to="/admin/settings" className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+        <Link to="/admin/settings" className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-ocean-600 hover:bg-ocean-700">
           <ArrowLeftIcon className="h-5 w-5 mr-2" />
           Back to Admin
         </Link>
@@ -200,7 +200,7 @@ const UserProfilePage = () => {
     <div className="bg-gray-100 min-h-screen">
       <div className="container mx-auto p-4 sm:p-6 lg:p-8">
         <div className="mb-6">
-          <Link to="/admin/settings" className="text-sm text-gray-600 hover:text-indigo-700 inline-flex items-center">
+          <Link to="/admin/settings" className="text-sm text-gray-600 hover:text-ocean-700 inline-flex items-center">
             <ArrowLeftIcon className="h-4 w-4 mr-2" />
             Back to User Management
           </Link>
@@ -210,7 +210,7 @@ const UserProfilePage = () => {
           {/* Left: detailed profile */}
           <div className="space-y-6">
             <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-              <div className="p-6 sm:p-8 bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+              <div className="p-6 sm:p-8 bg-gradient-to-r from-ocean-600 to-purple-600 text-white">
                 <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
                   <div className="h-24 w-24 rounded-full border-4 border-white flex items-center justify-center bg-white/10">
                     <Avatar
@@ -222,7 +222,7 @@ const UserProfilePage = () => {
                   </div>
                   <div className="text-center sm:text-left">
                     <h1 className="text-3xl font-bold">{profile.full_name}</h1>
-                    <p className="text-md text-indigo-200">
+                    <p className="text-md text-ocean-200">
                       {profile.current_job_title || profile.current_position || 'Position not specified'}
                     </p>
                   </div>

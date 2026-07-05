@@ -73,7 +73,7 @@ ${formValues.message}`;
       <div className="max-w-4xl mx-auto px-4 py-8">
         <SupportPageHeader />
 
-        <div className="bg-white shadow-xl rounded-2xl p-6 md:p-10">
+        <div className="bg-white shadow-lg rounded-xl p-6 md:p-10">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
           <p className="text-gray-700 mb-6">
             Have questions or feedback? Share a few details below and we&apos;ll get back to you shortly.

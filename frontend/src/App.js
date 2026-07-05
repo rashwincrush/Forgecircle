@@ -20,6 +20,7 @@ import NotificationsPage from './components/Notifications/NotificationsPage';
 import { NotificationProvider } from './components/common/NotificationCenter';
 import FeedbackWidget from './components/common/FeedbackWidget';
 import SupportWidget from './components/support/SupportWidget';
+import BlockedUserBanner from './components/common/BlockedUserBanner';
 
 // Layout Components
 import Navigation from './components/Layout/Navigation';
@@ -41,6 +42,8 @@ import ProtectedRoute from './components/Auth/ProtectedRoute';
 import AccessDenied from './components/Auth/AccessDenied';
 import RejectionPage from './components/Auth/RejectionPage';
 import PendingApprovalPage from './components/Auth/PendingApprovalPage';
+import ApprovalPendingScreen from './components/Auth/ApprovalPendingScreen';
+import OnboardingWizard from './components/Onboarding/OnboardingWizard';
 import VerifyEmailPage from './components/Auth/VerifyEmailPage';
 
 // Dashboard Components
@@ -100,12 +103,12 @@ import EmailTemplateEditor from './components/Admin/email/EmailTemplateEditor';
 import { AdminSupportQueue, AdminSupportTicketDetail } from './components/Admin/support';
 import TermsOfService from './pages/TermsOfService';
 import PrivacyPolicy from './pages/PrivacyPolicy';
+import PrivacyCenter from './pages/PrivacyCenter';
 import AboutPage from './pages/AboutPage';
 import Security from './pages/Profile/Security';
-import RequireCompleteProfile from './components/Auth/RequireCompleteProfile.jsx';
 import HelpCenter from './pages/HelpCenter';
 import MentorshipInfo from './pages/MentorshipInfo';
-import BlockedUserBanner from './components/common/BlockedUserBanner';
+
 import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
 import ContactUs from './pages/ContactUs';
 import NotificationSettings from './pages/Settings/NotificationSettings';
@@ -119,7 +122,10 @@ import AdminNewsPage from './pages/AdminNewsPage';
 import AdminMessagingPage from './pages/AdminMessagingPage';
 import AdminWorklistPage from './pages/AdminWorklistPage';
 import AdminNotificationAnalytics from './components/Admin/AdminNotificationAnalytics';
+import AdminBreachWorkflow from './components/Admin/AdminBreachWorkflow';
 import OutcomeEvidenceCenterPage from './components/Admin/OutcomeEvidenceCenterPage';
+import InviteUsersPage from './components/Admin/InviteUsersPageNew';
+import AcceptInvitePage from './components/Auth/AcceptInvitePageNew';
 import PricingPage from './pages/PricingPage';
 import PlanUpgradePage from './pages/PlanUpgradePage';
 
@@ -269,19 +275,14 @@ function AppContent() {
   // After loading, render routes based on user authentication
   return user ? (
     <div className="flex vh-100dvh safe-top safe-bottom bg-ocean-50">
-      {/* Skip link for keyboard users - a11y */}
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      {/* Blocked user banner - fixed at top */}
-      <BlockedUserBanner />
       <Navigation user={profile || user} />
       <div className={`flex-1 flex flex-col overflow-hidden min-w-0 ${isBlocked ? 'pt-16' : ''}`}>
+        {/* Blocked user banner - fixed at top */}
+        <BlockedUserBanner />
         <Header user={profile || user} />
         <main
           id="main-content"
           className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-ocean-50 to-ocean-100 p-3 sm:p-4 md:p-6 lg:p-8"
-          role="main"
           aria-label="Main content"
           tabIndex={-1}
         >
@@ -292,17 +293,18 @@ function AppContent() {
           )}
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/approval-pending" element={<ApprovalPendingScreen />} />
+            <Route path="/onboarding" element={<OnboardingWizard />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/privacy-center" element={<PrivacyCenter />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/complete-profile" element={<ProfileCompletion />} />
             <Route path="/dashboard" element={
-              <RequireCompleteProfile>
-                <ProtectedRoute requiredPermission="access:dashboard">{getDashboardComponent()}</ProtectedRoute>
-              </RequireCompleteProfile>
+              <ProtectedRoute requiredPermission="access:dashboard">{getDashboardComponent()}</ProtectedRoute>
             } />
-            <Route path="/profile" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+            <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
             {/* Security settings and password management */}
             <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
@@ -312,12 +314,12 @@ function AppContent() {
             <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
             {isEnabled('events_enabled') && (
               <>
-                <Route path="/events/*" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/events/my-registrations" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
+                <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
                 <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
                 <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/:id/feedback" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
               </>
             )}
@@ -326,7 +328,7 @@ function AppContent() {
             )}
             {isEnabled('jobs_enabled') && (
               <>
-                <Route path="/jobs" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin', 'placement_officer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin', 'placement_officer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
@@ -365,37 +367,33 @@ function AppContent() {
             {isEnabled('placements_enabled') && (
               <>
                 <Route path="/placement" element={<Navigate to="/placement/drives" replace />} />
-                <Route path="/placement/drives" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDrivesSection /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/placement/profile" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/placement/status" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/placement/drives" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDrivesSection /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/placement/profile" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/placement/status" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute>} />
               </>
             )}
             {!isEnabled('placements_enabled') && (
               <Route path="/placement/*" element={<FeatureUnavailable />} />
             )}
 
-            <Route path="/profile/:userId" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="view:alumni_directory"><UserProfilePage /></ProtectedRoute></RequireCompleteProfile>} />
+            <Route path="/profile/:userId" element={<ProtectedRoute requiredPermission="view:alumni_directory"><UserProfilePage /></ProtectedRoute>} />
             {isEnabled('directory_enabled') && (
               <>
                 <Route
                   path="/directory"
                   element={
-                    <RequireCompleteProfile>
-                      <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory">
-                        <DirectoryPage />
-                      </ProtectedRoute>
-                    </RequireCompleteProfile>
+                    <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory">
+                      <DirectoryPage />
+                    </ProtectedRoute>
                   }
                 />
                 <Route path="/directory-actions" element={<Navigate to="/directory" replace />} />
                 <Route
                   path="/directory/:id"
                   element={
-                    <RequireCompleteProfile>
-                      <ProtectedRoute requiredPermission="view:alumni_directory">
-                        <AlumniProfile />
-                      </ProtectedRoute>
-                    </RequireCompleteProfile>
+                    <ProtectedRoute requiredPermission="view:alumni_directory">
+                      <AlumniProfile />
+                    </ProtectedRoute>
                   }
                 />
               </>
@@ -487,11 +485,11 @@ function AppContent() {
             {isEnabled('alumni_giving_enabled') && (
               <>
                 {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/super_admin, contributor-only for alumni) */}
-                <Route path="/alumni-giving" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/:itemId" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/my-contributions" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/recurring" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><RecurringSchedulesPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/alumni-giving/leaderboard" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><GivingLeaderboardPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/alumni-giving" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/alumni-giving/:itemId" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/alumni-giving/my-contributions" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/alumni-giving/recurring" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><RecurringSchedulesPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/alumni-giving/leaderboard" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><GivingLeaderboardPage /></ErrorBoundary></ProtectedRoute>} />
               </>
             )}
             {!isEnabled('alumni_giving_enabled') && (
@@ -501,14 +499,14 @@ function AppContent() {
             )}
 
             {isEnabled('messaging_enabled') && (
-              <Route path="/messages" element={<RequireCompleteProfile><ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="message:users"><Messages /></ProtectedRoute></RequireCompleteProfile>} />
+              <Route path="/messages" element={<ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="message:users"><Messages /></ProtectedRoute>} />
             )}
             {!isEnabled('messaging_enabled') && (
               <Route path="/messages" element={<FeatureUnavailable />} />
             )}
             {/* Notifications route */}
             {isEnabled('notifications_enabled') && (
-              <Route path="/notifications" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationsPage /></ErrorBoundary></ProtectedRoute></RequireCompleteProfile>} />
+              <Route path="/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationsPage /></ErrorBoundary></ProtectedRoute>} />
             )}
             {!isEnabled('notifications_enabled') && (
               <Route path="/notifications" element={<FeatureUnavailable />} />
@@ -521,6 +519,7 @@ function AppContent() {
                 <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/invites" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
@@ -542,6 +541,7 @@ function AppContent() {
                 <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/breach" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
               </>
             )}
 
@@ -575,8 +575,8 @@ function AppContent() {
             {/* FADOS V4: News Module */}
             {isEnabled('news_enabled') && (
               <>
-                <Route path="/news" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute></RequireCompleteProfile>} />
-                <Route path="/news/:slug" element={<RequireCompleteProfile><ProtectedRoute requiredPermission="access:news"><NewsDetailPage /></ProtectedRoute></RequireCompleteProfile>} />
+                <Route path="/news" element={<ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute>} />
+                <Route path="/news/:slug" element={<ProtectedRoute requiredPermission="access:news"><NewsDetailPage /></ProtectedRoute>} />
               </>
             )}
             {!isEnabled('news_enabled') && (
@@ -601,9 +601,11 @@ function AppContent() {
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/register" element={<EnhancedRegister />} />
+      <Route path="/accept-invite" element={<AcceptInvitePage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/terms-of-service" element={<TermsOfService />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/privacy-center" element={<PrivacyCenter />} />
       <Route path="/help" element={<HelpCenter />} />
       <Route path="/contact" element={<ContactUs />} />
       {/* Legacy networking group routes removed; use /groups instead */}

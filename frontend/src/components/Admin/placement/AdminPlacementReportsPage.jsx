@@ -125,7 +125,7 @@ export default function AdminPlacementReportsPage() {
           <thead className="bg-gray-50">
             <tr>
               {columns.map((col) => (
-                <th key={col.key} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{col.label}</th>
+                <th key={col.key} scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{col.label}</th>
               ))}
             </tr>
           </thead>

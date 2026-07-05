@@ -560,7 +560,7 @@ const LandingPage = () => {
                   {HERO_STATS.map((stat) => (
                     <div key={stat.label} className="text-center lg:text-left">
                       <div className="text-2xl md:text-3xl font-bold text-gray-900">{stat.value}</div>
-                      <div className="text-sm text-gray-500 mt-1">{stat.label}</div>
+                      <div className="text-sm text-gray-700 mt-1">{stat.label}</div>
                     </div>
                   ))}
                 </div>
@@ -575,7 +575,7 @@ const LandingPage = () => {
                     </div>
                     <div>
                       <div className="text-sm font-semibold text-gray-900">Alumni Network</div>
-                      <div className="text-xs text-gray-500">3 new connections this week</div>
+                      <div className="text-xs text-gray-700">3 new connections this week</div>
                     </div>
                   </div>
                   <div className="space-y-4">
@@ -962,7 +962,7 @@ const LandingPage = () => {
                 Terms
               </Link>
             </div>
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-gray-700">
               © {new Date().getFullYear()} {COPYRIGHT_HOLDER}. All rights reserved.
             </div>
           </div>

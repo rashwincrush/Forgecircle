@@ -7,6 +7,7 @@ const forms = safeRequire('@tailwindcss/forms');
 const typography = safeRequire('@tailwindcss/typography');
 
 module.exports = {
+  darkMode: 'class',
   content: [
     "./public/index.html",
     "./src/**/*.{js,jsx,ts,tsx}",
@@ -15,8 +16,63 @@ module.exports = {
     extend: {
       fontFamily: {
         'serif': ['"Playfair Display"', 'serif'],
+        'sans': ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
       colors: {
+        // ─── shadcn semantic tokens (wired to CSS variables) ───
+        border: 'var(--border)',
+        input: 'var(--input)',
+        ring: 'var(--ring)',
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
+        primary: {
+          DEFAULT: 'var(--primary)',
+          foreground: 'var(--primary-foreground)',
+        },
+        secondary: {
+          DEFAULT: 'var(--secondary)',
+          foreground: 'var(--secondary-foreground)',
+        },
+        destructive: {
+          DEFAULT: 'var(--destructive)',
+          foreground: 'var(--destructive-foreground)',
+        },
+        muted: {
+          DEFAULT: 'var(--muted)',
+          foreground: 'var(--muted-foreground)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          foreground: 'var(--accent-foreground)',
+        },
+        popover: {
+          DEFAULT: 'var(--popover)',
+          foreground: 'var(--popover-foreground)',
+        },
+        card: {
+          DEFAULT: 'var(--card)',
+          foreground: 'var(--card-foreground)',
+        },
+        success: {
+          DEFAULT: 'var(--success)',
+          foreground: 'var(--success-foreground)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning)',
+          foreground: 'var(--warning-foreground)',
+        },
+        info: {
+          DEFAULT: 'var(--info)',
+          foreground: 'var(--info-foreground)',
+        },
+        chart: {
+          1: 'var(--chart-1)',
+          2: 'var(--chart-2)',
+          3: 'var(--chart-3)',
+          4: 'var(--chart-4)',
+          5: 'var(--chart-5)',
+        },
+        // ─── Brand ocean scale (existing) ───
         ocean: {
           50: '#f0f9ff',
           100: '#e0f2fe',
@@ -108,11 +164,11 @@ module.exports = {
       // Border radius scale
       borderRadius: {
         'none': '0',
-        'sm': '4px',
-        'DEFAULT': '6px',
-        'md': '8px',
-        'lg': '12px',
-        'xl': '16px',
+        'sm': 'var(--radius-sm, 4px)',
+        'DEFAULT': 'var(--radius, 6px)',
+        'md': 'var(--radius-md, 8px)',
+        'lg': 'var(--radius-lg, 12px)',
+        'xl': 'var(--radius-xl, 16px)',
         '2xl': '20px',
         '3xl': '24px',
         'full': '9999px',
@@ -148,6 +204,53 @@ module.exports = {
       'xl': '1280px',
       '2xl': '1536px',
     },
+    keyframes: {
+      // Preserve defaults
+      'spin': { to: { transform: 'rotate(360deg)' } },
+      'ping': { '75%, 100%': { transform: 'scale(2)', opacity: '0' } },
+      'pulse': { '50%': { opacity: '0.5' } },
+      'bounce': { '0%, 100%': { transform: 'translateY(-25%)', animationTimingFunction: 'cubic-bezier(0.8,0,1,1)' }, '50%': { transform: 'none', animationTimingFunction: 'cubic-bezier(0,0,0.2,1)' } },
+      // Custom
+      'accordion-down': {
+        from: { height: '0' },
+        to: { height: 'var(--radix-accordion-content-height)' },
+      },
+      'accordion-up': {
+        from: { height: 'var(--radix-accordion-content-height)' },
+        to: { height: '0' },
+      },
+      // shadcn animate-in/out equivalents (defined manually since
+      // tailwindcss-animate plugin is incompatible with CRA's PostCSS)
+      'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+      'fade-out': { from: { opacity: '1' }, to: { opacity: '0' } },
+      'zoom-in': { from: { transform: 'scale(0.95)' }, to: { transform: 'scale(1)' } },
+      'zoom-out': { from: { transform: 'scale(1)' }, to: { transform: 'scale(0.95)' } },
+      'slide-in-from-top': { from: { transform: 'translateY(-8px)' }, to: { transform: 'translateY(0)' } },
+      'slide-in-from-bottom': { from: { transform: 'translateY(8px)' }, to: { transform: 'translateY(0)' } },
+      'slide-in-from-left': { from: { transform: 'translateX(-8px)' }, to: { transform: 'translateX(0)' } },
+      'slide-in-from-right': { from: { transform: 'translateX(8px)' }, to: { transform: 'translateX(0)' } },
+    },
+    animation: {
+      // Preserve defaults
+      'spin': 'spin 1s linear infinite',
+      'ping': 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite',
+      'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      'bounce': 'bounce 1s infinite',
+      // Custom
+      'accordion-down': 'accordion-down 0.2s ease-out',
+      'accordion-up': 'accordion-up 0.2s ease-out',
+      'fade-in': 'fade-in 0.2s ease-out',
+      'fade-out': 'fade-out 0.15s ease-in',
+      'zoom-in': 'zoom-in 0.2s ease-out',
+      'zoom-out': 'zoom-out 0.15s ease-in',
+      'slide-in-from-top': 'slide-in-from-top 0.2s ease-out',
+      'slide-in-from-bottom': 'slide-in-from-bottom 0.2s ease-out',
+      'slide-in-from-left': 'slide-in-from-left 0.2s ease-out',
+      'slide-in-from-right': 'slide-in-from-right 0.2s ease-out',
+    },
   },
-  plugins: [forms, typography].filter(Boolean),
+  plugins: [
+    forms,
+    typography,
+  ].filter(Boolean),
 };

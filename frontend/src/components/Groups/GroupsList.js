@@ -683,7 +683,7 @@ const GroupsList = () => {
                   <div className="w-12 h-12 rounded-md bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0">
                     {g.group_avatar_url ? (
                       // P1: Decorative image - name is in link label; use empty alt
-                      <img src={g.group_avatar_url} alt="" className="w-full h-full object-cover" />
+                      <img src={g.group_avatar_url} alt={`${g.name} group avatar`} className="w-full h-full object-cover" />
                     ) : (
                       <Users className="w-6 h-6 text-gray-400" aria-hidden="true" />
                     )}

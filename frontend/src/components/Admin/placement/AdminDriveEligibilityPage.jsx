@@ -293,11 +293,11 @@ export default function AdminDriveEligibilityPage() {
                     <table className="min-w-full divide-y divide-gray-100">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Dept</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Batch</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">CGPA</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Eligible</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Dept</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Batch</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">CGPA</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Eligible</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-100">

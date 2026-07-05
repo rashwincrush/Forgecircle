@@ -1,6 +1,8 @@
 // frontend/src/utils/mentorshipErrorMap.js
 // Runtime JS version of mentorship error mapping used by the UI.
 
+import { mapFeatureFlagError } from './featureFlagErrorMap';
+
 function toLower(str) {
   return String(str || '').toLowerCase();
 }
@@ -10,6 +12,15 @@ export function mapMentorshipError(error) {
     return {
       code: 'UNKNOWN',
       message: 'Something went wrong. Please try again.',
+    };
+  }
+
+  // Check for feature-flag/tier denials first
+  const flagResult = mapFeatureFlagError(error);
+  if (flagResult.isFlagDenied || flagResult.isTierDenied) {
+    return {
+      code: flagResult.code,
+      message: flagResult.message,
     };
   }
 

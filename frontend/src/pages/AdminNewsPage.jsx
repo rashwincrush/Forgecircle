@@ -479,7 +479,7 @@ export default function AdminNewsPage() {
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         {item.featured_image_url ? (
-                          <img src={item.featured_image_url} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-gray-100" />
+                          <img src={item.featured_image_url} alt={`${item.title} featured thumbnail`} className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-gray-100" />
                         ) : (
                           <div className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 ring-1 ring-gray-100">
                             <ImageIcon className="w-4 h-4 text-gray-300" />
@@ -590,7 +590,7 @@ export default function AdminNewsPage() {
                 <div key={comment.id} className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
                   <div className="flex items-start gap-3 mb-3">
                     {comment.user?.avatar_url ? (
-                      <img src={comment.user.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
+                      <img src={comment.user.avatar_url} alt={`${comment.user?.full_name || 'User'}'s avatar`} className="w-8 h-8 rounded-full object-cover" />
                     ) : (
                       <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500">
                         {comment.user?.full_name?.charAt(0) || '?'}

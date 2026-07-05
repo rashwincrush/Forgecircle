@@ -8,6 +8,7 @@ import { useAvatars } from '../../hooks/useAvatar';
 import logger from '../../utils/logger';
 import { useAuth } from '../../contexts/AuthContext';
 import DigestCard from './DigestCard';
+import { EmptyState } from '../shared/ListStates';
 import {
   getNotificationLink,
   fetchNotifications as fetchNotificationsAPI,
@@ -483,9 +484,7 @@ const NotificationsPage = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <p className="text-gray-500">No notifications found</p>
-            </div>
+            <EmptyState iconType="default" title="No notifications" description="You're all caught up! New notifications will appear here." />
           )}
         </div>
       </div>

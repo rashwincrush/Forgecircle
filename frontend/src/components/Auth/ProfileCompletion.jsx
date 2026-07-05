@@ -386,7 +386,7 @@ export default function ProfileCompletion() {
         .eq('id', user?.id);
       if (upErr) throw upErr;
 
-      // Refresh auth context so RequireCompleteProfile gate re-evaluates
+      // Refresh auth context so ProtectedRoute gate re-evaluates
       if (user?.id && typeof fetchUserProfile === 'function') {
         try { await fetchUserProfile(user.id, true); } catch (_) { /* non-fatal */ }
       }

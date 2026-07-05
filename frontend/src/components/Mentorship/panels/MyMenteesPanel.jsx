@@ -5,8 +5,8 @@ import { useFeatureFlags } from '../../../hooks/usePayments';
 import { supabase } from '../../../utils/supabase';
 import MentorshipRelationshipCard from '../cards/MentorshipRelationshipCard';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
-import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
 import { RelationshipCardSkeleton } from '../MentorshipSkeleton';
+import { EmptyState } from '../../shared/ListStates';
 
 /**
  * Panel showing active and past mentorships where user is mentor.
@@ -153,15 +153,7 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
 
       {/* Empty State */}
       {!isLoading && (!relationships || relationships.length === 0) && (
-        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
-          <div className="text-4xl mb-4">👨‍🏫</div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            {MENTORSHIP_COPY.emptyStates.myMentees.none.title}
-          </h3>
-          <p className="text-slate-600 mb-4">
-            {MENTORSHIP_COPY.emptyStates.myMentees.none.body}
-          </p>
-        </div>
+        <EmptyState iconType="users" title="No mentees yet" description="Your mentee connections will appear here once established." />
       )}
 
       {/* Active Mentorships */}

@@ -1524,7 +1524,7 @@ const JobListingsPage = () => {
   const showSkeleton = loading && jobs.length === 0;
 
   return (
-    <main id="main-content" className="p-4 md:p-6 lg:p-8 bg-gray-50 min-h-screen">
+    <div className="p-4 md:p-6 lg:p-8 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
@@ -1819,7 +1819,7 @@ const JobListingsPage = () => {
         </nav>
       )}
       </div>
-    </main>
+    </div>
   );
 };
 

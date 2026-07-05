@@ -349,7 +349,7 @@ const AlumniDashboard = () => {
   }
 
   return (
-    <main id="main-content" className="p-4 md:p-6 bg-gray-50 min-h-screen">
+    <div className="p-4 md:p-6 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Welcome back, {userName}!</h1>
 
@@ -432,9 +432,9 @@ const AlumniDashboard = () => {
               {isEmployer ? (
                 // Employer KPI cards: hiring pipeline metrics
                 <>
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Active Job Postings: ${dashboardData.jobOpportunitiesCount}`}>
                     <div className="bg-blue-100 rounded-full p-3 mr-4">
-                      <BriefcaseIcon className="w-6 h-6 text-blue-600" />
+                      <BriefcaseIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Active Job Postings</p>
@@ -442,9 +442,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Alumni Network: ${dashboardData.totalAlumni}`}>
                     <div className="bg-green-100 rounded-full p-3 mr-4">
-                      <ClipboardDocumentCheckIcon className="w-6 h-6 text-green-600" />
+                      <ClipboardDocumentCheckIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Alumni Network</p>
@@ -452,9 +452,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Your Connections: ${dashboardData.personalConnections}`}>
                     <div className="bg-amber-100 rounded-full p-3 mr-4">
-                      <DocumentIcon className="w-6 h-6 text-amber-600" />
+                      <DocumentIcon className="w-6 h-6 text-amber-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Your Connections</p>
@@ -462,9 +462,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
                     <div className="bg-orange-100 rounded-full p-3 mr-4">
-                      <CalendarIcon className="w-6 h-6 text-orange-600" />
+                      <CalendarIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Upcoming Events</p>
@@ -475,9 +475,9 @@ const AlumniDashboard = () => {
               ) : (
                 // Alumni / Student KPI cards
                 <>
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Total Alumni: ${dashboardData.totalAlumni}`}>
                     <div className="bg-ocean-100 rounded-full p-3 mr-4">
-                      <UsersIcon className="w-6 h-6 text-ocean-600" />
+                      <UsersIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Total Alumni</p>
@@ -485,9 +485,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
                     <div className="bg-green-100 rounded-full p-3 mr-4">
-                      <CalendarIcon className="w-6 h-6 text-green-600" />
+                      <CalendarIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Upcoming Events</p>
@@ -495,9 +495,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Job Opportunities: ${dashboardData.jobOpportunitiesCount}`}>
                     <div className="bg-orange-100 rounded-full p-3 mr-4">
-                      <BriefcaseIcon className="w-6 h-6 text-orange-600" />
+                      <BriefcaseIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Job Opportunities</p>
@@ -505,9 +505,9 @@ const AlumniDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="glass-card p-4 flex items-center">
+                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Connections: ${dashboardData.personalConnections}`}>
                     <div className="bg-purple-100 rounded-full p-3 mr-4">
-                      <UsersIcon className="w-6 h-6 text-purple-600" />
+                      <UsersIcon className="w-6 h-6 text-purple-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Connections</p>
@@ -536,14 +536,14 @@ const AlumniDashboard = () => {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Events</h3>
                   <div className="space-y-3">
                     {dashboardData.upcomingEventsList.length > 0 ? dashboardData.upcomingEventsList.map((event) => (
-                      <Link to={`/events/${event.id}`} key={event.id} className="block p-3 bg-blue-50 rounded-lg hover:bg-blue-100">
+                      <Link to={`/events/${event.id}`} key={event.id} className="block p-3 bg-ocean-50 rounded-lg hover:bg-ocean-100">
                         <h4 className="font-medium text-gray-900 text-sm">{event.title}</h4>
                         <p className="text-xs text-gray-600">{event.location}</p>
-                        <p className="text-xs text-blue-600 font-medium">{formatEventDateTime(event.start_date, event.start_time)}</p>
+                        <p className="text-xs text-ocean-600 font-medium">{formatEventDateTime(event.start_date, event.start_time)}</p>
                       </Link>
                     )) :
                     <div className="text-center py-4">
-                      <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <div className="w-12 h-12 bg-ocean-50 rounded-full flex items-center justify-center mx-auto mb-3">
                         <CalendarIcon className="w-6 h-6 text-blue-400" />
                       </div>
                       <h4 className="text-md font-semibold text-gray-700">No Upcoming Events</h4>
@@ -567,7 +567,7 @@ const AlumniDashboard = () => {
                     <div className="space-y-3">
                       {dashboardData.jobRecommendationsList.length > 0 ? (
                         dashboardData.jobRecommendationsList.map((job) => (
-                          <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-blue-50 rounded-lg hover:bg-blue-100">
+                          <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-ocean-50 rounded-lg hover:bg-ocean-100">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <h4 className="font-medium text-gray-900 text-sm truncate">{job.title}</h4>
@@ -582,7 +582,7 @@ const AlumniDashboard = () => {
                         ))
                       ) : (
                         <div className="text-center py-6">
-                          <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <div className="w-12 h-12 bg-ocean-50 rounded-full flex items-center justify-center mx-auto mb-3">
                             <BriefcaseIcon className="w-6 h-6 text-blue-400" />
                           </div>
                           <h4 className="text-sm font-semibold text-gray-700">No active job postings</h4>
@@ -610,17 +610,17 @@ const AlumniDashboard = () => {
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommended Jobs</h3>
                     <div className="space-y-3">
                       {dashboardData.jobRecommendationsList.length > 0 ? dashboardData.jobRecommendationsList.map((job) => (
-                        <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-green-50 rounded-lg hover:bg-green-100">
+                        <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100">
                           <h4 className="font-medium text-gray-900 text-sm">{job.title}</h4>
                           <p className="text-xs text-gray-600">{job.company_name} - {job.location}</p>
                           <div className="flex justify-between items-center mt-1">
-                            <p className="text-xs text-green-600 font-medium">{job.salary_range || 'Not specified'}</p>
+                            <p className="text-xs text-emerald-600 font-medium">{job.salary_range || 'Not specified'}</p>
                             <p className="text-xs text-gray-500">{formatRelativeTime(job.created_at)}</p>
                           </div>
                         </Link>
                       )) : (
                         <div className="text-center py-4">
-                          <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
                             <BriefcaseIcon className="w-6 h-6 text-green-400" />
                           </div>
                           <h4 className="text-md font-semibold text-gray-700">No Recommended Jobs</h4>
@@ -704,7 +704,7 @@ const AlumniDashboard = () => {
         })()}
       </div>
       )}
-    </main>
+    </div>
   );
 };
 

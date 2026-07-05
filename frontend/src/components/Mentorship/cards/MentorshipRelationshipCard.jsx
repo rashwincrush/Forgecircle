@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
 import { formatDistanceToNow } from 'date-fns';
@@ -17,6 +17,7 @@ import { VideoCameraIcon, CalendarIcon, CheckCircleIcon, PlusIcon, InformationCi
 import ScheduleVideoSessionModal from '../ScheduleVideoSessionModal';
 import SessionDetails from '../SessionDetails';
 import { supabase } from '../../../utils/supabase';
+import { trapFocus } from '../../../utils/a11y';
 
 /**
  * Card component for mentorship relationships (active and past).
@@ -775,6 +776,14 @@ function MentorshipProgress({ relationshipId, role }) {
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [feedbackText, setFeedbackText] = useState('');
+  const feedbackModalRef = useRef(null);
+
+  useEffect(() => {
+    if (showFeedbackModal && feedbackModalRef.current) {
+      const cleanup = trapFocus(feedbackModalRef.current);
+      return cleanup;
+    }
+  }, [showFeedbackModal]);
 
   useEffect(() => {
     fetchProgress();
@@ -998,6 +1007,7 @@ function MentorshipProgress({ relationshipId, role }) {
       {/* Feedback Modal — replaces window.prompt() for accessibility */}
       {showFeedbackModal && (
         <div
+          ref={feedbackModalRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
           role="dialog"
           aria-modal="true"

@@ -47,6 +47,20 @@ export default function Security() {
       {/* P2-2: GDPR Account Deletion */}
       <DeleteAccount />
 
+      {/* Privacy Center Link */}
+      <Paper sx={{ p: 3, mt: 3, bgcolor: 'primary.lighter' }}>
+        <Typography variant="h6" gutterBottom>
+          Privacy Center
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Manage your GDPR and DPDP data rights — data subject requests, cookie consent history,
+          sub-processor registry, and retention policies.
+        </Typography>
+        <Button variant="outlined" href="/privacy-center">
+          Go to Privacy Center
+        </Button>
+      </Paper>
+
       {/* Future: Add 2FA toggle here */}
     </Box>
   );

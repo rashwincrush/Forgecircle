@@ -59,6 +59,7 @@ import { ROLE_LABELS } from '../../utils/roles';
 import { canPostToGroup, canJoinGroup } from '../../utils/acl';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { isMember as checkMemberPresence } from '../../utils/membershipPresence';
+import { trapFocus } from '../../utils/a11y';
 
 // Removed local roleLabel; use ROLE_LABELS for consistency
 
@@ -144,6 +145,8 @@ const GroupDetail = () => {
   const confirmTriggerRef = useRef(null);
   const editModalRef = useRef(null);
   const editTriggerRef = useRef(null);
+  const reportModalRef = useRef(null);
+  const editGroupModalRef = useRef(null);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -152,6 +155,34 @@ const GroupDetail = () => {
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (showConfirmDialog && confirmDialogRef.current) {
+      const cleanup = trapFocus(confirmDialogRef.current);
+      return cleanup;
+    }
+  }, [showConfirmDialog]);
+
+  useEffect(() => {
+    if (showEditModal && editModalRef.current) {
+      const cleanup = trapFocus(editModalRef.current);
+      return cleanup;
+    }
+  }, [showEditModal]);
+
+  useEffect(() => {
+    if (showReportModal && reportModalRef.current) {
+      const cleanup = trapFocus(reportModalRef.current);
+      return cleanup;
+    }
+  }, [showReportModal]);
+
+  useEffect(() => {
+    if (showEditGroup && editGroupModalRef.current) {
+      const cleanup = trapFocus(editGroupModalRef.current);
+      return cleanup;
+    }
+  }, [showEditGroup]);
 
   const loadGroupData = useCallback(async () => {
     if (!isMountedRef.current) return;
@@ -1253,6 +1284,7 @@ const GroupDetail = () => {
           role="presentation"
         >
           <div
+            ref={reportModalRef}
             className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full"
             role="dialog"
             aria-modal="true"
@@ -1333,6 +1365,7 @@ const GroupDetail = () => {
           role="presentation"
         >
           <div
+            ref={editGroupModalRef}
             className="bg-white rounded-lg shadow-xl p-6 max-w-lg w-full"
             role="dialog"
             aria-modal="true"
@@ -1909,7 +1942,7 @@ const GroupDetail = () => {
                         <div className="flex items-center gap-3 mb-3">
                           <img
                             src={pending.user?.avatar_url || '/default-avatar.svg'}
-                            alt=""
+                            alt={`${pending.user?.full_name || 'Member'}'s avatar`}
                             className="w-12 h-12 rounded-full border-2 border-yellow-300"
                             onError={(e) => {
                               e.target.onerror = null;
@@ -1968,7 +2001,7 @@ const GroupDetail = () => {
                       <div className="text-center">
                         <img
                           src={member.user.avatar_url || '/default-avatar.svg'}
-                          alt=""
+                          alt={`${member.user.full_name}'s avatar`}
                           className="w-20 h-20 rounded-full mx-auto mb-2 border-2 border-gray-200"
                           onError={(e) => {
                             e.target.onerror = null;

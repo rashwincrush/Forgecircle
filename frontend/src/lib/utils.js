@@ -1,23 +1,17 @@
-// Minimal classNames helper without external deps
-// Supports strings, arrays, and object maps { className: boolean }
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+/**
+ * cn — shadcn-standard class merge helper.
+ *
+ * Combines clsx (conditional class names) with tailwind-merge
+ * (deduplicates conflicting Tailwind utilities so the LAST
+ * intended class wins, e.g. <Button className="bg-red-500">
+ * correctly overrides the default bg-ocean-500).
+ *
+ * Drop-in replacement for the previous custom cn() — supports
+ * strings, arrays, and { className: boolean } object maps.
+ */
 export function cn(...inputs) {
-  const classes = []
-  const process = (val) => {
-    if (!val) return
-    if (typeof val === 'string') {
-      if (val) classes.push(val)
-      return
-    }
-    if (Array.isArray(val)) {
-      val.forEach(process)
-      return
-    }
-    if (typeof val === 'object') {
-      for (const [key, value] of Object.entries(val)) {
-        if (value) classes.push(key)
-      }
-    }
-  }
-  inputs.forEach(process)
-  return classes.join(' ')
+  return twMerge(clsx(inputs));
 }

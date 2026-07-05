@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import useDirectorySecure from '../../hooks/useDirectorySecure';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { fetchDirectorySecure } from '../../services/directoryApi';
 
 export default function DirectoryPage() {
@@ -473,6 +474,7 @@ export default function DirectoryPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/30">
+      <ErrorBoundary>
       <div className="mx-auto max-w-[1800px] px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Hero Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-600 via-indigo-600 to-purple-700 shadow-2xl">
@@ -762,7 +764,7 @@ export default function DirectoryPage() {
               Previous
             </button>
             <div className="text-sm font-semibold text-slate-700" data-testid="pagination-page-info">
-              Page <span className="text-lg text-indigo-600 font-bold">{currentPage}</span>
+              Page <span className="text-lg text-ocean-600 font-bold">{currentPage}</span>
               {totalPages && (
                 <span className="ml-1 text-sm text-slate-500">/ {totalPages}</span>
               )}
@@ -917,6 +919,7 @@ export default function DirectoryPage() {
         </>
       )}
       </div>
+      </ErrorBoundary>
     </div>
   );
 }

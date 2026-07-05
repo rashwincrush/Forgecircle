@@ -67,7 +67,7 @@ export default function AlumniGivingPage() {
           <div className="flex items-center gap-4">
             <Link
               to="/alumni-giving/my-contributions"
-              className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+              className="inline-flex items-center gap-2 text-sm font-medium text-ocean-600 hover:text-ocean-700"
               aria-label="My Contributions"
               data-testid="my-contributions-link"
             >
@@ -96,7 +96,7 @@ export default function AlumniGivingPage() {
         {isAdminLike && (
           <Link
             to="/admin/alumni-giving"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white text-sm font-medium rounded-lg hover:bg-ocean-700 transition-colors"
             aria-label="Admin: Giving and Contributions"
             data-testid="admin-giving-link"
           >
@@ -108,7 +108,7 @@ export default function AlumniGivingPage() {
 
       {/* Role-aware banner */}
       {isAdminLike && user && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-blue-800">
+        <div className="bg-ocean-50 border border-ocean-200 rounded-lg p-4 mb-6 text-sm text-ocean-800">
           <p className="font-medium mb-1 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4" />
             Administrator view
@@ -158,7 +158,7 @@ export default function AlumniGivingPage() {
           {isAdminLike && (
             <Link
               to="/admin/alumni-giving"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white text-sm font-medium rounded-lg hover:bg-ocean-700 transition-colors"
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               Create a Campaign
@@ -180,7 +180,7 @@ export default function AlumniGivingPage() {
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-ocean-50 text-ocean-700">
                         {itemPurposeTypeLabels[item.purpose_type] || item.purpose_type}
                       </span>
                       {item.ends_at && new Date(item.ends_at) < new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && (
@@ -210,7 +210,7 @@ export default function AlumniGivingPage() {
                           data-testid={`progress-${item.id}`}
                         >
                           <div
-                            className="bg-blue-600 h-2 rounded-full transition-all"
+                            className="bg-ocean-600 h-2 rounded-full transition-all"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -230,7 +230,7 @@ export default function AlumniGivingPage() {
                       to={`/alumni-giving/${item.id}`}
                       className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                         isEligibleContributor
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          ? 'bg-ocean-600 text-white hover:bg-ocean-700'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                       aria-label={isEligibleContributor ? `Contribute to ${item.title}` : `View details for ${item.title}`}

@@ -24,7 +24,6 @@ import {
 } from '@mui/material';
 import LoadingSpinner from '../common/LoadingSpinner';
 import {
-  Event as EventIcon,
   CalendarToday as CalendarIcon,
   Search as SearchIcon,
   Add as AddIcon,
@@ -35,6 +34,7 @@ import {
 import PriorityStrip from './PriorityStrip';
 import EventCard from './EventCard';
 import EventRow from './EventRow';
+import { EmptyEvents } from '../shared/ListStates';
 import { utcToZonedTime } from 'date-fns-tz';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -650,17 +650,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
 
       {processedEvents.length === 0 ? (
         <Paper elevation={0} sx={{ p: { xs: 4, md: 6 }, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-          <EventIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h5" color="text.secondary" gutterBottom sx={{ fontWeight: 600 }}>
-            {searchTerm ? 'No matching events' : 'No events yet'}
-          </Typography>
-          <Typography color="text.secondary" paragraph sx={{ maxWidth: 400, mx: 'auto', mb: 2 }}>
-            {searchTerm
-              ? 'Try adjusting your search terms or clearing filters to see more results.'
-              : viewMode === 'calendar'
-                ? 'There are no events with valid dates to display on the calendar.'
-                : 'Check back later for upcoming alumni events, or create the first one if you have permission.'}
-          </Typography>
+          <EmptyEvents onExplore={() => window.location.reload()} />
           {hasActiveFilters && (
             <Button
               variant="outlined"

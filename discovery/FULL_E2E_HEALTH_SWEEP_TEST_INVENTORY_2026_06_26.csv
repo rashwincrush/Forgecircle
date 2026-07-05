@@ -1,0 +1,92 @@
+file_path,module,role_or_persona,known_passing,known_failing,requires_mcp_production_supabase,hardcoded_test_password,modifies_data,needs_cleanup,risk_level
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/admin-dashboard-screenshots.spec.ts,general,"admin, dashboard",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/admin-narrative-card.spec.ts,general,admin,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/admin-settings-workflows.spec.ts,general,admin,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/admin-support-mock-verify.spec.ts,general,"admin, support",no,no,yes,no,no,no,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/ai-edge-smoke.spec.ts,general,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/alumni-giving-lifecycle.spec.ts,general,"alumni, alumni-giving",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/alumni-giving-new-features.spec.ts,general,"alumni, alumni-giving",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/alumni-giving-role-guards.spec.ts,general,"alumni, alumni-giving",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/alumni-giving-smoke.spec.ts,general,"alumni, alumni-giving",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/alumni-lifecycle.spec.ts,general,alumni,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/check-alumni-login.spec.ts,general,"alumni, login",no,no,yes,yes,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/check-login.spec.ts,general,login,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/check-signup-random.spec.ts,general,signup,no,no,yes,yes,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/create-event-admin.spec.ts,general,admin,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/create-event-mock.spec.ts,general,general,no,no,yes,yes,no,no,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/dashboard-mobile-a11y.spec.ts,general,dashboard,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/dashboard-role-state.spec.ts,general,dashboard,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/directory-full-interaction.spec.ts,general,directory,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/directory-role-guards.spec.ts,general,directory,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-actions-role-matrix.spec.ts,general,events,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-attendance-counts.spec.ts,general,events,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-multi-user-attendance.spec.ts,general,events,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-role-guards.spec.ts,general,events,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-rsvp-feedback.spec.ts,general,"events, feedback",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/events-ui-tags-admin-panel.spec.ts,general,"admin, events",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/feature-flag-backend-enforcement.spec.ts,general,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/feature-flag-tier-gating.spec.ts,general,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/groups-comprehensive.spec.ts,general,group,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/groups-deep.spec.ts,general,group,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/groups-lifecycle.spec.ts,general,group,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/groups-posts-comments.spec.ts,general,group,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/help-feedback/01-role-visibility.spec.ts,help-feedback,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/help-feedback/02-ticket-lifecycle.spec.ts,help-feedback,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/help-feedback/03-admin-workflow.spec.ts,help-feedback,admin,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/help-feedback/99-full-lifecycle-smoke.spec.ts,help-feedback,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-axe-accessibility.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-employer-actions.spec.ts,general,"employer, jobs",no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-keyboard-navigation.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-lifecycle.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-manage-dummy-applications.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-offer-acceptance.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-responsive.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-role-guards.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/jobs-sql-injection-pen-test.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/01-student-mentee.spec.ts,mentorship,"student, mentee, student",no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/02-alumni-mentee.spec.ts,mentorship,"alumni, mentee",no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/03-mentor-applicant.spec.ts,mentorship,mentor,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/04-approved-mentor.spec.ts,mentorship,mentor,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/05-dual-role-alumni.spec.ts,mentorship,alumni,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/06-admin-superadmin.spec.ts,mentorship,"admin, superadmin",no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/07-negative-permissions.spec.ts,mentorship,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/08-audit-notifications.spec.ts,mentorship,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/09-regression-legacy-admin-path.spec.ts,mentorship,admin,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/10-db-rls-policies.spec.ts,mentorship,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/11-axe-accessibility.spec.ts,mentorship,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/12-visual-regression.spec.ts,mentorship,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship/99-full-lifecycle-smoke.spec.ts,mentorship,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/mentorship-lifecycle.spec.ts,general,"mentor, mentorship",no,yes,yes,no,yes,yes,high
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/01-send-receive.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/02-connection-gate.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/03-mentorship-chat.spec.ts,messaging,"mentor, mentorship",no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/04-attachment-security.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/05-negative-permissions.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/06-connection-lifecycle.spec.ts,messaging,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/06-mobile-responsive.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/07-moderation-lifecycle.spec.ts,messaging,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/08-message-report-lifecycle.spec.ts,messaging,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/11-axe-accessibility.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/messaging/12-keyboard-navigation.spec.ts,messaging,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/news-lifecycle.spec.ts,general,news,no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/notification-overhaul.spec.ts,general,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/phase1-verification-screenshots.spec.ts,general,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-api-black-box.spec.ts,general,placement,yes,no,yes,no,yes,yes,low
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-feature-flag.spec.ts,general,placement,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-lifecycle-closure.spec.ts,general,placement,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-officer-role-closure.spec.ts,general,placement,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-permission-negative.spec.ts,general,placement,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/placement-ui-navigation-black-box.spec.ts,general,placement,yes,no,yes,no,maybe,maybe,low
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/profile-settings-workflows.spec.ts,general,profile,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/register-alumni-ui.spec.ts,general,"alumni, register",no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/register-forgeash-alumni.spec.ts,general,"alumni, register",no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/register-student-forgeash.spec.ts,general,"student, student, register",no,no,yes,yes,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/seed-jobs-ui.spec.ts,general,jobs,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/sidebar-collapse-verify.spec.ts,general,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/sidebar-fixed-shell-verify.spec.ts,general,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/sidebar-linear-clean-verify.spec.ts,general,general,no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/student-placement-portal.spec.ts,general,"student, placement, student",no,no,yes,no,maybe,maybe,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/visual-audit-full-coverage.spec.ts,general,general,no,no,yes,no,yes,yes,medium
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/whole-app-api-black-box-validation.spec.ts,general,general,yes,no,yes,no,yes,yes,low
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/whole-app-ui-flow-and-error-harvest.spec.ts,general,general,yes,no,yes,no,yes,yes,low
+/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/frontend/tests/e2e/whole-app-ui-route-crawl.spec.ts,general,general,yes,no,yes,no,yes,yes,low

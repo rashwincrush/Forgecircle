@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import MentorshipTabs from './MentorshipTabs';
 import MentorshipHub from './MentorshipHub';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 
 /**
  * Main layout shell for the mentorship module.
@@ -51,7 +52,9 @@ export default function MentorshipLayout() {
 
       {/* Hub Content */}
       <div className="max-w-5xl mx-auto px-4 py-6">
-        <MentorshipHub />
+        <ErrorBoundary>
+          <MentorshipHub />
+        </ErrorBoundary>
       </div>
     </div>
   );

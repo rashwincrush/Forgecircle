@@ -397,7 +397,7 @@ export default function CampaignDetail() {
                   {!c.is_anonymous || canAdmin ? (
                     <img
                       src={c.contributor?.avatar_url || '/default-avatar.svg'}
-                      alt=""
+                      alt={`${c.contributor?.full_name || 'Contributor'}'s avatar`}
                       className="w-8 h-8 rounded-full"
                       onError={(e) => {
                         e.target.onerror = null;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotification } from '../common/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,7 @@ import {
 } from '../../services/jobService';
 import { generateJobAlertSuggestions } from '../../services/groqService';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import { trapFocus } from '../../utils/a11y';
 import {
   BellIcon,
   PlusIcon,
@@ -80,6 +81,23 @@ const JobAlerts = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
   const [alertToDelete, setAlertToDelete] = useState(null);
+
+  const createFormRef = useRef(null);
+  const deleteDialogRef = useRef(null);
+
+  useEffect(() => {
+    if (showCreateForm && createFormRef.current) {
+      const cleanup = trapFocus(createFormRef.current);
+      return cleanup;
+    }
+  }, [showCreateForm]);
+
+  useEffect(() => {
+    if (alertToDelete && deleteDialogRef.current) {
+      const cleanup = trapFocus(deleteDialogRef.current);
+      return cleanup;
+    }
+  }, [alertToDelete]);
 
   // Accessibility: close modal on Escape key
   useEffect(() => {
@@ -1026,6 +1044,7 @@ const JobAlerts = () => {
 
       {showCreateForm && (
         <div
+          ref={createFormRef}
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
           role="dialog"
           aria-modal="true"
@@ -1261,7 +1280,7 @@ const JobAlerts = () => {
 
       {/* Delete Confirmation Dialog */}
       {alertToDelete && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="delete-alert-title">
+        <div ref={deleteDialogRef} className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="delete-alert-title">
           <div className="glass-card rounded-lg p-6 max-w-md w-full">
             <h2 id="delete-alert-title" className="text-xl font-semibold text-gray-900 mb-4">
               Delete Alert

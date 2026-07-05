@@ -34,7 +34,7 @@ const RoleQuickAction = ({ userRole }) => {
       label: 'Post Job',
       ariaLabel: 'Post a new job',
       onClick: () => navigate('/jobs/post'),
-      className: 'bg-blue-600 hover:bg-blue-700 text-white',
+      className: 'bg-ocean-600 hover:bg-ocean-700 text-white',
       show: true
     },
     alumni: {
@@ -42,7 +42,7 @@ const RoleQuickAction = ({ userRole }) => {
       label: 'Mentor',
       ariaLabel: 'Become a mentor or view mentees',
       onClick: () => navigate('/mentorship'),
-      className: 'bg-green-600 hover:bg-green-700 text-white',
+      className: 'bg-ocean-600 hover:bg-ocean-700 text-white',
       show: false // Hidden by default, can be enabled
     },
     student: {

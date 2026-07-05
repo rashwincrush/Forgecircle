@@ -373,7 +373,7 @@ export default function AdminGroupsPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0">
                             {group.group_avatar_url ? (
-                              <img src={group.group_avatar_url} alt="" className="w-full h-full object-cover" />
+                              <img src={group.group_avatar_url} alt={`${group.name} group avatar`} className="w-full h-full object-cover" />
                             ) : (
                               <Users className="w-5 h-5 text-gray-400" />
                             )}

@@ -456,7 +456,7 @@ const AdminSettings = () => {
   }, []); // run once on mount only — intentionally omitting availableTabs and searchParams
 
   return (
-    <main id="main-content" className="space-y-6">
+    <div className="space-y-6">
       <Tab.Group selectedIndex={selectedIndex} onChange={setSelectedIndex}>
         {/* Header card: title, subtitle, and tab bar */}
         <div className="rounded-xl border border-slate-100 bg-white shadow-sm p-4 sm:p-5">
@@ -570,7 +570,7 @@ const AdminSettings = () => {
           </Tab.Panels>
         </div>
       </Tab.Group>
-    </main>
+    </div>
   )
 }
 

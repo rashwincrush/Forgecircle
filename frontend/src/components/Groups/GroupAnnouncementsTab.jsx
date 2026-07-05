@@ -301,7 +301,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 min-w-0">
               {item.author?.avatar_url ? (
-                <img src={item.author.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover border border-gray-100" />
+                <img src={item.author.avatar_url} alt={`${item.author?.full_name || 'Author'}'s avatar`} className="w-7 h-7 rounded-full object-cover border border-gray-100" />
               ) : (
                 <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-xs font-bold">
                   {item.author?.full_name?.charAt(0) || 'A'}
@@ -682,7 +682,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
               {/* Meta */}
               <div className="flex items-center gap-3 mb-4">
                 {viewingItem.author?.avatar_url ? (
-                  <img src={viewingItem.author.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover border border-gray-100" />
+                  <img src={viewingItem.author.avatar_url} alt={`${viewingItem.author?.full_name || 'Author'}'s avatar`} className="w-10 h-10 rounded-full object-cover border border-gray-100" />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm font-bold">
                     {viewingItem.author?.full_name?.charAt(0) || 'A'}

@@ -6,8 +6,8 @@ import { useFeatureFlags } from '../../../hooks/usePayments';
 import { supabase } from '../../../utils/supabase';
 import MentorshipRelationshipCard from '../cards/MentorshipRelationshipCard';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
-import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
 import { RelationshipCardSkeleton } from '../MentorshipSkeleton';
+import { EmptyState } from '../../shared/ListStates';
 
 /**
  * Panel showing active and past mentorships where user is mentee.
@@ -127,22 +127,13 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
 
       {/* Empty State */}
       {!isLoading && (!relationships || relationships.length === 0) && (
-        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
-          <div className="text-4xl mb-4">🎓</div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            {MENTORSHIP_COPY.emptyStates.myMentors.none.title}
-          </h3>
-          <p className="text-slate-600 mb-4">
-            {MENTORSHIP_COPY.emptyStates.myMentors.none.body}
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/mentorship?tab=find')}
-            className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
-          >
-            Find mentors
-          </button>
-        </div>
+        <EmptyState
+          iconType="users"
+          title="No mentors yet"
+          description="Browse available mentors and send a mentorship request to get started."
+          actionLabel="Find mentors"
+          onAction={() => navigate('/mentorship?tab=find')}
+        />
       )}
 
       {/* Active Mentorships */}

@@ -1,0 +1,472 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import { useAuth } from '../contexts/AuthContext';
+import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import {
+  Shield, Download, Trash2, FileText, AlertCircle, CheckCircle,
+  Clock, ExternalLink, ChevronRight, Cookie, Lock, UserCheck,
+} from 'lucide-react';
+import {
+  submitDataSubjectRequest,
+  getMyDataSubjectRequests,
+  requestMyDataExport,
+  getMyDeletionRequests,
+  requestAccountDeletion,
+  getMyCookieConsentHistory,
+  getSubProcessors,
+  getRetentionPolicies,
+} from '../api/privacy';
+
+const REQUEST_TYPES = [
+  { value: 'access', label: 'Access my data', desc: 'Get a copy of all data we hold about you', icon: Download },
+  { value: 'correction', label: 'Correct my data', desc: 'Request correction of inaccurate data', icon: FileText },
+  { value: 'deletion', label: 'Delete my data', desc: 'Request erasure of your personal data', icon: Trash2 },
+  { value: 'portability', label: 'Data portability', desc: 'Export data in a machine-readable format', icon: ExternalLink },
+  { value: 'restriction', label: 'Restrict processing', desc: 'Request restriction of processing', icon: Lock },
+  { value: 'objection', label: 'Object to processing', desc: 'Object to certain processing activities', icon: AlertCircle },
+  { value: 'withdraw_consent', label: 'Withdraw consent', desc: 'Withdraw consent for specific processing', icon: UserCheck },
+];
+
+const STATUS_COLORS = {
+  pending: 'bg-amber-100 text-amber-800',
+  in_review: 'bg-blue-100 text-blue-800',
+  completed: 'bg-green-100 text-green-800',
+  rejected: 'bg-red-100 text-red-800',
+};
+
+export default function PrivacyCenter() {
+  const { user } = useAuth();
+  const privacyCenterEnabled = useFeatureFlag('privacy_center_enabled');
+  const gdprRightsEnabled = useFeatureFlag('gdpr_rights_enabled');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [loading, setLoading] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [deletionRequests, setDeletionRequests] = useState([]);
+  const [consentHistory, setConsentHistory] = useState([]);
+  const [subProcessors, setSubProcessors] = useState([]);
+  const [retentionPolicies, setRetentionPolicies] = useState([]);
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [requestType, setRequestType] = useState('access');
+  const [requestDetails, setRequestDetails] = useState('');
+  const [exportLoading, setExportLoading] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [reqs, delReqs, consent, subs, retention] = await Promise.allSettled([
+        getMyDataSubjectRequests(),
+        getMyDeletionRequests(),
+        getMyCookieConsentHistory(),
+        getSubProcessors(),
+        getRetentionPolicies(),
+      ]);
+      if (reqs.status === 'fulfilled') setRequests(reqs.value);
+      if (delReqs.status === 'fulfilled') setDeletionRequests(delReqs.value);
+      if (consent.status === 'fulfilled') setConsentHistory(consent.value);
+      if (subs.status === 'fulfilled') setSubProcessors(subs.value);
+      if (retention.status === 'fulfilled') setRetentionPolicies(retention.value);
+    } catch (err) {
+      toast.error('Failed to load privacy data');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (privacyCenterEnabled && user?.id) {
+      loadData();
+    }
+  }, [privacyCenterEnabled, user?.id, loadData]);
+
+  const handleSubmitRequest = async () => {
+    if (!requestDetails.trim()) {
+      toast.error('Please provide details for your request');
+      return;
+    }
+    setLoading(true);
+    try {
+      await submitDataSubjectRequest(requestType, requestDetails);
+      toast.success('Your data subject request has been submitted');
+      setShowRequestForm(false);
+      setRequestDetails('');
+      loadData();
+    } catch (err) {
+      toast.error(err.message || 'Failed to submit request');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDataExport = async () => {
+    setExportLoading(true);
+    try {
+      const result = await requestMyDataExport();
+      if (result.success) {
+        toast.success(result.message || 'Data export requested successfully');
+      } else {
+        toast.error(result.error || 'Failed to request export');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to request data export');
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleDeletionRequest = async () => {
+    if (!window.confirm('Are you sure you want to request account deletion? This will initiate the GDPR Article 17 / DPDP Section 12 erasure process.')) {
+      return;
+    }
+    const reason = window.prompt('Please provide a reason for deletion (optional):', '');
+    setLoading(true);
+    try {
+      await requestAccountDeletion(reason || 'User-initiated deletion request');
+      toast.success('Account deletion request submitted. An admin will review it.');
+      loadData();
+    } catch (err) {
+      toast.error(err.message || 'Failed to submit deletion request');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!privacyCenterEnabled) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-14">
+        <div className="text-center">4
+          <Shield className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          <h1 className="text-2xl font-bol5 text-gray-900 mb-2">Privacy Center</h1>
+          <p className="text-gray-600">The5Privacy Center is not currently enabled for your institution.</p>
+          <p className="text-sm text-gray-500 mt-2">Please contact your administrator for privacy-related requests.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const tabs = [
+    { id: 'overview', label: 'Overview', icon: Shield },
+    { id: 'requests', label: 'My Requests', icon: FileText },
+    { id: 'export', label: 'Data Export', icon: Download },
+    { id: 'deletion', label: 'Account Deletion', icon: Trash2 },
+    { id: 'consent', label: 'Cookie Consent', icon: Cookie },
+    { id: 'processors', label: 'Sub-Processors', icon: Lock },
+    { id: 'retention', label: 'Retention', icon: Clock },
+  ];
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-10 h-10 rounded-xl bg-ocean-100 flex items-center justify-center">
+            <Shield className="w-5 h-5 text-ocean-600" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 font-serif">Privacy Center</h1>
+            <p className="text-sm text-gray-600">GDPR & DPDP Act — Your data rights</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200 pb-2">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-ocean-50 text-ocean-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+        {/* Overview */}
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Your Privacy Rights</h2>
+              <p className="text-sm text-gray-600 mb-4">
+                Under the GDPR (EU) and DPDP Act 2023 (India), you have the following rights regarding your personal data:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {REQUEST_TYPES.map((rt) => {
+                  const Icon = rt.icon;
+                  return (
+                    <button
+                      key={rt.value}
+                      onClick={() => { setRequestType(rt.value); setShowRequestForm(true); setActiveTab('requests'); }}
+                      className="flex items-start gap-3 p-4 rounded-xl border border-gray-100 hover:border-ocean-200 hover:bg-ocean-50/50 transition-colors text-left"
+                    >
+                      <Icon className="w-5 h-5 text-ocean-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">{rt.label}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{rt.desc}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="rounded-xl bg-blue-50 border border-blue-100 p-4">
+              <p className="text-sm text-blue-800">
+                <strong>DPDP Act Notice:</strong> Grievance requests are processed within 90 days.
+                You may nominate a contact person for grievance redressal in your data subject requests.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* My Requests */}
+        {activeTab === 'requests' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-900">Data Subject Requests</h2>
+              <button
+                onClick={() => setShowRequestForm(!showRequestForm)}
+                className="px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded-lg hover:bg-ocean-700"
+              >
+                {showRequestForm ? 'Cancel' : 'New Request'}
+              </button>
+            </div>
+
+            {showRequestForm && (
+              <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Request Type</label>
+                  <select
+                    value={requestType}
+                    onChange={(e) => setRequestType(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500"
+                  >
+                    {REQUEST_TYPES.map((rt) => (
+                      <option key={rt.value} value={rt.value}>{rt.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Details</label>
+                  <textarea
+                    value={requestDetails}
+                    onChange={(e) => setRequestDetails(e.target.value)}
+                    rows={4}
+                    placeholder="Describe your request in detail..."
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500"
+                  />
+                </div>
+                <button
+                  onClick={handleSubmitRequest}
+                  disabled={loading}
+                  className="px-4 py-2 text-sm font-medium text-white bg-ocean-600 rounded-lg hover:bg-ocean-700 disabled:opacity-50"
+                >
+                  {loading ? 'Submitting...' : 'Submit Request'}
+                </button>
+              </div>
+            )}
+
+            {requests.length === 0 ? (
+              <p className="text-sm text-gray-500 text-center py-8">No data subject requests yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {requests.map((req) => (
+                  <div key={req.id} className="flex items-center justify-between p-3 rounded-xl border border-gray-100">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900 capitalize">{req.request_type}</p>
+                      <p className="text-xs text-gray-500">{new Date(req.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${STATUS_COLORS[req.status] || 'bg-gray-100 text-gray-700'}`}>
+                      {req.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Data Export */}
+        {activeTab === 'export' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">Data Export (GDPR Article 15)</h2>
+            <p className="text-sm text-gray-600">
+              Download a copy of all personal data we hold about you. The export includes your profile,
+              job applications, connections, event registrations, mentorships, group memberships, messages,
+              comments, support tickets, session history, contributions, and consent records.
+            </p>
+            <div className="rounded-xl bg-amber-50 border border-amber-100 p-4">
+              <p className="text-sm text-amber-800">
+                <strong>Note:</strong> You can request one export per 24 hours. The download link expires after 7 days.
+              </p>
+            </div>
+            <button
+              onClick={handleDataExport}
+              disabled={exportLoading}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-ocean-600 rounded-lg hover:bg-ocean-700 disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {exportLoading ? 'Processing...' : 'Request Data Export'}
+            </button>
+          </div>
+        )}
+
+        {/* Account Deletion */}
+        {activeTab === 'deletion' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">Account Deletion (GDPR Article 17 / DPDP Section 12)</h2>
+            <p className="text-sm text-gray-600">
+              Request permanent erasure of your personal data. This will:
+            </p>
+            <ul className="text-sm text-gray-600 space-y-1 ml-4">
+              <li>• Anonymize your profile (name, email, phone, bio, social links)</li>
+              <li>• Delete your messages, comments, posts, and connections</li>
+              <li>• Remove PII from job applications, mentorship records, and contributions</li>
+              <li>• Delete your privacy consents and cookie consent logs</li>
+              <li>• Retain anonymized financial records for 7 years (legal compliance)</li>
+            </ul>
+            <div className="rounded-xl bg-red-50 border border-red-100 p-4">
+              <p className="text-sm text-red-800">
+                <strong>Warning:</strong> This action is irreversible. An administrator will review and execute your request.
+              </p>
+            </div>
+            <button
+              onClick={handleDeletionRequest}
+              disabled={loading}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="w-4 h-4" />
+              {loading ? 'Submitting...' : 'Request Account Deletion'}
+            </button>
+            {deletionRequests.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm font-medium text-gray-700 mb-2">Your Deletion Requests:</p>
+                {deletionRequests.map((dr) => (
+                  <div key={dr.id} className="flex items-center justify-between p-3 rounded-xl border border-gray-100 mb-2">
+                    <div>
+                      <p className="text-sm text-gray-500">{dr.reason || 'No reason provided'}</p>
+                      <p className="text-xs text-gray-500">{new Date(dr.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${STATUS_COLORS[dr.status] || 'bg-gray-100'}`}>
+                      {dr.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Cookie Consent */}
+        {activeTab === 'consent' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">Cookie Consent History</h2>
+            <p className="text-sm text-gray-600">
+              A record of your cookie consent decisions, retained for 2 years per DPDP Section 8(2).
+            </p>
+            {consentHistory.length === 0 ? (
+              <p className="text-sm text-gray-500 text-center py-8">No cookie consent records yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {consentHistory.map((ch) => (
+                  <div key={ch.id} className="p-3 rounded-xl border border-gray-100">
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {ch.categories_accepted?.length > 1 ? 'Accepted All' : 'Essential Only'}
+                      </p>
+                      <span className="text-xs text-gray-500">{new Date(ch.created_at).toLocaleString()}</span>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Version: {ch.consent_version} | Source: {ch.source_page}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sub-Processors */}
+        {activeTab === 'processors' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">Sub-Processors (GDPR Article 28)</h2>
+            <p className="text-sm text-gray-600">
+              Third-party processors that may access your personal data:
+            </p>
+            <div className="space-y-2">
+              {subProcessors.map((sp) => (
+                <div key={sp.id} className="p-3 rounded-xl border border-gray-100">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-sm font-semibold text-gray-900">{sp.name}</p>
+                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${sp.dpa_signed ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                      {sp.dpa_signed ? 'DPA Signed' : 'DPA Pending'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500">{sp.category} | {sp.location}</p>
+                  <p className="text-xs text-gray-600 mt-1">{sp.description}</p>
+                  {sp.dpa_url && (
+                    <a href={sp.dpa_url} target="_blank" rel="noopener noreferrer" className="text-xs text-ocean-600 hover:underline mt-1 inline-flex items-center gap-1">
+                      Privacy Policy <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Retention */}
+        {activeTab === 'retention' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">Data Retention Policies (GDPR Article 5(1)(e))</h2>
+            <p className="text-sm text-gray-600">
+              How long we retain each category of data:
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-2 px-3 font-semibold text-gray-700">Module</th>
+                    <th className="text-left py-2 px-3 font-semibold text-gray-700">Retention</th>
+                    <th className="text-left py-2 px-3 font-semibold text-gray-700">Action</th>
+                    <th className="text-left py-2 px-3 font-semibold text-gray-700">Legal Basis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {retentionPolicies.map((rp) => (
+                    <tr key={rp.id} className="border-b border-gray-50">
+                      <td className="py-2 px-3 text-gray-900 capitalize">{rp.module.replace(/_/g, ' ')}</td>
+                      <td className="py-2 px-3 text-gray-600">{rp.retention_period}</td>
+                      <td className="py-2 px-3">
+                        <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${rp.deletion_action === 'delete' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}>
+                          {rp.deletion_action}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 text-gray-600 text-xs">{rp.legal_basis}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer link */}
+      <div className="mt-6 text-center">
+        <Link to="/privacy-policy" className="text-sm text-ocean-600 hover:underline">
+          View full Privacy Policy →
+        </Link>
+      </div>
+    </div>
+  );
+}

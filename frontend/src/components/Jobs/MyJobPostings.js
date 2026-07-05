@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -7,10 +7,12 @@ import { toFriendlyToast } from '../../utils/errors';
 import { toast } from 'react-hot-toast';
 import LoadingSpinner from '../common/LoadingSpinner';
 import JobCard from './JobCard';
+import { EmptyState } from '../shared/ListStates';
 
 const MyJobPostings = () => {
   const { user, profile } = useAuth();
   const currentUser = profile || user;
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -60,15 +62,13 @@ const MyJobPostings = () => {
       </div>
 
       {jobs.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
-          <p className="text-gray-700 font-medium">You have not posted any jobs yet.</p>
-          <Link
-            to="/jobs/post"
-            className="inline-flex items-center justify-center mt-4 rounded-lg bg-ocean-600 text-white text-sm font-semibold px-4 py-2 shadow-sm hover:bg-ocean-700"
-          >
-            Post Your First Job
-          </Link>
-        </div>
+        <EmptyState
+          iconType="jobs"
+          title="No job postings yet"
+          description="Create your first job posting to attract alumni talent."
+          actionLabel="Post a Job"
+          onAction={() => navigate('/jobs/post')}
+        />
       ) : (
         <div className="grid gap-4">
           {jobs.map(job => (

@@ -104,7 +104,7 @@ const JobVerification = () => {
               <li key={job.id} className="py-4 flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-4">
-                    <img src={logoSrc} alt="" className="w-12 h-12 rounded-lg object-contain bg-white" />
+                    <img src={logoSrc} alt={`${companyName} logo`} className="w-12 h-12 rounded-lg object-contain bg-white" />
                     <div>
                       <p className="font-semibold text-ocean-700">{job.title}</p>
                       <p className="text-sm text-gray-600">{companyName}</p>

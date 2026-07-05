@@ -196,7 +196,7 @@ function CommentItem({ comment, avatarUrl, canEdit, onSave }) {
     <li className="flex gap-3">
       <img
         src={avatar || '/default-avatar.svg'}
-        alt=""
+        alt={`${authorName}'s avatar`}
         className="h-8 w-8 rounded-full object-cover"
         onError={(e) => {
           e.target.onerror = null;

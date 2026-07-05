@@ -237,7 +237,7 @@ export default function MentorshipHub() {
   }
 
   return (
-    <div className="mentorship-hub" role="main" aria-label="Mentorship hub">
+    <div className="mentorship-hub">
       {renderPanel()}
     </div>
   );

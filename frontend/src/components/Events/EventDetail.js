@@ -26,6 +26,7 @@ import {
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { captureException } from '../../utils/sentry';
+import { trapFocus } from '../../utils/a11y';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -37,6 +38,9 @@ const EventDetail = () => {
   const { isApproved } = useApproval();
   const isMountedRef = useRef(true);
   const istZone = 'Asia/Kolkata';
+  const imageModalRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const attendeesModalRef = useRef(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -69,6 +73,27 @@ const EventDetail = () => {
   const [volunteerInterest, setVolunteerInterest] = useState(false);
   const [volunteerSaving, setVolunteerSaving] = useState(false);
   const [isAtCapacity, setIsAtCapacity] = useState(false);
+
+  useEffect(() => {
+    if (showImageModal && imageModalRef.current) {
+      const cleanup = trapFocus(imageModalRef.current);
+      return cleanup;
+    }
+  }, [showImageModal]);
+
+  useEffect(() => {
+    if (showDeleteModal && deleteModalRef.current) {
+      const cleanup = trapFocus(deleteModalRef.current);
+      return cleanup;
+    }
+  }, [showDeleteModal]);
+
+  useEffect(() => {
+    if (attendeesOpen && attendeesModalRef.current) {
+      const cleanup = trapFocus(attendeesModalRef.current);
+      return cleanup;
+    }
+  }, [attendeesOpen]);
 
   // Payment state
   const [paymentReference, setPaymentReference] = useState('');
@@ -1231,6 +1256,7 @@ const EventDetail = () => {
             {/* Image Modal */}
             {showImageModal && (
               <div
+                ref={imageModalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Full size event image"
@@ -1262,7 +1288,7 @@ const EventDetail = () => {
 
             {/* Delete Confirmation Modal */}
             {showDeleteModal && (
-              <div role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" className="fixed inset-0 z-50 flex items-center justify-center">
+              <div ref={deleteModalRef} role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" className="fixed inset-0 z-50 flex items-center justify-center">
                 <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setShowDeleteModal(false)} />
                 <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
                   <h3 id="delete-modal-title" className="text-lg font-bold text-gray-900 mb-2">Delete Event</h3>
@@ -1290,7 +1316,7 @@ const EventDetail = () => {
 
             {/* Attendees Modal */}
             {attendeesOpen && (
-              <div role="dialog" aria-modal="true" aria-labelledby="attendees-title" className="fixed inset-0 z-50 flex items-center justify-center">
+              <div ref={attendeesModalRef} role="dialog" aria-modal="true" aria-labelledby="attendees-title" className="fixed inset-0 z-50 flex items-center justify-center">
                 <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setAttendeesOpen(false)}></div>
                 <div className="relative bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 p-6">
                   <div className="flex items-center justify-between mb-4">

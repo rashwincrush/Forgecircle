@@ -6,6 +6,7 @@ import GroupsList from '../components/Groups/GroupsList';
 import CreateGroup from '../components/Groups/CreateGroup';
 import GroupDetail from '../components/Groups/GroupDetail';
 import CampaignDetail from '../components/Campaigns/CampaignDetail';
+import { ErrorBoundary } from '../components/shared/ErrorBoundary';
 
 const GroupsPage = () => {
   const { user, hasPermission, userRole } = useAuth();
@@ -20,13 +21,13 @@ const GroupsPage = () => {
     <Routes>
       <Route
         path="/"
-        element={hasGroupAccess ? <GroupsList /> : <Navigate to="/dashboard" replace />}
+        element={hasGroupAccess ? <ErrorBoundary><GroupsList /></ErrorBoundary> : <Navigate to="/dashboard" replace />}
       />
       <Route
         path="new"
         element={
           user && hasGroupAccess && canCreate ? (
-            <CreateGroup />
+            <ErrorBoundary><CreateGroup /></ErrorBoundary>
           ) : (
             <Navigate
               to={user ? "/groups" : "/login"}
@@ -40,7 +41,7 @@ const GroupsPage = () => {
         path=":id"
         element={
           user ? (
-            <GroupDetail />
+            <ErrorBoundary><GroupDetail /></ErrorBoundary>
           ) : (
             <Navigate to="/login" replace state={{ from: window.location.pathname }} />
           )
@@ -50,7 +51,7 @@ const GroupsPage = () => {
         path=":groupId/campaigns/:campaignId"
         element={
           user ? (
-            <CampaignDetail />
+            <ErrorBoundary><CampaignDetail /></ErrorBoundary>
           ) : (
             <Navigate to="/login" replace state={{ from: window.location.pathname }} />
           )

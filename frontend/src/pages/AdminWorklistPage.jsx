@@ -114,8 +114,8 @@ export default function AdminWorklistPage() {
           .order('created_at', { ascending: false })
           .limit(50),
         supabase
-          .from('mentor_profiles')
-          .select('id, profile_id, status, created_at')
+          .from('mentors')
+          .select('id, user_id, status, created_at')
           .eq('status', 'pending')
           .order('created_at', { ascending: false })
           .limit(50),
@@ -161,7 +161,7 @@ export default function AdminWorklistPage() {
           id: m.id,
           type: 'mentor_approval',
           title: 'Mentor Application',
-          subtitle: `Profile: ${m.profile_id}`,
+          subtitle: `User: ${m.user_id}`,
           created_at: m.created_at,
           category: 'mentor_approval',
         })

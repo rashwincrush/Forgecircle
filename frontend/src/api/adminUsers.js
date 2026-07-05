@@ -160,6 +160,16 @@ export async function adminUsersPurgeData({ userId }) {
   }, ADMIN_RETRY_OPTS);
 }
 
+export async function adminUsersHardDelete({ userId }) {
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('admin_hard_delete_user', {
+      target: userId,
+    });
+    if (error) throw error;
+    return data;
+  }, ADMIN_RETRY_OPTS);
+}
+
 export async function adminUsersDeleteAuthUser({ userId }) {
   return withRetry(async () => {
     const { data, error } = await supabase.rpc('admin_delete_user_rpc', {

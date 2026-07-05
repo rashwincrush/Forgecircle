@@ -23,6 +23,7 @@ import {
   BuildingOffice2Icon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
+  UserPlusIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMobileNav } from './MobileNavContext';
@@ -89,6 +90,7 @@ const Navigation = () => {
     { path: '/admin/placement-drives', label: 'Placement Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
     // Admin Console items — primary nav, admin-only
     { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
+    { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'access:all', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
     { path: '/admin/settings', label: 'Admin Settings', icon: ShieldCheckIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
     { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
     { path: '/admin/messaging', label: 'Messaging Moderation', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
@@ -155,8 +157,7 @@ const Navigation = () => {
            subtle pill active state. Decoupled from main content via sticky + h-[100dvh].
       ─── */}
       <aside
-        role="navigation"
-        aria-label="Main navigation"
+        aria-label="Sidebar"
         className={`
           hidden md:flex md:flex-col
           md:bg-gray-50

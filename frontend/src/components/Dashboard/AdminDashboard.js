@@ -35,6 +35,7 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts';
+import { ConfirmationDialog } from '../shared/ConfirmationDialog';
 
 function formatRelativeTime(dateString) {
   if (!dateString) return '';
@@ -53,7 +54,11 @@ function formatRelativeTime(dateString) {
 }
 
 const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading }) => (
-  <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+  <div
+    className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+    role="status"
+    aria-label={`${title}: ${loading ? 'loading' : value}${change ? `, ${change}` : ''}`}
+  >
     <div className="flex items-center justify-between">
       <div className="flex-1">
         <p className="text-sm font-medium text-gray-500">{title}</p>
@@ -62,9 +67,9 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading
         </p>
         {change !== undefined && (
           <div className="flex items-center mt-2">
-            {changeType === 'up' && <ArrowTrendingUpIcon className="w-4 h-4 text-green-500 mr-1" />}
-            {changeType === 'down' && <ArrowTrendingDownIcon className="w-4 h-4 text-red-500 mr-1" />}
-            {changeType === 'neutral' && <MinusIcon className="w-4 h-4 text-gray-400 mr-1" />}
+            {changeType === 'up' && <ArrowTrendingUpIcon className="w-4 h-4 text-green-500 mr-1" aria-hidden="true" />}
+            {changeType === 'down' && <ArrowTrendingDownIcon className="w-4 h-4 text-red-500 mr-1" aria-hidden="true" />}
+            {changeType === 'neutral' && <MinusIcon className="w-4 h-4 text-gray-400 mr-1" aria-hidden="true" />}
             <span className={`text-sm font-medium ${
               changeType === 'up' ? 'text-green-600' :
               changeType === 'down' ? 'text-red-600' : 'text-gray-500'
@@ -75,7 +80,7 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading
         )}
       </div>
       <div className={`p-3 rounded-xl ${color}`}>
-        <Icon className="w-6 h-6 text-white" />
+        <Icon className="w-6 h-6 text-white" aria-hidden="true" />
       </div>
     </div>
   </div>
@@ -98,6 +103,7 @@ const AdminDashboard = ({ user }) => {
   const [chartData, setChartData] = useState([]);
   const [chartLoading, setChartLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
+  const [rejectModal, setRejectModal] = useState({ open: false, profile: null, reason: '' });
   const [visibleWidgets, setVisibleWidgets] = useState({
     stats: true, pendingUsers: true, chart: true,
     pendingJobs: true, pendingEvents: true, recentActivity: true, news: true,
@@ -233,9 +239,13 @@ const AdminDashboard = ({ user }) => {
     }
   };
 
-  const handleRejectUser = async (profile) => {
-    const reason = window.prompt(`Reason for rejecting ${profile.first_name || profile.email} (optional):`);
-    if (reason === null) return; // Cancelled
+  const handleRejectUser = (profile) => {
+    setRejectModal({ open: true, profile, reason: '' });
+  };
+
+  const confirmRejectUser = async () => {
+    const { profile, reason } = rejectModal;
+    if (!profile) return;
     setProcessingId(profile.id);
     try {
       await adminUsersUpdateProfileApproval({
@@ -250,6 +260,7 @@ const AdminDashboard = ({ user }) => {
       toast.error(`Failed to reject: ${err.message || 'Unknown error'}`);
     } finally {
       setProcessingId(null);
+      setRejectModal({ open: false, profile: null, reason: '' });
     }
   };
 
@@ -337,7 +348,7 @@ const AdminDashboard = ({ user }) => {
               <RocketLaunchIcon className="w-8 h-8 text-white" />
               <h1 className="text-2xl font-bold">Admin Dashboard</h1>
             </div>
-            <p className="mt-2 text-blue-100">Manage users, approvals, and platform activity</p>
+            <p className="mt-2 text-white/90">Manage users, approvals, and platform activity</p>
           </div>
           <div className="hidden md:flex gap-3">
             {quickActions.map((action, i) => {
@@ -346,6 +357,7 @@ const AdminDashboard = ({ user }) => {
                 <Link
                   key={i}
                   to={action.link}
+                  aria-label={action.title}
                   className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg text-sm font-medium backdrop-blur-sm transition-colors"
                 >
                   <Icon className="w-4 h-4" />
@@ -660,6 +672,31 @@ const AdminDashboard = ({ user }) => {
           )}
         </div>
       </div>
+
+      {/* Rejection Modal */}
+      <ConfirmationDialog
+        isOpen={rejectModal.open}
+        onClose={() => setRejectModal({ open: false, profile: null, reason: '' })}
+        onConfirm={confirmRejectUser}
+        title="Reject User"
+        description={`Reject ${rejectModal.profile?.first_name || rejectModal.profile?.email || 'this user'}? They will be notified of the rejection.`}
+        confirmText="Reject User"
+        variant="danger"
+        loading={processingId === rejectModal.profile?.id}
+        itemName={rejectModal.profile?.first_name || rejectModal.profile?.email}
+      >
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Reason (optional)
+        </label>
+        <textarea
+          value={rejectModal.reason}
+          onChange={(e) => setRejectModal(prev => ({ ...prev, reason: e.target.value }))}
+          placeholder="e.g. Incomplete profile information"
+          rows={3}
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+          aria-label="Reason for rejection"
+        />
+      </ConfirmationDialog>
     </div>
   );
 };

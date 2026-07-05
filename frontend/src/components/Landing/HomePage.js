@@ -288,7 +288,7 @@ const HomePage = () => {
         )}
       </header>
 
-      <main id="main-content" tabIndex={-1} role="main">
+      <main id="main-content" tabIndex={-1}>
 
         {/* ── HERO ── */}
         <section className="relative bg-gradient-to-br from-[#1e3a5f] via-[#1a3356] to-[#142338] text-white py-20 sm:py-28 overflow-hidden" aria-label="Hero">

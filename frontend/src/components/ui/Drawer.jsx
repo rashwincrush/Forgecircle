@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { trapFocus } from '../../utils/a11y';
 
 /**
  * Drawer - Accessible slide-out panel with focus trap
@@ -56,6 +57,14 @@ export function Drawer({
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  // Focus trap
+  useEffect(() => {
+    if (isOpen && drawerRef.current) {
+      const cleanup = trapFocus(drawerRef.current);
+      return cleanup;
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

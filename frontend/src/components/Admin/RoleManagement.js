@@ -200,6 +200,15 @@ const RoleManagement = () => {
                 This legacy Role Management page focuses on direct role changes only.
               </p>
             </div>
+            <div className="mt-3 p-3 rounded-md bg-ocean-50 text-ocean-800 border border-ocean-200">
+              <p className="text-sm">
+                <strong>Invite-only roles:</strong> Placement Officer, Admin, and Super Admin roles are
+                invite-only. Use{' '}
+                <a href="/admin/invites" className="font-semibold underline">Invite Users</a>{' '}
+                to send secure email invitations with pre-assigned roles. Avoid manually changing
+                roles here unless correcting a mistake.
+              </p>
+            </div>
           </div>
           <div className="flex flex-col md:flex-row gap-4 mb-6">
             <div className="relative flex-1">

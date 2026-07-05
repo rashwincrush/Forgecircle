@@ -3,6 +3,8 @@
  * Maps backend errors to user-friendly messages
  */
 
+import { mapFeatureFlagError } from './featureFlagErrorMap';
+
 // Error code to user message mapping
 export const JOB_ERROR_CODES = {
   JOB_NOT_FOUND: 'The job you are looking for does not exist or has been removed.',
@@ -37,6 +39,12 @@ const PG_ERROR_MAP = {
  */
 export function mapJobError(error) {
   if (!error) return JOB_ERROR_CODES.UNKNOWN_ERROR;
+
+  // Check for feature-flag/tier denials first
+  const flagResult = mapFeatureFlagError(error);
+  if (flagResult.isFlagDenied || flagResult.isTierDenied) {
+    return flagResult.message;
+  }
 
   const message = error?.message || error?.error_description || '';
   const code = error?.code || '';

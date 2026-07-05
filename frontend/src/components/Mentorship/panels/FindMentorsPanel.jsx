@@ -11,8 +11,8 @@ import { mapMentorshipError } from '../../../utils/mentorshipErrorMap';
 import { getMentorCapacityState } from '../../../utils/mentorshipStatus';
 import MentorCapacityPill from '../MentorCapacityPill';
 import { toast } from 'react-hot-toast';
-import { MENTORSHIP_COPY } from '../../../constants/mentorshipCopy';
 import { MentorCardSkeleton } from '../MentorshipSkeleton';
+import { EmptyState } from '../../shared/ListStates';
 
 /**
  * Panel for browsing and requesting mentors.
@@ -245,15 +245,7 @@ export default function FindMentorsPanel() {
 
       {/* Empty State */}
       {!isLoading && !error && mentors.length === 0 && (
-        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
-          <div className="text-4xl mb-4">🔍</div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            {MENTORSHIP_COPY.emptyStates.findMentors.default.title}
-          </h3>
-          <p className="text-slate-600">
-            {MENTORSHIP_COPY.emptyStates.findMentors.default.body}
-          </p>
-        </div>
+        <EmptyState iconType="users" title="No mentors found" description="Try adjusting your search criteria to find available mentors." />
       )}
 
       {/* Mentor Cards */}

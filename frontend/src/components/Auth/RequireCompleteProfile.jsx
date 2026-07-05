@@ -3,10 +3,20 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 
+// DEPRECATED: This component is deprecated in favor of ProtectedRoute
+// ProtectedRoute now handles approval and onboarding checks directly
+// using skipApprovalCheck and skipOnboardingCheck props
+// This file is kept for backward compatibility but should not be used in new code
+
 export default function RequireCompleteProfile({ children, enforceApproval = true }) {
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
   const { loading: approvalLoading, isPending, isRejected, isFullyApproved } = useApproval();
+
+  // Log deprecation warning in development
+  if (process.env.NODE_ENV === 'development') {
+    console.warn('RequireCompleteProfile is deprecated. Use ProtectedRoute with skipApprovalCheck and skipOnboardingCheck props instead.');
+  }
 
   const loading = authLoading || approvalLoading;
 
@@ -23,15 +33,15 @@ export default function RequireCompleteProfile({ children, enforceApproval = tru
 
   // Check pending approval - redirect to pending page
   if (isPending) {
-    return <Navigate to="/pending-approval" replace />;
+    return <Navigate to="/approval-pending" replace />;
   }
 
   // Check if profile is fully approved and complete
   if (!isFullyApproved) {
-    // Redirect to profile completion if not complete
+    // Redirect to onboarding if not complete
     return (
       <Navigate
-        to="/complete-profile"
+        to="/onboarding"
         replace
         state={{ from: location.pathname, message: 'Please complete your profile to continue.' }}
       />

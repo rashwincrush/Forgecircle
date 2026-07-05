@@ -141,4 +141,20 @@ cd frontend && npx playwright test --config playwright.ci.config.ts
 
 ---
 
+## Migration Workflow (Locked 2026-07-04)
+
+All SQL migrations follow this exact sequence to prevent drift between migration files and the live Supabase project:
+
+1. **Create** the migration file in `supabase/migrations/YYYYMMDD_HHMMSS_name.sql`
+2. **Push** to Supabase via `forgecircle_supabase_admin_write.apply_migration` MCP
+3. **Verify** the change applied via `execute_sql` or `get_advisors`
+4. **Archive** the migration file by moving it to `supabase/migrations_legacy_archived/`
+5. Also archive any corresponding rollback file
+
+**Reason:** Every time a migration is pushed via MCP, the file and production state diverge. Archiving after push prevents confusion and accidental re-application.
+
+**Exception:** The active chain documented in `supabase/migrations/README_ACTIVE_CHAIN.md` stays in place for fresh local resets.
+
+---
+
 *Generated: 2026-06-08 | FADOS V4 Only Cleanup*

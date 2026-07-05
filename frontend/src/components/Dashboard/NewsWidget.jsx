@@ -108,7 +108,7 @@ function NewsWidget() {
                 {item.featured_image_url && (
                   <ShimmerImage
                     src={item.featured_image_url}
-                    alt=""
+                    alt={`${item.title} featured thumbnail`}
                     containerClassName="w-14 h-14 rounded-xl shrink-0 ring-1 ring-white shadow-sm"
                     className="rounded-xl"
                     loading="lazy"

@@ -15,6 +15,7 @@ export default function UserDetailDrawer({
   onSoftDeleteUser,
   onRestoreUser,
   onPurgeUser,
+  onHardDeleteUser,
   onDeleteAuthUser,
   canPurge,
   canHardDelete,
@@ -228,6 +229,16 @@ export default function UserDetailDrawer({
                             {canHardDelete && isDeleted && (
                               <button
                                 type="button"
+                                disabled={!onHardDeleteUser || isBusy || isSelf || pendingAction !== null}
+                                onClick={() => executeAction('hard-delete', () => onHardDeleteUser?.(user))}
+                                className={`${buttonBase} ${variants.danger} disabled:opacity-50 disabled:cursor-not-allowed`}
+                              >
+                                {pendingAction === 'hard-delete' ? 'Deleting…' : 'Hard delete user'}
+                              </button>
+                            )}
+                            {canHardDelete && isDeleted && (
+                              <button
+                                type="button"
                                 disabled={!onDeleteAuthUser || isBusy || isSelf || pendingAction !== null}
                                 onClick={() => executeAction('delete-auth', () => onDeleteAuthUser?.(user))}
                                 className={`${buttonBase} ${variants.danger} disabled:opacity-50 disabled:cursor-not-allowed`}
@@ -290,6 +301,7 @@ UserDetailDrawer.propTypes = {
   onSoftDeleteUser: PropTypes.func,
   onRestoreUser: PropTypes.func,
   onPurgeUser: PropTypes.func,
+  onHardDeleteUser: PropTypes.func,
   onDeleteAuthUser: PropTypes.func,
   canPurge: PropTypes.bool,
   canHardDelete: PropTypes.bool,

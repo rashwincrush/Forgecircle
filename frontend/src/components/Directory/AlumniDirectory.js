@@ -288,7 +288,7 @@ const AlumniDirectory = () => {
   }
 
   return (
-    <main id="main-content" className="bg-gray-100 min-h-screen p-4 md:p-6 lg:p-8">
+    <div className="bg-gray-100 min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">Alumni Directory</h1>
@@ -458,7 +458,7 @@ const AlumniDirectory = () => {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 };
 

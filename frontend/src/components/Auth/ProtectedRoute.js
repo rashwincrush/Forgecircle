@@ -5,8 +5,8 @@ import { isAdminLike } from '../../lib/roles';
 
 // Backward compatible props: supports requiredPermission, isSuperAdminOnly
 // New props: requireAdmin (boolean), allowRoles (array of role strings)
-const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = false }) => {
-  const { isAuthenticated, hasPermission, loading, userRole, getUserRole, session } = useAuth();
+const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = false, skipApprovalCheck = false, skipOnboardingCheck = false }) => {
+  const { isAuthenticated, hasPermission, loading, userRole, getUserRole, session, profile } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -52,6 +52,26 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
       (isSuperAdminOnly && getUserRole() !== 'super_admin')) {
     // Redirect to the dedicated 'access-denied' page
     return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+  }
+
+  // Approval check: redirect to approval-pending if not approved
+  // Admin, super_admin, and placement_officer bypass approval checks
+  const isAdminLikeUser = isAdminLike(userRole);
+  if (!skipApprovalCheck && !isAdminLikeUser) {
+    if (profile?.approval_status === 'pending') {
+      return <Navigate to="/approval-pending" state={{ from: location.pathname }} replace />;
+    }
+    if (profile?.approval_status === 'rejected') {
+      return <Navigate to="/rejection" state={{ from: location.pathname }} replace />;
+    }
+  }
+
+  // Onboarding check: redirect to onboarding if profile not complete
+  // Admin, super_admin, and placement_officer bypass onboarding checks
+  if (!skipOnboardingCheck && !isAdminLikeUser) {
+    if (!profile?.is_profile_complete && !profile?.onboarding_skipped) {
+      return <Navigate to="/onboarding" state={{ from: location.pathname }} replace />;
+    }
   }
 
   return children;

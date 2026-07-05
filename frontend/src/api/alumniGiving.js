@@ -3,6 +3,7 @@
 // Scope: Hub-and-spoke financial lifecycle. No provider SDKs.
 
 import { supabase } from '../utils/supabase';
+import { mapFeatureFlagError } from '../utils/featureFlagErrorMap';
 
 // ============================================================================
 // Giving Item CRUD
@@ -28,7 +29,15 @@ export async function createAlumniGivingItem(payload) {
     p_starts_at: payload.startsAt || null,
     p_ends_at: payload.endsAt || null,
   });
-  if (error) throw error;
+  if (error) {
+    const { isFlagDenied, isTierDenied, message } = mapFeatureFlagError(error);
+    if (isFlagDenied || isTierDenied) {
+      const friendlyError = new Error(message);
+      friendlyError.code = isFlagDenied ? 'FEATURE_DISABLED' : 'TIER_DENIED';
+      throw friendlyError;
+    }
+    throw error;
+  }
   return data;
 }
 

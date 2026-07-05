@@ -22,6 +22,7 @@ import {
   adminUsersToggleActive,
   adminUsersSoftDelete,
   adminUsersPurgeData,
+  adminUsersHardDelete,
   adminUsersDeleteAuthUser,
   adminUsersRestoreUser,
 } from '../../../api/adminUsers';
@@ -59,6 +60,7 @@ export default function AdminUsersPage() {
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
   const [isMutating, setIsMutating] = useState(false);
+  const [rejectModal, setRejectModal] = useState({ open: false, user: null, reason: '' });
   const [confirmDialog, setConfirmDialog] = useState(null); // { type, user, ids, count }
 
   // Debounce search to reduce RPC chatter
@@ -239,8 +241,13 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleReject = async (user) => {
-    const reason = window.prompt('Reason for rejection (optional):');
+  const handleReject = (user) => {
+    setRejectModal({ open: true, user, reason: '' });
+  };
+
+  const confirmReject = async () => {
+    const { user, reason } = rejectModal;
+    if (!user) return;
     setIsMutating(true);
     try {
       await adminUsersUpdateProfileApproval({
@@ -260,6 +267,7 @@ export default function AdminUsersPage() {
       );
     } finally {
       setIsMutating(false);
+      setRejectModal({ open: false, user: null, reason: '' });
     }
   };
 
@@ -319,6 +327,18 @@ export default function AdminUsersPage() {
 
     setConfirmDialog({
       type: 'purge',
+      user,
+    });
+  };
+
+  const handleHardDelete = (user) => {
+    if (user.id === currentUser?.id) {
+      toast.error('You cannot hard delete your own account.');
+      return;
+    }
+
+    setConfirmDialog({
+      type: 'hard-delete',
       user,
     });
   };
@@ -474,13 +494,36 @@ export default function AdminUsersPage() {
     try {
       await adminUsersPurgeData({ userId: user.id });
       await refetch();
-      toast.success('User data purged');
+      toast.success('User data purged (profile retained)');
     } catch (err) {
       logger.error('Error purging user data:', err);
       toast.error(
         `Failed to purge user data: ${getFriendlyErrorMessage(
           err,
           'Unable to purge user data.'
+        )}`
+      );
+    } finally {
+      setIsMutating(false);
+      setConfirmDialog(null);
+    }
+  };
+
+  const runHardDelete = async () => {
+    const user = confirmDialog?.user;
+    if (!user) return;
+
+    setIsMutating(true);
+    try {
+      await adminUsersHardDelete({ userId: user.id });
+      await refetch();
+      toast.success('User permanently deleted');
+    } catch (err) {
+      logger.error('Error hard-deleting user:', err);
+      toast.error(
+        `Failed to hard delete user: ${getFriendlyErrorMessage(
+          err,
+          'Unable to hard delete user.'
         )}`
       );
     } finally {
@@ -646,14 +689,33 @@ export default function AdminUsersPage() {
         onClose={() => setConfirmDialog(null)}
         onConfirm={runPurge}
         title="Purge user data"
-        description={`DANGER: permanently purge most in-app data for ${
+        description={`Permanently purge in-app data for ${
+          confirmDialog?.user?.email || confirmDialog?.user?.full_name || 'this user'
+        }. The user account and profile will be retained.`}
+        variant="danger"
+      >
+        <ul className="mt-3 text-sm text-gray-600 list-disc list-inside space-y-1">
+          <li>Removes messages, posts, applications, event RSVPs, mentorship data, and activity logs.</li>
+          <li>The user's profile and account are <strong>retained</strong> (marked as data-purged).</li>
+          <li>Intended for GDPR right-to-erasure of personal content while keeping the account shell.</li>
+          <li>This operation cannot be undone.</li>
+        </ul>
+      </ConfirmationDialog>
+
+      <ConfirmationDialog
+        isOpen={confirmDialog?.type === 'hard-delete'}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={runHardDelete}
+        title="Hard delete user"
+        description={`DANGER: permanently delete ALL data AND the profile for ${
           confirmDialog?.user?.email || confirmDialog?.user?.full_name || 'this user'
         }.`}
         variant="danger"
       >
         <ul className="mt-3 text-sm text-gray-600 list-disc list-inside space-y-1">
-          <li>This will remove most profile- and activity-related records from the application database.</li>
-          <li>Intended for GDPR/right-to-erasure or serious abuse cases.</li>
+          <li>Removes all user data (messages, posts, applications, mentorship, etc.).</li>
+          <li>Also <strong>permanently deletes the profile row</strong> from the database.</li>
+          <li>Use this only when the user must be completely erased from the system.</li>
           <li>This operation cannot be undone.</li>
         </ul>
       </ConfirmationDialog>
@@ -699,6 +761,7 @@ export default function AdminUsersPage() {
         onSoftDeleteUser={handleSoftDelete}
         onRestoreUser={handleRestoreUser}
         onPurgeUser={handlePurge}
+        onHardDeleteUser={handleHardDelete}
         onDeleteAuthUser={handleDeleteAuth}
         canPurge={canPurge}
         canHardDelete={canHardDelete}
@@ -717,6 +780,30 @@ export default function AdminUsersPage() {
         onSave={handleSaveRole}
         isSuperAdminActor={getUserRole && getUserRole() === 'super_admin'}
       />
+
+      <ConfirmationDialog
+        isOpen={rejectModal.open}
+        onClose={() => setRejectModal({ open: false, user: null, reason: '' })}
+        onConfirm={confirmReject}
+        title="Reject User"
+        description={`Reject ${rejectModal.user?.first_name || rejectModal.user?.email || 'this user'}? They will be notified of the rejection.`}
+        confirmText="Reject User"
+        variant="danger"
+        loading={isMutating}
+        itemName={rejectModal.user?.first_name || rejectModal.user?.email}
+      >
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Reason (optional)
+        </label>
+        <textarea
+          value={rejectModal.reason}
+          onChange={(e) => setRejectModal(prev => ({ ...prev, reason: e.target.value }))}
+          placeholder="e.g. Incomplete profile information"
+          rows={3}
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+          aria-label="Reason for rejection"
+        />
+      </ConfirmationDialog>
     </div>
   );
 }

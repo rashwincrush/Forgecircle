@@ -94,7 +94,7 @@ export default function InterviewScheduleForm({ application, onSave, onCancel, l
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+          className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-50"
           data-testid="interview-schedule-save"
         >
           {loading ? 'Saving...' : 'Schedule'}

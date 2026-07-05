@@ -61,6 +61,7 @@ const EnhancedRegister = () => {
     currentLocation: '',
     bio: '',
     agreeToTerms: false,
+    confirmAge: false, // Age verification — must be 18+
     agreeToMentorship: false, // Specific to mentorship section
   });
 
@@ -580,6 +581,7 @@ const EnhancedRegister = () => {
       }
 
       if (!formData.agreeToTerms) newErrors.agreeToTerms = 'You must agree to the Terms of Service and Privacy Policy';
+      if (!formData.confirmAge) newErrors.confirmAge = 'You must confirm that you are at least 18 years old';
     }
 
     setErrors(newErrors);
@@ -1273,6 +1275,22 @@ const EnhancedRegister = () => {
           </label>
         </div>
         {errors.agreeToTerms && <p className={commonErrorClass}>{errors.agreeToTerms}</p>}
+
+        {/* Age Verification — GDPR Article 8 / DPDP Section 9 */}
+        <div className="flex items-start mt-4">
+          <input
+            id="confirmAge"
+            name="confirmAge"
+            type="checkbox"
+            checked={!!formData.confirmAge}
+            onChange={handleChange}
+            className="mt-1 h-4 w-4 text-ocean-600 border-gray-300 rounded focus-visible:ring-2 focus-visible:ring-ocean-500"
+          />
+          <label htmlFor="confirmAge" className="ml-2 text-sm text-gray-700">
+            I confirm that I am at least 18 years of age.
+          </label>
+        </div>
+        {errors.confirmAge && <p className={commonErrorClass}>{errors.confirmAge}</p>}
       </div>
     </div>
   );

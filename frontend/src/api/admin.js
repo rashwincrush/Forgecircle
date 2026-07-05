@@ -126,3 +126,88 @@ export async function fetchPlacementOutcomeSummary({ academicYear, department, b
 		return data || null;
 	}, ADMIN_RETRY_OPTS);
 }
+
+// ─── User Invitation System ──────────────────────────────────────────────────
+
+/**
+ * Create a user invitation (admin-only).
+ * @param {{ email: string, role: string, firstName?: string, lastName?: string, departmentId?: string, metadata?: object, expiresDays?: number }} params
+ * @returns {Promise<object>} Invitation data including token
+ */
+export async function adminCreateInvitation({ email, role, firstName, lastName, departmentId, metadata, expiresDays }) {
+	return withRetry(async () => {
+		const { data, error } = await supabase.rpc('admin_create_invitation', {
+			p_email: email,
+			p_role: role,
+			p_first_name: firstName || null,
+			p_last_name: lastName || null,
+			p_department_id: departmentId || null,
+			p_metadata: metadata || {},
+			p_expires_days: expiresDays || 7,
+		});
+		if (error) throw error;
+		return data;
+	}, ADMIN_RETRY_OPTS);
+}
+
+/**
+ * List all invitations (admin-only).
+ * @param {{ status?: string, role?: string, limit?: number, offset?: number }} params
+ * @returns {Promise<Array>} Array of invitation records
+ */
+export async function adminListInvitations({ status, role, limit = 50, offset = 0 } = {}) {
+	return withRetry(async () => {
+		const { data, error } = await supabase.rpc('admin_list_invitations', {
+			p_status: status || null,
+			p_role: role || null,
+			p_limit: limit,
+			p_offset: offset,
+		});
+		if (error) throw error;
+		return data || [];
+	}, ADMIN_RETRY_OPTS);
+}
+
+/**
+ * Revoke a pending invitation (admin-only).
+ * @param {{ invitationId: string, reason?: string }} params
+ * @returns {Promise<object>} Result
+ */
+export async function adminRevokeInvitation({ invitationId, reason }) {
+	return withRetry(async () => {
+		const { data, error } = await supabase.rpc('admin_revoke_invitation', {
+			p_invitation_id: invitationId,
+			p_reason: reason || null,
+		});
+		if (error) throw error;
+		return data;
+	}, ADMIN_RETRY_OPTS);
+}
+
+/**
+ * Resend an invitation with a new token (admin-only).
+ * @param {{ invitationId: string }} params
+ * @returns {Promise<object>} New invitation data including new token
+ */
+export async function adminResendInvitation({ invitationId }) {
+	return withRetry(async () => {
+		const { data, error } = await supabase.rpc('admin_resend_invitation', {
+			p_invitation_id: invitationId,
+		});
+		if (error) throw error;
+		return data;
+	}, ADMIN_RETRY_OPTS);
+}
+
+/**
+ * Validate an invitation token (public — no auth required).
+ * @param {string} token
+ * @returns {Promise<object>} Validation result with invite details if valid
+ */
+export async function validateInvitationToken(token) {
+	const { data, error } = await supabase.rpc('validate_invitation_token', {
+		p_token: token,
+	});
+	if (error) throw error;
+	return data;
+}

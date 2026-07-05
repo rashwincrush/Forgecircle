@@ -26,12 +26,16 @@ exports[`JobCard snapshot matches for active quick-link job 1`] = `
         Remote
       </p>
     </div>
-    <span
-      aria-label="Live and accepting applications"
-      className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200"
+    <div
+      className="flex flex-col items-end gap-1.5"
     >
-      Live
-    </span>
+      <span
+        aria-label="Live and accepting applications"
+        className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200"
+      >
+        Live
+      </span>
+    </div>
   </div>
   <div
     className="mt-3 text-sm text-gray-700 leading-relaxed line-clamp-3"
