@@ -24,7 +24,7 @@ function Field({ label, name, icon: Icon, value, type = 'text', disabled, onChan
 }
 
 export default function ProfilePage() {
-  const { user, profile } = useAuth();
+  const { user, profile, updateProfile } = useAuth();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,8 +89,17 @@ export default function ProfilePage() {
             if (!['http:', 'https:'].includes(parsed.protocol)) {
               throw new Error(`${field} must be http or https`);
             }
-          } catch {
-            setError(`Invalid URL for ${field.replace('_', ' ')}. Must start with http:// or https://`);
+            if (parsed.protocol === 'http:' && parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+              throw new Error('Use https:// for external URLs');
+            }
+            if (field === 'linkedin_url' && parsed.hostname && !parsed.hostname.includes('linkedin.com')) {
+              throw new Error('LinkedIn URL must be a linkedin.com domain');
+            }
+            if (parsed.hostname.length > 253) {
+              throw new Error('URL hostname too long');
+            }
+          } catch (err) {
+            setError(err.message || `Invalid URL for ${field.replace('_', ' ')}. Must start with http:// or https://`);
             setSaving(false);
             return;
           }
@@ -101,13 +110,18 @@ export default function ProfilePage() {
         setSaving(false);
         return;
       }
+      const prevData = { ...formData };
+      updateProfile(formData);
+      setSuccess(true);
+      setEditing(false);
       const { err } = await supabase
         .from('profiles')
         .update(formData)
         .eq('id', user.id);
-      if (err) throw err;
-      setSuccess(true);
-      setEditing(false);
+      if (err) {
+        updateProfile(prevData);
+        throw err;
+      }
       setTimeout(() => setSuccess(false), 3000);
       toast.success('Profile updated successfully!');
     } catch (e) {

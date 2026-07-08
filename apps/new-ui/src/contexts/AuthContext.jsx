@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
       .eq('id', userId)
       .maybeSingle();
     if (error) {
-      console.error('Failed to fetch profile:', error.message);
+      if (import.meta.env.DEV) console.error('Failed to fetch profile:', error.message);
       return null;
     }
     return data;
@@ -72,12 +72,17 @@ export function AuthProvider({ children }) {
     setProfile(null);
   }, []);
 
+  const updateProfile = useCallback((updates) => {
+    setProfile((prev) => (prev ? { ...prev, ...updates } : prev));
+  }, []);
+
   const value = {
     user,
     profile,
     loading,
     signIn,
     signOut,
+    updateProfile,
     isAuthenticated: !!user,
     role: profile?.role ?? null,
   };

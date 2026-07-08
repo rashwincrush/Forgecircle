@@ -49,15 +49,20 @@ export default function SettingsPage() {
     setSaving(true);
     setError(null);
     setSuccess(false);
+    const prevPrefs = { ...prefs };
     try {
+      setSuccess(true);
       const { err } = await supabase
         .from('notification_preferences')
         .upsert({ ...prefs, user_id: user.id });
-      if (err) throw err;
-      setSuccess(true);
+      if (err) {
+        setPrefs(prevPrefs);
+        throw err;
+      }
       setTimeout(() => setSuccess(false), 3000);
       toast.success('Settings saved!');
     } catch (e) {
+      setSuccess(false);
       setError(e.message || 'Failed to save settings');
       toast.error('Failed to save settings');
     } finally {
