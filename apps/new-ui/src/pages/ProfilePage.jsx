@@ -54,6 +54,31 @@ export default function ProfilePage() {
     setError(null);
     setSuccess(false);
     try {
+      if (formData.first_name && formData.first_name.length > 100) {
+        setError('First name must be under 100 characters.');
+        setSaving(false);
+        return;
+      }
+      if (formData.last_name && formData.last_name.length > 100) {
+        setError('Last name must be under 100 characters.');
+        setSaving(false);
+        return;
+      }
+      if (formData.current_company && formData.current_company.length > 200) {
+        setError('Company name must be under 200 characters.');
+        setSaving(false);
+        return;
+      }
+      if (formData.current_position && formData.current_position.length > 200) {
+        setError('Position must be under 200 characters.');
+        setSaving(false);
+        return;
+      }
+      if (formData.location && formData.location.length > 200) {
+        setError('Location must be under 200 characters.');
+        setSaving(false);
+        return;
+      }
       const urlFields = { linkedin_url: formData.linkedin_url, website_url: formData.website_url };
       for (const [field, value] of Object.entries(urlFields)) {
         if (value && value.trim()) {

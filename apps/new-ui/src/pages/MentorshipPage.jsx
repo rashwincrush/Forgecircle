@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MessageCircle, X, Send } from 'lucide-react';
+import { CardSkeleton } from '@/components/Skeletons';
 
 export default function MentorshipPage() {
   const { user } = useAuth();
@@ -72,6 +73,16 @@ export default function MentorshipPage() {
     setSubmitting(true);
     setError(null);
     try {
+      const { data: mentor, err: mentorErr } = await supabase
+        .from('profiles')
+        .select('is_mentor, mentor_status')
+        .eq('id', selectedMentor.id)
+        .maybeSingle();
+      if (mentorErr) throw mentorErr;
+      if (!mentor?.is_mentor || mentor?.mentor_status !== 'approved') {
+        setError('This mentor is no longer available for requests.');
+        return;
+      }
       const { data: existing, err: checkErr } = await supabase
         .from('mentorship_requests')
         .select('id, status')
@@ -113,6 +124,7 @@ export default function MentorshipPage() {
       <div className="mb-6">
         <input
           type="text"
+          maxLength={100}
           placeholder="Search by name or expertise..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -123,8 +135,8 @@ export default function MentorshipPage() {
       {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
         </div>
       ) : mentors.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">

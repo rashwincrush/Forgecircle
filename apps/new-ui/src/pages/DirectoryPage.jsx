@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Search, MapPin, Briefcase, GraduationCap, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CardSkeleton } from '@/components/Skeletons';
 
 const PAGE_SIZE = 20;
 
@@ -71,6 +72,7 @@ export default function DirectoryPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
+            maxLength={100}
             placeholder="Search by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -95,8 +97,8 @@ export default function DirectoryPage() {
 
       {/* Results */}
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
         </div>
       ) : error ? (
         <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MapPin, DollarSign, Clock, Search, Bookmark, BookmarkCheck, Send, CheckCircle } from 'lucide-react';
+import { ListSkeleton } from '@/components/Skeletons';
 
 export default function JobsPage() {
   const { user } = useAuth();
@@ -110,6 +111,16 @@ export default function JobsPage() {
           return;
         }
       }
+      const { data: jobCheck, err: jobErr } = await supabase
+        .from('jobs')
+        .select('is_active')
+        .eq('id', jobId)
+        .maybeSingle();
+      if (jobErr) throw jobErr;
+      if (jobCheck && jobCheck.is_active === false) {
+        setError('This job is no longer active.');
+        return;
+      }
       const { data: existing, err: checkErr } = await supabase
         .from('job_applications')
         .select('id')
@@ -158,6 +169,7 @@ export default function JobsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
+            maxLength={100}
             placeholder="Search jobs or companies..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -179,9 +191,7 @@ export default function JobsPage() {
       {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
-        </div>
+        <ListSkeleton count={4} />
       ) : jobs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
           No jobs found. Try adjusting your filters.
@@ -241,6 +251,7 @@ export default function JobsPage() {
                     <button
                       onClick={() => handleApply(job.id)}
                       disabled={actionLoading[`apply-${job.id}`]}
+                      aria-label={`Apply to ${job.title} at ${job.company_name}`}
                       className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
                     >
                       <Send className="h-4 w-4" />
@@ -250,6 +261,7 @@ export default function JobsPage() {
                   <button
                     onClick={() => handleSave(job.id)}
                     disabled={actionLoading[`save-${job.id}`]}
+                    aria-label={isSaved ? `Remove bookmark for ${job.title}` : `Bookmark ${job.title}`}
                     className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
                       isSaved
                         ? 'border-brand-300 bg-brand-50 text-brand-700'

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MapPin, Video, Users, Clock, CheckCircle, CalendarPlus, CalendarX } from 'lucide-react';
+import { ListSkeleton } from '@/components/Skeletons';
 
 export default function EventsPage() {
   const { user } = useAuth();
@@ -73,6 +74,10 @@ export default function EventsPage() {
         setRsvpStatus({ ...rsvpStatus, [eventId]: null });
       } else {
         const event = events.find((e) => e.id === eventId);
+        if (event?.start_date && new Date(event.start_date) < new Date()) {
+          setError('Cannot RSVP to a past event.');
+          return;
+        }
         if (event?.max_attendees) {
           const { count, err: countErr } = await supabase
             .from('event_rsvps')
@@ -143,9 +148,7 @@ export default function EventsPage() {
       {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
-        </div>
+        <ListSkeleton count={4} />
       ) : events.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
           No {filter} events found.
@@ -201,6 +204,7 @@ export default function EventsPage() {
                     <button
                       onClick={() => handleRSVP(event.id)}
                       disabled={isLoading}
+                      aria-label={isRegistered ? `Cancel RSVP for ${event.title}` : `RSVP for ${event.title}`}
                       className={`mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${
                         isRegistered
                           ? 'border border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
