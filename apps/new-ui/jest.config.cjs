@@ -20,6 +20,7 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '\\.(svg|png|jpg|jpeg|gif|webp|ico)$': '<rootDir>/__mocks__/fileMock.cjs',
+    '^react-router/dom$': '<rootDir>/node_modules/react-router-dom/dist/index.js',
   },
   transformIgnorePatterns: [
     'node_modules/(?!(@heroicons/react|lucide-react|react-router|react-router-dom|@testing-library/react)/)',
