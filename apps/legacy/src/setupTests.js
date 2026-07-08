@@ -4,6 +4,12 @@
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
 
+// Set test environment variables (replaces CRA's automatic .env loading)
+process.env.REACT_APP_SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || 'https://test.supabase.co';
+process.env.REACT_APP_SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || 'test-anon-key';
+process.env.REACT_APP_SUPABASE_KEY = process.env.REACT_APP_SUPABASE_KEY || 'test-anon-key';
+process.env.NODE_ENV = 'test';
+
 // Polyfill Web APIs that react-router v7 expects in the JSDOM test environment.
 import { TextEncoder, TextDecoder } from 'util';
 if (typeof global.TextEncoder === 'undefined') {

@@ -1,0 +1,84 @@
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import svgr from 'vite-plugin-svgr';
+import path from 'path';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+
+  // Map VITE_* env vars back to REACT_APP_* for backward compatibility
+  // This allows existing process.env.REACT_APP_* references to work in Vite
+  // without changing every source file. New code should use import.meta.env.VITE_*
+  const processEnv = {
+    NODE_ENV: mode,
+    // Map VITE_ prefixed vars to REACT_APP_ prefixed vars
+    REACT_APP_SUPABASE_URL: env.VITE_SUPABASE_URL || env.REACT_APP_SUPABASE_URL || '',
+    REACT_APP_SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY || env.REACT_APP_SUPABASE_ANON_KEY || '',
+    REACT_APP_SUPABASE_KEY: env.VITE_SUPABASE_KEY || env.REACT_APP_SUPABASE_KEY || '',
+    REACT_APP_SENTRY_DSN: env.VITE_SENTRY_DSN || env.REACT_APP_SENTRY_DSN || '',
+    REACT_APP_SENTRY_ENVIRONMENT: env.VITE_SENTRY_ENVIRONMENT || env.REACT_APP_SENTRY_ENVIRONMENT || '',
+    REACT_APP_SENTRY_TRACES_SAMPLE_RATE: env.VITE_SENTRY_TRACES_SAMPLE_RATE || env.REACT_APP_SENTRY_TRACES_SAMPLE_RATE || '',
+    REACT_APP_SENTRY_ENABLED_IN_DEV: env.VITE_SENTRY_ENABLED_IN_DEV || env.REACT_APP_SENTRY_ENABLED_IN_DEV || '',
+    REACT_APP_RELEASE_VERSION: env.VITE_RELEASE_VERSION || env.REACT_APP_RELEASE_VERSION || '',
+    REACT_APP_APP_VERSION: env.VITE_APP_VERSION || env.REACT_APP_APP_VERSION || '',
+    REACT_APP_SLO_ALERT_WEBHOOK_URL: env.VITE_SLO_ALERT_WEBHOOK_URL || env.REACT_APP_SLO_ALERT_WEBHOOK_URL || '',
+    REACT_APP_SLO_ALERT_SOURCE: env.VITE_SLO_ALERT_SOURCE || env.REACT_APP_SLO_ALERT_SOURCE || '',
+    REACT_APP_GROQ_API_KEY: env.VITE_GROQ_API_KEY || env.REACT_APP_GROQ_API_KEY || '',
+  };
+
+  return {
+    plugins: [
+      {
+        name: 'treat-js-as-jsx',
+        enforce: 'pre',
+        resolveId(source, importer) {
+          if (source.endsWith('.js') && importer && importer.includes('/src/')) {
+            // Resolve .js imports to .jsx if the .jsx file exists
+            return null; // Let Vite's default resolver handle it
+          }
+          return null;
+        },
+        async transform(code, id) {
+          if (id.endsWith('.js') && id.includes('/src/')) {
+            // Use esbuild to transform JSX in .js files
+            const { transform } = await import('esbuild');
+            const result = await transform(code, {
+              loader: 'jsx',
+              jsx: 'automatic',
+              target: 'esnext',
+              sourcemap: true,
+            });
+            return { code: result.code, map: result.map || null };
+          }
+          return null;
+        },
+      },
+      react(),
+      svgr(),
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+    },
+    optimizeDeps: {
+      esbuildOptions: {
+        loader: {
+          '.js': 'jsx',
+        },
+      },
+    },
+    server: {
+      port: 3000,
+      open: true,
+    },
+    build: {
+      outDir: 'build',
+      sourcemap: true,
+      chunkSizeWarningLimit: 1500,
+    },
+    define: {
+      'process.env': JSON.stringify(processEnv),
+    },
+  };
+});
