@@ -1,7 +1,7 @@
 {
-  "installCommand": "cd frontend && yarn install",
-  "buildCommand": "cd frontend && CI=false yarn build",
-  "outputDirectory": "frontend/build",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "cd apps/legacy && CI=false pnpm build",
+  "outputDirectory": "apps/legacy/build",
   "framework": null,
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }

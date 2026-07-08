@@ -26,7 +26,12 @@ playwright-report/
 supabase/.temp/
 supabase/.env
 
-# Frontend / landing env
+# Frontend / landing env (monorepo paths)
+apps/legacy/.env
+apps/legacy/.env.*
+apps/landing/.env
+apps/landing/.env.*
+# Legacy paths (pre-monorepo)
 frontend/.env
 landing-page/.env
 

@@ -126,17 +126,32 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 
 ### Local Verification Commands
 ```bash
-# Lint
-cd frontend && npx eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 60
+# Install (from repo root)
+pnpm install
 
-# Build
-cd frontend && npm run build
+# Lint (legacy app)
+cd apps/legacy && pnpm lint
+
+# Build (legacy app)
+cd apps/legacy && pnpm build
+
+# Build (landing page)
+cd apps/landing && pnpm build
+
+# Build all (via Turborepo)
+pnpm build
+
+# Dev (legacy app)
+pnpm dev:legacy
+
+# Dev (landing page)
+pnpm dev:landing
 
 # E2E (all messaging tests)
-cd frontend && npx playwright test tests/e2e/messaging/
+cd apps/legacy && npx playwright test tests/e2e/messaging/
 
 # E2E (CI config)
-cd frontend && npx playwright test --config playwright.ci.config.ts
+cd apps/legacy && npx playwright test --config playwright.ci.config.ts
 ```
 
 ---
@@ -154,6 +169,34 @@ All SQL migrations follow this exact sequence to prevent drift between migration
 **Reason:** Every time a migration is pushed via MCP, the file and production state diverge. Archiving after push prevents confusion and accidental re-application.
 
 **Exception:** The active chain documented in `supabase/migrations/README_ACTIVE_CHAIN.md` stays in place for fresh local resets.
+
+---
+
+## Monorepo Structure (Locked 2026-07-08)
+
+This repository is a **pnpm + Turborepo monorepo**.
+
+### Layout
+```
+forgecircle/
+├── apps/
+│   ├── legacy/     ← Old CRA app (untouched, backed up at tag backup/pre-monorepo-2026-07-08)
+│   └── landing/    ← Next.js 16 landing page
+├── packages/       ← Shared packages (future: ui, api, auth, config, types)
+├── supabase/       ← Shared backend
+├── pnpm-workspace.yaml
+├── turbo.json
+└── package.json    ← Root workspace config
+```
+
+### Backup
+- Git tag: `backup/pre-monorepo-2026-07-08`
+- Git branch: `backup/legacy-ui-complete-2026-07-08`
+- Restore: `git checkout backup/pre-monorepo-2026-07-08`
+
+### Key Config
+- `.npmrc` — `shamefully-hoist=true` (required for CRA compatibility in pnpm)
+- Root `package.json` — `tailwindcss@^3.4.17` in devDeps (ensures v3 resolves at root for CRA, not v4 from landing)
 
 ---
 

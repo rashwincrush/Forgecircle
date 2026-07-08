@@ -1,0 +1,383 @@
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import Bell from '../Notifications/Bell';
+import { useCurrentUserIdentity } from '../../hooks/useCurrentUser';
+import {
+  Bars3Icon,
+  XMarkIcon,
+  EyeIcon,
+  PlusIcon,
+  BriefcaseIcon,
+  UserGroupIcon
+} from '@heroicons/react/24/outline';
+import { useMobileNav } from './MobileNavContext';
+import { supabase } from '../../utils/supabase';
+import { toast } from 'react-hot-toast';
+import '../Auth/authV2.css';
+
+/**
+ * RoleQuickAction - Provides role-specific quick action buttons in the header
+ * Each role gets a primary CTA that matches their main workflow goal
+ */
+const RoleQuickAction = ({ userRole }) => {
+  const navigate = useNavigate();
+  const { isBlocked, isReadOnlyAccount } = useAuth();
+
+  // Hide quick actions for blocked or read-only users
+  if (isBlocked || isReadOnlyAccount) return null;
+
+  // Define role-specific quick actions
+  const quickActions = {
+    employer: {
+      icon: PlusIcon,
+      label: 'Post Job',
+      ariaLabel: 'Post a new job',
+      onClick: () => navigate('/jobs/post'),
+      show: true
+    },
+    alumni: {
+      icon: UserGroupIcon,
+      label: 'Mentor',
+      ariaLabel: 'Become a mentor or view mentees',
+      onClick: () => navigate('/mentorship'),
+      show: false // Hidden by default, can be enabled
+    },
+    student: {
+      icon: BriefcaseIcon,
+      label: 'Find Jobs',
+      ariaLabel: 'Browse available jobs',
+      onClick: () => navigate('/jobs'),
+      show: false // Hidden by default to reduce clutter
+    },
+    super_admin: {
+      icon: PlusIcon,
+      label: 'Invite',
+      ariaLabel: 'Invite new users',
+      onClick: () => navigate('/admin/invites'),
+      show: true
+    },
+    admin: {
+      icon: PlusIcon,
+      label: 'Invite',
+      ariaLabel: 'Invite new users',
+      onClick: () => navigate('/admin/invites'),
+      show: true
+    }
+  };
+
+  const action = quickActions[userRole];
+
+  // Don't render if no action defined or explicitly hidden
+  if (!action || !action.show) return null;
+
+  const Icon = action.icon;
+
+  return (
+    <button
+      onClick={action.onClick}
+      aria-label={action.ariaLabel}
+      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0D9488] hover:bg-[#0F8B7F] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D9488]"
+    >
+      <Icon className="w-4 h-4" />
+      <span>{action.label}</span>
+    </button>
+  );
+};
+
+const Header = ({ user }) => {
+  const { user: authUserFromContext, profile: profileFromContext, signOut, role: userRole } = useAuth();
+  const { name: displayName, avatarUrl, isLoading } = useCurrentUserIdentity();
+  const location = useLocation();
+  // Stable user reference - use props first, then context
+  const currentUser = user || profileFromContext || authUserFromContext;
+  // Stable avatar URL - only update when avatarUrl changes, not on every render
+  const avatarSrc = avatarUrl || '/default-avatar.svg';
+  const navigate = useNavigate();
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const userMenuRef = useRef(null);
+  const userButtonRef = useRef(null);
+  const firstMenuItemRef = useRef(null);
+  const lastMenuItemRef = useRef(null);
+  const { open: isNavOpen, setOpen: setNavOpen } = useMobileNav();
+
+  // Close menu on route change
+  useEffect(() => {
+    setShowUserMenu(false);
+  }, [location.pathname]);
+
+  // Close popover when clicking outside + Escape key + Focus trap
+  useEffect(() => {
+    if (!showUserMenu) return;
+
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowUserMenu(false);
+        userButtonRef.current?.focus();
+      }
+    };
+
+    const handleTab = (event) => {
+      if (event.key !== 'Tab' || !showUserMenu) return;
+
+      const focusableElements = userMenuRef.current?.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusableElements?.length) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    document.addEventListener('keydown', handleTab);
+
+    // Focus first menu item when opened
+    setTimeout(() => firstMenuItemRef.current?.focus(), 0);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+      document.removeEventListener('keydown', handleTab);
+    };
+  }, [showUserMenu]);
+
+  const handleLogout = useCallback(async () => {
+    setIsLoggingOut(true);
+    setShowUserMenu(false);
+    try {
+      await signOut();
+      navigate('/login');
+    } catch (err) {
+      toast.error('Failed to sign out. Please try again.');
+      setIsLoggingOut(false);
+    }
+  }, [signOut, navigate]);
+
+  // Resolve a stable role label from the normalized userRole
+  const resolvedRoleLabel =
+    userRole === 'super_admin'
+      ? 'Super Admin'
+      : userRole === 'admin'
+      ? 'Administrator'
+      : userRole === 'employer'
+      ? 'Employer'
+      : userRole === 'student'
+      ? 'Student'
+      : userRole === 'alumni'
+      ? 'Alumni'
+      : userRole === 'placement_officer'
+      ? 'Placement Officer'
+      : '\u00A0'; // Non-breaking space to prevent layout collapse
+
+  return (
+    <>
+      {/* GAP 5 FIX: Impersonation Banner */}
+      <ImpersonationBanner />
+
+      <header role="banner" className="app-v2-header">
+        <div className="app-v2-header-left">
+          {/* Mobile Nav Toggle */}
+          <button
+            type="button"
+            aria-label={isNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-controls="mobile-nav"
+            aria-expanded={isNavOpen}
+            onClick={() => setNavOpen(prev => !prev)}
+            className="app-v2-header-mobile-toggle"
+          >
+            {isNavOpen ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Right Section */}
+        <div className="app-v2-header-right">
+          {/* Role-specific Quick Action */}
+          <RoleQuickAction userRole={userRole} />
+
+          {/* Notifications */}
+          <Bell />
+
+          {/* User Menu */}
+          <div ref={userMenuRef}>
+            <div className="relative">
+              <button
+                ref={userButtonRef}
+                onClick={() => setShowUserMenu(prev => !prev)}
+                aria-expanded={showUserMenu}
+                aria-haspopup="menu"
+                aria-label={`${displayName} menu`}
+                className="app-v2-header-user"
+                disabled={isLoggingOut}
+              >
+                <div className="text-right">
+                  <div className="app-v2-header-user-name">{isLoading ? '…' : displayName}</div>
+                  <div className="app-v2-header-user-role">{resolvedRoleLabel}</div>
+                </div>
+                {isLoading || isLoggingOut ? (
+                  <div className="app-v2-header-avatar flex items-center justify-center">
+                    <div className="spinner spinner-sm" />
+                  </div>
+                ) : (
+                  <img
+                    src={avatarSrc}
+                    alt=""
+                    className="app-v2-header-avatar"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = '/default-avatar.svg';
+                    }}
+                  />
+                )}
+              </button>
+
+              {/* Dropdown Menu */}
+              {showUserMenu && (
+                <div
+                  className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] bg-white rounded-md shadow-lg z-50 border border-gray-200"
+                  role="menu"
+                  aria-label="User menu"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setShowUserMenu(false);
+                      userButtonRef.current?.focus();
+                    }
+                  }}
+                >
+                  <div className="py-1">
+                    <div className="px-4 py-3 border-b border-gray-200" role="none">
+                      <p className="text-sm font-semibold text-gray-900 truncate">{isLoading ? '…' : displayName}</p>
+                      <p className="text-xs text-gray-500 truncate">{currentUser?.email || 'No email provided'}</p>
+                      <p className="text-xs text-[#0D9488] mt-1 font-medium">
+                        {resolvedRoleLabel}
+                      </p>
+                    </div>
+                    <Link
+                      ref={firstMenuItemRef}
+                      to="/profile"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488]"
+                      onClick={() => setShowUserMenu(false)}
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      Your Profile
+                    </Link>
+                    <div className="border-t border-gray-200 my-1" role="separator"></div>
+                    <button
+                      ref={lastMenuItemRef}
+                      onClick={handleLogout}
+                      disabled={isLoggingOut}
+                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488] disabled:opacity-50 disabled:cursor-not-allowed"
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      {isLoggingOut ? 'Signing out...' : 'Sign out'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+};
+
+// GAP 5 FIX: ImpersonationBanner component
+const ImpersonationBanner = () => {
+  const [impersonationData, setImpersonationData] = useState(null);
+
+  useEffect(() => {
+    // Check for impersonation data in localStorage
+    const stored = localStorage.getItem('impersonation_data');
+    if (stored) {
+      try {
+        const data = JSON.parse(stored);
+        // Check if expired
+        if (new Date(data.expiresAt) > new Date()) {
+          setImpersonationData(data);
+        } else {
+          // Clear expired data
+          localStorage.removeItem('impersonation_data');
+        }
+      } catch (e) {
+        localStorage.removeItem('impersonation_data');
+      }
+    }
+  }, []);
+
+  const handleEndImpersonation = async () => {
+    if (!impersonationData?.sessionToken) return;
+
+    try {
+      // Call end_impersonation RPC
+      const { error } = await supabase.rpc('end_impersonation', {
+        p_session_token: impersonationData.sessionToken
+      });
+
+      if (error) throw error;
+
+      // Clear impersonation data
+      localStorage.removeItem('impersonation_data');
+
+      toast.success('Impersonation session ended');
+
+      // Reload to restore admin session
+      window.location.href = '/admin/users';
+    } catch (err) {
+      toast.error('Failed to end impersonation: ' + err.message);
+    }
+  };
+
+  if (!impersonationData) return null;
+
+  const timeRemaining = new Date(impersonationData.expiresAt) - new Date();
+  const minutesRemaining = Math.floor(timeRemaining / 60000);
+
+  return (
+    <div className="bg-amber-400 text-amber-950 px-4 py-2 text-sm border-b border-amber-500">
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <EyeIcon className="h-5 w-5 flex-shrink-0" />
+          <span className="font-semibold">
+            Impersonating: {impersonationData.targetName || 'User'}
+          </span>
+          <span className="text-amber-900/80 hidden sm:inline">
+            (Session expires in {minutesRemaining}m)
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-xs bg-amber-600/20 px-2 py-0.5 rounded font-medium">
+            View-only mode
+          </span>
+          <button
+            onClick={handleEndImpersonation}
+            className="bg-amber-800 hover:bg-amber-900 text-white px-3 py-1 rounded text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
+          >
+            End Session
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Header;

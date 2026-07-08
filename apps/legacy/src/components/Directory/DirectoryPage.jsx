@@ -1,0 +1,924 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '../../utils/supabase';
+import DirectoryGrid from './DirectoryGrid';
+import DirectoryMetricCards from './DirectoryMetricCards';
+import DirectoryFilterPanel from './DirectoryFilterPanel';
+import { useConnectionsRealtime } from '../../hooks/useConnectionsRealtime';
+import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { useAuth } from '../../contexts/AuthContext';
+import useDirectorySecure from '../../hooks/useDirectorySecure';
+import useRoleCounts from '../../hooks/useRoleCounts';
+import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
+import logger from '../../utils/logger';
+
+export default function DirectoryPage() {
+  const [me, setMe] = useState(null);
+  // Profiles now come from RPC-only hook via `dataset`
+  const [relMap, setRelMap] = useState(new Map());
+  const [counts, setCounts] = useState({ received: 0, sent: 0, connected: 0 });
+  const [activeFilter] = useState('alumni');
+  // Search & pagination
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(24);
+  // total is derived from filtered results later
+  // Sort & Filters
+  const [sortBy, setSortBy] = useState('full_name,asc');
+  const [showFilters, setShowFilters] = useState(false);
+  const filterButtonRef = useRef(null);
+  const [filters, setFilters] = useState({
+    mentorsOnly: false,
+    batchYears: [],
+    locations: [],
+    departments: [],
+    degrees: [],
+  });
+  // View mode: grid or list
+  const [viewMode, setViewMode] = useState('grid');
+  // Approved mentor IDs (fetched from existing `mentors` table — no new RPC needed)
+  const [approvedMentorIds, setApprovedMentorIds] = useState(new Set());
+  // Guard to avoid effect loop when rels arrive
+  const [relsLoaded, setRelsLoaded] = useState(false);
+  // Aggregated education text for search (from v_profile_degrees_education)
+  const [educationSearchById, setEducationSearchById] = useState(new Map());
+
+  // Ensure page starts at the top when navigating from dashboard/other routes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+    const main = document.getElementById('main-content');
+    if (main) {
+      try {
+        if (typeof main.scrollTo === 'function') {
+          main.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        } else {
+          main.scrollTop = 0;
+        }
+      } catch (_) {
+        // best-effort only; ignore failures
+      }
+    }
+  }, []);
+
+  // Load current user once
+  useEffect(() => {
+    (async () => {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (!error && user) setMe(user);
+    })();
+  }, []);
+
+  // IDs to show when a chip is active (received/sent/connected)
+  const tabIds = useMemo(() => {
+    if (activeFilter === 'alumni' || activeFilter === 'students') return [];
+    const arr = Array.from(relMap.entries());
+    const filtered = arr
+      .filter(([id, rel]) => {
+        if (!rel) return false;
+        if (activeFilter === 'received') return rel.status === 'pending' && rel.pending_side === 'received';
+        if (activeFilter === 'sent') return rel.status === 'pending' && rel.pending_side === 'sent';
+        if (activeFilter === 'connected') return ['accepted', 'connected'].includes(rel.status);
+        return false;
+      })
+      .map(([id]) => id);
+    // Stable order by name will be applied in the query
+    return filtered;
+  }, [activeFilter, relMap]);
+
+  // Role-aware flags from auth; directory data always comes from secure RPC now
+  const { isAdmin, getUserRole } = useAuth();
+  const role = getUserRole ? getUserRole() : 'alumni';
+
+  // Role-based counts for Alumni / Students / Employers
+  const { displayCounts: roleCounts } = useRoleCounts();
+
+  const maxRoleCount = useMemo(() => {
+    const alumniCount = Number(roleCounts?.alumni || 0);
+    const studentCount = Number(roleCounts?.students || 0);
+    const employerCount = isAdmin ? Number(roleCounts?.employers || 0) : 0;
+    return alumniCount + studentCount + employerCount;
+  }, [roleCounts?.alumni, roleCounts?.students, roleCounts?.employers, isAdmin]);
+
+  // Directory data via secure RPC (get_directory_profiles_secure)
+  const {
+    data: secureRows,
+    totalCount,
+    loading: dirLoading,
+    error: dirError,
+  } = useDirectorySecure({
+    search: debouncedSearch,
+    page: currentPage,
+    pageSize: itemsPerPage,
+    sortBy,
+  });
+
+  // Use hook loading directly
+  const loading = dirLoading;
+
+  const getNormalizedProfileRole = useCallback((raw = {}) => {
+    return String(raw.role || raw.user_role || raw.app_role || '')
+      .toLowerCase()
+      .trim();
+  }, []);
+
+  // Helper predicates that categorize profiles by role; backend RPC enforces visibility/approval rules
+  const isAlumniProfile = useCallback((raw = {}) => {
+    const normalizedRole = getNormalizedProfileRole(raw);
+    if (raw.is_employer || normalizedRole === 'employer') return false;
+    if (normalizedRole === 'student' || normalizedRole === 'students') return false;
+    return true;
+  }, [getNormalizedProfileRole]);
+
+  const isStudentProfile = useCallback((raw = {}) => {
+    const normalizedRole = getNormalizedProfileRole(raw);
+    return normalizedRole === 'student' || normalizedRole === 'students';
+  }, [getNormalizedProfileRole]);
+
+  const isEmployerProfile = useCallback((raw = {}) => {
+    const normalizedRole = getNormalizedProfileRole(raw);
+    return !!(raw.is_employer || normalizedRole === 'employer');
+  }, [getNormalizedProfileRole]);
+
+  // Normalization helper: lowercase, strip dots & ampersands, collapse whitespace
+  const normalizeValue = useCallback((val) => {
+    return String(val || '')
+      .toLowerCase()
+      .replace(/[.&]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }, []);
+
+  // Base directory rows from secure RPC; attach _raw for admin-only diagnostics
+  const base = useMemo(
+    () => (secureRows || []).map((row) => ({ ...row, _raw: row })),
+    [secureRows]
+  );
+
+  // Load aggregated education for current page of profiles so search can
+  // match additional degrees as well.
+  useEffect(() => {
+    const ids = (secureRows || []).map((r) => r.id).filter(Boolean);
+    if (!ids.length) {
+      setEducationSearchById(new Map());
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('v_profile_degrees_education')
+          .select('profile_id, education')
+          .in('profile_id', ids);
+
+        if (error) throw error;
+
+        const map = new Map();
+        (data || []).forEach((row) => {
+          const parts = [];
+          if (Array.isArray(row.education)) {
+            row.education.forEach((deg) => {
+              if (!deg) return;
+              if (deg.degree) parts.push(String(deg.degree));
+              if (deg.department) parts.push(String(deg.department));
+              if (deg.institution) parts.push(String(deg.institution));
+              if (deg.year) parts.push(String(deg.year));
+            });
+          }
+          map.set(row.profile_id, parts.join(' '));
+        });
+
+        if (!cancelled) {
+          setEducationSearchById(map);
+        }
+      } catch (e) {
+        // Best-effort only; directory should continue to work even if this view
+        // is unavailable or partially populated.
+        if (!cancelled) {
+          setEducationSearchById(new Map());
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [secureRows]);
+
+  const loadRels = useCallback(async () => {
+    // Relationship states for all others
+    const { data, error } = await supabase
+      .from('v_directory_connection_states')
+      .select('other_user_id, status, pending_side, edge_ts');
+    if (!error) {
+      const map = new Map((data || []).map(r => [r.other_user_id, r]));
+      setRelMap(map);
+      setRelsLoaded(true);
+    }
+  }, []);
+
+  const loadCounts = useCallback(async () => {
+    if (!me?.id) return;
+    // Use head:true exact counts to avoid transferring rows
+    const [recvRes, sentRes, connRes] = await Promise.all([
+      supabase
+        .from('connections')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient_id', me.id)
+        .eq('status', 'pending'),
+      supabase
+        .from('connections')
+        .select('id', { count: 'exact', head: true })
+        .eq('requester_id', me.id)
+        .eq('status', 'pending'),
+      supabase
+        .from('connections')
+        .select('id', { count: 'exact', head: true })
+        .or(`requester_id.eq.${me.id},recipient_id.eq.${me.id}`)
+        .eq('status', 'accepted')
+    ]);
+    setCounts({
+      received: recvRes?.count ?? 0,
+      sent: sentRes?.count ?? 0,
+      connected: connRes?.count ?? 0,
+    });
+  }, [me?.id]);
+
+  const reloadRelsAndCounts = useCallback(async () => {
+    await Promise.all([loadRels(), loadCounts()]);
+  }, [loadRels, loadCounts]);
+
+  // Fetch approved mentor IDs from existing `mentors` table (same pattern as legacy AlumniDirectory.js)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('mentors')
+          .select('user_id')
+          .eq('status', 'approved');
+        if (!cancelled && !error && Array.isArray(data)) {
+          setApprovedMentorIds(new Set(data.map((m) => m.user_id).filter(Boolean)));
+        }
+      } catch (e) {
+        logger.error('Failed to fetch mentor IDs:', e);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load rels and counts once user is known
+  useEffect(() => {
+    if (!me) return;
+    loadRels();
+    loadCounts();
+  }, [me, loadCounts, loadRels]);
+
+  // Profiles are loaded by hook. Just ensure rels are loaded for tab filters.
+  useEffect(() => {
+    if (!me) return;
+    if (!['alumni', 'students'].includes(activeFilter) && !relsLoaded) return;
+    // No-op: hook handles data loading. We keep this effect to honor dependencies without warnings.
+  }, [me, debouncedSearch, currentPage, itemsPerPage, activeFilter, filters.batchYears, filters.departments, sortBy, tabIds, relsLoaded]);
+
+  // Realtime: refetch rels + counts on any connections change for me
+  useConnectionsRealtime(me?.id, reloadRelsAndCounts);
+
+  // Debounce search input
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  // Close filter drawer on Escape key and return focus to trigger button
+  useEffect(() => {
+    if (!showFilters) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        closeFilters();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showFilters]); // intentionally omitting closeFilters — stable ref
+
+  // Reset pagination when tab changes; also reload profiles
+  useEffect(() => {
+    setCurrentPage(1);
+
+    // Directory data is paginated server-side across *all* roles. Since role switching is
+    // done client-side, the current page may not include student rows even if they exist.
+    // When switching to Students, increase the page size (bounded) to include them.
+    if (activeFilter === 'students' || (activeFilter === 'employers' && isAdmin)) {
+      const SAFE_CAP = 500;
+      const desired = Math.min(Math.max(itemsPerPage, maxRoleCount || itemsPerPage), SAFE_CAP);
+      if (desired !== itemsPerPage) {
+        setItemsPerPage(desired);
+      }
+    } else {
+      if (itemsPerPage !== 24) {
+        setItemsPerPage(24);
+      }
+    }
+  }, [activeFilter, itemsPerPage, maxRoleCount, isAdmin]);
+
+  // Handler for the filter panel: update a single filter key
+  const handleFilterUpdate = useCallback((key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setFilters({
+      mentorsOnly: false,
+      batchYears: [],
+      locations: [],
+      departments: [],
+      degrees: [],
+    });
+    setCurrentPage(1);
+  }, []);
+
+  const closeFilters = useCallback(() => {
+    setShowFilters(false);
+    setTimeout(() => {
+      filterButtonRef.current?.focus();
+    }, 0);
+  }, []);
+
+  // Merge profiles with relationship state
+  const withRel = useMemo(
+    () => (base || []).map((p) => ({
+      ...p,
+      // Relationship information from v_directory_connection_states
+      rel: relMap.get(p.id) || { status: null, pending_side: null, edge_ts: null },
+    })),
+    [base, relMap]
+  );
+
+  // Priority strip: pending (sent or received), sort by newest edge_ts
+  const priority = useMemo(() => {
+    return withRel
+      .filter(p => p.rel.status === 'pending')
+      .sort((a, b) => new Date(b.rel.edge_ts || 0) - new Date(a.rel.edge_ts || 0))
+      .slice(0, 8);
+  }, [withRel]);
+
+  const topIds = useMemo(() => new Set(priority.map(p => p.id)), [priority]);
+
+  const rest = useMemo(() => withRel.filter(p => !topIds.has(p.id)), [withRel, topIds]);
+
+  const applyFilter = useCallback((list, filter) => {
+    if (filter === 'employers') return list.filter(p => isEmployerProfile(p._raw || p));
+    if (filter === 'alumni') return list.filter(p => isAlumniProfile(p._raw || p));
+    if (filter === 'students') return list.filter(p => isStudentProfile(p._raw || p));
+    if (filter === 'received') return list.filter(p => p.rel.status === 'pending' && p.rel.pending_side === 'received');
+    if (filter === 'sent') return list.filter(p => p.rel.status === 'pending' && p.rel.pending_side === 'sent');
+    if (filter === 'connected') return list.filter(p => p.rel.status === 'accepted');
+    return list;
+  }, [isAlumniProfile, isEmployerProfile, isStudentProfile]);
+
+  const filtered = useMemo(() => {
+    const baseList = activeFilter === 'alumni' ? rest : withRel;
+    let list = applyFilter(baseList, activeFilter);
+
+    // RPC already filters to approved/active profiles via directory_profiles_public view;
+    // only enforce role visibility here (alumni/student only for non-admin directory)
+    if (!isAdmin) {
+      list = list.filter((p) => {
+        const raw = p._raw || p;
+        const r = String(raw.role || '').toLowerCase();
+        return r === 'alumni' || r === 'student';
+      });
+    }
+
+    // Apply free-text search client-side as a safety net across name, company, and location
+    const qSearch = normalizeValue(debouncedSearch || '');
+    if (qSearch) {
+      list = list.filter((p) => {
+        const raw = p._raw || p;
+        const educationSearch = educationSearchById.get(raw.id) || '';
+        const haystack = [
+          raw.name,
+          raw.full_name,
+          raw.first_name,
+          raw.last_name,
+          raw.degree_program,
+          raw.company_name,
+          raw.current_job_title,
+          raw.current_title,
+          raw.job_title,
+          raw.location,
+          raw.location_city,
+          raw.location_country,
+          educationSearch,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        return normalizeValue(haystack).includes(qSearch);
+      });
+    }
+
+    // Apply UI filters (checkbox-based: batch years, locations, departments, degrees)
+    const qYears = (filters.batchYears || []).map((y) => Number(y)).filter(Boolean);
+    const qLocs = (filters.locations || []).map(normalizeValue).filter(Boolean);
+    const qDepts = (filters.departments || []).map(normalizeValue).filter(Boolean);
+    const qDegrees = (filters.degrees || []).map(normalizeValue).filter(Boolean);
+
+    if (qYears.length || qLocs.length || qDepts.length || qDegrees.length) {
+      list = list.filter((p) => {
+        const raw = p._raw || p;
+
+        // Batch year: exact match against any selected year
+        if (qYears.length) {
+          const yearVal = raw.graduation_year ?? raw.batch_year ?? null;
+          if (!qYears.includes(Number(yearVal || 0))) return false;
+        }
+
+        // Include all degrees/departments from additional education as well
+        const eduAggNorm = normalizeValue(educationSearchById.get(raw.id) || '');
+
+        // Department: substring match against any selected department
+        if (qDepts.length) {
+          const deptVal = normalizeValue(raw.department || raw.degree_department || '');
+          const matchesDept = qDepts.some((q) => deptVal.includes(q) || eduAggNorm.includes(q));
+          if (!matchesDept) return false;
+        }
+
+        // Degree: substring match against any selected degree
+        if (qDegrees.length) {
+          const degreeVal = normalizeValue(raw.degree_program || raw.degree || '');
+          const matchesDegree = qDegrees.some((q) => degreeVal.includes(q) || eduAggNorm.includes(q));
+          if (!matchesDegree) return false;
+        }
+
+        // Location: substring match against any selected location
+        if (qLocs.length) {
+          const locVal = normalizeValue([raw.location, raw.location_city, raw.location_country]
+            .filter(Boolean)
+            .join(' '));
+          const matchesLoc = qLocs.some((q) => locVal.includes(q));
+          if (!matchesLoc) return false;
+        }
+
+        return true;
+      });
+    }
+
+    // Mentors-only filter: check if profile ID is in the approved mentors set
+    if (filters.mentorsOnly) {
+      list = list.filter((p) => approvedMentorIds.has(p.id));
+    }
+
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [withRel, rest, activeFilter, applyFilter, debouncedSearch, filters.mentorsOnly, filters.batchYears, filters.locations, filters.departments, filters.degrees, educationSearchById, normalizeValue, approvedMentorIds]); // intentionally omitting isAdmin
+
+  // The secure RPC already applies pagination and sorting via page/pageSize/sortBy;
+  // we only apply client-side filters (batch/department/degree/title/location).
+  const pageItems = filtered;
+  const hasNextPage = base.length >= itemsPerPage;
+  const totalPages = totalCount
+    ? Math.max(1, Math.ceil(totalCount / itemsPerPage))
+    : null;
+
+  if (role === 'employer') {
+    return (
+      <div className="mx-auto max-w-[1600px] px-4 py-6">
+        <div className="p-6 text-sm text-center" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)', background: 'var(--fc-surface)', color: 'var(--fc-text-body)' }}>
+          You do not have access to this directory with an employer account.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen" style={{ background: 'var(--fc-bg)' }}>
+      <ErrorBoundary>
+        <div className="mx-auto max-w-[1800px] px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+          {/* ====== Page Header (brand style — no gradient hero) ====== */}
+          <header data-testid="directory-header" className="pb-5" style={{ borderBottom: '1px solid var(--fc-divider)' }}>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--fc-primary)' }}>
+                  Alumni Network
+                </p>
+                <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: 'var(--fc-text-heading)' }}>
+                  Alumni Directory
+                </h1>
+                <p className="mt-1.5 text-sm max-w-2xl leading-relaxed" style={{ color: 'var(--fc-text-body)' }}>
+                  Search alumni, mentors, and professional connections across batches, roles, and locations.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)', border: '1px solid var(--fc-primary-soft)' }} className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold">
+                  Premium cards
+                </span>
+                <span style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }} className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold">
+                  Full page
+                </span>
+                <span style={{ background: 'var(--fc-lavender-bg)', color: 'var(--fc-primary-text)' }} className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold">
+                  Backend-backed states
+                </span>
+              </div>
+            </div>
+          </header>
+
+          {/* ====== Metric Cards Row (Penpot style — white, no gradient) ====== */}
+          <DirectoryMetricCards
+            peopleShown={pageItems.length || totalCount || 0}
+            connections={counts.connected || 0}
+            pending={(counts.received || 0) + (counts.sent || 0)}
+            cardFields={4}
+            loading={loading && !pageItems.length}
+          />
+
+          {/* ====== Student notice (preserved) ====== */}
+          {role === 'student' && (
+            <div className="rounded-xl px-4 py-3 text-sm" style={{ border: '1px solid var(--fc-primary-soft)', background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)', borderRadius: 'var(--fc-radius-button)' }}>
+              <p className="font-medium">
+                This directory shows approved member profiles that are visible in the Alumni Network.
+              </p>
+              <p className="mt-1" style={{ color: 'var(--fc-primary-text)', opacity: 0.85 }}>
+                As a current student, your profile will appear here after you become an alumnus and your details are approved for the directory.
+              </p>
+            </div>
+          )}
+
+          {/* ====== Main two-column layout: left filter panel + right results ====== */}
+          <div className="flex flex-col gap-6 lg:flex-row">
+            {/* Left filter panel — desktop (Penpot checkbox style) */}
+            <aside className="hidden w-64 flex-shrink-0 lg:block">
+              <div className="sticky top-[68px]">
+                <DirectoryFilterPanel
+                  filters={filters}
+                  onFilterChange={handleFilterUpdate}
+                  onClearAll={clearAllFilters}
+                  profiles={withRel}
+                  mentorCount={approvedMentorIds.size}
+                />
+              </div>
+            </aside>
+
+            {/* Right results column */}
+            <section className="min-w-0 flex-1 space-y-4">
+              {/* Search input (Penpot style — white rounded-2xl with icon) */}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative flex-1">
+                  <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: 'var(--fc-text-light)' }} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search by name, company, or location..."
+                    aria-label="Search directory"
+                    data-testid="directory-search-input"
+                    style={{
+                      background: 'var(--fc-surface)',
+                      border: '1px solid var(--fc-border)',
+                      borderRadius: 'var(--fc-radius-input)',
+                      color: 'var(--fc-text-heading)',
+                      boxShadow: 'var(--fc-shadow-card)',
+                    }}
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--fc-primary)'; e.target.style.boxShadow = '0 0 0 3px rgba(65, 101, 225, 0.12)'; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'var(--fc-border)'; e.target.style.boxShadow = 'var(--fc-shadow-card)'; }}
+                    className="w-full py-2.5 pl-11 pr-10 text-sm transition-all focus:outline-none"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm('')}
+                      style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }}
+                      className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
+                      aria-label="Clear search"
+                    >
+                      <XMarkIcon className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                {/* Mobile filter button */}
+                <button
+                  ref={filterButtonRef}
+                  type="button"
+                  onClick={() => setShowFilters(true)}
+                  style={{
+                    background: 'var(--fc-surface)',
+                    border: '1px solid var(--fc-border)',
+                    borderRadius: 'var(--fc-radius-button)',
+                    color: 'var(--fc-text-body)',
+                    boxShadow: 'var(--fc-shadow-card)',
+                  }}
+                  className="lg:hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors"
+                  aria-label="Open filters"
+                >
+                  <FunnelIcon className="h-5 w-5" style={{ color: 'var(--fc-text-muted)' }} aria-hidden="true" />
+                  <span>Filters</span>
+                  {(filters.mentorsOnly || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
+                    <span style={{ background: 'var(--fc-primary)', color: '#FFFFFF' }} className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                      {(filters.batchYears || []).length + (filters.locations || []).length + (filters.departments || []).length + (filters.degrees || []).length + (filters.mentorsOnly ? 1 : 0)}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Count + Grid/List toggle + Sort dropdown (brand style) */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm" style={{ color: 'var(--fc-text-body)' }} aria-live="polite">
+                  <span className="font-bold" style={{ color: 'var(--fc-text-heading)' }} data-testid="directory-result-count">
+                    {pageItems.length}
+                  </span>{' '}
+                  alumni shown
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Grid/List toggle as a segmented control */}
+                  <div className="inline-flex p-0.5" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', background: 'var(--fc-surface)' }} role="group" aria-label="View mode">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      aria-label="Grid view"
+                      aria-pressed={viewMode === 'grid'}
+                      data-testid="view-mode-grid"
+                      style={viewMode === 'grid'
+                        ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: '16px' }
+                        : { color: 'var(--fc-text-muted)' }}
+                      className="px-3 py-1.5 text-xs font-semibold transition-all"
+                    >
+                      Grid
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      aria-label="List view"
+                      aria-pressed={viewMode === 'list'}
+                      data-testid="view-mode-list"
+                      style={viewMode === 'list'
+                        ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: '16px' }
+                        : { color: 'var(--fc-text-muted)' }}
+                      className="px-3 py-1.5 text-xs font-semibold transition-all"
+                    >
+                      List
+                    </button>
+                  </div>
+                  <select
+                    data-testid="directory-sort-dropdown"
+                    value={sortBy}
+                    onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
+                    aria-label="Sort alumni"
+                    style={{
+                      background: 'var(--fc-surface)',
+                      border: '1px solid var(--fc-border)',
+                      borderRadius: 'var(--fc-radius-button)',
+                      color: 'var(--fc-text-heading)',
+                      boxShadow: 'var(--fc-shadow-card)',
+                    }}
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--fc-primary)'; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'var(--fc-border)'; }}
+                    className="px-3 py-2 text-sm font-medium transition-all focus:outline-none cursor-pointer"
+                  >
+                    <option value="full_name,asc">Name: A to Z</option>
+                    <option value="full_name,desc">Name: Z to A</option>
+                    <option value="graduation_year,desc">Graduation: Newest</option>
+                    <option value="graduation_year,asc">Graduation: Oldest</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Active filter chips (brand style — unified pill system) */}
+              {(filters.mentorsOnly || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
+                <div className="flex flex-wrap items-center gap-2" data-testid="active-filter-chips">
+                  <span className="text-xs font-medium" style={{ color: 'var(--fc-text-muted)' }}>Active filters:</span>
+                  {filters.mentorsOnly && (
+                    <span style={{ background: 'var(--fc-lavender-bg)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
+                      Mentors only
+                      <button type="button" onClick={() => handleFilterUpdate('mentorsOnly', false)} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label="Remove mentors only filter">
+                        <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  )}
+                  {(filters.batchYears || []).map((y) => (
+                    <span key={`batch-${y}`} style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
+                      Batch: {y}
+                      <button type="button" onClick={() => handleFilterUpdate('batchYears', (filters.batchYears || []).filter((v) => v !== y))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove batch ${y} filter`}>
+                        <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                  {(filters.locations || []).map((l) => (
+                    <span key={`loc-${l}`} style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
+                      {l}
+                      <button type="button" onClick={() => handleFilterUpdate('locations', (filters.locations || []).filter((v) => v !== l))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${l} filter`}>
+                        <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                  {(filters.departments || []).map((d) => (
+                    <span key={`dept-${d}`} style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
+                      {d}
+                      <button type="button" onClick={() => handleFilterUpdate('departments', (filters.departments || []).filter((v) => v !== d))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${d} filter`}>
+                        <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                  {(filters.degrees || []).map((dg) => (
+                    <span key={`deg-${dg}`} style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
+                      {dg}
+                      <button type="button" onClick={() => handleFilterUpdate('degrees', (filters.degrees || []).filter((v) => v !== dg))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${dg} filter`}>
+                        <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    style={{ color: 'var(--fc-primary)' }}
+                    className="text-xs font-semibold underline-offset-2 hover:underline"
+                    aria-label="Clear all filters"
+                  >
+                    Clear all
+                  </button>
+                </div>
+              )}
+
+              {/* Error state */}
+              {dirError && !loading && (
+                <div data-testid="directory-error-state">
+                  <ErrorState
+                    title="Unable to load directory"
+                    description="We encountered an error while loading the alumni directory. Please try again."
+                    error={dirError}
+                    onRetry={() => window.location.reload()}
+                  />
+                </div>
+              )}
+
+              {/* Partial results banner */}
+              {!loading && !dirError && pageItems.length > 0 && (debouncedSearch || filters.mentorsOnly || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
+                <PartialResultsBanner
+                  count={pageItems.length}
+                  totalCount={totalCount}
+                  filterDescription={[
+                    debouncedSearch && `search: "${debouncedSearch}"`,
+                    filters.mentorsOnly && 'mentors only',
+                    (filters.batchYears && filters.batchYears.length) && `batch: ${filters.batchYears.join(', ')}`,
+                    (filters.departments && filters.departments.length) && `department: ${filters.departments.join(', ')}`,
+                    (filters.degrees && filters.degrees.length) && `degree: ${filters.degrees.join(', ')}`,
+                    (filters.locations && filters.locations.length) && `location: ${filters.locations.join(', ')}`,
+                  ].filter(Boolean).join(', ')}
+                  onClearFilters={() => {
+                    setSearchTerm('');
+                    clearAllFilters();
+                  }}
+                  className="mb-4"
+                />
+              )}
+
+              {/* Directory grid/list (Penpot premium cards) */}
+              {!loading && !dirError && pageItems.length === 0 ? (
+                <div className="p-12 sm:p-16 text-center" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)', background: 'var(--fc-surface)', boxShadow: 'var(--fc-shadow-card)' }} role="status" data-testid="directory-empty-state">
+                  <div className="mx-auto max-w-md">
+                    <div className="mx-auto h-16 w-16 rounded-full flex items-center justify-center mb-4" style={{ background: 'var(--fc-gray-pill)' }}>
+                      <svg className="h-8 w-8" style={{ color: 'var(--fc-text-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>No members found</h3>
+                    <p className="text-sm" style={{ color: 'var(--fc-text-body)' }}>
+                      {isAdmin
+                        ? 'No profiles match the current filters. Try adjusting your search or filters.'
+                        : role === 'student'
+                          ? 'No matching profiles found. As a current student, your profile will appear here after you become an alumnus and your details are approved.'
+                          : 'No approved profiles found. Profiles appear here after admin approval.'}
+                    </p>
+                    {(debouncedSearch || filters.mentorsOnly || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
+                      <button
+                        type="button"
+                        onClick={() => { setSearchTerm(''); clearAllFilters(); }}
+                        style={{
+                          background: 'var(--fc-primary)',
+                          color: '#FFFFFF',
+                          borderRadius: 'var(--fc-radius-button)',
+                          boxShadow: 'var(--fc-shadow-button)',
+                        }}
+                        className="mt-4 inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
+                      >
+                        Clear all filters
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : !dirError && (
+                <DirectoryGrid items={pageItems} meId={me?.id} currentTab={activeFilter} onChanged={reloadRelsAndCounts} loading={loading} viewMode={viewMode} />
+              )}
+
+              {/* Pagination */}
+              {pageItems.length > 0 && (
+                <div className="flex items-center justify-between pt-5" style={{ borderTop: '1px solid var(--fc-divider)' }} data-testid="directory-pagination">
+                  <button
+                    type="button"
+                    data-testid="pagination-prev"
+                    style={{
+                      background: 'var(--fc-surface)',
+                      border: '1px solid var(--fc-border)',
+                      borderRadius: 'var(--fc-radius-button)',
+                      color: 'var(--fc-text-heading)',
+                      boxShadow: 'var(--fc-shadow-card)',
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    aria-label="Previous page"
+                  >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                    Previous
+                  </button>
+                  <div className="text-sm font-medium" style={{ color: 'var(--fc-text-body)' }} data-testid="pagination-page-info">
+                    Page <span className="text-base font-bold" style={{ color: 'var(--fc-primary)' }}>{currentPage}</span>
+                    {totalPages && <span className="ml-1 text-sm" style={{ color: 'var(--fc-text-muted)' }}>/ {totalPages}</span>}
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="pagination-next"
+                    style={{
+                      background: 'var(--fc-surface)',
+                      border: '1px solid var(--fc-border)',
+                      borderRadius: 'var(--fc-radius-button)',
+                      color: 'var(--fc-text-heading)',
+                      boxShadow: 'var(--fc-shadow-card)',
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(p => p + 1)}
+                    disabled={!hasNextPage}
+                    aria-label="Next page"
+                  >
+                    Next
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* ====== Mobile/tablet filter drawer (brand style) ====== */}
+          {showFilters && (
+            <>
+              <div className="fixed inset-0 backdrop-blur-sm z-40 lg:hidden" style={{ background: 'rgba(15, 23, 42, 0.25)' }} onClick={closeFilters} aria-hidden="true" />
+              <div
+                className="fixed right-0 top-0 h-full w-80 max-w-[85%] z-50 lg:hidden flex flex-col"
+                style={{ background: 'var(--fc-surface)', boxShadow: 'var(--fc-shadow-elevated)' }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Filter options"
+              >
+                <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--fc-divider)' }}>
+                  <h2 className="text-sm font-semibold" style={{ color: 'var(--fc-text-heading)' }}>Filters</h2>
+                  <button
+                    type="button"
+                    onClick={closeFilters}
+                    style={{ color: 'var(--fc-text-light)' }}
+                    className="rounded-full p-2 transition-colors"
+                    aria-label="Close filters"
+                  >
+                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="flex-grow overflow-y-auto">
+                  <DirectoryFilterPanel
+                    filters={filters}
+                    onFilterChange={handleFilterUpdate}
+                    onClearAll={clearAllFilters}
+                    profiles={withRel}
+                    mentorCount={approvedMentorIds.size}
+                    className="border-0 rounded-none shadow-none"
+                  />
+                </div>
+                <div className="p-4" style={{ borderTop: '1px solid var(--fc-divider)', background: 'var(--fc-surface-soft)' }}>
+                  <button
+                    type="button"
+                    onClick={closeFilters}
+                    data-testid="filter-apply"
+                    style={{
+                      background: 'var(--fc-primary)',
+                      color: '#FFFFFF',
+                      borderRadius: 'var(--fc-radius-button)',
+                      boxShadow: 'var(--fc-shadow-button)',
+                    }}
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-6 font-semibold transition-all active:scale-[0.98]"
+                  >
+                    Show results
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </ErrorBoundary>
+    </div>
+  );
+}

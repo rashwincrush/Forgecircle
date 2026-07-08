@@ -61,19 +61,23 @@ jobs:
           BASE_URL: ${{ secrets.BASE_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       - name: Setup Node.js
         if: steps.check-secrets.outputs.has_secrets == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         run: |
-          npm ci
+          pnpm install --frozen-lockfile
           npx playwright install --with-deps chromium
 
       - name: Setup PostgreSQL client
@@ -84,7 +88,7 @@ jobs:
 
       - name: Setup environment variables
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         run: |
           cp .env.e2e.example .env.e2e
           echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}" >> .env.e2e
@@ -143,75 +147,75 @@ jobs:
 
       - name: Run smoke tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running smoke tests..."
-          npm run test:e2e:smoke > ../test-reports/smoke_output.txt 2>&1 || true
+          pnpm test:e2e:smoke > ../test-reports/smoke_output.txt 2>&1 || true
           cat ../test-reports/smoke_output.txt
         continue-on-error: true
 
       - name: Run lifecycle tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running lifecycle tests (mapped to existing event specs)..."
-          npm run test:e2e tests/e2e/events-rsvp-feedback.spec.ts > ../test-reports/lifecycle_output.txt 2>&1 || true
-          npm run test:e2e tests/e2e/create-event-mock.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
-          npm run test:e2e tests/e2e/events-attendance-counts.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/events-rsvp-feedback.spec.ts > ../test-reports/lifecycle_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/create-event-mock.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/events-attendance-counts.spec.ts >> ../test-reports/lifecycle_output.txt 2>&1 || true
           cat ../test-reports/lifecycle_output.txt
         continue-on-error: true
 
       - name: Run RBAC tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running RBAC tests..."
-          npm run test:e2e tests/e2e/rbac_tests.spec.ts > ../test-reports/rbac_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/rbac_tests.spec.ts > ../test-reports/rbac_output.txt 2>&1 || true
           cat ../test-reports/rbac_output.txt
         continue-on-error: true
 
       - name: Run RLS tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running RLS tests..."
-          npm run test:e2e tests/e2e/rls_tests.spec.ts > ../test-reports/rls_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/rls_tests.spec.ts > ../test-reports/rls_output.txt 2>&1 || true
           cat ../test-reports/rls_output.txt
         continue-on-error: true
 
       - name: Run access matrix tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running access matrix tests..."
-          npm run test:e2e tests/e2e/access_matrix_validation.spec.ts > ../test-reports/access_matrix_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/access_matrix_validation.spec.ts > ../test-reports/access_matrix_output.txt 2>&1 || true
           cat ../test-reports/access_matrix_output.txt
         continue-on-error: true
 
       - name: Run error tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./frontend
+        working-directory: ./apps/legacy
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
         run: |
           echo "Running error handling tests..."
-          npm run test:e2e tests/e2e/error_handling.spec.ts > ../test-reports/error_output.txt 2>&1 || true
+          pnpm test:e2e tests/e2e/error_handling.spec.ts > ../test-reports/error_output.txt 2>&1 || true
           cat ../test-reports/error_output.txt
         continue-on-error: true
 
@@ -332,7 +336,7 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: playwright-report-${{ github.run_number }}
-          path: frontend/playwright-report/
+          path: apps/legacy/playwright-report/
           retention-days: 30
 
       - name: Upload screenshots
@@ -340,7 +344,7 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: playwright-screenshots-${{ github.run_number }}
-          path: frontend/test-results/
+          path: apps/legacy/test-results/
           retention-days: 30
 
       - name: Send Slack notification on failure

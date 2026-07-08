@@ -1,4 +1,10 @@
 {
+  "mcpServers": {
+    "forgecircle_supabase": {
+      "url": "https://mcp.supabase.com/mcp?project_ref=sjksibkuxvduuuvakwqx",
+      "transport": "http"
+    }
+  },
   "permissions": {
     "allow": [
       "Read(**)",
