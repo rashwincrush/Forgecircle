@@ -172,4 +172,71 @@ describe('DirectoryPage', () => {
     await flushDebounce();
     expect(screen.getByText('J')).toBeInTheDocument();
   });
+
+  // Pagination tests
+  test('shows pagination when totalPages > 1', async () => {
+    // 25 profiles = 2 pages (PAGE_SIZE=20)
+    const manyProfiles = Array.from({ length: 25 }, (_, i) => ({
+      id: String(i),
+      first_name: `User${i}`,
+      last_name: 'Test',
+      full_name: `User${i} Test`,
+      avatar_url: null,
+      graduation_year: 2020,
+      is_mentor: false,
+    }));
+    __chain.__value = { data: manyProfiles.slice(0, 20), count: 25, err: null };
+    renderPage();
+    await flushDebounce();
+    expect(screen.getByText(/Page 1 of 2/i)).toBeInTheDocument();
+  });
+
+  test('shows Prev button disabled on page 0', async () => {
+    const manyProfiles = Array.from({ length: 25 }, (_, i) => ({
+      id: String(i),
+      first_name: `User${i}`,
+      last_name: 'Test',
+      full_name: `User${i} Test`,
+      avatar_url: null,
+      graduation_year: 2020,
+      is_mentor: false,
+    }));
+    __chain.__value = { data: manyProfiles.slice(0, 20), count: 25, err: null };
+    renderPage();
+    await flushDebounce();
+    const prevButton = screen.getByText('Prev').closest('button');
+    expect(prevButton).toBeDisabled();
+  });
+
+  test('shows Next button enabled when hasNext', async () => {
+    const manyProfiles = Array.from({ length: 25 }, (_, i) => ({
+      id: String(i),
+      first_name: `User${i}`,
+      last_name: 'Test',
+      full_name: `User${i} Test`,
+      avatar_url: null,
+      graduation_year: 2020,
+      is_mentor: false,
+    }));
+    __chain.__value = { data: manyProfiles.slice(0, 20), count: 25, err: null };
+    renderPage();
+    await flushDebounce();
+    const nextButton = screen.getByText('Next').closest('button');
+    expect(nextButton).not.toBeDisabled();
+  });
+
+  test('does not show pagination when only 1 page', async () => {
+    renderPage();
+    await flushDebounce();
+    expect(screen.queryByText('Prev')).not.toBeInTheDocument();
+    expect(screen.queryByText('Next')).not.toBeInTheDocument();
+  });
+
+  test('caps totalPages at 500', async () => {
+    // 10001 profiles would be 500.05 pages, capped at 500
+    __chain.__value = { data: mockProfiles, count: 10001, err: null };
+    renderPage();
+    await flushDebounce();
+    expect(screen.getByText(/Page 1 of 500/i)).toBeInTheDocument();
+  });
 });
