@@ -1,16 +1,13 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS'
-};
+const ALLOWED_ROLES = ['admin', 'super_admin'];
 
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return handleOptionsRequest(req);
   }
 
   const supabase = createClient(
@@ -23,7 +20,7 @@ serve(async (req) => {
   if (!authHeader) {
     return new Response(
       JSON.stringify({ error: 'Missing authorization header' }),
-      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
@@ -34,7 +31,21 @@ serve(async (req) => {
   if (authError || !user) {
     return new Response(
       JSON.stringify({ error: 'Invalid authorization token' }),
-      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+    );
+  }
+
+  // Check user role — only admin/super_admin can configure SMTP settings
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role, is_admin')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile || (!ALLOWED_ROLES.includes(profile.role) && !profile.is_admin)) {
+    return new Response(
+      JSON.stringify({ error: 'Only administrators can configure SMTP settings' }),
+      { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
@@ -46,18 +57,18 @@ serve(async (req) => {
       if (error) {
         return new Response(
           JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
         );
       }
 
       return new Response(
         JSON.stringify({ settings }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     } catch (error) {
       return new Response(
         JSON.stringify({ error: error.message }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
   }
@@ -91,7 +102,7 @@ serve(async (req) => {
           }),
           { 
             status: 400, 
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
           }
         );
       }
@@ -105,7 +116,7 @@ serve(async (req) => {
             }),
             { 
               status: 400, 
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+              headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
             }
           );
         }
@@ -117,7 +128,7 @@ serve(async (req) => {
             }),
             { 
               status: 400, 
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+              headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
             }
           );
         }
@@ -132,7 +143,7 @@ serve(async (req) => {
           }),
           { 
             status: 400, 
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
           }
         );
       }
@@ -158,7 +169,7 @@ serve(async (req) => {
       if (rpcError) {
         return new Response(
           JSON.stringify({ error: rpcError.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
         );
       }
 
@@ -170,7 +181,7 @@ serve(async (req) => {
         }),
         { 
           status: 200, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
         }
       );
 
@@ -180,7 +191,7 @@ serve(async (req) => {
         JSON.stringify({ error: error.message }),
         { 
           status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
         }
       );
     }
@@ -188,6 +199,6 @@ serve(async (req) => {
 
   return new Response('Method not allowed', { 
     status: 405, 
-    headers: corsHeaders 
+    headers: corsHeaders(req) 
   });
 });

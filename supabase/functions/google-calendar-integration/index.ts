@@ -4,6 +4,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || Deno.env.get("SB_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SB_ANON_KEY");
@@ -72,9 +73,25 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
       }
 
       accessToken = tokenData.access_token;
-      
-      // Update user's identity with new token (optional - may need admin API)
-      // For now, we'll return the fresh token
+
+      // Persist the refreshed token back to the user's identity data
+      // so subsequent calls don't need to refresh again
+      try {
+        const supabaseAdmin = createClient(
+          SUPABASE_URL!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+        );
+        await supabaseAdmin.auth.admin.updateUserById(userId, {
+          app_metadata: {
+            google_access_token: tokenData.access_token,
+            google_token_expires_at: Date.now() + (tokenData.expires_in || 3600) * 1000,
+          },
+        });
+        console.log(`[google-calendar] Refreshed and persisted token for user ${userId}`);
+      } catch (persistErr) {
+        console.warn(`[google-calendar] Token refresh succeeded but persistence failed:`, persistErr);
+        // Continue with the fresh token even if persistence fails
+      }
     }
 
     return accessToken;
@@ -155,14 +172,7 @@ serve(async (req) => {
   try {
     // Handle CORS preflight
     if (req.method === "OPTIONS") {
-      return new Response(null, {
-        status: 200,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-        },
-      });
+      return handleOptionsRequest(req);
     }
 
     if (req.method !== "POST") {
@@ -266,12 +276,12 @@ serve(async (req) => {
         eventId: calendarResult.eventId,
         message: "Google Calendar event created with Meet link",
       }),
-      { 
-        status: 200, 
-        headers: { 
+      {
+        status: 200,
+        headers: {
           "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        } 
+          ...corsHeaders(req),
+        }
       }
     );
   } catch (error) {

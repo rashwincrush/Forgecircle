@@ -6,28 +6,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { redactObject } from "../_shared/pii.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        ...corsHeaders,
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
-        'Access-Control-Max-Age': '86400',
-      }
-    });
+    return handleOptionsRequest(req);
   }
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
       status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
   }
 
@@ -37,7 +26,7 @@ serve(async (req) => {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
         status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -52,7 +41,7 @@ serve(async (req) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ success: false, error: 'Invalid token' }), {
         status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -61,7 +50,7 @@ serve(async (req) => {
     if (!limit.allowed) {
       return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Try again later.' }), {
         status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -71,14 +60,14 @@ serve(async (req) => {
     if (!description || typeof description !== 'string' || description.trim().length === 0) {
       return new Response(JSON.stringify({ success: false, error: 'Please describe what you are looking for' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
     if (description.length > 2000) {
       return new Response(JSON.stringify({ success: false, error: 'Description too long (max 2000 characters)' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -158,7 +147,7 @@ Rules:
         model: result.model,
       }
     }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
@@ -178,7 +167,7 @@ Rules:
       _meta: { source: 'fallback', note: 'AI service temporarily unavailable' }
     }), {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
   }
 });

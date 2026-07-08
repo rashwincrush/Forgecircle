@@ -7,21 +7,16 @@ import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactObject, redactArray } from "../_shared/pii.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   try {
     const { userId } = await req.json();
     if (!userId) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing userId' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -31,7 +26,7 @@ serve(async (req) => {
     const limit = await checkRateLimit('find-mentor-match', userId, 5);
     if (!limit.allowed) {
       return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
-        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -50,7 +45,7 @@ serve(async (req) => {
     if (mentorsErr) throw mentorsErr;
     if (!mentors || mentors.length === 0) {
       return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
-        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -96,7 +91,7 @@ Mentors: ${JSON.stringify(redactedMentors)}`,
     }
 
     if (result.parsedJson.noMatch) {
-      return new Response(JSON.stringify(result.parsedJson), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify(result.parsedJson), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
     if (!validateRequiredFields(result.parsedJson, ['mentorId', 'mentorName', 'mentorHeadline', 'compatibilityScore', 'matchReason', 'twelveWeekPlan', 'conversationStarters'])) {
@@ -118,11 +113,11 @@ Mentors: ${JSON.stringify(redactedMentors)}`,
       },
     };
 
-    return new Response(JSON.stringify(output), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('find-mentor-match error:', error);
     return new Response(JSON.stringify({ fallback: true, message: 'Could not find a mentor match right now. Browse mentors instead.' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
 });

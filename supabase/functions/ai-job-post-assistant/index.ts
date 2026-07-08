@@ -6,29 +6,17 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-        'Access-Control-Max-Age': '86400',
-      }
-    });
+    return handleOptionsRequest(req);
   }
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
       status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
   }
 
@@ -37,7 +25,7 @@ serve(async (req) => {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
         status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -54,7 +42,7 @@ serve(async (req) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ success: false, error: 'Invalid token' }), {
         status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -71,7 +59,7 @@ serve(async (req) => {
     if (!profile || (!allowedRoles.includes(profile.role) && !profile.is_admin)) {
       return new Response(JSON.stringify({ success: false, error: 'Only employers and admins can use this feature' }), {
         status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -80,7 +68,7 @@ serve(async (req) => {
     if (!limit.allowed) {
       return new Response(JSON.stringify({ success: false, error: 'Rate limit exceeded. Please try again in a moment.' }), {
         status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -90,21 +78,21 @@ serve(async (req) => {
     if (!jobText || typeof jobText !== 'string') {
       return new Response(JSON.stringify({ success: false, error: 'jobText is required' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
     if (jobText.length > 8000) {
       return new Response(JSON.stringify({ success: false, error: 'Job description too long (max 8000 characters)' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
     if (jobText.trim().length < 50) {
       return new Response(JSON.stringify({ success: false, error: 'Add more details — role, location, requirements — for AI to work with.' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -199,7 +187,7 @@ Required JSON schema:
     if (!result.parsedJson || typeof result.parsedJson !== 'object') {
       return new Response(JSON.stringify({ success: false, error: 'Unexpected AI response. Please try again.' }), {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
@@ -215,20 +203,20 @@ Required JSON schema:
       }
     }), {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       return new Response(JSON.stringify({ success: false, error: 'Request took too long. Try a shorter description.' }), {
         status: 408,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
       });
     }
 
     return new Response(JSON.stringify({ success: false, error: error instanceof Error ? error.message : 'Failed to process request' }), {
       status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
   }
 });

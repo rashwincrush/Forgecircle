@@ -1,12 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 async function callGroq(prompt: string, model: string, temperature = 0.3, maxTokens = 1200): Promise<any> {
   const apiKey = Deno.env.get('GROQ_API_KEY');
@@ -29,13 +24,13 @@ async function callGroq(prompt: string, model: string, temperature = 0.3, maxTok
 const GROQ_MODEL = 'llama-3.1-8b-instant';
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   try {
     const { adminId } = await req.json();
     if (!adminId) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing adminId' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -49,7 +44,7 @@ serve(async (req) => {
       .single();
     if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
       return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: admin role required' }), {
-        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -60,7 +55,7 @@ serve(async (req) => {
       .eq('user_id', adminId).eq('feature', 'admin-narrative').gte('created_at', oneMinuteAgo);
     if ((count ?? 0) >= 30) {
       return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
-        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -177,11 +172,11 @@ Platform context: ${JSON.stringify(context)}`;
       metadata: { sections_count: narrative.sections.length },
     });
 
-    return new Response(JSON.stringify(narrative), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify(narrative), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('admin-narrative error:', error);
     return new Response(JSON.stringify({ fallback: true, message: 'Could not generate briefing right now.' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
 });

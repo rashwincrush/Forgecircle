@@ -7,21 +7,16 @@ import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactObject } from "../_shared/pii.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   try {
     const { jobId, userId } = await req.json();
     if (!jobId || !userId) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing jobId or userId' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -31,7 +26,7 @@ serve(async (req) => {
     const limit = await checkRateLimit('check-job-fit', userId, 10);
     if (!limit.allowed) {
       return new Response(JSON.stringify({ fallback: true, message: "You've reached the rate limit. Try again later." }), {
-        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -94,11 +89,11 @@ Job: ${JSON.stringify(job)}`,
       },
     };
 
-    return new Response(JSON.stringify(output), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('Career Fit Copilot error:', error);
     return new Response(JSON.stringify({ fallback: true, message: 'Could not analyse fit. You can still apply.' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
 });

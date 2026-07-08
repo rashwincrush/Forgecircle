@@ -7,14 +7,10 @@ import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactName } from "../_shared/pii.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return handleOptionsRequest(req);
 
   try {
     const { name, batchYear, department } = await req.json();
@@ -22,7 +18,7 @@ serve(async (req) => {
     if (!name || !department) {
       return new Response(
         JSON.stringify({ fallback: true, message: "Name and department are required." }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
       );
     }
 
@@ -52,7 +48,7 @@ serve(async (req) => {
       if (!limit.allowed) {
         return new Response(
           JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          { status: 429, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
         );
       }
     }
@@ -115,13 +111,13 @@ Rules:
     };
 
     return new Response(JSON.stringify(output), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...corsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("generate-profile error:", error);
     return new Response(
       JSON.stringify({ fallback: true, message: "Profile generation failed. Fill in manually." }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 500, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
     );
   }
 });

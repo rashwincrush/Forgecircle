@@ -6,21 +6,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   try {
     const { text, tone, userId, context } = await req.json();
     if (!text?.trim()) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing text to rewrite' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
@@ -31,7 +26,7 @@ serve(async (req) => {
       const limit = await checkRateLimit('tone-rewrite', userId, 20);
       if (!limit.allowed) {
         return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
-          status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
         });
       }
     }
@@ -77,11 +72,11 @@ Original text: """${text}"""`,
       },
     };
 
-    return new Response(JSON.stringify(output), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('tone-rewrite error:', error);
     return new Response(JSON.stringify({ fallback: true, message: 'Could not rewrite right now. Your original text is great.' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
 });
