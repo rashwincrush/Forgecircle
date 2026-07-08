@@ -23,7 +23,8 @@
   "overrides": [
     {
       "files": [
-        "src/utils/logger.js"
+        "src/utils/logger.js",
+        "src/components/Auth/RequireCompleteProfile.jsx"
       ],
       "rules": {
         "no-console": "off"
