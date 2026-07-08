@@ -88,7 +88,7 @@ describe('AppLayout', () => {
 
   test('renders mobile header with menu button', () => {
     renderLayout();
-    expect(screen.getByRole('button', { name: '' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /open menu/i })).toBeInTheDocument();
   });
 
   test('calls signOut on Sign out click', async () => {
@@ -118,7 +118,7 @@ describe('AppLayout', () => {
 
   test('toggles mobile sidebar on menu button click', () => {
     renderLayout();
-    const menuButton = screen.getByRole('button', { name: '' });
+    const menuButton = screen.getByRole('button', { name: /open menu/i });
     fireEvent.click(menuButton);
     // After click, sidebar should be open (overlay appears)
     const overlay = document.querySelector('.bg-black\\/50');
@@ -127,7 +127,7 @@ describe('AppLayout', () => {
 
   test('closes sidebar on overlay click', () => {
     renderLayout();
-    const menuButton = screen.getByRole('button', { name: '' });
+    const menuButton = screen.getByRole('button', { name: /open menu/i });
     fireEvent.click(menuButton);
     const overlay = document.querySelector('.bg-black\\/50');
     expect(overlay).toBeInTheDocument();

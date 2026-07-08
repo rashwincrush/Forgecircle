@@ -52,6 +52,8 @@ export default function AppLayout({ children }) {
         <span className="font-display text-lg font-bold text-brand-900">ForgeCircle</span>
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
+          aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={sidebarOpen}
           className="rounded-lg p-2 text-gray-600 hover:bg-gray-100"
         >
           {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
