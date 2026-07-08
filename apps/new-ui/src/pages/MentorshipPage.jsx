@@ -1,12 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { MessageCircle } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { MessageCircle, X, Send } from 'lucide-react';
 
 export default function MentorshipPage() {
+  const { user } = useAuth();
   const [mentors, setMentors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const [selectedMentor, setSelectedMentor] = useState(null);
+  const [requestForm, setRequestForm] = useState({ message: '', goals: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(null);
 
   const fetchMentors = useCallback(async () => {
     setLoading(true);
@@ -38,6 +44,41 @@ export default function MentorshipPage() {
     return () => clearTimeout(timer);
   }, [fetchMentors]);
 
+  const handleOpenRequest = (mentor) => {
+    setSelectedMentor(mentor);
+    setRequestForm({ message: '', goals: '' });
+    setSuccess(null);
+  };
+
+  const handleCloseRequest = () => {
+    setSelectedMentor(null);
+    setRequestForm({ message: '', goals: '' });
+  };
+
+  const handleSubmitRequest = async () => {
+    if (!user || !selectedMentor) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const { err } = await supabase
+        .from('mentorship_requests')
+        .insert({
+          mentee_id: user.id,
+          mentor_id: selectedMentor.id,
+          status: 'pending',
+          message: requestForm.message,
+          goals: requestForm.goals,
+        });
+      if (err) throw err;
+      setSuccess(selectedMentor.id);
+      handleCloseRequest();
+    } catch (e) {
+      setError(e.message || 'Failed to submit request');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div>
       <div className="mb-6">
@@ -45,7 +86,6 @@ export default function MentorshipPage() {
         <p className="mt-1 text-sm text-gray-600">Connect with experienced alumni for 1:1 guidance</p>
       </div>
 
-      {/* Search */}
       <div className="mb-6">
         <input
           type="text"
@@ -56,13 +96,12 @@ export default function MentorshipPage() {
         />
       </div>
 
-      {/* Results */}
+      {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
         </div>
-      ) : error ? (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</div>
       ) : mentors.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
           No mentors found. Try adjusting your search.
@@ -76,11 +115,7 @@ export default function MentorshipPage() {
             >
               <div className="flex items-start gap-4">
                 {mentor.avatar_url ? (
-                  <img
-                    src={mentor.avatar_url}
-                    alt=""
-                    className="h-14 w-14 rounded-full object-cover"
-                  />
+                  <img src={mentor.avatar_url} alt="" className="h-14 w-14 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-lg font-semibold text-brand-700">
                     {(mentor.first_name?.[0] || '?').toUpperCase()}
@@ -117,13 +152,76 @@ export default function MentorshipPage() {
               )}
 
               <div className="mt-4 flex gap-2">
-                <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">
-                  <MessageCircle className="h-4 w-4" />
-                  Request Session
-                </button>
+                {success === mentor.id ? (
+                  <div className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
+                    Request sent!
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleOpenRequest(mentor)}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Request Session
+                  </button>
+                )}
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Request Modal */}
+      {selectedMentor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Request Session with {selectedMentor.full_name || `${selectedMentor.first_name} ${selectedMentor.last_name}`}
+              </h3>
+              <button onClick={handleCloseRequest} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Message</label>
+                <textarea
+                  value={requestForm.message}
+                  onChange={(e) => setRequestForm({ ...requestForm, message: e.target.value })}
+                  rows={4}
+                  placeholder="Introduce yourself and why you'd like to connect..."
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Goals</label>
+                <textarea
+                  value={requestForm.goals}
+                  onChange={(e) => setRequestForm({ ...requestForm, goals: e.target.value })}
+                  rows={3}
+                  placeholder="What do you hope to achieve?"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                />
+              </div>
+            </div>
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={handleCloseRequest}
+                className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitRequest}
+                disabled={submitting || !requestForm.message.trim()}
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                {submitting ? 'Sending...' : 'Send Request'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

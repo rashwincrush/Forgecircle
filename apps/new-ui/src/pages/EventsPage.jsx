@@ -1,12 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { MapPin, Video, Users, Clock } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { MapPin, Video, Users, Clock, CheckCircle, CalendarPlus, CalendarX } from 'lucide-react';
 
 export default function EventsPage() {
+  const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('upcoming');
+  const [rsvpStatus, setRsvpStatus] = useState({});
+  const [rsvpLoading, setRsvpLoading] = useState({});
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
@@ -28,16 +32,62 @@ export default function EventsPage() {
       const { data, err } = await query.limit(30);
       if (err) throw err;
       setEvents(data || []);
+
+      if (user && data?.length > 0) {
+        const eventIds = data.map((e) => e.id);
+        const { data: rsvps } = await supabase
+          .from('event_rsvps')
+          .select('event_id, attendance_status')
+          .eq('user_id', user.id)
+          .in('event_id', eventIds);
+        const statusMap = {};
+        (rsvps || []).forEach((r) => {
+          statusMap[r.event_id] = r.attendance_status;
+        });
+        setRsvpStatus(statusMap);
+      }
     } catch (e) {
       setError(e.message || 'Failed to load events');
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, user]);
 
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
+
+  const handleRSVP = async (eventId) => {
+    if (!user) return;
+    setRsvpLoading({ ...rsvpLoading, [eventId]: true });
+    try {
+      const currentStatus = rsvpStatus[eventId];
+      if (currentStatus === 'going') {
+        const { err } = await supabase
+          .from('event_rsvps')
+          .delete()
+          .eq('event_id', eventId)
+          .eq('user_id', user.id);
+        if (err) throw err;
+        setRsvpStatus({ ...rsvpStatus, [eventId]: null });
+      } else {
+        const { err } = await supabase
+          .from('event_rsvps')
+          .upsert({
+            event_id: eventId,
+            user_id: user.id,
+            attendance_status: 'going',
+            is_waitlisted: false,
+          });
+        if (err) throw err;
+        setRsvpStatus({ ...rsvpStatus, [eventId]: 'going' });
+      }
+    } catch (e) {
+      setError(e.message || 'Failed to update RSVP');
+    } finally {
+      setRsvpLoading({ ...rsvpLoading, [eventId]: false });
+    }
+  };
 
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -60,9 +110,7 @@ export default function EventsPage() {
           <button
             onClick={() => setFilter('upcoming')}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-              filter === 'upcoming'
-                ? 'bg-brand-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-100'
+              filter === 'upcoming' ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'
             }`}
           >
             Upcoming
@@ -70,9 +118,7 @@ export default function EventsPage() {
           <button
             onClick={() => setFilter('past')}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-              filter === 'past'
-                ? 'bg-brand-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-100'
+              filter === 'past' ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'
             }`}
           >
             Past
@@ -80,68 +126,91 @@ export default function EventsPage() {
         </div>
       </div>
 
+      {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
         </div>
-      ) : error ? (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</div>
       ) : events.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
           No {filter} events found.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {events.map((event) => (
-            <div
-              key={event.id}
-              className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
-            >
-              <div className="p-6">
-                <div className="mb-3 flex items-start justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
-                  {event.category && (
-                    <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-                      {event.category}
-                    </span>
-                  )}
-                </div>
-                {event.description && (
-                  <p className="mb-4 line-clamp-2 text-sm text-gray-600">{event.description}</p>
-                )}
-                <div className="space-y-2 text-sm text-gray-600">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-gray-400" />
-                    <span>{formatDate(event.start_date)}</span>
+          {events.map((event) => {
+            const isRegistered = rsvpStatus[event.id] === 'going';
+            const isLoading = rsvpLoading[event.id];
+            return (
+              <div
+                key={event.id}
+                className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
+              >
+                <div className="p-6">
+                  <div className="mb-3 flex items-start justify-between">
+                    <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
+                    {event.category && (
+                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
+                        {event.category}
+                      </span>
+                    )}
                   </div>
-                  {event.is_virtual ? (
-                    <div className="flex items-center gap-2">
-                      <Video className="h-4 w-4 text-gray-400" />
-                      <span>Virtual Event</span>
-                    </div>
-                  ) : (
-                    event.venue && (
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-gray-400" />
-                        <span>{event.venue}</span>
-                      </div>
-                    )
+                  {event.description && (
+                    <p className="mb-4 line-clamp-2 text-sm text-gray-600">{event.description}</p>
                   )}
-                  {event.max_attendees && (
+                  <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4 text-gray-400" />
-                      <span>Max {event.max_attendees} attendees</span>
+                      <Clock className="h-4 w-4 text-gray-400" />
+                      <span>{formatDate(event.start_date)}</span>
                     </div>
+                    {event.is_virtual ? (
+                      <div className="flex items-center gap-2">
+                        <Video className="h-4 w-4 text-gray-400" />
+                        <span>Virtual Event</span>
+                      </div>
+                    ) : (
+                      event.venue && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-gray-400" />
+                          <span>{event.venue}</span>
+                        </div>
+                      )
+                    )}
+                    {event.max_attendees && (
+                      <div className="flex items-center gap-2">
+                        <Users className="h-4 w-4 text-gray-400" />
+                        <span>Max {event.max_attendees} attendees</span>
+                      </div>
+                    )}
+                  </div>
+                  {filter === 'upcoming' && (
+                    <button
+                      onClick={() => handleRSVP(event.id)}
+                      disabled={isLoading}
+                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${
+                        isRegistered
+                          ? 'border border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                          : 'bg-brand-600 text-white hover:bg-brand-700'
+                      }`}
+                    >
+                      {isRegistered ? (
+                        <>
+                          <CheckCircle className="h-4 w-4 text-green-600" />
+                          Registered — Click to cancel
+                          <CalendarX className="h-4 w-4" />
+                        </>
+                      ) : (
+                        <>
+                          <CalendarPlus className="h-4 w-4" />
+                          Register Now
+                        </>
+                      )}
+                    </button>
                   )}
                 </div>
-                {filter === 'upcoming' && (
-                  <button className="mt-4 w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">
-                    Register
-                  </button>
-                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Search, MapPin, Briefcase, GraduationCap } from 'lucide-react';
+import { Search, MapPin, Briefcase, GraduationCap, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const PAGE_SIZE = 20;
 
 export default function DirectoryPage() {
   const [profiles, setProfiles] = useState([]);
@@ -9,6 +11,8 @@ export default function DirectoryPage() {
   const [search, setSearch] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [companyFilter, setCompanyFilter] = useState('');
+  const [page, setPage] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
 
   const fetchProfiles = useCallback(async () => {
     setLoading(true);
@@ -16,8 +20,9 @@ export default function DirectoryPage() {
     try {
       let query = supabase
         .from('profiles')
-        .select('id, first_name, last_name, full_name, avatar_url, graduation_year, degree, major, current_company, current_position, location, is_mentor')
-        .order('full_name', { ascending: true });
+        .select('id, first_name, last_name, full_name, avatar_url, graduation_year, degree, major, current_company, current_position, location, is_mentor', { count: 'exact' })
+        .order('full_name', { ascending: true })
+        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
 
       if (search) {
         query = query.or(`full_name.ilike.%${search}%,first_name.ilike.%${search}%,last_name.ilike.%${search}%`);
@@ -29,20 +34,29 @@ export default function DirectoryPage() {
         query = query.ilike('current_company', `%${companyFilter}%`);
       }
 
-      const { data, err } = await query.limit(50);
+      const { data, count, err } = await query;
       if (err) throw err;
       setProfiles(data || []);
+      setTotalCount(count || 0);
     } catch (e) {
       setError(e.message || 'Failed to load directory');
     } finally {
       setLoading(false);
     }
+  }, [search, yearFilter, companyFilter, page]);
+
+  useEffect(() => {
+    setPage(0);
   }, [search, yearFilter, companyFilter]);
 
   useEffect(() => {
     const timer = setTimeout(fetchProfiles, 300);
     return () => clearTimeout(timer);
   }, [fetchProfiles]);
+
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const hasNext = page + 1 < totalPages;
+  const hasPrev = page > 0;
 
   return (
     <div>
@@ -92,7 +106,9 @@ export default function DirectoryPage() {
         </div>
       ) : (
         <>
-          <p className="mb-4 text-sm text-gray-500">{profiles.length} alumni found</p>
+          <p className="mb-4 text-sm text-gray-500">
+            {totalCount} alumni found — showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalCount)}
+          </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {profiles.map((p) => (
               <div
@@ -151,6 +167,30 @@ export default function DirectoryPage() {
               </div>
             ))}
           </div>
+
+          {totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <button
+                onClick={() => setPage(page - 1)}
+                disabled={!hasPrev}
+                className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Prev
+              </button>
+              <span className="text-sm text-gray-500">
+                Page {page + 1} of {totalPages}
+              </span>
+              <button
+                onClick={() => setPage(page + 1)}
+                disabled={!hasNext}
+                className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

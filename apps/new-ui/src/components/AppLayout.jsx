@@ -14,20 +14,24 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/directory', label: 'Directory', icon: Users },
-  { to: '/events', label: 'Events', icon: Calendar },
-  { to: '/jobs', label: 'Jobs', icon: Briefcase },
-  { to: '/mentorship', label: 'Mentorship', icon: GraduationCap },
-  { to: '/profile', label: 'Profile', icon: User },
-  { to: '/settings', label: 'Settings', icon: Settings },
+const allNavItems = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: null },
+  { to: '/directory', label: 'Directory', icon: Users, roles: null },
+  { to: '/events', label: 'Events', icon: Calendar, roles: null },
+  { to: '/jobs', label: 'Jobs', icon: Briefcase, roles: null },
+  { to: '/mentorship', label: 'Mentorship', icon: GraduationCap, roles: null },
+  { to: '/profile', label: 'Profile', icon: User, roles: null },
+  { to: '/settings', label: 'Settings', icon: Settings, roles: null },
 ];
 
 export default function AppLayout({ children }) {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const userRole = profile?.role || 'alumni';
+  const navItems = allNavItems.filter(
+    (item) => !item.roles || item.roles.includes(userRole)
+  );
 
   const handleSignOut = async () => {
     await signOut();
