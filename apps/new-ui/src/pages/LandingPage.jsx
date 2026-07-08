@@ -28,19 +28,19 @@ export default function LandingPage() {
 
         <div className="mt-20 grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div className="rounded-2xl bg-white/10 p-6 backdrop-blur-sm">
-            <h3 className="text-lg font-semibold text-white">Alumni Directory</h3>
+            <h2 className="text-lg font-semibold text-white">Alumni Directory</h2>
             <p className="mt-2 text-sm text-brand-100">
               Find and connect with alumni across batches and departments.
             </p>
           </div>
           <div className="rounded-2xl bg-white/10 p-6 backdrop-blur-sm">
-            <h3 className="text-lg font-semibold text-white">Events & RSVP</h3>
+            <h2 className="text-lg font-semibold text-white">Events & RSVP</h2>
             <p className="mt-2 text-sm text-brand-100">
               Discover upcoming events and register with one click.
             </p>
           </div>
           <div className="rounded-2xl bg-white/10 p-6 backdrop-blur-sm">
-            <h3 className="text-lg font-semibold text-white">Job Board</h3>
+            <h2 className="text-lg font-semibold text-white">Job Board</h2>
             <p className="mt-2 text-sm text-brand-100">
               Browse exclusive job postings with AI-powered fit scores.
             </p>
