@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { CardSkeleton } from '@/components/Skeletons';
+import EmptyState from '@/components/EmptyState';
 
 export default function MentorshipPage() {
   const { user } = useAuth();
@@ -139,9 +140,11 @@ export default function MentorshipPage() {
           {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
         </div>
       ) : mentors.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
-          No mentors found. Try adjusting your search.
-        </div>
+        <EmptyState
+          type="mentorship"
+          title="No mentors found"
+          message="Try adjusting your search to find available mentors."
+        />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {mentors.map((mentor) => (

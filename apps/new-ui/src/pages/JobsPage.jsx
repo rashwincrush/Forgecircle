@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MapPin, DollarSign, Clock, Search, Bookmark, BookmarkCheck, Send, CheckCircle } from 'lucide-react';
 import { ListSkeleton } from '@/components/Skeletons';
+import EmptyState from '@/components/EmptyState';
 
 export default function JobsPage() {
   const { user } = useAuth();
@@ -70,22 +71,35 @@ export default function JobsPage() {
 
   const handleSave = async (jobId) => {
     if (!user) return;
+    const prevSaved = savedJobs[jobId];
     setActionLoading({ ...actionLoading, [`save-${jobId}`]: true });
+    setError(null);
     try {
       if (savedJobs[jobId]) {
+        setSavedJobs({ ...savedJobs, [jobId]: false });
         const { err } = await supabase
           .from('job_bookmarks')
           .delete()
           .eq('job_id', jobId)
           .eq('user_id', user.id);
-        if (err) throw err;
-        setSavedJobs({ ...savedJobs, [jobId]: false });
+        if (err) {
+          setSavedJobs({ ...savedJobs, [jobId]: prevSaved });
+          throw err;
+        }
       } else {
+        const job = jobs.find((j) => j.id === jobId);
+        if (job?.expires_at && new Date(job.expires_at) < new Date()) {
+          setError('Cannot bookmark an expired job posting.');
+          return;
+        }
+        setSavedJobs({ ...savedJobs, [jobId]: true });
         const { err } = await supabase
           .from('job_bookmarks')
           .insert({ job_id: jobId, user_id: user.id });
-        if (err) throw err;
-        setSavedJobs({ ...savedJobs, [jobId]: true });
+        if (err) {
+          setSavedJobs({ ...savedJobs, [jobId]: prevSaved });
+          throw err;
+        }
       }
     } catch (e) {
       setError(e.message || 'Failed to update bookmark');
@@ -193,9 +207,11 @@ export default function JobsPage() {
       {loading ? (
         <ListSkeleton count={4} />
       ) : jobs.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
-          No jobs found. Try adjusting your filters.
-        </div>
+        <EmptyState
+          type="jobs"
+          title="No jobs found"
+          message="Try adjusting your search or filters to find job openings."
+        />
       ) : (
         <div className="space-y-4">
           {jobs.map((job) => {

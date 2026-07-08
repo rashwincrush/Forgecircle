@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { MapPin, Video, Users, Clock, CheckCircle, CalendarPlus, CalendarX } from 'lucide-react';
 import { ListSkeleton } from '@/components/Skeletons';
+import EmptyState from '@/components/EmptyState';
 
 export default function EventsPage() {
   const { user } = useAuth();
@@ -60,18 +61,22 @@ export default function EventsPage() {
 
   const handleRSVP = async (eventId) => {
     if (!user) return;
+    const prevStatus = rsvpStatus[eventId];
     setRsvpLoading({ ...rsvpLoading, [eventId]: true });
     setError(null);
     try {
       const currentStatus = rsvpStatus[eventId];
       if (currentStatus === 'going') {
+        setRsvpStatus({ ...rsvpStatus, [eventId]: null });
         const { err } = await supabase
           .from('event_rsvps')
           .delete()
           .eq('event_id', eventId)
           .eq('user_id', user.id);
-        if (err) throw err;
-        setRsvpStatus({ ...rsvpStatus, [eventId]: null });
+        if (err) {
+          setRsvpStatus({ ...rsvpStatus, [eventId]: prevStatus });
+          throw err;
+        }
       } else {
         const event = events.find((e) => e.id === eventId);
         if (event?.start_date && new Date(event.start_date) < new Date()) {
@@ -90,6 +95,7 @@ export default function EventsPage() {
             return;
           }
         }
+        setRsvpStatus({ ...rsvpStatus, [eventId]: 'going' });
         const { err } = await supabase
           .from('event_rsvps')
           .upsert({
@@ -98,8 +104,10 @@ export default function EventsPage() {
             attendance_status: 'going',
             is_waitlisted: false,
           });
-        if (err) throw err;
-        setRsvpStatus({ ...rsvpStatus, [eventId]: 'going' });
+        if (err) {
+          setRsvpStatus({ ...rsvpStatus, [eventId]: prevStatus });
+          throw err;
+        }
       }
     } catch (e) {
       setError(e.message || 'Failed to update RSVP');
@@ -150,9 +158,11 @@ export default function EventsPage() {
       {loading ? (
         <ListSkeleton count={4} />
       ) : events.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
-          No {filter} events found.
-        </div>
+        <EmptyState
+          type="events"
+          title={`No ${filter} events`}
+          message={filter === 'upcoming' ? 'Check back soon for new events.' : 'No past events to display.'}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {events.map((event) => {

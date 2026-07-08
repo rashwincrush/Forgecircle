@@ -1,19 +1,28 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Search, MapPin, Briefcase, GraduationCap, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CardSkeleton } from '@/components/Skeletons';
+import EmptyState from '@/components/EmptyState';
 
 const PAGE_SIZE = 20;
 
 export default function DirectoryPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialPage = parseInt(searchParams.get('page') || '0', 10);
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [companyFilter, setCompanyFilter] = useState('');
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(initialPage);
   const [totalCount, setTotalCount] = useState(0);
+
+  const handlePageChange = useCallback((newPage) => {
+    setPage(newPage);
+    setSearchParams(newPage === 0 ? {} : { page: String(newPage) });
+  }, [setSearchParams]);
 
   const fetchProfiles = useCallback(async () => {
     setLoading(true);
@@ -48,7 +57,8 @@ export default function DirectoryPage() {
 
   useEffect(() => {
     setPage(0);
-  }, [search, yearFilter, companyFilter]);
+    setSearchParams({});
+  }, [search, yearFilter, companyFilter, setSearchParams]);
 
   useEffect(() => {
     const timer = setTimeout(fetchProfiles, 300);
@@ -103,9 +113,11 @@ export default function DirectoryPage() {
       ) : error ? (
         <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</div>
       ) : profiles.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
-          No alumni found. Try adjusting your filters.
-        </div>
+        <EmptyState
+          type="directory"
+          title="No alumni found"
+          message="Try adjusting your search or filters to find alumni."
+        />
       ) : (
         <>
           <p className="mb-4 text-sm text-gray-500">
@@ -173,7 +185,7 @@ export default function DirectoryPage() {
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-center gap-4">
               <button
-                onClick={() => setPage(page - 1)}
+                onClick={() => handlePageChange(page - 1)}
                 disabled={!hasPrev}
                 className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -184,7 +196,7 @@ export default function DirectoryPage() {
                 Page {page + 1} of {totalPages}
               </span>
               <button
-                onClick={() => setPage(page + 1)}
+                onClick={() => handlePageChange(page + 1)}
                 disabled={!hasNext}
                 className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
