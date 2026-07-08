@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { useToast } from '@/components/Toast';
 import { User, Mail, MapPin, Briefcase, GraduationCap, Save, Edit3 } from 'lucide-react';
 
 function Field({ label, name, icon: Icon, value, type = 'text', disabled, onChange }) {
@@ -24,6 +25,7 @@ function Field({ label, name, icon: Icon, value, type = 'text', disabled, onChan
 
 export default function ProfilePage() {
   const { user, profile } = useAuth();
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -107,8 +109,10 @@ export default function ProfilePage() {
       setSuccess(true);
       setEditing(false);
       setTimeout(() => setSuccess(false), 3000);
+      toast.success('Profile updated successfully!');
     } catch (e) {
       setError(e.message || 'Failed to update profile');
+      toast.error('Failed to update profile');
     } finally {
       setSaving(false);
     }

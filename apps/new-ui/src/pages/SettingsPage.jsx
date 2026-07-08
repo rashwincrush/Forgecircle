@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/components/Toast';
 import { Bell, Shield, Mail, Lock } from 'lucide-react';
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState('notifications');
   const [prefs, setPrefs] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,8 +56,10 @@ export default function SettingsPage() {
       if (err) throw err;
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
+      toast.success('Settings saved!');
     } catch (e) {
       setError(e.message || 'Failed to save settings');
+      toast.error('Failed to save settings');
     } finally {
       setSaving(false);
     }
@@ -165,13 +169,16 @@ export default function SettingsPage() {
               <h3 className="text-sm font-medium text-gray-900">Password</h3>
             </div>
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (window.confirm(`Send a password reset link to ${user?.email}?`)) {
-                  supabase.auth.resetPasswordForEmail(user?.email, {
+                  const { err } = await supabase.auth.resetPasswordForEmail(user?.email, {
                     redirectTo: `${window.location.origin}/login`,
                   });
-                  setSuccess(true);
-                  setTimeout(() => setSuccess(false), 3000);
+                  if (err) {
+                    toast.error('Failed to send reset link');
+                  } else {
+                    toast.success('Password reset link sent to your email');
+                  }
                 }
               }}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"

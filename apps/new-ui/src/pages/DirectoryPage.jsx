@@ -65,7 +65,7 @@ export default function DirectoryPage() {
     return () => clearTimeout(timer);
   }, [fetchProfiles]);
 
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const totalPages = Math.min(Math.ceil(totalCount / PAGE_SIZE), 500);
   const hasNext = page + 1 < totalPages;
   const hasPrev = page > 0;
 

@@ -4,9 +4,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { MapPin, DollarSign, Clock, Search, Bookmark, BookmarkCheck, Send, CheckCircle } from 'lucide-react';
 import { ListSkeleton } from '@/components/Skeletons';
 import EmptyState from '@/components/EmptyState';
+import { useToast } from '@/components/Toast';
 
 export default function JobsPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -86,10 +88,11 @@ export default function JobsPage() {
           setSavedJobs({ ...savedJobs, [jobId]: prevSaved });
           throw err;
         }
+        toast.success('Bookmark removed');
       } else {
         const job = jobs.find((j) => j.id === jobId);
         if (job?.expires_at && new Date(job.expires_at) < new Date()) {
-          setError('Cannot bookmark an expired job posting.');
+          toast.warning('Cannot bookmark an expired job posting.');
           return;
         }
         setSavedJobs({ ...savedJobs, [jobId]: true });
@@ -100,9 +103,11 @@ export default function JobsPage() {
           setSavedJobs({ ...savedJobs, [jobId]: prevSaved });
           throw err;
         }
+        toast.success('Job saved!');
       }
     } catch (e) {
       setError(e.message || 'Failed to update bookmark');
+      toast.error('Failed to update bookmark');
     } finally {
       setActionLoading({ ...actionLoading, [`save-${jobId}`]: false });
     }
@@ -111,7 +116,7 @@ export default function JobsPage() {
   const handleApply = async (jobId) => {
     if (!user) return;
     if (appliedJobs[jobId]) {
-      setError('You have already applied to this job.');
+      toast.warning('You have already applied to this job.');
       return;
     }
     setActionLoading({ ...actionLoading, [`apply-${jobId}`]: true });
@@ -121,7 +126,7 @@ export default function JobsPage() {
       if (job?.expires_at) {
         const expiry = new Date(job.expires_at);
         if (expiry < new Date()) {
-          setError('This job posting has expired.');
+          toast.warning('This job posting has expired.');
           return;
         }
       }
@@ -132,7 +137,7 @@ export default function JobsPage() {
         .maybeSingle();
       if (jobErr) throw jobErr;
       if (jobCheck && jobCheck.is_active === false) {
-        setError('This job is no longer active.');
+        toast.warning('This job is no longer active.');
         return;
       }
       const { data: existing, err: checkErr } = await supabase
@@ -143,7 +148,7 @@ export default function JobsPage() {
         .maybeSingle();
       if (checkErr) throw checkErr;
       if (existing) {
-        setError('You have already applied to this job.');
+        toast.warning('You have already applied to this job.');
         setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
         return;
       }
@@ -157,8 +162,10 @@ export default function JobsPage() {
         });
       if (err) throw err;
       setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
+      toast.success('Application submitted!');
     } catch (e) {
       setError(e.message || 'Failed to submit application');
+      toast.error('Failed to submit application');
     } finally {
       setActionLoading({ ...actionLoading, [`apply-${jobId}`]: false });
     }

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { useToast } from '@/components/Toast';
 import { Mail, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
@@ -39,8 +41,10 @@ export default function LoginPage() {
       });
       if (err) throw err;
       setResetSent(true);
+      toast.success('Password reset link sent to your email');
     } catch (err) {
       setError(err.message || 'Failed to send reset email');
+      toast.error('Failed to send reset email');
     } finally {
       setLoading(false);
     }

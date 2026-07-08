@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/components/Toast';
 import { MapPin, Video, Users, Clock, CheckCircle, CalendarPlus, CalendarX } from 'lucide-react';
 import { ListSkeleton } from '@/components/Skeletons';
 import EmptyState from '@/components/EmptyState';
 
 export default function EventsPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -77,10 +79,11 @@ export default function EventsPage() {
           setRsvpStatus({ ...rsvpStatus, [eventId]: prevStatus });
           throw err;
         }
+        toast.success('RSVP cancelled');
       } else {
         const event = events.find((e) => e.id === eventId);
         if (event?.start_date && new Date(event.start_date) < new Date()) {
-          setError('Cannot RSVP to a past event.');
+          toast.warning('Cannot RSVP to a past event.');
           return;
         }
         if (event?.max_attendees) {
@@ -91,7 +94,7 @@ export default function EventsPage() {
             .eq('attendance_status', 'going');
           if (countErr) throw countErr;
           if (count >= event.max_attendees) {
-            setError('This event is at full capacity.');
+            toast.warning('This event is at full capacity.');
             return;
           }
         }
@@ -108,9 +111,11 @@ export default function EventsPage() {
           setRsvpStatus({ ...rsvpStatus, [eventId]: prevStatus });
           throw err;
         }
+        toast.success('You are registered for this event!');
       }
     } catch (e) {
       setError(e.message || 'Failed to update RSVP');
+      toast.error('Failed to update RSVP');
     } finally {
       setRsvpLoading({ ...rsvpLoading, [eventId]: false });
     }

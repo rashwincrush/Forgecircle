@@ -4,9 +4,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { CardSkeleton } from '@/components/Skeletons';
 import EmptyState from '@/components/EmptyState';
+import { useToast } from '@/components/Toast';
 
 export default function MentorshipPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [mentors, setMentors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -60,15 +62,15 @@ export default function MentorshipPage() {
   const handleSubmitRequest = async () => {
     if (!user || !selectedMentor) return;
     if (!requestForm.message.trim() || requestForm.message.trim().length < 10) {
-      setError('Message must be at least 10 characters.');
+      toast.warning('Message must be at least 10 characters.');
       return;
     }
     if (requestForm.message.length > 2000) {
-      setError('Message must be under 2000 characters.');
+      toast.warning('Message must be under 2000 characters.');
       return;
     }
     if (requestForm.goals.length > 1000) {
-      setError('Goals must be under 1000 characters.');
+      toast.warning('Goals must be under 1000 characters.');
       return;
     }
     setSubmitting(true);
@@ -81,7 +83,7 @@ export default function MentorshipPage() {
         .maybeSingle();
       if (mentorErr) throw mentorErr;
       if (!mentor?.is_mentor || mentor?.mentor_status !== 'approved') {
-        setError('This mentor is no longer available for requests.');
+        toast.warning('This mentor is no longer available for requests.');
         return;
       }
       const { data: existing, err: checkErr } = await supabase
@@ -93,7 +95,7 @@ export default function MentorshipPage() {
         .maybeSingle();
       if (checkErr) throw checkErr;
       if (existing) {
-        setError(`You already have a ${existing.status} request with this mentor.`);
+        toast.warning(`You already have a ${existing.status} request with this mentor.`);
         return;
       }
       const { err } = await supabase
@@ -108,8 +110,10 @@ export default function MentorshipPage() {
       if (err) throw err;
       setSuccess(selectedMentor.id);
       handleCloseRequest();
+      toast.success('Mentorship request sent!');
     } catch (e) {
       setError(e.message || 'Failed to submit request');
+      toast.error('Failed to submit request');
     } finally {
       setSubmitting(false);
     }
