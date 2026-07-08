@@ -152,6 +152,8 @@ export default function JobsPage() {
         setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
         return;
       }
+      const prevApplied = appliedJobs[jobId];
+      setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
       const { err } = await supabase
         .from('job_applications')
         .insert({
@@ -160,8 +162,10 @@ export default function JobsPage() {
           status: 'pending',
           submitted_at: new Date().toISOString(),
         });
-      if (err) throw err;
-      setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
+      if (err) {
+        setAppliedJobs({ ...appliedJobs, [jobId]: prevApplied });
+        throw err;
+      }
       toast.success('Application submitted!');
     } catch (e) {
       setError(e.message || 'Failed to submit application');

@@ -98,6 +98,9 @@ export default function MentorshipPage() {
         toast.warning(`You already have a ${existing.status} request with this mentor.`);
         return;
       }
+      const prevSuccess = success;
+      setSuccess(selectedMentor.id);
+      handleCloseRequest();
       const { err } = await supabase
         .from('mentorship_requests')
         .insert({
@@ -107,9 +110,10 @@ export default function MentorshipPage() {
           message: requestForm.message.trim(),
           goals: requestForm.goals.trim(),
         });
-      if (err) throw err;
-      setSuccess(selectedMentor.id);
-      handleCloseRequest();
+      if (err) {
+        setSuccess(prevSuccess);
+        throw err;
+      }
       toast.success('Mentorship request sent!');
     } catch (e) {
       setError(e.message || 'Failed to submit request');
