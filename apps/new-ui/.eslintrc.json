@@ -21,7 +21,9 @@
     "no-unused-vars": "warn",
     "no-console": ["error", { "allow": ["warn", "error"] }],
     "react/prop-types": "off",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "react-hooks/set-state-in-effect": "off",
+    "react-hooks/static-components": "error"
   },
   "settings": {
     "react": {

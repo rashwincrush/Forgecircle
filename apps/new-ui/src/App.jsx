@@ -1,9 +1,16 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import AppLayout from '@/components/AppLayout';
 import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import DashboardPage from '@/pages/DashboardPage';
+import DirectoryPage from '@/pages/DirectoryPage';
+import EventsPage from '@/pages/EventsPage';
+import JobsPage from '@/pages/JobsPage';
+import MentorshipPage from '@/pages/MentorshipPage';
+import ProfilePage from '@/pages/ProfilePage';
+import SettingsPage from '@/pages/SettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +49,14 @@ function PublicRoute({ children }) {
   return children;
 }
 
+function ProtectedLayout({ children }) {
+  return (
+    <ProtectedRoute>
+      <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
+  );
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -54,14 +69,13 @@ function AppRoutes() {
           </PublicRoute>
         }
       />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/dashboard" element={<ProtectedLayout><DashboardPage /></ProtectedLayout>} />
+      <Route path="/directory" element={<ProtectedLayout><DirectoryPage /></ProtectedLayout>} />
+      <Route path="/events" element={<ProtectedLayout><EventsPage /></ProtectedLayout>} />
+      <Route path="/jobs" element={<ProtectedLayout><JobsPage /></ProtectedLayout>} />
+      <Route path="/mentorship" element={<ProtectedLayout><MentorshipPage /></ProtectedLayout>} />
+      <Route path="/profile" element={<ProtectedLayout><ProfilePage /></ProtectedLayout>} />
+      <Route path="/settings" element={<ProtectedLayout><SettingsPage /></ProtectedLayout>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

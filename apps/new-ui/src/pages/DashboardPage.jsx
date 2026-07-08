@@ -1,97 +1,77 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { LogOut, User, Mail, Shield } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User, Mail, Shield, Users, Calendar, Briefcase, GraduationCap, ArrowRight } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile } = useAuth();
+
+  const stats = [
+    { label: 'Profile', value: `${profile?.first_name || ''} ${profile?.last_name || ''}`, icon: User },
+    { label: 'Email', value: user?.email, icon: Mail },
+    { label: 'Role', value: (profile?.role || 'alumni'), icon: Shield, capitalize: true },
+  ];
+
+  const features = [
+    { to: '/directory', label: 'Directory', desc: 'Search alumni by name, year, or company', icon: Users },
+    { to: '/events', label: 'Events', desc: 'Discover and register for upcoming events', icon: Calendar },
+    { to: '/jobs', label: 'Jobs', desc: 'Browse exclusive job postings', icon: Briefcase },
+    { to: '/mentorship', label: 'Mentorship', desc: 'Find a mentor or become one', icon: GraduationCap },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-xl font-bold text-brand-900">ForgeCircle</h1>
-          <button
-            onClick={signOut}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+    <div>
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900">
+          Welcome, {profile?.first_name || user?.email?.split('@')[0] || 'Alumni'}
+        </h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Your alumni network at a glance
+        </p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100">
+                  <Icon className="h-5 w-5 text-brand-600" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{stat.label}</p>
+                  <p className={`text-xs text-gray-500 ${stat.capitalize ? 'capitalize' : ''}`}>
+                    {stat.value}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Feature cards */}
+      <h3 className="mt-10 mb-4 text-lg font-semibold text-gray-900">Quick Access</h3>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map(({ to, label, desc, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-brand-300 hover:shadow-md"
           >
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </button>
-        </div>
-      </header>
-
-      {/* Main content */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">
-            Welcome, {profile?.first_name || user?.email?.split('@')[0] || 'Alumni'}
-          </h2>
-          <p className="mt-1 text-sm text-gray-600">
-            This is the new ForgeCircle UI — built from scratch with Vite + Tailwind.
-          </p>
-        </div>
-
-        {/* Profile card */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100">
-                <User className="h-5 w-5 text-brand-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">Profile</p>
-                <p className="text-xs text-gray-500">
-                  {profile?.first_name} {profile?.last_name}
-                </p>
-              </div>
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50">
+              <Icon className="h-6 w-6 text-brand-600" />
             </div>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100">
-                <Mail className="h-5 w-5 text-brand-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">Email</p>
-                <p className="text-xs text-gray-500">{user?.email}</p>
-              </div>
+            <h4 className="font-semibold text-gray-900">{label}</h4>
+            <p className="mt-1 text-sm text-gray-500">{desc}</p>
+            <div className="mt-4 flex items-center gap-1 text-sm font-medium text-brand-600 transition group-hover:gap-2">
+              Explore
+              <ArrowRight className="h-4 w-4" />
             </div>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100">
-                <Shield className="h-5 w-5 text-brand-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">Role</p>
-                <p className="text-xs text-gray-500 capitalize">{profile?.role || 'alumni'}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Placeholder sections */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
-            <h3 className="text-lg font-semibold text-gray-700">Directory</h3>
-            <p className="mt-2 text-sm text-gray-500">Coming soon — alumni directory with new filters</p>
-          </div>
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
-            <h3 className="text-lg font-semibold text-gray-700">Events</h3>
-            <p className="mt-2 text-sm text-gray-500">Coming soon — event calendar with RSVP</p>
-          </div>
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
-            <h3 className="text-lg font-semibold text-gray-700">Jobs</h3>
-            <p className="mt-2 text-sm text-gray-500">Coming soon — job board with AI fit scores</p>
-          </div>
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
-            <h3 className="text-lg font-semibold text-gray-700">Mentorship</h3>
-            <p className="mt-2 text-sm text-gray-500">Coming soon — 1:1 mentorship matching</p>
-          </div>
-        </div>
-      </main>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
