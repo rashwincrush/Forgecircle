@@ -60,6 +60,7 @@ export default function EventsPage() {
   const handleRSVP = async (eventId) => {
     if (!user) return;
     setRsvpLoading({ ...rsvpLoading, [eventId]: true });
+    setError(null);
     try {
       const currentStatus = rsvpStatus[eventId];
       if (currentStatus === 'going') {
@@ -71,6 +72,19 @@ export default function EventsPage() {
         if (err) throw err;
         setRsvpStatus({ ...rsvpStatus, [eventId]: null });
       } else {
+        const event = events.find((e) => e.id === eventId);
+        if (event?.max_attendees) {
+          const { count, err: countErr } = await supabase
+            .from('event_rsvps')
+            .select('id', { count: 'exact', head: true })
+            .eq('event_id', eventId)
+            .eq('attendance_status', 'going');
+          if (countErr) throw countErr;
+          if (count >= event.max_attendees) {
+            setError('This event is at full capacity.');
+            return;
+          }
+        }
         const { err } = await supabase
           .from('event_rsvps')
           .upsert({

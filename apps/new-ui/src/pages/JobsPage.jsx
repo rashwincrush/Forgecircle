@@ -95,8 +95,33 @@ export default function JobsPage() {
 
   const handleApply = async (jobId) => {
     if (!user) return;
+    if (appliedJobs[jobId]) {
+      setError('You have already applied to this job.');
+      return;
+    }
     setActionLoading({ ...actionLoading, [`apply-${jobId}`]: true });
+    setError(null);
     try {
+      const job = jobs.find((j) => j.id === jobId);
+      if (job?.expires_at) {
+        const expiry = new Date(job.expires_at);
+        if (expiry < new Date()) {
+          setError('This job posting has expired.');
+          return;
+        }
+      }
+      const { data: existing, err: checkErr } = await supabase
+        .from('job_applications')
+        .select('id')
+        .eq('job_id', jobId)
+        .eq('applicant_id', user.id)
+        .maybeSingle();
+      if (checkErr) throw checkErr;
+      if (existing) {
+        setError('You have already applied to this job.');
+        setAppliedJobs({ ...appliedJobs, [jobId]: 'pending' });
+        return;
+      }
       const { err } = await supabase
         .from('job_applications')
         .insert({

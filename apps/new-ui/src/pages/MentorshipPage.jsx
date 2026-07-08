@@ -57,17 +57,41 @@ export default function MentorshipPage() {
 
   const handleSubmitRequest = async () => {
     if (!user || !selectedMentor) return;
+    if (!requestForm.message.trim() || requestForm.message.trim().length < 10) {
+      setError('Message must be at least 10 characters.');
+      return;
+    }
+    if (requestForm.message.length > 2000) {
+      setError('Message must be under 2000 characters.');
+      return;
+    }
+    if (requestForm.goals.length > 1000) {
+      setError('Goals must be under 1000 characters.');
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
+      const { data: existing, err: checkErr } = await supabase
+        .from('mentorship_requests')
+        .select('id, status')
+        .eq('mentee_id', user.id)
+        .eq('mentor_id', selectedMentor.id)
+        .in('status', ['pending', 'accepted'])
+        .maybeSingle();
+      if (checkErr) throw checkErr;
+      if (existing) {
+        setError(`You already have a ${existing.status} request with this mentor.`);
+        return;
+      }
       const { err } = await supabase
         .from('mentorship_requests')
         .insert({
           mentee_id: user.id,
           mentor_id: selectedMentor.id,
           status: 'pending',
-          message: requestForm.message,
-          goals: requestForm.goals,
+          message: requestForm.message.trim(),
+          goals: requestForm.goals.trim(),
         });
       if (err) throw err;
       setSuccess(selectedMentor.id);

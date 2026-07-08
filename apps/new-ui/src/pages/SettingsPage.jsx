@@ -165,7 +165,15 @@ export default function SettingsPage() {
               <h3 className="text-sm font-medium text-gray-900">Password</h3>
             </div>
             <button
-              onClick={() => supabase.auth.resetPasswordForEmail(user?.email)}
+              onClick={() => {
+                if (window.confirm(`Send a password reset link to ${user?.email}?`)) {
+                  supabase.auth.resetPasswordForEmail(user?.email, {
+                    redirectTo: `${window.location.origin}/login`,
+                  });
+                  setSuccess(true);
+                  setTimeout(() => setSuccess(false), 3000);
+                }
+              }}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
               Send Reset Link

@@ -54,6 +54,26 @@ export default function ProfilePage() {
     setError(null);
     setSuccess(false);
     try {
+      const urlFields = { linkedin_url: formData.linkedin_url, website_url: formData.website_url };
+      for (const [field, value] of Object.entries(urlFields)) {
+        if (value && value.trim()) {
+          try {
+            const parsed = new URL(value);
+            if (!['http:', 'https:'].includes(parsed.protocol)) {
+              throw new Error(`${field} must be http or https`);
+            }
+          } catch {
+            setError(`Invalid URL for ${field.replace('_', ' ')}. Must start with http:// or https://`);
+            setSaving(false);
+            return;
+          }
+        }
+      }
+      if (formData.bio && formData.bio.length > 5000) {
+        setError('Bio must be under 5000 characters.');
+        setSaving(false);
+        return;
+      }
       const { err } = await supabase
         .from('profiles')
         .update(formData)
