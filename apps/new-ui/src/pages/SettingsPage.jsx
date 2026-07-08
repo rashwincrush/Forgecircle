@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/components/Toast';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Bell, Shield, Mail, Lock } from 'lucide-react';
 
 export default function SettingsPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('notifications');
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
   const [prefs, setPrefs] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -174,23 +177,39 @@ export default function SettingsPage() {
               <h3 className="text-sm font-medium text-gray-900">Password</h3>
             </div>
             <button
-              onClick={async () => {
-                if (window.confirm(`Send a password reset link to ${user?.email}?`)) {
-                  const { err } = await supabase.auth.resetPasswordForEmail(user?.email, {
-                    redirectTo: `${window.location.origin}/login`,
-                  });
-                  if (err) {
-                    toast.error('Failed to send reset link');
-                  } else {
-                    toast.success('Password reset link sent to your email');
-                  }
-                }
-              }}
+              onClick={() => setResetDialogOpen(true)}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
               Send Reset Link
             </button>
           </div>
+
+          <ConfirmDialog
+            open={resetDialogOpen}
+            title="Send Password Reset Link"
+            message={`A password reset link will be sent to ${user?.email}. Continue?`}
+            confirmLabel="Send Link"
+            loading={resetLoading}
+            onConfirm={async () => {
+              setResetLoading(true);
+              try {
+                const { err } = await supabase.auth.resetPasswordForEmail(user?.email, {
+                  redirectTo: `${window.location.origin}/login`,
+                });
+                if (err) {
+                  toast.error('Failed to send reset link');
+                } else {
+                  toast.success('Password reset link sent to your email');
+                }
+              } catch {
+                toast.error('Failed to send reset link');
+              } finally {
+                setResetLoading(false);
+                setResetDialogOpen(false);
+              }
+            }}
+            onCancel={() => setResetDialogOpen(false)}
+          />
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-3">
