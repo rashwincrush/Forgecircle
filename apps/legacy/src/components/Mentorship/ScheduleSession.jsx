@@ -20,7 +20,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { scheduleMentorshipSession, checkSchedulingConflicts } from '../../api/mentorshipApi';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import logger from '../../utils/logger';
 import { sendMentorshipSessionScheduledEmail } from '../../utils/emailService';
 
@@ -45,8 +45,7 @@ const DURATION_OPTIONS = [
 
 const ScheduleSession = ({ open, onClose, mentorshipRequest, onSuccess }) => {
   const { user } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
+  const mentorshipSchedulingEnabled = useFeatureFlag('mentorship_scheduling');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(null);

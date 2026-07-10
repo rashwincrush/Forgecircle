@@ -2,13 +2,13 @@
 
 An alumni networking, job matching, and mentorship platform built with React, Supabase, and PostgreSQL.
 
-**Overall Completion:** 72% (Production-Ready Core: 90%, Advanced Features: 38%)
+**Overall Completion:** 82% (Production-Ready Core: 95%, Advanced Features: 55%)
 
 ## Overview
 
 ForgeCircle Alumni Standalone is a comprehensive platform designed to connect students, alumni, employers, and mentors within educational institutions. It provides tools for job searching, mentorship programs, community groups, events, and professional networking.
 
-**Current Status:** Core platform features are production-ready. Advanced features and provider integrations are in development or require configuration.
+**Current Status:** Core platform features are production-ready. Offer letter candidate UI, analytics real-data wiring, GDPR/DPDP Privacy Center, and mentorship advanced features (session history, goals, notes) are implemented. Remaining gaps: email provider configuration, Google OAuth, AI (Groq) key, custom report builder, multi-tenant architecture.
 
 ## FADOS V4 — Persona-Based AI Execution System
 
@@ -85,7 +85,7 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 - Email/password registration and login
 - Profile creation with approval workflow
 - Profile editing (degrees, achievements, social links)
-- Role-based access control (alumni, student, employer, admin, super_admin)
+- Role-based access control (alumni, student, employer, admin, super_admin, placement_officer)
 - User blocking enforcement
 - Account approval workflow for students
 
@@ -94,7 +94,7 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 - Job application submission with resume upload
 - Application management for employers (view, filter, sort, status changes)
 - Bulk status updates for applications
-- Offer letter upload for employers
+- Offer letter upload for employers + candidate view/accept/decline UI
 - Job alert creation (email delivery requires provider configuration)
 
 **Mentorship Module**
@@ -102,6 +102,9 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 - Mentorship request system
 - Request acceptance/rejection workflow
 - Video session scheduling UI (Google Calendar integration requires configuration)
+- Session history with notes, goals, and feedback ratings
+- Mentorship calendar view
+- AI mentor matching
 
 **Events Module**
 - Event creation with details, location, capacity
@@ -124,7 +127,13 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 - User management (view, approve, block, delete)
 - Job approval workflow
 - Event approval workflow
-- Basic analytics dashboard (some metrics use sample data)
+- Analytics dashboard with real RPC-driven metrics (users, jobs, events, mentorship, news)
+- Email template manager with editor
+- Payment verification, campaign review, alumni giving verification
+- Support ticket queue
+- Placement admin: companies, drives, eligibility, applicants, interviews, offers, reports
+- Admin narrative (AI-generated dashboard briefing)
+- Breach workflow, outcome evidence center
 
 **Notifications Module**
 - In-app notifications (real-time via Supabase)
@@ -134,7 +143,9 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 **Data Management**
 - CSV import/export functionality
 - Activity logging and audit trail
-- Data export request (backend complete, UI in development)
+- Data export and deletion via Privacy Center (GDPR/DPDP)
+- Cookie consent management with audit trail
+- Data subject request workflow (access, correction, deletion, portability, restriction, objection)
 
 ### ⚙️ Configuration-Required Features
 
@@ -147,32 +158,22 @@ The following features require external provider configuration to function:
 - **Google Meet Links** - Requires Google Meet API OAuth credentials
 - **AI Job Suggestions** - Requires Groq API key configuration
 
-### 🚧 In Development
-
-**Offer Letters**
-- Backend: Complete (storage, RPCs, RLS policies)
-- Frontend: Upload modal complete
-- Missing: Candidate view/accept/decline UI
+### 🚧 In Development / Partial
 
 **Email Templates**
 - Backend: Complete (templates table, queue, RPCs)
-- Frontend: Admin UI for template management in development
+- Frontend: Admin UI (EmailTemplateManager + EmailTemplateEditor) implemented
+- Missing: Template approval workflow UI
 
 **Analytics Dashboard**
-- Backend: RPCs exist for user/job analytics
-- Frontend: Dashboard exists but uses mock data
-- Missing: Real-time metrics, custom reports
+- Backend: RPCs exist for user/job/event/mentorship/news analytics
+- Frontend: Dashboard uses real RPC-driven metrics (no mock data)
+- Missing: Custom report builder, real-time streaming metrics
 
 **GDPR/DPDP Compliance**
-- Backend: Data export RPC exists
-- Frontend: User-facing data export UI in development
-- Missing: Data deletion workflow, consent management, retention policies
-
-**Mentorship Advanced Features**
-- Session history calendar
-- Progress tracking
-- Goals tracking
-- Session notes
+- Backend: Data export RPC, deletion RPC, consent audit, sub-processors, retention policies
+- Frontend: Privacy Center with data subject requests, deletion, export, cookie consent history
+- Missing: Automated retention policy enforcement, consent management dashboard for admins
 
 ### 📋 Planned Features
 

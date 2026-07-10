@@ -40,6 +40,15 @@
       "rules": {
         "no-console": "off"
       }
+    },
+    {
+      "files": [
+        "scripts/**/*.ts",
+        "scripts/**/*.js"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
     }
   ]
 }

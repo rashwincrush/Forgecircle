@@ -19,10 +19,10 @@ import {
   useEventPaymentInfo,
   useMyEventPaymentRecord,
   useSubmitEventPayment,
-  useFeatureFlags,
   paymentStatusLabels,
   paymentStatusColors,
 } from '../../hooks/usePayments';
+import { useFeatureFlagChecker } from '../../hooks/useFeatureFlag';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { captureException } from '../../utils/sentry';
@@ -104,9 +104,9 @@ const EventDetail = () => {
   const { data: paymentInfo } = useEventPaymentInfo(id);
   const { data: myPaymentRecord, refetch: refetchMyPayment } = useMyEventPaymentRecord(id);
   const submitPaymentMutation = useSubmitEventPayment();
-  const { data: featureFlags } = useFeatureFlags();
-  const mockPaymentsEnabled = !!(featureFlags?.mock_payments_enabled || featureFlags?.payments_mock_mode_enabled);
-  const hubEnabled = !!featureFlags?.alumni_giving_enabled;
+  const isEnabled = useFeatureFlagChecker();
+  const mockPaymentsEnabled = isEnabled('mock_payments_enabled') || isEnabled('payments_mock_mode_enabled');
+  const hubEnabled = isEnabled('alumni_giving_enabled');
   const { data: hubItems } = useAlumniGivingItemsForEntity('event', id);
   const hasHubItem = hubEnabled && (hubItems || []).length > 0;
 

@@ -54,7 +54,7 @@ export default function AdminReferralImpactPage() {
     return (
       <PlacementFeatureGate>
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
         </div>
       </PlacementFeatureGate>
     );
@@ -79,7 +79,7 @@ export default function AdminReferralImpactPage() {
             { label: 'Hired', value: stats.hired },
           ].map((s) => (
             <div key={s.label} className="bg-white rounded-lg shadow p-4 text-center">
-              <div className="text-2xl font-bold text-indigo-600">{s.value}</div>
+              <div className="text-2xl font-bold text-ocean-600">{s.value}</div>
               <div className="text-sm text-gray-500">{s.label}</div>
             </div>
           ))}
@@ -92,19 +92,19 @@ export default function AdminReferralImpactPage() {
             placeholder="Filter by alumni name..."
             value={filters.alumniName}
             onChange={(e) => setFilters((p) => ({ ...p, alumniName: e.target.value }))}
-            className="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            className="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
           />
           <input
             type="text"
             placeholder="Filter by job title..."
             value={filters.jobTitle}
             onChange={(e) => setFilters((p) => ({ ...p, jobTitle: e.target.value }))}
-            className="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            className="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
           />
           <select
             value={filters.outcome}
             onChange={(e) => setFilters((p) => ({ ...p, outcome: e.target.value }))}
-            className="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            className="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
           >
             <option value="all">All Outcomes</option>
             <option value="pending">Pending</option>

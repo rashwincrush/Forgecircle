@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
-import { useFeatureFlags } from '../../hooks/usePayments.js';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
 import clsx from 'clsx';
 import MobileTabSheet from '../common/MobileTabSheet';
 
@@ -14,8 +14,7 @@ export default function MentorshipTabs() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
+  const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
 
   const tabParam = searchParams.get('tab');
 
@@ -32,6 +31,9 @@ export default function MentorshipTabs() {
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
         { key: 'mentee', label: 'My Mentors', icon: '👥' },
         { key: 'requests', label: 'My Requests', icon: '📨', sub: 'sent' },
+        { key: 'plans', label: 'Plans', icon: '📋' },
+        { key: 'appointments', label: 'Appointments', icon: '📅' },
+        { key: 'programs', label: 'Programs', icon: '🎯' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }
@@ -42,6 +44,9 @@ export default function MentorshipTabs() {
       const mentorTabs = [
         { key: 'mentor', label: 'My Mentees', icon: '🎓' },
         { key: 'requests', label: 'Requests', icon: '📨', sub: 'received' },
+        { key: 'plans', label: 'Plans', icon: '📋' },
+        { key: 'appointments', label: 'Appointments', icon: '📅' },
+        { key: 'programs', label: 'Programs', icon: '🎯' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       ];
 
@@ -61,7 +66,8 @@ export default function MentorshipTabs() {
     // Pending or rejected mentor applicant — settings/status only
     else if (hasMentorProfile) {
       allTabs.push(
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
+        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' },
+        { key: 'programs', label: 'Programs', icon: '🎯' }
       );
     }
 
@@ -69,6 +75,7 @@ export default function MentorshipTabs() {
     else {
       allTabs.push(
         { key: 'find', label: 'Find Mentors', icon: '🔍' },
+        { key: 'programs', label: 'Programs', icon: '🎯' },
         { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
       );
     }

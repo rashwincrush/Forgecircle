@@ -1,0 +1,82 @@
+{
+  "main": {
+    "width": 1192,
+    "height": 3067,
+    "padding": "28px 32px",
+    "margin": "0px",
+    "borderRadius": "0px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+  },
+  "header": {
+    "width": 1064,
+    "height": 102,
+    "padding": "0px",
+    "margin": "0px",
+    "borderRadius": "0px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+  },
+  "metricCards": {
+    "width": 1064,
+    "height": 118,
+    "padding": "0px",
+    "margin": "24px 0px 0px",
+    "borderRadius": "0px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+  },
+  "filterPanel": {
+    "width": 256,
+    "height": 908,
+    "padding": "0px",
+    "margin": "0px",
+    "borderRadius": "20px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+  },
+  "searchInput": {
+    "width": 784,
+    "height": 46,
+    "padding": "12px 40px 12px 44px",
+    "margin": "0px",
+    "borderRadius": "20px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "20px"
+  },
+  "card": {
+    "width": 248,
+    "height": 456,
+    "padding": "0px",
+    "margin": "0px",
+    "borderRadius": "24px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px"
+  },
+  "cardStatePill": {
+    "width": 122,
+    "height": 28,
+    "padding": "6px 12px",
+    "margin": "0px",
+    "borderRadius": "9999px",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "lineHeight": "16px"
+  },
+  "resultCount": {
+    "width": 16,
+    "height": 17,
+    "padding": "0px",
+    "margin": "0px",
+    "borderRadius": "0px",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "lineHeight": "20px"
+  }
+}

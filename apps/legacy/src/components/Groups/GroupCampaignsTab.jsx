@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlagChecker } from '../../hooks/useFeatureFlag';
 import {
   useGroupCampaigns,
   useCreateCampaign,
@@ -27,11 +27,11 @@ import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { data: featureFlags } = useFeatureFlags();
-  const campaignsEnabled = !!featureFlags?.group_campaigns_enabled;
+  const isEnabled = useFeatureFlagChecker();
+  const campaignsEnabled = isEnabled('group_campaigns_enabled');
 
   const { data: campaigns, isLoading } = useGroupCampaigns(groupId);
-  const hubEnabled = !!featureFlags?.alumni_giving_enabled;
+  const hubEnabled = isEnabled('alumni_giving_enabled');
   const { data: hubItems } = useAlumniGivingItemsForEntity('group', groupId);
 
   const campaignHubMap = React.useMemo(() => {

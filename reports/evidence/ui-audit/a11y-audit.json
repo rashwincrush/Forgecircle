@@ -1,0 +1,15 @@
+[
+  {
+    "type": "missing-alt",
+    "tag": "img",
+    "src": "https://sjksibkuxvduuuvakwqx.supabase.co/storage/v1/object/public/avatars/990988"
+  },
+  {
+    "type": "potential-low-contrast",
+    "count": 0
+  },
+  {
+    "type": "elements-without-explicit-focus-style",
+    "count": 80
+  }
+]

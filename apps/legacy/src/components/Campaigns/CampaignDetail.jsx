@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   useCampaign,
@@ -34,8 +33,7 @@ export default function CampaignDetail() {
   const { groupId, campaignId } = useParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const campaignsEnabled = !!featureFlags?.group_campaigns_enabled;
+  const campaignsEnabled = useFeatureFlag('group_campaigns_enabled');
 
   const { data: campaign, isLoading: campaignLoading } = useCampaign(campaignId);
   const { data: stats } = useCampaignStats(campaignId);

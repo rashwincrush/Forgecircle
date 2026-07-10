@@ -1,8 +1,16 @@
 /* ==========================================================================
-   ForgeCircle Brand Design Tokens — LOCKED
-   Source of truth: Alumni Directory reference screens
+   ForgeCircle Brand Design Tokens — LOCKED v2
+   Approved: 2026-07-09 by Ashwin
+   Source of truth: Penpot template + Design Studio mockup (Teal & Amber)
    Do NOT override these without explicit brand approval.
    ==========================================================================
+
+   LOCKED PALETTE:
+   - Primary: Teal #0d9488
+   - Accent: Amber #f59e0b
+   - Sidebar: Navy #111b2e
+   - Font: Inter
+   - Radii: Penpot-matched (30px container, 16px cards, 10px buttons)
 
    Usage in components:
    import '../styles/brand-tokens.css';  // already imported globally via App.js
@@ -14,50 +22,79 @@
    ========================================================================== */
 
 :root {
-  /* ─── Base Colors ─── */
-  --fc-bg: #F6F8FC;                /* app/page background */
+  /* ─── Base Colors (Penpot-matched) ─── */
+  --fc-bg: #F3F6FB;                /* app/page background */
   --fc-surface: #FFFFFF;           /* main card background */
-  --fc-surface-soft: #F8FAFD;      /* soft surface / elevated panel */
-  --fc-border: #D9E0EA;            /* standard border */
+  --fc-surface-soft: #F8FBFF;      /* soft surface / elevated panel */
+  --fc-border: #E2E8F0;            /* standard border */
+  --fc-border-soft: #F1F5F9;       /* light border */
+  --fc-border-strong: #CBD5E1;     /* strong border */
   --fc-divider: #E8EDF4;           /* light divider */
 
-  /* ─── Text Colors ─── */
-  --fc-text-heading: #0A1022;      /* primary heading */
-  --fc-text-body: #445066;         /* body text */
-  --fc-text-muted: #66748F;        /* muted/secondary */
-  --fc-text-light: #8A97AB;        /* very light helper */
+  /* ─── Text Colors (Penpot-matched) ─── */
+  --fc-text-heading: #102A43;      /* primary heading */
+  --fc-text-body: #486581;         /* body text */
+  --fc-text-muted: #829AB1;        /* muted/secondary */
+  --fc-text-light: #B8C7D9;        /* very light helper */
 
-  /* ─── Brand: Ocean Blue (Primary) ─── */
-  --fc-primary: #4165E1;           /* primary ocean blue */
-  --fc-primary-hover: #3559D8;     /* deeper blue on hover */
-  --fc-primary-soft: #EEF3FF;      /* soft blue background */
-  --fc-primary-text: #2E4FB8;      /* blue text on light pills */
+  /* ─── Brand: Teal (Primary) ─── */
+  --fc-primary: #0D9488;           /* primary teal */
+  --fc-primary-hover: #0F766E;     /* deeper teal on hover */
+  --fc-primary-soft: #CCFBF1;      /* soft teal background */
+  --fc-primary-text: #115E59;      /* teal text on light pills */
 
-  /* ─── Accent: Teal ─── */
-  --fc-accent-teal: #55B5A6;       /* highlight / recent activity */
-  --fc-accent-teal-dark: #172A34;  /* dark teal surface */
+  /* ─── Accent: Amber ─── */
+  --fc-accent: #F59E0B;            /* highlight / pending / attention */
+  --fc-accent-soft: #FEF3C7;       /* soft amber background */
+  --fc-accent-text: #92400E;       /* amber text on light pills */
+
+  /* ─── Status Colors ─── */
+  --fc-success: #16A34A;           /* success / approved */
+  --fc-success-soft: #DCFCE7;      /* soft success background */
+  --fc-success-text: #166534;      /* success text */
+  --fc-error: #DC2626;             /* error / rejected */
+  --fc-error-soft: #FEE2E2;        /* soft error background */
+  --fc-error-text: #991B1B;        /* error text */
+
+  /* ─── Sidebar (Navy) ─── */
+  --fc-sidebar: #111B2E;           /* sidebar background */
+  --fc-sidebar-hover: #1B2840;     /* sidebar hover state */
+  --fc-sidebar-text: #9FB3C8;      /* sidebar text */
+  --fc-sidebar-text-active: #FFFFFF; /* active nav item text */
 
   /* ─── Supporting Accents ─── */
   --fc-purple: #883AE2;            /* purple avatar / pill option */
-  --fc-green: #459B6E;             /* green avatar option */
+  --fc-purple-soft: #EDE9FE;       /* soft purple background */
+  --fc-purple-text: #5B21B6;       /* purple text */
+  --fc-blue: #2563EB;              /* blue accent for info */
+  --fc-blue-soft: #DBEAFE;         /* soft blue background */
+  --fc-blue-text: #1E40AF;         /* blue text */
+  --fc-green: #16A34A;             /* green (alias of success) */
   --fc-lavender-bg: #EEF0FF;       /* soft lavender pill background */
   --fc-gray-pill: #F1F4F8;         /* soft gray pill background */
 
-  /* ─── Radius System ─── */
-  --fc-radius-card: 28px;          /* large cards / panels */
-  --fc-radius-input: 22px;         /* search bars / large inputs */
-  --fc-radius-button: 20px;        /* buttons */
+  /* ─── Radius System (Penpot-matched) ─── */
+  --fc-radius-container: 30px;     /* outer app container */
+  --fc-radius-sidebar: 30px;       /* curved sidebar */
+  --fc-radius-card: 16px;          /* standard cards */
+  --fc-radius-card-lg: 22px;       /* large cards / panels */
+  --fc-radius-card-sm: 12px;       /* small cards */
+  --fc-radius-input: 12px;         /* search bars / inputs */
+  --fc-radius-button: 10px;        /* buttons */
+  --fc-radius-inner: 10px;         /* inner elements (rows, chart areas) */
   --fc-radius-pill: 9999px;        /* pills / chips */
-  --fc-radius-avatar: 50%;         /* avatar circles */
-  --fc-radius-small: 20px;         /* small cards */
+  --fc-radius-avatar: 8px;         /* rounded-square avatars */
+  --fc-radius-small: 8px;          /* small elements */
 
   /* ─── Shadow System ─── */
-  --fc-shadow-card: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --fc-shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --fc-shadow-button: 0 6px 14px rgba(65, 101, 225, 0.18);
+  --fc-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --fc-shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --fc-shadow-hover: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --fc-shadow-button: 0 2px 8px rgba(13, 148, 136, 0.15);
+  --fc-shadow-container: 0 4px 24px rgba(15, 23, 42, 0.06);
 
   /* ─── Typography ─── */
-  --fc-font-family: 'Inter', -apple-system, 'system-ui', 'Segoe UI', Roboto, sans-serif;
+  --fc-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --fc-font-weight-heading: 700;
   --fc-font-weight-body: 400;
   --fc-font-weight-medium: 500;
@@ -65,10 +102,24 @@
   --fc-tracking-label: 0.08em;     /* uppercase labels */
   --fc-tracking-tight: -0.02em;    /* large titles */
 
-  /* ─── Avatar Colors (fallback initials) ─── */
-  --fc-avatar-primary: #459B6E;    /* green avatar (default) */
-  --fc-avatar-purple: #883AE2;     /* purple avatar option */
-  --fc-avatar-blue: #4165E1;       /* blue avatar option */
+  /* ─── Avatar Colors (role-coded) ─── */
+  --fc-avatar-teal: #CCFBF1;       /* teal avatar background */
+  --fc-avatar-teal-text: #115E59;  /* teal avatar text */
+  --fc-avatar-amber: #FEF3C7;      /* amber avatar background */
+  --fc-avatar-amber-text: #92400E; /* amber avatar text */
+  --fc-avatar-blue: #DBEAFE;       /* blue avatar background */
+  --fc-avatar-blue-text: #1E40AF;  /* blue avatar text */
+  --fc-avatar-purple: #EDE9FE;     /* purple avatar background */
+  --fc-avatar-purple-text: #5B21B6;/* purple avatar text */
+  --fc-avatar-green: #DCFCE7;      /* green avatar background */
+  --fc-avatar-green-text: #166534; /* green avatar text */
+
+  /* ─── Legacy Aliases (backward compatibility) ─── */
+  --fc-accent-teal: #0D9488;       /* alias: accent-teal → primary */
+  --fc-accent-teal-dark: #111B2E;  /* alias: accent-teal-dark → sidebar */
+  --fc-avatar-primary: #459B6E;    /* legacy green avatar (kept for compat) */
+  --fc-avatar-purple-legacy: #883AE2;
+  --fc-avatar-blue-legacy: #4165E1;
 }
 
 /* ==========================================================================
@@ -103,6 +154,8 @@
   border-radius: var(--fc-radius-button);
   box-shadow: var(--fc-shadow-button);
   font-weight: var(--fc-font-weight-semibold);
+  font-size: 13px;
+  padding: 8px 16px;
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease;
 }
@@ -125,6 +178,8 @@
   border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius-button);
   font-weight: var(--fc-font-weight-semibold);
+  font-size: 13px;
+  padding: 8px 16px;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -150,8 +205,8 @@
 
 /* Pill variants */
 .fc-pill-blue {
-  background: var(--fc-primary-soft);
-  color: var(--fc-primary-text);
+  background: var(--fc-blue-soft);
+  color: var(--fc-blue-text);
 }
 .fc-pill-gray {
   background: var(--fc-gray-pill);
@@ -162,8 +217,20 @@
   color: var(--fc-primary-text);
 }
 .fc-pill-teal {
-  background: rgba(85, 181, 166, 0.12);
-  color: #3D8B7E;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
+}
+.fc-pill-amber {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-text);
+}
+.fc-pill-success {
+  background: var(--fc-success-soft);
+  color: var(--fc-success-text);
+}
+.fc-pill-error {
+  background: var(--fc-error-soft);
+  color: var(--fc-error-text);
 }
 
 /* Uppercase label */
@@ -205,7 +272,7 @@
 .fc-search:focus {
   outline: none;
   border-color: var(--fc-primary);
-  box-shadow: 0 0 0 3px rgba(65, 101, 225, 0.12);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
 }
 .fc-search::placeholder {
   color: var(--fc-text-light);
@@ -217,10 +284,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
   font-weight: var(--fc-font-weight-heading);
   line-height: 1;
   flex-shrink: 0;
+  font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
 /* Divider */

@@ -43,11 +43,39 @@ jobs:
         run: npx eslint src --ext .js,.jsx,.ts,.tsx --rule '{"no-eval": "error", "no-implied-eval": "error"}' --quiet
         continue-on-error: true
 
+  # ─── Job 1b: Feature Manifest Validation ────────────────────────────────────
+  features-validate:
+    name: Feature Manifest Validation
+    runs-on: ubuntu-latest
+    needs: lint
+    defaults:
+      run:
+        working-directory: apps/legacy
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate feature manifests
+        run: pnpm features:validate
+
   # ─── Job 2: Build ─────────────────────────────────────────────────────────
   build:
     name: Production Build
     runs-on: ubuntu-latest
-    needs: lint
+    needs: [lint, features-validate]
     defaults:
       run:
         working-directory: apps/legacy

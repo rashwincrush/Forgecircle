@@ -19,6 +19,7 @@ jest.mock(
 
 jest.mock('../../../../hooks/usePayments', () => ({
   useFeatureFlags: () => ({ data: { mentorship_enabled: true }, isLoading: false }),
+  useEntitledFeatures: () => ({ data: {}, isLoading: false, error: null }),
 }));
 
 jest.mock('../../../../utils/supabase', () => ({

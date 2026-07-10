@@ -19,6 +19,7 @@ jest.mock('../../../contexts/AuthContext', () => ({
 
 jest.mock('../../../hooks/usePayments', () => ({
   useFeatureFlags: () => ({ isEnabled: () => true }),
+  useEntitledFeatures: () => ({ data: {}, isLoading: false, error: null }),
 }));
 
 jest.mock('../../../utils/supabase', () => ({

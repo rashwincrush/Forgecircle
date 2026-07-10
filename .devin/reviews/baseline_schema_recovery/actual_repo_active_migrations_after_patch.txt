@@ -1,2 +1,0 @@
-supabase/migrations/20241207_000000_baseline_schema.sql
-supabase/migrations/20260623_gdpr_dpdp_privacy_foundation.sql

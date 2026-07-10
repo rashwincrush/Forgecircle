@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
-import { useFeatureFlags } from '../../../hooks/usePayments';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { fetchMenteeRequests, fetchMentorRequests } from '../../../lib/queries/mentorship';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
 import { respondToMentorshipRequest, cancelMentorshipRequest } from '../../../api/mentorshipApi';
@@ -19,8 +19,7 @@ import { RequestCardSkeleton } from '../MentorshipSkeleton';
  */
 export default function RequestsPanel({ sub, highlightRequestId }) {
   const { user } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
+  const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSub, setActiveSub] = useState(sub === 'received' ? 'received' : 'sent');
   const isSent = activeSub === 'sent';

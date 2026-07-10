@@ -35,6 +35,7 @@ Also reference:
 8. **Run available lint/build/tests after edits.**
 9. **Produce rollback notes and a handoff packet for major work.**
 10. **Ignore old prompt workflows unless explicitly requested by the user.**
+11. **LOCKED PENPOT TEMPLATE:** Do not modify the Employer Dashboard Map template in Penpot (File ID: `62c64f36-5474-816c-8008-4966822ac04c`, Page ID: `f64b61a4-508e-8005-8008-4a17144ab354`). This template with the teal/green sidebar design (`#111b2e` sidebar background) is the approved design system foundation. Use it as reference only. Do not create, modify, or delete any elements in this specific Penpot file/page even if requested.
 
 ---
 
@@ -161,7 +162,7 @@ cd apps/legacy && npx playwright test --config playwright.ci.config.ts
 All SQL migrations follow this exact sequence to prevent drift between migration files and the live Supabase project:
 
 1. **Create** the migration file in `supabase/migrations/YYYYMMDD_HHMMSS_name.sql`
-2. **Push** to Supabase via `forgecircle_supabase_admin_write.apply_migration` MCP
+2. **Push** to Supabase via the project's Supabase MCP `apply_migration` tool
 3. **Verify** the change applied via `execute_sql` or `get_advisors`
 4. **Archive** the migration file by moving it to `supabase/migrations_legacy_archived/`
 5. Also archive any corresponding rollback file

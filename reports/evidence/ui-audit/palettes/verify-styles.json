@@ -1,0 +1,57 @@
+{
+  "indigo-clean": {
+    "cssVarPrimary": "#4F46E5",
+    "cssVarBg": "#F9FAFB",
+    "cardBorder": "rgb(229, 231, 235)",
+    "cardBg": "rgb(255, 255, 255)",
+    "statePillBg": "rgb(238, 242, 255)",
+    "statePillColor": "rgb(55, 48, 163)",
+    "connectBtnBg": "rgb(79, 70, 229)",
+    "connectBtnColor": "rgb(255, 255, 255)",
+    "accentBarBg": "rgb(79, 70, 229)"
+  },
+  "ocean-blue": {
+    "cssVarPrimary": "#2563EB",
+    "cssVarBg": "#F8FAFC",
+    "cardBorder": "rgb(226, 232, 240)",
+    "cardBg": "rgb(255, 255, 255)",
+    "statePillBg": "rgb(239, 246, 255)",
+    "statePillColor": "rgb(30, 64, 175)",
+    "connectBtnBg": "rgb(37, 99, 235)",
+    "connectBtnColor": "rgb(255, 255, 255)",
+    "accentBarBg": "rgb(37, 99, 235)"
+  },
+  "teal-fresh": {
+    "cssVarPrimary": "#0D9488",
+    "cssVarBg": "#FAFAF9",
+    "cardBorder": "rgb(231, 229, 228)",
+    "cardBg": "rgb(255, 255, 255)",
+    "statePillBg": "rgb(240, 253, 250)",
+    "statePillColor": "rgb(17, 94, 89)",
+    "connectBtnBg": "rgb(13, 148, 136)",
+    "connectBtnColor": "rgb(255, 255, 255)",
+    "accentBarBg": "rgb(13, 148, 136)"
+  },
+  "violet-warm": {
+    "cssVarPrimary": "#7C3AED",
+    "cssVarBg": "#FAFAF9",
+    "cardBorder": "rgb(231, 229, 228)",
+    "cardBg": "rgb(255, 255, 255)",
+    "statePillBg": "rgb(245, 243, 255)",
+    "statePillColor": "rgb(91, 33, 182)",
+    "connectBtnBg": "rgb(124, 58, 237)",
+    "connectBtnColor": "rgb(255, 255, 255)",
+    "accentBarBg": "rgb(124, 58, 237)"
+  },
+  "emerald-bold": {
+    "cssVarPrimary": "#059669",
+    "cssVarBg": "#F9FAFB",
+    "cardBorder": "rgb(229, 231, 235)",
+    "cardBg": "rgb(255, 255, 255)",
+    "statePillBg": "rgb(236, 253, 245)",
+    "statePillColor": "rgb(6, 95, 70)",
+    "connectBtnBg": "rgb(5, 150, 105)",
+    "connectBtnColor": "rgb(255, 255, 255)",
+    "accentBarBg": "rgb(5, 150, 105)"
+  }
+}

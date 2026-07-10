@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../../contexts/AuthContext';
-import { useFeatureFlags } from '../../../hooks/usePayments';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { supabase } from '../../../utils/supabase';
 import MentorshipRelationshipCard from '../cards/MentorshipRelationshipCard';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
@@ -13,8 +13,7 @@ import { EmptyState } from '../../shared/ListStates';
  */
 export default function MyMenteesPanel({ highlightRelationshipId }) {
   const { user } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
+  const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
   const highlightRef = useRef(null);
 
   // Fetch relationships where user is mentor

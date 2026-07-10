@@ -1,0 +1,85 @@
+{
+  "cards": [],
+  "buttons": [
+    {
+      "text": "AP",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(17, 24, 39)",
+      "borderRadius": "9999px",
+      "padding": "0px",
+      "fontSize": "16px",
+      "fontWeight": "400"
+    },
+    {
+      "text": "Connect",
+      "bg": "rgb(14, 165, 233)",
+      "color": "rgb(255, 255, 255)",
+      "borderRadius": "12px",
+      "padding": "10px 16px",
+      "fontSize": "14px",
+      "fontWeight": "600"
+    }
+  ],
+  "coloredElements": [
+    {
+      "tag": "div",
+      "class": "w-24 h-24 rounded-full relative inline-flex items-center jus",
+      "bg": "rgb(248, 250, 252)",
+      "text": "AP"
+    },
+    {
+      "tag": "span",
+      "class": "inline-flex items-center gap-1 rounded-full border border-sl",
+      "bg": "rgb(241, 245, 249)",
+      "text": "B.E."
+    },
+    {
+      "tag": "span",
+      "class": "inline-flex items-center gap-1 rounded-full border border-sl",
+      "bg": "rgb(241, 245, 249)",
+      "text": "Marine Engineering"
+    },
+    {
+      "tag": "span",
+      "class": "inline-flex items-center gap-1 rounded-full border border-sl",
+      "bg": "rgb(241, 245, 249)",
+      "text": "Year of completion 2016"
+    },
+    {
+      "tag": "span",
+      "class": "inline-flex items-center gap-1 rounded-full border border-sl",
+      "bg": "rgb(241, 245, 249)",
+      "text": "Mumbai, India"
+    },
+    {
+      "tag": "button",
+      "class": "\n  inline-flex items-center justify-center gap-2 tap-target\n",
+      "bg": "rgb(14, 165, 233)",
+      "text": "Connect"
+    },
+    {
+      "tag": "div",
+      "class": "w-10 h-10 bg-slate-100 ring-1 ring-slate-200 rounded-lg flex",
+      "bg": "rgb(241, 245, 249)",
+      "text": ""
+    }
+  ],
+  "colorPalette": [
+    "rgb(100, 116, 139)",
+    "rgb(107, 114, 128)",
+    "rgb(14, 165, 233)",
+    "rgb(15, 23, 42)",
+    "rgb(17, 24, 39)",
+    "rgb(2, 114, 168)",
+    "rgb(203, 213, 225)",
+    "rgb(226, 232, 240)",
+    "rgb(229, 231, 235)",
+    "rgb(241, 245, 249)",
+    "rgb(248, 250, 252)",
+    "rgb(255, 255, 255)",
+    "rgb(3, 105, 161)",
+    "rgb(51, 65, 85)",
+    "rgb(71, 85, 105)",
+    "rgba(255, 255, 255, 0.8)"
+  ]
+}

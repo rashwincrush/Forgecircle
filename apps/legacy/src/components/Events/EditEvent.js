@@ -18,7 +18,7 @@ import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/p
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { captureException } from '../../utils/sentry';
 
 const EditEvent = () => {
@@ -26,8 +26,7 @@ const EditEvent = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, hasPermission, profile } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const eventPaymentsEnabled = !!featureFlags?.event_payments_enabled;
+  const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const { data: linkedGivingItems } = useAlumniGivingItemsForEntity('event', id);
   const hasLinkedGivingItem = linkedGivingItems && linkedGivingItems.length > 0;
   const [isSubmitting, setIsSubmitting] = useState(false);

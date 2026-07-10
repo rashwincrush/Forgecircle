@@ -147,6 +147,47 @@ export function useFeatureFlags() {
 }
 
 /**
+ * Entitled features hook (Phase 3 — Package & Entitlement System).
+ *
+ * Calls the get_entitled_features() RPC which merges:
+ *   1. Package features from the tenant's active entitlements
+ *   2. Tenant-specific feature flag overrides
+ *
+ * Returns a JSONB map: { feature_key: boolean }.
+ * Fail-closed: returns {} on error (caller falls back to global flags).
+ *
+ * Resolution order in useFeatureFlag:
+ *   1. entitledFeatures[flag] === true  → enabled (entitlement wins)
+ *   2. entitledFeatures[flag] === false → disabled (entitlement wins)
+ *   3. flag not in entitledFeatures     → fall back to global featureFlags
+ *   4. flag in neither                  → false (fail-closed)
+ */
+export function useEntitledFeatures() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['entitledFeatures', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_entitled_features');
+      if (error) {
+        const status = String(error?.status ?? '');
+        const code = String(error?.code ?? '').toLowerCase();
+        if (status === '401' || code === '42501' || /permission denied|not authenticated|jwt/i.test(code)) {
+          return {};
+        }
+        throw error;
+      }
+      // RPC returns { entitled_features: { ... } } or just { ... }
+      if (data && typeof data === 'object') {
+        return data.entitled_features || data;
+      }
+      return {};
+    },
+    enabled: !!user?.id,
+    staleTime: 1000 * 60 * 2, // 2 minutes
+  });
+}
+
+/**
  * Human-readable payment status labels.
  */
 export const paymentStatusLabels = {

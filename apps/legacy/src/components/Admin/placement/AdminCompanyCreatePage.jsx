@@ -76,7 +76,7 @@ export default function AdminCompanyCreatePage() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name}</p>}
           </div>
@@ -87,7 +87,7 @@ export default function AdminCompanyCreatePage() {
               name="industry"
               value={formData.industry || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.industry && <p className="text-red-600 text-sm mt-1">{errors.industry}</p>}
           </div>
@@ -98,7 +98,7 @@ export default function AdminCompanyCreatePage() {
               name="location"
               value={formData.location || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.location && <p className="text-red-600 text-sm mt-1">{errors.location}</p>}
           </div>
@@ -109,7 +109,7 @@ export default function AdminCompanyCreatePage() {
               name="website"
               value={formData.website || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
               placeholder="https://example.com"
             />
             {errors.website && <p className="text-red-600 text-sm mt-1">{errors.website}</p>}
@@ -121,7 +121,7 @@ export default function AdminCompanyCreatePage() {
               name="linkedin_url"
               value={formData.linkedin_url || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
               placeholder="https://linkedin.com/company/..."
             />
             {errors.linkedin_url && <p className="text-red-600 text-sm mt-1">{errors.linkedin_url}</p>}
@@ -133,7 +133,7 @@ export default function AdminCompanyCreatePage() {
               name="verification_status"
               value={formData.verification_status || 'pending'}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {VERIFICATION_STATUS.map((s) => (
                 <option key={s} value={s} className="capitalize">{s}</option>
@@ -148,7 +148,7 @@ export default function AdminCompanyCreatePage() {
               name="relationship_status"
               value={formData.relationship_status || 'prospect'}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {RELATIONSHIP_STATUS.map((s) => (
                 <option key={s} value={s} className="capitalize">{s}</option>
@@ -164,7 +164,7 @@ export default function AdminCompanyCreatePage() {
               value={formData.notes || ''}
               onChange={handleChange}
               rows={3}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.notes && <p className="text-red-600 text-sm mt-1">{errors.notes}</p>}
           </div>
@@ -173,7 +173,7 @@ export default function AdminCompanyCreatePage() {
         <div className="flex justify-end space-x-3">
           <Link
             to="/admin/companies"
-            className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            className="px-4 py-2 min-h-[44px] border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
             Cancel
           </Link>
@@ -181,7 +181,7 @@ export default function AdminCompanyCreatePage() {
             type="submit"
             data-testid="company-create-submit"
             disabled={saving}
-            className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+            className="px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-50"
           >
             {saving ? 'Creating...' : 'Create Company'}
           </button>

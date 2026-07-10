@@ -139,20 +139,17 @@ const AppSettings = () => {
     try {
       setSaving(true);
 
-      // First check if the table exists
+      // Check if the table exists and has settings
       const { data, error } = await supabase
         .from('app_settings')
         .select('count()', { count: 'exact' });
 
-      if (error && error.code === '42P01') { // Table doesn't exist error code
-        // Create the table
-        await supabase.rpc('create_app_settings_table');
-        toast.success('Settings table created');
-
-        // Create default settings
-        await createTestSettings();
+      if (error && error.code === '42P01') {
+        // Table doesn't exist — do NOT auto-create from frontend.
+        // Instruct admin to run the migration manually.
+        toast.error('Settings table does not exist. Please run the database migration first.');
       } else if (!error && data === 0) {
-        // Table exists but empty
+        // Table exists but empty — create default settings
         await createTestSettings();
       } else if (error) {
         throw error;

@@ -103,7 +103,7 @@ const FeedbackReport = () => {
   // Authorization via AuthContext only (ban direct role reads)
   const [isAuthorized, setIsAuthorized] = useState(false);
   useEffect(() => {
-    const allowed = userRole === 'super_admin' || isAdmin;
+    const allowed = userRole === 'super_admin';
     setIsAuthorized(!!allowed);
     if (allowed) fetchFeedback();
     else toast.error('You do not have permission to view this page');

@@ -11,7 +11,9 @@
     "build:landing": "pnpm --filter @forgecircle/landing build",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "dev": "pnpm dev:legacy",
+    "build:active": "pnpm build:legacy && pnpm build:landing"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

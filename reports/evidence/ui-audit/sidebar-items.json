@@ -1,0 +1,22 @@
+[
+  {
+    "text": "DashboardRecent Activity",
+    "href": null,
+    "classes": "app-v2-nav-items"
+  },
+  {
+    "text": "Dashboard",
+    "href": "/dashboard",
+    "classes": "app-v2-nav-item "
+  },
+  {
+    "text": "Recent Activity",
+    "href": "/directory",
+    "classes": "app-v2-nav-item active"
+  },
+  {
+    "text": "Logout",
+    "href": null,
+    "classes": "app-v2-nav-item"
+  }
+]

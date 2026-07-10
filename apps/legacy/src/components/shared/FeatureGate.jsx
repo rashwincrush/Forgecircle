@@ -15,7 +15,7 @@
 
 import React from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlags, useEntitledFeatures } from '../../hooks/usePayments';
 import { TIER_GATES } from '../../hooks/useFeatureFlag';
 import { LoadingSpinner } from './ListStates';
 import FeatureUnavailable from './FeatureUnavailable';
@@ -28,18 +28,19 @@ export default function FeatureGate({
   title = 'Feature Unavailable',
   message = 'This feature is currently disabled.',
   showUpgrade = false,
-  tierBypassRoles = ['admin', 'super_admin'],
+  tierBypassRoles = ['admin', 'super_admin', 'placement_officer'],
 }) {
   const { loading: authLoading, user, profile, userRole } = useAuth();
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
+  const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
 
-  const isResolving = authLoading || flagsLoading || !user;
+  const isResolving = authLoading || flagsLoading || entLoading || !user;
   if (isResolving) {
     if (loading) return loading;
     return <LoadingSpinner message="Loading feature..." />;
   }
 
-  if (flagsError) {
+  if (flagsError || entError) {
     if (fallback) return fallback;
     return (
       <FeatureUnavailable
@@ -50,7 +51,13 @@ export default function FeatureGate({
     );
   }
 
-  const flagEnabled = featureFlags?.[flag] === true;
+  // Phase 3: Entitlement resolution (entitlements win over global flags)
+  let flagEnabled;
+  if (entitledFeatures && flag in entitledFeatures) {
+    flagEnabled = entitledFeatures[flag] === true;
+  } else {
+    flagEnabled = featureFlags?.[flag] === true;
+  }
   const role = userRole || profile?.role || '';
   const plan = profile?.plan || 'starter';
   const isTierBypass = tierBypassRoles.map((r) => r.toLowerCase()).includes(role.toLowerCase());

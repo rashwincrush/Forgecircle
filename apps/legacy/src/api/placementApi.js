@@ -584,3 +584,32 @@ export async function fetchOfferStatusReport(driveId) {
     .order('created_at', { ascending: false });
   return { data: data || [], error };
 }
+
+// ---------------------------------------------------------------------------
+// Bulk Messaging
+// ---------------------------------------------------------------------------
+
+export async function sendDriveBulkMessage(driveId, subject, message, recipientFilter = 'all') {
+  const { data, error } = await supabase
+    .rpc('send_drive_bulk_message', {
+      p_drive_id: driveId,
+      p_subject: subject,
+      p_message: message,
+      p_recipient_filter: recipientFilter,
+    });
+  return { data, error };
+}
+
+// ---------------------------------------------------------------------------
+// Cross-Drive Outcome Summary
+// ---------------------------------------------------------------------------
+
+export async function fetchPlacementOutcomeSummary(academicYear = null, department = null, batch = null) {
+  const { data, error } = await supabase
+    .rpc('get_placement_outcome_summary', {
+      p_academic_year: academicYear,
+      p_department: department,
+      p_batch: batch,
+    });
+  return { data, error };
+}

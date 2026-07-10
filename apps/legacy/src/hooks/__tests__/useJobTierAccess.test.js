@@ -6,11 +6,11 @@
 
 import { renderHook } from '@testing-library/react';
 import { useJobTierAccess } from '../useJobTierAccess';
-import { useFeatureFlags } from '../usePayments';
+import { useFeatureFlagChecker } from '../useFeatureFlag';
 import { useAuth } from '../../contexts/AuthContext';
 
-jest.mock('../usePayments', () => ({
-  useFeatureFlags: jest.fn(),
+jest.mock('../useFeatureFlag', () => ({
+  useFeatureFlagChecker: jest.fn(),
 }));
 
 jest.mock('../../contexts/AuthContext', () => ({
@@ -23,7 +23,8 @@ describe('useJobTierAccess', () => {
   });
 
   test('Starter user can browse, apply, bookmark', () => {
-    useFeatureFlags.mockReturnValue({ data: { jobs_enabled: true, job_alerts_enabled: true } });
+    const flags = { jobs_enabled: true, job_alerts_enabled: true };
+    useFeatureFlagChecker.mockReturnValue((key) => !!flags[key]);
     useAuth.mockReturnValue({ profile: { plan: 'starter' } });
 
     const { result } = renderHook(() => useJobTierAccess());
@@ -31,19 +32,19 @@ describe('useJobTierAccess', () => {
     expect(result.current.canBrowseJobs).toBe(true);
     expect(result.current.canApplyToJobs).toBe(true);
     expect(result.current.canBookmarkJobs).toBe(true);
-    expect(result.current.canUseJobAlerts).toBe(false);
+    expect(result.current.jobsEnabled).toBe(true);
+    expect(result.current.canUseJobAlerts).toBe(true);
     expect(result.current.canUseAiJobAssistant).toBe(false);
   });
 
   test('Plus user can use job alerts and offer letters', () => {
-    useFeatureFlags.mockReturnValue({
-      data: {
-        jobs_enabled: true,
-        job_alerts_enabled: true,
-        priority_job_alerts_enabled: true,
-        offer_letters_enabled: true,
-      },
-    });
+    const flags = {
+      jobs_enabled: true,
+      job_alerts_enabled: true,
+      priority_job_alerts_enabled: true,
+      offer_letters_enabled: true,
+    };
+    useFeatureFlagChecker.mockReturnValue((key) => !!flags[key]);
     useAuth.mockReturnValue({ profile: { plan: 'plus' } });
 
     const { result } = renderHook(() => useJobTierAccess());
@@ -55,12 +56,8 @@ describe('useJobTierAccess', () => {
   });
 
   test('Enterprise user can use AI assistant', () => {
-    useFeatureFlags.mockReturnValue({
-      data: {
-        jobs_enabled: true,
-        ai_features_enabled: true,
-      },
-    });
+    const flags = { jobs_enabled: true, ai_features_enabled: true };
+    useFeatureFlagChecker.mockReturnValue((key) => !!flags[key]);
     useAuth.mockReturnValue({ profile: { plan: 'enterprise' } });
 
     const { result } = renderHook(() => useJobTierAccess());
@@ -69,7 +66,7 @@ describe('useJobTierAccess', () => {
   });
 
   test('falls back to starter when plan is missing', () => {
-    useFeatureFlags.mockReturnValue({ data: {} });
+    useFeatureFlagChecker.mockReturnValue(() => false);
     useAuth.mockReturnValue({ profile: {} });
 
     const { result } = renderHook(() => useJobTierAccess());
@@ -79,9 +76,8 @@ describe('useJobTierAccess', () => {
   });
 
   test('respects feature flags even for high tiers', () => {
-    useFeatureFlags.mockReturnValue({
-      data: { jobs_enabled: true, job_alerts_enabled: false },
-    });
+    const flags = { jobs_enabled: true, job_alerts_enabled: false };
+    useFeatureFlagChecker.mockReturnValue((key) => !!flags[key]);
     useAuth.mockReturnValue({ profile: { plan: 'plus' } });
 
     const { result } = renderHook(() => useJobTierAccess());

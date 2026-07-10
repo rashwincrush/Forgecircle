@@ -220,6 +220,75 @@ export function EmptyGroups({ onExplore, onCreate, className = '' }) {
 }
 
 // ============================================
+// EMPLOYER-SPECIFIC EMPTY STATES
+// ============================================
+
+export function EmptyJobPostings({ onAction, className = '' }) {
+  return (
+    <EmptyState
+      iconType="jobs"
+      title="No job postings yet"
+      description="Create your first job posting to attract top alumni talent."
+      actionLabel="Post a Job"
+      onAction={onAction}
+      className={className}
+    />
+  );
+}
+
+export function EmptyApplicants({ onAction, className = '' }) {
+  return (
+    <EmptyState
+      iconType="jobs"
+      title="No applicants yet"
+      description="Your job is live! Applicants will appear here once they apply."
+      actionLabel="Share Job Post"
+      onAction={onAction}
+      className={className}
+    />
+  );
+}
+
+export function EmptyInterviews({ onAction, className = '' }) {
+  return (
+    <EmptyState
+      iconType="events"
+      title="No interviews scheduled"
+      description="Schedule interviews with shortlisted candidates to get started."
+      actionLabel="Schedule Interview"
+      onAction={onAction}
+      className={className}
+    />
+  );
+}
+
+export function EmptyCompanyProfile({ onAction, className = '' }) {
+  return (
+    <EmptyState
+      iconType="jobs"
+      title="No company profile"
+      description="Complete your company profile to attract better candidates."
+      actionLabel="Set Up Company"
+      onAction={onAction}
+      className={className}
+    />
+  );
+}
+
+export function EmptyHostedEvents({ onAction, className = '' }) {
+  return (
+    <EmptyState
+      iconType="events"
+      title="No hosted events yet"
+      description="Create your first event to attract alumni talent — campus drives, webinars, open houses."
+      actionLabel="Create Event"
+      onAction={onAction}
+      className={className}
+    />
+  );
+}
+
+// ============================================
 // ERROR STATE COMPONENT
 // ============================================
 

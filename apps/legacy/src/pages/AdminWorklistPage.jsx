@@ -249,6 +249,14 @@ export default function AdminWorklistPage() {
             .in('id', byCategory.event_approval)
         );
       }
+      if (byCategory.mentor_approval?.length) {
+        promises.push(
+          supabase
+            .from('mentor_profiles')
+            .update({ status: 'approved', updated_at: new Date().toISOString() })
+            .in('id', byCategory.mentor_approval)
+        );
+      }
 
       await Promise.all(promises);
       toast.success(`Approved ${selectedItems.size} items`);

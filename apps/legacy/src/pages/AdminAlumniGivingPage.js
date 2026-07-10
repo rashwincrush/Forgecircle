@@ -71,8 +71,9 @@ const transitionableStatus = {
 };
 
 export default function AdminAlumniGivingPage() {
-  const { isAdminLike, user } = useAuth();
-  const canAccess = isAdminLike === true;
+  const { user, getUserRole } = useAuth();
+  const userRole = getUserRole();
+  const canAccess = userRole === 'admin' || userRole === 'super_admin';
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const auditExportEnabled = useFeatureFlag('alumni_giving_audit_siem_export_enabled');
   const analyticsExportEnabled = useFeatureFlag('alumni_giving_analytics_export_enabled');

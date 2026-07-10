@@ -56,6 +56,7 @@ const EmployerGuard = ({
       }
 
       // Gather all companies owned by this employer (support multiple)
+      // Also check team membership via RPC to avoid recursive RLS on company_team_members
       let myCompanyIds = [];
       try {
         const { data, error } = await supabase
@@ -67,6 +68,24 @@ const EmployerGuard = ({
           logger.warn('[EmployerGuard] companies fetch error', error);
         } else {
           myCompanyIds = (data || []).map(r => r.id);
+        }
+
+        // Also include companies where the user is a team member (not just creator)
+        // Use a direct query on company_team_members — if RLS blocks it, fall back silently
+        try {
+          const { data: teamCompanies, error: teamError } = await supabase
+            .from('company_team_members')
+            .select('company_id')
+            .eq('user_id', user.id);
+
+          if (!teamError && teamCompanies) {
+            const teamCompanyIds = teamCompanies.map(r => r.company_id);
+            // Merge and deduplicate
+            myCompanyIds = [...new Set([...myCompanyIds, ...teamCompanyIds])];
+          }
+        } catch (teamErr) {
+          // RLS may block this — that's OK, we still have the created_by path
+          logger.debug('[EmployerGuard] team membership check failed (RLS?), falling back to created_by only', teamErr);
         }
       } catch (e) {
         logger.warn('[EmployerGuard] companies fetch threw', e);

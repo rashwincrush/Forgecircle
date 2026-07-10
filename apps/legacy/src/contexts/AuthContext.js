@@ -76,6 +76,7 @@ const BASE_PERMISSIONS = {
     'access:events',
     'access:news',
     'access:profile_settings',
+    'message:users',        // allow employers to message candidates
   ],
   admin: [
     'access:all',
@@ -87,6 +88,7 @@ const BASE_PERMISSIONS = {
     'access:events',
     'events:create',
     'view:feedback_reports',
+    'manage_settings',
   ],
   student: [
     'access:dashboard',
@@ -106,8 +108,8 @@ const BASE_PERMISSIONS = {
     'manage:company_crm',
     'manage:placement_drives',
     'view:placement_reports',
-    'post:jobs',
     'view:jobs',
+    'message:users',
     'access:profile_settings',
   ],
 };
@@ -150,6 +152,7 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
       'view:jobs',
       'access:events',
       'access:profile_settings',
+      'message:users',
     ];
   }
 
@@ -165,7 +168,7 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
     });
   }
 
-  if (isReadOnlyAccount && role !== 'admin' && role !== 'super_admin') {
+  if (isReadOnlyAccount && role !== 'admin' && role !== 'super_admin' && role !== 'placement_officer') {
     // BLOCKED_USER_FULLY_RESTRICTED: read-only/blocked users can only access dashboard
     // to view account status/blocked banner. All other protected routes redirect to /access-denied.
     permissions = ['access:dashboard'];

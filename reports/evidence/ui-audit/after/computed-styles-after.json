@@ -1,0 +1,30 @@
+{
+  "card": {
+    "width": 251,
+    "height": 396,
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "searchInput": {
+    "width": 784,
+    "height": 42,
+    "borderRadius": "16px",
+    "padding": "10px 40px 10px 44px",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "metricCard": {
+    "width": 254,
+    "height": 125,
+    "borderRadius": "20px",
+    "padding": "20px",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "filterPanel": {
+    "width": 256,
+    "height": 940,
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  }
+}

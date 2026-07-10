@@ -85,6 +85,8 @@
     "e2e:verify-seed": "npx ts-node tests/seed/e2eVerifySeed.ts",
     "e2e:cleanup": "npx ts-node tests/seed/e2eCleanup.ts",
     "e2e:reset": "npx ts-node tests/seed/e2eReset.ts",
+    "features:sync": "npx ts-node scripts/sync-features.ts",
+    "features:validate": "npx ts-node scripts/sync-features.ts --validate",
     "sentry:sourcemaps:inject": "sentry-cli sourcemaps inject --output build/static/js build/static/js",
     "sentry:sourcemaps:upload": "node scripts/upload-sentry-sourcemaps.js",
     "sentry:sourcemaps:cleanup": "find build/static/js -name '*.map' -delete",

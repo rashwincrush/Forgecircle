@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgeCircle — Refined Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --fc-primary: #0d9488;
+    --fc-primary-hover: #0f766e;
+    --fc-primary-soft: #ccfbf1;
+    --fc-primary-text: #115e59;
+    --fc-accent: #f59e0b;
+    --fc-accent-soft: #fef3c7;
+    --fc-accent-text: #92400e;
+    --fc-success: #16a34a;
+    --fc-success-soft: #dcfce7;
+    --fc-success-text: #166534;
+    --fc-error: #dc2626;
+    --fc-error-soft: #fee2e2;
+    --fc-error-text: #991b1b;
+    --fc-sidebar: #111b2e;
+    --fc-sidebar-hover: #1b2840;
+    --fc-bg: #f3f6fb;
+    --fc-surface: #ffffff;
+    --fc-surface-soft: #f8fbff;
+    --fc-border: #e2e8f0;
+    --fc-border-soft: #f1f5f9;
+    --fc-border-strong: #cbd5e1;
+    --fc-heading: #102a43;
+    --fc-body: #486581;
+    --fc-muted: #829ab1;
+    --fc-muted-light: #b8c7d9;
+    --radius-container: 30px;
+    --radius-sidebar: 30px;
+    --radius-card: 16px;
+    --radius-card-sm: 12px;
+    --radius-inner: 10px;
+    --radius-button: 10px;
+    --radius-full: 9999px;
+    --shadow-card: 0 1px 2px 0 rgba(15,23,42,0.04);
+    --shadow-elevated: 0 4px 12px rgba(15,23,42,0.06);
+    --shadow-hover: 0 2px 8px rgba(15,23,42,0.06);
+    --fc-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    font-family: var(--fc-font);
+    background: var(--fc-bg);
+    color: var(--fc-body);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 24px;
+  }
+
+  /* ================= CONTAINER ================= */
+  .app-container {
+    display: flex;
+    background: var(--fc-surface);
+    border-radius: var(--radius-container);
+    box-shadow: 0 4px 24px rgba(15,23,42,0.06);
+    overflow: hidden;
+    min-height: calc(100vh - 48px);
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* ================= SIDEBAR (unchanged) ================= */
+  .sidebar {
+    width: 260px;
+    background: var(--fc-sidebar);
+    border-radius: var(--radius-sidebar);
+    margin: 12px;
+    padding: 20px 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-brand { padding: 0 20px 20px; display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 36px; height: 36px; background: var(--fc-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 15px; }
+  .brand-text h1 { color: white; font-size: 17px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.2; }
+  .brand-text span { font-size: 11px; color: var(--fc-muted-light); }
+  .sidebar-search { margin: 0 20px 20px; padding: 8px 14px; background: var(--fc-sidebar-hover); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: var(--fc-muted); font-size: 12px; font-family: var(--fc-font); outline: none; width: calc(100% - 40px); }
+  .sidebar-search::placeholder { color: var(--fc-muted); }
+  .nav-section { padding: 0 12px; margin-bottom: 16px; }
+  .nav-section-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: white; margin-bottom: 6px; }
+  .nav-section-count { font-size: 10px; font-weight: 600; color: var(--fc-muted-light); background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: var(--radius-full); }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; margin-bottom: 2px; color: var(--fc-muted-light); }
+  .nav-item:hover { background: var(--fc-sidebar-hover); color: white; }
+  .nav-item.active { background: var(--fc-primary); color: white; font-weight: 600; }
+  .nav-item .icon { width: 16px; height: 16px; opacity: 0.7; font-size: 13px; }
+  .nav-item.active .icon { opacity: 1; }
+  .nav-item .badge-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--fc-accent); }
+  .sidebar-footer { margin-top: auto; padding: 0 20px; }
+  .sidebar-map-card { background: var(--fc-sidebar-hover); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; }
+  .sidebar-map-card h4 { color: white; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .sidebar-map-card p { font-size: 11px; color: var(--fc-muted-light); line-height: 1.5; }
+
+  /* ================= MAIN ================= */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 12px;
+  }
+  .main-scroll { flex: 1; overflow-y: auto; padding: 20px 28px; }
+
+  /* ================= TOP BAR (compact) ================= */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .breadcrumbs { font-size: 11px; color: var(--fc-muted); font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--fc-heading); letter-spacing: -0.4px; line-height: 1.2; margin-bottom: 4px; }
+  .page-subtitle { font-size: 13px; color: var(--fc-body); line-height: 1.4; }
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--radius-full); font-size: 11px; font-weight: 600; }
+  .badge-accent { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+  .badge-soft { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
+
+  /* ================= GRID ================= */
+  .content-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+  .primary-column { display: flex; flex-direction: column; gap: 20px; }
+  .secondary-column { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ================= CARDS (compact) ================= */
+  .card {
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--fc-heading); margin-bottom: 2px; }
+  .card-description { font-size: 12px; color: var(--fc-muted); }
+  .card-action { font-size: 12px; font-weight: 600; color: var(--fc-primary); cursor: pointer; }
+
+  /* ================= METRIC CARDS (compact, professional) ================= */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .metric-card {
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--radius-card-sm);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: box-shadow 0.2s;
+  }
+  .metric-card:hover { box-shadow: var(--shadow-hover); }
+  .metric-top { display: flex; align-items: center; justify-content: space-between; }
+  .metric-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .metric-icon-box svg { width: 16px; height: 16px; }
+  .metric-icon-box.teal { background: var(--fc-primary-soft); }
+  .metric-icon-box.teal svg { color: var(--fc-primary); }
+  .metric-icon-box.amber { background: var(--fc-accent-soft); }
+  .metric-icon-box.amber svg { color: var(--fc-accent); }
+  .metric-icon-box.green { background: var(--fc-success-soft); }
+  .metric-icon-box.green svg { color: var(--fc-success); }
+  .metric-icon-box.blue { background: #dbeafe; }
+  .metric-icon-box.blue svg { color: #2563eb; }
+  .metric-trend { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; }
+  .metric-trend.up { color: var(--fc-success); }
+  .metric-trend.down { color: var(--fc-error); }
+  .metric-trend svg { width: 12px; height: 12px; }
+  .metric-label { font-size: 11px; font-weight: 600; color: var(--fc-muted); text-transform: capitalize; }
+  .metric-value { font-size: 22px; font-weight: 700; color: var(--fc-heading); letter-spacing: -0.3px; line-height: 1.1; }
+  .metric-meta { font-size: 11px; color: var(--fc-muted); }
+
+  /* ================= APPROVAL LIST (refined) ================= */
+  .approval-list { display: flex; flex-direction: column; gap: 8px; }
+  .approval-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--fc-border-soft);
+    border-radius: var(--radius-inner);
+    background: var(--fc-surface);
+    transition: all 0.15s;
+  }
+  .approval-row:hover { border-color: var(--fc-border); box-shadow: var(--shadow-hover); }
+  .approval-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  .av-teal { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
+  .av-amber { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+  .av-blue { background: #dbeafe; color: #1e40af; }
+  .av-purple { background: #ede9fe; color: #5b21b6; }
+  .approval-info { flex: 1; min-width: 0; }
+  .approval-name { font-size: 13px; font-weight: 600; color: var(--fc-heading); margin-bottom: 1px; }
+  .approval-meta { font-size: 11px; color: var(--fc-muted); display: flex; align-items: center; gap: 6px; }
+  .approval-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--fc-muted-light); }
+  .approval-role { font-weight: 500; color: var(--fc-body); }
+  .approval-actions { display: flex; gap: 6px; }
+
+  /* ================= BUTTONS (compact) ================= */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-button);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--fc-font);
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--fc-primary); color: white; }
+  .btn-primary:hover { background: var(--fc-primary-hover); }
+  .btn-secondary { background: var(--fc-surface); color: var(--fc-heading); border: 1px solid var(--fc-border); }
+  .btn-secondary:hover { background: var(--fc-surface-soft); }
+  .btn-success { background: var(--fc-success); color: white; }
+  .btn-success:hover { background: #15803d; }
+  .btn-warning { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+  .btn-warning:hover { background: #fde68a; }
+  .btn-danger { background: var(--fc-error-soft); color: var(--fc-error-text); }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-icon { padding: 7px; width: 30px; height: 30px; }
+  .btn-icon svg { width: 14px; height: 14px; }
+
+  /* ================= STATUS PILLS ================= */
+  .status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 600; }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-success { background: var(--fc-success-soft); color: var(--fc-success-text); }
+  .status-success .dot { background: var(--fc-success); }
+  .status-warning { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+  .status-warning .dot { background: var(--fc-accent); }
+
+  /* ================= NARRATIVE (compact) ================= */
+  .narrative-card {
+    background: linear-gradient(135deg, var(--fc-primary-soft) 0%, var(--fc-surface) 60%);
+    border: 1px solid var(--fc-primary-soft);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+  }
+  .narrative-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--fc-primary);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .narrative-icon svg { width: 18px; height: 18px; color: white; }
+  .narrative-content { flex: 1; }
+  .narrative-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fc-primary-text); margin-bottom: 2px; }
+  .narrative-text { font-size: 13px; color: var(--fc-body); line-height: 1.4; }
+  .narrative-text strong { color: var(--fc-heading); }
+
+  /* ================= CHART (compact) ================= */
+  .chart-area {
+    height: 140px;
+    background: var(--fc-surface-soft);
+    border: 1px solid var(--fc-border-soft);
+    border-radius: var(--radius-inner);
+    display: flex;
+    align-items: flex-end;
+    padding: 12px 16px;
+    gap: 6px;
+    position: relative;
+  }
+  .chart-bar {
+    flex: 1;
+    background: var(--fc-primary);
+    opacity: 0.3;
+    border-radius: 3px 3px 0 0;
+    transition: opacity 0.2s;
+    min-height: 4px;
+  }
+  .chart-bar:hover { opacity: 1; }
+  .chart-bar.peak { opacity: 0.8; background: var(--fc-primary); }
+  .chart-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--fc-muted); }
+
+  /* ================= RIGHT WIDGETS (compact) ================= */
+  .widget-list { display: flex; flex-direction: column; gap: 8px; }
+  .widget-item { padding: 8px 0; border-bottom: 1px solid var(--fc-border-soft); display: flex; align-items: flex-start; gap: 10px; }
+  .widget-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .widget-item:first-child { padding-top: 0; }
+  .widget-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .widget-icon svg { width: 14px; height: 14px; }
+  .widget-icon.teal { background: var(--fc-primary-soft); }
+  .widget-icon.teal svg { color: var(--fc-primary); }
+  .widget-icon.amber { background: var(--fc-accent-soft); }
+  .widget-icon.amber svg { color: var(--fc-accent); }
+  .widget-icon.green { background: var(--fc-success-soft); }
+  .widget-icon.green svg { color: var(--fc-success); }
+  .widget-icon.blue { background: #dbeafe; }
+  .widget-icon.blue svg { color: #2563eb; }
+  .widget-content { flex: 1; min-width: 0; }
+  .widget-title { font-size: 12px; font-weight: 600; color: var(--fc-heading); margin-bottom: 1px; }
+  .widget-meta { font-size: 11px; color: var(--fc-muted); }
+  .widget-status { margin-top: 4px; }
+
+  .health-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12px; }
+  .health-row:not(:last-child) { border-bottom: 1px solid var(--fc-border-soft); }
+  .health-label { color: var(--fc-body); display: flex; align-items: center; gap: 8px; }
+  .health-label .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .health-label .dot.green { background: var(--fc-success); }
+  .health-label .dot.amber { background: var(--fc-accent); }
+  .health-value { font-weight: 600; color: var(--fc-heading); font-size: 12px; }
+  .health-value.good { color: var(--fc-success); }
+  .health-value.warn { color: var(--fc-accent); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1200px) { .content-grid { grid-template-columns: 1fr; } .secondary-column { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+  @media (max-width: 900px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } .sidebar { width: 220px; } body { padding: 12px; } }
+  @media (max-width: 700px) { .app-container { flex-direction: column; } .sidebar { width: auto; margin: 12px; } .metric-grid { grid-template-columns: 1fr; } .main-scroll { padding: 12px; } }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- SIDEBAR (unchanged) -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">FC</div>
+      <div class="brand-text">
+        <h1>ForgeCircle</h1>
+        <span>Institution admin workspace</span>
+      </div>
+    </div>
+    <input class="sidebar-search" placeholder="Search modules, sub-features..." readonly>
+    <div class="nav-section">
+      <div class="nav-section-header">Home <span class="nav-section-count">3</span></div>
+      <div class="nav-item active"><span class="icon">▣</span> Dashboard</div>
+      <div class="nav-item"><span class="icon">◈</span> Recent activity</div>
+      <div class="nav-item"><span class="icon">◇</span> Priority actions <span class="badge-dot"></span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-header">User Operations <span class="nav-section-count">6</span></div>
+      <div class="nav-item"><span class="icon">◈</span> Worklist</div>
+      <div class="nav-item"><span class="icon">◈</span> Pending approvals <span class="badge-dot"></span></div>
+      <div class="nav-item"><span class="icon">◈</span> Users</div>
+      <div class="nav-item"><span class="icon">◈</span> Invites</div>
+      <div class="nav-item"><span class="icon">◈</span> Mentor approvals</div>
+      <div class="nav-item"><span class="icon">◈</span> Verification</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-header">Content Moderation <span class="nav-section-count">6</span></div>
+      <div class="nav-item"><span class="icon">◈</span> Jobs</div>
+      <div class="nav-item"><span class="icon">◈</span> Events</div>
+      <div class="nav-item"><span class="icon">◈</span> Groups</div>
+      <div class="nav-item"><span class="icon">◈</span> Campaigns</div>
+      <div class="nav-item"><span class="icon">◈</span> Payments</div>
+      <div class="nav-item"><span class="icon">◈</span> Messaging</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-header">Communications <span class="nav-section-count">4</span></div>
+      <div class="nav-item"><span class="icon">◈</span> News</div>
+      <div class="nav-item"><span class="icon">◈</span> Notifications</div>
+      <div class="nav-item"><span class="icon">◈</span> Email templates</div>
+      <div class="nav-item"><span class="icon">◈</span> Support</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-header">Placements <span class="nav-section-count">5</span></div>
+      <div class="nav-item"><span class="icon">◈</span> Companies</div>
+      <div class="nav-item"><span class="icon">◈</span> Drives</div>
+      <div class="nav-item"><span class="icon">◈</span> Reports</div>
+      <div class="nav-item"><span class="icon">◈</span> Applicants</div>
+      <div class="nav-item"><span class="icon">◈</span> Outcomes</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-map-card">
+        <h4>Visible product map</h4>
+        <p>This left pane exposes modules, sub-modules, features, and flow depth so the product is understandable at a glance.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN (refined center) -->
+  <main class="main">
+    <div class="main-scroll">
+
+      <!-- TOP BAR (compact) -->
+      <div class="top-bar">
+        <div>
+          <div class="breadcrumbs">Institution Admin / Dashboard</div>
+          <h1 class="page-title">Admin console</h1>
+          <p class="page-subtitle">Manage users, approvals, placements, and platform activity.</p>
+        </div>
+        <div class="top-actions">
+          <span class="badge badge-accent">Admin console</span>
+          <span class="badge badge-soft">6 modules</span>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="primary-column">
+
+          <!-- NARRATIVE (compact, inline) -->
+          <div class="narrative-card">
+            <div class="narrative-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <div class="narrative-content">
+              <div class="narrative-label">System narrative</div>
+              <p class="narrative-text"><strong>Approvals elevated today</strong> due to employer registrations and job moderation. Placement workflows active, need same-day review. Verification queue stable.</p>
+            </div>
+          </div>
+
+          <!-- METRICS (compact, professional SVG icons) -->
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-top">
+                <div class="metric-icon-box teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="metric-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  12%
+                </div>
+              </div>
+              <div class="metric-label">Total alumni</div>
+              <div class="metric-value">18,420</div>
+              <div class="metric-meta">214 this week</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-top">
+                <div class="metric-icon-box amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="metric-trend down">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                  3
+                </div>
+              </div>
+              <div class="metric-label">Pending users</div>
+              <div class="metric-value">28</div>
+              <div class="metric-meta">Need review</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-top">
+                <div class="metric-icon-box green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <div class="metric-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  2%
+                </div>
+              </div>
+              <div class="metric-label">Active mentorships</div>
+              <div class="metric-value">312</div>
+              <div class="metric-meta">Stable this week</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-top">
+                <div class="metric-icon-box blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="metric-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  8%
+                </div>
+              </div>
+              <div class="metric-label">Jobs this month</div>
+              <div class="metric-value">94</div>
+              <div class="metric-meta">12 pending approval</div>
+            </div>
+          </div>
+
+          <!-- PENDING APPROVALS (refined avatars + compact rows) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending user approvals</h2>
+                <p class="card-description">Review and approve new registrations</p>
+              </div>
+              <span class="card-action">View all →</span>
+            </div>
+            <div class="approval-list">
+              <div class="approval-row">
+                <div class="approval-avatar av-teal">NP</div>
+                <div class="approval-info">
+                  <div class="approval-name">Nisha Patel</div>
+                  <div class="approval-meta"><span class="approval-role">Alumni</span><span class="dot"></span>Batch 2019<span class="dot"></span>8 mins ago</div>
+                </div>
+                <div class="approval-actions">
+                  <button class="btn btn-success">Approve</button>
+                  <button class="btn btn-warning">Review</button>
+                </div>
+              </div>
+              <div class="approval-row">
+                <div class="approval-avatar av-amber">AR</div>
+                <div class="approval-info">
+                  <div class="approval-name">Arjun Rao</div>
+                  <div class="approval-meta"><span class="approval-role">Employer</span><span class="dot"></span>Company pending<span class="dot"></span>19 mins ago</div>
+                </div>
+                <div class="approval-actions">
+                  <button class="btn btn-success">Approve</button>
+                  <button class="btn btn-warning">Review</button>
+                </div>
+              </div>
+              <div class="approval-row">
+                <div class="approval-avatar av-blue">MI</div>
+                <div class="approval-info">
+                  <div class="approval-name">Megha Iyer</div>
+                  <div class="approval-meta"><span class="approval-role">Student</span><span class="dot"></span>Batch 2027<span class="dot"></span>42 mins ago</div>
+                </div>
+                <div class="approval-actions">
+                  <button class="btn btn-success">Approve</button>
+                  <button class="btn btn-warning">Review</button>
+                </div>
+              </div>
+              <div class="approval-row">
+                <div class="approval-avatar av-purple">SA</div>
+                <div class="approval-info">
+                  <div class="approval-name">Sana Ahmed</div>
+                  <div class="approval-meta"><span class="approval-role">Placement officer</span><span class="dot"></span>1 hour ago</div>
+                </div>
+                <div class="approval-actions">
+                  <button class="btn btn-success">Approve</button>
+                  <button class="btn btn-danger">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHART (mini bar chart, not placeholder) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">New registrations</h2>
+                <p class="card-description">Last 30 days</p>
+              </div>
+              <span class="card-action">Details →</span>
+            </div>
+            <div class="chart-area">
+              <div class="chart-bar" style="height: 30%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+              <div class="chart-bar" style="height: 25%"></div>
+              <div class="chart-bar" style="height: 55%"></div>
+              <div class="chart-bar" style="height: 40%"></div>
+              <div class="chart-bar" style="height: 60%"></div>
+              <div class="chart-bar" style="height: 35%"></div>
+              <div class="chart-bar" style="height: 50%"></div>
+              <div class="chart-bar" style="height: 70%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+              <div class="chart-bar" style="height: 65%"></div>
+              <div class="chart-bar" style="height: 80%"></div>
+              <div class="chart-bar peak" style="height: 90%"></div>
+              <div class="chart-bar" style="height: 55%"></div>
+              <div class="chart-bar" style="height: 70%"></div>
+              <div class="chart-bar" style="height: 60%"></div>
+              <div class="chart-bar" style="height: 75%"></div>
+              <div class="chart-bar" style="height: 50%"></div>
+              <div class="chart-bar" style="height: 65%"></div>
+              <div class="chart-bar" style="height: 85%"></div>
+              <div class="chart-bar peak" style="height: 95%"></div>
+              <div class="chart-bar" style="height: 60%"></div>
+              <div class="chart-bar" style="height: 70%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+              <div class="chart-bar" style="height: 55%"></div>
+              <div class="chart-bar" style="height: 65%"></div>
+              <div class="chart-bar" style="height: 40%"></div>
+              <div class="chart-bar" style="height: 50%"></div>
+              <div class="chart-bar" style="height: 35%"></div>
+              <div class="chart-bar" style="height: 45%"></div>
+            </div>
+            <div class="chart-labels">
+              <span>30 days ago</span>
+              <span>15 days ago</span>
+              <span>Today</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT WIDGETS (compact, with SVG icons) -->
+        <div class="secondary-column">
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">System health</h2>
+                <p class="card-description">Enterprise observability</p>
+              </div>
+            </div>
+            <div class="health-row">
+              <span class="health-label"><span class="dot green"></span> Queue latency</span>
+              <span class="health-value good">Normal</span>
+            </div>
+            <div class="health-row">
+              <span class="health-label"><span class="dot green"></span> Email delivery</span>
+              <span class="health-value good">Healthy</span>
+            </div>
+            <div class="health-row">
+              <span class="health-label"><span class="dot amber"></span> Jobs approval SLA</span>
+              <span class="health-value warn">2.4h</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending jobs</h2>
+                <p class="card-description">Awaiting moderation</p>
+              </div>
+              <span class="card-action">View →</span>
+            </div>
+            <div class="widget-list">
+              <div class="widget-item">
+                <div class="widget-icon teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Senior Analyst Role</div>
+                  <div class="widget-meta">Google • 2h ago</div>
+                  <div class="widget-status"><span class="status-pill status-warning"><span class="dot"></span>Pending</span></div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Campus Hiring Associate</div>
+                  <div class="widget-meta">Microsoft • 5h ago</div>
+                  <div class="widget-status"><span class="status-pill status-warning"><span class="dot"></span>Pending</span></div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Frontend Engineer Intern</div>
+                  <div class="widget-meta">Stripe • 8h ago</div>
+                  <div class="widget-status"><span class="status-pill status-success"><span class="dot"></span>Approved</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending events</h2>
+                <p class="card-description">Awaiting moderation</p>
+              </div>
+              <span class="card-action">View →</span>
+            </div>
+            <div class="widget-list">
+              <div class="widget-item">
+                <div class="widget-icon teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Alumni Mixer 2026</div>
+                  <div class="widget-meta">Mar 15 • 120 RSVPs</div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">AI Careers Webinar</div>
+                  <div class="widget-meta">Mar 22 • 85 RSVPs</div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Regional Chapter Meetup</div>
+                  <div class="widget-meta">Apr 2 • 42 RSVPs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent activity</h2>
+                <p class="card-description">Last admin actions</p>
+              </div>
+            </div>
+            <div class="widget-list">
+              <div class="widget-item">
+                <div class="widget-icon green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Approved employer profile</div>
+                  <div class="widget-meta">Amazon • 12 mins ago</div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Rejected duplicate registration</div>
+                  <div class="widget-meta">Auto-detected • 1h ago</div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Updated institution settings</div>
+                  <div class="widget-meta">Ashwin • 3h ago</div>
+                </div>
+              </div>
+              <div class="widget-item">
+                <div class="widget-icon teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="widget-content">
+                  <div class="widget-title">Published moderated event</div>
+                  <div class="widget-meta">Alumni Mixer 2026 • 5h ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+</body>
+</html>

@@ -19,7 +19,7 @@ export function useApproval() {
     const baseProfile = profile || null;
     const role = (ctxRole || (getUserRole ? getUserRole() : baseProfile?.role || '')).toLowerCase();
 
-    const isAdminLike = isAdminLikeFlag || role === 'admin' || role === 'super_admin';
+    const isAdminLike = isAdminLikeFlag || role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
     // Prefer canonical RPC-derived flags when available
     const flagsApprovalStatus = approvalFlags?.approvalStatus ?? null;

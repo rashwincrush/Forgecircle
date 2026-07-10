@@ -1,0 +1,21 @@
+{
+  "cssVars": {
+    "fcBg": "#F6F8FC",
+    "fcPrimary": "#4165E1",
+    "fcSurface": "#FFFFFF",
+    "fcBorder": "#D9E0EA",
+    "fcRadiusCard": "28px"
+  },
+  "cardComputed": {
+    "cardBg": "rgb(255, 255, 255)",
+    "cardBorder": "rgb(217, 224, 234)",
+    "cardRadius": "28px",
+    "cardShadow": "rgba(15, 23, 42, 0.06) 0px 2px 8px 0px",
+    "accentBarBg": "rgb(65, 101, 225)",
+    "pillBg": "rgb(241, 244, 248)",
+    "pillColor": "rgb(102, 116, 143)",
+    "avatarBg": "rgb(69, 155, 110)",
+    "avatarColor": "rgb(255, 255, 255)",
+    "avatarRadius": "50%"
+  }
+}

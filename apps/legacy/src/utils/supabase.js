@@ -60,6 +60,156 @@ export async function ensureValidSession(minTtlSeconds = 30) {
   return s2.session;
 }
 
+// --- FEATURE REGISTRY (Founder Control Plane Phase 1) ---
+
+/**
+ * Fetch the feature catalog with dependencies and role permissions.
+ * Used by the Feature Coverage Console admin page.
+ * @returns {Promise<{ data: Array|null, error: object|null }>}
+ */
+export async function getFeatureCatalog() {
+  // Fetch feature_catalog with related dependencies and permissions via nested selects.
+  // NOTE: feature_dependencies has TWO FKs to feature_catalog (feature_key + depends_on_feature_key).
+  // We must disambiguate using the !fk_name syntax so PostgREST knows which FK to use for the embed.
+  const { data, error } = await supabase
+    .from('feature_catalog')
+    .select(`
+      *,
+      feature_dependencies!feature_dependencies_feature_key_fkey (
+        depends_on_feature_key,
+        dependency_type,
+        notes
+      ),
+      feature_role_permissions (
+        role,
+        permission_key
+      )
+    `)
+    .order('module', { ascending: true })
+    .order('display_name', { ascending: true });
+
+  return { data, error };
+}
+
+/**
+ * Fetch all sellable packages with their feature mappings.
+ * @returns {Promise<{ data: Array|null, error: object|null }>}
+ */
+export async function getPackages() {
+  const { data, error } = await supabase
+    .from('packages')
+    .select(`
+      *,
+      package_features (
+        feature_key,
+        is_included,
+        is_addon
+      )
+    `)
+    .order('tier_order', { ascending: true });
+
+  return { data, error };
+}
+
+/**
+ * Fetch the current tenant's entitlements with package details.
+ * @returns {Promise<{ data: Array|null, error: object|null }>}
+ */
+export async function getTenantEntitlements() {
+  const { data, error } = await supabase
+    .from('tenant_entitlements')
+    .select(`
+      *,
+      packages (
+        package_key,
+        display_name,
+        description,
+        tier_order,
+        price_monthly_cents,
+        price_annual_cents,
+        is_custom,
+        metadata
+      )
+    `)
+    .order('created_at', { ascending: true });
+
+  return { data, error };
+}
+
+/**
+ * Fetch the effective entitled features for the current tenant via RPC.
+ * Returns a JSONB map: { "feature_key": true/false, ... }
+ * @returns {Promise<{ data: object|null, error: object|null }>}
+ */
+export async function getEntitledFeatures() {
+  const { data, error } = await supabase.rpc('get_entitled_features');
+  return { data, error };
+}
+
+// --- PHASE 6: ADMIN ENTITLEMENT MANAGEMENT ---
+
+/**
+ * Assign a package to a tenant (super_admin only).
+ * @param {string} tenantId - Tenant UUID
+ * @param {string} packageKey - Package key (e.g. 'growth', 'enterprise')
+ * @param {string} billingCycle - 'monthly' | 'annual' | 'custom'
+ * @param {boolean} isAddon - Whether this is an add-on entitlement
+ * @returns {Promise<{ data: string|null, error: object|null }>} Entitlement ID
+ */
+export async function assignTenantEntitlement(tenantId, packageKey, billingCycle = 'monthly', isAddon = false) {
+  const { data, error } = await supabase.rpc('assign_tenant_entitlement', {
+    p_tenant_id: tenantId,
+    p_package_key: packageKey,
+    p_billing_cycle: billingCycle,
+    p_is_addon: isAddon,
+  });
+  return { data, error };
+}
+
+/**
+ * Revoke (cancel) a tenant entitlement (super_admin only).
+ * @param {string} entitlementId - Entitlement UUID
+ * @returns {Promise<{ error: object|null }>}
+ */
+export async function revokeTenantEntitlement(entitlementId) {
+  const { error } = await supabase.rpc('revoke_tenant_entitlement', {
+    p_entitlement_id: entitlementId,
+  });
+  return { error };
+}
+
+/**
+ * Add or update a feature mapping for a package (super_admin only).
+ * @param {string} packageKey - Package key
+ * @param {string} featureKey - Feature key
+ * @param {boolean} isIncluded - Whether the feature is included
+ * @param {boolean} isAddon - Whether this is an add-on feature
+ * @returns {Promise<{ error: object|null }>}
+ */
+export async function updatePackageFeatureMapping(packageKey, featureKey, isIncluded = true, isAddon = false) {
+  const { error } = await supabase.rpc('update_package_feature_mapping', {
+    p_package_key: packageKey,
+    p_feature_key: featureKey,
+    p_is_included: isIncluded,
+    p_is_addon: isAddon,
+  });
+  return { error };
+}
+
+/**
+ * Remove a feature mapping from a package (super_admin only).
+ * @param {string} packageKey - Package key
+ * @param {string} featureKey - Feature key
+ * @returns {Promise<{ error: object|null }>}
+ */
+export async function removePackageFeatureMapping(packageKey, featureKey) {
+  const { error } = await supabase.rpc('remove_package_feature_mapping', {
+    p_package_key: packageKey,
+    p_feature_key: featureKey,
+  });
+  return { error };
+}
+
 // --- REALTIME CONTEXT AND PROVIDER ---
 
 // Realtime context for system status

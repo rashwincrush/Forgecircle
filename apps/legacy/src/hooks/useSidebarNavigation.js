@@ -15,7 +15,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useFeatureFlags } from './usePayments';
+import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
 
@@ -37,7 +37,15 @@ import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
 export function filterNavItem(item, ctx) {
   // Role-specific path blocks (preserved from original Navigation.js)
   if (ctx.role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
-  if (item.path === '/alumni-giving' && !['alumni', 'admin', 'super_admin'].includes(ctx.role)) return false;
+  // Alumni Giving: only alumni/admin/super_admin
+  if (item.path?.startsWith('/alumni-giving') && !['alumni', 'admin', 'super_admin'].includes(ctx.role)) return false;
+  // Student Placement portal: only student/alumni
+  if (item.path?.startsWith('/placement/') && !['student', 'alumni'].includes(ctx.role)) return false;
+
+  // Employer-only items: hidden for non-employers
+  if (item.employerOnly && ctx.role !== 'employer') return false;
+  // Employer-hidden items: hidden for employers (e.g. job-seeker-only pages)
+  if (item.employerHidden && ctx.role === 'employer') return false;
 
   // Plan-tier gate (admin/placement staff bypass)
   const requiredPlans = item.flag ? TIER_GATES[item.flag] : undefined;
@@ -69,11 +77,41 @@ export function filterNavItem(item, ctx) {
  * @returns {import('../navigation/sidebarNav').NavGroup[]}
  */
 export function filterNavGroups(groups, ctx) {
+  // Placement Officer workspace: role-exclusive sidebar
+  // PO sees ONLY Placement module + scoped Account (Profile, Notifications, Help)
+  // All other modules (Home, Directory, Opportunities, Jobs, Communities, Alumni Giving, Admin Console) are hidden
+  if (ctx.role === 'placement_officer') {
+    const PLACEMENT_ALLOWED_GROUPS = new Set(['placement', 'account']);
+    const PLACEMENT_ALLOWED_ACCOUNT_PATHS = new Set([
+      '/profile',
+      '/profile/security',
+      '/notifications',
+      '/help',
+      '/contact',
+    ]);
+    return groups
+      .filter((group) => PLACEMENT_ALLOWED_GROUPS.has(group.id))
+      .map((group) => {
+        if (group.id === 'account') {
+          const scopedItems = group.items.filter((item) =>
+            PLACEMENT_ALLOWED_ACCOUNT_PATHS.has(item.path)
+          );
+          return scopedItems.length > 0 ? { ...group, items: scopedItems } : null;
+        }
+        const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
+        return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
+      })
+      .filter(Boolean);
+  }
+
   return groups
     .map((group) => {
       // Group-level filters
       if (group.adminOnly && !ctx.isAdmin) return null;
       if (group.placementOnly && !ctx.isPlacementStaff) return null;
+      if (group.employerOnly && ctx.role !== 'employer') return null;
+      // Group-level employerHidden: hide entire module for employers
+      if (group.employerHidden && ctx.role === 'employer') return null;
 
       const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
       if (visibleItems.length === 0) return null;
@@ -126,15 +164,22 @@ export function useSidebarNavigation() {
   const location = useLocation();
   const { getUserRole, hasPermission, isAdmin, profile } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
+  const { data: entitledFeatures } = useEntitledFeatures();
 
   const role = getUserRole();
-  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
   const isPlacementStaff = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
   const plan = profile?.plan || 'starter';
 
+  // Merge: entitlements win over global flags (Phase 3 resolution order)
+  const mergedFlags = useMemo(
+    () => ({ ...(featureFlags || {}), ...(entitledFeatures || {}) }),
+    [featureFlags, entitledFeatures]
+  );
+
   const ctx = useMemo(
-    () => ({ role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags, hasPermission }),
-    [role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags, hasPermission]
+    () => ({ role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags: mergedFlags, hasPermission }),
+    [role, isAdmin, isAdminLike, isPlacementStaff, plan, mergedFlags, hasPermission]
   );
 
   const visibleGroups = useMemo(() => filterNavGroups(NAV_GROUPS, ctx), [ctx]);
@@ -165,10 +210,13 @@ export function useSidebarNavigation() {
 /**
  * Read/write the sidebar collapse preference in localStorage.
  * Safe against private-mode / disabled storage.
+ * Defaults to expanded (false) when no preference is stored.
  */
 export function readCollapsedPreference() {
   try {
-    return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === 'true';
+    const stored = localStorage.getItem(SIDEBAR_COLLAPSE_KEY);
+    if (stored === null) return false; // default: expanded
+    return stored === 'true';
   } catch {
     return false;
   }

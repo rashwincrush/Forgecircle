@@ -43,6 +43,7 @@ import {
   StatCard,
   EmptyState,
 } from './shared';
+import { ConfirmationDialog } from '../../shared';
 
 export default function AdminPlacementDriveDetailPage() {
   const { id } = useParams();
@@ -52,6 +53,9 @@ export default function AdminPlacementDriveDetailPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [confirmUnlink, setConfirmUnlink] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -98,7 +102,6 @@ export default function AdminPlacementDriveDetailPage() {
   };
 
   const handleUnlinkJob = async (jobId) => {
-    if (!window.confirm('Remove this job from the drive?')) return;
     const { error } = await unlinkJobFromDrive(jobId);
     if (error) {
       showError(`Failed to unlink job: ${error.message}`);
@@ -136,7 +139,7 @@ export default function AdminPlacementDriveDetailPage() {
     <div className="flex flex-wrap gap-2">
       {drive.status === 'draft' && (
         <Button
-          onClick={() => handleStatusChange('open')}
+          onClick={() => setConfirmPublish(true)}
           disabled={publishing}
           className="bg-green-600 hover:bg-green-700"
         >
@@ -154,7 +157,7 @@ export default function AdminPlacementDriveDetailPage() {
       )}
       {(drive.status === 'draft' || drive.status === 'open') && (
         <Button
-          onClick={() => handleStatusChange('cancelled')}
+          onClick={() => setConfirmCancel(true)}
           disabled={publishing}
           variant="destructive"
         >
@@ -304,7 +307,7 @@ export default function AdminPlacementDriveDetailPage() {
                         </div>
                       </div>
                       <Button
-                        onClick={() => handleUnlinkJob(job.id)}
+                        onClick={() => setConfirmUnlink(job)}
                         variant="ghost"
                         size="sm"
                         className="text-red-600 hover:text-red-700 hover:bg-red-50 self-start"
@@ -369,6 +372,51 @@ export default function AdminPlacementDriveDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Cancel Drive Confirmation */}
+      <ConfirmationDialog
+        isOpen={confirmCancel}
+        onClose={() => setConfirmCancel(false)}
+        onConfirm={async () => {
+          await handleStatusChange('cancelled');
+          setConfirmCancel(false);
+        }}
+        title="Cancel Drive"
+        description="This will cancel the placement drive. Students will no longer be able to apply. This action cannot be undone."
+        confirmText="Cancel Drive"
+        variant="danger"
+        loading={publishing}
+      />
+
+      {/* Publish Drive Confirmation */}
+      <ConfirmationDialog
+        isOpen={confirmPublish}
+        onClose={() => setConfirmPublish(false)}
+        onConfirm={async () => {
+          await handleStatusChange('open');
+          setConfirmPublish(false);
+        }}
+        title="Publish Drive"
+        description="This will make the drive visible to eligible students. They will be able to start applying immediately."
+        confirmText="Publish Drive"
+        variant="warning"
+        loading={publishing}
+      />
+
+      {/* Unlink Job Confirmation */}
+      <ConfirmationDialog
+        isOpen={!!confirmUnlink}
+        onClose={() => setConfirmUnlink(null)}
+        onConfirm={async () => {
+          await handleUnlinkJob(confirmUnlink.id);
+          setConfirmUnlink(null);
+        }}
+        title="Unlink Job"
+        description="This will remove the job from this placement drive. Students applying through this drive will no longer see this job."
+        confirmText="Unlink Job"
+        variant="danger"
+        itemName={confirmUnlink?.title}
+      />
     </div>
   );
 }

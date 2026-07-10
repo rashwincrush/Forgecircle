@@ -109,7 +109,7 @@ export default function AdminDriveInterviewsPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -161,14 +161,14 @@ export default function AdminDriveInterviewsPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                       <button
                         onClick={() => setScheduleModal(app)}
-                        className="text-purple-600 hover:text-purple-900"
+                        className="text-purple-600 hover:text-purple-900 min-h-[44px]"
                         data-testid={`interview-reschedule-${app.application_id}`}
                       >
                         Reschedule
                       </button>
                       <button
                         onClick={() => setFeedbackModal(app)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="text-blue-600 hover:text-blue-900 min-h-[44px]"
                         data-testid={`interview-feedback-${app.application_id}`}
                       >
                         Feedback
@@ -182,7 +182,7 @@ export default function AdminDriveInterviewsPage() {
         </div>
 
         {scheduleModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
             <div className="w-full max-w-lg">
               <InterviewScheduleForm
                 application={scheduleModal}
@@ -195,7 +195,7 @@ export default function AdminDriveInterviewsPage() {
         )}
 
         {feedbackModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
             <div className="w-full max-w-lg">
               <InterviewFeedbackForm
                 application={feedbackModal}

@@ -1,16 +1,21 @@
-/* Blue Ocean Theme Variables */
+/* ==========================================================================
+   Legacy Ocean Theme — REMAPPED to Teal & Amber palette (2026-07-09)
+   These variables are kept for backward compatibility with 165+ files.
+   They now point to the new brand tokens so all pages inherit the new
+   palette automatically. Do not use --ocean-* in new code — use --fc-*.
+   ========================================================================== */
 :root {
-  --ocean-50: #f0f9ff;
-  --ocean-100: #e0f2fe;
-  --ocean-200: #bae6fd;
-  --ocean-300: #7dd3fc;
-  --ocean-400: #38bdf8;
-  --ocean-500: #0ea5e9;
-  --ocean-600: #0272a8;
-  --ocean-700: #0369a1;
-  --ocean-800: #075985;
-  --ocean-900: #0c4a6e;
-  --ocean-950: #082f49;
+  --ocean-50: #F3F6FB;   /* → fc-bg */
+  --ocean-100: #CCFBF1;  /* → fc-primary-soft */
+  --ocean-200: #E2E8F0;  /* → fc-border */
+  --ocean-300: #99F6E4;  /* lighter teal */
+  --ocean-400: #14B8A6;  /* teal-400 */
+  --ocean-500: #0D9488;  /* → fc-primary */
+  --ocean-600: #0F766E;  /* → fc-primary-hover */
+  --ocean-700: #115E59;  /* → fc-primary-text */
+  --ocean-800: #134E4A;  /* dark teal */
+  --ocean-900: #111B2E;  /* → fc-sidebar */
+  --ocean-950: #0F172A;  /* near-black */
 }
 
 /* Custom Ocean Theme Classes */
@@ -62,14 +67,14 @@
 .glass-card {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(13, 148, 136, 0.1);
   border-radius: 0.5rem;
-  box-shadow: 0 1px 3px 0 rgba(14, 165, 233, 0.1);
+  box-shadow: 0 1px 3px 0 rgba(13, 148, 136, 0.1);
   transition: box-shadow 0.2s ease-in-out;
 }
 
 .glass-card:hover {
-  box-shadow: 0 4px 12px 0 rgba(14, 165, 233, 0.15);
+  box-shadow: 0 4px 12px 0 rgba(13, 148, 136, 0.15);
 }
 
 /* Custom Scrollbar — transparent for clean look */
@@ -101,7 +106,7 @@
 .btn-ocean:hover {
   background: linear-gradient(135deg, var(--ocean-600), var(--ocean-700));
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
 }
 
 .btn-ocean-outline {
@@ -124,12 +129,12 @@
 
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(14, 165, 233, 0.15);
+  box-shadow: 0 12px 32px rgba(13, 148, 136, 0.15);
 }
 
 /* Navigation Active State — Linear Clean: subtle pill, no gradient, no left bar */
 .nav-active {
-  background-color: rgba(14, 165, 233, 0.08);
+  background-color: rgba(13, 148, 136, 0.08);
   color: var(--ocean-700);
   font-weight: 600;
 }
@@ -155,7 +160,7 @@
 
 .form-input:focus {
   border-color: var(--ocean-500);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
 }
 
 /* Ocean Gradient Backgrounds */

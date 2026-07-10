@@ -1,0 +1,218 @@
+Penpot Merge Preview
+Alumni Directory
+The page keeps the full directory shell and swaps in the premium card language from the Penpot template.
+Premium cards
+Full page
+Backend-backed states
+People shown
+18
+Matching filters
+Connections
+1
+Can message
+Pending
+1
+Requests waiting
+Card fields
+4
+Degree, dept, role, company
+Filters
+Mentors only
+(
+4
+)
+Batch Year
+2020
+2019
+2018
+2017
+2016
+2015
+2010
+Location
+Bengaluru, Karnataka
+Chennai, India
+Chennai, Tamil Nadu
+Mumbai, India
+Mumbai, Maharashtra
+Department
+Cardiovascular Technology
+Engineering
+Marine Engineering
+Degree
+B.Com
+B.E.
+B.Sc. (Hons)
+BTECH
+Filters
+18
+alumni shown
+Grid
+List
+Name: A to Z
+Name: Z to A
+Graduation: Newest
+Graduation: Oldest
+0
+0
+AU
+Admin User
+BATCH 2016
+B.E.
+Marine Engineering
+Naval Architect
+Kumar Marine Solutions
+Mumbai, India
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+AU
+Alumni User
+BATCH 2020
+B.E.
+Marine Engineering
+Engineer
+Test Corp
+Connection accepted, messaging enabled, contact details remain private.
+Connected
+Message
+View profile
+Ananya Iyer
+BATCH 2019
+UX Lead — Design Systems
+Razorpay
+Mumbai, Maharashtra
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Arjun Mehta
+BATCH 2017
+Product Manager — Growth
+Swiggy
+Bengaluru, Karnataka
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Kavya Nair
+BATCH 2020
+Customer Success Manager
+Freshworks
+Chennai, Tamil Nadu
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+PA
+Pending Alumni
+Engineering
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+PO
+Placement Officer
+Engineering
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+PO
+Placement Officer
+Engineering
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Priya Sharma
+BATCH 2018
+Senior Software Engineer
+Flipkart
+Bengaluru, Karnataka
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+RA
+Rejected Alumni
+Engineering
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Rohan Verma
+BATCH 2016
+Staff Backend Engineer
+Ola Electric
+Bengaluru, Karnataka
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Super Admin
+BATCH 2010
+B.Sc. (Hons)
+Cardiovascular Technology
+CVO
+ForgeAsh
+Chennai, India
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Manager
+Applicant Corp III
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Principal Architect
+NavalTech
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Director
+FullHouse Maritime
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Designer
+Applicant Corp II
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Consultant
+Sabbatical Inc
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+A
+Alumni
+Senior Engineer
+Maritime Solutions
+No active relationship. Connect is the primary action.
+Open to connect
+Connect
+View profile
+Previous
+Page
+1
+/
+2
+Next

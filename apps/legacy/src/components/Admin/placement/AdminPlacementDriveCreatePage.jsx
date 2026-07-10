@@ -93,7 +93,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="title"
               value={formData.title}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.title && <p className="text-red-600 text-sm mt-1">{errors.title}</p>}
           </div>
@@ -105,7 +105,7 @@ export default function AdminPlacementDriveCreatePage() {
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.description && <p className="text-red-600 text-sm mt-1">{errors.description}</p>}
           </div>
@@ -116,7 +116,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="company_id"
               value={formData.company_id}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               <option value="">Select verified company</option>
               {companies.map((company) => (
@@ -131,7 +131,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="academic_year"
               value={formData.academic_year}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
               placeholder="e.g. 2026-27"
             />
             {errors.academic_year && <p className="text-red-600 text-sm mt-1">{errors.academic_year}</p>}
@@ -143,7 +143,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="season"
               value={formData.season}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {DRIVE_SEASONS.map((s) => (
                 <option key={s} value={s} className="capitalize">{s}</option>
@@ -157,7 +157,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="drive_type"
               value={formData.drive_type}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {DRIVE_TYPES.map((t) => (
                 <option key={t} value={t} className="capitalize">{t}</option>
@@ -172,7 +172,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="open_at"
               value={formData.open_at}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
           </div>
 
@@ -183,7 +183,7 @@ export default function AdminPlacementDriveCreatePage() {
               name="close_at"
               value={formData.close_at}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.close_at && <p className="text-red-600 text-sm mt-1">{errors.close_at}</p>}
           </div>
@@ -192,14 +192,14 @@ export default function AdminPlacementDriveCreatePage() {
         <div className="flex justify-end space-x-3">
           <Link
             to="/admin/placement-drives"
-            className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            className="px-4 py-2 min-h-[44px] border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+            className="px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-50"
           >
             {saving ? 'Creating...' : 'Create Draft'}
           </button>

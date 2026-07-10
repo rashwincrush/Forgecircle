@@ -2,7 +2,7 @@
 // TODO: Remove after confirming no downstream references.
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { Link } from 'react-router-dom';
 import { Container, Typography, Paper, Button, Grid, Box, Tabs, Tab } from '@mui/material';
 import SessionScheduler from './SessionScheduler';
@@ -12,8 +12,7 @@ import { toast } from 'react-hot-toast';
 
 const MentorshipDashboard = () => {
   const { user, profile } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
+  const mentorshipSchedulingEnabled = useFeatureFlag('mentorship_scheduling');
   const [activeTab, setActiveTab] = useState(0);
   // eslint-disable-next-line no-unused-vars
   const [isApprovedMentor, setIsApprovedMentor] = useState(false);

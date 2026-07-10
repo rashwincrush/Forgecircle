@@ -1283,6 +1283,13 @@ const ManageJobApplications = () => {
                         {savingIds.has(app.id) && (
                           <div className="text-xs text-gray-400 mt-1" aria-live="polite">Saving…</div>
                         )}
+                        {app.placement_drive_id && app.placement_status && (
+                          <div className="mt-2">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200" title="Placement pipeline status managed by placement officer">
+                              Placement: {app.placement_status}
+                            </span>
+                          </div>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
                         <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline text-sm">View Profile</Link>

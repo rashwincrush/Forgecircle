@@ -1,7 +1,7 @@
 import { toast } from 'react-hot-toast';
 import { supabase } from './supabase';
 
-const ALLOWED_ROLES = ['alumni', 'student', 'employer', 'admin', 'super_admin'];
+const ALLOWED_ROLES = ['alumni', 'student', 'employer', 'admin', 'super_admin', 'placement_officer'];
 
 /**
  * Shared helper for changing a user's role safely.

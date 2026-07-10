@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApproval } from '../../hooks/useApproval';
 import { useAuth } from '../../contexts/AuthContext';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import toast from 'react-hot-toast';
 import { useCreateMentorshipRequest } from '../../hooks/useMentorshipMutations';
 import { sendMentorshipNotification } from '../../utils/emailService';
@@ -16,8 +16,7 @@ export default function RequestMentorshipButton({
   disabledReason,
   onSuccess,
 }) {
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
+  const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
   const { loading, isApprovedMentee } = useApproval();
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);

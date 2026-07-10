@@ -77,7 +77,7 @@ const RoleQuickAction = ({ userRole }) => {
     <button
       onClick={action.onClick}
       aria-label={action.ariaLabel}
-      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0D9488] hover:bg-[#0F8B7F] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D9488]"
+      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--fc-primary)]"
     >
       <Icon className="w-4 h-4" />
       <span>{action.label}</span>
@@ -265,26 +265,37 @@ const Header = ({ user }) => {
                     <div className="px-4 py-3 border-b border-gray-200" role="none">
                       <p className="text-sm font-semibold text-gray-900 truncate">{isLoading ? '…' : displayName}</p>
                       <p className="text-xs text-gray-500 truncate">{currentUser?.email || 'No email provided'}</p>
-                      <p className="text-xs text-[#0D9488] mt-1 font-medium">
+                      <p className="text-xs text-[var(--fc-primary)] mt-1 font-medium">
                         {resolvedRoleLabel}
                       </p>
                     </div>
                     <Link
                       ref={firstMenuItemRef}
                       to="/profile"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488]"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
                     >
                       Your Profile
                     </Link>
+                    {userRole === 'employer' && (
+                      <Link
+                        to="/company"
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                        onClick={() => setShowUserMenu(false)}
+                        role="menuitem"
+                        tabIndex={-1}
+                      >
+                        Company Details
+                      </Link>
+                    )}
                     <div className="border-t border-gray-200 my-1" role="separator"></div>
                     <button
                       ref={lastMenuItemRef}
                       onClick={handleLogout}
                       disabled={isLoggingOut}
-                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
                       role="menuitem"
                       tabIndex={-1}
                     >

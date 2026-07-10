@@ -15,13 +15,12 @@ import { Link } from 'react-router-dom';
 import { acceptMentorshipRequest, rejectMentorshipRequest, mapMentorshipError } from '../../services/mentorship';
 import { sendMentorshipResponseEmail } from '../../utils/emailService';
 import logger from '../../utils/logger';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ScheduleSession from './ScheduleSession';
 
 const MentorshipRequestsDashboard = () => {
   const { user, isAdmin, profile } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipSchedulingEnabled = featureFlags?.mentorship_scheduling === true;
+  const mentorshipSchedulingEnabled = useFeatureFlag('mentorship_scheduling');
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

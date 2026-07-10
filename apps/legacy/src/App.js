@@ -51,6 +51,7 @@ import VerifyEmailPage from './components/Auth/VerifyEmailPage';
 import AlumniDashboard from './components/Dashboard/AlumniDashboard';
 import AdminDashboard from './components/Dashboard/AdminDashboard';
 import PlacementDashboard from './components/Dashboard/PlacementDashboard';
+import EmployerDashboard from './components/Dashboard/EmployerDashboard';
 // Route to role-specific dashboards
 
 
@@ -59,6 +60,7 @@ import DirectoryPage from './components/Directory/DirectoryPage';
 import ProfileCompletion from './components/Auth/ProfileCompletion';
 import AlumniProfile from './components/Directory/AlumniProfile';
 import EventsPage from './pages/EventsPage';
+import EmployerHostedEvents from './components/Events/EmployerHostedEvents';
 import GroupsPage from './pages/GroupsPage';
 import GroupManage from './pages/GroupManage';
 import RequireGroupAdmin from './routes/RequireGroupAdmin';
@@ -68,6 +70,7 @@ import UserProfilePage from './pages/UserProfilePage';
 import PublicCompanyProfile from './components/Companies/PublicCompanyProfile';
 import CSVImportExport from './components/Admin/CSVImportExport';
 import EditCompanyProfile from './components/Companies/EditCompanyProfile';
+import EmployerCompanyProfile from './components/Companies/EmployerCompanyProfile';
 import PostJob from './components/Jobs/PostJob';
 import PostJobSelection from './components/Jobs/PostJobSelection';
 import PostJobWithLink from './components/Jobs/PostJobWithLink';
@@ -87,11 +90,15 @@ import AdminNarrativeCard from './components/Admin/AdminNarrativeCard';
 import AdminSettings from './components/Admin/AdminSettings';
 import AdminUsersPage from './components/Admin/users/AdminUsersPage';
 import SuperAdminPanel from './components/Admin/SuperAdminPanel';
+import FeatureCoverageConsole from './components/Admin/FeatureCoverageConsole';
+import PackageManagementConsole from './components/Admin/PackageManagementConsole';
+import PreviewWrapper from './components/Admin/PreviewWrapper';
 import FeedbackReport from './components/Admin/FeedbackReport';
 import ActivityLogs from './components/Admin/ActivityLogs';
 import EventModerationPanel from './components/Events/EventModerationPanel';
 import JobApplicationStatus from './components/Jobs/JobApplicationStatus';
 import ManageJobApplications from './components/Jobs/ManageJobApplications';
+import CandidatePipeline from './components/Jobs/CandidatePipeline';
 import JobPortalErrorBoundary from './components/Jobs/JobPortalErrorBoundary';
 import AdminMentorApprovals from './components/Mentorship/AdminMentorApprovals.js';
 import DataVerificationDashboard from './components/Admin/DataVerificationDashboard.jsx';
@@ -107,6 +114,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import PrivacyCenter from './pages/PrivacyCenter';
 import AboutPage from './pages/AboutPage';
 import Security from './pages/Profile/Security';
+import ResumeProfileSettings from './pages/Profile/ResumeProfileSettings';
 import HelpCenter from './pages/HelpCenter';
 import MentorshipInfo from './pages/MentorshipInfo';
 
@@ -226,7 +234,12 @@ function AppContent() {
       return <PlacementDashboard user={profile || user} />;
     }
 
-    // All other roles (alumni, student, employer) see AlumniDashboard
+    // employer sees the dedicated EmployerDashboard
+    if (userRole === 'employer') {
+      return <EmployerDashboard />;
+    }
+
+    // All other roles (alumni, student) see AlumniDashboard
     return <AlumniDashboard user={profile || user} />;
   };
 
@@ -276,7 +289,7 @@ function AppContent() {
 
   // After loading, render routes based on user authentication
   return user ? (
-    <div className="flex vh-100dvh safe-top safe-bottom bg-[#F8FAFC]">
+    <div className="flex vh-100dvh safe-top safe-bottom bg-[var(--fc-bg)]">
       <Navigation user={profile || user} />
       <div className={`app-v2-content-wrapper ${isBlocked ? 'pt-16' : ''}`}>
         {/* Blocked user banner - fixed at top */}
@@ -302,6 +315,8 @@ function AppContent() {
             <Route path="/privacy-center" element={<PrivacyCenter />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/contact" element={<ContactUs />} />
+            {/* Employer billing placeholder */}
+            <Route path="/billing" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><FeatureUnavailable /></ProtectedRoute>} />
             <Route path="/complete-profile" element={<ProfileCompletion />} />
             <Route path="/dashboard" element={
               <ProtectedRoute requiredPermission="access:dashboard">{getDashboardComponent()}</ProtectedRoute>
@@ -309,15 +324,21 @@ function AppContent() {
             <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
             {/* Security settings and password management */}
             <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
+            <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student', 'admin', 'super_admin', 'placement_officer']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
             {/* Allow password update page for logged-in users too (e.g., via header button) */}
             <Route path="/update-password" element={<UpdatePassword />} />
             <Route path="/companies/:id" element={<PublicCompanyProfile />} />
             <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
+            {/* Employer company details — single page with hiring team section inline */}
+            <Route path="/company" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
+            <Route path="/company/team" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
             {isEnabled('events_enabled') && (
               <>
                 <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
                 <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
+                {/* Employer: hosted events management */}
+                <Route path="/events/hosted" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
                 <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
@@ -332,13 +353,18 @@ function AppContent() {
               <>
                 <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin', 'placement_officer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin', 'placement_officer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin', 'placement_officer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Legacy create route now redirects to canonical PostJob */}
                 <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
                 {/* Canonical manage route for alumni and employers */}
                 <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* Employer: Kanban candidate pipeline across all jobs */}
+                <Route path="/jobs/applicants" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* Employer: Offers and drafts (redirect to manage for now) */}
+                <Route path="/jobs/offers" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/drafts" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/applications/:id" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/:jobId/apply" element={<JobApplyRedirect />} />
@@ -501,7 +527,7 @@ function AppContent() {
             )}
 
             {isEnabled('messaging_enabled') && (
-              <Route path="/messages" element={<ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="message:users"><Messages /></ProtectedRoute>} />
+              <Route path="/messages" element={<ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer']} requiredPermission="message:users"><Messages /></ProtectedRoute>} />
             )}
             {!isEnabled('messaging_enabled') && (
               <Route path="/messages" element={<FeatureUnavailable />} />
@@ -542,6 +568,8 @@ function AppContent() {
                 <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/feature-coverage" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/packages" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/breach" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
               </>
@@ -621,6 +649,7 @@ function AppContent() {
       <Route path="/mentorship" element={<Navigate to="/login" replace />} />
       <Route path="/mentorship/*" element={<Navigate to="/login" replace />} />
       <Route path="/admin/*" element={<Navigate to="/login" replace />} />
+      {/* Preview routes removed — security: were public without auth */}
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

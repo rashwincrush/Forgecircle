@@ -7,105 +7,105 @@
 
 /* ============================================
    SHADCN DESIGN TOKENS
-   Mapped to existing ocean brand palette.
+   Mapped to ForgeCircle Teal & Amber palette.
    These variables are required by shadcn/ui
    components (Select, Dialog, etc.) and enable
    dark mode + dynamic theming.
    ============================================ */
 :root {
   /* Surfaces */
-  --background: #f9fafb;           /* semantic-surface-secondary (gray-50) */
-  --foreground: #111827;           /* semantic-text-primary (gray-900) */
+  --background: #F3F6FB;           /* fc-bg */
+  --foreground: #102A43;           /* fc-text-heading */
 
-  --card: #ffffff;                 /* semantic-surface-primary */
-  --card-foreground: #111827;
+  --card: #ffffff;                 /* fc-surface */
+  --card-foreground: #102A43;
 
   --popover: #ffffff;
-  --popover-foreground: #111827;
+  --popover-foreground: #102A43;
 
-  /* Brand / primary = ocean-600 */
-  --primary: #0272a8;              /* ocean-600 */
+  /* Brand / primary = teal */
+  --primary: #0D9488;              /* fc-primary */
   --primary-foreground: #ffffff;
 
-  /* Secondary = ocean-100 */
-  --secondary: #e0f2fe;            /* ocean-100 */
-  --secondary-foreground: #0c4a6e; /* ocean-900 */
+  /* Secondary = teal-soft */
+  --secondary: #CCFBF1;            /* fc-primary-soft */
+  --secondary-foreground: #115E59; /* fc-primary-text */
 
   /* Muted = gray-100 */
-  --muted: #f3f4f6;                /* semantic-surface-tertiary (gray-100) */
-  --muted-foreground: #6b7280;     /* semantic-text-muted (gray-500) */
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
 
-  /* Accent = ocean-50 */
-  --accent: #f0f9ff;               /* ocean-50 */
-  --accent-foreground: #0369a1;    /* ocean-700 */
+  /* Accent = amber */
+  --accent: #FEF3C7;               /* fc-accent-soft */
+  --accent-foreground: #92400E;    /* fc-accent-text */
 
   /* Destructive = red-600 */
-  --destructive: #dc2626;          /* semantic-error */
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
   /* Border + input + ring */
-  --border: #e5e7eb;               /* semantic-border-default (gray-200) */
-  --input: #e5e7eb;
-  --ring: #0ea5e9;                 /* ocean-500 (focus ring) */
+  --border: #E2E8F0;               /* fc-border */
+  --input: #E2E8F0;
+  --ring: #0D9488;                 /* fc-primary (focus ring) */
 
-  /* Status (mapped to semantic tokens) */
-  --success: #059669;
+  /* Status */
+  --success: #16A34A;
   --success-foreground: #ffffff;
-  --warning: #d97706;
+  --warning: #F59E0B;              /* fc-accent */
   --warning-foreground: #ffffff;
-  --info: #0272a8;
+  --info: #0D9488;                 /* fc-primary */
   --info-foreground: #ffffff;
 
-  /* Radii (match tailwind config) */
-  --radius: 6px;                   /* DEFAULT */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* Radii (Penpot-matched) */
+  --radius: 10px;                  /* DEFAULT (fc-radius-button) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;               /* fc-radius-card */
+  --radius-xl: 22px;               /* fc-radius-card-lg */
 
   /* Chart colors (for recharts) */
-  --chart-1: #0ea5e9;              /* ocean-500 */
-  --chart-2: #059669;              /* emerald-600 */
-  --chart-3: #d97706;              /* amber-600 */
-  --chart-4: #dc2626;              /* red-600 */
-  --chart-5: #6366f1;              /* indigo-500 */
+  --chart-1: #0D9488;              /* teal primary */
+  --chart-2: #F59E0B;              /* amber accent */
+  --chart-3: #16A34A;              /* green success */
+  --chart-4: #DC2626;              /* red error */
+  --chart-5: #2563EB;              /* blue info */
 }
 
 /* Dark mode tokens */
 .dark {
-  --background: #0c4a6e;           /* ocean-900 */
-  --foreground: #f0f9ff;           /* ocean-50 */
+  --background: #111B2E;           /* fc-sidebar */
+  --foreground: #F3F6FB;
 
-  --card: #075985;                 /* ocean-800 */
-  --card-foreground: #f0f9ff;
+  --card: #1B2840;                 /* fc-sidebar-hover */
+  --card-foreground: #F3F6FB;
 
-  --popover: #075985;
-  --popover-foreground: #f0f9ff;
+  --popover: #1B2840;
+  --popover-foreground: #F3F6FB;
 
-  --primary: #38bdf8;              /* ocean-400 (brighter for dark) */
-  --primary-foreground: #082f49;   /* ocean-950 */
+  --primary: #14B8A6;              /* teal-400 (brighter for dark) */
+  --primary-foreground: #ffffff;
 
-  --secondary: #0369a1;            /* ocean-700 */
-  --secondary-foreground: #e0f2fe;
+  --secondary: #115E59;            /* fc-primary-text */
+  --secondary-foreground: #CCFBF1;
 
-  --muted: #0369a1;                /* ocean-700 */
-  --muted-foreground: #bae6fd;     /* ocean-200 */
+  --muted: #1B2840;
+  --muted-foreground: #9FB3C8;     /* fc-sidebar-text */
 
-  --accent: #0369a1;
-  --accent-foreground: #e0f2fe;
+  --accent: #92400E;
+  --accent-foreground: #FEF3C7;
 
-  --destructive: #f87171;          /* red-400 */
+  --destructive: #f87171;
   --destructive-foreground: #ffffff;
 
-  --border: #0369a1;               /* ocean-700 */
-  --input: #0369a1;
-  --ring: #38bdf8;                 /* ocean-400 */
+  --border: #1B2840;
+  --input: #1B2840;
+  --ring: #14B8A6;                 /* teal-400 */
 
   --success: #34d399;
   --success-foreground: #064e3b;
   --warning: #fbbf24;
   --warning-foreground: #451a03;
-  --info: #38bdf8;
+  --info: #14B8A6;
   --info-foreground: #082f49;
 
   --chart-1: #38bdf8;
@@ -129,7 +129,7 @@
 
   /* Ensure focus is always visible for keyboard users */
   :focus-visible {
-    outline: 2px solid #0ea5e9; /* ocean-500 */
+    outline: 2px solid #0D9488; /* teal primary */
     outline-offset: 2px;
   }
 
@@ -837,13 +837,11 @@
    ============================================ */
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
-      "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-      "Helvetica Neue", sans-serif;
+  font-family: var(--fc-font-family, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #111827; /* semantic-text-primary */
-  background-color: #f9fafb; /* semantic-surface-secondary */
+  color: var(--fc-text-heading, #102A43);
+  background-color: var(--fc-bg, #F3F6FB);
 }
 
 code {

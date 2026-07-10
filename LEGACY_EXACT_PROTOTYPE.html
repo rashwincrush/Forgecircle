@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForgeCircle - Super Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Design Tokens */
+        :root {
+            --v2-sidebar-bg: #0B1120;
+            --v2-sidebar-bg-elevated: #131B2E;
+            --v2-sidebar-border: #1E293B;
+            --v2-sidebar-hover: rgba(255, 255, 255, 0.04);
+            --v2-sidebar-active: rgba(13, 148, 136, 0.12);
+            --v2-sidebar-active-strong: rgba(13, 148, 136, 0.18);
+            --v2-teal: #0D9488;
+            --v2-teal-light: #14B8A6;
+            --v2-text-primary: #F1F5F9;
+            --v2-text-secondary: #94A3B8;
+            --v2-text-muted: #64748B;
+            --v2-text-faint: #475569;
+            --v2-surface: #FFFFFF;
+            --v2-surface-hover: #F8FAFC;
+            --v2-border: #E2E8F0;
+            --v2-border-subtle: #F1F5F9;
+            --v2-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+            --v2-shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+            --v2-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #FAFBFC;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .app-v2-sidebar {
+            width: 248px;
+            background: linear-gradient(180deg, #0B1120 0%, #0D1525 100%);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Sidebar Header */
+        .app-v2-sidebar-header {
+            padding: 18px 18px 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex-shrink: 0;
+        }
+
+        .app-v2-sidebar-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+        }
+
+        .app-v2-sidebar-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--v2-text-primary);
+            white-space: nowrap;
+            letter-spacing: -0.3px;
+        }
+
+        .app-v2-sidebar-tagline {
+            font-size: 10px;
+            color: var(--v2-text-muted);
+            white-space: nowrap;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        /* Search Bar */
+        .app-v2-sidebar-search {
+            margin: 0 14px 10px;
+            height: 36px;
+            background: var(--v2-sidebar-bg-elevated);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            padding: 0 11px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .app-v2-sidebar-search-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--v2-text-primary);
+            font-size: 12.5px;
+            width: 100%;
+            font-weight: 400;
+        }
+
+        .app-v2-sidebar-search-input::placeholder {
+            color: var(--v2-text-faint);
+        }
+
+        /* Nav Scroll Container */
+        .app-v2-sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 10px;
+            scrollbar-width: thin;
+        }
+
+        /* Nav Group */
+        .app-v2-nav-group {
+            margin-bottom: 2px;
+        }
+
+        .app-v2-nav-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background var(--v2-transition);
+            user-select: none;
+        }
+
+        .app-v2-nav-group-header:hover {
+            background: var(--v2-sidebar-hover);
+        }
+
+        .app-v2-nav-group-header.active {
+            background: var(--v2-sidebar-active);
+        }
+
+        .app-v2-nav-group-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--v2-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .app-v2-nav-group-header.active .app-v2-nav-group-label {
+            color: var(--v2-teal-light);
+        }
+
+        .app-v2-nav-group-count {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--v2-text-muted);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 1px 6px;
+            border-radius: 4px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Nav Items */
+        .app-v2-nav-items {
+            padding: 1px 0 3px;
+        }
+
+        .app-v2-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 10px 6px 26px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--v2-text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all var(--v2-transition);
+            position: relative;
+        }
+
+        .app-v2-nav-item:hover {
+            background: var(--v2-sidebar-hover);
+            color: var(--v2-text-primary);
+        }
+
+        .app-v2-nav-item.active {
+            background: var(--v2-sidebar-active-strong);
+            color: var(--v2-teal-light);
+            font-weight: 600;
+        }
+
+        .app-v2-nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 14px;
+            background: var(--v2-teal);
+            border-radius: 2px;
+        }
+
+        .app-v2-nav-item-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+
+        .app-v2-nav-item:hover .app-v2-nav-item-icon,
+        .app-v2-nav-item.active .app-v2-nav-item-icon {
+            opacity: 1;
+        }
+
+        /* Role Card */
+        .app-v2-role-card {
+            margin: 6px 14px 12px;
+            padding: 12px 14px;
+            background: var(--v2-sidebar-bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .app-v2-role-card-label {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--v2-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 3px;
+        }
+
+        .app-v2-role-card-value {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--v2-text-primary);
+            letter-spacing: -0.2px;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .app-v2-main {
+            flex: 1;
+            overflow-y: auto;
+            background: #FAFBFC;
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .dashboard-v2-header {
+            background: linear-gradient(135deg, #0B1120 0%, #131B2E 50%, #0D1525 100%);
+            border-radius: 16px;
+            padding: 28px 28px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-v2-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(13, 148, 136, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .dashboard-v2-header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin: 0;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-v2-header-subtitle {
+            font-size: 13px;
+            color: #94A3B8;
+            margin-top: 3px;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Stat Grid */
+        .dashboard-v2-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-v2-stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #EAECF0;
+            transition: all var(--v2-transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-v2-stat-card:hover {
+            box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06);
+            border-color: #D1D9E0;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-v2-stat-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #64748B;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard-v2-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0F172A;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+
+        .dashboard-v2-stat-change {
+            font-size: 11px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-weight: 500;
+            color: #16A34A;
+        }
+
+        .dashboard-v2-stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .dashboard-v2-stat-icon.blue { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+        .dashboard-v2-stat-icon.green { background: linear-gradient(135deg, #22C55E, #16A34A); }
+        .dashboard-v2-stat-icon.amber { background: linear-gradient(135deg, #F59E0B, #D97706); }
+        .dashboard-v2-stat-icon.teal { background: linear-gradient(135deg, #0D9488, #14B8A6); }
+
+        /* Content Grid */
+        .dashboard-v2-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Cards */
+        .dashboard-v2-card {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid #EAECF0;
+            overflow: hidden;
+            transition: box-shadow var(--v2-transition);
+        }
+
+        .dashboard-v2-card:hover {
+            box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .dashboard-v2-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-v2-card-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .dashboard-v2-card-subtitle {
+            font-size: 12px;
+            color: #64748B;
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        /* List Items */
+        .dashboard-v2-list-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 20px;
+            border-bottom: 1px solid #F4F6F9;
+            transition: background var(--v2-transition);
+        }
+
+        .dashboard-v2-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .dashboard-v2-list-item:hover {
+            background: #F8FAFC;
+        }
+
+        .dashboard-v2-item-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .dashboard-v2-item-subtitle {
+            font-size: 11.5px;
+            color: #64748B;
+            margin-top: 1px;
+        }
+
+        /* Empty State */
+        .dashboard-v2-empty {
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .dashboard-v2-empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-v2-empty-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-v2-empty-text {
+            font-size: 13px;
+            color: #64748B;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-v2-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-v2-stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-v2-sidebar {
+                width: 200px;
+            }
+
+            .dashboard-v2-stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .app-v2-main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="app-v2-sidebar">
+        <!-- Header -->
+        <div class="app-v2-sidebar-header">
+            <div class="app-v2-sidebar-logo">FC</div>
+            <div>
+                <div class="app-v2-sidebar-name">ForgeCircle</div>
+                <div class="app-v2-sidebar-tagline">Institution admin</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="app-v2-sidebar-search">
+            <span style="color: var(--v2-text-faint); font-size: 14px;">🔍</span>
+            <input type="text" class="app-v2-sidebar-search-input" placeholder="Search modules...">
+        </div>
+
+        <!-- Navigation -->
+        <nav class="app-v2-sidebar-nav">
+            <!-- HOME -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header active">
+                    <span class="app-v2-nav-group-label">HOME</span>
+                    <span class="app-v2-nav-group-count">2</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item active">
+                        <span class="app-v2-nav-item-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">⏱️</span>
+                        <span>Recent activity</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ALUMNI DIRECTORY -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Alumni directory</span>
+                    <span class="app-v2-nav-group-count">3</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">👥</span>
+                        <span>People search</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🔖</span>
+                        <span>Bookmarks</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🤝</span>
+                        <span>Connections</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- OPPORTUNITIES -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Opportunities</span>
+                    <span class="app-v2-nav-group-count">3</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">💼</span>
+                        <span>Jobs</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">✓</span>
+                        <span>Applications</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">➕</span>
+                        <span>Post job</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- PLACEMENT -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Placement</span>
+                    <span class="app-v2-nav-group-count">3</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🏢</span>
+                        <span>Companies</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🚀</span>
+                        <span>Drives</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">📊</span>
+                        <span>Reports</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- MENTORSHIP -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Mentorship</span>
+                    <span class="app-v2-nav-group-count">3</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🎓</span>
+                        <span>Find mentor</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">✓</span>
+                        <span>Requests</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">📅</span>
+                        <span>Sessions</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- EVENTS -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Events</span>
+                    <span class="app-v2-nav-group-count">2</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">📅</span>
+                        <span>Discover</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">✓</span>
+                        <span>RSVP</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- COMMUNITIES -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Communities</span>
+                    <span class="app-v2-nav-group-count">3</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">👥</span>
+                        <span>Groups</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">📰</span>
+                        <span>News</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">💬</span>
+                        <span>Messages</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ADMIN CONSOLE -->
+            <div class="app-v2-nav-group">
+                <div class="app-v2-nav-group-header">
+                    <span class="app-v2-nav-group-label">Admin console</span>
+                    <span class="app-v2-nav-group-count">6</span>
+                </div>
+                <div class="app-v2-nav-items">
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">✓</span>
+                        <span>Worklist</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">➕</span>
+                        <span>Invite Users</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">🐛</span>
+                        <span>Bugs & Issues</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">💬</span>
+                        <span>Messaging</span>
+                    </a>
+                    <a href="#" class="app-v2-nav-item">
+                        <span class="app-v2-nav-item-icon">❤️</span>
+                        <span>Giving</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Role Card -->
+        <div class="app-v2-role-card">
+            <div class="app-v2-role-card-label">Selected role</div>
+            <div class="app-v2-role-card-value">Super Admin</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-v2-main">
+        <!-- Header -->
+        <div class="dashboard-v2-header">
+            <div>
+                <h1 class="dashboard-v2-header-title">Good morning, System Admin</h1>
+                <p class="dashboard-v2-header-subtitle">Here's what's happening at ForgeCircle today</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="dashboard-v2-stat-grid">
+            <div class="dashboard-v2-stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <div class="dashboard-v2-stat-label">Total Alumni</div>
+                        <div class="dashboard-v2-stat-value">10</div>
+                        <div class="dashboard-v2-stat-change">↑ 8 this week</div>
+                    </div>
+                    <div class="dashboard-v2-stat-icon blue">👓</div>
+                </div>
+            </div>
+            <div class="dashboard-v2-stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <div class="dashboard-v2-stat-label">Active Students</div>
+                        <div class="dashboard-v2-stat-value">4</div>
+                        <div class="dashboard-v2-stat-change">↑ 2 this week</div>
+                    </div>
+                    <div class="dashboard-v2-stat-icon green">👥</div>
+                </div>
+            </div>
+            <div class="dashboard-v2-stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <div class="dashboard-v2-stat-label">Pending Approval</div>
+                        <div class="dashboard-v2-stat-value">6</div>
+                        <div class="dashboard-v2-stat-change">Needs review</div>
+                    </div>
+                    <div class="dashboard-v2-stat-icon amber">⏱️</div>
+                </div>
+            </div>
+            <div class="dashboard-v2-stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <div class="dashboard-v2-stat-label">Pending Jobs</div>
+                        <div class="dashboard-v2-stat-value">46</div>
+                        <div class="dashboard-v2-stat-change">For approval</div>
+                    </div>
+                    <div class="dashboard-v2-stat-icon teal">🏢</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="dashboard-v2-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Pending Users -->
+                <div class="dashboard-v2-card">
+                    <div class="dashboard-v2-card-header">
+                        <div>
+                            <div class="dashboard-v2-card-title">Pending User Approvals</div>
+                            <div class="dashboard-v2-card-subtitle">Review and approve new registrations</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-v2-empty">
+                        <div class="dashboard-v2-empty-icon">✓</div>
+                        <div class="dashboard-v2-empty-title">All caught up!</div>
+                        <div class="dashboard-v2-empty-text">No pending user approvals</div>
+                    </div>
+                </div>
+
+                <!-- Latest Pending Jobs -->
+                <div class="dashboard-v2-card" style="margin-top: 20px;">
+                    <div class="dashboard-v2-card-header">
+                        <div>
+                            <div class="dashboard-v2-card-title">Latest Pending Jobs</div>
+                            <div class="dashboard-v2-card-subtitle">Showing 3 of 46 pending</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-v2-list-item">
+                        <div style="flex: 1;">
+                            <div class="dashboard-v2-item-title">Senior Software Engineer</div>
+                            <div class="dashboard-v2-item-subtitle">Tech Innovations Ltd • Posted 2h ago</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-v2-list-item">
+                        <div style="flex: 1;">
+                            <div class="dashboard-v2-item-title">Product Manager</div>
+                            <div class="dashboard-v2-item-subtitle">StartUp Hub • Posted 4h ago</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-v2-list-item">
+                        <div style="flex: 1;">
+                            <div class="dashboard-v2-item-title">Data Analyst</div>
+                            <div class="dashboard-v2-item-subtitle">Analytics Pro • Posted 5h ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- System Health -->
+                <div class="dashboard-v2-card">
+                    <div class="dashboard-v2-card-header">
+                        <div>
+                            <div class="dashboard-v2-card-title">System Health</div>
+                        </div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <span style="width: 10px; height: 10px; background: #22C55E; border-radius: 50%;"></span>
+                            <div>
+                                <div style="font-size: 13px; font-weight: 600; color: #0F172A;">Status: OK</div>
+                                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">All systems operational</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #F1F5F9; padding-top: 12px;">
+                            <div style="font-size: 11px; color: #64748B; margin-bottom: 6px;">Last checked: 20:29:24</div>
+                            <div style="font-size: 11px; color: #64748B;">Database: 349ms response</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

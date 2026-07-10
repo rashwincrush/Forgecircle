@@ -711,6 +711,8 @@ export default function AdminUsersPage() {
           confirmDialog?.user?.email || confirmDialog?.user?.full_name || 'this user'
         }.`}
         variant="danger"
+        requireConfirmText="DELETE"
+        confirmText="Permanently Delete"
       >
         <ul className="mt-3 text-sm text-gray-600 list-disc list-inside space-y-1">
           <li>Removes all user data (messages, posts, applications, mentorship, etc.).</li>

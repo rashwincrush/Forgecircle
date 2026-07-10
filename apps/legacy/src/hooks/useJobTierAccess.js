@@ -14,7 +14,7 @@
  */
 
 import { useMemo } from 'react';
-import { useFeatureFlags } from './usePayments';
+import { useFeatureFlagChecker } from './useFeatureFlag';
 import { useAuth } from '../contexts/AuthContext';
 
 const TIER_ORDER = { starter: 0, plus: 1, enterprise: 2 };
@@ -24,39 +24,37 @@ function tierValue(tier) {
 }
 
 export function useJobTierAccess() {
-  const { data: flags } = useFeatureFlags();
+  const isEnabled = useFeatureFlagChecker();
   const { profile } = useAuth();
 
   const userTier = profile?.plan || profile?.tier || 'starter';
   const userTierValue = tierValue(userTier);
 
-  const hasFlag = (key) => !!flags?.[key];
-
   return useMemo(() => ({
-    // Flags
-    jobsEnabled: hasFlag('jobs_enabled'),
-    jobApplicationsEnabled: hasFlag('job_applications_enabled'),
-    jobAlertsEnabled: hasFlag('job_alerts_enabled'),
-    priorityJobAlertsEnabled: hasFlag('priority_job_alerts_enabled'),
-    offerLettersEnabled: hasFlag('offer_letters_enabled'),
-    alumniJobLeadsEnabled: hasFlag('alumni_job_leads_enabled'),
-    employerJobsEnabled: hasFlag('employer_jobs_enabled'),
-    aiJobAssistantEnabled: hasFlag('ai_features_enabled'),
+    // Flags (entitlement-aware via useFeatureFlagChecker)
+    jobsEnabled: isEnabled('jobs_enabled'),
+    jobApplicationsEnabled: isEnabled('job_applications_enabled'),
+    jobAlertsEnabled: isEnabled('job_alerts_enabled'),
+    priorityJobAlertsEnabled: isEnabled('priority_job_alerts_enabled'),
+    offerLettersEnabled: isEnabled('offer_letters_enabled'),
+    alumniJobLeadsEnabled: isEnabled('alumni_job_leads_enabled'),
+    employerJobsEnabled: isEnabled('employer_jobs_enabled'),
+    aiJobAssistantEnabled: isEnabled('ai_features_enabled'),
 
-    // Tier checks (frontend gate)
-    canBrowseJobs: true, // Starter+
-    canApplyToJobs: true, // Starter+
-    canBookmarkJobs: true, // Starter+
-    canUseJobAlerts: userTierValue >= TIER_ORDER.plus && hasFlag('job_alerts_enabled'),
-    canUsePriorityAlerts: userTierValue >= TIER_ORDER.plus && hasFlag('priority_job_alerts_enabled'),
-    canUseOfferLetters: userTierValue >= TIER_ORDER.plus && hasFlag('offer_letters_enabled'),
-    canPostAlumniJobLead: userTierValue >= TIER_ORDER.plus && hasFlag('alumni_job_leads_enabled'),
-    canPostEmployerJob: hasFlag('employer_jobs_enabled'), // Employer role gate (separate from alumni tiers)
-    canUseAiJobAssistant: userTierValue >= TIER_ORDER.enterprise && hasFlag('ai_features_enabled'),
+    // Tier checks — tier gating removed 2026-07-08. All features available to all users.
+    // Feature flags remain the single source of truth for enabling/disabling.
+    canBrowseJobs: true,
+    canApplyToJobs: true,
+    canBookmarkJobs: true,
+    canUseJobAlerts: isEnabled('job_alerts_enabled'),
+    canUsePriorityAlerts: isEnabled('priority_job_alerts_enabled'),
+    canUseOfferLetters: isEnabled('offer_letters_enabled'),
+    canPostAlumniJobLead: isEnabled('alumni_job_leads_enabled'),
+    canPostEmployerJob: isEnabled('employer_jobs_enabled'),
+    canUseAiJobAssistant: isEnabled('ai_features_enabled'),
 
     // Helpers
     userTier,
     userTierValue,
-    flags: flags || {},
-  }), [flags, userTier, userTierValue]);
+  }), [isEnabled, userTier, userTierValue]);
 }

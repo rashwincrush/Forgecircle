@@ -1508,7 +1508,7 @@ const JobListingsPage = () => {
   }, [jobs, statusFilter, statusFilterAllowed, userRole]);
   const displayedJobs = statusFilteredJobs;
 
-  const canPostJob = ['employer', 'admin', 'super_admin'].includes(userRole);
+  const canPostJob = ['employer', 'alumni', 'admin', 'super_admin'].includes(userRole);
 
   const handleApplied = useCallback((jobId) => {
     setAppliedJobIds(prev => (prev.includes(jobId) ? prev : [...prev, jobId]));

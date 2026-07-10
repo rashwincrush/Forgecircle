@@ -27,7 +27,7 @@ export const ROLE_OPTIONS = [
 /**
  * @param {AppRole | null | undefined} r
  */
-export const isAdminLike = (r) => r === 'admin' || r === 'super_admin';
+export const isAdminLike = (r) => r === 'admin' || r === 'super_admin' || r === 'placement_officer';
 
 /**
  * Explicit helpers to match consumer code expectations

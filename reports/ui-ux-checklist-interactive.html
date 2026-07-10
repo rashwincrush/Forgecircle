@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForgeCircle UI/UX Redesign Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        select, button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        select:hover, button:hover {
+            border-color: #667eea;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            margin-left: auto;
+            width: 200px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-left: 0.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .role-section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .role-header {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e1e8ed;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .role-header:hover {
+            background: #f1f5f9;
+        }
+
+        .role-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .role-stats {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .role-content {
+            display: none;
+        }
+
+        .role-content.active {
+            display: block;
+        }
+
+        .module-section {
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .module-header {
+            padding: 1rem 1.5rem;
+            background: #fafbfc;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .module-header:hover {
+            background: #f0f4f8;
+        }
+
+        .module-content {
+            display: none;
+        }
+
+        .module-content.active {
+            display: block;
+        }
+
+        .screen-section {
+            border-left: 3px solid #e2e8f0;
+            margin: 0 1.5rem;
+        }
+
+        .screen-header {
+            padding: 0.8rem 1rem;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: #2d3748;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .screen-header:hover {
+            background: #fafbfc;
+        }
+
+        .screen-content {
+            display: none;
+        }
+
+        .screen-content.active {
+            display: block;
+        }
+
+        .item-row {
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            border-bottom: 1px solid #f7fafc;
+            transition: background 0.2s;
+        }
+
+        .item-row:hover {
+            background: #f8fafc;
+        }
+
+        .item-row.completed {
+            background: #f0fff4;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-id {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            font-family: monospace;
+            margin-bottom: 0.2rem;
+        }
+
+        .item-text {
+            font-size: 0.9rem;
+            color: #2d3748;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.3rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .item-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .status-select {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.4rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .notes-field {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            margin-top: 0.3rem;
+            width: 100%;
+            resize: vertical;
+            min-height: 40px;
+        }
+
+        .notes-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .priority-P1 {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-P2 {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .priority-P3 {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .status-not-started {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .status-in-progress {
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .status-done {
+            background: #f0fff4;
+            color: #276749;
+        }
+
+        .status-needs-decision {
+            background: #fffaf0;
+            color: #c05621;
+        }
+
+        .status-changed {
+            background: #faf5ff;
+            color: #6b46c1;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s;
+        }
+
+        .expand-icon.rotated {
+            transform: rotate(90deg);
+        }
+
+        .actions {
+            padding: 1rem 2rem;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .progress-bar {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ForgeCircle UI/UX Redesign Checklist</h1>
+        <p>Track completion of every screen, section, and atom for each role</p>
+    </div>
+
+    <div class="controls">
+        <div class="filter-group">
+            <label for="roleFilter">Role:</label>
+            <select id="roleFilter">
+                <option value="all">All Roles</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="statusFilter">Status:</label>
+            <select id="statusFilter">
+                <option value="all">All Status</option>
+                <option value="Not started">Not started</option>
+                <option value="In progress">In progress</option>
+                <option value="Done">Done</option>
+                <option value="Needs product decision">Needs product decision</option>
+                <option value="Intentionally changed">Intentionally changed</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="priorityFilter">Priority:</label>
+            <select id="priorityFilter">
+                <option value="all">All Priorities</option>
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <button onclick="expandAll()">Expand All</button>
+            <button onclick="collapseAll()">Collapse All</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0% complete</span>
+    </div>
+
+    <div class="container" id="checklistContainer">
+        <!-- Checklist items will be rendered here -->
+    </div>
+
+    <div class="actions">
+        <button onclick="exportProgress()">Export Progress</button>
+        <button onclick="importProgress()">Import Progress</button>
+        <button onclick="resetProgress()" style="color: #c53030; border-color: #c53030;">Reset All</button>
+        <button class="btn-primary" onclick="saveProgress()">Save Progress</button>
+    </div>
+
+    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="handleImport(event)">
+
+    <script>
+        // Complete data from CSV file
+        const checklistData = [
+            {id: "G-001", role: "Global", module: "Shell", screen: "App Shell", section: "Sidebar", atom: "Workspace branding block", legacySource: "apps/legacy/src/components/Layout/Navigation", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-002", role: "Global", module: "Shell", screen: "App Shell", section: "Sidebar", atom: "Sidebar search", legacySource: "apps/legacy/src/components/Layout/Navigation", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-003", role: "Global", module: "Shell", screen: "App Shell", section: "Sidebar", atom: "Grouped left navigation", legacySource: "apps/legacy/src/navigation/sidebarNav.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-004", role: "Global", module: "Shell", screen: "App Shell", section: "Sidebar", atom: "Role indicator block", legacySource: "apps/legacy/src/hooks/useSidebarNavigation.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "G-005", role: "Global", module: "Shell", screen: "App Shell", section: "Sidebar", atom: "Collapsed sidebar state", legacySource: "apps/legacy/src/hooks/useSidebarNavigation.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "G-006", role: "Global", module: "Shell", screen: "App Shell", section: "Header", atom: "Top header actions and user zone", legacySource: "apps/legacy/src/components/Layout/Header.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-007", role: "Global", module: "System", screen: "Design System", section: "Buttons", atom: "Primary secondary destructive icon states", legacySource: "apps/legacy/src/components/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-008", role: "Global", module: "System", screen: "Design System", section: "Inputs", atom: "Search select checkbox textarea file upload", legacySource: "apps/legacy/src/components/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-009", role: "Global", module: "System", screen: "Design System", section: "Feedback", atom: "Loading empty error success confirmation states", legacySource: "apps/legacy/src/components/shared", status: "Not started", priority: "P1", notes: ""},
+            {id: "G-010", role: "Global", module: "System", screen: "Design System", section: "Data Display", atom: "Cards tables drawers tabs chips badges", legacySource: "apps/legacy/src/components/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-001", role: "Auth", module: "Auth", screen: "Login", section: "Form", atom: "Credential login form", legacySource: "apps/legacy/src/components/Auth/Login", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-002", role: "Auth", module: "Auth", screen: "Login", section: "Actions", atom: "Forgot password and SSO actions", legacySource: "apps/legacy/src/components/Auth/Login", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-003", role: "Auth", module: "Auth", screen: "Forgot Password", section: "Flow", atom: "Email OTP reset-password sequence", legacySource: "apps/legacy/src/components/Auth/ForgotPassword.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-004", role: "Auth", module: "Auth", screen: "Register", section: "Role Selection", atom: "Primary role selection", legacySource: "apps/legacy/src/components/Auth/EnhancedRegister.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-005", role: "Auth", module: "Auth", screen: "Register", section: "Alumni Fields", atom: "Alumni path fields and validations", legacySource: "apps/legacy/src/components/Auth/EnhancedRegister.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-006", role: "Auth", module: "Auth", screen: "Register", section: "Student Fields", atom: "Student path fields and validations", legacySource: "apps/legacy/src/components/Auth/EnhancedRegister.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-007", role: "Auth", module: "Auth", screen: "Register", section: "Employer Fields", atom: "Employer path fields and validations", legacySource: "apps/legacy/src/components/Auth/EnhancedRegister.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-008", role: "Auth", module: "Auth", screen: "Register", section: "Nuance", atom: "Skills interests step indicator dirty-state behavior", legacySource: "apps/legacy/src/components/Auth/EnhancedRegister.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "A-009", role: "Auth", module: "Auth", screen: "Verify Email", section: "Page", atom: "Verify email flow", legacySource: "apps/legacy/src/components/Auth/VerifyEmailPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "A-010", role: "Auth", module: "Auth", screen: "Accept Invite", section: "Page", atom: "Invite acceptance flow", legacySource: "apps/legacy/src/components/Auth/AcceptInvitePageNew.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "A-011", role: "Auth", module: "Auth", screen: "Approval Pending", section: "Page", atom: "Pending approval messaging", legacySource: "apps/legacy/src/components/Auth/ApprovalPendingScreen.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "A-012", role: "Auth", module: "Auth", screen: "Rejection", section: "Page", atom: "Rejected account page", legacySource: "apps/legacy/src/components/Auth/RejectionPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "O-001", role: "Auth", module: "Onboarding", screen: "Onboarding Wizard", section: "Shell", atom: "Progress back next skip persistence", legacySource: "apps/legacy/src/components/Onboarding/OnboardingWizard.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "O-002", role: "Auth", module: "Onboarding", screen: "Onboarding Wizard", section: "Alumni Flow", atom: "Welcome basics work achievements social", legacySource: "apps/legacy/src/components/Onboarding/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "O-003", role: "Auth", module: "Onboarding", screen: "Onboarding Wizard", section: "Student Flow", atom: "Welcome basics academics social", legacySource: "apps/legacy/src/components/Onboarding/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "O-004", role: "Auth", module: "Onboarding", screen: "Onboarding Wizard", section: "Employer Flow", atom: "Welcome company role review", legacySource: "apps/legacy/src/components/Onboarding/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "O-005", role: "Auth", module: "Onboarding", screen: "Onboarding Wizard", section: "Placement Officer Flow", atom: "Welcome basics social", legacySource: "apps/legacy/src/components/Onboarding/**", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-001", role: "Alumni", module: "Dashboard", screen: "Alumni Dashboard", section: "Shell", atom: "Welcome and quick actions shell", legacySource: "apps/legacy/src/components/Dashboard/AlumniDashboard.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-002", role: "Alumni", module: "Dashboard", screen: "Alumni Dashboard", section: "Widgets", atom: "Stats activities groups jobs events news widgets", legacySource: "apps/legacy/src/components/Dashboard/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-003", role: "Alumni", module: "Profile", screen: "Profile", section: "Identity", atom: "Avatar identity education work social", legacySource: "apps/legacy/src/components/Auth/Profile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-004", role: "Alumni", module: "Profile", screen: "Profile", section: "Nuance", atom: "Achievements additional degrees public preview", legacySource: "apps/legacy/src/components/Auth/Profile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-005", role: "Alumni", module: "Profile", screen: "Security", section: "Security Page", atom: "Password email security question delete-account", legacySource: "apps/legacy/src/pages/Profile/Security.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-006", role: "Alumni", module: "Notifications", screen: "Notifications", section: "Center", atom: "All unread read tabs", legacySource: "apps/legacy/src/components/Notifications/NotificationsPage.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-007", role: "Alumni", module: "Notifications", screen: "Notifications", section: "Requests", atom: "Incoming and outgoing connection requests", legacySource: "apps/legacy/src/components/Notifications/NotificationsPage.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-008", role: "Alumni", module: "Notifications", screen: "Notifications", section: "Digest", atom: "Smart digest card and preference behavior", legacySource: "apps/legacy/src/components/Notifications/NotificationsPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-009", role: "Alumni", module: "Directory", screen: "Directory", section: "Shell", atom: "Header metrics search filters sort view toggle", legacySource: "apps/legacy/src/components/Directory/DirectoryPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-010", role: "Alumni", module: "Directory", screen: "Directory", section: "Filters", atom: "Mentors batch year location department degree filters", legacySource: "apps/legacy/src/components/Directory/DirectoryFilterPanel.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-011", role: "Alumni", module: "Directory", screen: "Directory", section: "Views", atom: "People search bookmarks connections views", legacySource: "apps/legacy/src/components/Directory/DirectoryPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-012", role: "Alumni", module: "Directory", screen: "Directory Card", section: "Identity", atom: "Avatar initials name verification batch role badge", legacySource: "apps/legacy/src/components/Directory/PenpotDirectoryCard.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-013", role: "Alumni", module: "Directory", screen: "Directory Card", section: "Content", atom: "4-key-field card rule and chip treatment", legacySource: "apps/legacy/src/components/Directory/PenpotDirectoryCard.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-014", role: "Alumni", module: "Directory", screen: "Directory Card", section: "CTA", atom: "Connect accept decline message bookmark view-profile states", legacySource: "apps/legacy/src/components/Directory/ActionRow.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-015", role: "Alumni", module: "Directory", screen: "Profile Detail", section: "Sections", atom: "Identity education experience achievements social contact", legacySource: "apps/legacy/src/components/Directory/AlumniProfile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-016", role: "Alumni", module: "Directory", screen: "Profile Detail", section: "Nuance", atom: "Locked contact share profile section-nav states", legacySource: "apps/legacy/src/components/Directory/AlumniProfile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-017", role: "Alumni", module: "Events", screen: "Events List", section: "Listing", atom: "List and create visibility state", legacySource: "apps/legacy/src/pages/EventsPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-018", role: "Alumni", module: "Events", screen: "Event Detail", section: "Detail", atom: "Overview RSVP metadata feedback entry", legacySource: "apps/legacy/src/components/Events/EventDetail", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-019", role: "Alumni", module: "Events", screen: "My Registrations", section: "List", atom: "User registrations page", legacySource: "apps/legacy/src/components/Events/MyRegistrationsList", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-020", role: "Alumni", module: "Events", screen: "Event Feedback", section: "Form", atom: "Event feedback submit experience", legacySource: "apps/legacy/src/components/Events/EventFeedbackPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-021", role: "Alumni", module: "Jobs", screen: "Jobs Listing", section: "Shell", atom: "Search filters grid-list pagination", legacySource: "apps/legacy/src/components/Jobs/JobListingsPage.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-022", role: "Alumni", module: "Jobs", screen: "Job Card", section: "Atoms", atom: "Status bookmark share apply badge metadata", legacySource: "apps/legacy/src/components/Jobs/JobListingsPage.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-023", role: "Alumni", module: "Jobs", screen: "Job Detail", section: "Detail", atom: "Job header company metadata description apply area", legacySource: "apps/legacy/src/components/Jobs/JobDetails.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-024", role: "Alumni", module: "Jobs", screen: "My Applications", section: "Status", atom: "List and application status states", legacySource: "apps/legacy/src/components/Jobs/JobApplicationStatus", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-025", role: "Alumni", module: "Jobs", screen: "Job Alerts", section: "Alerts", atom: "Saved alerts page and controls", legacySource: "apps/legacy/src/components/Jobs/JobAlerts", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-026", role: "Alumni", module: "Jobs", screen: "Post Job", section: "Flow", atom: "Multi-step posting experience", legacySource: "apps/legacy/src/components/Jobs/PostJob.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-027", role: "Alumni", module: "Jobs", screen: "Manage Postings", section: "Listing", atom: "My job postings and edit flows", legacySource: "apps/legacy/src/components/Jobs/MyJobPostings", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-028", role: "Alumni", module: "Placement", screen: "Placement", section: "Student-Alumni Placement", atom: "Drives profile and status pages", legacySource: "apps/legacy/src/components/Placement/**", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-029", role: "Alumni", module: "Mentorship", screen: "Mentorship Shell", section: "Shell", atom: "Header info action and tab model", legacySource: "apps/legacy/src/components/Mentorship/MentorshipLayout.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-030", role: "Alumni", module: "Mentorship", screen: "Mentorship Hub", section: "Panels", atom: "Find mentors my mentors requests settings", legacySource: "apps/legacy/src/components/Mentorship/MentorshipHub.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-031", role: "Alumni", module: "Mentorship", screen: "Mentorship", section: "Nuance", atom: "Mentee-only mentor-only dual-role and pending states", legacySource: "apps/legacy/src/components/Mentorship/MentorshipTabs.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-032", role: "Alumni", module: "Mentorship", screen: "Mentor Profile", section: "Detail", atom: "Mentor detail and request flow", legacySource: "apps/legacy/src/components/Mentorship/MentorProfile", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-033", role: "Alumni", module: "Groups", screen: "Groups List", section: "Listing", atom: "Search membership and join-pending behavior", legacySource: "apps/legacy/src/components/Groups/GroupsList.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-034", role: "Alumni", module: "Groups", screen: "Create Group", section: "Form", atom: "Create group form and permissions", legacySource: "apps/legacy/src/components/Groups/CreateGroup.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-035", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Shell", atom: "Hero tabs private-group and restricted states", legacySource: "apps/legacy/src/components/Groups/GroupDetail.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-036", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Posts", atom: "Composer comments reactions edit delete report", legacySource: "apps/legacy/src/components/Groups/GroupDetail.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-037", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Announcements", atom: "Announcement authoring and cards", legacySource: "apps/legacy/src/components/Groups/GroupAnnouncementsTab.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-038", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Polls", atom: "Poll cards voting create close delete", legacySource: "apps/legacy/src/components/Groups/GroupPollsTab.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-039", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Resources", atom: "Resources tab", legacySource: "apps/legacy/src/components/Groups/GroupResourcesTab.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-040", role: "Alumni", module: "Groups", screen: "Group Detail", section: "Campaigns", atom: "Campaigns tab and card states", legacySource: "apps/legacy/src/components/Groups/GroupCampaignsTab.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-041", role: "Alumni", module: "News", screen: "News List", section: "Listing", atom: "News feed page", legacySource: "apps/legacy/src/pages/NewsPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-042", role: "Alumni", module: "News", screen: "News Detail", section: "Detail", atom: "News article page", legacySource: "apps/legacy/src/pages/NewsDetailPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-043", role: "Alumni", module: "Messages", screen: "Messages", section: "Shell", atom: "Conversation list thread and connections panel", legacySource: "apps/legacy/src/components/Messages/Messages", status: "Not started", priority: "P1", notes: ""},
+            {id: "AL-044", role: "Alumni", module: "Giving", screen: "Alumni Giving", section: "Hub", atom: "Hub and campaign browse experience", legacySource: "apps/legacy/src/pages/AlumniGivingPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-045", role: "Alumni", module: "Giving", screen: "Alumni Giving", section: "Detail", atom: "Item detail and contribution states", legacySource: "apps/legacy/src/pages/AlumniGivingItemDetailPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-046", role: "Alumni", module: "Giving", screen: "My Contributions", section: "List", atom: "My contributions history", legacySource: "apps/legacy/src/pages/MyContributionsPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AL-047", role: "Alumni", module: "Giving", screen: "Recurring Schedules", section: "List", atom: "Recurring schedules management", legacySource: "apps/legacy/src/pages/RecurringSchedulesPage.js", status: "Not started", priority: "P3", notes: ""},
+            {id: "AL-048", role: "Alumni", module: "Giving", screen: "Leaderboard", section: "List", atom: "Leaderboard experience", legacySource: "apps/legacy/src/pages/GivingLeaderboardPage.js", status: "Not started", priority: "P3", notes: ""},
+            {id: "ST-001", role: "Student", module: "Dashboard", screen: "Student Dashboard", section: "Shell", atom: "Student uses alumni-style dashboard shell", legacySource: "apps/legacy/src/components/Dashboard/AlumniDashboard.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-002", role: "Student", module: "Profile", screen: "Profile", section: "Sections", atom: "Student profile and security", legacySource: "apps/legacy/src/components/Auth/Profile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-003", role: "Student", module: "Directory", screen: "Directory", section: "Experience", atom: "Student-visible directory search bookmarks connections", legacySource: "apps/legacy/src/components/Directory/DirectoryPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-004", role: "Student", module: "Jobs", screen: "Jobs", section: "Experience", atom: "Jobs listing detail apply my-applications", legacySource: "apps/legacy/src/components/Jobs/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-005", role: "Student", module: "Placement", screen: "Placement", section: "Core Surfaces", atom: "Drives profile status pages", legacySource: "apps/legacy/src/components/Placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-006", role: "Student", module: "Mentorship", screen: "Mentorship", section: "Core Surfaces", atom: "Student mentorship hub and mentor detail", legacySource: "apps/legacy/src/components/Mentorship/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "ST-007", role: "Student", module: "Groups", screen: "Groups", section: "Core Surfaces", atom: "Groups list and group detail", legacySource: "apps/legacy/src/components/Groups/**", status: "Not started", priority: "P2", notes: ""},
+            {id: "ST-008", role: "Student", module: "Messages", screen: "Messages", section: "Core Surfaces", atom: "Messaging shell and thread", legacySource: "apps/legacy/src/components/Messages/Messages", status: "Not started", priority: "P2", notes: ""},
+            {id: "EM-001", role: "Employer", module: "Dashboard", screen: "Employer Dashboard", section: "Shell", atom: "Employer-safe welcome and shortcuts", legacySource: "apps/legacy/src/components/Dashboard/AlumniDashboard.js", status: "Not started", priority: "P1", notes: "Employer uses alumni dashboard with restricted modules"},
+            {id: "EM-002", role: "Employer", module: "Profile", screen: "Employer Profile", section: "Company Editing", atom: "Edit company profile page", legacySource: "apps/legacy/src/components/Companies/EditCompanyProfile.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "EM-003", role: "Employer", module: "Company", screen: "Public Company Profile", section: "Detail", atom: "Company public detail page", legacySource: "apps/legacy/src/components/Companies/PublicCompanyProfile", status: "Not started", priority: "P2", notes: ""},
+            {id: "EM-004", role: "Employer", module: "Jobs", screen: "Employer Job Lifecycle", section: "Posting", atom: "Post job selection link and multi-step job form", legacySource: "apps/legacy/src/components/Jobs/PostJob.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "EM-005", role: "Employer", module: "Jobs", screen: "Employer Job Lifecycle", section: "Manage", atom: "List edit pause live rejected pending states", legacySource: "apps/legacy/src/components/Jobs/MyJobPostings", status: "Not started", priority: "P1", notes: ""},
+            {id: "EM-006", role: "Employer", module: "Jobs", screen: "Application Tracking", section: "Applicants", atom: "Tracking list and applicant management", legacySource: "apps/legacy/src/components/Jobs/ManageJobApplications.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "EM-007", role: "Employer", module: "Events", screen: "Events", section: "Core Surfaces", atom: "Employer event participation surfaces", legacySource: "apps/legacy/src/pages/EventsPage.js", status: "Not started", priority: "P3", notes: ""},
+            {id: "EM-008", role: "Employer", module: "Restrictions", screen: "Restricted UX", section: "Guardrails", atom: "No directory groups mentorship messages giving", legacySource: "apps/legacy/src/App.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-001", role: "Admin", module: "Dashboard", screen: "Admin Dashboard", section: "Shell", atom: "KPI chart pending widgets recent activity", legacySource: "apps/legacy/src/components/Dashboard/AdminDashboard.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-002", role: "Admin", module: "Dashboard", screen: "Admin Dashboard", section: "Nuance", atom: "Dashboard preferences health and narrative widgets", legacySource: "apps/legacy/src/components/Dashboard/AdminDashboard.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-003", role: "Admin", module: "Admin Console", screen: "Worklist", section: "Queue", atom: "Worklist list detail selection action bar", legacySource: "apps/legacy/src/pages/AdminWorklistPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-004", role: "Admin", module: "Admin Console", screen: "Analytics", section: "Page", atom: "Admin analytics page", legacySource: "apps/legacy/src/components/Admin/Analytics", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-005", role: "Admin", module: "Admin Console", screen: "Users", section: "Grid", atom: "Filters table detail drawer approval role actions", legacySource: "apps/legacy/src/components/Admin/users/AdminUsersPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-006", role: "Admin", module: "Admin Console", screen: "Activity Logs", section: "Logs", atom: "Activity logs table and filters", legacySource: "apps/legacy/src/components/Admin/ActivityLogs.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-007", role: "Admin", module: "Admin Console", screen: "Settings", section: "Shell", atom: "Admin settings tab shell", legacySource: "apps/legacy/src/components/Admin/AdminSettings.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-008", role: "Admin", module: "Admin Console", screen: "Settings Tabs", section: "Users Content News Email Mentors System Security", atom: "Tab set and visibility rules", legacySource: "apps/legacy/src/components/Admin/AdminSettings.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-009", role: "Admin", module: "Admin Console", screen: "Invites", section: "Page", atom: "Invite users flow and role selection", legacySource: "apps/legacy/src/components/Admin/InviteUsersPageNew.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-010", role: "Admin", module: "Admin Console", screen: "CSV", section: "Import Export", atom: "CSV import export lifecycle", legacySource: "apps/legacy/src/components/Admin/CSVImportExport", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-011", role: "Admin", module: "Admin Console", screen: "Data Tools", section: "Page", atom: "Data tools page", legacySource: "apps/legacy/src/components/Admin/DataTools.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-012", role: "Admin", module: "Admin Console", screen: "Verify", section: "Dashboard", atom: "Data verification dashboard", legacySource: "apps/legacy/src/components/Admin/DataVerificationDashboard.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-013", role: "Admin", module: "Admin Console", screen: "Events Moderation", section: "Page", atom: "Event moderation panel", legacySource: "apps/legacy/src/components/Events/EventModerationPanel.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-014", role: "Admin", module: "Admin Console", screen: "Event Feedback Report", section: "Page", atom: "Admin event feedback report page", legacySource: "apps/legacy/src/components/Admin/EventFeedbackReport", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-015", role: "Admin", module: "Admin Console", screen: "Mentor Approvals", section: "Page", atom: "Mentor approvals workbench", legacySource: "apps/legacy/src/components/Mentorship/AdminMentorApprovals.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-016", role: "Admin", module: "Admin Console", screen: "Groups Admin", section: "Page", atom: "Admin groups page", legacySource: "apps/legacy/src/pages/AdminGroupsPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-017", role: "Admin", module: "Admin Console", screen: "Email Templates", section: "List", atom: "List and preview access point", legacySource: "apps/legacy/src/components/Admin/email/EmailTemplateManager.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-018", role: "Admin", module: "Admin Console", screen: "Email Templates", section: "Editor", atom: "Template editor flow", legacySource: "apps/legacy/src/components/Admin/email/EmailTemplateEditor.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-019", role: "Admin", module: "Admin Console", screen: "Payments", section: "Queue", atom: "Payment verification queue", legacySource: "apps/legacy/src/components/Admin/PaymentVerificationQueue", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-020", role: "Admin", module: "Admin Console", screen: "Campaigns", section: "Queue", atom: "Campaign review queue", legacySource: "apps/legacy/src/components/Admin/CampaignReviewQueue.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-021", role: "Admin", module: "Admin Console", screen: "Admin Alumni Giving", section: "Page", atom: "Admin giving control center", legacySource: "apps/legacy/src/pages/AdminAlumniGivingPage.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-022", role: "Admin", module: "Admin Console", screen: "Messaging", section: "Page", atom: "Admin messaging page", legacySource: "apps/legacy/src/pages/AdminMessagingPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-023", role: "Admin", module: "Admin Console", screen: "Notifications Analytics", section: "Page", atom: "Admin notification analytics page", legacySource: "apps/legacy/src/components/Admin/AdminNotificationAnalytics.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-024", role: "Admin", module: "Admin Console", screen: "Insights", section: "Page", atom: "Institutional insights and narrative card", legacySource: "apps/legacy/src/components/Admin/AdminNarrativeCard.jsx", status: "Not started", priority: "P3", notes: ""},
+            {id: "AD-025", role: "Admin", module: "Admin Console", screen: "News Admin", section: "Page", atom: "News management and editor modal", legacySource: "apps/legacy/src/pages/AdminNewsPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-026", role: "Admin", module: "Admin Console", screen: "Breach Workflow", section: "Page", atom: "Breach workflow page", legacySource: "apps/legacy/src/components/Admin/AdminBreachWorkflow.jsx", status: "Not started", priority: "P3", notes: ""},
+            {id: "AD-027", role: "Admin", module: "Placement Admin", screen: "Companies", section: "List Create Detail Edit", atom: "Placement company CRUD surfaces", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-028", role: "Admin", module: "Placement Admin", screen: "Drives", section: "List Create Detail Edit", atom: "Placement drives CRUD surfaces", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-029", role: "Admin", module: "Placement Admin", screen: "Drive Operations", section: "Eligibility Applicants Interviews Offers Reports", atom: "Drive operational pages", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-030", role: "Admin", module: "Placement Admin", screen: "Referral Impact", section: "Page", atom: "Referral impact page", legacySource: "apps/legacy/src/components/Admin/placement/AdminReferralImpactPage.jsx", status: "Not started", priority: "P2", notes: ""},
+            {id: "AD-031", role: "Admin", module: "Outcome Center", screen: "Outcome Evidence Center", section: "Leadership Summary", atom: "P0 summary KPIs and exports", legacySource: "apps/legacy/src/components/Admin/OutcomeEvidenceCenterPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "AD-032", role: "Admin", module: "Outcome Center", screen: "Outcome Evidence Center", section: "Placement Outcomes", atom: "P1 placement outcomes and exports", legacySource: "apps/legacy/src/components/Admin/PlacementOutcomesTab.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-001", role: "Super Admin", module: "Privileged", screen: "Feedback Reports", section: "Page", atom: "Super-admin feedback reports", legacySource: "apps/legacy/src/components/Admin/FeedbackReport.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-002", role: "Super Admin", module: "Privileged", screen: "Support Queue", section: "Queue", atom: "Support queue page", legacySource: "apps/legacy/src/components/Admin/support/AdminSupportQueue.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-003", role: "Super Admin", module: "Privileged", screen: "Support Ticket Detail", section: "Detail", atom: "Support ticket assignment reply notes status", legacySource: "apps/legacy/src/components/Admin/support/AdminSupportTicketDetail.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-004", role: "Super Admin", module: "Privileged", screen: "Super Admin Panel", section: "Page", atom: "Super admin panel and governance actions", legacySource: "apps/legacy/src/components/Admin/SuperAdminPanel", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-005", role: "Super Admin", module: "Admin Settings", screen: "App Settings", section: "Tab", atom: "App settings tab", legacySource: "apps/legacy/src/components/Admin/AppSettings.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "SA-006", role: "Super Admin", module: "Admin Settings", screen: "Reports", section: "Tab", atom: "Reports tab and metrics export", legacySource: "apps/legacy/src/components/Admin/AdminSettings.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "PO-001", role: "Placement Officer", module: "Dashboard", screen: "Placement Dashboard", section: "Shell", atom: "Placement dashboard and shortcuts", legacySource: "apps/legacy/src/components/Dashboard/PlacementDashboard.js", status: "Not started", priority: "P1", notes: ""},
+            {id: "PO-002", role: "Placement Officer", module: "Placement Admin", screen: "Companies", section: "List Create Detail Edit", atom: "Placement officer company surfaces", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "PO-003", role: "Placement Officer", module: "Placement Admin", screen: "Drives", section: "List Create Detail Edit", atom: "Placement officer drive surfaces", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "PO-004", role: "Placement Officer", module: "Placement Admin", screen: "Drive Operations", section: "Eligibility Applicants Interviews Offers Reports", atom: "Placement officer ops pages", legacySource: "apps/legacy/src/components/Admin/placement/**", status: "Not started", priority: "P1", notes: ""},
+            {id: "PO-005", role: "Placement Officer", module: "Outcome Center", screen: "Outcome Evidence Center", section: "Placement Outcomes Only", atom: "Role-specific access and entry path", legacySource: "apps/legacy/src/components/Admin/OutcomeEvidenceCenterPage.jsx", status: "Not started", priority: "P1", notes: ""},
+            {id: "PO-006", role: "Placement Officer", module: "Jobs", screen: "Jobs Posting", section: "Post job and detail", atom: "Placement officer posting routes and states", legacySource: "apps/legacy/src/App.js", status: "Not started", priority: "P2", notes: ""},
+            {id: "PO-007", role: "Placement Officer", module: "Restrictions", screen: "Restricted UX", section: "Guardrails", atom: "No admin-gate tabs no directory no mentorship no giving", legacySource: "apps/legacy/src/App.js", status: "Not started", priority: "P1", notes: ""}
+        ];
+
+        // Load progress from localStorage
+        let progress = JSON.parse(localStorage.getItem('uiuxChecklistProgress')) || {};
+
+        // Initialize the checklist
+        function init() {
+            populateRoleFilter();
+            renderChecklist();
+            updateProgress();
+        }
+
+        function populateRoleFilter() {
+            const roles = [...new Set(checklistData.map(item => item.role))];
+            const roleFilter = document.getElementById('roleFilter');
+            
+            roles.forEach(role => {
+                const option = document.createElement('option');
+                option.value = role;
+                option.textContent = role;
+                roleFilter.appendChild(option);
+            });
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            const roleFilter = document.getElementById('roleFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+
+            // Filter data
+            let filteredData = checklistData;
+            
+            if (roleFilter !== 'all') {
+                filteredData = filteredData.filter(item => item.role === roleFilter);
+            }
+            
+            if (statusFilter !== 'all') {
+                filteredData = filteredData.filter(item => item.status === statusFilter);
+            }
+            
+            if (priorityFilter !== 'all') {
+                filteredData = filteredData.filter(item => item.priority === priorityFilter);
+            }
+
+            // Group by role
+            const groupedByRole = filteredData.reduce((acc, item) => {
+                if (!acc[item.role]) {
+                    acc[item.role] = [];
+                }
+                acc[item.role].push(item);
+                return acc;
+            }, {});
+
+            container.innerHTML = '';
+
+            Object.keys(groupedByRole).forEach(role => {
+                const roleSection = createRoleSection(role, groupedByRole[role]);
+                container.appendChild(roleSection);
+            });
+
+            if (Object.keys(groupedByRole).length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096; padding: 2rem;">No items match the current filters.</p>';
+            }
+        }
+
+        function createRoleSection(role, items) {
+            const section = document.createElement('div');
+            section.className = 'role-section';
+
+            // Calculate completion for this role
+            const completedCount = items.filter(item => progress[item.id]?.status === 'Done').length;
+            const totalCount = items.length;
+            const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+            // Group by module
+            const groupedByModule = items.reduce((acc, item) => {
+                if (!acc[item.module]) {
+                    acc[item.module] = [];
+                }
+                acc[item.module].push(item);
+                return acc;
+            }, {});
+
+            const header = document.createElement('div');
+            header.className = 'role-header';
+            header.innerHTML = `
+                <div>
+                    <div class="role-title">${role}</div>
+                    <div class="role-stats">${completedCount}/${totalCount} items complete (${percentage}%)</div>
+                </div>
+                <span class="expand-icon">▶</span>
+            `;
+            header.onclick = () => {
+                const content = section.querySelector('.role-content');
+                const icon = header.querySelector('.expand-icon');
+                content.classList.toggle('active');
+                icon.classList.toggle('rotated');
+            };
+
+            const content = document.createElement('div');
+            content.className = 'role-content';
+
+            Object.keys(groupedByModule).forEach(module => {
+                const moduleSection = createModuleSection(module, groupedByModule[module]);
+                content.appendChild(moduleSection);
+            });
+
+            section.appendChild(header);
+            section.appendChild(content);
+
+            return section;
+        }
+
+        function createModuleSection(module, items) {
+            const section = document.createElement('div');
+            section.className = 'module-section';
+
+            // Group by screen
+            const groupedByScreen = items.reduce((acc, item) => {
+                if (!acc[item.screen]) {
+                    acc[item.screen] = [];
+                }
+                acc[item.screen].push(item);
+                return acc;
+            }, {});
+
+            const header = document.createElement('div');
+            header.className = 'module-header';
+            header.innerHTML = `
+                <span>${module}</span>
+                <span class="expand-icon">▶</span>
+            `;
+            header.onclick = () => {
+                const content = section.querySelector('.module-content');
+                const icon = header.querySelector('.expand-icon');
+                content.classList.toggle('active');
+                icon.classList.toggle('rotated');
+            };
+
+            const content = document.createElement('div');
+            content.className = 'module-content';
+
+            Object.keys(groupedByScreen).forEach(screen => {
+                const screenSection = createScreenSection(screen, groupedByScreen[screen]);
+                content.appendChild(screenSection);
+            });
+
+            section.appendChild(header);
+            section.appendChild(content);
+
+            return section;
+        }
+
+        function createScreenSection(screen, items) {
+            const section = document.createElement('div');
+            section.className = 'screen-section';
+
+            const header = document.createElement('div');
+            header.className = 'screen-header';
+            header.innerHTML = `
+                <span>${screen}</span>
+                <span class="expand-icon">▶</span>
+            `;
+            header.onclick = () => {
+                const content = section.querySelector('.screen-content');
+                const icon = header.querySelector('.expand-icon');
+                content.classList.toggle('active');
+                icon.classList.toggle('rotated');
+            };
+
+            const content = document.createElement('div');
+            content.className = 'screen-content';
+
+            items.forEach(item => {
+                const itemRow = createItemRow(item);
+                content.appendChild(itemRow);
+            });
+
+            section.appendChild(header);
+            section.appendChild(content);
+
+            return section;
+        }
+
+        function createItemRow(item) {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            
+            const currentStatus = progress[item.id]?.status || item.status;
+            const currentNotes = progress[item.id]?.notes || item.notes;
+
+            if (currentStatus === 'Done') {
+                row.classList.add('completed');
+            }
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'checkbox';
+            checkbox.checked = currentStatus === 'Done';
+            checkbox.onchange = () => toggleItemComplete(item.id);
+
+            const itemContent = document.createElement('div');
+            itemContent.className = 'item-content';
+
+            const itemId = document.createElement('div');
+            itemId.className = 'item-id';
+            itemId.textContent = item.id;
+
+            const itemText = document.createElement('div');
+            itemText.className = 'item-text';
+            itemText.textContent = item.atom;
+
+            const itemMeta = document.createElement('div');
+            itemMeta.className = 'item-meta';
+
+            const sectionTag = document.createElement('span');
+            sectionTag.className = 'item-tag';
+            sectionTag.textContent = item.section;
+
+            const priorityTag = document.createElement('span');
+            priorityTag.className = `item-tag priority-${item.priority.toLowerCase()}`;
+            priorityTag.textContent = item.priority;
+
+            const statusSelect = document.createElement('select');
+            statusSelect.className = 'status-select';
+            const statuses = ['Not started', 'In progress', 'Done', 'Needs product decision', 'Intentionally changed'];
+            statuses.forEach(status => {
+                const option = document.createElement('option');
+                option.value = status;
+                option.textContent = status;
+                if (status === currentStatus) option.selected = true;
+                statusSelect.appendChild(option);
+            });
+            statusSelect.onchange = (e) => updateItemStatus(item.id, e.target.value);
+
+            itemMeta.appendChild(sectionTag);
+            itemMeta.appendChild(priorityTag);
+            itemMeta.appendChild(statusSelect);
+
+            if (currentNotes) {
+                const notesField = document.createElement('textarea');
+                notesField.className = 'notes-field';
+                notesField.placeholder = 'Add notes...';
+                notesField.value = currentNotes;
+                notesField.onchange = (e) => updateItemNotes(item.id, e.target.value);
+                itemContent.appendChild(notesField);
+            }
+
+            itemContent.appendChild(itemId);
+            itemContent.appendChild(itemText);
+            itemContent.appendChild(itemMeta);
+
+            row.appendChild(checkbox);
+            row.appendChild(itemContent);
+
+            return row;
+        }
+
+        function toggleItemComplete(itemId) {
+            const currentStatus = progress[itemId]?.status || 'Not started';
+            if (currentStatus === 'Done') {
+                updateItemStatus(itemId, 'Not started');
+            } else {
+                updateItemStatus(itemId, 'Done');
+            }
+        }
+
+        function updateItemStatus(itemId, newStatus) {
+            if (!progress[itemId]) {
+                progress[itemId] = {};
+            }
+            progress[itemId].status = newStatus;
+            renderChecklist();
+            updateProgress();
+        }
+
+        function updateItemNotes(itemId, notes) {
+            if (!progress[itemId]) {
+                progress[itemId] = {};
+            }
+            progress[itemId].notes = notes;
+            // Auto-save notes without re-rendering
+            localStorage.setItem('uiuxChecklistProgress', JSON.stringify(progress));
+        }
+
+        function updateProgress() {
+            const total = checklistData.length;
+            const completed = checklistData.filter(item => progress[item.id]?.status === 'Done').length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completed}/${total} complete (${percentage}%)`;
+        }
+
+        function saveProgress() {
+            localStorage.setItem('uiuxChecklistProgress', JSON.stringify(progress));
+            alert('Progress saved successfully!');
+        }
+
+        function exportProgress() {
+            const dataStr = JSON.stringify(progress, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'uiux-checklist-progress.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function importProgress() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedProgress = JSON.parse(e.target.result);
+                        progress = importedProgress;
+                        localStorage.setItem('uiuxChecklistProgress', JSON.stringify(progress));
+                        renderChecklist();
+                        updateProgress();
+                        alert('Progress imported successfully!');
+                    } catch (error) {
+                        alert('Error importing progress: Invalid JSON file');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                progress = {};
+                localStorage.removeItem('uiuxChecklistProgress');
+                renderChecklist();
+                updateProgress();
+                alert('Progress reset successfully!');
+            }
+        }
+
+        function expandAll() {
+            document.querySelectorAll('.role-content, .module-content, .screen-content').forEach(el => {
+                el.classList.add('active');
+            });
+            document.querySelectorAll('.expand-icon').forEach(el => {
+                el.classList.add('rotated');
+            });
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.role-content, .module-content, .screen-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.expand-icon').forEach(el => {
+                el.classList.remove('rotated');
+            });
+        }
+
+        // Event listeners for filters
+        document.getElementById('roleFilter').addEventListener('change', renderChecklist);
+        document.getElementById('statusFilter').addEventListener('change', renderChecklist);
+        document.getElementById('priorityFilter').addEventListener('change', renderChecklist);
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

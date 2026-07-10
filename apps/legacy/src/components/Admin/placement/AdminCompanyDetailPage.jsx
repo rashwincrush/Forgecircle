@@ -312,6 +312,10 @@ export default function AdminCompanyDetailPage() {
                 return (
                   <button
                     key={tab.key}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`panel-${tab.key}`}
+                    id={`tab-${tab.key}`}
                     onClick={() => setActiveTab(tab.key)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-medium border-b-2 transition-colors ${
                       isActive
@@ -332,6 +336,9 @@ export default function AdminCompanyDetailPage() {
               })}
             </nav>
           </div>
+
+          {/* Tab Content Panel */}
+          <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
 
           {/* Overview Tab */}
           {activeTab === 'overview' && (
@@ -618,6 +625,7 @@ export default function AdminCompanyDetailPage() {
               </CardContent>
             </Card>
           )}
+          </div>
         </div>
 
         {/* Sidebar */}

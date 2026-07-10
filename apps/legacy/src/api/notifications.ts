@@ -351,19 +351,28 @@ export function subscribeMyNotifications(
   userId: string,
   onChange: (payload: any) => void
 ) {
-  return supabase
-    .channel(`notifications:${userId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'notifications',
-        filter: `recipient_id=eq.${userId}`
-      },
-      onChange
-    )
-    .subscribe();
+  // Use a unique channel name per subscription attempt to avoid
+  // "cannot add postgres_changes callbacks after subscribe()" errors
+  // caused by React StrictMode double-mounting and stale realtime channels.
+  const channelName = `notifications:${userId}:${Date.now()}`;
+  try {
+    return supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications',
+          filter: `recipient_id=eq.${userId}`
+        },
+        onChange
+      )
+      .subscribe();
+  } catch (err) {
+    logger.warn('Failed to subscribe to notifications realtime:', err);
+    return null;
+  }
 }
 
 // ============================================================================

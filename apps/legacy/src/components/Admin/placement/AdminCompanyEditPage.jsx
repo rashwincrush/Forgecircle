@@ -101,7 +101,7 @@ export default function AdminCompanyEditPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -121,7 +121,7 @@ export default function AdminCompanyEditPage() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name}</p>}
           </div>
@@ -132,7 +132,7 @@ export default function AdminCompanyEditPage() {
               name="industry"
               value={formData.industry || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.industry && <p className="text-red-600 text-sm mt-1">{errors.industry}</p>}
           </div>
@@ -143,7 +143,7 @@ export default function AdminCompanyEditPage() {
               name="website"
               value={formData.website || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
               placeholder="https://example.com"
             />
             {errors.website && <p className="text-red-600 text-sm mt-1">{errors.website}</p>}
@@ -155,7 +155,7 @@ export default function AdminCompanyEditPage() {
               name="linkedin_url"
               value={formData.linkedin_url || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
               placeholder="https://linkedin.com/company/..."
             />
             {errors.linkedin_url && <p className="text-red-600 text-sm mt-1">{errors.linkedin_url}</p>}
@@ -167,7 +167,7 @@ export default function AdminCompanyEditPage() {
               name="location"
               value={formData.location || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             />
             {errors.location && <p className="text-red-600 text-sm mt-1">{errors.location}</p>}
           </div>
@@ -178,7 +178,7 @@ export default function AdminCompanyEditPage() {
               name="verification_status"
               value={formData.verification_status || 'pending'}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {VERIFICATION_STATUS.map((s) => (
                 <option key={s} value={s} className="capitalize">{s}</option>
@@ -193,7 +193,7 @@ export default function AdminCompanyEditPage() {
               name="relationship_status"
               value={formData.relationship_status || 'prospect'}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               {RELATIONSHIP_STATUS.map((s) => (
                 <option key={s} value={s} className="capitalize">{s}</option>
@@ -208,7 +208,7 @@ export default function AdminCompanyEditPage() {
               name="placement_owner_id"
               value={formData.placement_owner_id || ''}
               onChange={handleChange}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
             >
               <option value="">Unassigned</option>
               {owners.map((owner) => (
@@ -227,7 +227,7 @@ export default function AdminCompanyEditPage() {
             value={formData.notes || ''}
             onChange={handleChange}
             rows={4}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            className="w-full min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
           />
           {errors.notes && <p className="text-red-600 text-sm mt-1">{errors.notes}</p>}
         </div>
@@ -235,14 +235,14 @@ export default function AdminCompanyEditPage() {
         <div className="flex justify-end space-x-3">
           <Link
             to={`/admin/companies/${id}`}
-            className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            className="px-4 py-2 min-h-[44px] border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+            className="px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save CRM'}
           </button>

@@ -8,11 +8,12 @@
 
 import { renderHook, waitFor } from '@testing-library/react';
 import { useFeatureFlag, useFeatureFlagChecker, TIER_GATES } from '../useFeatureFlag';
-import { useFeatureFlags } from '../usePayments';
+import { useFeatureFlags, useEntitledFeatures } from '../usePayments';
 import { useAuth } from '../../contexts/AuthContext';
 
 jest.mock('../usePayments', () => ({
   useFeatureFlags: jest.fn(),
+  useEntitledFeatures: jest.fn(),
 }));
 
 jest.mock('../../contexts/AuthContext', () => ({
@@ -22,6 +23,8 @@ jest.mock('../../contexts/AuthContext', () => ({
 describe('useFeatureFlag', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // Default: no entitlements (fall back to global flags — backward compat)
+    useEntitledFeatures.mockReturnValue({ data: {}, isLoading: false, error: null });
   });
 
   // ─── Core safety tests ───
@@ -237,6 +240,8 @@ describe('useFeatureFlag', () => {
 describe('useFeatureFlagChecker', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // Default: no entitlements (fall back to global flags — backward compat)
+    useEntitledFeatures.mockReturnValue({ data: {}, isLoading: false, error: null });
   });
 
   it('returns false for empty flag', async () => {

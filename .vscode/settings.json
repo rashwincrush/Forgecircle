@@ -23,5 +23,16 @@
     "**/test-results": true,
     "**/screenshots": true,
     "**/traces": true
+  },
+  "css.validate": false,
+  "scss.validate": false,
+  "less.validate": false,
+  "tailwindCSS.includeLanguages": {
+    "css": "css",
+    "plaintext": "html"
+  },
+  "tailwindCSS.experimental.configFile": "apps/legacy/tailwind.config.js",
+  "files.associations": {
+    "*.css": "tailwindcss"
   }
 }

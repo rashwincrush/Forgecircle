@@ -61,24 +61,22 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading
     aria-label={`${title}: ${loading ? 'loading' : value}${change ? `, ${change}` : ''}`}
   >
     <div className="flex items-center justify-between">
-      <div className="flex-1">
-        <p className="dashboard-v2-stat-label">{title}</p>
-        <p className="dashboard-v2-stat-value">
-          {loading ? '…' : value}
-        </p>
-        {change !== undefined && (
-          <div className={`dashboard-v2-stat-change ${changeType}`}>
-            {changeType === 'up' && <ArrowTrendingUpIcon className="w-4 h-4" aria-hidden="true" />}
-            {changeType === 'down' && <ArrowTrendingDownIcon className="w-4 h-4" aria-hidden="true" />}
-            {changeType === 'neutral' && <MinusIcon className="w-4 h-4" aria-hidden="true" />}
-            <span>{change}</span>
-          </div>
-        )}
-      </div>
       <div className={`dashboard-v2-stat-icon ${color}`}>
-        <Icon className="w-6 h-6 text-white" aria-hidden="true" />
+        <Icon className="w-4 h-4" aria-hidden="true" />
       </div>
+      {change !== undefined && (
+        <div className={`dashboard-v2-stat-change ${changeType}`}>
+          {changeType === 'up' && <ArrowTrendingUpIcon className="w-3 h-3" aria-hidden="true" />}
+          {changeType === 'down' && <ArrowTrendingDownIcon className="w-3 h-3" aria-hidden="true" />}
+          {changeType === 'neutral' && <MinusIcon className="w-3 h-3" aria-hidden="true" />}
+          <span>{change}</span>
+        </div>
+      )}
     </div>
+    <p className="dashboard-v2-stat-label">{title}</p>
+    <p className="dashboard-v2-stat-value">
+      {loading ? '…' : value}
+    </p>
   </div>
 );
 
@@ -294,7 +292,7 @@ const AdminDashboard = ({ user }) => {
       change: '',
       changeType: 'neutral',
       icon: UserGroupIcon,
-      color: 'teal',
+      color: 'green',
       loading: metricsLoading,
     },
     {
@@ -303,7 +301,7 @@ const AdminDashboard = ({ user }) => {
       change: `${metrics?.pending_job_approvals ?? 0} pending approval`,
       changeType: (metrics?.pending_job_approvals || 0) > 0 ? 'up' : 'neutral',
       icon: BriefcaseIcon,
-      color: 'teal',
+      color: 'blue',
       loading: metricsLoading,
     },
   ];
@@ -377,7 +375,7 @@ const AdminDashboard = ({ user }) => {
 
       {/* Latest Announcements — only when feature flag is enabled */}
       {newsEnabled && visibleWidgets.news && (
-        <ErrorBoundary fallback={<div className="dashboard-v2-card" style={{ padding: '24px', marginBottom: '24px', fontSize: '14px', color: '#64748B' }}>Announcements unavailable</div>}>
+        <ErrorBoundary fallback={<div className="dashboard-v2-card" style={{ padding: '24px', marginBottom: '24px', fontSize: '14px', color: 'var(--fc-text-body, #486581)' }}>Announcements unavailable</div>}>
           <NewsWidget />
         </ErrorBoundary>
       )}
@@ -420,9 +418,12 @@ const AdminDashboard = ({ user }) => {
               </div>
             ) : (
               <div>
-                {pendingUsers.map((profile) => (
+                {pendingUsers.map((profile) => {
+                  const role = (profile.role || 'user').toLowerCase();
+                  const avatarColor = role === 'employer' ? 'amber' : role === 'student' ? 'blue' : role === 'placement_officer' || role === 'admin' ? 'purple' : 'teal';
+                  return (
                   <div key={profile.id} className="dashboard-v2-list-item">
-                    <div className="dashboard-v2-avatar">
+                    <div className={`dashboard-v2-avatar av-${avatarColor}`}>
                       {(profile.first_name?.[0] || profile.email?.[0] || '?').toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -468,7 +469,8 @@ const AdminDashboard = ({ user }) => {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -496,28 +498,28 @@ const AdminDashboard = ({ user }) => {
                 <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0D9488" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#0D9488" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--fc-primary, #0D9488)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--fc-primary, #0D9488)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--fc-border-soft, #f1f5f9)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted, #829AB1)' }}
                     tickLine={false}
-                    axisLine={{ stroke: '#e2e8f0' }}
+                    axisLine={{ stroke: 'var(--fc-border, #e2e8f0)' }}
                     interval={4}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted, #829AB1)' }}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#fff',
-                      border: '1px solid #e2e8f0',
+                      backgroundColor: 'var(--fc-surface, #fff)',
+                      border: '1px solid var(--fc-border, #e2e8f0)',
                       borderRadius: '8px',
                       fontSize: '13px',
                       boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
@@ -526,7 +528,7 @@ const AdminDashboard = ({ user }) => {
                   <Area
                     type="monotone"
                     dataKey="count"
-                    stroke="#0D9488"
+                    stroke="var(--fc-primary, #0D9488)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorCount)"
@@ -649,7 +651,7 @@ const AdminDashboard = ({ user }) => {
                     <div className="flex-1 min-w-0">
                       <p className="dashboard-v2-item-title capitalize">
                         {row.action_type?.replace(/_/g, ' ')}
-                        {row.target_type && <span style={{ color: '#64748B' }}> {row.target_type}</span>}
+                        {row.target_type && <span style={{ color: 'var(--fc-text-body, #486581)' }}> {row.target_type}</span>}
                       </p>
                       {row.description && (
                         <p className="dashboard-v2-item-subtitle truncate">

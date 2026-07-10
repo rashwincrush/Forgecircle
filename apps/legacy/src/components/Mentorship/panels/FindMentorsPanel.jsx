@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../../utils/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
-import { useFeatureFlags } from '../../../hooks/usePayments';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
 import { useMentorshipSummary } from '../../../hooks/useMentorshipSummary';
 import { cancelMentorshipRequest } from '../../../api/mentorshipApi';
@@ -20,8 +20,7 @@ import { EmptyState } from '../../shared/ListStates';
  */
 export default function FindMentorsPanel() {
   const { user } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const mentorshipEnabled = featureFlags?.mentorship_enabled === true;
+  const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
   const navigate = useNavigate();
   const { openChat, loadingId } = useOpenMentorshipChat();
   const [searchQuery, setSearchQuery] = useState('');

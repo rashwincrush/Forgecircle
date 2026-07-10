@@ -1,0 +1,31 @@
+{
+  "feature_key": "directory_enabled",
+  "module": "directory",
+  "display_name": "Alumni Directory",
+  "description": "Alumni people search, bookmarks, connections, and profile viewing.",
+  "routes": [
+    "/directory",
+    "/directory?view=bookmarks",
+    "/directory?view=connections"
+  ],
+  "sidebar": {
+    "group_id": "directory",
+    "label": "Alumni Directory",
+    "icon": "UsersIcon",
+    "flag_key": "directory_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "view:alumni_directory" },
+    { "role": "student", "permission": "view:alumni_directory" },
+    { "role": "admin", "permission": "view:alumni_directory" },
+    { "role": "super_admin", "permission": "view:alumni_directory" }
+  ],
+  "dependencies": [],
+  "backend_bindings": {
+    "tables": ["profiles", "profile_bookmarks", "profile_connections"],
+    "rpcs": ["search_alumni", "get_profile_by_id"],
+    "rls_verified": true
+  },
+  "flags": ["directory_enabled"],
+  "readiness_status": "ready"
+}

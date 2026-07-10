@@ -87,3 +87,4 @@ __pycache__/
 # Edge Function secrets
 supabase/functions/.env
 supabase/functions/.env.local
+templates-preview/

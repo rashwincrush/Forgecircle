@@ -110,7 +110,7 @@ export default function AdminPlacementReportsPage() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {cards.map((c) => (
           <div key={c.label} className="bg-white rounded-lg shadow p-4 text-center">
-            <div className="text-2xl font-bold text-indigo-600">{c.value}</div>
+            <div className="text-2xl font-bold text-ocean-600">{c.value}</div>
             <div className="text-sm text-gray-500">{c.label}</div>
           </div>
         ))}
@@ -224,10 +224,14 @@ export default function AdminPlacementReportsPage() {
             {TABS.map((tab) => (
               <button
                 key={tab.key}
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                aria-controls={`panel-${tab.key}`}
+                id={`tab-${tab.key}`}
                 onClick={() => setActiveTab(tab.key)}
-                className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`whitespace-nowrap min-h-[44px] py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === tab.key
-                    ? 'border-indigo-500 text-indigo-600'
+                    ? 'border-ocean-500 text-ocean-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -238,12 +242,16 @@ export default function AdminPlacementReportsPage() {
         </div>
 
         {loading && (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+          <div className="flex justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
           </div>
         )}
 
-        {!loading && tabContent[activeTab] && tabContent[activeTab]()}
+        {!loading && (
+          <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+            {tabContent[activeTab] && tabContent[activeTab]()}
+          </div>
+        )}
       </div>
     </PlacementFeatureGate>
   );

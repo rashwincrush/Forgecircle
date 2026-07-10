@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useFeatureFlags } from './usePayments';
+import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
 import logger from '../utils/logger';
 
@@ -7,79 +7,13 @@ import logger from '../utils/logger';
  * Tier gates for plan-aware feature flags.
  * Maps flag names to arrays of allowed plans.
  * Admin/super_admin bypass plan checks.
+ *
+ * NOTE: Tier gates have been REMOVED (set to empty object) as of 2026-07-08.
+ * All features are now available to all users regardless of plan.
+ * The DB feature_flags table remains the single source of truth for enabling/disabling features.
+ * To re-enable tier gating in the future, populate this object with flag-to-plans mappings.
  */
-export const TIER_GATES = {
-  // Alumni Giving — Enterprise or Giving Pack add-on
-  alumni_giving_enabled: ['plus', 'enterprise', 'employer_pro'],
-  alumni_giving_mock_mode_enabled: ['enterprise'],
-  alumni_giving_analytics_export_enabled: ['enterprise'],
-  alumni_giving_audit_siem_export_enabled: ['enterprise'],
-  alumni_giving_recurring_enabled: ['enterprise'],
-  alumni_giving_white_label_enabled: ['enterprise'],
-  alumni_giving_leaderboard_enabled: [], // Available to all tiers when giving is enabled
-
-  // Directory
-  directory_advanced_filters_enabled: ['plus', 'enterprise', 'employer_pro'],
-  directory_profile_analytics_enabled: ['plus', 'enterprise', 'employer_pro'],
-
-  // Mentorship
-  mentorship_enabled: ['plus', 'enterprise', 'employer_pro'],
-  mentorship_scheduling: ['plus', 'enterprise', 'employer_pro'],
-  mentor_match_ai_enabled: ['enterprise'],
-
-  // Messaging
-  dm_attachments_enabled: ['plus', 'enterprise', 'employer_pro'],
-  message_search_enabled: ['enterprise'],
-  read_receipts_enabled: ['plus', 'enterprise', 'employer_pro'],
-
-  // Events
-  event_payments_enabled: ['plus', 'enterprise', 'employer_pro'],
-  event_rsvps_enabled: ['plus', 'enterprise', 'employer_pro'],
-  events_early_access_enabled: ['plus', 'enterprise', 'employer_pro'],
-  event_waitlist_enabled: ['plus', 'enterprise', 'employer_pro'],
-  event_feedback_enabled: ['plus', 'enterprise', 'employer_pro'],
-  mock_payments_enabled: [], // Admin-only, no tier restriction
-  payments_mock_mode_enabled: [], // Admin-only, no tier restriction
-
-  // Groups
-  group_management_enabled: ['plus', 'enterprise', 'employer_pro'],
-  group_posts_enabled: ['plus', 'enterprise', 'employer_pro'],
-  group_campaigns_enabled: ['enterprise'],
-  alumni_only_groups_enabled: ['plus', 'enterprise', 'employer_pro'],
-
-  // Jobs
-  job_alerts_enabled: ['plus', 'enterprise', 'employer_pro'],
-  priority_job_alerts_enabled: ['plus', 'enterprise', 'employer_pro'],
-  offer_letters_enabled: ['plus', 'enterprise', 'employer_pro'],
-  employer_jobs_enabled: ['enterprise', 'employer_pro'],
-
-  // AI
-  ai_features_enabled: ['enterprise'],
-  profile_genie_enabled: ['plus', 'enterprise', 'employer_pro'],
-  career_fit_enabled: ['enterprise'],
-  smart_digest_enabled: ['plus', 'enterprise', 'employer_pro'],
-
-  // Admin / Enterprise
-  admin_console_enabled: ['enterprise'],
-  outcome_evidence_center_enabled: ['enterprise'],
-  analytics_enabled: ['enterprise'],
-  sso_provider_enabled: ['enterprise'],
-  custom_branding_enabled: ['enterprise'],
-  api_access_enabled: ['enterprise'],
-  bulk_operations_enabled: ['enterprise'],
-  data_export_enabled: ['enterprise'],
-  audit_siem_export_enabled: ['enterprise'],
-  white_label_enabled: ['enterprise'],
-  saml_sso_enabled: ['enterprise'],
-  scim_provisioning_enabled: ['enterprise'],
-  advanced_analytics_enabled: ['enterprise'],
-
-  // News
-  news_push_notifications_enabled: ['plus', 'enterprise', 'employer_pro'],
-
-  // Profile Settings
-  viewProfileAsPreview: ['plus', 'enterprise', 'employer_pro'],
-};
+export const TIER_GATES = {};
 
 /**
  * Single feature flag hook with hydration safety and optional tier enforcement.
@@ -87,7 +21,8 @@ export const TIER_GATES = {
  * Fail-closed: only true when the flag is explicitly enabled === true.
  */
 export function useFeatureFlag(flagName) {
-  const { data: featureFlags, isLoading, error } = useFeatureFlags();
+  const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
+  const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
   const { profile } = useAuth();
   const [hydrated, setHydrated] = useState(false);
 
@@ -97,13 +32,33 @@ export function useFeatureFlag(flagName) {
 
   const plan = profile?.plan || 'starter';
   const role = profile?.role || '';
-  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
   const requiredTiers = TIER_GATES[flagName];
+  const isLoading = flagsLoading || entLoading;
+  const error = flagsError || entError;
 
   return useMemo(() => {
     if (!hydrated || isLoading || error) return false;
     if (!flagName) return false;
+
+    // Phase 3: Entitlement resolution (entitlements win over global flags)
+    // If the flag is in entitledFeatures, use that value (true or false).
+    if (entitledFeatures && flagName in entitledFeatures) {
+      if (entitledFeatures[flagName] !== true) return false;
+      // Entitlement says yes — still respect tier gates for non-admins
+      if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+        logger.metric('feature_flag_tier_denied', 1, {
+          flag: flagName,
+          user_plan: plan,
+          required_tiers: requiredTiers.join(','),
+        });
+        return false;
+      }
+      return true;
+    }
+
+    // Fall back to global feature flags (backward compat for flags not in package system)
     if (featureFlags?.[flagName] !== true) return false;
 
     // Tier enforcement (admins bypass)
@@ -118,7 +73,7 @@ export function useFeatureFlag(flagName) {
     }
 
     return true;
-  }, [hydrated, isLoading, error, flagName, featureFlags, requiredTiers, isAdminLike, plan]);
+  }, [hydrated, isLoading, error, flagName, featureFlags, entitledFeatures, requiredTiers, isAdminLike, plan]);
 }
 
 /**
@@ -127,7 +82,8 @@ export function useFeatureFlag(flagName) {
  * Respects tier gates from TIER_GATES.
  */
 export function useFeatureFlagChecker() {
-  const { data: featureFlags, isLoading, error } = useFeatureFlags();
+  const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
+  const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
   const { profile } = useAuth();
   const [hydrated, setHydrated] = useState(false);
 
@@ -137,13 +93,27 @@ export function useFeatureFlagChecker() {
 
   const plan = profile?.plan || 'starter';
   const role = profile?.role || '';
-  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+  const isLoading = flagsLoading || entLoading;
+  const error = flagsError || entError;
 
   const isEnabled = useCallback(
     (flag) => {
       const result = (() => {
         if (!flag) return false;
         if (!hydrated || isLoading || error) return false;
+
+        // Phase 3: Entitlement resolution (entitlements win over global flags)
+        if (entitledFeatures && flag in entitledFeatures) {
+          if (entitledFeatures[flag] !== true) return false;
+          const requiredTiers = TIER_GATES[flag];
+          if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+            return false;
+          }
+          return true;
+        }
+
+        // Fall back to global feature flags
         if (featureFlags === undefined || featureFlags === null) return false;
         if (featureFlags[flag] !== true) return false;
 
@@ -156,7 +126,7 @@ export function useFeatureFlagChecker() {
       })();
       return result;
     },
-    [hydrated, isLoading, error, featureFlags, plan, isAdminLike]
+    [hydrated, isLoading, error, featureFlags, entitledFeatures, plan, isAdminLike]
   );
 
   return isEnabled;

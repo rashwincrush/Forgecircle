@@ -31,6 +31,7 @@ import {
 } from './shared';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import EligibilityRuleForm from '../../Placement/EligibilityRuleForm';
+import { ConfirmationDialog } from '../../shared';
 import {
   ClipboardDocumentListIcon,
   PlusIcon,
@@ -52,6 +53,7 @@ export default function AdminDriveEligibilityPage() {
   const [preview, setPreview] = useState(null);
   const [previewJobId, setPreviewJobId] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -102,7 +104,6 @@ export default function AdminDriveEligibilityPage() {
   };
 
   const handleDelete = async (ruleId) => {
-    if (!window.confirm('Delete this eligibility rule?')) return;
     const { error } = await deleteEligibilityRule(ruleId);
     if (error) {
       showError(`Failed to delete rule: ${error.message}`);
@@ -235,7 +236,7 @@ export default function AdminDriveEligibilityPage() {
                             Edit
                           </Button>
                           <Button
-                            onClick={() => handleDelete(rule.id)}
+                            onClick={() => setConfirmDelete(rule)}
                             variant="ghost"
                             size="sm"
                             className="text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -331,6 +332,21 @@ export default function AdminDriveEligibilityPage() {
           </div>
         </div>
       </div>
+
+      {/* Delete Eligibility Rule Confirmation */}
+      <ConfirmationDialog
+        isOpen={!!confirmDelete}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={async () => {
+          await handleDelete(confirmDelete.id);
+          setConfirmDelete(null);
+        }}
+        title="Delete Eligibility Rule"
+        description="This will remove the eligibility rule. Students who matched this rule may no longer be eligible for the drive."
+        confirmText="Delete Rule"
+        variant="danger"
+        itemName={confirmDelete?.rule_name}
+      />
     </PlacementFeatureGate>
   );
 }

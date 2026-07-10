@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forgecircle.app/schemas/feature-manifest.json",
+  "title": "Feature Manifest",
+  "description": "Declaration contract for a ForgeCircle feature module. Synced into feature_catalog, feature_dependencies, and feature_role_permissions by scripts/sync-features.ts.",
+  "type": "object",
+  "required": ["feature_key", "module", "display_name", "routes", "readiness_status"],
+  "additionalProperties": false,
+  "properties": {
+    "feature_key": {
+      "type": "string",
+      "description": "Unique identifier for this feature. Must match the feature_flag key used in sidebarNav.js and App.js FeatureGate.",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "examples": ["mentorship_enabled", "jobs_enabled", "directory_enabled"]
+    },
+    "module": {
+      "type": "string",
+      "description": "Module grouping this feature belongs to.",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "examples": ["mentorship", "jobs", "directory", "events"]
+    },
+    "submodule": {
+      "type": ["string", "null"],
+      "description": "Optional submodule within the module.",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Human-readable name shown in the Feature Coverage Console.",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "description": "What this feature does.",
+      "maxLength": 500
+    },
+    "routes": {
+      "type": "array",
+      "description": "React Router paths this feature registers. Must exist in App.js.",
+      "items": { "type": "string", "pattern": "^/" },
+      "minItems": 1
+    },
+    "sidebar": {
+      "type": "object",
+      "description": "Sidebar navigation metadata. Must match sidebarNav.js group/item structure.",
+      "additionalProperties": false,
+      "properties": {
+        "group_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string" },
+        "icon": { "type": "string", "description": "Heroicon component name from sidebarNav.js imports." },
+        "flag_key": { "type": "string", "description": "Feature flag key that gates this sidebar group." }
+      },
+      "required": ["group_id", "label", "flag_key"]
+    },
+    "roles_permissions": {
+      "type": "array",
+      "description": "Role-to-permission mappings for this feature.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["alumni", "student", "admin", "super_admin", "employer", "placement_officer"]
+          },
+          "permission": {
+            "type": "string",
+            "description": "Permission key (e.g., 'view:jobs', 'request:mentorship').",
+            "pattern": "^[a-z_]+:[a-z_]+$"
+          }
+        },
+        "required": ["role", "permission"]
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Declared dependencies on other features.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "depends_on": {
+            "type": "string",
+            "description": "feature_key of the dependency.",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["requires", "recommends", "conflicts_with", "unsafe_without"]
+          },
+          "notes": { "type": "string" }
+        },
+        "required": ["depends_on", "type"]
+      }
+    },
+    "backend_bindings": {
+      "type": "object",
+      "description": "Backend tables and RPCs this feature depends on.",
+      "additionalProperties": false,
+      "properties": {
+        "tables": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "rpcs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "rls_verified": { "type": "boolean" }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "description": "Feature flag keys this feature uses. Must exist in the feature_flags table.",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+    },
+    "readiness_status": {
+      "type": "string",
+      "enum": ["planned", "in_progress", "ready", "deprecated", "unknown"],
+      "description": "Current readiness level. 'ready' means UI + backend + RLS + tests are all complete."
+    }
+  }
+}

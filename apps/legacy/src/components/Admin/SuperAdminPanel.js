@@ -163,6 +163,10 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                   {admin.id !== user?.id && (
                     <button
                       onClick={() => {
+                        if (admin.role === 'super_admin' && adminUsers.filter(u => u.role === 'super_admin').length <= 1) {
+                          toast.error('Cannot revoke the last super admin. Promote another user first.');
+                          return;
+                        }
                         setSelectedUserForRoleChange(admin);
                         setShowConfirmation(true);
                       }}

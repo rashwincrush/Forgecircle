@@ -205,11 +205,11 @@ const Navigation = () => {
           onClick={() => setOpen(false)}
         />
         <div
-          className={`absolute left-0 top-0 h-full w-80 max-w-[85%] bg-[#0F172A] shadow-xl transform transition-transform ${open ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`absolute left-0 top-0 h-full w-80 max-w-[85%] bg-[var(--fc-sidebar)] shadow-xl transform transition-transform ${open ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          <div className="h-14 flex items-center justify-between px-3 border-b border-[#1E293B]">
+          <div className="h-14 flex items-center justify-between px-3 border-b border-[var(--fc-sidebar-hover)]">
             <span className="font-semibold text-white">Menu</span>
-            <button aria-label="Close menu" className="p-2.5 rounded-md hover:bg-[#1E293B] text-white min-h-[44px] min-w-[44px] flex items-center justify-center" onClick={() => setOpen(false)}>
+            <button aria-label="Close menu" className="p-2.5 rounded-md hover:bg-[var(--fc-sidebar-hover)] text-white min-h-[44px] min-w-[44px] flex items-center justify-center" onClick={() => setOpen(false)}>
               <XMarkIcon className="h-6 w-6" />
             </button>
           </div>
@@ -254,7 +254,7 @@ const Navigation = () => {
               );
             })}
           </nav>
-          <div className="p-4 border-t border-[#1E293B]">
+          <div className="p-4 border-t border-[var(--fc-sidebar-hover)]">
             <button
               onClick={() => { setOpen(false); handleLogout(); }}
               data-testid="mobile-logout-button"

@@ -72,19 +72,19 @@ module.exports = {
           4: 'var(--chart-4)',
           5: 'var(--chart-5)',
         },
-        // ─── Brand ocean scale (existing) ───
+        // ─── Brand ocean scale (remapped to Teal & Amber palette) ───
         ocean: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0272a8',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
+          50: '#F3F6FB',    /* fc-bg */
+          100: '#CCFBF1',   /* fc-primary-soft */
+          200: '#E2E8F0',   /* fc-border */
+          300: '#99F6E4',   /* teal-200 */
+          400: '#14B8A6',   /* teal-400 */
+          500: '#0D9488',   /* fc-primary */
+          600: '#0F766E',   /* fc-primary-hover */
+          700: '#115E59',   /* fc-primary-text */
+          800: '#134E4A',   /* dark teal */
+          900: '#111B2E',   /* fc-sidebar */
+          950: '#0F172A',   /* near-black */
         },
         // Semantic color tokens for consistency
         semantic: {
@@ -107,8 +107,8 @@ module.exports = {
           'warning-bg': '#fef3c7',         // amber-100
           'error': '#dc2626',              // red-600, contrast 4.5:1
           'error-bg': '#fee2e2',           // red-100
-          'info': '#0272a8',               // sky-600, contrast 4.5:1
-          'info-bg': '#e0f2fe',            // sky-100
+          'info': '#0D9488',               // teal primary, contrast 4.5:1
+          'info-bg': '#CCFBF1',            // teal-soft
         },
       },
       // Standardized spacing scale (4px base)
@@ -180,7 +180,7 @@ module.exports = {
         'DEFAULT': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
         'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
         'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-        'focus': '0 0 0 3px rgba(14, 165, 233, 0.4)',  // ocean-500 with opacity
+        'focus': '0 0 0 3px rgba(13, 148, 136, 0.4)',  // teal primary with opacity
         'focus-error': '0 0 0 3px rgba(220, 38, 38, 0.4)',  // red-600 with opacity
       },
       // Z-index scale

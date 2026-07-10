@@ -62,7 +62,7 @@ export default function AdminPlacementDriveLinkJobsPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6">
@@ -79,15 +79,16 @@ export default function AdminPlacementDriveLinkJobsPage() {
               {jobs.map((job) => (
                 <label
                   key={job.id}
-                  className="flex items-start p-3 border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer"
+                  className="flex items-center gap-3 min-h-[44px] p-3 border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer"
                 >
                   <input
                     type="checkbox"
                     checked={selected.includes(job.id)}
                     onChange={() => toggleJob(job.id)}
-                    className="mt-1 h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                    aria-label={`Link job: ${job.title}`}
+                    className="h-5 w-5 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500"
                   />
-                  <div className="ml-3">
+                  <div>
                     <div className="text-sm font-medium text-gray-900">{job.title}</div>
                     <div className="text-xs text-gray-500">{job.company_name} • {job.status}</div>
                   </div>
@@ -99,14 +100,14 @@ export default function AdminPlacementDriveLinkJobsPage() {
           <div className="flex justify-end space-x-3">
             <Link
               to={`/admin/placement-drives/${id}`}
-              className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              className="px-4 py-2 min-h-[44px] border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={saving || selected.length === 0}
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+              className="px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-50"
               data-testid="link-jobs-submit"
             >
               {saving ? 'Linking...' : `Link ${selected.length} Job${selected.length !== 1 ? 's' : ''}`}

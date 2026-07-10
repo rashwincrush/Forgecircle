@@ -19,15 +19,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings } from '../../api/payments';
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
-import { useFeatureFlags } from '../../hooks/usePayments';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { validateEventForm } from '../../utils/eventValidation';
 import { captureException } from '../../utils/sentry';
 
 const CreateEvent = () => {
   const navigate = useNavigate();
   const { user, userRole, profile, hasPermission } = useAuth();
-  const { data: featureFlags } = useFeatureFlags();
-  const eventPaymentsEnabled = !!featureFlags?.event_payments_enabled;
+  const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMountedRef = useRef(true);
 

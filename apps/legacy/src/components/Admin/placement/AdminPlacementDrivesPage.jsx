@@ -8,28 +8,15 @@ import { Link } from 'react-router-dom';
 import { AcademicCapIcon, MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { fetchPlacementDrives } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import StatusBadge from './shared/StatusBadge';
 
 const PAGE_SIZE = 10;
-
-const statusBadge = (status) => {
-  const styles = {
-    draft: 'bg-gray-100 text-gray-800',
-    open: 'bg-green-100 text-green-800',
-    closed: 'bg-blue-100 text-blue-800',
-    cancelled: 'bg-red-100 text-red-800',
-  };
-  return (
-    <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${styles[status] || 'bg-gray-100 text-gray-800'}`}>
-      {status}
-    </span>
-  );
-};
 
 export default function AdminPlacementDrivesPage() {
   const [drives, setDrives] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('open');
   const [page, setPage] = useState(0);
   const { showError } = useNotification();
 
@@ -48,13 +35,21 @@ export default function AdminPlacementDrivesPage() {
   }, [showError]);
 
   const filtered = useMemo(() => {
-    return drives.filter((d) => {
-      const matchesSearch = !search ||
-        d.title?.toLowerCase().includes(search.toLowerCase()) ||
-        d.companies?.name?.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = statusFilter === 'all' || d.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
+    const statusOrder = { open: 0, draft: 1, closed: 2, cancelled: 3 };
+    return drives
+      .filter((d) => {
+        const matchesSearch = !search ||
+          d.title?.toLowerCase().includes(search.toLowerCase()) ||
+          d.companies?.name?.toLowerCase().includes(search.toLowerCase());
+        const matchesStatus = statusFilter === 'all' || d.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => {
+        // Open drives first, then by created_at desc
+        const orderDiff = (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99);
+        if (orderDiff !== 0) return orderDiff;
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
   }, [drives, search, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -69,7 +64,7 @@ export default function AdminPlacementDrivesPage() {
         <h1 className="text-2xl font-bold">Placement Drives</h1>
         <Link
           to="/admin/placement-drives/new"
-          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+          className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
         >
           Create Drive
         </Link>
@@ -84,14 +79,14 @@ export default function AdminPlacementDrivesPage() {
             placeholder="Search by drive title or company..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); resetPage(); }}
-            className="w-full pl-10 pr-4 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+            className="w-full pl-10 pr-4 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
             aria-label="Search placement drives"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); resetPage(); }}
-          className="px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+          className="px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
           aria-label="Filter by status"
         >
           <option value="all">All Statuses</option>
@@ -104,7 +99,7 @@ export default function AdminPlacementDrivesPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
         </div>
       ) : (
         <>
@@ -125,8 +120,20 @@ export default function AdminPlacementDrivesPage() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {pageData.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                        {filtered.length === 0 ? 'No placement drives found.' : 'No results on this page.'}
+                      <td colSpan={7} className="px-6 py-12 text-center">
+                        {filtered.length === 0 ? (
+                          <div>
+                            <p className="text-gray-500 mb-4">No placement drives found.</p>
+                            <Link
+                              to="/admin/placement-drives/new"
+                              className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
+                            >
+                              Create your first drive
+                            </Link>
+                          </div>
+                        ) : (
+                          <p className="text-gray-500">No results on this page.</p>
+                        )}
                       </td>
                     </tr>
                   )}
@@ -142,11 +149,11 @@ export default function AdminPlacementDrivesPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.academic_year || '—'}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{drive.season || '—'}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{drive.drive_type || '—'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{statusBadge(drive.status)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap"><StatusBadge status={drive.status} /></td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <Link to={`/admin/placement-drives/${drive.id}`} className="text-indigo-600 hover:text-indigo-900 mr-4">View</Link>
-                        <Link to={`/admin/placement-drives/${drive.id}/edit`} className="text-indigo-600 hover:text-indigo-900 mr-4">Edit</Link>
-                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-indigo-600 hover:text-indigo-900">Link Jobs</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}`} className="text-ocean-600 hover:text-ocean-900 mr-4">View</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}/edit`} className="text-ocean-600 hover:text-ocean-900 mr-4">Edit</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-ocean-600 hover:text-ocean-900">Link Jobs</Link>
                       </td>
                     </tr>
                   ))}

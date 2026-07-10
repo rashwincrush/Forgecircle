@@ -1,0 +1,56 @@
+{
+  "feature_key": "jobs_enabled",
+  "module": "jobs",
+  "display_name": "Jobs & Opportunities",
+  "description": "Job board, applications, alerts, employer job posting, and offer letters.",
+  "routes": [
+    "/jobs",
+    "/jobs/alerts",
+    "/jobs/post",
+    "/jobs/post/select",
+    "/jobs/post/link",
+    "/jobs/manage",
+    "/jobs/applicants",
+    "/jobs/offers",
+    "/jobs/drafts",
+    "/jobs/applications",
+    "/jobs/:id",
+    "/jobs/:id/edit",
+    "/jobs/:jobId/manage",
+    "/jobs/:id/applications",
+    "/my-applications",
+    "/jobs/:jobId/applicants/:id"
+  ],
+  "sidebar": {
+    "group_id": "opportunities",
+    "label": "Opportunities",
+    "icon": "BriefcaseIcon",
+    "flag_key": "jobs_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "view:jobs" },
+    { "role": "alumni", "permission": "apply:jobs" },
+    { "role": "alumni", "permission": "post:jobs" },
+    { "role": "student", "permission": "view:jobs" },
+    { "role": "student", "permission": "apply:jobs" },
+    { "role": "employer", "permission": "view:jobs" },
+    { "role": "employer", "permission": "post:jobs" },
+    { "role": "employer", "permission": "manage:jobs" },
+    { "role": "employer", "permission": "view:job_applications" },
+    { "role": "admin", "permission": "view:jobs" },
+    { "role": "admin", "permission": "post:jobs" },
+    { "role": "super_admin", "permission": "view:jobs" },
+    { "role": "super_admin", "permission": "post:jobs" },
+    { "role": "placement_officer", "permission": "post:jobs" }
+  ],
+  "dependencies": [
+    { "depends_on": "directory_enabled", "type": "requires", "notes": "Jobs reference alumni profiles for applications and employer lookups." }
+  ],
+  "backend_bindings": {
+    "tables": ["jobs", "job_applications", "job_alerts"],
+    "rpcs": ["get_jobs", "apply_to_job", "post_job"],
+    "rls_verified": true
+  },
+  "flags": ["jobs_enabled", "job_alerts_enabled", "employer_jobs_enabled", "job_applications_enabled"],
+  "readiness_status": "ready"
+}

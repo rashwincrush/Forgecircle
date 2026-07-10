@@ -96,7 +96,9 @@ export default function AdminCompaniesPage() {
       } else {
         setCompanies(companiesRes.data || []);
       }
-      if (!ownersRes.error) {
+      if (ownersRes.error) {
+        showError('Failed to load admin profiles');
+      } else {
         setOwners(ownersRes.data || []);
       }
       setLoading(false);

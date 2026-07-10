@@ -11,6 +11,7 @@ import { useSLOTracker } from '../../hooks/useSLOTracker';
 import MyGroupsWidget from './MyGroupsWidget';
 import ActivitiesWidget from './ActivitiesWidget';
 import NewsWidget from './NewsWidget';
+import AlumniReferralSummarySection from '../Placement/AlumniReferralSummarySection';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
@@ -84,12 +85,11 @@ const AlumniDashboard = () => {
   const [loading, setLoading] = useState(true);
   const role = userRole || (profile?.role || (typeof getUserRole === 'function' ? getUserRole() : 'alumni'));
   const isEmployer = role === 'employer';
+  const isStudent = role === 'student';
   // Fix E: role-aware fallback so employers never see "Welcome back, Alumni!"
-  const userNameFallback = isEmployer ? 'there' : 'Alumni';
+  const userNameFallback = isEmployer ? 'there' : (isStudent ? 'Student' : 'Alumni');
   const userName = profile?.full_name || user?.user_metadata?.full_name || user?.email || userNameFallback;
   const hasFetched = useRef(false);
-  // eslint-disable-next-line no-unused-vars
-  const isStudent = role === 'student';
   // eslint-disable-next-line no-unused-vars
   const isAdmin = role === 'admin' || role === 'super_admin';
   const effectiveApprovalStatus = authApprovalStatus || approvalFlags?.approvalStatus || approvalStatus;
@@ -527,6 +527,13 @@ const AlumniDashboard = () => {
 
                 {/* Recent Activities - Widget */}
                 <ActivitiesWidget />
+
+                {/* Alumni Referral Summary — only for alumni role */}
+                {role === 'alumni' && !isRestricted && (
+                  <ErrorBoundary fallback={<div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm text-sm text-gray-500">Referral summary unavailable</div>}>
+                    <AlumniReferralSummarySection />
+                  </ErrorBoundary>
+                )}
               </div>
 
               {/* Right Column: Upcoming Events and Job Recommendations */}

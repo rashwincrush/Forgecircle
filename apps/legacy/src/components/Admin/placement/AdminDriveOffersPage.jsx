@@ -18,6 +18,7 @@ import { useNotification } from '../../../hooks/useNotification';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import OfferDetailsForm from '../../Placement/OfferDetailsForm';
 import OfferLetterView from '../../Jobs/OfferLetterView';
+import { ConfirmationDialog } from '../../shared';
 
 export default function AdminDriveOffersPage() {
   const { id } = useParams();
@@ -29,6 +30,7 @@ export default function AdminDriveOffersPage() {
   const [loadingIds, setLoadingIds] = useState(new Set());
   const [offerModal, setOfferModal] = useState(null);
   const [viewOffer, setViewOffer] = useState(null);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -153,7 +155,7 @@ export default function AdminDriveOffersPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
       </div>
     );
   }
@@ -216,16 +218,16 @@ export default function AdminDriveOffersPage() {
                       {offer.file_path && (
                         <button
                           onClick={() => setViewOffer(offer)}
-                          className="text-indigo-600 hover:text-indigo-900"
+                          className="text-ocean-600 hover:text-ocean-900 min-h-[44px]"
                         >
                           View
                         </button>
                       )}
                       {['sent', 'viewed'].includes(offer.status) && (
                         <button
-                          onClick={() => handleWithdraw(offer.id)}
+                          onClick={() => setConfirmWithdraw(offer)}
                           disabled={loadingIds.has(offer.id)}
-                          className="text-red-600 hover:text-red-900"
+                          className="text-red-600 hover:text-red-900 min-h-[44px]"
                         >
                           Withdraw
                         </button>
@@ -267,7 +269,7 @@ export default function AdminDriveOffersPage() {
                         <button
                           onClick={() => setOfferModal(app)}
                           disabled={loadingIds.has(app.application_id)}
-                          className="text-green-600 hover:text-green-900 text-sm font-medium"
+                          className="text-green-600 hover:text-green-900 text-sm font-medium min-h-[44px]"
                           data-testid={`make-offer-${app.application_id}`}
                         >
                           Make Offer
@@ -283,7 +285,7 @@ export default function AdminDriveOffersPage() {
 
         {/* Offer Modal */}
         {offerModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
             <OfferDetailsForm
               application={offerModal}
               onSave={handleCreateOffer}
@@ -295,12 +297,30 @@ export default function AdminDriveOffersPage() {
 
         {/* View Offer Modal */}
         {viewOffer && (
-          <OfferLetterView
-            offer={viewOffer}
-            isOpen={true}
-            onClose={() => setViewOffer(null)}
-          />
+          <div role="dialog" aria-modal="true">
+            <OfferLetterView
+              offer={viewOffer}
+              isOpen={true}
+              onClose={() => setViewOffer(null)}
+            />
+          </div>
         )}
+
+        {/* Withdraw Offer Confirmation */}
+        <ConfirmationDialog
+          isOpen={!!confirmWithdraw}
+          onClose={() => setConfirmWithdraw(null)}
+          onConfirm={async () => {
+            await handleWithdraw(confirmWithdraw.id);
+            setConfirmWithdraw(null);
+          }}
+          title="Withdraw Offer"
+          description="This will withdraw the offer letter from the student. This action cannot be undone."
+          confirmText="Withdraw Offer"
+          variant="danger"
+          itemName={confirmWithdraw?.applicant?.full_name}
+          loading={loadingIds.has(confirmWithdraw?.id)}
+        />
       </div>
     </PlacementFeatureGate>
   );

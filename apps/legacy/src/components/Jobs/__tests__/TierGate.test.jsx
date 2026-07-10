@@ -10,6 +10,7 @@ import { render, screen } from '@testing-library/react';
 jest.mock('../../../hooks/useJobTierAccess');
 jest.mock('../../../hooks/usePayments', () => ({
   useFeatureFlags: jest.fn(() => ({ data: {} })),
+  useEntitledFeatures: jest.fn(() => ({ data: {}, isLoading: false, error: null })),
 }));
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: jest.fn(() => ({ user: null, profile: {} })),
