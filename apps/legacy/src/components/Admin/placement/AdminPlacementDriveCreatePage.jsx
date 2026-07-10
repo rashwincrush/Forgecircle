@@ -4,8 +4,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { createPlacementDrive, fetchVerifiedCompanies } from '../../../api/placementApi';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { createPlacementDrive, fetchVerifiedCompanies, fetchPlacementDrive } from '../../../api/placementApi';
 import {
   validatePlacementDrive,
   DRIVE_SEASONS,
@@ -15,6 +15,8 @@ import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminPlacementDriveCreatePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const cloneId = searchParams.get('clone');
   const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     title: '',
@@ -44,6 +46,32 @@ export default function AdminPlacementDriveCreatePage() {
     };
     load();
   }, [showError]);
+
+  // Clone: pre-fill form from an existing drive
+  useEffect(() => {
+    if (!cloneId) return;
+    const loadClone = async () => {
+      const { data, error } = await fetchPlacementDrive(cloneId);
+      if (error) {
+        showError('Failed to load drive for cloning');
+        return;
+      }
+      if (data) {
+        setFormData({
+          title: data.title ? `${data.title} (Copy)` : '',
+          description: data.description || '',
+          company_id: data.company_id || '',
+          academic_year: data.academic_year || '',
+          season: data.season || 'autumn',
+          drive_type: data.drive_type || 'campus',
+          status: 'draft',
+          open_at: data.open_at || '',
+          close_at: data.close_at || '',
+        });
+      }
+    };
+    loadClone();
+  }, [cloneId, showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -81,7 +109,7 @@ export default function AdminPlacementDriveCreatePage() {
   return (
     <div className="container mx-auto p-4">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Create Placement Drive</h1>
+        <h1 className="text-2xl font-bold">{cloneId ? 'Clone Placement Drive' : 'Create Placement Drive'}</h1>
         <Link to="/admin/placement-drives" className="text-gray-600 hover:text-gray-900">← Cancel</Link>
       </div>
 

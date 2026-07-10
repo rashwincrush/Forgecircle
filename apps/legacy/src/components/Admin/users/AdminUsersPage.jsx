@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../../utils/errors';
 import logger from '../../../utils/logger';
+import { sendAccountApprovedEmail, sendAccountRejectedEmail } from '../../../utils/emailService';
 import { getAccountStatus, ACCOUNT_STATUS_CODES } from '../../../utils/accountStatus';
 import { useAdminUsersGrid } from '../../../hooks/useAdminUsersGrid';
 import { changeUserRole } from '../../../utils/changeUserRole';
@@ -226,6 +227,16 @@ export default function AdminUsersPage() {
         decision: 'approve',
         notes: null,
       });
+      // APR-02: Send email notification to user about approval
+      try {
+        await sendAccountApprovedEmail({
+          email: user.email,
+          first_name: user.first_name || user.full_name,
+          full_name: user.full_name || user.email,
+        });
+      } catch (emailErr) {
+        logger.warn('Failed to send approval email:', emailErr);
+      }
       await refetch();
       toast.success(`${user.full_name || user.email} has been approved.`);
     } catch (err) {
@@ -255,6 +266,16 @@ export default function AdminUsersPage() {
         decision: 'reject',
         notes: reason || null,
       });
+      // APR-02: Send email notification to user about rejection
+      try {
+        await sendAccountRejectedEmail({
+          email: user.email,
+          first_name: user.first_name || user.full_name,
+          full_name: user.full_name || user.email,
+        }, reason || 'Your account application did not meet our requirements.');
+      } catch (emailErr) {
+        logger.warn('Failed to send rejection email:', emailErr);
+      }
       await refetch();
       toast.success('User has been rejected.');
     } catch (err) {

@@ -140,7 +140,7 @@ export const NAV_GROUPS = [
     items: [
       { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
-      { path: '/admin/outcomes', label: 'Reports', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'outcome_evidence_center_enabled', placementOnly: true },
+      { path: '/admin/outcomes', label: 'Reports', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-referrals', label: 'Referrals', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
     ],
   },

@@ -15,22 +15,38 @@ import {
 const ROLE_LABELS = {
   owner: 'Owner',
   admin: 'Admin',
+  recruiter: 'Recruiter',
   member: 'Member',
   viewer: 'Viewer'
 };
 
 const ROLE_DESCRIPTIONS = {
-  owner: 'Full control, can add/remove members',
-  admin: 'Can manage members and jobs',
-  member: 'Can view and edit jobs',
-  viewer: 'Read-only access'
+  owner: 'Full control, can add/remove members, manage billing',
+  admin: 'Can manage members, jobs, and all applications',
+  recruiter: 'Can manage applicants, schedule interviews, and post jobs',
+  member: 'Can view and edit jobs, view applicants',
+  viewer: 'Read-only access to jobs and applicants'
 };
 
 const PERMISSION_LABELS = {
   view_jobs: 'View Jobs',
   edit_jobs: 'Edit Jobs',
+  post_jobs: 'Post Jobs',
   view_applications: 'View Applications',
-  manage_applications: 'Manage Applications'
+  manage_applications: 'Manage Applications',
+  schedule_interviews: 'Schedule Interviews',
+  send_offers: 'Send Offers',
+  view_notes: 'View Internal Notes',
+  manage_team: 'Manage Team Members'
+};
+
+// Default permission sets per role
+const DEFAULT_PERMISSIONS = {
+  owner: { view_jobs: true, edit_jobs: true, post_jobs: true, view_applications: true, manage_applications: true, schedule_interviews: true, send_offers: true, view_notes: true, manage_team: true },
+  admin: { view_jobs: true, edit_jobs: true, post_jobs: true, view_applications: true, manage_applications: true, schedule_interviews: true, send_offers: true, view_notes: true, manage_team: true },
+  recruiter: { view_jobs: true, edit_jobs: true, post_jobs: true, view_applications: true, manage_applications: true, schedule_interviews: true, send_offers: false, view_notes: true, manage_team: false },
+  member: { view_jobs: true, edit_jobs: true, post_jobs: false, view_applications: true, manage_applications: false, schedule_interviews: false, send_offers: false, view_notes: false, manage_team: false },
+  viewer: { view_jobs: true, edit_jobs: false, post_jobs: false, view_applications: true, manage_applications: false, schedule_interviews: false, send_offers: false, view_notes: false, manage_team: false },
 };
 
 const CompanyTeamManagement = ({ companyId }) => {
@@ -252,6 +268,7 @@ const CompanyTeamManagement = ({ companyId }) => {
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       member.role === 'owner' ? 'bg-purple-100 text-purple-800' :
                       member.role === 'admin' ? 'bg-blue-100 text-blue-800' :
+                      member.role === 'recruiter' ? 'bg-teal-100 text-teal-800' :
                       member.role === 'member' ? 'bg-green-100 text-green-800' :
                       'bg-gray-100 text-gray-800'
                     }`}>
@@ -374,6 +391,7 @@ const CompanyTeamManagement = ({ companyId }) => {
                   >
                     <option value="viewer">Viewer - Read-only access</option>
                     <option value="member">Member - Can view and edit jobs</option>
+                    <option value="recruiter">Recruiter - Can manage applicants and post jobs</option>
                     <option value="admin">Admin - Can manage members and jobs</option>
                   </select>
                   <p className="text-xs text-gray-500 mt-1">{ROLE_DESCRIPTIONS[newMemberRole]}</p>
@@ -425,11 +443,17 @@ const CompanyTeamManagement = ({ companyId }) => {
                   </label>
                   <select
                     value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
+                    onChange={(e) => {
+                      setEditRole(e.target.value);
+                      // Apply default permissions for the selected role
+                      const defaults = DEFAULT_PERMISSIONS[e.target.value];
+                      if (defaults) setEditPermissions({ ...defaults });
+                    }}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="viewer">Viewer - Read-only access</option>
                     <option value="member">Member - Can view and edit jobs</option>
+                    <option value="recruiter">Recruiter - Can manage applicants and post jobs</option>
                     <option value="admin">Admin - Can manage members and jobs</option>
                     {editingMember.role === 'owner' && (
                       <option value="owner">Owner - Full control</option>

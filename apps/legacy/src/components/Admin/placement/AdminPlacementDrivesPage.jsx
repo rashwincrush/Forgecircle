@@ -9,8 +9,11 @@ import { AcademicCapIcon, MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon
 import { fetchPlacementDrives } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import StatusBadge from './shared/StatusBadge';
+import GlobalSearch from '../../Placement/GlobalSearch';
 
 const PAGE_SIZE = 10;
+
+const RECENT_DRIVES_KEY = 'fc_recent_drives';
 
 export default function AdminPlacementDrivesPage() {
   const [drives, setDrives] = useState([]);
@@ -18,6 +21,7 @@ export default function AdminPlacementDrivesPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('open');
   const [page, setPage] = useState(0);
+  const [recentDrives, setRecentDrives] = useState([]);
   const { showError } = useNotification();
 
   useEffect(() => {
@@ -33,6 +37,26 @@ export default function AdminPlacementDrivesPage() {
     };
     load();
   }, [showError]);
+
+  // Read recently viewed drives from localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_DRIVES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setRecentDrives(parsed.slice(0, 5));
+        }
+      }
+    } catch {
+      // ignore parse errors
+    }
+  }, []);
+
+  const clearRecentDrives = () => {
+    localStorage.removeItem(RECENT_DRIVES_KEY);
+    setRecentDrives([]);
+  };
 
   const filtered = useMemo(() => {
     const statusOrder = { open: 0, draft: 1, closed: 2, cancelled: 3 };
@@ -60,15 +84,46 @@ export default function AdminPlacementDrivesPage() {
 
   return (
     <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Placement Drives</h1>
-        <Link
-          to="/admin/placement-drives/new"
-          className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
-        >
-          Create Drive
-        </Link>
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Placement Drives</h1>
+        <div className="flex gap-3 items-center">
+          <GlobalSearch />
+          <Link
+            to="/admin/placement-drives/new"
+            className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
+          >
+            Create Drive
+          </Link>
+        </div>
       </div>
+
+      {/* Recently Viewed Drives */}
+      {recentDrives.length > 0 && (
+        <div className="mb-4 bg-white rounded-lg shadow p-4" data-testid="recent-drives-section">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-sm font-semibold text-gray-700">Recently Viewed</h2>
+            <button
+              onClick={clearRecentDrives}
+              className="text-xs text-gray-500 hover:text-gray-700 underline"
+              data-testid="clear-recent-drives"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recentDrives.map((rd) => (
+              <Link
+                key={rd.id}
+                to={`/admin/placement-drives/${rd.id}`}
+                className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
+                data-testid={`recent-drive-${rd.id}`}
+              >
+                {rd.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Search & Filter */}
       <div className="mb-4 flex flex-col sm:flex-row gap-3">
@@ -153,7 +208,14 @@ export default function AdminPlacementDrivesPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <Link to={`/admin/placement-drives/${drive.id}`} className="text-ocean-600 hover:text-ocean-900 mr-4">View</Link>
                         <Link to={`/admin/placement-drives/${drive.id}/edit`} className="text-ocean-600 hover:text-ocean-900 mr-4">Edit</Link>
-                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-ocean-600 hover:text-ocean-900">Link Jobs</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-ocean-600 hover:text-ocean-900 mr-4">Link Jobs</Link>
+                        <Link
+                          to={`/admin/placement-drives/new?clone=${drive.id}`}
+                          className="text-gray-600 hover:text-gray-900 mr-4"
+                          data-testid={`clone-drive-${drive.id}`}
+                        >
+                          Clone
+                        </Link>
                       </td>
                     </tr>
                   ))}

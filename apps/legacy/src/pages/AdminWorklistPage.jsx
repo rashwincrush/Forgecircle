@@ -352,12 +352,14 @@ export default function AdminWorklistPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              aria-label="Search approvals"
             />
           </div>
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="border border-gray-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            aria-label="Filter by category"
           >
             <option value="all">All Categories</option>
             {Object.entries(CATEGORY_CONFIG).map(([key, config]) => (
@@ -402,6 +404,7 @@ export default function AdminWorklistPage() {
                     checked={filteredItems.length > 0 && filteredItems.every((i) => selectedItems.has(i.id))}
                     onChange={handleSelectAll}
                     className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    aria-label="Select all items"
                   />
                 </th>
                 <th className="px-4 py-3">Item</th>
@@ -438,6 +441,7 @@ export default function AdminWorklistPage() {
                           checked={selectedItems.has(item.id)}
                           onChange={() => handleSelectItem(item.id)}
                           className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          aria-label={`Select ${item.title}`}
                         />
                       </td>
                       <td className="px-4 py-3">

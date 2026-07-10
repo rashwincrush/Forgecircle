@@ -14,6 +14,7 @@ import {
   deleteEligibilityRule,
   fetchEligibleStudentsForDrive,
 } from '../../../api/placementApi';
+import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
 import { Button } from '../../../components/ui/button';
 import {
@@ -39,7 +40,75 @@ import {
   TrashIcon,
   UsersIcon,
   MagnifyingGlassIcon,
+  ClockIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
+
+/**
+ * getEligibilityReason — compares a student's profile against the active
+ * eligibility rules and returns a human-readable reason string explaining
+ * why the student is eligible or which criteria they failed.
+ *
+ * @param {object} student - { cgpa, backlogs, department, batch, is_eligible }
+ * @param {Array} rules - active eligibility rules
+ * @returns {string} reason text
+ */
+function getEligibilityReason(student, rules) {
+  const activeRules = (rules || []).filter((r) => r.is_active !== false);
+
+  // If no active rules, eligibility is unconstrained
+  if (activeRules.length === 0) {
+    return student.is_eligible ? 'No active rules — all students eligible' : 'No active rules';
+  }
+
+  const failures = [];
+
+  for (const rule of activeRules) {
+    const ruleFailures = [];
+
+    // CGPA check
+    if (rule.min_cgpa !== null && rule.min_cgpa !== undefined) {
+      const cgpa = Number(student.cgpa);
+      if (Number.isNaN(cgpa) || cgpa < rule.min_cgpa) {
+        ruleFailures.push(`CGPA below ${rule.min_cgpa}`);
+      }
+    }
+
+    // Backlogs check
+    if (rule.max_backlogs !== null && rule.max_backlogs !== undefined) {
+      const backlogs = Number(student.backlogs ?? 0);
+      if (backlogs > rule.max_backlogs) {
+        ruleFailures.push(`Backlogs exceed ${rule.max_backlogs}`);
+      }
+    }
+
+    // Department check
+    if (rule.eligible_departments && rule.eligible_departments.length > 0) {
+      if (!rule.eligible_departments.includes(student.department)) {
+        ruleFailures.push('Department not in eligible list');
+      }
+    }
+
+    // Batch check
+    if (rule.eligible_batches && rule.eligible_batches.length > 0) {
+      const batchStr = student.batch != null ? String(student.batch) : '';
+      if (!rule.eligible_batches.includes(batchStr)) {
+        ruleFailures.push('Batch not in eligible list');
+      }
+    }
+
+    // If this rule has no failures, the student passes via this rule
+    if (ruleFailures.length === 0) {
+      return 'Meets all active rule criteria';
+    }
+
+    failures.push(...ruleFailures);
+  }
+
+  // Student failed all rules — deduplicate failures
+  const uniqueFailures = [...new Set(failures)];
+  return uniqueFailures.length > 0 ? uniqueFailures.join('; ') : 'Does not meet rule criteria';
+}
 
 export default function AdminDriveEligibilityPage() {
   const { id } = useParams();
@@ -54,6 +123,9 @@ export default function AdminDriveEligibilityPage() {
   const [previewJobId, setPreviewJobId] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [overrideHistoryOpen, setOverrideHistoryOpen] = useState(false);
+  const [overrideHistory, setOverrideHistory] = useState(null);
+  const [overrideHistoryLoading, setOverrideHistoryLoading] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -126,6 +198,31 @@ export default function AdminDriveEligibilityPage() {
     }
   };
 
+  const handleOpenOverrideHistory = async () => {
+    setOverrideHistoryOpen(true);
+    setOverrideHistoryLoading(true);
+    setOverrideHistory(null);
+    try {
+      const { data, error } = await supabase
+        .from('placement_eligibility_overrides')
+        .select(`
+          id, eligible, reason, created_at,
+          application:application_id (id, applicant_id, applicant:applicant_id (id, full_name, email))
+        `)
+        .eq('placement_drive_id', id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showError(`Failed to load override history: ${error.message}`);
+      } else {
+        setOverrideHistory(data || []);
+      }
+    } catch (err) {
+      showError(`Failed to load override history: ${err.message}`);
+    }
+    setOverrideHistoryLoading(false);
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -149,10 +246,20 @@ export default function AdminDriveEligibilityPage() {
           backLabel="Back to drive"
           actions={
             !editingRule && (
-              <Button onClick={() => setEditingRule({})} data-testid="add-eligibility-rule">
-                <PlusIcon className="w-4 h-4 mr-1" />
-                Add Rule
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  onClick={handleOpenOverrideHistory}
+                  variant="outline"
+                  data-testid="override-history-btn"
+                >
+                  <ClockIcon className="w-4 h-4 mr-1" />
+                  Override History
+                </Button>
+                <Button onClick={() => setEditingRule({})} data-testid="add-eligibility-rule">
+                  <PlusIcon className="w-4 h-4 mr-1" />
+                  Add Rule
+                </Button>
+              </div>
             )
           }
         />
@@ -299,30 +406,45 @@ export default function AdminDriveEligibilityPage() {
                           <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Batch</th>
                           <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">CGPA</th>
                           <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Eligible</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Eligibility Reason</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-100">
                         {preview.length === 0 && (
                           <tr>
-                            <td colSpan={5} className="px-3 py-4 text-center text-sm text-gray-500">
+                            <td colSpan={6} className="px-3 py-4 text-center text-sm text-gray-500">
                               No matching students.
                             </td>
                           </tr>
                         )}
-                        {preview.map((student) => (
-                          <tr key={student.profile_id}>
-                            <td className="px-3 py-2 text-sm text-gray-900">
-                              <div className="font-medium">{student.full_name || '—'}</div>
-                              <div className="text-xs text-gray-500">{student.email}</div>
-                            </td>
-                            <td className="px-3 py-2 text-sm text-gray-500">{student.department || '—'}</td>
-                            <td className="px-3 py-2 text-sm text-gray-500">{student.batch || '—'}</td>
-                            <td className="px-3 py-2 text-sm text-gray-500">{student.cgpa ?? '—'}</td>
-                            <td className="px-3 py-2 text-sm">
-                              <StatusBadge status={student.is_eligible ? 'open' : 'rejected'} />
-                            </td>
-                          </tr>
-                        ))}
+                        {preview.map((student) => {
+                          const reason = getEligibilityReason(student, rules);
+                          return (
+                            <tr key={student.profile_id}>
+                              <td className="px-3 py-2 text-sm text-gray-900">
+                                <div className="font-medium">{student.full_name || '—'}</div>
+                                <div className="text-xs text-gray-500">{student.email}</div>
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-500">{student.department || '—'}</td>
+                              <td className="px-3 py-2 text-sm text-gray-500">{student.batch || '—'}</td>
+                              <td className="px-3 py-2 text-sm text-gray-500">{student.cgpa ?? '—'}</td>
+                              <td className="px-3 py-2 text-sm">
+                                <StatusBadge status={student.is_eligible ? 'open' : 'rejected'} />
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-500">
+                                <span
+                                  className={`text-xs ${
+                                    student.is_eligible ? 'text-green-700' : 'text-red-600'
+                                  }`}
+                                  title={reason}
+                                  data-testid={`eligibility-reason-${student.profile_id}`}
+                                >
+                                  {reason}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -332,6 +454,112 @@ export default function AdminDriveEligibilityPage() {
           </div>
         </div>
       </div>
+
+      {/* Override History Modal */}
+      {overrideHistoryOpen && (
+        <div
+          className="fixed inset-0 z-[9999] overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="override-history-title"
+          data-testid="override-history-modal"
+        >
+          <div
+            className="fixed inset-0 bg-black/40 transition-opacity"
+            aria-hidden="true"
+            onClick={() => setOverrideHistoryOpen(false)}
+          />
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <div
+              className="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full transform transition-all"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-ocean-100 flex items-center justify-center">
+                    <ClockIcon className="w-5 h-5 text-ocean-600" />
+                  </div>
+                  <div>
+                    <h3 id="override-history-title" className="text-lg font-semibold text-gray-900">
+                      Override History
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      Eligibility overrides recorded for this drive.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOverrideHistoryOpen(false)}
+                  className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500"
+                  aria-label="Close override history"
+                  data-testid="override-history-close"
+                >
+                  <XMarkIcon className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-6 max-h-[60vh] overflow-y-auto">
+                {overrideHistoryLoading ? (
+                  <div className="flex justify-center py-12">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
+                  </div>
+                ) : !overrideHistory || overrideHistory.length === 0 ? (
+                  <EmptyState
+                    title="No overrides recorded"
+                    description="When admins manually override a student's eligibility, the history will appear here."
+                  />
+                ) : (
+                  <div className="overflow-x-auto -mx-2 px-2">
+                    <table className="min-w-full divide-y divide-gray-100">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Override To</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Reason</th>
+                          <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-100">
+                        {overrideHistory.map((row) => {
+                          const applicant = row.application?.applicant;
+                          return (
+                            <tr key={row.id}>
+                              <td className="px-3 py-2 text-sm text-gray-900 font-medium">
+                                {applicant?.full_name || '—'}
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-500">
+                                {applicant?.email || '—'}
+                              </td>
+                              <td className="px-3 py-2 text-sm">
+                                <StatusBadge status={row.eligible ? 'open' : 'rejected'} />
+                                <span className="ml-1 text-xs text-gray-500">
+                                  {row.eligible ? 'Eligible' : 'Ineligible'}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-500">
+                                {row.reason || '—'}
+                              </td>
+                              <td className="px-3 py-2 text-sm text-gray-500">
+                                {row.created_at
+                                  ? new Date(row.created_at).toLocaleString()
+                                  : '—'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Eligibility Rule Confirmation */}
       <ConfirmationDialog

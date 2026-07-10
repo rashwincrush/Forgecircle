@@ -89,6 +89,29 @@ export default function AdminPlacementDriveDetailPage() {
     loadAll();
   }, [loadAll]);
 
+  // Save current drive to recently viewed in localStorage
+  useEffect(() => {
+    if (!drive) return;
+    try {
+      const raw = localStorage.getItem('fc_recent_drives');
+      let existing = [];
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) existing = parsed;
+      }
+      const filtered = existing.filter((d) => d.id !== drive.id);
+      const entry = {
+        id: drive.id,
+        title: drive.title,
+        viewed_at: new Date().toISOString(),
+      };
+      const updated = [entry, ...filtered].slice(0, 10);
+      localStorage.setItem('fc_recent_drives', JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+  }, [drive]);
+
   const handleStatusChange = async (status) => {
     setPublishing(true);
     const { error } = await updatePlacementDrive(id, { status });

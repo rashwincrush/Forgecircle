@@ -486,6 +486,7 @@ const CSVImportExport = () => {
                       id="csv-file-input"
                       type="file"
                       accept=".csv"
+                      aria-label="Upload CSV file"
                       style={{ display: 'none' }}
                       onChange={handleFileChange}
                     />

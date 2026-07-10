@@ -5,7 +5,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { fetchMenteeRequests, fetchMentorRequests } from '../../../lib/queries/mentorship';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
-import { respondToMentorshipRequest, cancelMentorshipRequest } from '../../../api/mentorshipApi';
+import { respondToMentorshipRequest, cancelMentorshipRequest, notifyMentorshipRequestResponded } from '../../../api/mentorshipApi';
 import { mapMentorshipError } from '../../../utils/mentorshipErrorMap';
 import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
 import MentorshipRequestCard from '../cards/MentorshipRequestCard';
@@ -85,6 +85,11 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       const { relationshipId } = await respondToMentorshipRequest(request.id, 'accepted');
       toast.success('Mentorship request accepted');
+      // MEN-02: Notify mentee that their request was accepted
+      if (request.mentee_id) {
+        const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
+        notifyMentorshipRequestResponded(request.mentee_id, 'accepted', mentorName).catch(() => {});
+      }
       refetch();
       if (relationshipId) {
         openChat(relationshipId);
@@ -99,6 +104,12 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
+      // MEN-02: Notify mentee that their request was rejected
+      const request = requests?.find(r => r.id === requestId);
+      if (request?.mentee_id) {
+        const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
+        notifyMentorshipRequestResponded(request.mentee_id, 'rejected', mentorName, reason).catch(() => {});
+      }
       refetch();
     } catch (error) {
       const mapped = mapMentorshipError(error);

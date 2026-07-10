@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -13,8 +13,24 @@ const MyJobPostings = () => {
   const { user, profile } = useAuth();
   const currentUser = profile || user;
   const navigate = useNavigate();
+  const location = useLocation();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Determine status filter from route: /jobs/offers → 'offer', /jobs/drafts → 'draft', else 'all'
+  const statusFilter = useMemo(() => {
+    if (location.pathname === '/jobs/offers') return 'offer';
+    if (location.pathname === '/jobs/drafts') return 'draft';
+    return 'all';
+  }, [location.pathname]);
+
+  // Page title and description based on filter
+  const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : 'My Job Postings';
+  const pageDescription = statusFilter === 'offer'
+    ? 'Jobs with active offers extended to candidates.'
+    : statusFilter === 'draft'
+    ? 'Jobs you saved as drafts and haven\'t published yet.'
+    : 'Manage the jobs you have posted.';
 
   const fetchMyJobs = useCallback(async () => {
     if (!currentUser?.id) return;
@@ -44,14 +60,22 @@ const MyJobPostings = () => {
     fetchMyJobs();
   }, [fetchMyJobs]);
 
+  // Filter jobs by status based on route
+  const filteredJobs = useMemo(() => {
+    if (statusFilter === 'all') return jobs;
+    if (statusFilter === 'draft') return jobs.filter(j => j.status === 'draft');
+    if (statusFilter === 'offer') return jobs.filter(j => j.status === 'active' || j.status === 'open');
+    return jobs;
+  }, [jobs, statusFilter]);
+
   if (loading) return <LoadingSpinner />;
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My Job Postings</h1>
-          <p className="text-sm text-gray-600 mt-1">Manage the jobs you have posted.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{pageTitle}</h1>
+          <p className="text-sm text-gray-600 mt-1">{pageDescription}</p>
         </div>
         <Link
           to="/jobs/post"
@@ -61,17 +85,21 @@ const MyJobPostings = () => {
         </Link>
       </div>
 
-      {jobs.length === 0 ? (
+      {filteredJobs.length === 0 ? (
         <EmptyState
           iconType="jobs"
-          title="No job postings yet"
-          description="Create your first job posting to attract alumni talent."
+          title={statusFilter === 'draft' ? 'No saved drafts' : statusFilter === 'offer' ? 'No active offers' : 'No job postings yet'}
+          description={statusFilter === 'draft'
+            ? 'Save a job as draft to come back to it later.'
+            : statusFilter === 'offer'
+            ? 'Jobs with extended offers will appear here.'
+            : 'Create your first job posting to attract alumni talent.'}
           actionLabel="Post a Job"
           onAction={() => navigate('/jobs/post')}
         />
       ) : (
         <div className="grid gap-4">
-          {jobs.map(job => (
+          {filteredJobs.map(job => (
             <JobCard key={job.id} row={job} role={currentUser?.role} />
           ))}
         </div>

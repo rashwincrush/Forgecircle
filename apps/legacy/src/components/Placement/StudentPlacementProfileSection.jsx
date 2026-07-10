@@ -9,6 +9,7 @@ import {
   fetchStudentPlacementProfile,
   upsertStudentPlacementProfile,
   updatePlacementProfileComplete,
+  fetchMyPlacementApplications,
 } from '../../api/placementApi';
 import {
   validateStudentPlacementProfile,
@@ -26,13 +27,25 @@ export default function StudentPlacementProfileSection() {
     cgpa: '',
     backlog_status: 'none',
     certifications: [],
+    // PLM-05: Expanded placement profile fields
+    skills: [],
+    projects: '',
+    internship_experience: '',
+    linkedin_url: '',
+    github_url: '',
+    portfolio_url: '',
   });
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [hasActiveApplications, setHasActiveApplications] = useState(false);
   const lastProfileIdRef = useRef(null);
+  // CC-06: Form autosave
+  const AUTOSAVE_KEY = 'placement_profile_autosave';
+  const [autosaveStatus, setAutosaveStatus] = useState(''); // '', 'saving', 'saved', 'restored'
+  const autosaveTimerRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -51,7 +64,20 @@ export default function StudentPlacementProfileSection() {
           cgpa: data.cgpa ?? '',
           backlog_status: data.backlog_status || 'none',
           certifications: data.certifications || [],
+          // PLM-05: Expanded fields
+          skills: data.skills || [],
+          projects: data.projects || '',
+          internship_experience: data.internship_experience || '',
+          linkedin_url: data.linkedin_url || '',
+          github_url: data.github_url || '',
+          portfolio_url: data.portfolio_url || '',
         });
+      }
+      // Check for active applications (applied/in_review/shortlisted/interview_*)
+      const { data: apps, error: appsError } = await fetchMyPlacementApplications(profile.id);
+      if (!appsError && apps) {
+        const activeStatuses = ['applied', 'in_review', 'shortlisted', 'interview_scheduled', 'interview_completed'];
+        setHasActiveApplications(apps.some((a) => activeStatuses.includes(a.placement_status)));
       }
       setLoading(false);
     };
@@ -79,6 +105,69 @@ export default function StudentPlacementProfileSection() {
     setFormData((prev) => ({ ...prev, certifications: certs }));
   };
 
+  // PLM-05: Skills handler (comma-separated input)
+  const handleSkillsChange = (e) => {
+    const raw = e.target.value;
+    const skills = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 30);
+    setFormData((prev) => ({ ...prev, skills }));
+  };
+
+  // CC-06: Restore autosaved data on mount
+  useEffect(() => {
+    if (!profile?.id || !isEditing) return;
+    try {
+      const saved = localStorage.getItem(`${AUTOSAVE_KEY}_${profile.id}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const savedTime = parsed.timestamp || 0;
+        // Only restore if saved within last 30 minutes
+        if (Date.now() - savedTime < 30 * 60 * 1000) {
+          setFormData(parsed.data);
+          setAutosaveStatus('restored');
+          setTimeout(() => setAutosaveStatus(''), 3000);
+        }
+      }
+    } catch (e) {
+      // Ignore restore errors
+    }
+  }, [profile?.id, isEditing]);
+
+  // CC-06: Autosave on form data change (debounced 2 seconds)
+  useEffect(() => {
+    if (!profile?.id || !isEditing) return;
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          `${AUTOSAVE_KEY}_${profile.id}`,
+          JSON.stringify({ data: formData, timestamp: Date.now() })
+        );
+        setAutosaveStatus('saved');
+        setTimeout(() => setAutosaveStatus(''), 2000);
+      } catch (e) {
+        // Ignore save errors (e.g., quota exceeded)
+      }
+    }, 2000);
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    };
+  }, [formData, profile?.id, isEditing]);
+
+  // CC-06: Clear autosave on successful submit
+  const clearAutosave = () => {
+    if (profile?.id) {
+      try {
+        localStorage.removeItem(`${AUTOSAVE_KEY}_${profile.id}`);
+      } catch (e) {
+        // Ignore
+      }
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validation = validateStudentPlacementProfile(formData);
@@ -94,6 +183,13 @@ export default function StudentPlacementProfileSection() {
       cgpa: formData.cgpa === '' ? null : Number(formData.cgpa),
       backlog_status: formData.backlog_status,
       certifications: formatCertificationsForDb(formData.certifications),
+      // PLM-05: Expanded fields
+      skills: Array.isArray(formData.skills) ? formData.skills : [],
+      projects: formData.projects || null,
+      internship_experience: formData.internship_experience || null,
+      linkedin_url: formData.linkedin_url || null,
+      github_url: formData.github_url || null,
+      portfolio_url: formData.portfolio_url || null,
     };
 
     try {
@@ -119,6 +215,7 @@ export default function StudentPlacementProfileSection() {
       }
 
       showSuccess('Placement profile saved');
+      clearAutosave();
       setIsEditing(false);
     } catch (err) {
       const message = err?.message || 'Unexpected error while saving';
@@ -164,6 +261,14 @@ export default function StudentPlacementProfileSection() {
         </div>
       ) : isEditing ? (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {hasActiveApplications && (
+            <div
+              data-testid="cgpa-update-warning"
+              className="rounded-md bg-yellow-50 border border-yellow-200 p-3 text-sm text-yellow-800"
+            >
+              Note: Updating your CGPA will affect your eligibility for future drives. Existing applications will not be affected.
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">CGPA (0.00–10.00)</label>
@@ -210,28 +315,119 @@ export default function StudentPlacementProfileSection() {
             {errors.certifications && <p className="text-red-600 text-sm mt-1">{errors.certifications}</p>}
           </div>
 
+          {/* PLM-05: Expanded placement profile fields */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Skills (comma-separated, max 30)
+            </label>
+            <input
+              type="text"
+              name="skills"
+              value={Array.isArray(formData.skills) ? formData.skills.join(', ') : ''}
+              onChange={handleSkillsChange}
+              placeholder="e.g. Python, React, Data Analysis, Leadership"
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              data-testid="placement-skills-input"
+            />
+            <p className="text-xs text-gray-500 mt-1">Separate each skill with a comma.</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Projects (brief description of notable projects)
+            </label>
+            <textarea
+              name="projects"
+              value={formData.projects}
+              onChange={handleChange}
+              rows={3}
+              placeholder="e.g. Built a full-stack e-commerce platform using React and Node.js..."
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              data-testid="placement-projects-input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Internship / Work Experience
+            </label>
+            <textarea
+              name="internship_experience"
+              value={formData.internship_experience}
+              onChange={handleChange}
+              rows={3}
+              placeholder="e.g. Software Engineering Intern at Google (Summer 2025) - Worked on..."
+              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              data-testid="placement-internship-input"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn URL</label>
+              <input
+                type="url"
+                name="linkedin_url"
+                value={formData.linkedin_url}
+                onChange={handleChange}
+                placeholder="https://linkedin.com/in/..."
+                className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">GitHub URL</label>
+              <input
+                type="url"
+                name="github_url"
+                value={formData.github_url}
+                onChange={handleChange}
+                placeholder="https://github.com/..."
+                className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Portfolio URL</label>
+              <input
+                type="url"
+                name="portfolio_url"
+                value={formData.portfolio_url}
+                onChange={handleChange}
+                placeholder="https://..."
+                className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+          </div>
+
           {saveError && (
             <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" data-testid="placement-profile-save-error">
               {saveError}
             </div>
           )}
 
-          <div className="flex justify-end space-x-3">
-            <button
-              type="button"
-              onClick={() => setIsEditing(false)}
-              className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              data-testid="placement-profile-save"
-              disabled={saving}
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {saving ? 'Saving...' : 'Save'}
-            </button>
+          <div className="flex justify-between items-center">
+            {/* CC-06: Autosave status indicator */}
+            <div className="text-xs text-gray-500" data-testid="autosave-status">
+              {autosaveStatus === 'saving' && 'Auto-saving...'}
+              {autosaveStatus === 'saved' && 'Auto-saved'}
+              {autosaveStatus === 'restored' && 'Restored from auto-save'}
+            </div>
+            <div className="flex space-x-3">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                data-testid="placement-profile-save"
+                disabled={saving}
+                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+            </div>
           </div>
         </form>
       ) : (
@@ -258,6 +454,40 @@ export default function StudentPlacementProfileSection() {
               </ul>
             )}
           </div>
+
+          {/* PLM-05: Display expanded fields */}
+          {formData.skills.length > 0 && (
+            <div>
+              <span className="text-sm text-gray-500">Skills</span>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {formData.skills.map((skill, index) => (
+                  <span key={index} className="px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700">{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {formData.projects && (
+            <div>
+              <span className="text-sm text-gray-500">Projects</span>
+              <p className="text-sm text-gray-900 whitespace-pre-wrap">{formData.projects}</p>
+            </div>
+          )}
+          {formData.internship_experience && (
+            <div>
+              <span className="text-sm text-gray-500">Internship / Work Experience</span>
+              <p className="text-sm text-gray-900 whitespace-pre-wrap">{formData.internship_experience}</p>
+            </div>
+          )}
+          {(formData.linkedin_url || formData.github_url || formData.portfolio_url) && (
+            <div>
+              <span className="text-sm text-gray-500">Links</span>
+              <div className="flex flex-wrap gap-3 mt-1">
+                {formData.linkedin_url && <a href={formData.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:text-indigo-800">LinkedIn</a>}
+                {formData.github_url && <a href={formData.github_url} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:text-indigo-800">GitHub</a>}
+                {formData.portfolio_url && <a href={formData.portfolio_url} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:text-indigo-800">Portfolio</a>}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

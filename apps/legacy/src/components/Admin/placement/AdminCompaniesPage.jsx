@@ -20,7 +20,8 @@ import {
   ClockIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
-import { fetchCompaniesForCrm, fetchAdminProfiles } from '../../../api/placementApi';
+import { fetchCompaniesForCrm, fetchAdminProfiles, updateCompanyCrm } from '../../../api/placementApi';
+import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
 import { StatusBadge } from './shared';
 
@@ -73,7 +74,9 @@ export default function AdminCompaniesPage() {
   const [viewMode, setViewMode] = useState('table');
   const [activeView, setActiveView] = useState('all');
   const [savedViews, setSavedViews] = useState(DEFAULT_VIEWS);
-  const { showError } = useNotification();
+  const [draggedCompany, setDraggedCompany] = useState(null);
+  const [dragOverColumn, setDragOverColumn] = useState(null);
+  const { showError, showSuccess } = useNotification();
 
   useEffect(() => {
     const stored = localStorage.getItem(SAVED_VIEWS_KEY);
@@ -87,20 +90,31 @@ export default function AdminCompaniesPage() {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const [companiesRes, ownersRes] = await Promise.all([
+      const [companiesRes, ownersRes, placementOfficersRes] = await Promise.all([
         fetchCompaniesForCrm(),
         fetchAdminProfiles(),
+        supabase
+          .from('profiles')
+          .select('id, email, full_name, role')
+          .eq('role', 'placement_officer')
+          .eq('approval_status', 'approved')
+          .eq('is_deleted', false)
+          .order('full_name', { ascending: true }),
       ]);
       if (companiesRes.error) {
         showError('Failed to load companies');
       } else {
         setCompanies(companiesRes.data || []);
       }
-      if (ownersRes.error) {
-        showError('Failed to load admin profiles');
-      } else {
-        setOwners(ownersRes.data || []);
-      }
+      const adminOwners = ownersRes.error ? [] : (ownersRes.data || []);
+      const poOwners = placementOfficersRes.error ? [] : (placementOfficersRes.data || []);
+      // Merge and dedupe by id (placement officers + admins/super_admins)
+      const mergedOwners = [...adminOwners];
+      poOwners.forEach((po) => {
+        if (!mergedOwners.some((o) => o.id === po.id)) mergedOwners.push(po);
+      });
+      mergedOwners.sort((a, b) => (a.full_name || a.email || '').localeCompare(b.full_name || b.email || ''));
+      setOwners(mergedOwners);
       setLoading(false);
     };
     load();
@@ -169,6 +183,67 @@ export default function AdminCompaniesPage() {
       filters.relationship === relationshipFilter &&
       filters.owner === ownerFilter;
   };
+
+  const reloadCompanies = useCallback(async () => {
+    const { data, error } = await fetchCompaniesForCrm();
+    if (error) {
+      showError('Failed to reload companies');
+    } else {
+      setCompanies(data || []);
+    }
+  }, [showError]);
+
+  const handleDragStart = useCallback((e, company) => {
+    setDraggedCompany(company);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', company.id);
+  }, []);
+
+  const handleDragOver = useCallback((e, colKey) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverColumn !== colKey) {
+      setDragOverColumn(colKey);
+    }
+  }, [dragOverColumn]);
+
+  const handleDragLeave = useCallback((e, colKey) => {
+    // Only clear if leaving the column entirely (not entering a child)
+    if (dragOverColumn === colKey) {
+      setDragOverColumn(null);
+    }
+  }, [dragOverColumn]);
+
+  const handleDrop = useCallback(async (e, colKey) => {
+    e.preventDefault();
+    setDragOverColumn(null);
+    if (!draggedCompany) return;
+    const companyId = draggedCompany.id;
+    const currentStatus = draggedCompany.relationship_status || 'prospect';
+    if (currentStatus === colKey) {
+      setDraggedCompany(null);
+      return;
+    }
+    const { error } = await updateCompanyCrm(companyId, { relationship_status: colKey });
+    setDraggedCompany(null);
+    if (error) {
+      showError('Failed to update company status');
+    } else {
+      showSuccess(`Moved ${draggedCompany.name} to ${colKey}`);
+      // Optimistically update local state + reload from server
+      setCompanies((prev) =>
+        prev.map((c) =>
+          c.id === companyId ? { ...c, relationship_status: colKey } : c
+        )
+      );
+      reloadCompanies();
+    }
+  }, [draggedCompany, showError, showSuccess, reloadCompanies]);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedCompany(null);
+    setDragOverColumn(null);
+  }, []);
 
   return (
     <div className="container mx-auto p-4 space-y-4">
@@ -338,8 +413,18 @@ export default function AdminCompaniesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {KANBAN_COLUMNS.map((col) => {
             const items = kanbanData[col.key] || [];
+            const isDragOver = dragOverColumn === col.key;
             return (
-              <div key={col.key} className={`rounded-lg border-t-4 ${col.color} bg-white shadow-sm`}>
+              <div
+                key={col.key}
+                data-testid={`kanban-column-${col.key}`}
+                onDragOver={(e) => handleDragOver(e, col.key)}
+                onDragLeave={(e) => handleDragLeave(e, col.key)}
+                onDrop={(e) => handleDrop(e, col.key)}
+                className={`rounded-lg border-t-4 ${col.color} bg-white shadow-sm transition-all ${
+                  isDragOver ? 'border-2 border-dashed border-ocean-400 ring-2 ring-ocean-100' : ''
+                }`}
+              >
                 <div className="px-4 py-3 border-b border-gray-100">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-gray-700">{col.label}</h3>
@@ -353,22 +438,33 @@ export default function AdminCompaniesPage() {
                     <p className="text-xs text-gray-400 text-center py-4">No companies</p>
                   ) : (
                     items.map((company) => (
-                      <Link
+                      <div
                         key={company.id}
-                        to={`/admin/companies/${company.id}`}
-                        className="block bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md hover:border-ocean-300 transition-all"
+                        data-testid={`company-card-${company.id}`}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, company)}
+                        onDragEnd={handleDragEnd}
+                        className={`block bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md hover:border-ocean-300 transition-all cursor-grab active:cursor-grabbing ${
+                          draggedCompany?.id === company.id ? 'opacity-50' : ''
+                        }`}
                       >
-                        <div className="flex items-start gap-2">
-                          <CompanyLogo company={company} size="h-8 w-8" />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-gray-900 truncate">{company.name}</p>
-                            <p className="text-xs text-gray-500 truncate">{company.industry || 'No industry'}</p>
-                            <div className="flex items-center gap-1.5 mt-1.5">
-                              <StatusBadge status={company.verification_status || 'pending'} />
+                        <Link
+                          to={`/admin/companies/${company.id}`}
+                          onClick={(e) => e.preventDefault()}
+                          className="block"
+                        >
+                          <div className="flex items-start gap-2">
+                            <CompanyLogo company={company} size="h-8 w-8" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-gray-900 truncate">{company.name}</p>
+                              <p className="text-xs text-gray-500 truncate">{company.industry || 'No industry'}</p>
+                              <div className="flex items-center gap-1.5 mt-1.5">
+                                <StatusBadge status={company.verification_status || 'pending'} />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </Link>
+                        </Link>
+                      </div>
                     ))
                   )}
                 </div>

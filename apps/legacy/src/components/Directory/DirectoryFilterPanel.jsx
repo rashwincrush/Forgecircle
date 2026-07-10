@@ -91,6 +91,7 @@ function DirectoryFilterPanel({
                   style={checkboxStyle}
                   checked={checked}
                   onChange={() => toggleArrayFilter(key, opt)}
+                  aria-label={`${title}: ${opt}`}
                 />
                 <span className="truncate">{opt}</span>
               </label>

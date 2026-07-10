@@ -414,6 +414,7 @@ export default function NotificationSettings() {
                         }
                       }}
                       disabled={!cat.canDisableInApp || saving}
+                      aria-label={`In-App notifications for ${cat.label}`}
                     />
                   </div>
 
@@ -424,6 +425,7 @@ export default function NotificationSettings() {
                       checked={p.email_enabled}
                       onChange={() => saveCategoryPref(cat.id, { email_enabled: !p.email_enabled })}
                       disabled={saving}
+                      aria-label={`Email notifications for ${cat.label}`}
                     />
                   </div>
 
@@ -438,6 +440,7 @@ export default function NotificationSettings() {
                         }
                       }}
                       disabled={!telegram.connected || saving}
+                      aria-label={`Telegram notifications for ${cat.label}`}
                     />
                   </div>
 
@@ -449,6 +452,7 @@ export default function NotificationSettings() {
                       onChange={(e) => saveCategoryPref(cat.id, { frequency: e.target.value })}
                       disabled={saving}
                       className="text-sm border rounded-md px-2 py-1 bg-white"
+                      aria-label={`Frequency for ${cat.label}`}
                     >
                       {FREQUENCY_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -490,6 +494,7 @@ export default function NotificationSettings() {
               checked={quietHours.enabled}
               onChange={() => saveQuietHours({ enabled: !quietHours.enabled })}
               disabled={saving}
+              aria-label="Enable quiet hours"
             />
             <span className="text-sm text-gray-700">
               {quietHours.enabled ? 'Quiet hours enabled' : 'Quiet hours disabled'}
@@ -499,29 +504,35 @@ export default function NotificationSettings() {
           {quietHours.enabled && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Start</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-start">Start</label>
                 <input
                   type="time"
+                  id="quiet-hours-start"
                   value={quietHours.start}
                   onChange={(e) => saveQuietHours({ start: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
+                  aria-label="Quiet hours start time"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">End</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-end">End</label>
                 <input
                   type="time"
+                  id="quiet-hours-end"
                   value={quietHours.end}
                   onChange={(e) => saveQuietHours({ end: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
+                  aria-label="Quiet hours end time"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-timezone">Timezone</label>
                 <select
+                  id="quiet-hours-timezone"
                   value={quietHours.timezone}
                   onChange={(e) => saveQuietHours({ timezone: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
+                  aria-label="Quiet hours timezone"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                   <option value="America/New_York">America/New_York (EST)</option>
@@ -559,7 +570,7 @@ export default function NotificationSettings() {
 // TOGGLE COMPONENT
 // ============================================================================
 
-function Toggle({ checked, onChange, disabled }) {
+function Toggle({ checked, onChange, disabled, 'aria-label': ariaLabel }) {
   return (
     <label className={`inline-flex items-center cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
       <input
@@ -568,6 +579,7 @@ function Toggle({ checked, onChange, disabled }) {
         checked={checked}
         onChange={onChange}
         disabled={disabled}
+        aria-label={ariaLabel}
       />
       <span
         className={`w-10 h-5 flex items-center rounded-full p-0.5 transition ${

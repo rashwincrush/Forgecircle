@@ -10,6 +10,7 @@ import logger from './utils/logger';
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
 import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
+import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
 
 // Common Components
 
@@ -184,6 +185,40 @@ const JobApplyRedirect = () => {
   return <Navigate to={`/jobs/${jobId}`} replace />;
 };
 
+/**
+ * AdminCatchAll — handles unmatched /admin/* routes.
+ * - While auth/flags are loading: show a loading spinner (don't redirect yet)
+ * - Once resolved: redirect to /dashboard (specific admin routes handle their own access)
+ * This prevents non-admin users from seeing "Feature Unavailable" and prevents
+ * admin users from being redirected before the admin routes have a chance to render.
+ */
+function AdminCatchAll() {
+  const { loading: authLoading, userRole } = useAuth();
+  const { data: featureFlags, isLoading: flagsLoading } = useFeatureFlags();
+  const { isLoading: entLoading } = useEntitledFeatures();
+
+  // Wait for auth, feature flags, and entitlements to resolve
+  const isResolving = authLoading || flagsLoading || entLoading;
+
+  if (isResolving) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+            <span className="text-white font-bold text-xl">FC</span>
+          </div>
+          <div className="text-gray-600 text-lg mb-2">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // For admin/super_admin: if admin_console_enabled is true, the specific routes
+  // should have matched. If we're here, either the flag is false or the route doesn't exist.
+  // For non-admin: always redirect to dashboard.
+  return <Navigate to="/dashboard" replace />;
+}
+
 function AppContent() {
   const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
   const isEnabled = useFeatureFlagChecker();
@@ -339,9 +374,9 @@ function AppContent() {
                 <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
                 {/* Employer: hosted events management */}
                 <Route path="/events/hosted" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
-                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
-                <Route path="/events/create" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
+                <Route path="/events/create" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+                <Route path="/events/new" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
                 <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
               </>
@@ -600,8 +635,10 @@ function AppContent() {
             {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
             <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
-            {/* Admin catch-all: gated so FeatureUnavailable only renders after the flag has resolved */}
-            <Route path="/admin/*" element={<FeatureGate flag="admin_console_enabled" fallback={<FeatureUnavailable />}><Navigate to="/dashboard" replace /></FeatureGate>} />
+            {/* Admin catch-all: redirect any unmatched /admin/* to dashboard.
+                Specific admin routes above handle role-based access via ProtectedRoute + AdminGate.
+                Uses a loading-aware component so admin users aren't redirected before flags resolve. */}
+            <Route path="/admin/*" element={<AdminCatchAll />} />
             {/* FADOS V4: News Module */}
             {isEnabled('news_enabled') && (
               <>

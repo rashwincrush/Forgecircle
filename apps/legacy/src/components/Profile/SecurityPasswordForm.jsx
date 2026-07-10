@@ -65,20 +65,20 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
         <TextField
           type="password" label="Current password" fullWidth margin="normal"
           value={current} onChange={e => setCurrent(e.target.value)}
-          inputProps={{ 'data-testid': 'security-current-password' }}
+          inputProps={{ 'data-testid': 'security-current-password', 'aria-label': 'Current password' }}
           required
         />
       )}
       <TextField
         type="password" label={isOAuthOnly ? 'New password' : 'New password'} fullWidth margin="normal"
         value={next} onChange={e => setNext(e.target.value)}
-        inputProps={{ 'data-testid': 'security-new-password' }}
+        inputProps={{ 'data-testid': 'security-new-password', 'aria-label': 'New password' }}
         required
       />
       <TextField
         type="password" label="Confirm new password" fullWidth margin="normal"
         value={confirm} onChange={e => setConfirm(e.target.value)}
-        inputProps={{ 'data-testid': 'security-confirm-password' }}
+        inputProps={{ 'data-testid': 'security-confirm-password', 'aria-label': 'Confirm new password' }}
         required
       />
       {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}

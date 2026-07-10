@@ -15,6 +15,9 @@ import AlumniReferralSummarySection from '../Placement/AlumniReferralSummarySect
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { WelcomeGuide, QuickActions } from './WelcomeGuide';
+import ApprovalStatusWidget from './ApprovalStatusWidget';
+import AlumniConversionPrompt from './AlumniConversionPrompt';
+import DriveDeadlinesWidget from './DriveDeadlinesWidget';
 import {
   UsersIcon,
   CalendarIcon,
@@ -353,6 +356,11 @@ const AlumniDashboard = () => {
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Welcome back, {userName}!</h1>
 
+        {/* APR-01: Detailed approval status widget for pending students */}
+        {!approvalLoading && !isAdminLike && isStudent && (
+          <ApprovalStatusWidget profile={profile} approvalStatus={effectiveApprovalStatus} />
+        )}
+
         {/* Browse-only banner for pending, not-fully-approved users - Fix C: now shown for employers too */}
         {!approvalLoading && approvalFlags && !isAdminLike && isTrulyPending && !isFullyApproved && (
           <div className="mb-6 alert alert-warning" role="alert">
@@ -524,6 +532,9 @@ const AlumniDashboard = () => {
               <div className="lg:col-span-2 space-y-6">
                 {/* Fix B: MyGroupsWidget hidden for employers — they have no group access */}
                 {!isEmployer && <MyGroupsWidget />}
+
+                {/* PLM-09: Drive deadlines widget for students */}
+                {isStudent && <DriveDeadlinesWidget />}
 
                 {/* Recent Activities - Widget */}
                 <ActivitiesWidget />
@@ -711,6 +722,9 @@ const AlumniDashboard = () => {
         })()}
       </div>
       )}
+
+      {/* GRA-01: Alumni conversion prompt for graduated students */}
+      <AlumniConversionPrompt />
     </div>
   );
 };

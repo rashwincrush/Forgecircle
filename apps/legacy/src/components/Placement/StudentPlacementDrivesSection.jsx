@@ -1,18 +1,35 @@
 /**
  * StudentPlacementDrivesSection — Browse open placement drives and apply
  * FADOS V4 Phase 1
+ *
+ * PLM-01: Added 5s timeout on eligibility check with accessible fallback
  */
 
 import React, { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { fetchOpenPlacementDrives, fetchDriveJobs, applyToPlacementDrive } from '../../api/placementApi';
+import { fetchOpenPlacementDrives, fetchDriveJobs, applyToPlacementDrive, checkStudentEligibilityForDrive } from '../../api/placementApi';
 import { useNotification } from '../../hooks/useNotification';
+
+// PLM-01: Wrap eligibility check with 5s timeout
+const ELIGIBILITY_TIMEOUT_MS = 5000;
+
+function checkEligibilityWithTimeout(driveId) {
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Eligibility check timed out')), ELIGIBILITY_TIMEOUT_MS)
+  );
+  return Promise.race([
+    checkStudentEligibilityForDrive(driveId),
+    timeoutPromise,
+  ]);
+}
 
 export default function StudentPlacementDrivesSection() {
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
   const [drives, setDrives] = useState([]);
   const [driveJobs, setDriveJobs] = useState({});
+  const [eligibilityMap, setEligibilityMap] = useState({});
   const [applied, setApplied] = useState({});
   const [loading, setLoading] = useState(true);
   const lastUserIdRef = useRef(null);
@@ -33,6 +50,34 @@ export default function StudentPlacementDrivesSection() {
         for (const drive of openDrives) {
           const { data: jobs } = await fetchDriveJobs(drive.id);
           jobsMap[drive.id] = jobs || [];
+          // Mark as loading until resolved
+          setEligibilityMap((prev) => ({ ...prev, [drive.id]: { loading: true } }));
+          // PLM-01: Use timeout-wrapped eligibility check
+          checkEligibilityWithTimeout(drive.id)
+            .then(({ data: eligData, error: eligError }) => {
+              if (eligError) {
+                setEligibilityMap((prev) => ({ ...prev, [drive.id]: { eligible: null, error: true } }));
+              } else if (typeof eligData === 'boolean') {
+                setEligibilityMap((prev) => ({ ...prev, [drive.id]: { eligible: eligData } }));
+              } else if (eligData && typeof eligData === 'object') {
+                setEligibilityMap((prev) => ({
+                  ...prev,
+                  [drive.id]: {
+                    eligible: eligData.eligible,
+                    reasons: eligData.reasons || eligData.reason || null,
+                  },
+                }));
+              } else {
+                setEligibilityMap((prev) => ({ ...prev, [drive.id]: { eligible: null } }));
+              }
+            })
+            .catch(() => {
+              // PLM-01: Timeout or network error — show actionable fallback
+              setEligibilityMap((prev) => ({
+                ...prev,
+                [drive.id]: { eligible: null, timedOut: true },
+              }));
+            });
         }
         setDriveJobs(jobsMap);
       }
@@ -74,40 +119,95 @@ export default function StudentPlacementDrivesSection() {
     <div className="bg-white rounded-lg shadow p-6 space-y-6" data-testid="student-placement-drives">
       <h2 className="text-lg font-semibold">Open Placement Drives</h2>
 
-      {drives.map((drive) => (
-        <div key={drive.id} className="border rounded-lg p-4 space-y-3">
-          <div className="flex justify-between items-start">
-            <div>
-              <h3 className="text-md font-medium text-gray-900">{drive.title}</h3>
-              <p className="text-sm text-gray-500">{drive.companies?.name || '—'} · {drive.academic_year} · <span className="capitalize">{drive.season}</span></p>
-            </div>
-            <span className="px-2 py-1 rounded-full text-xs font-medium capitalize bg-green-100 text-green-800">{drive.status}</span>
-          </div>
+      {drives.map((drive) => {
+        const elig = eligibilityMap[drive.id];
+        const isEligible = elig?.eligible === true;
+        const isNotEligible = elig?.eligible === false;
+        const isTimedOut = elig?.timedOut === true;
+        const isError = elig?.error === true;
+        const isLoading = !elig || elig.loading;
+        const isUnknown = !isEligible && !isNotEligible && !isLoading;
+        const reasons = Array.isArray(elig?.reasons)
+          ? elig.reasons.join(', ')
+          : elig?.reasons || '';
 
-          {driveJobs[drive.id]?.length === 0 ? (
-            <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
-          ) : (
-            <div className="space-y-2">
-              {driveJobs[drive.id].map((job) => (
-                <div key={job.id} className="flex justify-between items-center bg-gray-50 rounded p-3">
-                  <div>
-                    <div className="text-sm font-medium text-gray-900">{job.title}</div>
-                    <div className="text-xs text-gray-500">{job.company_name || drive.companies?.name || '—'} · {job.location || '—'}</div>
-                  </div>
-                  <button
-                    onClick={() => handleApply(drive.id, job.id)}
-                    disabled={applied[job.id]}
-                    data-testid={`apply-drive-job-${job.id}`}
-                    className="px-3 py-1 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+        return (
+          <div key={drive.id} className="border rounded-lg p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-md font-medium text-gray-900">{drive.title}</h3>
+                  <span
+                    data-testid={`drive-eligibility-${drive.id}`}
+                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                      isEligible
+                        ? 'bg-green-100 text-green-800'
+                        : isNotEligible
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}
                   >
-                    {applied[job.id] ? 'Applied' : 'Apply'}
-                  </button>
+                    {isLoading && 'Checking...'}
+                    {isEligible && 'You are eligible'}
+                    {isNotEligible && `Not eligible${reasons ? `: ${reasons}` : ''}`}
+                    {(isUnknown && !isTimedOut && !isError) && 'Eligibility unknown'}
+                    {(isTimedOut || isError) && 'Eligibility check failed'}
+                  </span>
                 </div>
-              ))}
+                <p className="text-sm text-gray-500">{drive.companies?.name || '—'} · {drive.academic_year} · <span className="capitalize">{drive.season}</span></p>
+
+                {/* PLM-01: Accessible fallback for timeout/error with action link */}
+                {(isTimedOut || isError) && (
+                  <div className="mt-2 rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
+                    <p className="text-xs text-amber-800">
+                      We couldn't verify your eligibility for this drive. This may be a temporary issue.
+                    </p>
+                    <Link
+                      to="/placement/profile"
+                      className="mt-1 inline-block text-xs font-medium text-amber-700 hover:text-amber-800"
+                    >
+                      Check your placement profile →
+                    </Link>
+                  </div>
+                )}
+
+                {/* PLM-01: Accessible reasons display (not just tooltip) */}
+                {isNotEligible && reasons && (
+                  <div className="mt-2 rounded-md bg-red-50 border border-red-100 px-3 py-2">
+                    <p className="text-xs text-red-700">
+                      <strong>Reason:</strong> {reasons}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <span className="px-2 py-1 rounded-full text-xs font-medium capitalize bg-green-100 text-green-800">{drive.status}</span>
             </div>
-          )}
-        </div>
-      ))}
+
+            {driveJobs[drive.id]?.length === 0 ? (
+              <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {driveJobs[drive.id].map((job) => (
+                  <div key={job.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-gray-50 rounded p-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-gray-900">{job.title}</div>
+                      <div className="text-xs text-gray-500">{job.company_name || drive.companies?.name || '—'} · {job.location || '—'}</div>
+                    </div>
+                    <button
+                      onClick={() => handleApply(drive.id, job.id)}
+                      disabled={applied[job.id] || isNotEligible}
+                      data-testid={`apply-drive-job-${job.id}`}
+                      className="px-3 py-1 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 w-full sm:w-auto"
+                    >
+                      {applied[job.id] ? 'Applied' : 'Apply'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

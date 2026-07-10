@@ -283,8 +283,8 @@ const EmployerDashboard = () => {
             [a.profiles?.first_name, a.profiles?.last_name].filter(Boolean).join(' ') ||
             'Candidate',
           job_title: a.jobs?.title || 'Unknown position',
-          time_label: 'Scheduled',
-          type: 'Video',
+          time_label: 'In Progress',
+          type: 'Pending',
         }));
 
       if (isMountedRef.current) {
@@ -379,9 +379,9 @@ const EmployerDashboard = () => {
           />
           <StatCard
             icon={CalendarIcon}
-            label="Interviews"
+            label="In Interviews"
             value={stats.interviewsScheduled}
-            sublabel="In progress"
+            sublabel="Candidates in interview stage"
             accentColor="var(--fc-primary-hover, #0F766E)"
           />
         </div>
@@ -484,16 +484,16 @@ const EmployerDashboard = () => {
             <QuickAction label="My profile" to="/profile" icon={UserCircleIcon} />
           </div>
 
-          {/* Upcoming Interviews */}
+          {/* Candidates in Interview Stage */}
           <div className="fc-card p-6">
-            <h2 className="text-xl font-bold fc-heading mb-4">Upcoming Interviews</h2>
-            <p className="text-sm fc-muted mb-4">Candidates in interview stage</p>
+            <h2 className="text-xl font-bold fc-heading mb-4">In Interview Stage</h2>
+            <p className="text-sm fc-muted mb-4">Candidates currently in the interview pipeline stage</p>
             {upcomingInterviews.length === 0 ? (
               <EmptyState
                 iconType="events"
-                title="No interviews scheduled"
-                description="Shortlist candidates and schedule interviews to see them here."
-                actionLabel="View Applicants"
+                title="No candidates in interview stage"
+                description="Move candidates to the Interview stage in your pipeline to see them here."
+                actionLabel="View Pipeline"
                 onAction={() => navigate('/jobs/applicants')}
               />
             ) : (

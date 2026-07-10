@@ -496,6 +496,15 @@ export async function withdrawPlacementOffer(offerId) {
   return { data, error };
 }
 
+// PLM-03: Withdraw a placement application (student-initiated)
+export async function withdrawPlacementApplication(applicationId) {
+  const { data, error } = await supabase
+    .rpc('withdraw_application', {
+      p_application_id: applicationId,
+    });
+  return { data, error };
+}
+
 // ---------------------------------------------------------------------------
 // Phase 3B — Alumni Referrals (reuse jobs + alumni_referrals)
 // ---------------------------------------------------------------------------
@@ -612,4 +621,78 @@ export async function fetchPlacementOutcomeSummary(academicYear = null, departme
       p_batch: batch,
     });
   return { data, error };
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 — Placement Notifications (wires to existing notifications table)
+// ---------------------------------------------------------------------------
+
+export async function notifyPlacementStatusChange(applicationId, applicantId, newStatus, driveTitle) {
+  try {
+    const messages = {
+      shortlisted: `Congratulations! You have been shortlisted for ${driveTitle}.`,
+      interview_scheduled: `An interview has been scheduled for you for ${driveTitle}. Check your placement status page for details.`,
+      interview_completed: `Your interview for ${driveTitle} has been completed. Results will be announced soon.`,
+      offered: `You have received a placement offer for ${driveTitle}! Check your placement status page to respond.`,
+      hired: `Congratulations! You have been hired through ${driveTitle}!`,
+      rejected: `Your application for ${driveTitle} has been updated. Check your placement status page for details.`,
+    };
+    const message = messages[newStatus];
+    if (!message) return { error: null };
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: applicantId,
+      type: 'application_status',
+      title: 'Placement Update',
+      message,
+      metadata: { application_id: applicationId, status: newStatus, entity_type: 'application' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+export async function notifyInterviewScheduled(applicantId, driveTitle, scheduledAt, round) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: applicantId,
+      type: 'interview_scheduled',
+      title: 'Interview Scheduled',
+      message: `Your interview (Round ${round}) for ${driveTitle} is scheduled for ${new Date(scheduledAt).toLocaleString()}.`,
+      metadata: { drive_title: driveTitle, scheduled_at: scheduledAt, round, entity_type: 'application' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+export async function notifyOfferCreated(applicantId, driveTitle, role, ctc) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: applicantId,
+      type: 'offer_letter_received',
+      title: 'Placement Offer Received',
+      message: `You have received a placement offer for ${role} at ${driveTitle}${ctc ? ` (CTC: ₹${Number(ctc).toLocaleString('en-IN')})` : ''}. Please review and respond.`,
+      metadata: { drive_title: driveTitle, role, ctc, entity_type: 'application' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+export async function notifyInterviewRescheduled(applicantId, driveTitle, newTime, round) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: applicantId,
+      type: 'interview_scheduled',
+      title: 'Interview Rescheduled',
+      message: `Your interview (Round ${round}) for ${driveTitle} has been rescheduled to ${new Date(newTime).toLocaleString()}.`,
+      metadata: { drive_title: driveTitle, new_time: newTime, round, entity_type: 'application' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
 }

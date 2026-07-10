@@ -167,6 +167,13 @@ const ManageJobApplications = () => {
   const [internalNotes, setInternalNotes] = useState('');
   const [pendingStatusUpdate, setPendingStatusUpdate] = useState(null); // Stores { applicationId, newStatus, previousStatus, applicantName }
 
+  // Notes modal state (C9 fix — uses existing employer_internal_notes + interview_notes columns)
+  const [notesModalOpen, setNotesModalOpen] = useState(false);
+  const [notesModalApp, setNotesModalApp] = useState(null);
+  const [notesText, setNotesText] = useState('');
+  const [interviewNotesText, setInterviewNotesText] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
+
   const pageSize = 10;
   const isMountedRef = useRef(true);
   const toastLiveRef = useRef(null);
@@ -711,6 +718,46 @@ const ManageJobApplications = () => {
     } catch (e) {
       // idempotentConnect already toasts on failure
       setToastMessage('Connection request failed');
+    }
+  };
+
+  // ─── C9: Notes/Feedback handlers (uses existing DB columns) ───
+  const openNotesModal = (app) => {
+    setNotesModalApp(app);
+    setNotesText(app.employer_internal_notes || '');
+    setInterviewNotesText(app.interview_notes || '');
+    setNotesModalOpen(true);
+  };
+
+  const handleSaveNotes = async () => {
+    if (!notesModalApp) return;
+    setSavingNotes(true);
+    try {
+      const { error } = await supabase
+        .from('job_applications')
+        .update({
+          employer_internal_notes: notesText || null,
+          interview_notes: interviewNotesText || null,
+        })
+        .eq('id', notesModalApp.id);
+
+      if (error) throw error;
+
+      // Update local state
+      setApplications(apps =>
+        apps.map(a => a.id === notesModalApp.id
+          ? { ...a, employer_internal_notes: notesText || null, interview_notes: interviewNotesText || null }
+          : a
+        )
+      );
+
+      toast.success('Notes saved successfully');
+      setNotesModalOpen(false);
+      setNotesModalApp(null);
+    } catch (err) {
+      toast.error('Failed to save notes: ' + (err.message || 'Unknown error'));
+    } finally {
+      setSavingNotes(false);
     }
   };
 
@@ -1293,6 +1340,13 @@ const ManageJobApplications = () => {
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
                         <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline text-sm">View Profile</Link>
+                        <button
+                          onClick={() => openNotesModal(app)}
+                          className="text-amber-600 hover:underline text-sm"
+                          title="Add internal notes or interview feedback"
+                        >
+                          Notes{app.employer_internal_notes || app.interview_notes ? ' ✓' : ''}
+                        </button>
                         {(canMessage(app.applicant_id) || canMessageApplicant(app)) ? (
                           <button
                             onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)}
@@ -1435,6 +1489,13 @@ const ManageJobApplications = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 space-x-2">
                           <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline">View Profile</Link>
+                          <button
+                            onClick={() => openNotesModal(app)}
+                            className="text-amber-600 hover:underline"
+                            title="Add internal notes or interview feedback"
+                          >
+                            Notes{app.employer_internal_notes || app.interview_notes ? ' ✓' : ''}
+                          </button>
                           {(canMessage(app.applicant_id) || canMessageApplicant(app)) ? (
                             <button
                               onClick={() => navigate(`/messages?peer=${app.applicant_id}&job=${actualJobId}`)}
@@ -1659,6 +1720,85 @@ const ManageJobApplications = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
                 Reject Application
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* C9: Notes & Feedback Modal */}
+      {notesModalOpen && notesModalApp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-gray-900">
+                Notes & Feedback
+              </h2>
+              <button
+                onClick={() => { setNotesModalOpen(false); setNotesModalApp(null); }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <p className="text-sm text-gray-600 mb-4">
+              Candidate: <span className="font-medium text-gray-900">
+                {notesModalApp._applicant_display || notesModalApp.applicant_name || 'Applicant'}
+              </span>
+            </p>
+
+            {/* Internal Notes — Private to Employer */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Internal Notes <span className="text-gray-500 font-normal">(private, applicant won't see this)</span>
+              </label>
+              <textarea
+                value={notesText}
+                onChange={(e) => setNotesText(e.target.value)}
+                placeholder="Your private notes about this candidate (e.g., 'Good fit for future roles', 'Screening call notes', 'Strong technical skills')..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm bg-amber-50"
+                rows={4}
+                maxLength={2000}
+              />
+              <p className="text-xs text-gray-400 mt-1 text-right">
+                {notesText.length}/2000 characters
+              </p>
+            </div>
+
+            {/* Interview Notes — Feedback from Panel */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Interview Feedback <span className="text-gray-500 font-normal">(panel notes, ratings, impressions)</span>
+              </label>
+              <textarea
+                value={interviewNotesText}
+                onChange={(e) => setInterviewNotesText(e.target.value)}
+                placeholder="Interview feedback, panel notes, technical assessment, culture fit observations..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-blue-50"
+                rows={4}
+                maxLength={2000}
+              />
+              <p className="text-xs text-gray-400 mt-1 text-right">
+                {interviewNotesText.length}/2000 characters
+              </p>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => { setNotesModalOpen(false); setNotesModalApp(null); }}
+                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveNotes}
+                disabled={savingNotes}
+                className="px-4 py-2 text-sm font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
+              >
+                {savingNotes ? 'Saving...' : 'Save Notes'}
               </button>
             </div>
           </div>

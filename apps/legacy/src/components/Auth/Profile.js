@@ -30,6 +30,7 @@ import DepartmentSelect from '../academics/DepartmentSelect';
 import { useAcademicsCatalog } from '../../hooks/useAcademicsCatalog';
 import { useProfileDegrees } from '../../hooks/useProfileDegrees';
 import Avatar from '../common/Avatar';
+import RequestAlumniStatusButton from './RequestAlumniStatusButton';
 import AvatarService from '../../services/avatar';
 import { useAvatar } from '../../hooks/useAvatar';
 import {
@@ -1149,6 +1150,10 @@ const Profile = () => {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Profile Settings</h1>
+      {/* APR-04: Alumni status request button for graduated students */}
+      <div className="mb-6">
+        <RequestAlumniStatusButton />
+      </div>
       {/* Profile Header */}
       <div className="glass-card rounded-lg p-6">
         <div className="flex items-start justify-between mb-6">
@@ -1526,6 +1531,7 @@ const Profile = () => {
                     onKeyDown={handleSkillKeyDown}
                     className="flex-1 min-w-[160px] outline-none text-sm"
                     placeholder="Type a skill and press Enter"
+                    aria-label="Add a skill"
                   />
                 </div>
               </div>

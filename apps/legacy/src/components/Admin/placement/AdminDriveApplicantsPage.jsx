@@ -12,7 +12,10 @@ import {
   scheduleInterview,
   recordInterviewFeedback,
   manualEligibilityOverride,
+  notifyPlacementStatusChange,
+  notifyInterviewScheduled,
 } from '../../../api/placementApi';
+import { logActivity } from '../../../utils/activityLogger';
 import { useNotification } from '../../../hooks/useNotification';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import ApplicantPipelineTable from '../../Placement/ApplicantPipelineTable';
@@ -73,6 +76,14 @@ export default function AdminDriveApplicantsPage() {
       showError(`Failed to update status: ${error.message}`);
     } else {
       showSuccess('Status updated');
+      if (applicants.find(a => a.application_id === applicationId)) {
+        const app = applicants.find(a => a.application_id === applicationId);
+        const applicantId = app?.applicant_id;
+        if (applicantId) {
+          await notifyPlacementStatusChange(applicationId, applicantId, newStatus, drive?.title || 'placement drive');
+        }
+      }
+      await logActivity({ action: 'placement_status_change', meta: { application_id: applicationId, new_status: newStatus } });
       loadAll();
     }
   };
@@ -91,6 +102,13 @@ export default function AdminDriveApplicantsPage() {
       showError(`Failed to schedule interview: ${error.message}`);
     } else {
       showSuccess('Interview scheduled');
+      // PLM-02: Notify student about interview scheduling
+      const app = applicants.find(a => a.application_id === applicationId);
+      const applicantId = app?.applicant_id;
+      if (applicantId) {
+        await notifyInterviewScheduled(applicantId, drive?.title || 'placement drive', scheduledAt, round);
+      }
+      await logActivity({ action: 'interview_scheduled', meta: { application_id: applicationId, scheduled_at: scheduledAt, round } });
       setScheduleModal(null);
       loadAll();
     }

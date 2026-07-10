@@ -3,7 +3,7 @@
  * FADOS V4 Phase 2 / Design System Refresh
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { validateEligibilityRule, formatStringArray } from '../../utils/placementValidation';
 import { Button } from '../ui/button';
 import {
@@ -14,17 +14,176 @@ import {
   CardFooter,
 } from '../ui/card';
 import { FormInput, FormSelect, FormCheckbox } from '../Admin/placement/shared';
+import { ChevronDownIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+
+const DEPARTMENT_OPTIONS = [
+  'Computer Science',
+  'Information Technology',
+  'Electronics & Communication',
+  'Electrical & Electronics',
+  'Mechanical Engineering',
+  'Civil Engineering',
+  'Chemical Engineering',
+  'Biotechnology',
+  'Aerospace Engineering',
+  'Industrial Engineering',
+  'Metallurgical Engineering',
+  'Automobile Engineering',
+];
 
 const INITIAL = {
   rule_name: '',
   job_id: '',
   min_cgpa: '',
   max_backlogs: '',
-  eligible_departments: '',
+  eligible_departments: [],
   eligible_batches: '',
   manual_override_allowed: false,
   is_active: true,
 };
+
+/**
+ * DepartmentMultiSelect — custom multi-select with checkboxes, chips,
+ * Select All / Clear controls. Stores value as an array of strings.
+ */
+function DepartmentMultiSelect({ value, onChange, error }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const selected = Array.isArray(value) ? value : [];
+
+  const toggle = (dept) => {
+    if (selected.includes(dept)) {
+      onChange(selected.filter((d) => d !== dept));
+    } else {
+      onChange([...selected, dept]);
+    }
+  };
+
+  const selectAll = () => onChange([...DEPARTMENT_OPTIONS]);
+  const clearAll = () => onChange([]);
+
+  const removeChip = (dept, e) => {
+    e.stopPropagation();
+    onChange(selected.filter((d) => d !== dept));
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [open]);
+
+  return (
+    <div className="space-y-1.5" ref={containerRef}>
+      <label className="block text-sm font-medium text-gray-700">Eligible Departments</label>
+
+      {/* Selected chips */}
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {selected.map((dept) => (
+            <span
+              key={dept}
+              className="inline-flex items-center gap-1 rounded-full bg-ocean-50 px-2.5 py-1 text-xs font-medium text-ocean-700"
+            >
+              {dept}
+              <button
+                type="button"
+                onClick={(e) => removeChip(dept, e)}
+                className="ml-0.5 rounded-full hover:bg-ocean-100 p-0.5"
+                aria-label={`Remove ${dept}`}
+                data-testid={`dept-chip-remove-${dept}`}
+              >
+                <XMarkIcon className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Dropdown trigger */}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className={`w-full rounded-lg border-2 bg-white px-3 py-2 text-sm text-left transition-all focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-1 min-h-[44px] flex items-center justify-between ${
+            open ? 'border-ocean-500' : 'border-ocean-200'
+          } ${error ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
+          data-testid="eligibility-rule-departments-trigger"
+        >
+          <span className={selected.length === 0 ? 'text-gray-400' : 'text-gray-900'}>
+            {selected.length === 0
+              ? 'Select departments…'
+              : `${selected.length} department${selected.length === 1 ? '' : 's'} selected`}
+          </span>
+          <ChevronDownIcon className={`w-4 h-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+
+        {open && (
+          <div
+            className="absolute z-20 mt-1 w-full rounded-lg border-2 border-ocean-200 bg-white shadow-lg max-h-64 overflow-y-auto"
+            data-testid="eligibility-rule-departments-dropdown"
+          >
+            {/* Select All / Clear controls */}
+            <div className="sticky top-0 flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 border-b border-gray-100">
+              <button
+                type="button"
+                onClick={selectAll}
+                className="text-xs font-medium text-ocean-600 hover:text-ocean-700 hover:underline"
+                data-testid="dept-select-all"
+              >
+                Select All
+              </button>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="text-xs font-medium text-gray-500 hover:text-gray-700 hover:underline"
+                data-testid="dept-clear-all"
+              >
+                Clear
+              </button>
+            </div>
+
+            {/* Options list */}
+            <ul className="py-1">
+              {DEPARTMENT_OPTIONS.map((dept) => {
+                const isSelected = selected.includes(dept);
+                return (
+                  <li key={dept}>
+                    <label
+                      className={`flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-ocean-50 ${
+                        isSelected ? 'bg-ocean-50/50' : ''
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggle(dept)}
+                        className="h-4 w-4 rounded border-2 border-ocean-300 text-ocean-600 focus:ring-ocean-500"
+                        data-testid={`dept-option-${dept}`}
+                      />
+                      <span className="text-gray-900">{dept}</span>
+                      {isSelected && <CheckIcon className="w-4 h-4 text-ocean-600 ml-auto" />}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <p className="text-xs text-gray-500">Select the departments eligible for this rule.</p>
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
 
 export default function EligibilityRuleForm({ driveId, jobs, existing, onSave, onCancel, loading }) {
   const [form, setForm] = useState(INITIAL);
@@ -39,8 +198,8 @@ export default function EligibilityRuleForm({ driveId, jobs, existing, onSave, o
         min_cgpa: existing.min_cgpa ?? '',
         max_backlogs: existing.max_backlogs ?? '',
         eligible_departments: Array.isArray(existing.eligible_departments)
-          ? existing.eligible_departments.join(', ')
-          : existing.eligible_departments || '',
+          ? existing.eligible_departments
+          : formatStringArray(existing.eligible_departments),
         eligible_batches: Array.isArray(existing.eligible_batches)
           ? existing.eligible_batches.join(', ')
           : existing.eligible_batches || '',
@@ -151,16 +310,18 @@ export default function EligibilityRuleForm({ driveId, jobs, existing, onSave, o
             />
           </div>
 
-          <FormInput
-            label="Eligible Departments"
-            name="eligible_departments"
-            placeholder="e.g., CSE, ECE, Mechanical"
-            value={form.eligible_departments}
-            onChange={handleChange}
-            data-testid="eligibility-rule-departments"
-            error={errors.eligible_departments}
-            hint="Comma-separated department codes."
-          />
+          <div data-testid="eligibility-rule-departments">
+            <DepartmentMultiSelect
+              value={form.eligible_departments}
+              onChange={(depts) => {
+                setForm((prev) => ({ ...prev, eligible_departments: depts }));
+                if (errors.eligible_departments) {
+                  setErrors((prev) => ({ ...prev, eligible_departments: undefined }));
+                }
+              }}
+              error={errors.eligible_departments}
+            />
+          </div>
 
           <FormInput
             label="Eligible Batches"

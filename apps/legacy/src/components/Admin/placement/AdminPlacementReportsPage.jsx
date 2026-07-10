@@ -17,6 +17,7 @@ import {
   fetchAdminReferralImpact,
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import { downloadCSV } from '../../../utils/csv';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 
 const TABS = [
@@ -36,6 +37,10 @@ export default function AdminPlacementReportsPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({});
+  const [showCompare, setShowCompare] = useState(false);
+  const [compareYear1, setCompareYear1] = useState('');
+  const [compareYear2, setCompareYear2] = useState('');
+  const [compareMessage, setCompareMessage] = useState('');
 
   const loadTabData = useCallback(async (tab) => {
     setLoading(true);
@@ -97,23 +102,91 @@ export default function AdminPlacementReportsPage() {
     }
   }, [activeTab, data, loadTabData]);
 
+  const handleExportCSV = () => {
+    const date = new Date().toISOString().slice(0, 10);
+    const filename = `placement-report-${activeTab}-${date}.csv`;
+    let rows = [];
+    if (activeTab === 'overview') {
+      const summary = data.overview?.[0] || {};
+      rows = [
+        { Metric: 'Total Jobs', Value: summary.total_jobs || 0 },
+        { Metric: 'Total Applications', Value: summary.total_applications || 0 },
+        { Metric: 'Shortlisted', Value: summary.total_shortlisted || 0 },
+        { Metric: 'Offers', Value: summary.total_offers || 0 },
+        { Metric: 'Hired', Value: summary.total_hired || 0 },
+      ];
+    } else {
+      rows = data[activeTab] || [];
+    }
+    if (!rows.length) {
+      showError('No data available to export for this tab.');
+      return;
+    }
+    downloadCSV(filename, rows);
+  };
+
+  const handleCompareYears = () => {
+    setCompareMessage('Year-over-year comparison requires multiple years of data. Current year data is shown above.');
+  };
+
   const renderOverview = () => {
     const summary = data.overview?.[0] || {};
     const cards = [
-      { label: 'Total Jobs', value: summary.total_jobs || 0 },
-      { label: 'Total Applications', value: summary.total_applications || 0 },
-      { label: 'Shortlisted', value: summary.total_shortlisted || 0 },
-      { label: 'Offers', value: summary.total_offers || 0 },
-      { label: 'Hired', value: summary.total_hired || 0 },
+      { label: 'Total Jobs', value: summary.total_jobs || 0, tab: null },
+      { label: 'Total Applications', value: summary.total_applications || 0, tab: 'offers' },
+      { label: 'Shortlisted', value: summary.total_shortlisted || 0, tab: 'offers' },
+      { label: 'Offers', value: summary.total_offers || 0, tab: 'offers' },
+      { label: 'Hired', value: summary.total_hired || 0, tab: 'offers' },
+    ];
+    const totalApps = summary.total_applications || 0;
+    const funnel = [
+      { label: 'Total Applications', value: summary.total_applications || 0, color: 'bg-ocean-500' },
+      { label: 'Shortlisted', value: summary.total_shortlisted || 0, color: 'bg-indigo-500' },
+      { label: 'Offers', value: summary.total_offers || 0, color: 'bg-indigo-600' },
+      { label: 'Hired', value: summary.total_hired || 0, color: 'bg-ocean-700' },
     ];
     return (
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        {cards.map((c) => (
-          <div key={c.label} className="bg-white rounded-lg shadow p-4 text-center">
-            <div className="text-2xl font-bold text-ocean-600">{c.value}</div>
-            <div className="text-sm text-gray-500">{c.label}</div>
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          {cards.map((c) => (
+            <div
+              key={c.label}
+              onClick={c.tab ? () => setActiveTab(c.tab) : undefined}
+              className={`bg-white rounded-lg shadow p-4 text-center transition ${
+                c.tab ? 'cursor-pointer hover:shadow-md hover:ring-2 hover:ring-ocean-300' : ''
+              }`}
+              data-testid={`overview-card-${c.label.toLowerCase().replace(/\s+/g, '-')}`}
+            >
+              <div className="text-2xl font-bold text-ocean-600">{c.value}</div>
+              <div className="text-sm text-gray-500">{c.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Placement Funnel</h2>
+          <div className="space-y-3">
+            {funnel.map((f) => {
+              const pct = totalApps > 0 ? Math.round((f.value / totalApps) * 100) : 0;
+              return (
+                <div key={f.label} data-testid={`funnel-bar-${f.label.toLowerCase().replace(/\s+/g, '-')}`}>
+                  <div className="flex justify-between text-sm text-gray-600 mb-1">
+                    <span>{f.label}</span>
+                    <span>{f.value} ({pct}%)</span>
+                  </div>
+                  <div className="w-full bg-gray-100 rounded-full h-6 overflow-hidden">
+                    <div
+                      className={`${f.color} h-6 rounded-full flex items-center justify-end pr-2 text-xs text-white font-medium transition-all`}
+                      style={{ width: `${Math.max(pct, totalApps > 0 ? 2 : 0)}%` }}
+                    >
+                      {f.value > 0 && f.value}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
       </div>
     );
   };
@@ -214,10 +287,59 @@ export default function AdminPlacementReportsPage() {
             <h1 className="text-2xl font-bold">Reports</h1>
             {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
           </div>
-          <div className="space-x-2">
+          <div className="space-x-2 flex items-center">
             <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
+            <button
+              onClick={handleExportCSV}
+              data-testid="export-csv-btn"
+              className="ml-2 px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+            >
+              Export CSV
+            </button>
+            <button
+              onClick={() => setShowCompare((s) => !s)}
+              data-testid="compare-years-btn"
+              className="px-3 py-1.5 text-sm font-medium text-ocean-600 border border-ocean-300 rounded hover:bg-ocean-50"
+            >
+              Compare Years
+            </button>
           </div>
         </div>
+
+        {showCompare && (
+          <div className="bg-white rounded-lg shadow p-4 space-y-3" data-testid="compare-years-panel">
+            <div className="flex items-center gap-3">
+              <label className="text-sm text-gray-600">Year 1</label>
+              <input
+                type="number"
+                value={compareYear1}
+                onChange={(e) => setCompareYear1(e.target.value)}
+                placeholder="e.g. 2025"
+                data-testid="compare-year1-input"
+                className="w-28 px-2 py-1 border border-gray-300 rounded text-sm"
+              />
+              <label className="text-sm text-gray-600">Year 2</label>
+              <input
+                type="number"
+                value={compareYear2}
+                onChange={(e) => setCompareYear2(e.target.value)}
+                placeholder="e.g. 2026"
+                data-testid="compare-year2-input"
+                className="w-28 px-2 py-1 border border-gray-300 rounded text-sm"
+              />
+              <button
+                onClick={handleCompareYears}
+                data-testid="compare-submit-btn"
+                className="px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 rounded hover:bg-indigo-700"
+              >
+                Compare
+              </button>
+            </div>
+            {compareMessage && (
+              <p className="text-sm text-gray-600" data-testid="compare-message">{compareMessage}</p>
+            )}
+          </div>
+        )}
 
         <div className="border-b border-gray-200">
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">

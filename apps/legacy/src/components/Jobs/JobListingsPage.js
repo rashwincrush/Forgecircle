@@ -1583,6 +1583,7 @@ const JobListingsPage = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-10 py-2 border border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+              aria-label="Search jobs"
             />
             {searchTerm && (
               <button
@@ -1610,6 +1611,7 @@ const JobListingsPage = () => {
             value={filters[key]}
             onChange={(e) => handleFilterChange(key, e.target.value)}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+            aria-label={`Filter by ${key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}`}
           >
             {options.map(option => (<option key={option.value} value={option.value}>{option.label}</option>))}
           </select>
@@ -1650,6 +1652,7 @@ const JobListingsPage = () => {
               checked={matchMyEducation}
               onChange={(e) => { setMatchMyEducation(e.target.checked); setCurrentPage(1); }}
               className="h-4 w-4 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500"
+              aria-label="Match my education"
             />
             <span className="text-gray-700">Match my education</span>
           </label>
@@ -1687,7 +1690,7 @@ const JobListingsPage = () => {
             </svg>
           </button>
         </div>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500">
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500" aria-label="Sort jobs">
           <option value="created_at,desc">Sort by Newest</option>
           <option value="created_at,asc">Sort by Oldest</option>
           <option value="deadline,asc">Deadline (Soonest)</option>

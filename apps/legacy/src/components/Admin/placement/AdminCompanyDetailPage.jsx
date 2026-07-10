@@ -23,6 +23,7 @@ import {
   EyeIcon,
   EyeSlashIcon,
   ArrowTopRightOnSquareIcon,
+  ClockIcon,
 } from '@heroicons/react/24/outline';
 import {
   fetchCompanyForCrm,
@@ -32,6 +33,7 @@ import {
   fetchTeamMembersForCompany,
   updateCompanyCrm,
 } from '../../../api/placementApi';
+import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
 import { Button } from '../../../components/ui/button';
 import {
@@ -55,6 +57,7 @@ const TABS = [
   { key: 'jobs', label: 'Jobs', icon: BriefcaseIcon },
   { key: 'team', label: 'Team', icon: UsersIcon },
   { key: 'notes', label: 'Notes', icon: CalendarDaysIcon },
+  { key: 'activity', label: 'Activity', icon: ClockIcon },
 ];
 
 function formatDate(dateStr) {
@@ -111,6 +114,8 @@ export default function AdminCompanyDetailPage() {
   const [notesDraft, setNotesDraft] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
   const [togglingPublic, setTogglingPublic] = useState(false);
+  const [activity, setActivity] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(false);
   const { showError, showSuccess } = useNotification();
 
   useEffect(() => {
@@ -176,6 +181,29 @@ export default function AdminCompanyDetailPage() {
       showSuccess(newValue ? 'Company is now public' : 'Company is now private');
     }
   }, [id, company, showError, showSuccess]);
+
+  const loadActivity = useCallback(async () => {
+    setActivityLoading(true);
+    try {
+      const { data } = await supabase
+        .from('user_activity_logs')
+        .select('action, meta, route, created_at, user_id')
+        .or(`meta->>company_id.eq.${id},meta->>entity_id.eq.${id}`)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      setActivity(data || []);
+    } catch {
+      setActivity([]);
+    } finally {
+      setActivityLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (activeTab === 'activity') {
+      loadActivity();
+    }
+  }, [activeTab, loadActivity]);
 
   if (loading) {
     return (
@@ -316,6 +344,7 @@ export default function AdminCompanyDetailPage() {
                     aria-selected={isActive}
                     aria-controls={`panel-${tab.key}`}
                     id={`tab-${tab.key}`}
+                    data-testid={`company-${tab.key}-tab`}
                     onClick={() => setActiveTab(tab.key)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-medium border-b-2 transition-colors ${
                       isActive
@@ -621,6 +650,64 @@ export default function AdminCompanyDetailPage() {
                       {company.notes ? 'Edit Notes' : 'Add Notes'}
                     </Button>
                   </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Activity Tab — Audit Trail */}
+          {activeTab === 'activity' && (
+            <Card data-testid="company-activity-tab">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ClockIcon className="w-5 h-5 text-ocean-500" />
+                  Activity History
+                </CardTitle>
+                <CardDescription>Recent activity and audit trail for {company.name}.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {activityLoading ? (
+                  <div className="flex justify-center py-8">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-ocean-500"></div>
+                  </div>
+                ) : activity.length === 0 ? (
+                  <EmptyState
+                    title="No activity recorded yet"
+                    description="Actions related to this company will appear here as an audit trail."
+                    icon={<ClockIcon className="h-12 w-12" />}
+                  />
+                ) : (
+                  <ol data-testid="company-activity-list" className="relative border-l border-gray-200 ml-3 space-y-4">
+                    {activity.map((entry, idx) => (
+                      <li key={idx} className="ml-6">
+                        <span className="absolute -left-[7px] flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ocean-500 ring-2 ring-white" />
+                        <div className="p-3 rounded-lg border border-gray-200 hover:border-ocean-300 transition-colors">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-medium text-gray-900">
+                              {entry.action || 'Unknown action'}
+                            </p>
+                            <span className="text-xs text-gray-400 flex-shrink-0">
+                              {formatDate(entry.created_at)} · {formatRelative(entry.created_at)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                            {entry.route && (
+                              <span className="inline-flex items-center gap-1">
+                                <LinkIcon className="h-3 w-3" />
+                                {entry.route}
+                              </span>
+                            )}
+                            {entry.user_id && (
+                              <span className="inline-flex items-center gap-1">
+                                <UserIcon className="h-3 w-3" />
+                                {entry.user_id.slice(0, 8)}...
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                 )}
               </CardContent>
             </Card>

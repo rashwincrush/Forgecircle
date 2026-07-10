@@ -206,6 +206,7 @@ export default function FindMentorsPanel() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="flex-1 px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+          aria-label="Search mentors"
         />
         <label className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-md cursor-pointer hover:bg-slate-50">
           <input

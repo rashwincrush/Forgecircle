@@ -279,6 +279,7 @@ const FeedbackReport = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           sx={{ width: { xs: '100%', sm: 'auto', flexGrow: 1 } }}
+          aria-label="Search feedback"
         />
 
         <FormControl size="small" sx={{ minWidth: 150 }}>
@@ -288,6 +289,7 @@ const FeedbackReport = () => {
             value={typeFilter}
             label="Feedback Type"
             onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by feedback type"
           >
             <MenuItem value="all">All Types</MenuItem>
             {FEEDBACK_TYPES.map(type => (
@@ -305,6 +307,7 @@ const FeedbackReport = () => {
             value={statusFilter}
             label="Status"
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
           >
             <MenuItem value="all">All Status</MenuItem>
             {STATUS_TYPES.map(status => (
@@ -322,6 +325,7 @@ const FeedbackReport = () => {
             value={dateFilter}
             label="Time Period"
             onChange={(e) => setDateFilter(e.target.value)}
+            aria-label="Filter by time period"
           >
             <MenuItem value="all">All Time</MenuItem>
             <MenuItem value="today">Today</MenuItem>
@@ -435,6 +439,8 @@ const FeedbackReport = () => {
         page={page}
         onPageChange={handleChangePage}
         onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage="Rows per page:"
+        SelectProps={{ 'aria-label': 'Rows per page' }}
       />
 
       {/* Feedback Detail Dialog */}

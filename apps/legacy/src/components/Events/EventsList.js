@@ -546,6 +546,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
               placeholder="Search events by title, description, or location..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Search events"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -574,8 +575,9 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
           </Grid>
           <Grid item xs={12} sm={6} md={2.5}>
             <FormControl fullWidth variant="outlined" size="small">
-              <InputLabel>Sort By</InputLabel>
+              <InputLabel id="events-sort-label">Sort By</InputLabel>
               <Select
+                labelId="events-sort-label"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 label="Sort By"

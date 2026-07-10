@@ -10,6 +10,7 @@ import {
   CalendarIcon,
   MapPinIcon,
   UsersIcon,
+  PlusIcon,
 } from '@heroicons/react/24/outline';
 
 // ─── Event Card ───
@@ -67,7 +68,7 @@ const EventCard = ({ event, onView }) => {
         </div>
       </div>
 
-      {/* Actions — employers can view attendees and analytics but not edit/create */}
+      {/* Actions */}
       <div className="flex gap-2 mt-auto">
         <button
           onClick={() => onView(event)}
@@ -194,6 +195,13 @@ const EmployerHostedEvents = () => {
               Manage your recruitment drives, job fairs, and campus events
             </p>
           </div>
+          <button
+            onClick={() => navigate('/events/create')}
+            className="fc-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm flex-shrink-0"
+          >
+            <PlusIcon className="w-4 h-4" />
+            Create Event
+          </button>
         </div>
 
         {/* Stats row */}
@@ -212,7 +220,9 @@ const EmployerHostedEvents = () => {
             <EmptyState
               iconType="events"
               title="No hosted events yet"
-              description="Your recruitment drives, webinars, and campus events will appear here. Contact an admin to create events on your behalf."
+              description="Your recruitment drives, webinars, and campus events will appear here. Create your first event to get started."
+              actionLabel="Create Event"
+              onAction={() => navigate('/events/create')}
             />
           </div>
         ) : (

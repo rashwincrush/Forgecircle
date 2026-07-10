@@ -5,6 +5,7 @@ import { upsertMyProfileFillOnly } from '../services/profile';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import { isRole } from '../constants/roles';
 import logger from '../utils/logger';
+import { initPushNotifications, unregisterPushNotifications } from '../utils/pushNotificationManager';
 
 const fingerprintToken = (token) => {
   if (!token) return null;
@@ -74,6 +75,7 @@ const BASE_PERMISSIONS = {
     'view:job_applications',
     'manage:company_profile',
     'access:events',
+    'events:create',        // allow employers to create recruitment events
     'access:news',
     'access:profile_settings',
     'message:users',        // allow employers to message candidates
@@ -909,6 +911,18 @@ export const AuthProvider = ({ children }) => {
       }
     })();
   }, [user?.id, user?.email, profile?.email]);
+
+  // CC-01: Initialize FCM push notifications when user is approved
+  useEffect(() => {
+    if (!user?.id || !profile) return;
+    const isApproved = profile.approval_status === 'approved' || profile.alumni_verification_status === 'approved' || profile.is_approved;
+    if (!isApproved) return;
+
+    // Initialize push notifications silently (don't prompt on every load)
+    initPushNotifications(user.id, { silent: true }).catch((err) => {
+      logger.warn('Push notification init failed:', err);
+    });
+  }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved]);
 
   const hasAllPermissions = useCallback((permissions) => {
     const perms = getEffectivePermissions();

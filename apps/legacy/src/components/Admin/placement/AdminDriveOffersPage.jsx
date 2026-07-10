@@ -13,12 +13,15 @@ import {
   createPlacementOffer,
   fetchPlacementOffersForDrive,
   withdrawPlacementOffer,
+  notifyOfferCreated,
 } from '../../../api/placementApi';
+import { logActivity } from '../../../utils/activityLogger';
 import { useNotification } from '../../../hooks/useNotification';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import OfferDetailsForm from '../../Placement/OfferDetailsForm';
 import OfferLetterView from '../../Jobs/OfferLetterView';
 import { ConfirmationDialog } from '../../shared';
+import { BellIcon } from '@heroicons/react/24/outline';
 
 export default function AdminDriveOffersPage() {
   const { id } = useParams();
@@ -114,6 +117,11 @@ export default function AdminDriveOffersPage() {
       showError(`Failed to create offer: ${error.message}`);
     } else {
       showSuccess('Offer created successfully');
+      const applicantId = offerModal?.applicant_id;
+      if (applicantId) {
+        await notifyOfferCreated(applicantId, drive?.title || 'placement drive', formData.role, formData.ctc);
+      }
+      await logActivity({ action: 'placement_offer_created', meta: { application_id: offerModal.application_id, role: formData.role } });
       setOfferModal(null);
       loadAll();
     }
@@ -134,6 +142,57 @@ export default function AdminDriveOffersPage() {
       showSuccess('Offer withdrawn');
       loadAll();
     }
+  };
+
+  const handleViewOffer = async (offer) => {
+    if (!offer.file_path) {
+      setViewOffer(offer);
+      return;
+    }
+    try {
+      const { data, error: signError } = await supabase.storage
+        .from('offer-letters')
+        .createSignedUrl(offer.file_path, 3600);
+      if (signError || !data?.signedUrl) {
+        showError(`Failed to load offer letter: ${signError?.message || 'Unknown error'}`);
+        return;
+      }
+      setViewOffer({ ...offer, signedUrl: data.signedUrl });
+    } catch (err) {
+      showError(`Failed to load offer letter: ${err.message || 'Unknown error'}`);
+    }
+  };
+
+  const notificationIndicator = (status) => {
+    if (status === 'sent') {
+      return (
+        <span title="Pending notification" className="inline-flex items-center" data-testid={`offer-notification-${status}`}>
+          <BellIcon className="h-4 w-4 text-gray-400" />
+        </span>
+      );
+    }
+    if (status === 'viewed') {
+      return (
+        <span title="Student viewed" className="inline-flex items-center" data-testid={`offer-notification-${status}`}>
+          <BellIcon className="h-4 w-4 text-green-500" />
+        </span>
+      );
+    }
+    if (status === 'accepted') {
+      return (
+        <span title="Student accepted" className="inline-flex items-center" data-testid={`offer-notification-${status}`}>
+          <BellIcon className="h-4 w-4 text-green-600" />
+        </span>
+      );
+    }
+    if (status === 'declined') {
+      return (
+        <span title="Student declined" className="inline-flex items-center" data-testid={`offer-notification-${status}`}>
+          <BellIcon className="h-4 w-4 text-red-500" />
+        </span>
+      );
+    }
+    return null;
   };
 
   const statusBadge = (status) => {
@@ -213,12 +272,18 @@ export default function AdminDriveOffersPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {offer.ctc ? `₹${Number(offer.ctc).toLocaleString('en-IN')}` : '—'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">{statusBadge(offer.status)}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center space-x-2">
+                        {statusBadge(offer.status)}
+                        {notificationIndicator(offer.status)}
+                      </div>
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                       {offer.file_path && (
                         <button
-                          onClick={() => setViewOffer(offer)}
+                          onClick={() => handleViewOffer(offer)}
                           className="text-ocean-600 hover:text-ocean-900 min-h-[44px]"
+                          data-testid={`view-offer-${offer.id}`}
                         >
                           View
                         </button>

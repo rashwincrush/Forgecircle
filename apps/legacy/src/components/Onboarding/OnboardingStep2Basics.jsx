@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import DegreeSelect from '../academics/DegreeSelect';
+import DepartmentSelect from '../academics/DepartmentSelect';
 
 export default function OnboardingStep2Basics({ onNext, onBack, userRole, formData }) {
   const [data, setData] = useState({
@@ -6,16 +8,38 @@ export default function OnboardingStep2Basics({ onNext, onBack, userRole, formDa
     lastName: formData.lastName || '',
     graduationYear: formData.graduationYear || '',
     expectedGraduationYear: formData.expectedGraduationYear || '',
-    degreeProgram: formData.degreeProgram || '',
-    department: formData.department || '',
+    degreeCode: formData.degreeCode || '',
+    departmentId: formData.departmentId || '',
   });
+  const [degreeError, setDegreeError] = useState('');
+  const [departmentError, setDepartmentError] = useState('');
 
   const handleChange = (e) => {
     setData({ ...data, [e.target.name]: e.target.value });
   };
 
+  const handleDegreeChange = (value) => {
+    setData({ ...data, degreeCode: value, departmentId: '' });
+    setDegreeError('');
+    setDepartmentError('');
+  };
+
+  const handleDepartmentChange = (value) => {
+    setData({ ...data, departmentId: value });
+    setDepartmentError('');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Validate degree and department are selected (required for approval)
+    if (!data.degreeCode) {
+      setDegreeError('Please select your degree');
+      return;
+    }
+    if (!data.departmentId) {
+      setDepartmentError('Please select your department');
+      return;
+    }
     onNext(data);
   };
 
@@ -65,42 +89,38 @@ export default function OnboardingStep2Basics({ onNext, onBack, userRole, formDa
       )}
 
       {userRole === 'student' && (
-        <>
-          <div className="auth-v2-field">
-            <label className="auth-v2-label">Expected Graduation Year *</label>
-            <input
-              name="expectedGraduationYear"
-              type="number"
-              value={data.expectedGraduationYear}
-              onChange={handleChange}
-              required
-              className="auth-v2-input"
-              placeholder="e.g., 2026"
-            />
-          </div>
-          <div className="auth-v2-field">
-            <label className="auth-v2-label">Degree Program *</label>
-            <input
-              name="degreeProgram"
-              value={data.degreeProgram}
-              onChange={handleChange}
-              required
-              className="auth-v2-input"
-              placeholder="e.g., B.Tech Computer Science"
-            />
-          </div>
-        </>
+        <div className="auth-v2-field">
+          <label className="auth-v2-label">Expected Graduation Year *</label>
+          <input
+            name="expectedGraduationYear"
+            type="number"
+            value={data.expectedGraduationYear}
+            onChange={handleChange}
+            required
+            className="auth-v2-input"
+            placeholder="e.g., 2026"
+          />
+        </div>
       )}
 
       <div className="auth-v2-field">
-        <label className="auth-v2-label">Department *</label>
-        <input
-          name="department"
-          value={data.department}
-          onChange={handleChange}
+        <DegreeSelect
+          value={data.degreeCode}
+          onChange={handleDegreeChange}
           required
-          className="auth-v2-input"
-          placeholder="e.g., Computer Science & Engineering"
+          label="Degree Program"
+          error={degreeError}
+        />
+      </div>
+
+      <div className="auth-v2-field">
+        <DepartmentSelect
+          degreeCode={data.degreeCode}
+          value={data.departmentId}
+          onChange={handleDepartmentChange}
+          required
+          disabled={!data.degreeCode}
+          error={departmentError}
         />
       </div>
 

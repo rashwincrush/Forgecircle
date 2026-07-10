@@ -237,3 +237,43 @@ export async function exportMentorshipData(userId) {
 
   return data;
 }
+
+// ---------------------------------------------------------------------------
+// MEN-02: Mentorship Notifications (wires to notifications table)
+// ---------------------------------------------------------------------------
+
+export async function notifyMentorshipRequestCreated(mentorId, menteeName) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: mentorId,
+      type: 'mentorship_request',
+      title: 'New Mentorship Request',
+      message: `${menteeName || 'A student'} has requested you as a mentor. Review and respond in your mentorship dashboard.`,
+      metadata: { entity_type: 'mentorship' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+export async function notifyMentorshipRequestResponded(menteeId, status, mentorName, reason) {
+  try {
+    const messages = {
+      accepted: `${mentorName || 'Your mentor'} has accepted your mentorship request! You can now start scheduling sessions.`,
+      rejected: `${mentorName || 'Your mentor'} was unable to accept your mentorship request${reason ? `: ${reason}` : ''}.`,
+    };
+    const message = messages[status];
+    if (!message) return { error: null };
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: menteeId,
+      type: status === 'accepted' ? 'mentorship_request_accepted' : 'mentorship_request_rejected',
+      title: status === 'accepted' ? 'Mentorship Request Accepted' : 'Mentorship Request Declined',
+      message,
+      metadata: { entity_type: 'mentorship', status, reason: reason || null },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}

@@ -56,6 +56,7 @@ export default function ShareProfileModal({ open, onClose, url }) {
               value={url}
               data-testid="share-url-input"
               className="flex-1 form-input px-3 py-2 rounded border bg-gray-50"
+              aria-label="Profile share URL"
             />
             <button onClick={copy} data-testid="share-modal-copy" className="px-3 py-2 rounded text-white" style={{ background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }}>
               {copied ? 'Copied' : 'Copy'}

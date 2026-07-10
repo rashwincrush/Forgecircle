@@ -6,7 +6,24 @@ import { MessageButton, RemoveButton, primaryButtonClasses } from './Buttons';
 import { Loader2 } from 'lucide-react';
 import logger from '../../utils/logger';
 import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
+
+// NET-07: Notify the requester when their connection request is accepted
+async function notifyConnectionAccepted(recipientId, requesterId) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: requesterId,
+      type: 'connection_accepted',
+      title: 'Connection Accepted',
+      message: 'Your connection request has been accepted. You can now send messages.',
+      metadata: { entity_type: 'connection', accepted_by: recipientId },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
 
 // scope: 'directory' | 'profile'
 // currentTab: 'all' | 'received' | 'sent' | 'connected' (optional outside Directory)
@@ -14,6 +31,9 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
   const [busy, setBusy] = useState(false);
   const [overrideRel, setOverrideRel] = useState(null); // used to force immediate fallback after remove
   const [error, setError] = useState(null);
+  // NET-01: Context modal for connection requests
+  const [showContextModal, setShowContextModal] = useState(false);
+  const [contextMessage, setContextMessage] = useState('');
 
   // Frontend gating to mirror backend fc_is_fully_approved():
   // pending / not-fully-approved users can browse but must not initiate new connection requests.
@@ -42,22 +62,45 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     }
   };
 
-  const doConnect = async () => {
+  // NET-01: Open context modal before connecting
+  const doConnect = () => {
+    if (blockedGuard()) return;
+    if (!meId || !peerId || busy) return;
+    setShowContextModal(true);
+  };
+
+  // NET-01: Actually send the connection request with optional context message
+  const doConnectWithContext = async () => {
     if (blockedGuard()) return;
     if (!meId || !peerId || busy) return;
     setBusy(true);
     setError(null);
     try {
       await idempotentConnect(meId, peerId, { status: effStatus, pending_side: effSide });
+      // NET-01: If context message provided, send it as the first DM after connection
+      // (The connection request itself doesn't have a message field in the RPC,
+      //  but we store it as metadata for the notification)
+      if (contextMessage.trim()) {
+        try {
+          await supabase.from('notifications').insert({
+            recipient_id: peerId,
+            type: 'connection_request',
+            title: 'New Connection Request',
+            message: `${profileName ? profileName + ' wants to connect' : 'Someone wants to connect'}: "${contextMessage.trim().substring(0, 200)}"`,
+            metadata: { entity_type: 'connection', context_message: contextMessage.trim() },
+          });
+        } catch (_) { /* non-blocking */ }
+      }
       onChanged?.();
-      // Optimistically reflect as pending(sent)
       setOverrideRel({ status: 'pending', pending_side: 'sent' });
-      logActivity({ action: 'connection_request', meta: { peer_id: peerId } }).catch(() => {});
+      logActivity({ action: 'connection_request', meta: { peer_id: peerId, has_context: !!contextMessage.trim() } }).catch(() => {});
+      setShowContextModal(false);
+      setContextMessage('');
     } catch (e) {
-      // Treat conflict/duplicate as already pending (outgoing)
       const statusCode = e?.status || e?.code;
       if (statusCode === 409 || statusCode === '23505') {
         setOverrideRel({ status: 'pending', pending_side: 'sent' });
+        setShowContextModal(false);
       } else {
         setError('Connection request failed');
         logger.error('Connect error:', e);
@@ -79,6 +122,8 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     if (blockedGuard()) return;
     await acceptPending(meId, peerId);
     logActivity({ action: 'connection_accepted', meta: { peer_id: peerId } }).catch(() => {});
+    // NET-07: Notify the requester that their connection was accepted
+    notifyConnectionAccepted(meId, peerId).catch(() => {});
   });
   const doDecline = safe(async () => {
     if (blockedGuard()) return;
@@ -276,6 +321,54 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
 
       {error && (
         <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>
+      )}
+
+      {/* NET-01: Context modal for connection request */}
+      {showContextModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="connect-context-title"
+          data-testid="connect-context-modal"
+        >
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 id="connect-context-title" className="text-lg font-semibold text-gray-900 mb-2">
+              Connect with {profileName || 'this person'}
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Add a brief message to introduce yourself (optional). This helps them understand why you want to connect.
+            </p>
+            <textarea
+              value={contextMessage}
+              onChange={(e) => setContextMessage(e.target.value)}
+              rows={3}
+              maxLength={500}
+              placeholder="e.g. Hi! I'm a final-year student interested in your industry. Would love to connect and learn from your experience."
+              className="w-full rounded-lg border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
+              data-testid="connect-context-message"
+              disabled={busy}
+            />
+            <p className="text-xs text-gray-500 mt-1">{contextMessage.length}/500</p>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => { setShowContextModal(false); setContextMessage(''); }}
+                disabled={busy}
+                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={doConnectWithContext}
+                disabled={busy}
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-ocean-500 rounded-lg hover:bg-ocean-600 disabled:opacity-50"
+                data-testid="connect-context-submit"
+              >
+                {busy ? 'Connecting…' : 'Send Request'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
