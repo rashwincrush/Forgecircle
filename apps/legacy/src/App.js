@@ -409,8 +409,8 @@ function AppContent() {
                 <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Backward-compat legacy edit route */}
                 <Route path="/jobs/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobPortalErrorBoundary><JobApplicationStatus /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route
                   path="/jobs/:jobId/applicants/:id"

@@ -37,6 +37,16 @@ export default function JobCard({ row, role }) {
           >
             {expired ? 'Closed' : 'Live'}
           </span>
+          {row.approval_status === 'pending' && (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+              Pending approval
+            </span>
+          )}
+          {row.approval_status === 'rejected' && (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-red-50 text-red-700 border-red-200">
+              Rejected
+            </span>
+          )}
           {row.placement_drive_id && (
             <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
               {placementDriveTitle ? `Drive: ${placementDriveTitle}` : 'Placement Drive'}
@@ -46,6 +56,13 @@ export default function JobCard({ row, role }) {
       </div>
 
       <div className="mt-3 text-sm text-gray-700 leading-relaxed line-clamp-3">{row.description}</div>
+
+      {row.approval_status === 'rejected' && row.rejection_reason && (
+        <div className="mt-2 p-2 bg-red-50 border border-red-100 rounded-lg">
+          <p className="text-xs font-medium text-red-800 mb-0.5">Rejection reason:</p>
+          <p className="text-xs text-red-700 italic">"{row.rejection_reason}"</p>
+        </div>
+      )}
 
       <div className="mt-4 flex items-center justify-between text-xs text-gray-600">
         <span className="font-medium">Deadline: {deadlineLabel}</span>

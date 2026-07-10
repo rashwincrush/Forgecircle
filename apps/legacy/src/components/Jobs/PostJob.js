@@ -514,8 +514,8 @@ const PostJob = () => {
         description: formData.description?.trim() || null,
         status: 'active',
         is_active: false,
-        is_approved: false,
-        approval_status: 'pending',
+        is_approved: isAdmin,
+        approval_status: isAdmin ? 'approved' : 'pending',
         job_origin: jobOrigin,
         shared_by_profile_id: jobOrigin === 'employer_posted' ? null : (profile?.id || session.user.id),
         employer_owner_id: jobOrigin === 'employer_posted' ? (profile?.id || session.user.id) : null,
@@ -529,7 +529,7 @@ const PostJob = () => {
         .insert(insertPayload, { returning: 'minimal' });
       if (jobError) throw jobError;
 
-      toast.success(jobOrigin === 'employer_posted' ? 'Quick link job posted successfully.' : 'Job lead submitted for admin review.');
+      toast.success(jobOrigin === 'employer_posted' ? 'Quick link job posted successfully.' : isAdmin ? 'Job posted and auto-approved.' : 'Job lead submitted for admin review.');
       clearDraft(); // Clear draft on successful submission
       navigate('/jobs');
 
@@ -640,9 +640,9 @@ const PostJob = () => {
       const insertPayload = {
         ...payload,
         status: 'active',
-        is_approved: false,
+        is_approved: isAdmin,
         is_active: jobOrigin === 'employer_posted',
-        approval_status: 'pending',
+        approval_status: isAdmin ? 'approved' : 'pending',
         job_origin: jobOrigin,
         shared_by_profile_id: jobOrigin === 'employer_posted' ? null : (profile?.id || session.user.id),
         employer_owner_id: jobOrigin === 'employer_posted' ? (profile?.id || session.user.id) : null,
@@ -663,7 +663,7 @@ const PostJob = () => {
       }
 
       logger.log("Job created successfully");
-      toast.success(jobOrigin === 'employer_posted' ? 'Your job has been posted successfully.' : 'Job lead submitted for admin review.');
+      toast.success(jobOrigin === 'employer_posted' ? 'Your job has been posted successfully.' : isAdmin ? 'Job posted and auto-approved.' : 'Job lead submitted for admin review.');
 
       // Send confirmation email to employer
       try {

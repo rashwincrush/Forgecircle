@@ -87,7 +87,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
       const { data, error } = await supabase
         .from('profiles')
         .select('id, first_name, last_name, email, role')
-        .ilike('email', targetEmail)
+        .eq('email', targetEmail.trim().toLowerCase())
         .limit(1);
       if (error) throw error;
       if (!data || data.length === 0) {

@@ -14,16 +14,15 @@ const STATUS_BADGE = {
   rejected: 'bg-red-100 text-red-800',
 };
 
-// Outcome badges for future use
-// const OUTCOME_BADGE = {
-//   pending: 'bg-gray-100 text-gray-800',
-//   applied: 'bg-blue-100 text-blue-800',
-//   shortlisted: 'bg-indigo-100 text-indigo-800',
-//   offered: 'bg-purple-100 text-purple-800',
-//   hired: 'bg-green-100 text-green-800',
-//   rejected: 'bg-red-100 text-red-800',
-//   withdrawn: 'bg-gray-100 text-gray-500',
-// };
+const OUTCOME_BADGE = {
+  pending: 'bg-gray-100 text-gray-800',
+  applied: 'bg-blue-100 text-blue-800',
+  shortlisted: 'bg-indigo-100 text-indigo-800',
+  offered: 'bg-purple-100 text-purple-800',
+  hired: 'bg-green-100 text-green-800',
+  rejected: 'bg-red-100 text-red-800',
+  withdrawn: 'bg-gray-100 text-gray-500',
+};
 
 export default function AlumniReferralSummarySection() {
   const { user } = useAuth();
@@ -90,6 +89,7 @@ export default function AlumniReferralSummarySection() {
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Job</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Company</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Outcome</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Drive</th>
                 </tr>
               </thead>
@@ -102,6 +102,15 @@ export default function AlumniReferralSummarySection() {
                       <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${STATUS_BADGE[lead.approval_status] || 'bg-gray-100 text-gray-800'}`}>
                         {lead.approval_status}
                       </span>
+                    </td>
+                    <td className="px-4 py-2">
+                      {lead.outcome_status ? (
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${OUTCOME_BADGE[lead.outcome_status] || 'bg-gray-100 text-gray-800'}`}>
+                          {lead.outcome_status}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-500">
                       {lead.placement_drive_id ? 'Linked' : '—'}

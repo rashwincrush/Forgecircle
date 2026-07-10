@@ -176,9 +176,9 @@ const AdminDashboard = ({ user }) => {
       setActivityLoading(true);
       const { data, error } = await supabase
         .from('admin_actions')
-        .select('action_type, target_type, description, created_at')
+        .select('action_type, target_type, description, created_at, admin_id, profiles!admin_actions_admin_id_fkey(first_name, last_name, email)')
         .order('created_at', { ascending: false })
-        .limit(5);
+        .limit(10);
       if (error) throw error;
       const unique = [];
       const seen = new Set();
@@ -186,7 +186,10 @@ const AdminDashboard = ({ user }) => {
         const key = `${row.action_type}-${row.target_type}-${row.description}`;
         if (!seen.has(key)) {
           seen.add(key);
-          unique.push(row);
+          const adminName = row.profiles
+            ? `${row.profiles.first_name || ''} ${row.profiles.last_name || ''}`.trim() || row.profiles.email
+            : 'Unknown Admin';
+          unique.push({ ...row, admin_name: adminName });
         }
       });
       setRecentActivity(unique.slice(0, 5));
@@ -240,12 +243,16 @@ const AdminDashboard = ({ user }) => {
   const confirmRejectUser = async () => {
     const { profile, reason } = rejectModal;
     if (!profile) return;
+    if (!reason || reason.trim().length < 10) {
+      toast.error('Please provide a rejection reason of at least 10 characters.');
+      return;
+    }
     setProcessingId(profile.id);
     try {
       await adminUsersUpdateProfileApproval({
         profileId: profile.id,
         decision: 'reject',
-        notes: reason || null,
+        notes: reason.trim(),
       });
       toast.success(`${profile.first_name || profile.email} rejected`);
       setPendingUsers(prev => prev.filter(u => u.id !== profile.id));
@@ -658,7 +665,12 @@ const AdminDashboard = ({ user }) => {
                           {DOMPurify.sanitize(row.description, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })}
                         </p>
                       )}
-                      <p className="dashboard-v2-item-subtitle">{formatRelativeTime(row.created_at)}</p>
+                      <p className="dashboard-v2-item-subtitle">
+                        {row.admin_name && row.admin_name !== 'Unknown Admin' && (
+                          <span style={{ color: 'var(--fc-text-body, #486581)' }}>by {row.admin_name} · </span>
+                        )}
+                        {formatRelativeTime(row.created_at)}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -682,16 +694,26 @@ const AdminDashboard = ({ user }) => {
         itemName={rejectModal.profile?.first_name || rejectModal.profile?.email}
       >
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Reason (optional)
+          Reason (required, min 10 characters)
         </label>
         <textarea
           value={rejectModal.reason}
           onChange={(e) => setRejectModal(prev => ({ ...prev, reason: e.target.value }))}
-          placeholder="e.g. Incomplete profile information"
+          placeholder="e.g. Incomplete profile information — please add your graduation year and degree"
           rows={3}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none"
+          minLength={10}
+          className={`w-full rounded-lg border px-3 py-2 text-sm focus:ring-1 outline-none ${
+            rejectModal.reason && rejectModal.reason.trim().length > 0 && rejectModal.reason.trim().length < 10
+              ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
+              : 'border-gray-300 focus:border-teal-500 focus:ring-teal-500'
+          }`}
           aria-label="Reason for rejection"
         />
+        {rejectModal.reason && rejectModal.reason.trim().length > 0 && rejectModal.reason.trim().length < 10 && (
+          <p className="mt-1 text-xs text-red-600">
+            {rejectModal.reason.trim().length}/10 characters — please provide more detail
+          </p>
+        )}
       </ConfirmationDialog>
     </div>
   );

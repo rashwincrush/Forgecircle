@@ -819,7 +819,7 @@ const EventDetail = () => {
   if (error) return <div className="text-center p-4 text-red-500 bg-red-100 rounded-md">Error: {error}</div>;
   if (!event) return <div className="text-center p-4">Event not found.</div>;
 
-  const canViewFeedback = eventEnded || event.status === 'completed';
+  const canViewFeedback = eventEnded || event.status === 'completed' || !!isAdmin;
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareTitle = event.title || '';
 

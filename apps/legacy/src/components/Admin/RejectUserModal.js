@@ -8,8 +8,8 @@ const RejectUserModal = ({ user, isOpen, onClose, onReject }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = () => {
-    if (!rejectionComment.trim()) {
-      return; // Don't submit if comment is empty
+    if (!rejectionComment.trim() || rejectionComment.trim().length < 10) {
+      return; // Don't submit if comment is empty or too short
     }
 
     setIsSubmitting(true);
@@ -57,17 +57,27 @@ const RejectUserModal = ({ user, isOpen, onClose, onReject }) => {
                 <div className="mt-4">
                   {/* ADMIN-ONLY: Email is intentionally referenced here for moderation / user management. */}
                   <p className="text-sm text-gray-500 mb-4">
-                    You are about to reject {user?.full_name || user?.email}. Please provide a reason for rejection:
+                    You are about to reject {user?.full_name || user?.email}. Please provide a reason for rejection (min 10 characters):
                   </p>
                   <div className="mt-2">
                     <textarea
-                      className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:border-ocean-500"
+                      className={`w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none ${
+                        rejectionComment.trim().length > 0 && rejectionComment.trim().length < 10
+                          ? 'border-red-400 focus:border-red-500'
+                          : 'focus:border-ocean-500'
+                      }`}
                       rows="4"
-                      placeholder="Reason for rejection (required)"
+                      minLength={10}
+                      placeholder="Reason for rejection (required, min 10 characters)"
                       value={rejectionComment}
                       onChange={(e) => setRejectionComment(e.target.value)}
                       required
                     />
+                    {rejectionComment.trim().length > 0 && rejectionComment.trim().length < 10 && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {rejectionComment.trim().length}/10 characters — please provide more detail
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -83,7 +93,7 @@ const RejectUserModal = ({ user, isOpen, onClose, onReject }) => {
                     type="button"
                     className="inline-flex justify-center rounded-md border border-transparent bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:bg-red-400"
                     onClick={handleSubmit}
-                    disabled={!rejectionComment.trim() || isSubmitting}
+                    disabled={!rejectionComment.trim() || rejectionComment.trim().length < 10 || isSubmitting}
                   >
                     {isSubmitting ? 'Rejecting...' : 'Reject User'}
                   </button>

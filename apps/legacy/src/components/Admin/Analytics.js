@@ -505,16 +505,42 @@ const Analytics = () => {
             <button
               className="btn-ocean px-4 py-2 rounded-lg text-sm"
               onClick={() => {
+                // Fixed schema export — consistent columns regardless of which RPCs returned data
                 const rows = [];
+                const safeVal = (v) => (v === null || v === undefined ? '' : String(v));
+
+                // Section 1: Overview RPC metrics (fixed column set)
                 if (overviewRpc) {
-                  Object.entries(overviewRpc).forEach(([k, v]) => rows.push({ metric: k, value: v }));
+                  rows.push({ section: 'Overview', metric: 'total_alumni', value: safeVal(overviewRpc.total_alumni) });
+                  rows.push({ section: 'Overview', metric: 'pending_user_approvals', value: safeVal(overviewRpc.pending_user_approvals) });
+                  rows.push({ section: 'Overview', metric: 'active_mentorships', value: safeVal(overviewRpc.active_mentorships) });
+                  rows.push({ section: 'Overview', metric: 'jobs_this_month', value: safeVal(overviewRpc.jobs_this_month) });
+                  rows.push({ section: 'Overview', metric: 'events_this_month', value: safeVal(overviewRpc.events_this_month) });
                 }
-                if (recentRpc?.length) {
-                  recentRpc.forEach((r) => rows.push({ activity_type: r.activity_type, title: r.title, created_at: r.created_at }));
-                }
+
+                // Section 2: Hook-based metrics (fixed column set)
                 if (metrics) {
-                  Object.entries(metrics).forEach(([k, v]) => rows.push({ metric: k, value: v }));
+                  rows.push({ section: 'Metrics', metric: 'active_users', value: safeVal(metrics.active_users) });
+                  rows.push({ section: 'Metrics', metric: 'jobs_posted', value: safeVal(metrics.jobs_posted) });
+                  rows.push({ section: 'Metrics', metric: 'applications_30d', value: safeVal(metrics.applications_30d) });
+                  rows.push({ section: 'Metrics', metric: 'events_published', value: safeVal(metrics.events_published) });
+                  rows.push({ section: 'Metrics', metric: 'groups_public', value: safeVal(metrics.groups_public) });
+                  rows.push({ section: 'Metrics', metric: 'mentorships_active', value: safeVal(metrics.mentorships_active) });
+                  rows.push({ section: 'Metrics', metric: 'user_approvals_pending', value: safeVal(metrics.user_approvals_pending) });
                 }
+
+                // Section 3: Recent activity (fixed column set)
+                if (recentRpc?.length) {
+                  recentRpc.forEach((r) => {
+                    rows.push({
+                      section: 'Recent Activity',
+                      metric: safeVal(r.activity_type),
+                      value: safeVal(r.title),
+                      created_at: safeVal(r.created_at),
+                    });
+                  });
+                }
+
                 downloadCSV('analytics_overview.csv', rows);
               }}
             >

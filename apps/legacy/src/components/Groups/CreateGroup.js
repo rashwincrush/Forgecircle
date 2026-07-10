@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { canCreateGroup } from '../../utils/acl';
-import { createGroup, updateGroupAvatarRpc } from '../../api/groups';
+import { createGroup, updateGroupAvatarRpc, approveGroupRpc } from '../../api/groups';
 import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { validateImageFile } from '../../utils/fileValidation';
@@ -107,6 +107,15 @@ const CreateGroup = () => {
           }
         } catch (uploadErr) {
           logger.warn('Avatar upload error:', uploadErr);
+        }
+      }
+
+      // Auto-approve group if creator is admin/super_admin (prevents self-approval deadlock)
+      if (id && (userRole === 'admin' || userRole === 'super_admin')) {
+        try {
+          await approveGroupRpc(id);
+        } catch (approveErr) {
+          logger.warn('Auto-approve failed for admin-created group:', approveErr);
         }
       }
 

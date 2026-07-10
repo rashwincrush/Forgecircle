@@ -163,6 +163,31 @@ const MentorshipRequestsDashboard = () => {
       const requestData = requests.find(r => r.id === id);
 
       if (status === 'accepted') {
+        // Capacity guard: check mentor's current active mentee count vs capacity
+        if (requestData?.mentor_id) {
+          const [mentorRes, activeRes] = await Promise.all([
+            supabase
+              .from('mentors')
+              .select('mentee_capacity, status')
+              .eq('user_id', requestData.mentor_id)
+              .maybeSingle(),
+            supabase
+              .from('mentorship_relationships')
+              .select('id', { count: 'exact', head: true })
+              .eq('mentor_id', requestData.mentor_id)
+              .eq('status', 'active'),
+          ]);
+
+          const capacity = mentorRes.data?.mentee_capacity;
+          const activeCount = activeRes.count || 0;
+
+          if (capacity != null && capacity > 0 && activeCount >= capacity) {
+            const err = new Error('This mentor has reached their mentee capacity.');
+            err.code = 'CAPACITY_REACHED';
+            throw err;
+          }
+        }
+
         await acceptMentorshipRequest(id);
       } else if (status === 'rejected') {
         await rejectMentorshipRequest(id);

@@ -533,8 +533,8 @@ const AlumniDashboard = () => {
                 {/* Fix B: MyGroupsWidget hidden for employers — they have no group access */}
                 {!isEmployer && <MyGroupsWidget />}
 
-                {/* PLM-09: Drive deadlines widget for students */}
-                {isStudent && <DriveDeadlinesWidget />}
+                {/* PLM-09: Drive deadlines widget for students and alumni */}
+                {(isStudent || role === 'alumni') && <DriveDeadlinesWidget />}
 
                 {/* Recent Activities - Widget */}
                 <ActivitiesWidget />

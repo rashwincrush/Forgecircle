@@ -8,13 +8,18 @@ import {
 } from '@heroicons/react/24/outline';
 
 /**
- * ApprovalStatusWidget — Shows pending students exactly what's blocking
+ * ApprovalStatusWidget — Shows pending students and alumni exactly what's blocking
  * their approval and what they need to do.
  *
  * Requirements for student approval (mirrors useApproval.js):
  *   - degree_code (FK to degrees table)
  *   - department_id (FK to departments table)
  *   - expected_graduation_year (for student role)
+ *
+ * Requirements for alumni approval (mirrors useApproval.js):
+ *   - degree_code (FK to degrees table)
+ *   - department_id (FK to departments table)
+ *   - graduation_year OR expected_graduation_year (for alumni role)
  *
  * Props:
  *   - profile: user profile object from AuthContext
@@ -23,12 +28,13 @@ import {
 export default function ApprovalStatusWidget({ profile, approvalStatus }) {
   if (!profile) return null;
 
-  // Only show for pending students
+  // Show for pending students and alumni
   const role = String(profile?.role || '').toLowerCase();
-  if (role !== 'student') return null;
+  if (role !== 'student' && role !== 'alumni') return null;
   if (approvalStatus === 'approved') return null;
 
-  // Build requirements checklist
+  // Build requirements checklist — alumni uses graduation_year, student uses expected_graduation_year
+  const isAlumni = role === 'alumni';
   const requirements = [
     {
       key: 'degree_code',
@@ -44,13 +50,21 @@ export default function ApprovalStatusWidget({ profile, approvalStatus }) {
       fixLink: '/profile',
       fixLabel: 'Select your department',
     },
-    {
-      key: 'expected_graduation_year',
-      label: 'Expected Graduation Year entered',
-      met: Boolean(profile?.expected_graduation_year),
-      fixLink: '/profile',
-      fixLabel: 'Add graduation year',
-    },
+    isAlumni
+      ? {
+          key: 'graduation_year',
+          label: 'Graduation Year entered',
+          met: Boolean(profile?.graduation_year) || Boolean(profile?.expected_graduation_year),
+          fixLink: '/profile',
+          fixLabel: 'Add graduation year',
+        }
+      : {
+          key: 'expected_graduation_year',
+          label: 'Expected Graduation Year entered',
+          met: Boolean(profile?.expected_graduation_year),
+          fixLink: '/profile',
+          fixLabel: 'Add graduation year',
+        },
   ];
 
   const metCount = requirements.filter((r) => r.met).length;
@@ -79,7 +93,9 @@ export default function ApprovalStatusWidget({ profile, approvalStatus }) {
             </h3>
             <p className="mt-1 text-sm text-gray-600">
               All requirements are met. An administrator will review and approve your account shortly.
-              You'll be able to apply for jobs, join mentorship, and access placement drives once approved.
+              {isAlumni
+                ? " You'll be able to post jobs, apply for jobs, join mentorship, and access placement drives once approved."
+                : " You'll be able to apply for jobs, join mentorship, and access placement drives once approved."}
             </p>
             <div className="mt-3 flex items-center gap-2">
               <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -108,7 +124,7 @@ export default function ApprovalStatusWidget({ profile, approvalStatus }) {
               Account Not Approved
             </h3>
             <p className="mt-1 text-sm text-red-700">
-              Your student account was not approved. Please contact your institution's administrator
+              Your {isAlumni ? 'alumni' : 'student'} account was not approved. Please contact your institution's administrator
               for more information or to appeal this decision.
             </p>
             <Link
@@ -140,7 +156,7 @@ export default function ApprovalStatusWidget({ profile, approvalStatus }) {
           </h3>
           <p className="mt-1 text-sm text-amber-700">
             Your account is pending approval. The following items must be completed before
-            an administrator can approve your student account:
+            an administrator can approve your {isAlumni ? 'alumni' : 'student'} account:
           </p>
 
           {/* Requirements checklist */}
@@ -185,7 +201,7 @@ export default function ApprovalStatusWidget({ profile, approvalStatus }) {
           <div className="mt-4 rounded-lg bg-amber-100/60 px-3 py-2">
             <p className="text-xs text-amber-800">
               <strong>While pending:</strong> You can browse jobs, events, and the alumni directory,
-              but cannot apply for jobs, send mentorship requests, join groups, or access placement drives.
+              but cannot apply for jobs, post jobs, send mentorship requests, join groups, or access placement drives.
             </p>
           </div>
 

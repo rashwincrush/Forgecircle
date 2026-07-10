@@ -526,6 +526,14 @@ const AdminSettings = () => {
 
         {/* Main Content with Tab Panels */}
         <div className="glass-card rounded-lg p-2 sm:p-6">
+          {/* Context breadcrumb — disambiguates Settings > X from standalone routes */}
+          <div className="flex items-center gap-1.5 px-2 pt-1 pb-2 text-xs text-slate-400">
+            <Link to="/admin/settings" className="hover:text-ocean-600">Settings</Link>
+            <span>/</span>
+            <span className="font-medium text-slate-600">
+              {availableTabs[selectedIndex]?.name || ''}
+            </span>
+          </div>
           <Tab.Panels className="mt-4">
             {availableTabs.map((tab, idx) => {
               const isRoleAllowed =

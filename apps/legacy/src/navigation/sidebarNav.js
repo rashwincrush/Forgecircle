@@ -115,7 +115,8 @@ export const NAV_GROUPS = [
       { path: '/jobs/alerts', label: 'Job Alerts', icon: BellIcon, permission: 'view:jobs', testId: 'nav-job-alerts', flag: 'jobs_enabled', employerHidden: true },
       { path: '/jobs/post', label: 'Post job', icon: PlusIcon, permission: 'post:jobs', testId: 'nav-post-job', flag: 'jobs_enabled' },
       // Employer-specific items (only visible to employer role)
-      { path: '/jobs/manage', label: 'Manage postings', icon: ClipboardDocumentCheckIcon, permission: 'manage:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
+      // Manage postings: visible to anyone with post:jobs (employer + alumni + admin)
+      { path: '/jobs/manage', label: 'Manage postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled' },
       { path: '/jobs/applicants', label: 'Applicants', icon: UsersIcon, permission: 'manage:jobs', testId: 'nav-applicants', flag: 'jobs_enabled', employerOnly: true },
       { path: '/jobs/offers', label: 'Offers', icon: DocumentCheckIcon, permission: 'manage:jobs', testId: 'nav-offers', flag: 'jobs_enabled', employerOnly: true },
       { path: '/jobs/drafts', label: 'Saved drafts', icon: DocumentTextIcon, permission: 'post:jobs', testId: 'nav-drafts', flag: 'jobs_enabled', employerOnly: true },
@@ -255,6 +256,7 @@ export const NAV_GROUPS = [
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:all', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/messaging', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },

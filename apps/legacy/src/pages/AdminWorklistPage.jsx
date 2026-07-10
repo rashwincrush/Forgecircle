@@ -84,6 +84,23 @@ export default function AdminWorklistPage() {
       (data || []).forEach((row) => {
         counts[row.category] = (counts[row.category] || 0) + row.item_count;
       });
+
+      // Fallback: if digest queue is empty, do live count queries so admin
+      // never sees a false "0 pending" state when items are actually awaiting review
+      const hasAnyDigest = Object.keys(counts).length > 0;
+      if (!hasAnyDigest) {
+        const [profileCount, jobCount, eventCount, mentorCount] = await Promise.all([
+          supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+          supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+          supabase.from('events').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+          supabase.from('mentors').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+        ]);
+        if (profileCount.count > 0) counts.profile_approval = profileCount.count;
+        if (jobCount.count > 0) counts.job_approval = jobCount.count;
+        if (eventCount.count > 0) counts.event_approval = eventCount.count;
+        if (mentorCount.count > 0) counts.mentor_approval = mentorCount.count;
+      }
+
       setDigestCounts(counts);
     } catch (err) {
       // Error fetching digest counts — silently fail to avoid console noise
@@ -93,8 +110,8 @@ export default function AdminWorklistPage() {
   const fetchPendingApprovals = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch pending profiles
-      const [profileRes, jobRes, eventRes, mentorRes] = await Promise.all([
+      // Fetch pending profiles, jobs, events, mentors, and groups
+      const [profileRes, jobRes, eventRes, mentorRes, groupRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, full_name, email, role, approval_status, created_at')
@@ -115,8 +132,13 @@ export default function AdminWorklistPage() {
           .limit(50),
         supabase
           .from('mentors')
-          .select('id, user_id, status, created_at')
+          .select('id, user_id, status, created_at, profiles!mentors_user_id_fkey(full_name, email)')
           .eq('status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from('groups')
+          .select('id, name, approval_status, is_approved, is_archived, is_rejected, created_at, created_by')
           .order('created_at', { ascending: false })
           .limit(50),
       ]);
@@ -160,12 +182,28 @@ export default function AdminWorklistPage() {
         items.push({
           id: m.id,
           type: 'mentor_approval',
-          title: 'Mentor Application',
-          subtitle: `User: ${m.user_id}`,
+          title: m.profiles?.full_name || 'Mentor Application',
+          subtitle: m.profiles?.email ? `Email: ${m.profiles.email}` : `User: ${m.user_id}`,
           created_at: m.created_at,
           category: 'mentor_approval',
         })
       );
+
+      // Only include groups that are pending (not approved, not rejected, not archived)
+      (groupRes.data || []).forEach((g) => {
+        const isPending = !g.is_approved && !g.is_archived && !g.is_rejected &&
+          (g.approval_status === 'pending' || (!g.approval_status && !g.is_approved));
+        if (isPending) {
+          items.push({
+            id: g.id,
+            type: 'group_approval',
+            title: g.name || 'Untitled Group',
+            subtitle: 'Group awaiting approval',
+            created_at: g.created_at,
+            category: 'group_approval',
+          });
+        }
+      });
 
       items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       setPendingItems(items);
@@ -252,9 +290,17 @@ export default function AdminWorklistPage() {
       if (byCategory.mentor_approval?.length) {
         promises.push(
           supabase
-            .from('mentor_profiles')
+            .from('mentors')
             .update({ status: 'approved', updated_at: new Date().toISOString() })
             .in('id', byCategory.mentor_approval)
+        );
+      }
+      if (byCategory.group_approval?.length) {
+        promises.push(
+          supabase
+            .from('groups')
+            .update({ is_approved: true, approval_status: 'approved', updated_at: new Date().toISOString() })
+            .in('id', byCategory.group_approval)
         );
       }
 

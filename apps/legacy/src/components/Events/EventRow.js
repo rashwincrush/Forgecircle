@@ -109,7 +109,7 @@ const EventRow = ({
 
   // Derived data
   const statusColor = getStatusColor(statusLabel);
-  const approvalProps = isAdmin ? getApprovalChipProps(event.approval_status, event.is_published) : null;
+  const approvalProps = (isAdmin || event.is_organizer) ? getApprovalChipProps(event.approval_status, event.is_published) : null;
 
   // Format date/time in IST
   const istZone = 'Asia/Kolkata';
@@ -198,7 +198,7 @@ const EventRow = ({
                 size="small"
                 sx={{ fontSize: '0.7rem', borderColor: 'grey.300', color: 'text.secondary', height: 22 }}
               />
-              {isAdmin && approvalProps && (
+              {approvalProps && (
                 <Chip
                   label={approvalProps.label}
                   color={approvalProps.color}

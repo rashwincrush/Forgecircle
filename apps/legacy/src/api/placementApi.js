@@ -510,13 +510,24 @@ export async function withdrawPlacementApplication(applicationId) {
 // ---------------------------------------------------------------------------
 
 export async function fetchMySharedLeads(profileId) {
+  // Fetch alumni-shared jobs with their referral outcome status
   const { data, error } = await supabase
     .from('jobs')
-    .select('id, title, company_name, approval_status, placement_drive_id, created_at')
+    .select(`
+      id, title, company_name, approval_status, placement_drive_id, created_at,
+      alumni_referrals!left(outcome_status)
+    `)
     .eq('shared_by_profile_id', profileId)
     .eq('job_origin', 'alumni_shared')
     .order('created_at', { ascending: false });
-  return { data: data || [], error };
+  // Flatten outcome_status from the joined alumni_referrals array
+  const flattened = (data || []).map((lead) => ({
+    ...lead,
+    outcome_status: Array.isArray(lead.alumni_referrals) && lead.alumni_referrals.length > 0
+      ? lead.alumni_referrals[0].outcome_status
+      : null,
+  }));
+  return { data: flattened, error };
 }
 
 export async function fetchMyReferralImpact(profileId) {

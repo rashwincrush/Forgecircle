@@ -32,8 +32,8 @@ const ContentApproval = () => {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [viewMode, setViewMode] = useState('list');
   const [groupsPage, setGroupsPage] = useState(1);
-  /* eslint-disable-next-line no-unused-vars */
-  const [hasMoreGroups, setHasMoreGroups] = useState(false); // TODO: wire up Load More button
+  const [hasMoreGroups, setHasMoreGroups] = useState(false);
+  const [loadingMoreGroups, setLoadingMoreGroups] = useState(false);
   const GROUPS_PAGE_SIZE = 50;
 
   // Deep-link support: read ?type= and ?status= from URL on mount
@@ -105,10 +105,10 @@ const ContentApproval = () => {
   // Reset groups pagination when status filter changes
   useEffect(() => { setGroupsPage(1); setHasMoreGroups(false); }, [statusFilter]);
 
-  /* eslint-disable-next-line no-unused-vars */
   const loadMoreGroups = useCallback(async () => {
     const nextPage = groupsPage + 1;
     const offset = (nextPage - 1) * GROUPS_PAGE_SIZE;
+    setLoadingMoreGroups(true);
     try {
       let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
       if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
@@ -125,6 +125,8 @@ const ContentApproval = () => {
     } catch (err) {
       logger.error('ContentApproval loadMoreGroups error:', err);
       toast.error('Failed to load more groups');
+    } finally {
+      setLoadingMoreGroups(false);
     }
   }, [groupsPage, statusFilter]);
 
@@ -427,6 +429,23 @@ const ContentApproval = () => {
           <ul className="divide-y divide-gray-200">
             {filteredContent.map(renderListItem)}
           </ul>
+        </div>
+      )}
+
+      {/* Load More Groups button — only visible when groups filter is active and more groups exist */}
+      {hasMoreGroups && (filter === 'all' || filter === 'group') && (
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={loadMoreGroups}
+            disabled={loadingMoreGroups}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
+          >
+            {loadingMoreGroups ? (
+              <><ArrowPathIcon className="w-4 h-4 animate-spin" /> Loading more…</>
+            ) : (
+              <><ListBulletIcon className="w-4 h-4" /> Load more groups</>
+            )}
+          </button>
         </div>
       )}
 
