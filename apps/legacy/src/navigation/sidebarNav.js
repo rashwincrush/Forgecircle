@@ -12,6 +12,13 @@
  * - Icons are Heroicons components (kept as references; consumers render them).
  * - Routes MUST already exist in App.js. Do not invent routes here.
  *
+ * IA Principle (FC-UI-04):
+ * - Sidebar = module-level navigation only.
+ * - Sub-features that are tabs/query-params in the body are NOT listed in the sidebar.
+ * - Single-item groups render as direct links (no expand/collapse).
+ * - Multi-item groups (3+ genuine sub-modules) render as expandable accordions.
+ * - Actions (Post Job, Invite) are header CTA buttons, not sidebar items.
+ *
  * Security note: This config is UX only. Route guards (ProtectedRoute, AdminGate,
  * FeatureGate) and RLS remain the source of truth for authorization. Hiding a nav
  * item here does NOT block the route.
@@ -36,11 +43,9 @@ import {
   RocketLaunchIcon,
   BuildingOffice2Icon,
   UserPlusIcon,
-  PlusIcon,
   BellIcon,
   UserCircleIcon,
   LifebuoyIcon,
-  LockClosedIcon,
   DocumentTextIcon,
   EnvelopeIcon,
   CurrencyDollarIcon,
@@ -68,6 +73,7 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {boolean} [superAdminOnly]
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
+ * @property {boolean} [employerHidden]
  */
 
 /**
@@ -79,59 +85,57 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {boolean} [adminOnly]
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
+ * @property {boolean} [employerHidden]
  */
 
 /** @type {NavGroup[]} */
 export const NAV_GROUPS = [
+  // ─── HOME (1 item → direct link) ───
   {
     id: 'home',
     label: 'Home',
     icon: HomeIcon,
     items: [
       { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard', flag: null },
-      // Employer-specific: Priority actions (quick access to pending items)
-      { path: '/jobs/applicants', label: 'Review applicants', icon: ExclamationTriangleIcon, permission: 'view:job_applications', testId: 'nav-priority-actions', flag: null, employerOnly: true },
-      { path: '/directory', label: 'Recent Activity', icon: ChartBarIcon, permission: 'access:dashboard', testId: 'nav-recent-activity', flag: null, employerHidden: true },
     ],
   },
+
+  // ─── DIRECTORY (1 item → direct link; body has tabs for Bookmarks/Connections) ───
   {
     id: 'directory',
-    label: 'Alumni Directory',
+    label: 'Directory',
     icon: UsersIcon,
     employerHidden: true,
     items: [
-      { path: '/directory', label: 'People search', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
-      { path: '/directory?view=bookmarks', label: 'Bookmarks', icon: BookmarkIcon, permission: 'view:alumni_directory', testId: 'nav-bookmarks', flag: 'directory_enabled' },
-      { path: '/directory?view=connections', label: 'Connections', icon: UserGroupIcon, permission: 'view:alumni_directory', testId: 'nav-connections', flag: 'directory_enabled' },
+      { path: '/directory', label: 'People Search', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
     ],
   },
+
+  // ─── OPPORTUNITIES (1 item per role → direct link; body has tabs for Applications/Alerts/Postings) ───
   {
     id: 'opportunities',
     label: 'Opportunities',
     icon: BriefcaseIcon,
     items: [
+      // Job seekers: browse jobs
       { path: '/jobs', label: 'Jobs', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled', employerHidden: true },
-      { path: '/my-applications', label: 'Applications', icon: DocumentCheckIcon, permission: 'view:jobs', testId: 'nav-applications', flag: 'jobs_enabled', employerHidden: true },
-      { path: '/jobs/alerts', label: 'Job Alerts', icon: BellIcon, permission: 'view:jobs', testId: 'nav-job-alerts', flag: 'jobs_enabled', employerHidden: true },
-      { path: '/jobs/post', label: 'Post job', icon: PlusIcon, permission: 'post:jobs', testId: 'nav-post-job', flag: 'jobs_enabled' },
-      // Employer-specific items (only visible to employer role)
-      // Manage postings: visible to anyone with post:jobs (employer + alumni + admin)
-      { path: '/jobs/manage', label: 'Manage postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled' },
-      { path: '/jobs/applicants', label: 'Applicants', icon: UsersIcon, permission: 'manage:jobs', testId: 'nav-applicants', flag: 'jobs_enabled', employerOnly: true },
-      { path: '/jobs/offers', label: 'Offers', icon: DocumentCheckIcon, permission: 'manage:jobs', testId: 'nav-offers', flag: 'jobs_enabled', employerOnly: true },
-      { path: '/jobs/drafts', label: 'Saved drafts', icon: DocumentTextIcon, permission: 'post:jobs', testId: 'nav-drafts', flag: 'jobs_enabled', employerOnly: true },
+      // Employers: manage postings (single entry point, body has tabs for Drafts/Offers/Applicants)
+      { path: '/jobs/manage', label: 'My Postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
     ],
   },
+
+  // ─── COMPANY (1 item → direct link; body has tabs for Details/Hiring Team) ───
   {
     id: 'employer-company',
-    label: 'Company Profile',
+    label: 'Company',
     icon: BuildingOffice2Icon,
     employerOnly: true,
     items: [
-      { path: '/company', label: 'Company details', icon: BuildingOffice2Icon, permission: 'manage:company_profile', testId: 'nav-company-details', flag: null, employerOnly: true },
-      { path: '/company/team', label: 'Hiring team', icon: UserGroupIcon, permission: 'manage:company_profile', testId: 'nav-company-team', flag: null, employerOnly: true },
+      { path: '/company', label: 'Company Profile', icon: BuildingOffice2Icon, permission: 'manage:company_profile', testId: 'nav-company-details', flag: null, employerOnly: true },
     ],
   },
+
+  // ─── PLACEMENT (4 items → expandable; genuine sub-modules for placement staff) ───
   {
     id: 'placement',
     label: 'Placement',
@@ -145,62 +149,40 @@ export const NAV_GROUPS = [
       { path: '/admin/placement-referrals', label: 'Referrals', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
     ],
   },
+
+  // ─── STUDENT PLACEMENT (1 item → direct link; body has tabs for Drives/Profile/Status) ───
   {
     id: 'student-placement',
-    label: 'My Placement',
+    label: 'Placement',
     icon: AcademicCapIcon,
     employerHidden: true,
     items: [
-      { path: '/placement/drives', label: 'Browse Drives', icon: RocketLaunchIcon, permission: 'access:profile_settings', testId: 'nav-student-drives', flag: 'placements_enabled' },
-      { path: '/placement/profile', label: 'Placement Profile', icon: UserCircleIcon, permission: 'access:profile_settings', testId: 'nav-student-placement-profile', flag: 'placements_enabled' },
-      { path: '/placement/status', label: 'Application Status', icon: DocumentCheckIcon, permission: 'access:profile_settings', testId: 'nav-student-placement-status', flag: 'placements_enabled' },
+      { path: '/placement/drives', label: 'Placement Hub', icon: RocketLaunchIcon, permission: 'access:profile_settings', testId: 'nav-student-drives', flag: 'placements_enabled' },
     ],
   },
+
+  // ─── MENTORSHIP (1 item → direct link; body has tabs for Find/Requests/Sessions/Settings) ───
   {
     id: 'mentorship',
     label: 'Mentorship',
     icon: AcademicCapIcon,
     employerHidden: true,
     items: [
-      { path: '/mentorship', label: 'Find mentor', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
-      { path: '/mentorship?view=requests', label: 'Requests', icon: ClipboardDocumentCheckIcon, permission: 'request:mentorship', testId: 'nav-mentorship-requests', flag: 'mentorship_enabled' },
-      { path: '/mentorship?view=sessions', label: 'Sessions', icon: CalendarIcon, permission: 'request:mentorship', testId: 'nav-mentorship-sessions', flag: 'mentorship_enabled' },
+      { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
     ],
   },
+
+  // ─── EVENTS (1 item → direct link; body has tabs for Discover/RSVP/Hosted) ───
   {
     id: 'events',
     label: 'Events',
     icon: CalendarIcon,
     items: [
-      { path: '/events', label: 'Discover', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
-      { path: '/events?view=rsvp', label: 'RSVP', icon: DocumentCheckIcon, permission: 'access:events', testId: 'nav-events-rsvp', flag: 'events_enabled' },
-      { path: '/events/hosted', label: 'My events', icon: RocketLaunchIcon, permission: 'access:events', testId: 'nav-events-hosted', flag: 'events_enabled', employerOnly: true },
+      { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
     ],
   },
-  {
-    // Employer-specific Admin Tools group — removed; Messaging is now standalone
-    id: 'employer-admin-tools',
-    label: 'Admin Tools',
-    icon: CogIcon,
-    employerOnly: true,
-    employerHidden: true, // Removed per employer sidebar redesign; Messaging is standalone
-    items: [
-      { path: '/messages', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-employer-messages', flag: 'messaging_enabled', employerOnly: true },
-      { path: '/notifications', label: 'Notifications', icon: BellIcon, permission: 'access:profile_settings', testId: 'nav-employer-notifications', flag: 'notifications_enabled', employerOnly: true },
-      { path: '/billing', label: 'Billing', icon: CurrencyDollarIcon, permission: 'access:profile_settings', testId: 'nav-employer-billing', flag: null, employerOnly: true },
-      { path: '/profile', label: 'Profile settings', icon: UserCircleIcon, permission: 'access:profile_settings', testId: 'nav-employer-profile-settings', flag: null, employerOnly: true },
-    ],
-  },
-  {
-    // Employer standalone Messaging module (leaf — single item, direct navigate)
-    id: 'employer-messaging',
-    label: 'Messaging',
-    icon: ChatBubbleLeftRightIcon,
-    employerOnly: true,
-    items: [
-      { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-employer-messages-standalone', flag: 'messaging_enabled', employerOnly: true },
-    ],
-  },
+
+  // ─── COMMUNITIES (3 items → expandable; genuine sub-modules) ───
   {
     id: 'communities',
     label: 'Communities',
@@ -208,37 +190,36 @@ export const NAV_GROUPS = [
     items: [
       { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
       { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
-      { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled', employerHidden: true },
+      { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
     ],
   },
+
+  // ─── ALUMNI GIVING (1 item → direct link; body has tabs for Browse/Contributions/Recurring/Leaderboard) ───
   {
     id: 'alumni-giving',
     label: 'Alumni Giving',
     icon: HeartIcon,
     employerHidden: true,
     items: [
-      { path: '/alumni-giving', label: 'Browse', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving', flag: 'alumni_giving_enabled' },
-      { path: '/alumni-giving/my-contributions', label: 'My Contributions', icon: CurrencyDollarIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving-contributions', flag: 'alumni_giving_enabled' },
-      { path: '/alumni-giving/recurring', label: 'Recurring', icon: ClipboardDocumentCheckIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving-recurring', flag: 'alumni_giving_enabled' },
-      { path: '/alumni-giving/leaderboard', label: 'Leaderboard', icon: ChartBarIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving-leaderboard', flag: 'alumni_giving_enabled' },
+      { path: '/alumni-giving', label: 'Giving', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving', flag: 'alumni_giving_enabled' },
     ],
   },
+
+  // ─── ACCOUNT (3 items → expandable; Profile has body tabs for Resume/Security/Privacy/NotifSettings) ───
   {
     id: 'account',
-    label: 'Account & Settings',
+    label: 'Account',
     icon: UserCircleIcon,
-    employerHidden: true,
     items: [
       { path: '/profile', label: 'My Profile', icon: UserCircleIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null },
-      { path: '/profile/resume', label: 'Resume & Job Prefs', icon: DocumentTextIcon, permission: 'access:profile_settings', testId: 'nav-profile-resume', flag: null, employerHidden: true },
-      { path: '/profile/security', label: 'Security & Privacy', icon: ShieldCheckIcon, permission: 'access:profile_settings', testId: 'nav-profile-security', flag: null },
-      { path: '/notifications', label: 'Notifications', icon: BellIcon, permission: 'access:profile_settings', testId: 'nav-notifications', flag: 'notifications_enabled' },
-      { path: '/settings/notifications', label: 'Notification Settings', icon: CogIcon, permission: 'access:profile_settings', testId: 'nav-notification-settings', flag: 'notifications_enabled' },
-      { path: '/privacy-center', label: 'Privacy Center', icon: LockClosedIcon, permission: 'access:profile_settings', testId: 'nav-privacy-center', flag: null },
       { path: '/help', label: 'Help Center', icon: LifebuoyIcon, permission: 'access:profile_settings', testId: 'nav-help', flag: null },
       { path: '/contact', label: 'Contact Us', icon: ChatBubbleLeftRightIcon, permission: 'access:profile_settings', testId: 'nav-contact', flag: null },
     ],
   },
+
+  // ─── ADMIN CONSOLE (expandable; 26 items for admin/super_admin) ───
+  // Phase 2 will group these into 6-8 hub pages with tabs.
+  // For now, kept as-is to avoid breaking admin workflows.
   {
     id: 'admin',
     label: 'Admin Console',

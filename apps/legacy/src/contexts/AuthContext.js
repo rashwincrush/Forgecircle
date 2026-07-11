@@ -186,6 +186,7 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [rejectionStatus, setRejectionStatus] = useState({ isRejected: false, reason: null });
   const [approvalFlags, setApprovalFlags] = useState(null);
+  const [devBypassActive, setDevBypassActive] = useState(false);
   // Use refs that survive hot reloads but also window.ALUMNI_AUTH for strict mode
   const initializedRef = useRef(window.ALUMNI_AUTH.initialized);
   const profileFetchedRef = useRef(window.ALUMNI_AUTH.profileFetched);
@@ -657,38 +658,59 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const getDevMockUser = () => ({
-    id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
-    email: 'dev.bypass@forgecircle.local',
-    aud: 'authenticated',
-    role: 'authenticated',
-    email_confirmed_at: new Date().toISOString(),
-    user_metadata: { role: 'super_admin', full_name: 'Dev Bypass' },
-    app_metadata: { provider: 'local-dev-bypass' },
-  });
+  const getDevMockUser = () => {
+    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin');
+    return {
+      id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
+      email: 'dev.bypass@forgecircle.local',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email_confirmed_at: new Date().toISOString(),
+      user_metadata: { role, full_name: `Dev ${role}` },
+      app_metadata: { provider: 'local-dev-bypass' },
+    };
+  };
 
-  const getDevMockProfile = () => ({
-    id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
-    email: 'dev.bypass@forgecircle.local',
-    role: 'super_admin',
-    first_name: 'Dev',
-    last_name: 'Bypass',
-    full_name: 'Dev Bypass',
-    company_name: 'ForgeCircle',
-    current_job_title: 'Developer',
-    graduation_year: 2020,
-    degree_program: 'B.Tech',
-    avatar_url: null,
-    approval_status: 'approved',
-    alumni_verification_status: 'approved',
-    is_approved: true,
-    is_active: true,
-    is_deleted: false,
-    is_profile_complete: true,
-    onboarding_completed_at: new Date().toISOString(),
-    onboarding_skipped: false,
-    is_admin: true,
-  });
+  const getDevMockProfile = () => {
+    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin');
+    const isAdminLike = role === 'admin' || role === 'super_admin';
+    return {
+      id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
+      email: 'dev.bypass@forgecircle.local',
+      role,
+      first_name: 'Dev',
+      last_name: role,
+      full_name: `Dev ${role}`,
+      company_name: role === 'employer' ? 'ForgeCircle Inc' : 'ForgeCircle',
+      current_job_title: role === 'employer' ? 'Hiring Manager' : 'Developer',
+      graduation_year: 2020,
+      degree_program: 'B.Tech',
+      avatar_url: null,
+      approval_status: 'approved',
+      alumni_verification_status: 'approved',
+      is_approved: true,
+      is_active: true,
+      is_deleted: false,
+      is_profile_complete: true,
+      onboarding_completed_at: new Date().toISOString(),
+      onboarding_skipped: false,
+      is_admin: isAdminLike,
+    };
+  };
+
+  // Dev-only: switch role without re-login. Updates localStorage + re-seeds mock state.
+  const switchDevRole = useCallback((nextRole) => {
+    if (!isDevBypassActive()) return;
+    localStorage.setItem('FC_DEV_BYPASS_ROLE', nextRole);
+    const mockUser = getDevMockUser();
+    const mockProfile = getDevMockProfile();
+    setSession({ user: mockUser, access_token: 'dev-bypass-token' });
+    setUser(mockUser);
+    setProfile(mockProfile);
+    setApprovalFlags({ approvalStatus: 'approved', isFullyApproved: true });
+    setRejectionStatus({ isRejected: false, reason: null });
+    setDevBypassActive(true);
+  }, []);
 
   // Initialize auth once and set up listener
   useEffect(() => {
@@ -699,6 +721,7 @@ export const AuthProvider = ({ children }) => {
       const mockProfile = getDevMockProfile();
       // Mark dev bypass globally so other effects skip Supabase calls
       window.ALUMNI_AUTH.devBypass = true;
+      setDevBypassActive(true);
       window.ALUMNI_AUTH.initialized = true;
       window.ALUMNI_AUTH.currentUserId = mockUser.id;
       window.ALUMNI_AUTH.profileFetched = mockUser.id;
@@ -1066,6 +1089,9 @@ export const AuthProvider = ({ children }) => {
     // Blocked user state
     isBlocked,
     blockedReason,
+    // Dev-only role switcher (no-op in production)
+    isDevBypass: devBypassActive,
+    switchDevRole,
   };
 
   return (

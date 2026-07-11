@@ -101,9 +101,9 @@ describe('filterNavGroups — role visibility', () => {
     expect(ids).toContain('communities');
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
-    // Alumni can post jobs (has post:jobs permission)
+    // Alumni can post jobs — but Post Job is now a header CTA, not a sidebar item (FC-UI-04)
     const paths = itemPaths(groups);
-    expect(paths).toContain('/jobs/post');
+    expect(paths).toContain('/jobs');
   });
 
   test('employer sees Opportunities (with Post job) and Events; NOT Directory, Groups, Mentorship, Placement, Admin', () => {
@@ -124,8 +124,8 @@ describe('filterNavGroups — role visibility', () => {
     expect(ids).not.toContain('mentorship'); // no request:mentorship perm
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
-    // Employer can post jobs
-    expect(paths).toContain('/jobs/post');
+    // Employer manages postings via sidebar; Post Job is a header CTA (FC-UI-04)
+    expect(paths).toContain('/jobs/manage');
     // Employer should NOT see /directory or /groups paths
     expect(paths).not.toContain('/directory');
   });
@@ -137,12 +137,13 @@ describe('filterNavGroups — role visibility', () => {
     expect(ids).toContain('placement');
     expect(ids).toContain('opportunities');
     expect(ids).not.toContain('admin'); // placement_officer is not admin
-    // Placement group should have the 3 placement items
+    // Placement group should have the 4 placement items
     const placementGroup = groups.find((g) => g.id === 'placement');
     expect(placementGroup.items.map((i) => i.path)).toEqual([
       '/admin/companies',
       '/admin/placement-drives',
       '/admin/outcomes',
+      '/admin/placement-referrals',
     ]);
   });
 
@@ -294,13 +295,11 @@ describe('findActiveGroupId — active parent expansion', () => {
     expect(findActiveGroupId(groups, '/jobs')).toBe('opportunities');
   });
 
-  test('returns home group id when on /directory (home group has /directory as Recent Activity, matches first)', () => {
-    // Note: /directory appears in both home (Recent Activity) and directory (People search).
-    // findActiveGroupId iterates groups in order, so home matches first. This matches
-    // the original Navigation.js behavior.
+  test('returns directory group id when on /directory (FC-UI-04: Recent Activity removed from Home)', () => {
+    // /directory is now only in the directory group (People Search)
     const ctx = makeCtx('alumni');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
-    expect(findActiveGroupId(groups, '/directory')).toBe('home');
+    expect(findActiveGroupId(groups, '/directory')).toBe('directory');
   });
 
   test('returns admin group id when on /admin/worklist', () => {

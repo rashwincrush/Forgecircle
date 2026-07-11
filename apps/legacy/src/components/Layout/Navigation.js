@@ -122,8 +122,30 @@ const Navigation = () => {
           <nav aria-label="Main navigation" data-testid="desktop-main-nav" className="app-v2-sidebar-nav">
             {visibleGroups.map((group) => {
               const GroupIcon = group.icon;
-              const isExpanded = expandedGroups[group.id] || group.id === activeGroupId;
               const isGroupActive = group.id === activeGroupId;
+
+              // ─── Single-item group: render as direct link (no expand/collapse) ───
+              if (group.items.length === 1) {
+                const item = group.items[0];
+                const Icon = item.icon;
+                const active = isActive(item.path);
+                return (
+                  <div key={group.id} className="app-v2-nav-group">
+                    <Link
+                      to={item.path}
+                      data-testid={item.testId}
+                      aria-current={active ? 'page' : undefined}
+                      className={`app-v2-nav-direct-link ${active ? 'active' : ''}`}
+                    >
+                      <Icon className="app-v2-nav-item-icon" />
+                      <span className="app-v2-nav-group-label">{group.label}</span>
+                    </Link>
+                  </div>
+                );
+              }
+
+              // ─── Multi-item group: render as expandable accordion ───
+              const isExpanded = expandedGroups[group.id] || group.id === activeGroupId;
 
               return (
                 <div key={group.id} className="app-v2-nav-group">
@@ -216,6 +238,29 @@ const Navigation = () => {
           <nav aria-label="Main navigation" data-testid="mobile-main-nav" className="flex-1 overflow-y-auto p-3">
             {visibleGroups.map((group) => {
               const GroupIcon = group.icon;
+
+              // ─── Single-item group: direct link ───
+              if (group.items.length === 1) {
+                const item = group.items[0];
+                const Icon = item.icon;
+                const active = isActive(item.path);
+                return (
+                  <div key={group.id} className="app-v2-nav-group">
+                    <Link
+                      to={item.path}
+                      data-testid={item.testId}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`app-v2-nav-direct-link ${active ? 'active' : ''}`}
+                    >
+                      <Icon className="app-v2-nav-item-icon" />
+                      <span className="app-v2-nav-group-label">{group.label}</span>
+                    </Link>
+                  </div>
+                );
+              }
+
+              // ─── Multi-item group: expandable accordion ───
               const isExpanded = expandedGroups[group.id] || group.id === activeGroupId;
               return (
                 <div key={group.id} className="app-v2-nav-group">

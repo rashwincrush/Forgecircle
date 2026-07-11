@@ -1394,6 +1394,45 @@
   padding: 1px 0 3px;
 }
 
+/* ─── Direct Link (single-item group — no expand/collapse) ─── */
+.app-v2-nav-direct-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--v2-radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--v2-transition), color var(--v2-transition);
+  user-select: none;
+  margin-bottom: 2px;
+}
+
+.app-v2-nav-direct-link:hover {
+  background: var(--v2-sidebar-hover);
+}
+
+.app-v2-nav-direct-link:hover .app-v2-nav-group-label {
+  color: var(--v2-text-primary);
+}
+
+.app-v2-nav-direct-link.active {
+  background: var(--v2-sidebar-active);
+}
+
+.app-v2-nav-direct-link.active .app-v2-nav-group-label {
+  color: var(--v2-teal-light);
+}
+
+.app-v2-nav-direct-link .app-v2-nav-item-icon {
+  opacity: 0.7;
+}
+
+.app-v2-nav-direct-link:hover .app-v2-nav-item-icon,
+.app-v2-nav-direct-link.active .app-v2-nav-item-icon {
+  opacity: 1;
+}
+
 .app-v2-nav-item {
   display: flex;
   align-items: center;
@@ -1833,4 +1872,108 @@
 .app-v2-sidebar.collapsed .app-v2-sidebar-header {
   padding: 18px 0 14px;
   justify-content: center;
+}
+
+/* ─── Dev Role Switcher (dev-only floating widget) ─── */
+.dev-role-switcher {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9999;
+  width: 220px;
+  background: #111b2e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+.dev-role-switcher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dev-role-switcher-header:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dev-role-switcher-title {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.dev-role-switcher-toggle {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.dev-role-switcher-current {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dev-role-switcher-current strong {
+  text-transform: capitalize;
+}
+
+.dev-role-switcher-buttons {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dev-role-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+}
+
+.dev-role-switcher-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+}
+
+.dev-role-switcher-btn.active {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.dev-role-switcher-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dev-role-switcher-hint {
+  padding: 6px 12px 8px;
+  font-size: 10px;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  line-height: 1.4;
 }

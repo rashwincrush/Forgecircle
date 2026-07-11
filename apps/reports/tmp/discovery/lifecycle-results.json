@@ -1,0 +1,132 @@
+[
+  {
+    "lifecycle": "job-posting-employer",
+    "role": "employer",
+    "email": "forgeash83@gmail.com",
+    "steps": [
+      {
+        "step": "navigate-post-job",
+        "status": "pass",
+        "detail": "Selection screen: quickLink=true, fullForm=true. Text excerpt: FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\nOPPORTUNITIES\nCOMPANY\nEVENTS\nCOMMUNITIES\n2\nACCOUNT\n3\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nPost a Job\nSelect a posting method\nHow",
+        "screenshot": "employer__job_posting_employer__navigate_post_job.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "select-full-form",
+        "status": "pass",
+        "detail": "Full form loaded with Job Title field",
+        "screenshot": "employer__job_posting_employer__select_full_form.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "fill-core-info",
+        "status": "pass",
+        "detail": "Filled title, company, location, job_type, deadline=2026-08-10 (actual=)",
+        "screenshot": "employer__job_posting_employer__fill_core_info.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "step2-job-content",
+        "status": "pass",
+        "detail": "Step 2 loaded with description field",
+        "screenshot": "employer__job_posting_employer__step2_job_content.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "step3-details-contact",
+        "status": "pass",
+        "detail": "Step 3 loaded with contact fields",
+        "screenshot": "employer__job_posting_employer__step3_details_contact.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "publish-job",
+        "status": "warning",
+        "detail": "Blocked: Please fix the highlighted errors. Errors: Application Deadline | Application Deadline | Application deadline is required.",
+        "screenshot": "employer__job_posting_employer__publish_job.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "verify-in-manage",
+        "status": "warning",
+        "detail": "Job not visible in Manage Postings. Text: FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\nOPPORTUNITIES\nCOMPANY\nEVENTS\nCOMMUNITIES\n2\nACCOUNT\n3\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nMy Job Postings\n\nManage the jobs you h",
+        "screenshot": "employer__job_posting_employer__verify_in_manage.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      }
+    ],
+    "overallStatus": "pass",
+    "summary": "5 pass, 0 fail, 0 blocked, 7 total"
+  },
+  {
+    "lifecycle": "job-application-student",
+    "role": "student",
+    "email": "forgeashtech@gmail.com",
+    "steps": [
+      {
+        "step": "browse-jobs",
+        "status": "pass",
+        "detail": "Jobs listing loaded with View details links",
+        "screenshot": "student__job_application_student__browse_jobs.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "view-job-details",
+        "status": "pass",
+        "detail": "Job details page loaded. URL: http://localhost:3000/jobs/1fbb29ca-dfaa-4e18-83ab-ef5971076f87",
+        "screenshot": "student__job_application_student__view_job_details.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "already-applied",
+        "status": "pass",
+        "detail": "Already applied to this job — Apply button correctly hidden",
+        "screenshot": "student__job_application_student__already_applied.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      },
+      {
+        "step": "view-my-applications",
+        "status": "pass",
+        "detail": "My Applications page loaded",
+        "screenshot": "student__job_application_student__view_my_applications.png",
+        "consoleErrors": [
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+          "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+        ],
+        "networkErrors": []
+      }
+    ],
+    "overallStatus": "pass",
+    "summary": "4 pass, 0 fail, 0 blocked, 4 total"
+  }
+]

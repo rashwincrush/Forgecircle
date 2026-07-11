@@ -1,0 +1,1349 @@
+{
+  "baseURL": "http://localhost:3000",
+  "generatedAt": "2026-07-11T17:52:48.047Z",
+  "results": [
+    {
+      "role": "super_admin",
+      "email": "ashwinproject2024@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAdmin Dashboard\n\nManage users, approvals, and platform activity\n\nUser Management\nContent Moderation\nCompanies\nPlacement Drives\nCustomize\nGood morning, Super!\n11:16 pm\n9\nAlumni\n4\nStudents\n0\nPending Users\n46\nPending Jobs\n0\nEvents\n9\nNew This Week\n✅\n\n9 new users this week!\n\nReview registrations →\n⚠️\n\n46 pending jobs need approval\n\nReview and approve →\n10 this week\n\nTotal Alumni\n\n11\n\nNeed review\n\nPending Users\n\n6\n\nActive Mentorships\n\n2\n\n46 pending approval\n\nJobs This Month\n\n294\n\nPending User Approvals\n\nReview and approve ne"
+        },
+        {
+          "path": "/admin/worklist",
+          "label": "Admin Worklist",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_worklist.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAdmin Worklist\n\nReview and approve pending items across all modules.\n\n1\n\nProfile Approvals\n\n1 pending\n\nJob Approvals\n\n0 pending\n\nEvent Approvals\n\n0 pending\n\nMentor Approvals\n\n0 pending\n\nGroup Approvals\n\n"
+        },
+        {
+          "path": "/admin/users",
+          "label": "Admin Users",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()"
+          ],
+          "screenshot": "super_admin__admin_users.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nUser Management\n\nOversee, manage, and moderate all users on the platform.\n\nSearch\nFilter by Role\nAll Roles\nAlumni\nEmployer\nAdmin & Super Admin\nFilter by Status\nAll Statuses\nApproved\nPending\nRejected\nDele"
+        },
+        {
+          "path": "/admin/analytics",
+          "label": "Admin Analytics",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()"
+          ],
+          "screenshot": "super_admin__admin_analytics.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAnalytics Dashboard\n\nMonitor platform performance and user engagement\n\nLast 7 days\nLast 30 days\nLast 3 months\nLast year\nExport Report\nRefresh\nOverview\nUsers\nEvents\nJobs\nMentorship\nNews\n\nTotal Alumni\n\n11\n"
+        },
+        {
+          "path": "/admin/invites",
+          "label": "Admin Invites",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to fetch invitations: {code: PGRST202, details: Searched for the function public.admin_list_invita…r, but no matches were found in the schema cache., hint: Perhaps you meant to call the function public.admin_resend_invitation, message: Could not find the function public.admin_list_invi…, p_offset, p_role, p_status) in the schema cache}"
+          ],
+          "screenshot": "super_admin__admin_invites.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nInvite Users\n\nSend role-specific invitations for placement officers, admins, and other privileged roles.\n\nNew Invitation\nAll\nPending\nAccepted\nRevoked\nExpired\n\nNo invitations found. Click \"New Invitation\""
+        },
+        {
+          "path": "/admin/activity-logs",
+          "label": "Admin Activity Logs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_activity_logs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nActivity Logs\n\nComplete audit trail of user actions across the platform\n\nFilters\nRefresh\nShowing 1–50 of 7,987 activities\nShow:\n25\n50\n100\n200\nER\nEmployer Reverse Test\nBrowsing\n\nOpened Messages page\n\n1d ago\nem2.test@forgecircle.in"
+        },
+        {
+          "path": "/admin/verify",
+          "label": "Admin Data Verification",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_data_verification.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAdmin: Data Verification\n\nRead-only checks for Jobs, Applications, and Companies\n\nRefresh\n200\nJobs (sample)\n9\nApplications (sample)\n37\nCompanies (sample)\nJobs: Issues\nJOB ID\tTITLE\tCREATED BY\tPOSTED BY\tCO"
+        },
+        {
+          "path": "/admin/data-tools",
+          "label": "Admin Data Tools",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_data_tools.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nData Tools\n\nValidate data integrity and find orphaned records\n\nRun Validation\nValidation History\nRefresh\n\nNo validation runs yet.\n\nClick \"Run Validation\" to check your data.\n\nQuick Actions\nValidate Profiles\n\nCheck user profile da"
+        },
+        {
+          "path": "/admin/csv",
+          "label": "Admin CSV Import/Export",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_csv_import_export.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nCSV Import & Export\nSHOW HISTORY\nEXPORT DATA\n1\nSelect File & Table\n2\nMap Columns\n3\nReview & Submit\nStep 1: Select a CSV file and target table\nDrop CSV file here\n\nor click to browse (max 5MB)\n\nTarget Table\n​\nTarget Table\n\nSelect t"
+        },
+        {
+          "path": "/admin/mentor-approvals",
+          "label": "Admin Mentor Approvals",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_mentor_approvals.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nBack to Admin Settings\nMentor Approvals\n\nReview mentor applications from alumni and admin staff.\n\n0 pending\n0 alumni\nAlumni\n0\nAdmin\n0\nOldest first\nNewest first\n\nShowing 0 alumni applications\n\nAll caught "
+        },
+        {
+          "path": "/admin/groups",
+          "label": "Admin Groups",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_groups.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nGroups/Chapters Administration\n\nManage all groups/chapters across the platform\n\nRefresh\n208\nTotal\n21\nApproved\n184\nPending\n0\nRejected\n3\nArchived\nAll Statuses\nApproved\nPending\nRejected\nArchived\nAll Privacy\nPublic\nPrivate\nShowing 20"
+        },
+        {
+          "path": "/admin/news",
+          "label": "Admin News",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_news.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAdmin\nNews\nNews Management\n\nCreate, approve, and manage institutional news\n\nExport\nCreate News\nArticles\nComments\nAll Statuses\nDraft\nPublished\nArchived\n\n0\n\nTotal\n\n0\n\nPublished\n\n0\n\nDraft\n\n0\n\nArchived\n\nNo n"
+        },
+        {
+          "path": "/admin/events/moderation",
+          "label": "Admin Event Moderation",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_event_moderation.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nEvent Moderation\n\nApprove or reject events submitted by users.\n\nNo pending events.\n\nWe use essential cookies to keep the platform secure and working. With your consent, we also use analytics cookies to improve your experience. Pr"
+        },
+        {
+          "path": "/admin/email-templates",
+          "label": "Admin Email Templates",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_email_templates.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nEmail Templates\n\nManage email templates for notifications and communications.\n\nNew Template\nAll Categories\nTransactional\nMarketing\nNotification\nSystem\nAll Status\nActive\nInactive\nTemplate Key\tSubject\tCate"
+        },
+        {
+          "path": "/admin/notifications",
+          "label": "Admin Notification Analytics",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_notification_analytics.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nNotification Analytics\n\nEnterprise analytics and export for notification delivery.\n\nLast 7 days\nLast 30 days\nLast 90 days\nLoad\nExport CSV\nClick Load to fetch notification analytics.\n\nWe use essential coo"
+        },
+        {
+          "path": "/admin/messaging",
+          "label": "Admin Messaging",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_messaging.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nMessaging Moderation\n\nReview, investigate and resolve reported messages\n\n0\nOpen\n0\nUnder Review\n0\nResolved\n0\nDismissed\nAll Statuses\nOpen\nUnder Review\nResolved\nDismissed\nExport\nNo reports found\n\nNo messages have been reported yet. "
+        },
+        {
+          "path": "/admin/payments",
+          "label": "Admin Payments",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_payments.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nEvent Payment Verification\n\nReview and verify payment proofs submitted by attendees.\n\nContribution verification is now managed in Alumni Giving\n\nLegacy event payment records remain available for compatib"
+        },
+        {
+          "path": "/admin/campaigns",
+          "label": "Admin Campaigns",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_campaigns.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nCampaign Review Queue\n\nReview and manage group campaigns.\n\nCampaign contributions are now managed in Alumni Giving\n\nCampaign review and approval remain here. Contribution verification is handled in the Alumni Giving queue.\n\nGo to"
+        },
+        {
+          "path": "/admin/alumni-giving",
+          "label": "Admin Alumni Giving",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_alumni_giving.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nGiving & Contributions — Admin\n\nManage giving items, links, and verify contributions.\n\nCompliance Notice\n\nContributions are institution/community records inside ForgeCircle. Tax benefit, 80G, FCRA, foreign contribution, and offic"
+        },
+        {
+          "path": "/admin/insights",
+          "label": "Admin Insights",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_insights.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nInstitutional Insights\nGood morning, Super!\n11:17 pm\n9\nAlumni\n4\nStudents\n0\nPending Users\n46\nPending Jobs\n0\nEvents\n9\nNew This Week\n✅\n\n9 new users this week!\n\nReview registrations →\n⚠️\n\n46 pending jobs need approval\n\nReview and app"
+        },
+        {
+          "path": "/admin/settings",
+          "label": "Admin Settings",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()"
+          ],
+          "screenshot": "super_admin__admin_settings.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nAdmin Settings\n\nManage users, content, security and system configuration.\n\nUsers\nContent\nNews\nEmail\nMentors\nSystem\nSecurity\nApp Settings\nSuper Admin\nReports\nSettings\n/\nUsers\nUser Management\n\nOversee, manage, and moderate all user"
+        },
+        {
+          "path": "/admin/breach",
+          "label": "Admin Breach Report",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_breach_report.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nPrivacy Incident & Breach Workflow\n\nGDPR Article 33-34 / DPDP Section 8(6) — Breach notification management\n\nLog Incident\nOpen\n\n0\n\nInvestigating\n\n0\n\nResolved\n\n0\n\nAffected Users\n\n0\n\nNo privacy incidents recorded.\n\nGDPR Article 33:"
+        },
+        {
+          "path": "/admin/support",
+          "label": "Admin Bugs & Issues",
+          "status": "access_denied",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__admin_bugs___issues.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nBugs & Issues\nFeedback Reports\nSuper Admin\nFeature Coverage\nPackages\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nBugs & Issues Tracker\n16 waiting\nRefresh\nAll statuses\nOpen\nIn Progress\nWaiting on User\nResolved\nClosed\nSpam\nAll severities\nLow\nMedium\nHigh\nCritical\n25 / page\n50 / page\n100 / page\nTICKET\tSUBJECT\tSTATUS\tSE"
+        },
+        {
+          "path": "/jobs",
+          "label": "Jobs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__jobs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nJobs\nApplications\nJob Alerts\nPost job\nManage postings\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nFind Your Next Opportunity\n\nShowing 12 of 294 jobs\n\nMy Job Alerts\nPost a Job\nFilters\nSort by Newest\nSort by Oldest\nDeadline (Soonest)\nDeadline (Latest)\nTitle (A-Z)\nTitle (Z-A)\nE2\nE2E Boundary Drive Job 1782584922413-zk2y27\nE2E Boundary Co 1782584\nQuick link\nLive\nPause listing\n\nE2E boundary drive job description\n\nExternal listing. You will be redirected to the employer's site to apply.\n\nBangalore\nFull-Time\nEntry\nDeadline: 04 Jul 2026\n\nNo specific skills listed\n\n \nVie"
+        },
+        {
+          "path": "/events",
+          "label": "Events",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__events.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nDiscover\nRSVP\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nEvents\n\nCreate, review, and manage institutional events.\n\nCREATE EVENT\nPRIORITY\nEvent image to be uploaded\nPriority\nClosed\nJun 25, 2026\nAlumni Networking Night – Bangalore\nEvent image to be uploaded\nPriority\nClosed\nJun 27, 2026\nCareer Advancement Workshop\n​\n​\nCategory\nAll categories\nCategory\nSort By\nUpcoming\nSort By\nNo upcoming events\n\nThere are no events scheduled at this time. Check back later or explore past events.\n\nExplore Events\nCREATE EVENT\n\nWe use essential cookies to keep the platform secure and "
+        },
+        {
+          "path": "/directory",
+          "label": "Directory",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryMetricCards \n    at DirectoryMetricCards (http://localhost:3000/src/components/Directory/DirectoryMetricCards.jsx:19:33)\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:33:23)\n    a",
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryFilterPanel \n    at DirectoryFilterPanel (http://localhost:3000/src/components/Directory/DirectoryFilterPanel.jsx:22:3)\n    at div\n    at aside\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Direct",
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryGrid \n    at DirectoryGrid (http://localhost:3000/src/components/Directory/DirectoryGrid.jsx:24:26)\n    at section\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:33:23)\n",
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__directory.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\n\nALUMNI NETWORK\n\nAlumni Directory\n\nSearch alumni, mentors, and professional connections across batches, roles, and locations.\n\nPremium cards\nFull page\nBackend-backed states\nPEOPLE SHOWN\n17\nMatching filters\nCONNECTIONS\n1\nCan message\nPENDING\n2\nRequests waiting\nCARD FIELDS\n4\nDegree, dept, role, company\nFilters\nMentors only\nBatch Year\n2020\n2019\n2018\n2017\n2016\n2015\nLocation\nBengaluru, Karnataka\nChennai, India\nChennai, Tamil Nadu\nMumbai, India\nMumbai, Maharashtra\nDepartment\nEngineering\nDegree\nBTECH\n\n17 alumni shown\n\nGrid\nLis"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "super_admin__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nProfile Settings\nSuper Admin\n\nCardiovascular Technology\n\nApproved\nMy View\nPublic View\nPassword Configuration\nEdit Profile\nAbout\n\nTesting my Bio!\n\nProfessional Information\n\nCVO\n\nForgeAsh\n\nB.Sc. (Hons)\n\nCardiovascular Technology\n\nYear of completion 2010\n\nContact Information\n\nashwinproject2024@gmail.com\nChennai, India\nTelegram not connected\nConnect\nMy Resumes\n\nClick to upload a new resume\n\nPDF or Word documents, max 3MB\n\nNo re"
+        },
+        {
+          "path": "/notifications",
+          "label": "Notifications",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Error fetching connection requests: {code: PGRST201, details: Array(2), hint: Try changing 'profiles' to one of the following: '…nd the desired relationship in the 'details' key., message: Could not embed because more than one relationship was found for 'connections' and 'profiles'}",
+            "[error] Error fetching connection requests: {code: PGRST201, details: Array(2), hint: Try changing 'profiles' to one of the following: '…nd the desired relationship in the 'details' key., message: Could not embed because more than one relationship was found for 'connections' and 'profiles'}"
+          ],
+          "screenshot": "super_admin__notifications.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\n\nUpdates\n\nNotifications\n\nStay on top of drive activity, applications, and account updates.\n\nMark all as read\n\nTotal\n\n12\n\nUnread\n\n12\n\nConnection Requests\n\nNo pending connection requests\n\nAll Notifications\n12 unread\nAll\nUnread\nRead\nNew group pending approval\nJul 03, 2026\n\nNew group \"Test Group 2\" is pending approval.\n\nJob posted\nJun 27, 2026\n\nTEest job drive in 27th June has been created and is pending review.\n\nNew group pend"
+        },
+        {
+          "path": "/messages",
+          "label": "Messages",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Error fetching threads: {code: PGRST205, details: null, hint: Perhaps you meant the table 'public.dm_threads', message: Could not find the table 'public.v_my_dm_threads' in the schema cache}"
+          ],
+          "screenshot": "super_admin__messages.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nGroups\nNews\nMessages\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n26\nSELECTED ROLE\nSuper Admin\nLogout\nInvite\n241\nSuper Admin\nSUPER ADMIN\nError\n\nFailed to load conversations\n\nRetry\n\nWe use essential cookies to keep the platform secure and working. With your consent, we also use analytics cookies to improve your experience. Privacy Policy\n\nDecline\nAccept All\nFailed to load conversations\nFailed to load conversations"
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "email": "rashwin.kumar0120@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nAdmin Dashboard\n\nManage users, approvals, and platform activity\n\nUser Management\nContent Moderation\nCompanies\nPlacement Drives\nCustomize\nGood morning, Admin!\n11:17 pm\n9\nAlumni\n4\nStudents\n0\nPending Users\n46\nPending Jobs\n0\nEvents\n9\nNew This Week\n✅\n\n9 new users this week!\n\nReview registrations →\n⚠️\n\n46 pending jobs need approval\n\nReview and approve →\n10 this week\n\nTotal Alumni\n\n11\n\nNeed review\n\nPending Users\n\n6\n\nActive Mentorships\n\n2\n\n46 pending approval\n\nJobs This Month\n\n294\n\nPending User Approvals\n\nReview and approv"
+        },
+        {
+          "path": "/admin/worklist",
+          "label": "Admin Worklist",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__admin_worklist.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nAdmin Worklist\n\nReview and approve pending items across all modules.\n\n1\n\nProfile Approvals\n\n1 pending\n\nJob Approvals\n\n0 pending\n\nEvent Approvals\n\n0 pending\n\nMentor Approvals\n\n0 pending\n\nGroup Approvals\n\n0 pending\n\nContent Flagged\n\n0 pending\n\nAll Categories\nProfile App"
+        },
+        {
+          "path": "/admin/users",
+          "label": "Admin Users",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()"
+          ],
+          "screenshot": "admin__admin_users.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nUser Management\n\nOversee, manage, and moderate all users on the platform.\n\nSearch\nFilter by Role\nAll Roles\nAlumni\nEmployer\nAdmin & Super Admin\nFilter by Status\nAll Statuses\nApproved\nPending\nRejected\nDeleted\nMentor Status\nMentor: All\nMentor: Not set\nMentor: Pending\nMentor: Approved\nMentor: Reje"
+        },
+        {
+          "path": "/admin/analytics",
+          "label": "Admin Analytics",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()"
+          ],
+          "screenshot": "admin__admin_analytics.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nAnalytics Dashboard\n\nMonitor platform performance and user engagement\n\nLast 7 days\nLast 30 days\nLast 3 months\nLast year\nExport Report\nRefresh\nOverview\nUsers\nEvents\nJobs\nMentorship\nNews\n\nTotal Alumni\n\n11\n\nActive Users\n\n0\n\nEvents Published\n\n0\n\nJob Postings\n\n20\n\nUser Engagement\nApr 13\nLogins:\nVie"
+        },
+        {
+          "path": "/admin/invites",
+          "label": "Admin Invites",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()"
+          ],
+          "screenshot": "admin__admin_invites.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nInvite Users\n\nSend role-specific invitations for placement officers, admins, and other privileged roles.\n\nNew Invitation\nAll\nPending\nAccepted\nRevoked\nExpired\nLoading invitations...\n\nWe use essential cookies to keep the platform secure and working. With your consent, w"
+        },
+        {
+          "path": "/admin/verify",
+          "label": "Admin Data Verification",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__admin_data_verification.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nAdmin: Data Verification\n\nRead-only checks for Jobs, Applications, and Companies\n\nRefresh\n200\nJobs (sample)\n9\nApplications (sample)\n37\nCompanies (sample)\nJobs: Issues\nJOB ID\tTITLE\tCREATED BY\tPOSTED BY\tCOMPANY\tCOMPANY OWNER\tACTIVE\tAPPROVED\tDEADLINE\tURL FIELDS\tMISSING C"
+        },
+        {
+          "path": "/admin/mentor-approvals",
+          "label": "Admin Mentor Approvals",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__admin_mentor_approvals.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nBack to Admin Settings\nMentor Approvals\n\nReview mentor applications from alumni and admin staff.\n\n0 pending\n0 alumni\nAlumni\n0\nAdmin\n0\nOldest first\nNewest first\n\nShowing 0 alumni applications\n\nAll caught up!\n\nNo pending alumni mentor applications. Applications are typically reviewed within 24-4"
+        },
+        {
+          "path": "/admin/events/moderation",
+          "label": "Admin Event Moderation",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__admin_event_moderation.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nWorklist\nAnalytics\nUsers\nInvite Users\nActivity Logs\nData Verification\nData Tools\nCSV Import/Export\nMentor Approvals\nGroups\nNews\nEvent Moderation\nEmail Templates\nNotification Analytics\nMessaging\nPayments\nCampaigns\nGiving\nInsights\nSettings\nBreach Report\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nEvent Moderation\n\nApprove or reject events submitted by users.\n\nNo pending events.\n\nWe use essential cookies to keep the platform secure and working. With your consent, we also use analytics cookies to improve your experience. Privacy Policy\n\nDecline\nAccept All"
+        },
+        {
+          "path": "/admin/support",
+          "label": "Admin Bugs & Issues",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__admin_bugs___issues.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nAdmin Dashboard\n\nManage users, approvals, and platform activity\n\nUser Management\nContent Moderation\nCompanies\nPlacement Drives\nCustomize\nGood morning, Admin!\n11:18 pm\n9\nAlumni\n4\nStudents\n0\nPending Users\n46\nPending Jobs\n0\nEvents\n9\nNew This Week\n✅\n\n9 new users this week!\n\nReview registrations →\n⚠️\n\n46 pending jobs need approval\n\nReview and approve →\n10 this week\n\nTotal Alumni\n\n11\n\nNeed review\n\nPending Users\n\n6\n\nActive Mentorships\n\n2\n\n46 pending approval\n\nJobs This Month\n\n294\n\nPending User Approvals\n\nReview and approv"
+        },
+        {
+          "path": "/jobs",
+          "label": "Jobs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__jobs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nJobs\nApplications\nJob Alerts\nPost job\nManage postings\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nFind Your Next Opportunity\n\nShowing 12 of 294 jobs\n\nMy Job Alerts\nPost a Job\nFilters\nSort by Newest\nSort by Oldest\nDeadline (Soonest)\nDeadline (Latest)\nTitle (A-Z)\nTitle (Z-A)\nE2\nE2E Boundary Drive Job 1782584922413-zk2y27\nE2E Boundary Co 1782584\nQuick link\nLive\nPause listing\n\nE2E boundary drive job description\n\nExternal listing. You will be redirected to the employer's site to apply.\n\nBangalore\nFull-Time\nEntry\nDeadline: 04 Jul 2026\n\nNo specific skills listed\n\n \nView detailsApply Externa"
+        },
+        {
+          "path": "/jobs/post",
+          "label": "Post Job",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__post_job.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nJobs\nApplications\nJob Alerts\nPost job\nManage postings\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nPost a Job\nSelect a posting method\nHow would you like to post your job?\n1\nQuick Link Post\n\nSimply provide a job title and link to an external application page\n\n⏱️\nTakes less than a minute\n\n2\nComplete Job Form\n\nCreate a detailed job posting with full information and employer details\n\n📝\nComprehensive and professional\n\nWe use essential cookies to keep the platform secure and working. With your consent, we also use analytics cookies to improve your experience. Privacy Policy\n\nDecline\nAccept"
+        },
+        {
+          "path": "/events",
+          "label": "Events",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__events.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nDiscover\nRSVP\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nEvents\n\nCreate, review, and manage institutional events.\n\nCREATE EVENT\nPRIORITY\nEvent image to be uploaded\nPriority\nClosed\nJun 25, 2026\nAlumni Networking Night – Bangalore\nEvent image to be uploaded\nPriority\nClosed\nJun 27, 2026\nCareer Advancement Workshop\n​\n​\nCategory\nAll categories\nCategory\nSort By\nUpcoming\nSort By\nNo upcoming events\n\nThere are no events scheduled at this time. Check back later or explore past events.\n\nExplore Events\nCREATE EVENT\n\nWe use essential cookies to keep the platform secure and working. With your con"
+        },
+        {
+          "path": "/directory",
+          "label": "Directory",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryMetricCards \n    at DirectoryMetricCards (http://localhost:3000/src/components/Directory/DirectoryMetricCards.jsx:19:33)\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:33:23)\n    a",
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryFilterPanel \n    at DirectoryFilterPanel (http://localhost:3000/src/components/Directory/DirectoryFilterPanel.jsx:22:3)\n    at div\n    at aside\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Direct",
+            "[error] Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryGrid \n    at DirectoryGrid (http://localhost:3000/src/components/Directory/DirectoryGrid.jsx:24:26)\n    at section\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:33:23)\n"
+          ],
+          "screenshot": "admin__directory.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\n\nALUMNI NETWORK\n\nAlumni Directory\n\nSearch alumni, mentors, and professional connections across batches, roles, and locations.\n\nPremium cards\nFull page\nBackend-backed states\nPEOPLE SHOWN\n18\nMatching filters\nCONNECTIONS\n1\nCan message\nPENDING\n0\nRequests waiting\nCARD FIELDS\n4\nDegree, dept, role, company\nFilters\nMentors only\nBatch Year\n2020\n2019\n2018\n2017\n2016\n2015\nLocation\nBengaluru, Karnataka\nChennai, India\nChennai, Tamil Nadu\nMumbai, India\nMumbai, Maharashtra\nDepartment\nEngineering\nDegree\nBTECH\n\n18 alumni shown\n\nGrid"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nProfile Settings\nAU\nAdmin User\n\nMarine Engineering\n\nApproved\nMy View\nPublic View\nPassword Configuration\nEdit Profile\nAbout\n\nMaritime engineer with expertise in ship design and marine systems.\n\nProfessional Information\n\nNaval Architect\n\nKumar Marine Solutions\n\nB.E.\n\nMarine Engineering\n\nYear of completion 2016\n\nContact Information\n\nrashwin.kumar0120@gmail.com\n+919884047476\nMumbai, India\nTelegram not connected\nConnect\nSoci"
+        },
+        {
+          "path": "/groups",
+          "label": "Groups",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__groups.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nGroups\nNews\nMessages\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nNetworking Groups/Chapters\nCreate Group/Chapter\nMy Groups/Chapters\nE2E-1782538645732\nPublic\nAdmin\nE2E-1782538582522\nPublic\nAdmin\nE2E-1782538521649\nPublic\nAdmin\nView all my groups →\nSort:\nA → Z\nZ → A\nGroup image to be uploaded\nE2E-1782529550987\n\nE2E comprehensive test group\n\nMembers\nPublic\nPending Approval\n6/27/2026\nManage\nGroup image to be uploaded\nE2E-1782529580226\n\nE2E comprehensive test group\n\nMembers\nPublic\nPending Approval\n6/27/2026\nThis group is pending approval.\nGroup image to be uploade"
+        },
+        {
+          "path": "/news",
+          "label": "News",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "admin__news.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nPLACEMENT\n4\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nGroups\nNews\nMessages\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nADMIN CONSOLE\n21\nSELECTED ROLE\nAdministrator\nLogout\nInvite\n2794\nAdmin User\nADMINISTRATOR\nNews\nNews & Announcements\n\nStay updated with the latest stories, events, and opportunities from your alumni community.\n\nAll Categories\nAchievements & Awards\nCareer & Jobs\nEvents & Reunions\nGiving & Fundraising\nInstitutional News\nMentorship & Learning\nNo articles yet\n\nWe are curating the latest updates for you. Check back soon for news, events, and announcements.\n\nWe use essential cookies to keep the platform secure and working. With your consent, we also use analytics cookies to improve your ex"
+        }
+      ]
+    },
+    {
+      "role": "alumni",
+      "email": "forgeash320@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/directory",
+          "label": "Directory",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__directory.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/directory?view=bookmarks",
+          "label": "Bookmarks",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__bookmarks.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/directory?view=connections",
+          "label": "Connections",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__connections.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs",
+          "label": "Jobs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__jobs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/my-applications",
+          "label": "My Applications",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__my_applications.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs/alerts",
+          "label": "Job Alerts",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__job_alerts.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs/post",
+          "label": "Post Job",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__post_job.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs/manage",
+          "label": "Manage Postings",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__manage_postings.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nJobs\nApplications\nJob Alerts\nPost job\nManage postings\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/mentorship",
+          "label": "Mentorship",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__mentorship.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/events",
+          "label": "Events",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__events.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/events?view=rsvp",
+          "label": "RSVP",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__rsvp.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/groups",
+          "label": "Groups",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__groups.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/news",
+          "label": "News",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__news.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nGroups\nNews\nMessages\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/alumni-giving",
+          "label": "Alumni Giving",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__alumni_giving.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/alumni-giving/my-contributions",
+          "label": "My Contributions",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__my_contributions.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, an"
+        },
+        {
+          "path": "/profile/resume",
+          "label": "Resume & Job Prefs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__resume___job_prefs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, an"
+        },
+        {
+          "path": "/messages",
+          "label": "Messages",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "alumni__messages.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n5\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nALUMNI GIVING\n4\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nAlumni\nLogout\nAlumni User\nALUMNI\nStep 1 of 5\n20%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "email": "forgeashtech@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/directory",
+          "label": "Directory",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__directory.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs",
+          "label": "Jobs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__jobs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/my-applications",
+          "label": "My Applications",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__my_applications.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/jobs/alerts",
+          "label": "Job Alerts",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__job_alerts.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nJobs\nApplications\nJob Alerts\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/placement/drives",
+          "label": "Browse Drives",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__browse_drives.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nBrowse Drives\nPlacement Profile\nApplication Status\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/placement/profile",
+          "label": "Placement Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #64748b, background color: #111b2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.09 (foreground color: #64748b, background color: #1b2840, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.71 (foreground color: #0d9488, background color: #fefeff, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          ],
+          "screenshot": "student__placement_profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/placement/status",
+          "label": "Application Status",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #64748b, background color: #111b2e, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.09 (foreground color: #64748b, background color: #1b2840, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "[error] Fix any of the following:\n  Element has insufficient color contrast of 3.71 (foreground color: #0d9488, background color: #fefeff, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          ],
+          "screenshot": "student__application_status.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/mentorship",
+          "label": "Mentorship",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__mentorship.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/events",
+          "label": "Events",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__events.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/groups",
+          "label": "Groups",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__groups.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/news",
+          "label": "News",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__news.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support stu"
+        },
+        {
+          "path": "/profile/resume",
+          "label": "Resume & Job Prefs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__resume___job_prefs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nMy Profile\nResume & Job Prefs\nSecurity & Privacy\nNotifications\nNotification Settings\nPrivacy Center\nHelp Center\nContact Us\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support stu"
+        },
+        {
+          "path": "/messages",
+          "label": "Messages",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "student__messages.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nRecent Activity\nALUMNI DIRECTORY\n3\nOPPORTUNITIES\n3\nMY PLACEMENT\n3\nMENTORSHIP\n3\nEVENTS\n2\nCOMMUNITIES\n3\nACCOUNT & SETTINGS\n8\nSELECTED ROLE\nStudent\nLogout\nStudent User\nSTUDENT\nStep 1 of 4\n25%\nWelcome to ForgeCircle\n\nLet's personalize your experience. Confirm your role to continue.\n\n🎓\nAlumni\nConnect with fellow graduates, mentor students, and grow your network\n📚\nStudent\nFind mentors, discover opportunities, and prepare for your career\n💼\nEmployer\nPost jobs, connect with talent, and build your employer brand\n👥\nMentor\nShare your experience, guide others, and make an impact\n🏢\nPlacement Officer\nManage placements, track outcomes, and support students\nContinue\n← Back\nComplete Later\nFeedback"
+        }
+      ]
+    },
+    {
+      "role": "employer",
+      "email": "forgeash83@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nEmployer Dashboard\n\nWelcome back, Employer\n\nHere's your hiring snapshot for today, July 11, 2026.\n\nCurrent focus\n\nYou have 25 jobs pending approval and 7 applicants need triage. Review now to keep your hiring pipeline moving.\n\nReview pending\n\nOpen jobs\n\n17\n\nAcross all positions\n\nApplicants\n\n7\n\nTotal received\n\nPending approvals\n\n25\n\nJobs awaiting review\n\nIn Interviews\n\n1\n\nCandidates in interview stage\n\nPlacement Drive Activity\n\n6 of your jobs are assigned to a campus placement drive. Placement officers can track applicant progress through placement stages.\n\nRecent Applicants\nView all\n\n"
+        },
+        {
+          "path": "/company",
+          "label": "Company Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()"
+          ],
+          "screenshot": "employer__company_profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nCompany details\nHiring team\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nCompany Details\n\nHireCo\n\nLocation not set · 50-200\n\nPreview Public Profile\nEdit Profile\nAbout\n\nHireCo is in the E2E Industry 1781935052293 industry.\n\nOpen Positions\n31 jobs\n\nE2E_TEST_IN_APP_JOB_APPLY\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781720252949\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781712011860\n\nRemote · Full-time\n\n0 apps\nView all 31 jobs\nHiring Team\n0 members\n\nAdd your hiring team members and their cont"
+        },
+        {
+          "path": "/company/team",
+          "label": "Hiring Team",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()",
+            "[error] Failed to load resource: the server responded with a status of 400 ()"
+          ],
+          "screenshot": "employer__hiring_team.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nCompany details\nHiring team\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nCompany Details\n\nHireCo\n\nLocation not set · 50-200\n\nPreview Public Profile\nEdit Profile\nAbout\n\nHireCo is in the E2E Industry 1781935052293 industry.\n\nOpen Positions\n31 jobs\n\nE2E_TEST_IN_APP_JOB_APPLY\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781720252949\n\nRemote · Full-time\n\n0 apps\n\nE2E_TEST_EMPLOYER_POST_JOB_1781712011860\n\nRemote · Full-time\n\n0 apps\nView all 31 jobs\nHiring Team\n0 members\n\nAdd your hiring team members and their cont"
+        },
+        {
+          "path": "/jobs/applicants",
+          "label": "Applicants Pipeline",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 500 ()",
+            "[error] Failed to load resource: the server responded with a status of 500 ()"
+          ],
+          "screenshot": "employer__applicants_pipeline.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nOpportunities / Applicants\n\nCandidate Pipeline\n\nKanban view — move candidates between stages as they progress\n\nJob:\nAll open jobs\nE2E_TEST_IN_APP_JOB_APPLY\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901\nE2E_TEST_EMPLOYER_POST_JOB_1781720252949\nE2E_TEST_EMPLOYER_POST_JOB_1781712011860\nE2E_TEST_EMPLOYER_POST_JOB_1781706889628\nE2E_TEST_EMPLOYER_POST_JOB_1781702164041\nE2E_TEST_EMPLOYER_POST_JOB_1781570608103\nE2E_TEST_EMPLOYER_POST_JOB_1781570113540\nE2E_TEST_EMPLOYER_POST_JOB_1781569537508\nStaff Software Engineer — Shopify\nPrincipal Engineer — Uber\nSecuri"
+        },
+        {
+          "path": "/jobs/applications",
+          "label": "Applications Tracking",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__applications_tracking.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nFind Your Next Opportunity\n\nShowing 12 of 12 jobs\n\nMy Job Alerts\nPost a Job\nFilters\nSort by Newest\nSort by Oldest\nDeadline (Soonest)\nDeadline (Latest)\nTitle (A-Z)\nTitle (Z-A)\nE2\nE2E_TEST_IN_APP_JOB_APPLY\nE2E Test Company\nIn-app\nLive\nPause listing\n\nE2E test job for in-app application flow. Safe to delete.\n\nRemote\nFull-Time\nEntry\n₹0 – ₹0\n\nNo specific skills listed\n\n1 applicant\nView detailsManage applications\n1\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\nQuick link\nPending approval\nPause listing\n\nThis is an external job posting. Apply at the provided link.\n\nExternal listing. You will be redi"
+        },
+        {
+          "path": "/jobs/post",
+          "label": "Post Job",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__post_job.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nOPPORTUNITIES\n5\nPost job\nManage postings\nApplicants\nOffers\nSaved drafts\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nPost a Job\nSelect a posting method\nHow would you like to post your job?\n1\nQuick Link Post\n\nSimply provide a job title and link to an external application page\n\n⏱️\nTakes less than a minute\n\n2\nComplete Job Form\n\nCreate a detailed job posting with full information and employer details\n\n📝\nComprehensive and professional\n\nFeedback"
+        },
+        {
+          "path": "/jobs/manage",
+          "label": "Manage Postings",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__manage_postings.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nPost job\nManage postings\nApplicants\nOffers\nSaved drafts\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nMy Job Postings\n\nManage the jobs you have posted.\n\nPost a Job\nE2E_TEST_IN_APP_JOB_APPLY\n\nE2E Test Company\n\nRemote\n\nLive\nPlacement Drive\nE2E test job for in-app application flow. Safe to delete.\nDeadline: 23 Jul 2026\nManage listing\nView details\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\n\n—\n\n—\n\nClosed\nPending approval\nThis is an external job posting. Apply at the provided link.\nDeadline: —\nClick here to apply\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901\n\n—\n\n—\n\nClosed\nPending approval\nThis is an external job posting. Apply at the provided "
+        },
+        {
+          "path": "/jobs/offers",
+          "label": "Offers",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__offers.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nPost job\nManage postings\nApplicants\nOffers\nSaved drafts\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nOffers\n\nJobs with active offers extended to candidates.\n\nPost a Job\nE2E_TEST_IN_APP_JOB_APPLY\n\nE2E Test Company\n\nRemote\n\nLive\nPlacement Drive\nE2E test job for in-app application flow. Safe to delete.\nDeadline: 23 Jul 2026\nManage listing\nView details\nSenior Machine Learning Engineer\n\nFreshworks\n\nChennai, India\n\nClosed\nPending approval\nDesign and develop machine learning infrastructure to support the customer support AI, Freddy AI, including training large language models and deploying models to production at scale\nDeadline: 15 Jul "
+        },
+        {
+          "path": "/jobs/drafts",
+          "label": "Saved Drafts",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__saved_drafts.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nPost job\nManage postings\nApplicants\nOffers\nSaved drafts\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nSaved Drafts\n\nJobs you saved as drafts and haven't published yet.\n\nPost a Job\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339\n\n—\n\n—\n\nClosed\nPending approval\nThis is an external job posting. Apply at the provided link.\nDeadline: —\nClick here to apply\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901\n\n—\n\n—\n\nClosed\nPending approval\nThis is an external job posting. Apply at the provided link.\nDeadline: —\nClick here to apply\nE2E_TEST_EMPLOYER_POST_JOB_1781720252949\n\n—\n\n—\n\nClosed\nPending approval\nThis is an external job posting. Apply at the provided l"
+        },
+        {
+          "path": "/messages",
+          "label": "Messages",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Error fetching threads: {code: PGRST205, details: null, hint: Perhaps you meant the table 'public.dm_threads', message: Could not find the table 'public.v_my_dm_threads' in the schema cache}"
+          ],
+          "screenshot": "employer__messages.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nMessages\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nError\n\nFailed to load conversations\n\nRetry\nFeedback\nFailed to load conversations\nFailed to load conversations"
+        },
+        {
+          "path": "/events/hosted",
+          "label": "Hosted Events",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__hosted_events.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nDiscover\nRSVP\nMy events\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nEvents / Hosted Events\n\nHosted Events\n\nManage your recruitment drives, job fairs, and campus events\n\nCreate Event\n\n0\n\nUpcoming\n\n0\n\nLive Now\n\n0\n\nPast Events\n\n0\n\nTotal RSVPs\n\nNo hosted events yet\n\nYour recruitment drives, webinars, and campus events will appear here. Create your first event to get started.\n\nCreate Event\nFeedback"
+        },
+        {
+          "path": "/events",
+          "label": "Events Discover",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__events_discover.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nDiscover\nRSVP\nMy events\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nEvents\n\nCreate, review, and manage institutional events.\n\nCREATE EVENT\nPRIORITY\nEvent image to be uploaded\nPriority\nClosed\nJun 25, 2026\nAlumni Networking Night – Bangalore\nEvent image to be uploaded\nPriority\nClosed\nJun 27, 2026\nCareer Advancement Workshop\n​\n​\nCategory\nAll categories\nCategory\nSort By\nUpcoming\nSort By\nNo upcoming events\n\nThere are no events scheduled at this time. Check back later or explore past events.\n\nExplore Events\nCREATE EVENT\nFeedback"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "employer__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\nProfile Settings\nEmployer User\n\nApproved\nMy View\nPublic View\nPassword Configuration\nEdit Profile\nAbout\n\nLeading maritime technology company hiring top engineering talent worldwide.\n\nProfessional Information\n\nHiring Manager\n\nHireCo\n\nContact Information\n\nforgeash83@gmail.com\n+919876543210\nChennai, India\nTelegram not connected\nConnect\nSocial Links\nLinkedin:\nhttps://linkedin.com/company/forgecircle\nMy Resumes\n\nClick to upload a new resume\n\nPDF or Word documents, max 3MB\n\nNo resumes uploaded yet\n\nUpload your resume to apply for jobs easily\n\nFeedback"
+        },
+        {
+          "path": "/notifications",
+          "label": "Notifications",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Error fetching connection requests: {code: PGRST201, details: Array(2), hint: Try changing 'profiles' to one of the following: '…nd the desired relationship in the 'details' key., message: Could not embed because more than one relationship was found for 'connections' and 'profiles'}",
+            "[error] Error fetching connection requests: {code: PGRST201, details: Array(2), hint: Try changing 'profiles' to one of the following: '…nd the desired relationship in the 'details' key., message: Could not embed because more than one relationship was found for 'connections' and 'profiles'}"
+          ],
+          "screenshot": "employer__notifications.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nHOME\n2\nDashboard\nReview applicants\nOPPORTUNITIES\n5\nCOMPANY PROFILE\n2\nEVENTS\n3\nMESSAGING\n1\nCOMMUNITIES\n1\nSELECTED ROLE\nEmployer\nLogout\nPost Job\n136\nEmployer User\nEMPLOYER\n\nUpdates\n\nNotifications\n\nStay on top of drive activity, applications, and account updates.\n\nMark all as read\n\nTotal\n\n12\n\nUnread\n\n12\n\nConnection Requests\n\nNo pending connection requests\n\nAll Notifications\n12 unread\nAll\nUnread\nRead\nNew application received\nJun 23, 2026\n\nE2E_TEST_IN_APP_JOB_APPLY received a new application.\n\nJob posted\nJun 22, 2026\n\nE2E_TEST_EMPLOYER_POST_JOB_1782144571339 has been created and is pending review.\n\nNew messages\nJun 22, 2026\n\nYou have new messages.\n\nJob posted\nJun 18, 2026\n\nE2E_TEST_EMPLOYER_POST_JOB_1781780129901 has been created and is pending review.\n\nNew"
+        }
+      ]
+    },
+    {
+      "role": "placement_officer",
+      "email": "forgeashtech924@gmail.com",
+      "loginStatus": "success",
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__dashboard.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nPlacement Officer Dashboard\n\nWelcome, Placement Officer. Manage placement operations below.\n\nToday's Actions\nReview applicants for 20 open drives\nFinalize 301 draft drives pending publication\nView placement outcome reports\n\n20\n\nOpen Drives\n\n37\n\nTotal Companies\n\n3\n\nPartner Companies\n\n301\n\nDraft Drives\n\nActive Drives\n\nE2E Lifecycle Drive 1782545037056\n\nE2E Lifecycle Company 1782545037056 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782541421599\n\nE2E Lifecycle Company 1782541421599 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782540240027\n\nE2E Lifecycle Company 1782540240027 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782530589136\n\nE2E Lifecycle Company 178253"
+        },
+        {
+          "path": "/admin/companies",
+          "label": "Placement Companies",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__placement_companies.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nCompanies\nDrives\nReports\nReferrals\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nCompany CRM\nCreate Company\n\nTOTAL\n\n37\n\nVERIFIED\n\n32\n\nPENDING\n\n5\n\nPARTNERS\n\n3\n\nAll Companies\nPending Verification\nActive Partners\nUnassigned\nAll Verifications\nPending\nVerified\nRejected\nAll Relationships\nProspect\nPartner\nInactive\nBlocked\nAll Owners\nUnassigned\nAdmin User\nPlacement Officer\nPlacement Officer\nPlacement Officer\nSuper Admin\nCOMPANY\tINDUSTRY\tLOCATION\tVERIFICATION\tRELATIONSHIP\tOWNER\tACTIONS\n\nDataVision Labs\nhttps://datavision.example.com\n\tTechnology\tBangalore, India\tVerified\tPartner\tUnassigned\tViewEdit\n\nDebug Lifecycle Company 1782469748979\n\tTechnology\tBangalore\tVerified\tProspect\tUnassigned\tViewEdit\n\nDebu"
+        },
+        {
+          "path": "/admin/placement-drives",
+          "label": "Placement Drives",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__placement_drives.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nCompanies\nDrives\nReports\nReferrals\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nPlacement Drives\nCreate Drive\nAll Statuses\nDraft\nOpen\nClosed\nCancelled\nDRIVE\tCOMPANY\tACADEMIC YEAR\tSEASON\tTYPE\tSTATUS\tACTIONS\n\nE2E Lifecycle Drive 1782545037056\n\tE2E Lifecycle Company 1782545037056\t2026-27\tAutumn\tCampus\tOpen\tViewEditLink JobsClone\n\nE2E Lifecycle Drive 1782541421599\n\tE2E Lifecycle Company 1782541421599\t2026-27\tAutumn\tCampus\tOpen\tViewEditLink JobsClone\n\nE2E Lifecycle Drive 1782540240027\n\tE2E Lifecycle Company 1782540240027\t2026-27\tAutumn\tCampus\tOpen\tViewEditLink JobsClone\n\nE2E Lifecycle Drive 1782530589136\n\tE2E Lifecycle Company 1782530589136\t2026-27\tAutumn\tCampus\tOpen\tViewEditLink JobsClone\n\nE2E "
+        },
+        {
+          "path": "/admin/outcomes",
+          "label": "Placement Reports",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__placement_reports.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nCompanies\nDrives\nReports\nReferrals\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nFeature Unavailable\n\nThis feature is currently disabled.\n\nReturn to Dashboard\nFeedback"
+        },
+        {
+          "path": "/admin/placement-referrals",
+          "label": "Placement Referrals",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__placement_referrals.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nCompanies\nDrives\nReports\nReferrals\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nReferral Impact\n\nAlumni referral funnel across all drives\n\nExport CSV\nConversion Funnel\nTotal Referrals\n0 (0%)\nApplied\n0 (0%)\nOffered\n0 (0%)\nHired\n0 (0%)\nAll Outcomes\nPending\nApplied\nShortlisted\nOffered\nHired\nRejected\nWithdrawn\nALUMNI\tJOB\tCOMPANY\tOUTCOME\tAPPLIED AT\nNo referrals found.\nTop Referring Alumni\nALUMNI\tTOTAL\tAPPLIED\tOFFERED\tHIRED\tCONVERSION RATE\nNo alumni data.\nCompany Impact\nCOMPANY\tTOTAL\tAPPLIED\tOFFERED\tHIRED\nNo company data.\nFeedback"
+        },
+        {
+          "path": "/placement/drives",
+          "label": "Browse Drives",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__browse_drives.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nPlacement Officer Dashboard\n\nWelcome, Placement Officer. Manage placement operations below.\n\nToday's Actions\nReview applicants for 20 open drives\nFinalize 301 draft drives pending publication\nView placement outcome reports\n\n20\n\nOpen Drives\n\n37\n\nTotal Companies\n\n3\n\nPartner Companies\n\n301\n\nDraft Drives\n\nActive Drives\n\nE2E Lifecycle Drive 1782545037056\n\nE2E Lifecycle Company 1782545037056 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782541421599\n\nE2E Lifecycle Company 1782541421599 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782540240027\n\nE2E Lifecycle Company 1782540240027 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782530589136\n\nE2E Lifecycle Company 178253"
+        },
+        {
+          "path": "/placement/profile",
+          "label": "Placement Profile",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__placement_profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nPlacement Officer Dashboard\n\nWelcome, Placement Officer. Manage placement operations below.\n\nToday's Actions\nReview applicants for 20 open drives\nFinalize 301 draft drives pending publication\nView placement outcome reports\n\n20\n\nOpen Drives\n\n37\n\nTotal Companies\n\n3\n\nPartner Companies\n\n301\n\nDraft Drives\n\nActive Drives\n\nE2E Lifecycle Drive 1782545037056\n\nE2E Lifecycle Company 1782545037056 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782541421599\n\nE2E Lifecycle Company 1782541421599 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782540240027\n\nE2E Lifecycle Company 1782540240027 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782530589136\n\nE2E Lifecycle Company 178253"
+        },
+        {
+          "path": "/jobs",
+          "label": "Jobs",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__jobs.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nFind Your Next Opportunity\n\nShowing 1 of 12 jobs\n\nMy Job Alerts\nFilters\nSort by Newest\nSort by Oldest\nDeadline (Soonest)\nDeadline (Latest)\nTitle (A-Z)\nTitle (Z-A)\nKU\nE2E_TEST_ADMIN_APPROVE_1782144616044\nKumar Marine Solutions\nIn-app\nLive\nPause listing\n\nTest job for admin moderation proof\n\nRemote\nFull-Time\n\nNo specific skills listed\n\n \nView detailsApply now\nFeedback"
+        },
+        {
+          "path": "/directory",
+          "label": "Directory",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__directory.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nPlacement Officer Dashboard\n\nWelcome, Placement Officer. Manage placement operations below.\n\nToday's Actions\nReview applicants for 20 open drives\nFinalize 301 draft drives pending publication\nView placement outcome reports\n\n20\n\nOpen Drives\n\n37\n\nTotal Companies\n\n3\n\nPartner Companies\n\n301\n\nDraft Drives\n\nActive Drives\n\nE2E Lifecycle Drive 1782545037056\n\nE2E Lifecycle Company 1782545037056 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782541421599\n\nE2E Lifecycle Company 1782541421599 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782540240027\n\nE2E Lifecycle Company 1782540240027 · 2026-27 · autumn\n\nE2E Lifecycle Drive 1782530589136\n\nE2E Lifecycle Company 178253"
+        },
+        {
+          "path": "/profile",
+          "label": "Profile",
+          "status": "not_found",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks"
+          ],
+          "screenshot": "placement_officer__profile.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nMy Profile\nSecurity & Privacy\nNotifications\nHelp Center\nContact Us\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nProfile Settings\nPO\nPlacement Officer\n\nMarine Engineering\n\nApproved\nMy View\nPublic View\nPassword Configuration\nEdit Profile\nAbout\n\nMaritime professional with 10+ years in naval architecture and marine engineering.\n\nProfessional Information\n\nMarine Systems Architect\n\nForgeCircle Maritime\n\nB.E.\n\nMarine Engineering\n\nYear of completion 2015\n\nContact Information\n\nforgeashtech924@gmail.com\n+919884047475\nChennai, India\nTelegram not connected\nConnect\nSocial Links\nLinkedin:\nhttps://linkedin.com/in/forgeash\nMy Resumes\n\nClick to upload a new resume\n\nPDF or Word documents, max 3MB\n\nNo resumes"
+        },
+        {
+          "path": "/messages",
+          "label": "Messages",
+          "status": "ok",
+          "httpStatus": 200,
+          "title": "Forgecircle",
+          "consoleErrors": [
+            "[error] Fix any of the following:\n  Some page content is not contained by landmarks",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Failed to load resource: the server responded with a status of 404 ()",
+            "[error] Error fetching threads: {code: PGRST205, details: null, hint: Perhaps you meant the table 'public.dm_threads', message: Could not find the table 'public.v_my_dm_threads' in the schema cache}"
+          ],
+          "screenshot": "placement_officer__messages.png",
+          "pageText": "FC\nForgeCircle\nPROFESSIONAL WORKSPACE\nPLACEMENT\n4\nACCOUNT & SETTINGS\n5\nSELECTED ROLE\nPlacement Officer\nLogout\nPlacement Officer\nPLACEMENT OFFICER\nError\n\nFailed to load conversations\n\nRetry\nFeedback\nFailed to load conversations\nFailed to load conversations"
+        }
+      ]
+    }
+  ]
+}
