@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Bell from '../Notifications/Bell';
+import MessagesPopover from './MessagesPopover';
 import { useCurrentUserIdentity } from '../../hooks/useCurrentUser';
 import {
   Bars3Icon,
@@ -211,6 +212,9 @@ const Header = ({ user }) => {
           {/* Role-specific Quick Action */}
           <RoleQuickAction userRole={userRole} />
 
+          {/* Messages (header entry point per navigation law) */}
+          <MessagesPopover />
+
           {/* Notifications */}
           <Bell />
 
@@ -290,6 +294,43 @@ const Header = ({ user }) => {
                         Company Details
                       </Link>
                     )}
+                    <Link
+                      to="/profile/security"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      onClick={() => setShowUserMenu(false)}
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      Security
+                    </Link>
+                    <Link
+                      to="/settings/notifications"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      onClick={() => setShowUserMenu(false)}
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      Notification Settings
+                    </Link>
+                    <div className="border-t border-gray-200 my-1" role="separator"></div>
+                    <Link
+                      to="/help"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      onClick={() => setShowUserMenu(false)}
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      Help Center
+                    </Link>
+                    <Link
+                      to="/contact"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      onClick={() => setShowUserMenu(false)}
+                      role="menuitem"
+                      tabIndex={-1}
+                    >
+                      Contact Us
+                    </Link>
                     <div className="border-t border-gray-200 my-1" role="separator"></div>
                     <button
                       ref={lastMenuItemRef}

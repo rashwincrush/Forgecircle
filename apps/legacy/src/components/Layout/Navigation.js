@@ -1,7 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  MagnifyingGlassIcon,
   XMarkIcon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
@@ -79,18 +78,9 @@ const Navigation = () => {
           )}
         </div>
 
-        {/* Search Bar (expanded only) */}
-        {!isCollapsed && (
-          <div className="app-v2-sidebar-search">
-            <MagnifyingGlassIcon className="app-v2-sidebar-search-icon" width={16} height={16} />
-            <input
-              type="text"
-              className="app-v2-sidebar-search-input"
-              placeholder="Search modules, people, jobs"
-              aria-label="Search"
-            />
-          </div>
-        )}
+        {/* Search bar removed per navigation law:
+            Sidebar = durable modules only.
+            Search is a page-body action, not a sidebar element. */}
 
         {/* Collapse Toggle */}
         <div style={{ display: 'flex', justifyContent: isCollapsed ? 'center' : 'flex-end', padding: isCollapsed ? '4px 0' : '4px 12px' }}>

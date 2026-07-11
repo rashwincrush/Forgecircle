@@ -337,14 +337,14 @@ function AppContent() {
         {/* Blocked user banner - fixed at top */}
         <BlockedUserBanner />
         <Header user={profile || user} />
-        <DevRoleSwitcher />
-        <RoleplayBanner />
         <main
           id="main-content"
           className="app-v2-main"
           aria-label="Main content"
           tabIndex={-1}
         >
+          <DevRoleSwitcher />
+          <RoleplayBanner />
           {showReadOnlyBanner && !isBlocked && (
             <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
               Your account is currently in read-only mode. You can view your past activity but cannot perform new actions. Contact your administrator for more information.

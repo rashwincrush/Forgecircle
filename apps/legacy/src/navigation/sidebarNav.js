@@ -44,8 +44,6 @@ import {
   BuildingOffice2Icon,
   UserPlusIcon,
   BellIcon,
-  UserCircleIcon,
-  LifebuoyIcon,
   DocumentTextIcon,
   EnvelopeIcon,
   CurrencyDollarIcon,
@@ -182,7 +180,9 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── COMMUNITIES (3 items → expandable; genuine sub-modules) ───
+  // ─── COMMUNITIES (2 items → expandable; genuine sub-modules) ───
+  // Messages moved to header (MessagesPopover) per navigation law:
+  //   Header = messages, notifications, profile.
   {
     id: 'communities',
     label: 'Communities',
@@ -190,7 +190,6 @@ export const NAV_GROUPS = [
     items: [
       { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
       { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
-      { path: '/messages', label: 'Messages', icon: ChatBubbleLeftRightIcon, permission: 'message:users', testId: 'nav-messages', flag: 'messaging_enabled' },
     ],
   },
 
@@ -205,17 +204,11 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── ACCOUNT (3 items → expandable; Profile has body tabs for Resume/Security/Privacy/NotifSettings) ───
-  {
-    id: 'account',
-    label: 'Account',
-    icon: UserCircleIcon,
-    items: [
-      { path: '/profile', label: 'My Profile', icon: UserCircleIcon, permission: 'access:profile_settings', testId: 'nav-profile', flag: null },
-      { path: '/help', label: 'Help Center', icon: LifebuoyIcon, permission: 'access:profile_settings', testId: 'nav-help', flag: null },
-      { path: '/contact', label: 'Contact Us', icon: ChatBubbleLeftRightIcon, permission: 'access:profile_settings', testId: 'nav-contact', flag: null },
-    ],
-  },
+  // ─── ACCOUNT group removed from sidebar per navigation law ───
+  // Profile, Help, Contact, Security, Notification Settings are now in the
+  // header profile menu (Header.js user dropdown).
+  //   Header = messages, notifications, profile.
+  //   Sidebar = durable modules only.
 
   // ─── ADMIN CONSOLE (expandable; 26 items for admin/super_admin) ───
   // Phase 2 will group these into 6-8 hub pages with tabs.
