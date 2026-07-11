@@ -101,7 +101,7 @@ export default function Technology() {
 
         {/* Trust Badges */}
         <FadeIn delay={300}>
-          <div className="bg-gradient-to-r from-[#0f172a] to-slate-800 rounded-2xl p-8 text-white relative overflow-hidden">
+          <div className="bg-theme-dark-to-slate rounded-2xl p-8 text-white relative overflow-hidden">
             <div className="absolute inset-0 mesh-gradient-dark opacity-40" />
             <div className="absolute -top-20 -right-20 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
             <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl" />

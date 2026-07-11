@@ -2,7 +2,7 @@ import FadeIn from '@/components/FadeIn'
 
 export default function TrustedBy() {
   return (
-    <section className="py-24 bg-[#0f172a] relative overflow-hidden">
+    <section className="py-24 bg-theme-dark relative overflow-hidden">
       <div className="absolute inset-0 mesh-gradient-dark opacity-50" />
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl" />

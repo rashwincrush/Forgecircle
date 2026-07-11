@@ -72,7 +72,7 @@ export default function WhyForgecircle() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-[#0f172a]">
+                  <tr className="bg-theme-dark">
                     <th className="px-6 py-5 text-left font-semibold text-white">Feature</th>
                     <th className="px-6 py-5 text-center font-semibold bg-blue-700 text-white">
                       <div className="flex items-center justify-center gap-2">
@@ -131,7 +131,7 @@ export default function WhyForgecircle() {
           <div className="text-center">
             <button
               onClick={() => setShowComparison(true)}
-              className="inline-flex items-center justify-center px-8 py-4 bg-[#0f172a] text-white font-semibold rounded-xl hover:bg-slate-800 transition-all shadow-lg hover:shadow-xl group"
+              className="inline-flex items-center justify-center px-8 py-4 bg-theme-dark text-white font-semibold rounded-xl hover:bg-slate-800 transition-all shadow-lg hover:shadow-xl group"
             >
               Compare Full Feature Set
               <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />

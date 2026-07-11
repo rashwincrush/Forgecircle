@@ -27,7 +27,7 @@ const SocialFacebook = (props: any) => (
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0a0f1c] text-white py-16 border-t border-white/5">
+    <footer className="bg-theme-dark text-white py-16 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="grid md:grid-cols-4 gap-12 mb-12">

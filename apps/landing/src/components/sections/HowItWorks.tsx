@@ -71,7 +71,7 @@ export default function HowItWorks() {
 
         {/* Video Section */}
         <FadeIn delay={200}>
-          <div className="bg-gradient-to-br from-[#0f172a] to-slate-800 rounded-2xl p-8 lg:p-12 text-white relative overflow-hidden">
+          <div className="bg-theme-dark-to-slate rounded-2xl p-8 lg:p-12 text-white relative overflow-hidden">
             <div className="absolute inset-0 mesh-gradient-dark opacity-40" />
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
 

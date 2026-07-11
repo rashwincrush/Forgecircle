@@ -18,14 +18,14 @@ export default function Hero() {
   }, [])
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-[#0f172a]">
+    <section className="relative min-h-screen flex items-center overflow-hidden bg-theme-dark">
       {/* Animated mesh gradient background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 mesh-gradient-dark opacity-60" />
         <div
           className="absolute inset-0 opacity-30"
           style={{
-            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, rgba(37, 99, 235, 0.15), transparent 40%)`,
+            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, color-mix(in srgb, var(--c1) 15%, transparent), transparent 40%)`,
           }}
         />
         {/* Floating orbs */}
@@ -65,7 +65,7 @@ export default function Hero() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="group inline-flex items-center justify-center px-8 py-4 bg-white text-blue-900 font-bold rounded-xl hover:bg-blue-50 transition-all shadow-[0_0_40px_rgba(37,99,235,0.3)] hover:shadow-[0_0_60px_rgba(37,99,235,0.5)] animate-pulse-glow"
+                  className="group inline-flex items-center justify-center px-8 py-4 bg-white text-blue-900 font-bold rounded-xl hover:bg-blue-50 transition-all glow-shadow-primary animate-pulse-glow"
                 >
                   <Calendar className="w-5 h-5 mr-2" />
                   See Live Demo
@@ -83,7 +83,7 @@ export default function Hero() {
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="w-10 h-10 rounded-full border-2 border-[#0f172a] bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold"
+                      className="w-10 h-10 rounded-full border-2 border-[var(--c-bg)] bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold"
                     >
                       {['AK', 'RS', 'SP', 'MP'][i - 1]}
                     </div>
