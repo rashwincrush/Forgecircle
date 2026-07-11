@@ -210,40 +210,94 @@ export const NAV_GROUPS = [
   //   Header = messages, notifications, profile.
   //   Sidebar = durable modules only.
 
-  // ─── ADMIN CONSOLE (expandable; 26 items for admin/super_admin) ───
-  // Phase 2 will group these into 6-8 hub pages with tabs.
-  // For now, kept as-is to avoid breaking admin workflows.
+  // ─── ADMIN HUB GROUPS (6 expandable groups, 26 items total) ───
+  // Restructured from a single flat 26-item group into 6 hub groups
+  // per navigation law: Sidebar = durable modules only.
+  // Each hub is an expandable accordion. All existing routes remain
+  // directly accessible — no routes were changed or removed.
+
+  // Hub 1: People (3 items)
   {
-    id: 'admin',
-    label: 'Admin Console',
-    icon: ShieldCheckIcon,
+    id: 'admin-people',
+    label: 'People',
+    icon: UsersIcon,
     adminOnly: true,
     items: [
-      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'access:all', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/users', label: 'Users', icon: UsersIcon, permission: 'access:all', testId: 'nav-admin-users', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'access:all', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/activity-logs', label: 'Activity Logs', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-activity-logs', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'access:all', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'access:all', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/csv', label: 'CSV Import/Export', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-csv', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 2: Content & Approvals (7 items)
+  {
+    id: 'admin-content',
+    label: 'Content & Approvals',
+    icon: DocumentCheckIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:all', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/messaging', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'access:all', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/alumni-giving', label: 'Giving', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 3: Analytics (3 items)
+  {
+    id: 'admin-analytics',
+    label: 'Analytics',
+    icon: ChartBarIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'access:all', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/insights', label: 'Insights', icon: SparklesIcon, permission: 'access:all', testId: 'nav-admin-insights', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 4: Data Tools (3 items)
+  {
+    id: 'admin-data',
+    label: 'Data Tools',
+    icon: AdjustmentsHorizontalIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'access:all', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'access:all', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/csv', label: 'CSV Import/Export', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-csv', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 5: Platform Settings (5 items)
+  {
+    id: 'admin-governance',
+    label: 'Platform Settings',
+    icon: CogIcon,
+    adminOnly: true,
+    items: [
       { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/messaging', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/super-admin', label: 'Super Admin', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+    ],
+  },
+
+  // Hub 6: Security & Support (5 items)
+  {
+    id: 'admin-security',
+    label: 'Security & Support',
+    icon: ShieldCheckIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
       { path: '/admin/feedback', label: 'Feedback Reports', icon: DocumentTextIcon, permission: 'view:feedback_reports', testId: 'nav-admin-feedback', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/super-admin', label: 'Super Admin', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
       { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
     ],
   },

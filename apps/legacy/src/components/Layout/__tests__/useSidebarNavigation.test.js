@@ -147,34 +147,41 @@ describe('filterNavGroups — role visibility', () => {
     ]);
   });
 
-  test('admin sees Admin Console group plus standard modules; NOT Placement (admin IS placement staff so placement visible)', () => {
+  test('admin sees Admin hub groups plus standard modules; NOT Placement (admin IS placement staff so placement visible)', () => {
     const ctx = makeCtx('admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toContain('admin');
+    // Admin sees the 6 restructured hub groups (FC-UI-04)
+    expect(ids).toContain('admin-people');
+    expect(ids).toContain('admin-content');
+    expect(ids).toContain('admin-analytics');
+    expect(ids).toContain('admin-data');
+    expect(ids).toContain('admin-governance');
+    expect(ids).toContain('admin-security');
     // admin is in isPlacementStaff, so placement group IS visible
     expect(ids).toContain('placement');
     expect(ids).toContain('directory');
     expect(ids).toContain('opportunities');
   });
 
-  test('super_admin sees Admin Console (with super-admin-only Bugs & Issues) plus all standard modules', () => {
+  test('super_admin sees Admin hub groups (with super-admin-only Bugs & Issues) plus all standard modules', () => {
     const ctx = makeCtx('super_admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toContain('admin');
+    expect(ids).toContain('admin-people');
+    expect(ids).toContain('admin-security');
     expect(ids).toContain('placement');
     expect(ids).toContain('directory');
-    // super_admin should see the superAdminOnly "Bugs & Issues" item
-    const adminGroup = groups.find((g) => g.id === 'admin');
-    expect(adminGroup.items.map((i) => i.path)).toContain('/admin/support');
+    // super_admin should see the superAdminOnly "Bugs & Issues" item in admin-security group
+    const securityGroup = groups.find((g) => g.id === 'admin-security');
+    expect(securityGroup.items.map((i) => i.path)).toContain('/admin/support');
   });
 
   test('admin does NOT see superAdminOnly /admin/support item', () => {
     const ctx = makeCtx('admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
-    const adminGroup = groups.find((g) => g.id === 'admin');
-    expect(adminGroup.items.map((i) => i.path)).not.toContain('/admin/support');
+    const securityGroup = groups.find((g) => g.id === 'admin-security');
+    expect(securityGroup.items.map((i) => i.path)).not.toContain('/admin/support');
   });
 });
 
@@ -302,10 +309,10 @@ describe('findActiveGroupId — active parent expansion', () => {
     expect(findActiveGroupId(groups, '/directory')).toBe('directory');
   });
 
-  test('returns admin group id when on /admin/worklist', () => {
+  test('returns admin-content group id when on /admin/worklist', () => {
     const ctx = makeCtx('admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
-    expect(findActiveGroupId(groups, '/admin/worklist')).toBe('admin');
+    expect(findActiveGroupId(groups, '/admin/worklist')).toBe('admin-content');
   });
 
   test('returns placement group id when on /admin/placement-drives', () => {
