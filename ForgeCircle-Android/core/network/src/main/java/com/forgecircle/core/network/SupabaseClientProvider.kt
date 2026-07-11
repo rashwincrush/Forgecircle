@@ -1,0 +1,46 @@
+package com.forgecircle.core.network
+
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.functions.Functions
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.storage.Storage
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Factory that creates a fully-configured [SupabaseClient] using the
+ * Supabase Kotlin SDK v3.x API.
+ *
+ * The client installs all five core plugins:
+ * - [Auth]       — authentication, session management, deep-link callbacks
+ * - [Postgrest]  — database queries via PostgREST
+ * - [Realtime]   — realtime WebSocket subscriptions
+ * - [Storage]    — file storage
+ * - [Functions]  — edge function invocations
+ *
+ * The deep-link scheme/host match the intent-filter declared in the app
+ * module's `AndroidManifest.xml` (`forgecircle://auth-callback`).
+ *
+ * @param config the [SupabaseConfig] containing URL, key and redirect URL.
+ * @return a singleton-quality [SupabaseClient] ready for use.
+ */
+fun createSupabaseClient(config: SupabaseConfig): SupabaseClient =
+    createSupabaseClient(
+        supabaseUrl = config.supabaseUrl,
+        supabaseKey = config.supabaseKey,
+    ) {
+        install(Auth) {
+            scheme = "forgecircle"
+            host = "auth-callback"
+        }
+        install(Postgrest)
+        install(Realtime)
+        install(Storage)
+        install(Functions)
+
+        // v3.x: requestTimeout is a Duration property on the builder.
+        // Defaults to 10s; bumped to 30s for slower mobile networks.
+        requestTimeout = 30.seconds
+    }

@@ -475,6 +475,22 @@ export const AuthProvider = ({ children }) => {
   const signOut = useCallback(async () => {
     logger.log('Signing out user');
 
+    // Dev bypass: set flag to '0' and reset state without touching Supabase
+    if (import.meta.env.DEV && localStorage.getItem('FC_DEV_BYPASS_AUTH') !== '0') {
+      localStorage.setItem('FC_DEV_BYPASS_AUTH', '0');
+      setProfile(null);
+      setUser(null);
+      setSession(null);
+      setApprovalFlags(null);
+      profileFetchedRef.current = null;
+      window.ALUMNI_AUTH.profileFetched = null;
+      window.ALUMNI_AUTH.currentUserId = null;
+      window.ALUMNI_AUTH.authInProgress = false;
+      setLoading(false);
+      window.location.href = '/login';
+      return;
+    }
+
     // Record the current session ID before clearing state
     const currentSessionId = session?.access_token;
 
@@ -623,8 +639,82 @@ export const AuthProvider = ({ children }) => {
     });
   }, []);
 
+  // ─────────────────────────────────────────────────────────────────────
+  // DEV-ONLY AUTH BYPASS
+  // Auto-activates in Vite dev mode (import.meta.env.DEV === true).
+  // In production builds, DEV is false so this never runs.
+  // To force-disable in dev: set localStorage `FC_DEV_BYPASS_AUTH` = '0'.
+  // Seeds a mock super_admin user + fully-approved profile so all
+  // ProtectedRoute gates (auth, approval, onboarding, role) pass without
+  // hitting Supabase.
+  // ─────────────────────────────────────────────────────────────────────
+  const isDevBypassActive = () => {
+    try {
+      if (localStorage.getItem('FC_DEV_BYPASS_AUTH') === '0') return false;
+      return import.meta.env.DEV === true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const getDevMockUser = () => ({
+    id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
+    email: 'dev.bypass@forgecircle.local',
+    aud: 'authenticated',
+    role: 'authenticated',
+    email_confirmed_at: new Date().toISOString(),
+    user_metadata: { role: 'super_admin', full_name: 'Dev Bypass' },
+    app_metadata: { provider: 'local-dev-bypass' },
+  });
+
+  const getDevMockProfile = () => ({
+    id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
+    email: 'dev.bypass@forgecircle.local',
+    role: 'super_admin',
+    first_name: 'Dev',
+    last_name: 'Bypass',
+    full_name: 'Dev Bypass',
+    company_name: 'ForgeCircle',
+    current_job_title: 'Developer',
+    graduation_year: 2020,
+    degree_program: 'B.Tech',
+    avatar_url: null,
+    approval_status: 'approved',
+    alumni_verification_status: 'approved',
+    is_approved: true,
+    is_active: true,
+    is_deleted: false,
+    is_profile_complete: true,
+    onboarding_completed_at: new Date().toISOString(),
+    onboarding_skipped: false,
+    is_admin: true,
+  });
+
   // Initialize auth once and set up listener
   useEffect(() => {
+    // ── Dev bypass short-circuit ──────────────────────────────────────
+    if (isDevBypassActive()) {
+      logger.warn('⚠️ DEV AUTH BYPASS ACTIVE — seeding mock super_admin session. Disable by setting localStorage FC_DEV_BYPASS_AUTH = "0".');
+      const mockUser = getDevMockUser();
+      const mockProfile = getDevMockProfile();
+      // Mark dev bypass globally so other effects skip Supabase calls
+      window.ALUMNI_AUTH.devBypass = true;
+      window.ALUMNI_AUTH.initialized = true;
+      window.ALUMNI_AUTH.currentUserId = mockUser.id;
+      window.ALUMNI_AUTH.profileFetched = mockUser.id;
+      window.ALUMNI_AUTH.authInProgress = false;
+      initializedRef.current = true;
+      profileFetchedRef.current = mockUser.id;
+      setSession({ user: mockUser, access_token: 'dev-bypass-token' });
+      setUser(mockUser);
+      setProfile(mockProfile);
+      setApprovalFlags({ approvalStatus: 'approved', isFullyApproved: true });
+      setRejectionStatus({ isRejected: false, reason: null });
+      setLoading(false);
+      // No cleanup needed — return empty cleanup for StrictMode safety
+      return () => { /* dev bypass: no cleanup */ };
+    }
+
     // Check if this is a rehydration (Strict Mode remount or HMR)
     const isRehydrating = initializedRef.current || window.ALUMNI_AUTH.initialized;
 
@@ -795,6 +885,8 @@ export const AuthProvider = ({ children }) => {
       setApprovalFlags(null);
       return;
     }
+    // Dev bypass: skip Supabase RPC, flags already set by bypass
+    if (window.ALUMNI_AUTH.devBypass) return;
     // Only set synchronously from profile when profile data is already available.
     // When user?.id changes but profile is still being fetched, profile is null
     // and computeApprovalFlagsFromProfile(null) returns {isFullyApproved: false},
@@ -810,6 +902,8 @@ export const AuthProvider = ({ children }) => {
   // Realtime: listen for changes to the current user's profile so role/flags update without re-login
   useEffect(() => {
     if (!user?.id) return;
+    // Dev bypass: skip Supabase realtime subscription
+    if (window.ALUMNI_AUTH.devBypass) return;
     logger.log('Subscribing to realtime profile changes for user:', user.id);
 
     onPostgresChangesOnce(
@@ -903,6 +997,7 @@ export const AuthProvider = ({ children }) => {
         if (!profile) return;
         if (profile.email) return;
         if (!user.email) return;
+        if (window.ALUMNI_AUTH.devBypass) return; // Dev bypass: skip Supabase writes
         await supabase.from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
         // refresh local profile cache silently
         await fetchUserProfile(user.id).catch(() => undefined);
@@ -915,6 +1010,7 @@ export const AuthProvider = ({ children }) => {
   // CC-01: Initialize FCM push notifications when user is approved
   useEffect(() => {
     if (!user?.id || !profile) return;
+    if (window.ALUMNI_AUTH.devBypass) return; // Dev bypass: skip push notifications
     const isApproved = profile.approval_status === 'approved' || profile.alumni_verification_status === 'approved' || profile.is_approved;
     if (!isApproved) return;
 

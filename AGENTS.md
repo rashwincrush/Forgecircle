@@ -202,3 +202,21 @@ forgecircle/
 ---
 
 *Generated: 2026-06-08 | FADOS V4 Only Cleanup*
+
+---
+
+## Project Identity
+
+- **Project ID:** `PROJ-FORGECIRCLE`
+- **Git Origin:** `https://github.com/forgeashtechnologies-wq/Forgecircle.git`
+- **Manifest:** `.forge/project.yaml`
+
+## Work Orders
+
+When working on a Notion Work Order for this project:
+1. Verify `Project ID = PROJ-FORGECIRCLE`
+2. Verify git origin matches `https://github.com/forgeashtechnologies-wq/Forgecircle.git`
+3. Load the full execution profile from Notion's Project Configuration database (page ID: `399b90a6-8b7d-81c1-8cef-e23bb8799539`)
+4. Follow the Devin Bootstrap Instructions from the execution profile
+5. Create a scoped branch: `agent/PROJ-FORGECIRCLE/<WORK_ORDER_ID>-<slug>`
+6. DO NOT modify the Penpot template (File ID: `62c64f36-5474-816c-8008-4966822ac04c`)

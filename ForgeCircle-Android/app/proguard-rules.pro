@@ -1,0 +1,44 @@
+# ForgeCircle Android — ProGuard Rules
+
+# Supabase
+-keep class io.github.jan_tenert.supabase.** { *; }
+-keepclassmembers class io.github.jan_tenert.supabase.** { *; }
+
+# Kotlinx Serialization
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keepclassmembers class kotlinx.serialization.json.** {
+    *** Companion;
+}
+-keepclasseswithmembers class kotlinx.serialization.json.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class com.forgecircle.**$$serializer { *; }
+-keepclassmembers class com.forgecircle.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.forgecircle.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Hilt
+-keep class dagger.hilt.** { *; }
+-keep class javax.inject.** { *; }
+-keep class * extends androidx.lifecycle.ViewModel { *; }
+
+# Room
+-keep class androidx.room.** { *; }
+
+# Ktor
+-keep class io.ktor.** { *; }
+-dontwarn io.ktor.**
+
+# Coil
+-keep class coil3.** { *; }
+
+# Sentry
+-keep class io.sentry.** { *; }
+
+# OkHttp (used by Coil network)
+-dontwarn okhttp3.**
+-dontwarn okio.**

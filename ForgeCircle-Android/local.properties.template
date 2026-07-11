@@ -1,0 +1,8 @@
+# ForgeCircle Android — Local Properties Template
+# Copy this file to local.properties and fill in your values
+
+# Supabase anon key (from Supabase dashboard → Settings → API)
+SUPABASE_ANON_KEY=your_anon_key_here
+
+# SDK location (macOS)
+# sdk.dir=/Users/ashwin/Library/Android/sdk
