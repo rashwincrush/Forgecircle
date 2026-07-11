@@ -1,0 +1,1059 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Founder QA Cockpit — Styles
+   Internal tool, super_admin only. Not exposed to end users.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Roleplay Banner (fixed top bar) ────────────────────────────────── */
+.roleplay-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: #1a1a2e;
+  color: #fff;
+  border-left: 4px solid #ec4899;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  animation: fc-slide-down 0.2s ease-out;
+}
+
+@keyframes fc-slide-down {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.roleplay-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  max-width: 100%;
+}
+
+.roleplay-banner-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.roleplay-banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.roleplay-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.roleplay-banner-title strong {
+  letter-spacing: 0.5px;
+  font-size: 11px;
+  color: #fbbf24;
+}
+
+.roleplay-banner-persona {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.roleplay-banner-role {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.roleplay-banner-email {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.roleplay-banner-warning {
+  font-size: 11px;
+  color: #fbbf24;
+  white-space: nowrap;
+}
+
+.roleplay-banner-exit {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.roleplay-banner-exit:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.roleplay-banner-exit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Cockpit Container ──────────────────────────────────────────────── */
+.fc-cockpit {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2937;
+}
+
+/* ─── Cockpit Header ─────────────────────────────────────────────────── */
+.fc-cockpit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.fc-cockpit-title h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.fc-cockpit-title p {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.fc-cockpit-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.fc-cockpit-user-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fc-cockpit-user-role {
+  color: #9ca3af;
+}
+
+/* ─── Error Banner ───────────────────────────────────────────────────── */
+.fc-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+/* ─── Access Gate ────────────────────────────────────────────────────── */
+.fc-gate {
+  max-width: 500px;
+  margin: 80px auto;
+  text-align: center;
+  padding: 40px;
+}
+
+.fc-gate svg {
+  color: #ef4444;
+  margin-bottom: 16px;
+}
+
+.fc-gate h2 {
+  font-size: 20px;
+  margin: 0 0 8px 0;
+}
+
+.fc-gate p {
+  color: #6b7280;
+  margin: 4px 0;
+}
+
+/* ─── Sections ───────────────────────────────────────────────────────── */
+.fc-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.fc-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.fc-section-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.fc-section-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.fc-section-subtitle {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0 0 16px 0;
+}
+
+/* ─── Persona Grid ───────────────────────────────────────────────────── */
+.fc-persona-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.fc-persona-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.fc-persona-card:hover:not(:disabled) {
+  border-color: #d1d5db;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.fc-persona-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fc-persona-active {
+  border-width: 2px;
+  border-left-width: 4px;
+}
+
+.fc-persona-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-persona-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fc-persona-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fc-persona-active-badge {
+  font-size: 9px;
+  font-weight: 700;
+  background: #10b981;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.fc-persona-card-desc {
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.fc-persona-card-meta {
+  display: flex;
+  gap: 4px;
+  font-size: 10px;
+  color: #9ca3af;
+  flex-wrap: wrap;
+}
+
+/* ─── Exit Roleplay Button ───────────────────────────────────────────── */
+.fc-exit-roleplay-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.fc-exit-roleplay-btn:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.fc-exit-roleplay-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Roleplay Active Indicator ──────────────────────────────────────── */
+.fc-roleplay-active {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* ─── System Panels Grid ─────────────────────────────────────────────── */
+.fc-panels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.fc-panel-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  font-family: inherit;
+  font-size: 13px;
+  width: 100%;
+}
+
+.fc-panel-card:hover {
+  background: #fff;
+  border-color: #d1d5db;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.fc-panel-card-icon {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.fc-panel-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-panel-card-label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.fc-panel-card-desc {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.fc-panel-card-arrow {
+  color: #d1d5db;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ─── Two-Column Layout ──────────────────────────────────────────────── */
+.fc-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .fc-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Activity Feed ──────────────────────────────────────────────────── */
+.fc-activity-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.fc-activity-list {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fc-activity-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid #ccc;
+  background: #f9fafb;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.fc-activity-time {
+  color: #9ca3af;
+  font-size: 10px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-activity-type {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.fc-activity-message {
+  color: #374151;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Email Outbox ───────────────────────────────────────────────────── */
+.fc-email-outbox {
+  display: flex;
+  flex-direction: column;
+}
+
+.fc-email-list {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fc-email-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fc-email-item-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.fc-email-item-header:hover {
+  background: #f9fafb;
+}
+
+.fc-email-item-to {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.fc-email-item-subject {
+  font-size: 12px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.fc-email-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.fc-email-item-template {
+  background: #e5e7eb;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #4b5563;
+}
+
+.fc-email-item-status.fc-status-ok {
+  color: #10b981;
+}
+
+.fc-email-item-status.fc-status-fail {
+  color: #ef4444;
+}
+
+.fc-email-item-time {
+  color: #9ca3af;
+  margin-left: auto;
+}
+
+.fc-email-preview {
+  border-top: 1px solid #e5e7eb;
+  padding: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-size: 12px;
+  background: #f9fafb;
+}
+
+/* ─── Notification Channels ──────────────────────────────────────────── */
+.fc-notif-channels {
+  margin-top: 0;
+}
+
+.fc-channel-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fc-channel-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.fc-channel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.fc-channel-label {
+  font-weight: 500;
+}
+
+.fc-channel-status {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ─── Utility ────────────────────────────────────────────────────────── */
+.fc-empty {
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.fc-loading {
+  color: #6b7280;
+  font-size: 12px;
+  text-align: center;
+  padding: 16px;
+}
+
+.fc-error-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #9a3412;
+}
+
+.fc-refresh-btn {
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  transition: all 0.15s;
+}
+
+.fc-refresh-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.fc-clear-btn {
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.fc-clear-btn:hover {
+  background: #f3f4f6;
+}
+
+.fc-spin {
+  animation: fc-spin 0.8s linear infinite;
+}
+
+@keyframes fc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────── */
+.fc-cockpit-footer {
+  text-align: center;
+  font-size: 11px;
+  color: #9ca3af;
+  padding: 16px 0;
+  margin-top: 8px;
+}
+
+/* ─── Roleplay body padding (when banner is visible) ─────────────────── */
+body:has(.roleplay-banner) .app-v2-content-wrapper {
+  padding-top: 56px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Tenant Management Panel
+   ═══════════════════════════════════════════════════════════════════ */
+
+.fc-tenant-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.fc-tenant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fc-tenant-card {
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.fc-tenant-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.fc-tenant-card-header:hover {
+  background: #f9fafb;
+}
+
+.fc-tenant-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-tenant-card-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fc-tenant-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fc-tenant-inactive {
+  font-size: 9px;
+  font-weight: 700;
+  background: #ef4444;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.fc-tenant-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.fc-tenant-slug {
+  font-family: monospace;
+  background: #f3f4f6;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.fc-tenant-plan {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.fc-tenant-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fc-tenant-expand {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.fc-tenant-btn {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #374151;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.fc-tenant-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.fc-tenant-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fc-tenant-btn-primary {
+  background: #3b82f6;
+  color: #fff;
+  border-color: #3b82f6;
+}
+
+.fc-tenant-btn-primary:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+/* ─── Tenant Detail (expanded) ───────────────────────────────────────── */
+.fc-tenant-card-detail {
+  border-top: 1px solid #e5e7eb;
+  padding: 16px;
+  background: #f9fafb;
+}
+
+.fc-tenant-section {
+  margin-bottom: 16px;
+}
+
+.fc-tenant-section:last-child {
+  margin-bottom: 0;
+}
+
+.fc-tenant-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.fc-tenant-section strong {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4b5563;
+}
+
+.fc-tenant-members {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fc-tenant-member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.fc-tenant-member-name {
+  font-weight: 500;
+}
+
+.fc-tenant-member-email {
+  color: #6b7280;
+  flex: 1;
+}
+
+.fc-tenant-member-role {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.fc-tenant-entitlements {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fc-tenant-entitlement-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.fc-tenant-entitlement-pkg {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10px;
+  background: #e5e7eb;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.fc-tenant-entitlement-status {
+  color: #10b981;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.fc-tenant-entitlement-cycle {
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.fc-tenant-id-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+.fc-tenant-id-label {
+  margin-right: 6px;
+}
+
+.fc-tenant-id-value {
+  font-family: monospace;
+  background: #e5e7eb;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.fc-empty-inline {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+/* ─── Modal ──────────────────────────────────────────────────────────── */
+.fc-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fc-fade-in 0.15s ease-out;
+}
+
+@keyframes fc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fc-modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 480px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.fc-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.fc-modal-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.fc-modal-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 4px;
+}
+
+.fc-modal-close:hover {
+  color: #1f2937;
+}
+
+.fc-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fc-form-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.fc-form-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-required {
+  color: #ef4444;
+}
+
+.fc-form-input {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border 0.15s;
+}
+
+.fc-form-input:focus {
+  border-color: #3b82f6;
+}
+
+.fc-form-input:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+.fc-form-color {
+  width: 60px;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.fc-search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.fc-search-row .fc-form-input {
+  flex: 1;
+}
+
+.fc-user-found {
+  padding: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+}
+
+.fc-user-found-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.fc-user-found-info strong {
+  font-size: 13px;
+}
+
+.fc-user-found-role {
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.fc-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

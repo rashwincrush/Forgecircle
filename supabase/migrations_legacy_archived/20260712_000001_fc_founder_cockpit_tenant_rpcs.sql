@@ -1,0 +1,18 @@
+-- ============================================================================
+-- Founder Cockpit: Tenant Management RPCs (ARCHIVED — applied via MCP)
+--
+-- Status: APPLIED to live Supabase project via MCP apply_migration on 2026-07-12.
+-- Archived per locked migration workflow (create → push via MCP → verify → archive).
+--
+-- RPCs created:
+--   create_tenant(slug, name, plan, color, domain, logo_url, settings) → uuid
+--   update_tenant(tenant_id, name, plan, color, domain, logo_url, is_active, settings) → void
+--   add_tenant_member(tenant_id, user_id, role) → void
+--   remove_tenant_member(tenant_id, user_id) → void
+--
+-- All RPCs are SECURITY DEFINER, super_admin only (checked via profiles.role).
+-- ============================================================================
+
+-- (SQL content was applied directly via Supabase MCP apply_migration tool.
+--  See MCP server "ForgeCircle" migration log for the exact SQL that was pushed.)
+--  This file exists for documentation/archival purposes only.

@@ -5,12 +5,18 @@ import { RealtimeProvider } from './utils/supabase';
 import { Toaster } from 'react-hot-toast';
 import './App.css';
 import './styles/brand-tokens.css';
+import './components/Founder/founder-cockpit.css';
 import logger from './utils/logger';
 
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
+import { RoleplayProvider } from './contexts/RoleplayContext';
 import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
+
+// Founder QA Cockpit (internal tool, super_admin only)
+import FounderCockpit from './components/Founder/FounderCockpit';
+import RoleplayBanner from './components/Founder/RoleplayBanner';
 
 // Common Components
 
@@ -27,6 +33,7 @@ import BlockedUserBanner from './components/common/BlockedUserBanner';
 // Layout Components
 import Navigation from './components/Layout/Navigation';
 import Header from './components/Layout/Header';
+import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
 import EditEvent from './components/Events/EditEvent';
 import CreateEvent from './components/Events/CreateEvent';
 import EventFeedbackReport from './components/Admin/EventFeedbackReport';
@@ -330,6 +337,8 @@ function AppContent() {
         {/* Blocked user banner - fixed at top */}
         <BlockedUserBanner />
         <Header user={profile || user} />
+        <DevRoleSwitcher />
+        <RoleplayBanner />
         <main
           id="main-content"
           className="app-v2-main"
@@ -635,6 +644,9 @@ function AppContent() {
             {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
             <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
+            {/* Founder QA Cockpit — internal testing tool, super_admin only */}
+            <Route path="/founder-cockpit" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><ErrorBoundary><FounderCockpit /></ErrorBoundary></ProtectedRoute>} />
+
             {/* Admin catch-all: redirect any unmatched /admin/* to dashboard.
                 Specific admin routes above handle role-based access via ProtectedRoute + AdminGate.
                 Uses a loading-aware component so admin users aren't redirected before flags resolve. */}
@@ -708,6 +720,7 @@ function App() {
         <AuthProvider>
           <RealtimeProvider>
             <NotificationProvider>
+              <RoleplayProvider>
               <AuthListener />
               <ErrorBoundary>
                 <AppContent />
@@ -737,6 +750,7 @@ function App() {
                   },
                 }}
               />
+              </RoleplayProvider>
             </NotificationProvider>
           </RealtimeProvider>
         </AuthProvider>

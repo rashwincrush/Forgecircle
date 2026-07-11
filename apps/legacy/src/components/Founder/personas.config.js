@@ -1,0 +1,250 @@
+/**
+ * personas.config.js — Canonical test persona definitions for Founder QA Cockpit.
+ *
+ * ARCHITECTURE: Config-driven so this file is the ONLY place to edit when
+ * adding/changing personas. The cockpit UI, RoleplayContext, and seeding
+ * script all read from this config. This enables future productization
+ * (swap this file for a different product's config).
+ *
+ * Each persona maps to a real Supabase test account. When the founder
+ * clicks a persona, the cockpit signs in as that account via
+ * supabase.auth.signInWithPassword() and calls setSession() — real RLS,
+ * real data, real writes, real emails, real notifications.
+ *
+ * SECURITY:
+ * - Passwords are NOT stored here. They're set during seeding and stored
+ *   in the Supabase Auth user record. The cockpit signs in with the
+ *   known password from a separate env variable or default.
+ * - Test accounts use a shared password defined in .env.development
+ *   as REACT_APP_FOUNDER_TEST_PASSWORD (fallback: 'FounderTest2026!').
+ * - These accounts must NEVER exist in production with this password.
+ */
+
+// Shared password for all test accounts (read from env, fallback for dev)
+const TEST_PASSWORD =
+  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_FOUNDER_TEST_PASSWORD) ||
+  'FounderTest2026!';
+
+export const FOUNDER_TEST_PASSWORD = TEST_PASSWORD;
+
+// Default tenant ID (matches useTenantConfig.js DEFAULT_TENANT_ID)
+const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
+
+/**
+ * @typedef {Object} Persona
+ * @property {string} id — Unique slug for this persona
+ * @property {string} label — Display name in the cockpit
+ * @property {string} email — Test account email
+ * @property {string} password — Password for sign-in (shared default)
+ * @property {string} role — ForgeCircle role (student|employer|alumni|admin|super_admin|placement_officer)
+ * @property {string} tenantId — Tenant/institution ID
+ * @property {string} tenantLabel — Human-readable tenant name
+ * @property {string} approvalStatus — approved|pending|rejected
+ * @property {string} plan — starter|plus|enterprise (for profile seeding)
+ * @property {string} color — Hex color for UI badge
+ * @property {string} description — What this persona tests
+ * @property {string} [companyName] — For employer personas
+ * @property {string} [graduationYear] — For alumni/student personas
+ */
+
+/** @type {Persona[]} */
+export const PERSONAS = [
+  {
+    id: 'student',
+    label: 'Student',
+    email: 'test+student@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'student',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'starter',
+    color: '#8b5cf6',
+    description: 'Browse jobs, apply, events, directory, mentorship',
+    graduationYear: '2025',
+  },
+  {
+    id: 'employer',
+    label: 'Employer',
+    email: 'test+employer@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'employer',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'starter',
+    color: '#f59e0b',
+    description: 'Post jobs, manage applications, company profile, hosted events',
+    companyName: 'ForgeCircle Test Corp',
+  },
+  {
+    id: 'alumni',
+    label: 'Alumni',
+    email: 'test+alumni@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'alumni',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'starter',
+    color: '#3b82f6',
+    description: 'Alumni directory, mentorship, job leads, giving, events',
+    graduationYear: '2020',
+  },
+  {
+    id: 'placement',
+    label: 'Placement Officer',
+    email: 'test+placement@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'placement_officer',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'starter',
+    color: '#10b981',
+    description: 'Placement drives, company CRM, reports, eligibility',
+  },
+  {
+    id: 'admin',
+    label: 'Admin',
+    email: 'test+admin@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'admin',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'starter',
+    color: '#ef4444',
+    description: 'User approvals, content moderation, analytics, settings',
+  },
+  {
+    id: 'super_admin',
+    label: 'Super Admin (You)',
+    email: 'test+superadmin@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'super_admin',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'approved',
+    plan: 'enterprise',
+    color: '#ec4899',
+    description: 'Full access — packages, feature flags, super admin panel',
+  },
+  {
+    id: 'pending-employer',
+    label: 'Pending Employer',
+    email: 'test+pending-employer@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'employer',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'pending',
+    plan: 'starter',
+    color: '#f97316',
+    description: 'Unapproved employer — tests gated state, pending screen',
+    companyName: 'Pending Corp',
+  },
+  {
+    id: 'rejected-student',
+    label: 'Rejected Student',
+    email: 'test+rejected-student@forgecircle.dev',
+    password: TEST_PASSWORD,
+    role: 'student',
+    tenantId: DEFAULT_TENANT,
+    tenantLabel: 'Default Institution',
+    approvalStatus: 'rejected',
+    plan: 'starter',
+    color: '#dc2626',
+    description: 'Rejected student — tests rejection page, blocked actions',
+    graduationYear: '2025',
+  },
+];
+
+/**
+ * Get a persona by ID.
+ * @param {string} id
+ * @returns {Persona|undefined}
+ */
+export function getPersonaById(id) {
+  return PERSONAS.find((p) => p.id === id);
+}
+
+/**
+ * Get a persona by email (used during seeding to find matching profile).
+ * @param {string} email
+ * @returns {Persona|undefined}
+ */
+export function getPersonaByEmail(email) {
+  return PERSONAS.find((p) => p.email === email);
+}
+
+/**
+ * System dashboard panels configuration.
+ * Each panel links to or embeds an existing admin console.
+ */
+export const SYSTEM_PANELS = [
+  {
+    id: 'feature-flags',
+    label: 'Feature Flags',
+    route: '/admin/feature-coverage',
+    icon: 'flag',
+    description: 'DB-backed flags, entitlements, tier gates',
+    roles: ['super_admin'],
+  },
+  {
+    id: 'packages',
+    label: 'Packages',
+    route: '/admin/packages',
+    icon: 'package',
+    description: 'Manage packages, feature mappings, tenant entitlements',
+    roles: ['super_admin'],
+  },
+  {
+    id: 'email-templates',
+    label: 'Email Templates',
+    route: '/admin/email-templates',
+    icon: 'mail',
+    description: 'CRUD templates, versioning, rollback, test send',
+    roles: ['super_admin', 'admin'],
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    route: '/settings/notifications',
+    icon: 'bell',
+    description: '7 categories, 3 channels: in-app, email, Telegram',
+    roles: ['super_admin', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
+  },
+  {
+    id: 'white-label',
+    label: 'White-Label',
+    route: '/admin/super-admin',
+    icon: 'palette',
+    description: 'Branding, custom CSS, tenant colors',
+    roles: ['super_admin'],
+  },
+  {
+    id: 'messages',
+    label: 'Messages',
+    route: '/messages',
+    icon: 'chat',
+    description: 'In-app messaging between users',
+    roles: ['super_admin', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
+  },
+  {
+    id: 'users',
+    label: 'User Management',
+    route: '/admin/users',
+    icon: 'users',
+    description: 'Approve, reject, manage all users',
+    roles: ['super_admin', 'admin'],
+  },
+  {
+    id: 'activity-logs',
+    label: 'Activity Logs',
+    route: '/admin/activity-logs',
+    icon: 'list',
+    description: 'System-wide audit trail',
+    roles: ['super_admin', 'admin'],
+  },
+];
