@@ -72,43 +72,21 @@ module.exports = {
           4: 'var(--chart-4)',
           5: 'var(--chart-5)',
         },
-        // ─── Brand ocean scale (remapped to Teal & Amber palette) ───
+        // ─── Brand ocean scale (wired to --fc-* tokens via --ocean-* CSS vars) ───
+        // Source of truth: brand-tokens.css --fc-* (LOCKED v2)
+        // App.css maps --ocean-* → --fc-*; Tailwind utilities reference --ocean-*
         ocean: {
-          50: '#F3F6FB',    /* fc-bg */
-          100: '#CCFBF1',   /* fc-primary-soft */
-          200: '#E2E8F0',   /* fc-border */
-          300: '#99F6E4',   /* teal-200 */
-          400: '#14B8A6',   /* teal-400 */
-          500: '#0D9488',   /* fc-primary */
-          600: '#0F766E',   /* fc-primary-hover */
-          700: '#115E59',   /* fc-primary-text */
-          800: '#134E4A',   /* dark teal */
-          900: '#111B2E',   /* fc-sidebar */
-          950: '#0F172A',   /* near-black */
-        },
-        // Semantic color tokens for consistency
-        semantic: {
-          // Text colors - all meet WCAG AA contrast on white
-          'text-primary': '#111827',      // gray-900, contrast 16:1
-          'text-secondary': '#4b5563',    // gray-600, contrast 7:1
-          'text-muted': '#6b7280',         // gray-500, contrast 5.3:1
-          'text-disabled': '#9ca3af',      // gray-400, contrast 3:1 (large text only)
-          // Surface colors
-          'surface-primary': '#ffffff',
-          'surface-secondary': '#f9fafb',  // gray-50
-          'surface-tertiary': '#f3f4f6',   // gray-100
-          // Border colors
-          'border-default': '#e5e7eb',     // gray-200
-          'border-strong': '#d1d5db',      // gray-300
-          // Status colors - all meet WCAG AA on white
-          'success': '#059669',            // emerald-600, contrast 4.5:1
-          'success-bg': '#d1fae5',         // emerald-100
-          'warning': '#d97706',            // amber-600, contrast 4.5:1
-          'warning-bg': '#fef3c7',         // amber-100
-          'error': '#dc2626',              // red-600, contrast 4.5:1
-          'error-bg': '#fee2e2',           // red-100
-          'info': '#0D9488',               // teal primary, contrast 4.5:1
-          'info-bg': '#CCFBF1',            // teal-soft
+          50: 'var(--ocean-50, #F3F6FB)',    /* fc-bg */
+          100: 'var(--ocean-100, #CCFBF1)',  /* fc-primary-soft */
+          200: 'var(--ocean-200, #E2E8F0)',  /* fc-border */
+          300: 'var(--ocean-300, #99F6E4)',  /* teal-200 */
+          400: 'var(--ocean-400, #14B8A6)',  /* teal-400 */
+          500: 'var(--ocean-500, #0D9488)',  /* fc-primary */
+          600: 'var(--ocean-600, #0F766E)',  /* fc-primary-hover */
+          700: 'var(--ocean-700, #115E59)',  /* fc-primary-text */
+          800: 'var(--ocean-800, #134E4A)',  /* dark teal */
+          900: 'var(--ocean-900, #111B2E)',  /* fc-sidebar */
+          950: 'var(--ocean-950, #0F172A)',  /* near-black */
         },
       },
       // Standardized spacing scale (4px base)

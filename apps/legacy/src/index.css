@@ -13,62 +13,64 @@
    dark mode + dynamic theming.
    ============================================ */
 :root {
-  /* Surfaces */
-  --background: #F3F6FB;           /* fc-bg */
-  --foreground: #102A43;           /* fc-text-heading */
+  /* shadcn semantic tokens wired to --fc-* brand tokens (LOCKED v2).
+     brand-tokens.css is the single source of truth. These aliases
+     enable shadcn/ui components to use the brand palette. */
+  --background: var(--fc-bg);           /* #F3F6FB */
+  --foreground: var(--fc-text-heading); /* #102A43 */
 
-  --card: #ffffff;                 /* fc-surface */
-  --card-foreground: #102A43;
+  --card: var(--fc-surface);            /* #ffffff */
+  --card-foreground: var(--fc-text-heading);
 
-  --popover: #ffffff;
-  --popover-foreground: #102A43;
+  --popover: var(--fc-surface);         /* #ffffff */
+  --popover-foreground: var(--fc-text-heading);
 
   /* Brand / primary = teal */
-  --primary: #0D9488;              /* fc-primary */
+  --primary: var(--fc-primary);         /* #0D9488 */
   --primary-foreground: #ffffff;
 
   /* Secondary = teal-soft */
-  --secondary: #CCFBF1;            /* fc-primary-soft */
-  --secondary-foreground: #115E59; /* fc-primary-text */
+  --secondary: var(--fc-primary-soft);  /* #CCFBF1 */
+  --secondary-foreground: var(--fc-primary-text); /* #115E59 */
 
-  /* Muted = gray-100 */
+  /* Muted = gray-100 (no direct fc-* equivalent) */
   --muted: #f3f4f6;
   --muted-foreground: #6b7280;
 
   /* Accent = amber */
-  --accent: #FEF3C7;               /* fc-accent-soft */
-  --accent-foreground: #92400E;    /* fc-accent-text */
+  --accent: var(--fc-accent-soft);      /* #FEF3C7 */
+  --accent-foreground: var(--fc-accent-text); /* #92400E */
 
   /* Destructive = red-600 */
-  --destructive: #dc2626;
+  --destructive: var(--fc-error);       /* #DC2626 */
   --destructive-foreground: #ffffff;
 
   /* Border + input + ring */
-  --border: #E2E8F0;               /* fc-border */
-  --input: #E2E8F0;
-  --ring: #0D9488;                 /* fc-primary (focus ring) */
+  --border: var(--fc-border);           /* #E2E8F0 */
+  --input: var(--fc-border);
+  --ring: var(--fc-primary);            /* #0D9488 (focus ring) */
 
   /* Status */
-  --success: #16A34A;
+  --success: var(--fc-success);         /* #16A34A */
   --success-foreground: #ffffff;
-  --warning: #F59E0B;              /* fc-accent */
+  --warning: var(--fc-accent);          /* #F59E0B */
   --warning-foreground: #ffffff;
-  --info: #0D9488;                 /* fc-primary */
+  --info: var(--fc-primary);            /* #0D9488 */
   --info-foreground: #ffffff;
 
-  /* Radii (Penpot-matched) */
-  --radius: 10px;                  /* DEFAULT (fc-radius-button) */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 16px;               /* fc-radius-card */
-  --radius-xl: 22px;               /* fc-radius-card-lg */
+  /* Radii (Penpot-matched, wired to fc-* tokens) */
+  --radius: var(--fc-radius-button);    /* 10px */
+  --radius-sm: var(--fc-radius-small);  /* 8px */
+  --radius-md: var(--fc-radius-button); /* 10px */
+  --radius-lg: var(--fc-radius-card);   /* 16px */
+  --radius-xl: var(--fc-radius-card-lg); /* 22px */
 
   /* Chart colors (for recharts) */
-  --chart-1: #0D9488;              /* teal primary */
-  --chart-2: #F59E0B;              /* amber accent */
-  --chart-3: #16A34A;              /* green success */
-  --chart-4: #DC2626;              /* red error */
-  --chart-5: #2563EB;              /* blue info */
+  --chart-1: var(--fc-primary);         /* teal primary */
+  --chart-2: var(--fc-accent);          /* amber accent */
+  --chart-3: var(--fc-success);         /* green success */
+  --chart-4: var(--fc-error);           /* red error */
+  --chart-5: var(--fc-blue);            /* blue info */
 }
 
 /* Dark mode tokens */
