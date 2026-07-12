@@ -44,7 +44,15 @@ const supabase = createClient(supabaseUrl, supabaseKey, {
 });
 
 // ─── Persona definitions (must match personas.config.js) ───────────────
-const TEST_PASSWORD = process.env.REACT_APP_FOUNDER_TEST_PASSWORD || 'FounderTest2026!';
+// Password is read from env only — no hardcoded fallback in source.
+// Set FOUNDER_TEST_PASSWORD in your .env.development or shell environment.
+const TEST_PASSWORD = process.env.FOUNDER_TEST_PASSWORD || process.env.REACT_APP_FOUNDER_TEST_PASSWORD;
+if (!TEST_PASSWORD) {
+  console.error('❌ Missing FOUNDER_TEST_PASSWORD env variable.');
+  console.error('   Set it in .env.development or export it in your shell.');
+  console.error('   Do NOT hardcode a fallback in source — this caused a P0 credential exposure.');
+  process.exit(1);
+}
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
 interface Persona {

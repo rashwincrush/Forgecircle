@@ -6,6 +6,55 @@ import logger from './logger';
  * All email notifications are handled through this service
  */
 
+// ─── Roleplay notification guard (P1) ───────────────────────────────────
+// While a super_admin is roleplaying as a test persona, block outbound
+// emails to any address that isn't one of the 8 seeded @forgecircle.dev
+// test addresses. This prevents real emails from firing to real recipients
+// during QA testing.
+
+const TEST_PERSONA_DOMAIN = '@forgecircle.dev';
+
+/**
+ * Check if an email address is a test persona address.
+ * @param {string} email
+ * @returns {boolean}
+ */
+const isTestPersonaEmail = (email) => {
+  if (!email || typeof email !== 'string') return false;
+  return email.toLowerCase().endsWith(TEST_PERSONA_DOMAIN);
+};
+
+/**
+ * Check if the current session is a roleplay session by looking for
+ * the roleplay banner state. Since emailService runs outside React,
+ * we check via a module-level flag set by RoleplayContext.
+ */
+let _roleplayActive = false;
+
+export const setRoleplayActive = (active) => {
+  _roleplayActive = active;
+  if (active) {
+    logger.info('[EmailService] Roleplay active — outbound emails restricted to @forgecircle.dev');
+  }
+};
+
+/**
+ * Filter recipient list to only test persona addresses during roleplay.
+ * Returns { filtered: string[], blocked: string[] }.
+ */
+const filterRecipientsForRoleplay = (recipients) => {
+  const toArray = Array.isArray(recipients) ? recipients : [recipients];
+  if (!_roleplayActive) {
+    return { filtered: toArray, blocked: [] };
+  }
+  const filtered = toArray.filter(isTestPersonaEmail);
+  const blocked = toArray.filter((e) => !isTestPersonaEmail(e));
+  if (blocked.length > 0) {
+    logger.warn(`[EmailService] Blocked ${blocked.length} non-test recipient(s) during roleplay:`, blocked);
+  }
+  return { filtered, blocked };
+};
+
 /**
  * Send a templated email
  * @param {string} templateKey - The template key from email_templates table
@@ -15,10 +64,17 @@ import logger from './logger';
  */
 export const sendTemplatedEmail = async (templateKey, to, variables = {}) => {
   try {
+    // Roleplay guard: block non-test recipients during roleplay
+    const { filtered, blocked } = filterRecipientsForRoleplay(to);
+    if (filtered.length === 0) {
+      logger.info('[EmailService] All recipients blocked during roleplay — skipping send');
+      return { data: null, error: null, blocked: blocked.length };
+    }
+
     const { data, error } = await supabase.functions.invoke('send-templated-email', {
       body: {
         template_key: templateKey,
-        to,
+        to: filtered.length === 1 ? filtered[0] : filtered,
         variables
       }
     });
@@ -40,9 +96,16 @@ export const sendTemplatedEmail = async (templateKey, to, variables = {}) => {
  */
 export const sendRawEmail = async (to, subject, html) => {
   try {
+    // Roleplay guard: block non-test recipients during roleplay
+    const { filtered, blocked } = filterRecipientsForRoleplay(to);
+    if (filtered.length === 0) {
+      logger.info('[EmailService] All recipients blocked during roleplay — skipping send');
+      return { data: null, error: null, blocked: blocked.length };
+    }
+
     const { data, error } = await supabase.functions.invoke('send-resend-email', {
       body: {
-        to,
+        to: filtered.length === 1 ? filtered[0] : filtered,
         subject,
         html
       }

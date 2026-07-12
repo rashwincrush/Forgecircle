@@ -12,20 +12,15 @@
  * real data, real writes, real emails, real notifications.
  *
  * SECURITY:
- * - Passwords are NOT stored here. They're set during seeding and stored
- *   in the Supabase Auth user record. The cockpit signs in with the
- *   known password from a separate env variable or default.
- * - Test accounts use a shared password defined in .env.development
- *   as REACT_APP_FOUNDER_TEST_PASSWORD (fallback: 'FounderTest2026!').
- * - These accounts must NEVER exist in production with this password.
+ * - Passwords are NEVER stored in this file or shipped to the client.
+ *   Persona swap is handled server-side by the `founder-roleplay-swap`
+ *   Edge Function, which verifies the caller is super_admin and mints
+ *   a session via the Auth Admin API using the service-role key.
+ * - The old approach (client-side signInWithPassword with a hardcoded
+ *   fallback password) was a P0 vulnerability — the password was
+ *   compiled into the public JS bundle.
+ * - These accounts must NEVER exist in production.
  */
-
-// Shared password for all test accounts (read from env, fallback for dev)
-const TEST_PASSWORD =
-  (typeof process !== 'undefined' && process.env && process.env.REACT_APP_FOUNDER_TEST_PASSWORD) ||
-  'FounderTest2026!';
-
-export const FOUNDER_TEST_PASSWORD = TEST_PASSWORD;
 
 // Default tenant ID (matches useTenantConfig.js DEFAULT_TENANT_ID)
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
@@ -35,7 +30,6 @@ const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
  * @property {string} id — Unique slug for this persona
  * @property {string} label — Display name in the cockpit
  * @property {string} email — Test account email
- * @property {string} password — Password for sign-in (shared default)
  * @property {string} role — ForgeCircle role (student|employer|alumni|admin|super_admin|placement_officer)
  * @property {string} tenantId — Tenant/institution ID
  * @property {string} tenantLabel — Human-readable tenant name
@@ -53,7 +47,7 @@ export const PERSONAS = [
     id: 'student',
     label: 'Student',
     email: 'test+student@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'student',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -67,7 +61,7 @@ export const PERSONAS = [
     id: 'employer',
     label: 'Employer',
     email: 'test+employer@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'employer',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -81,7 +75,7 @@ export const PERSONAS = [
     id: 'alumni',
     label: 'Alumni',
     email: 'test+alumni@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'alumni',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -95,7 +89,7 @@ export const PERSONAS = [
     id: 'placement',
     label: 'Placement Officer',
     email: 'test+placement@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'placement_officer',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -108,7 +102,7 @@ export const PERSONAS = [
     id: 'admin',
     label: 'Admin',
     email: 'test+admin@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'admin',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -121,7 +115,7 @@ export const PERSONAS = [
     id: 'super_admin',
     label: 'Super Admin (You)',
     email: 'test+superadmin@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'super_admin',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -134,7 +128,7 @@ export const PERSONAS = [
     id: 'pending-employer',
     label: 'Pending Employer',
     email: 'test+pending-employer@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'employer',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',
@@ -148,7 +142,7 @@ export const PERSONAS = [
     id: 'rejected-student',
     label: 'Rejected Student',
     email: 'test+rejected-student@forgecircle.dev',
-    password: TEST_PASSWORD,
+    // No password here — swap is server-side via founder-roleplay-swap Edge Function
     role: 'student',
     tenantId: DEFAULT_TENANT,
     tenantLabel: 'Default Institution',

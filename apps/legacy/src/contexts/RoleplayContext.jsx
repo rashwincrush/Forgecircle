@@ -2,7 +2,10 @@
  * RoleplayContext.jsx — Manages founder roleplay state for the QA Cockpit.
  *
  * ARCHITECTURE (adapter pattern for future productization):
- * - Session swap uses Supabase auth (signInWithPassword + setSession)
+ * - Session swap uses the `founder-roleplay-swap` Edge Function (server-side)
+ * - The Edge Function verifies the caller is super_admin, then mints a
+ *   session for the target persona via the Auth Admin API
+ * - No passwords are ever sent to the client
  * - Original session stored in JS memory only (never persisted)
  * - Activity feed stored in memory + optionally logged to DB
  * - Persona definitions read from personas.config.js (not hardcoded)
@@ -12,27 +15,32 @@
  * 2. Opens Founder Cockpit → sees persona switcher
  * 3. Clicks a persona → startRoleplay(personaId)
  *    a. Save current session (access_token + refresh_token) in memory
- *    b. signInWithPassword(test account email + password)
- *    c. New session replaces current → app re-renders as test user
- *    d. Log activity: "Switched to [persona]"
+ *    b. Call founder-roleplay-swap Edge Function with action='start'
+ *    c. Edge Function verifies super_admin server-side, mints session
+ *    d. setSession() with returned tokens → app re-renders as test user
+ *    e. Log activity: "Switched to [persona]"
  * 4. Founder tests workflows as that persona (real RLS, real data)
  * 5. Clicks "Exit Roleplay" → exitRoleplay()
- *    a. Restore original session from memory via setSession()
- *    b. Discard test account tokens
- *    c. Log activity: "Exited roleplay"
+ *    a. Call founder-roleplay-swap Edge Function with action='exit'
+ *       (or restore locally from memory)
+ *    b. setSession() with original tokens → app re-renders as super_admin
+ *    c. Discard test account tokens
+ *    d. Log activity: "Exited roleplay"
  * 6. Activity feed shows full timeline of switches + actions
  *
  * SECURITY:
- * - Only super_admin can start roleplay (checked in cockpit + context)
+ * - Only super_admin can start roleplay (checked in cockpit + context + Edge Function)
  * - Tokens held in a ref (memory only), never in localStorage/sessionStorage
- * - No service-role keys used — test accounts are normal authenticated users
+ * - No passwords in client code — swap is server-side via service-role key
  * - RLS enforces naturally for the test account
+ * - Audit trail written to admin_actions table by the Edge Function
  */
 
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { supabase } from '../utils/supabase';
 import { useAuth } from './AuthContext';
 import { PERSONAS, getPersonaById } from '../components/Founder/personas.config';
+import { setRoleplayActive } from '../utils/emailService';
 import logger from '../utils/logger';
 
 const RoleplayContext = createContext(null);
@@ -116,25 +124,42 @@ export function RoleplayProvider({ children }) {
         }
       }
 
-      // 2. Sign in as the test account
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ // eslint-disable-line no-unused-vars
-        email: persona.email,
-        password: persona.password,
-      });
+      // 2. Call the server-side Edge Function to mint a session for the persona
+      const { data: swapData, error: swapError } = await supabase.functions.invoke(
+        'founder-roleplay-swap',
+        {
+          method: 'POST',
+          body: {
+            action: 'start',
+            persona_email: persona.email,
+          },
+        }
+      );
 
-      if (signInError) {
+      if (swapError || !swapData?.access_token) {
         throw new Error(
-          `Failed to sign in as ${persona.email}. Ensure test accounts are seeded. ` +
-          `Run: pnpm ts-node scripts/seed-founder-test-accounts.ts. ` +
-          `Original error: ${signInError.message}`
+          `Failed to swap to ${persona.email}. ` +
+          `Ensure the founder-roleplay-swap Edge Function is deployed and test accounts are seeded. ` +
+          `Error: ${swapError?.message || swapData?.error || 'unknown'}`
         );
       }
 
-      // 3. Update roleplay state
+      // 3. Set the new session — app re-renders as the test persona
+      const { error: setSessionError } = await supabase.auth.setSession({
+        access_token: swapData.access_token,
+        refresh_token: swapData.refresh_token,
+      });
+
+      if (setSessionError) {
+        throw new Error(`Failed to set persona session: ${setSessionError.message}`);
+      }
+
+      // 4. Update roleplay state
       setIsRoleplaying(true);
       setActivePersona(persona);
+      setRoleplayActive(true); // Enable email notification guard
 
-      // 4. Log the switch
+      // 5. Log the switch (in-memory feed; Edge Function logs to admin_actions)
       logActivity(ACTIVITY_TYPES.ROLEPLAY_START, `Switched to ${persona.label}`, {
         persona: persona.id,
         role: persona.role,
@@ -159,8 +184,24 @@ export function RoleplayProvider({ children }) {
     setError(null);
 
     try {
-      // 1. Restore original session
+      // 1. Restore original session from memory
       if (originalSessionRef.current) {
+        // Try to log the exit via the Edge Function (best-effort audit trail)
+        try {
+          await supabase.functions.invoke('founder-roleplay-swap', {
+            method: 'POST',
+            body: {
+              action: 'exit',
+              original_access_token: originalSessionRef.current.access_token,
+              original_refresh_token: originalSessionRef.current.refresh_token,
+            },
+          });
+        } catch (auditErr) {
+          // Audit logging is best-effort — don't block the exit
+          logger.warn('[Roleplay] Failed to log exit via Edge Function:', auditErr);
+        }
+
+        // Restore the original session locally
         const { error: restoreError } = await supabase.auth.setSession({
           access_token: originalSessionRef.current.access_token,
           refresh_token: originalSessionRef.current.refresh_token,
@@ -171,12 +212,13 @@ export function RoleplayProvider({ children }) {
         }
       }
 
-      // 2. Log the exit
+      // 2. Log the exit (in-memory feed)
       logActivity(ACTIVITY_TYPES.ROLEPLAY_EXIT, `Exited roleplay (was: ${activePersona?.label})`);
 
       // 3. Clear roleplay state
       setIsRoleplaying(false);
       setActivePersona(null);
+      setRoleplayActive(false); // Disable email notification guard
 
       // 4. Discard stored tokens
       originalSessionRef.current = null;

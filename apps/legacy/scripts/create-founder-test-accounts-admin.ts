@@ -21,7 +21,13 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const serviceRoleKey = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
-const TEST_PASSWORD = process.env.REACT_APP_FOUNDER_TEST_PASSWORD || 'FounderTest2026!';
+// Password is read from env only — no hardcoded fallback in source.
+const TEST_PASSWORD = process.env.FOUNDER_TEST_PASSWORD || process.env.REACT_APP_FOUNDER_TEST_PASSWORD;
+if (!TEST_PASSWORD) {
+  console.error('❌ Missing FOUNDER_TEST_PASSWORD env variable.');
+  console.error('   Set it in .env.development or export it in your shell.');
+  process.exit(1);
+}
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
 if (!supabaseUrl || !serviceRoleKey) {
