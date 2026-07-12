@@ -308,3 +308,23 @@
 body {
   font-family: var(--fc-font-family);
 }
+
+/* ==========================================================================
+   Layer Contract — canonical z-index source of truth
+   All fixed/overlaying surfaces must reference these variables instead of
+   magic numbers. Order matches visual priority (low → high).
+   ========================================================================== */
+
+:root {
+  --fc-layer-base: 0;
+  --fc-layer-sticky-header: 30;
+  --fc-layer-sidebar: 40;
+  --fc-layer-skip-link: 100;        /* above header/sidebar when focused */
+  --fc-layer-popover: 110;
+  --fc-layer-sidebar-flyout: 120;
+  --fc-layer-roleplay-banner: 130;
+  --fc-layer-drawer: 140;
+  --fc-layer-modal-overlay: 150;
+  --fc-layer-modal-content: 160;
+  --fc-layer-toast: 170;            /* notifications above modals */
+}

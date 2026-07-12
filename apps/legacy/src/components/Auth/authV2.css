@@ -1595,7 +1595,7 @@
   justify-content: space-between;
   padding: 0 28px;
   flex-shrink: 0;
-  z-index: 10;
+  z-index: var(--fc-layer-sticky-header);
 }
 
 .app-v2-header-left {
@@ -1689,7 +1689,7 @@
 @media (max-width: 768px) {
   .app-v2-sidebar {
     position: fixed;
-    z-index: 50;
+    z-index: var(--fc-layer-sidebar);
     width: 280px;
     height: 100dvh;
     top: 0;
@@ -1783,7 +1783,7 @@
 
 /* ─── Collapsed Tooltip ─── */
 .app-v2-collapsed-tooltip {
-  z-index: 60;
+  z-index: var(--fc-layer-popover);
   border-radius: 6px;
   background: #1E293B;
   color: #fff;
@@ -1801,7 +1801,7 @@
 
 /* ─── Collapsed Flyout ─── */
 .app-v2-collapsed-flyout {
-  z-index: 60;
+  z-index: var(--fc-layer-sidebar-flyout);
   min-width: 200px;
   max-width: 240px;
   border-radius: 10px;
@@ -1879,7 +1879,7 @@
   position: fixed;
   bottom: 16px;
   right: 16px;
-  z-index: 9999;
+  z-index: var(--fc-layer-roleplay-banner);
   width: 220px;
   background: #111b2e;
   border: 1px solid rgba(255, 255, 255, 0.12);

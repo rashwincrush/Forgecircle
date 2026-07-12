@@ -212,7 +212,7 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      <a href="#main-content" data-testid="home-skip-link" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded focus:shadow-lg focus:text-blue-700 focus:font-semibold">Skip to main content</a>
+      <a href="#main-content" data-testid="home-skip-link" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[var(--fc-layer-skip-link)] focus:bg-white focus:px-4 focus:py-2 focus:rounded focus:shadow-lg focus:text-blue-700 focus:font-semibold">Skip to main content</a>
 
       {/* ── STICKY NAV ── */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm" role="banner" data-testid="home-header">

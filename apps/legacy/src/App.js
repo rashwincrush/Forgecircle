@@ -1,12 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RealtimeProvider } from './utils/supabase';
 import { Toaster } from 'react-hot-toast';
+import { ThemeProvider } from '@mui/material/styles';
 import './App.css';
 import './styles/brand-tokens.css';
-import './components/Founder/founder-cockpit.css';
 import logger from './utils/logger';
+import forgeCircleTheme from './styles/muiForgeCircleTheme';
 
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
@@ -15,7 +16,6 @@ import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
 
 // Founder QA Cockpit (internal tool, super_admin only)
-import FounderCockpit from './components/Founder/FounderCockpit';
 import RoleplayBanner from './components/Founder/RoleplayBanner';
 
 // Common Components
@@ -174,6 +174,9 @@ import AdminReferralImpactPage from './components/Admin/placement/AdminReferralI
 import StudentPlacementProfileSection from './components/Placement/StudentPlacementProfileSection';
 import StudentPlacementStatusSection from './components/Placement/StudentPlacementStatusSection';
 import StudentPlacementDrivesSection from './components/Placement/StudentPlacementDrivesSection';
+
+// Lazy-loaded founder cockpit keeps its CSS scoped to the /founder-cockpit route.
+const FounderCockpit = lazy(() => import('./components/Founder/FounderCockpit'));
 
 // Create a client
 const queryClient = new QueryClient({
@@ -645,7 +648,18 @@ function AppContent() {
             <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
             {/* Founder QA Cockpit — internal testing tool, super_admin only */}
-            <Route path="/founder-cockpit" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><ErrorBoundary><FounderCockpit /></ErrorBoundary></ProtectedRoute>} />
+            <Route
+              path="/founder-cockpit"
+              element={
+                <ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings">
+                  <ErrorBoundary>
+                    <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading founder cockpit...</div>}>
+                      <FounderCockpit />
+                    </Suspense>
+                  </ErrorBoundary>
+                </ProtectedRoute>
+              }
+            />
 
             {/* Admin catch-all: redirect any unmatched /admin/* to dashboard.
                 Specific admin routes above handle role-based access via ProtectedRoute + AdminGate.
@@ -716,45 +730,47 @@ function SupportWidgetGate() {
 function App() {
   return (
     <Router>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <RealtimeProvider>
-            <NotificationProvider>
-              <RoleplayProvider>
-              <AuthListener />
-              <ErrorBoundary>
-                <AppContent />
-              </ErrorBoundary>
-              <SupportWidgetGate />
-              <CookieConsentBanner />
-              <Toaster
-                position="top-right"
-                toastOptions={{
-                  duration: 4000,
-                  style: {
-                    background: '#fff',
-                    color: '#333',
-                  },
-                  success: {
-                    style: {
-                      background: '#e6f7e6',
-                      border: '1px solid #c3e6cb',
-                    },
-                  },
-                  error: {
-                    style: {
-                      background: '#f8d7da',
-                      border: '1px solid #f5c6cb',
-                    },
-                    duration: 5000,
-                  },
-                }}
-              />
-              </RoleplayProvider>
-            </NotificationProvider>
-          </RealtimeProvider>
-        </AuthProvider>
-      </QueryClientProvider>
+      <ThemeProvider theme={forgeCircleTheme}>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <RealtimeProvider>
+              <NotificationProvider>
+                <RoleplayProvider>
+                  <AuthListener />
+                  <ErrorBoundary>
+                    <AppContent />
+                  </ErrorBoundary>
+                  <SupportWidgetGate />
+                  <CookieConsentBanner />
+                  <Toaster
+                    position="top-right"
+                    toastOptions={{
+                      duration: 4000,
+                      style: {
+                        background: '#fff',
+                        color: '#333',
+                      },
+                      success: {
+                        style: {
+                          background: '#e6f7e6',
+                          border: '1px solid #c3e6cb',
+                        },
+                      },
+                      error: {
+                        style: {
+                          background: '#f8d7da',
+                          border: '1px solid #f5c6cb',
+                        },
+                        duration: 5000,
+                      },
+                    }}
+                  />
+                </RoleplayProvider>
+              </NotificationProvider>
+            </RealtimeProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
     </Router>
   );
 }

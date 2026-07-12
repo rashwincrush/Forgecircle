@@ -9,7 +9,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 9999;
+  z-index: var(--fc-layer-roleplay-banner);
   background: #1a1a2e;
   color: #fff;
   border-left: 4px solid #ec4899;
@@ -920,7 +920,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10000;
+  z-index: var(--fc-layer-modal-overlay);
   animation: fc-fade-in 0.15s ease-out;
 }
 

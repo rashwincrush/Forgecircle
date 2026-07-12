@@ -249,7 +249,23 @@
 
   /* Skip link for keyboard navigation */
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-ocean-600 focus:text-white focus:rounded-md focus:shadow-lg;
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: var(--fc-layer-skip-link);
+    padding: 0.5rem 1rem;
+    background-color: var(--fc-primary);
+    color: #fff;
+    border-radius: 0.375rem;
+    box-shadow: var(--fc-shadow-elevated);
+    clip: auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    white-space: normal;
   }
 
   /* Reduced motion utilities */
@@ -819,7 +835,7 @@
   position: fixed;
   bottom: 1rem;
   right: 1rem;
-  z-index: 1080;
+  z-index: var(--fc-layer-toast);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

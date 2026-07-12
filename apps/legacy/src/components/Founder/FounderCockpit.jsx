@@ -25,6 +25,7 @@ import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
 import { PERSONAS, SYSTEM_PANELS } from './personas.config';
 import TenantManagementPanel from './TenantManagementPanel';
 import { supabase } from '../../utils/supabase';
+import './founder-cockpit.css';
 
 // ─── Icon helper (inline SVG to avoid dependency issues) ───────────────
 const Icon = ({ name, className = '' }) => {
