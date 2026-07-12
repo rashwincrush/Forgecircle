@@ -186,7 +186,7 @@ export const NAV_GROUPS = [
     icon: UserGroupIcon,
     items: [
       { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
-      { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
+      { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled' },
       // Contributions: alumni/admin/super_admin only (role-gated via filterNavItem path check)
       { path: '/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-contributions', flag: 'alumni_giving_enabled' },
     ],

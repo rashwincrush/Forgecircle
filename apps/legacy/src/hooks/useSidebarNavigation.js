@@ -36,7 +36,8 @@ import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
  */
 export function filterNavItem(item, ctx) {
   // Role-specific path blocks (preserved from original Navigation.js)
-  if (ctx.role === 'employer' && (item.path === '/directory' || item.path === '/groups')) return false;
+  // FC-UI-12R: Employers can now access Groups (removed /groups block)
+  if (ctx.role === 'employer' && item.path === '/directory') return false;
   // Alumni Giving: only alumni/admin/super_admin
   if (item.path?.startsWith('/alumni-giving') && !['alumni', 'admin', 'super_admin'].includes(ctx.role)) return false;
   // Student Placement portal: only student/alumni

@@ -565,13 +565,9 @@ function AppContent() {
                 <Route
                   path="/groups/*"
                   element={
-                    getUserRole() === 'employer'
-                      ? <EmployerRestrictedNotice feature="Groups" redirectTo="/events" redirectLabel="Go to Events" />
-                      : (
-                          <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
-                            <GroupsPage />
-                          </ProtectedRoute>
-                        )
+                    <ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin']} requiredPermission="access:groups">
+                      <GroupsPage />
+                    </ProtectedRoute>
                   }
                 />
                 <Route
