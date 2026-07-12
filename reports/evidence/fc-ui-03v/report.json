@@ -1,0 +1,224 @@
+{
+  "identity": {
+    "url": "http://127.0.0.1:3000/dashboard",
+    "timestamp": "2026-07-12T10:41:49.133Z"
+  },
+  "surfaces": {
+    "dashboard": {
+      "desktop": {
+        "screenshot": "dashboard-desktop.png",
+        "computed": {
+          "headerZ": "30",
+          "sidebarZ": "auto",
+          "headerExists": true,
+          "sidebarExists": true,
+          "mainExists": true
+        }
+      },
+      "tablet": {
+        "screenshot": "dashboard-tablet.png",
+        "computed": {
+          "headerZ": "30",
+          "sidebarZ": "40",
+          "headerExists": true,
+          "sidebarExists": true,
+          "mainExists": true
+        }
+      },
+      "mobile": {
+        "screenshot": "dashboard-mobile.png",
+        "computed": {
+          "headerZ": "30",
+          "sidebarZ": "40",
+          "headerExists": true,
+          "sidebarExists": true,
+          "mainExists": true
+        }
+      }
+    },
+    "profileSecurity": {
+      "desktop": {
+        "screenshot": "profile-security-desktop.png",
+        "computed": {
+          "muiInputCount": 6,
+          "muiButtonCount": 1,
+          "firstInputBorder": "rgb(229, 231, 235)",
+          "firstButtonBg": "rgb(13, 148, 136)",
+          "firstButtonColor": "rgb(255, 255, 255)"
+        }
+      },
+      "tablet": {
+        "screenshot": "profile-security-tablet.png",
+        "computed": {
+          "muiInputCount": 6,
+          "muiButtonCount": 1,
+          "firstInputBorder": "rgb(229, 231, 235)",
+          "firstButtonBg": "rgb(13, 148, 136)",
+          "firstButtonColor": "rgb(255, 255, 255)"
+        }
+      },
+      "mobile": {
+        "screenshot": "profile-security-mobile.png",
+        "computed": {
+          "muiInputCount": 6,
+          "muiButtonCount": 1,
+          "firstInputBorder": "rgb(229, 231, 235)",
+          "firstButtonBg": "rgb(13, 148, 136)",
+          "firstButtonColor": "rgb(255, 255, 255)"
+        }
+      }
+    },
+    "jobs": {
+      "desktop": {
+        "screenshot": "jobs-desktop.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "tablet": {
+        "screenshot": "jobs-tablet.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "mobile": {
+        "screenshot": "jobs-mobile.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      }
+    },
+    "events": {
+      "desktop": {
+        "screenshot": "events-desktop.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "tablet": {
+        "screenshot": "events-tablet.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "mobile": {
+        "screenshot": "events-mobile.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      }
+    },
+    "mentorship": {
+      "desktop": {
+        "screenshot": "mentorship-desktop.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "tablet": {
+        "screenshot": "mentorship-tablet.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      },
+      "mobile": {
+        "screenshot": "mentorship-mobile.png",
+        "computed": {
+          "title": "Forgecircle",
+          "featureUnavailable": true
+        }
+      }
+    },
+    "founderCockpit": {
+      "desktop": {
+        "screenshot": "founder-cockpit-desktop.png",
+        "computed": {
+          "bannerExists": false,
+          "cockpitExists": true,
+          "bannerZ": null
+        }
+      },
+      "tablet": {
+        "screenshot": "founder-cockpit-tablet.png",
+        "computed": {
+          "bannerExists": false,
+          "cockpitExists": true,
+          "bannerZ": null
+        }
+      },
+      "mobile": {
+        "screenshot": "founder-cockpit-mobile.png",
+        "computed": {
+          "bannerExists": false,
+          "cockpitExists": true,
+          "bannerZ": null
+        }
+      }
+    },
+    "drawer": {
+      "clicked": true,
+      "sidebar": {
+        "exists": true,
+        "zIndex": "40",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    }
+  },
+  "muiBridge": {
+    "focusedInput": {
+      "borderColor": "rgb(229, 231, 235)",
+      "fieldsetBorderColor": "rgb(13, 148, 136)"
+    },
+    "hoveredButton": "rgb(15, 118, 110)"
+  },
+  "layers": {
+    "roleplayBannerCss": {
+      "zIndex": "var(--fc-layer-roleplay-banner)",
+      "source": "inline"
+    },
+    "header": {
+      "exists": true,
+      "zIndex": "30"
+    },
+    "sidebar": {
+      "exists": true,
+      "zIndex": "40"
+    },
+    "devSwitcher": {
+      "exists": true,
+      "zIndex": "130"
+    },
+    "toast": {
+      "exists": false,
+      "zIndex": null
+    },
+    "flyout": {
+      "exists": false,
+      "zIndex": null
+    },
+    "tooltip": {
+      "exists": true,
+      "zIndex": "110"
+    },
+    "skipLink": {
+      "exists": true,
+      "zIndex": "100"
+    }
+  },
+  "founderCss": {
+    "ordinaryRoute": {
+      "founderRulePresent": false
+    },
+    "founderRoute": {
+      "founderRulePresent": true
+    }
+  }
+}
