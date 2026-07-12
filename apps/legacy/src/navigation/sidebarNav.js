@@ -109,14 +109,23 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── OPPORTUNITIES (1 item per role → direct link; body has tabs for Applications/Alerts/Postings) ───
+  // ─── OPPORTUNITIES (student: 3 source-filtered views; employer: 1 manage link) ───
+  // FC-UI-10: Student Opportunities IA — one coherent opportunity system.
+  // Students see Campus Placement / Employer Jobs / Alumni Referrals.
+  // Employers see My Postings only.
   {
     id: 'opportunities',
     label: 'Opportunities',
     icon: BriefcaseIcon,
     items: [
-      // Job seekers: browse jobs
-      { path: '/jobs', label: 'Jobs', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: All Opportunities (default)
+      { path: '/jobs', label: 'All Opportunities', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Campus Placement (drive-linked jobs only)
+      { path: '/jobs?source=campus', label: 'Campus Placement', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Employer Jobs (employer-posted only)
+      { path: '/jobs?source=employer', label: 'Employer Jobs', icon: BuildingOffice2Icon, permission: 'view:jobs', testId: 'nav-jobs-employer', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Alumni / Referrals (alumni-shared leads only)
+      { path: '/jobs?source=alumni', label: 'Alumni / Referrals', icon: UserPlusIcon, permission: 'view:jobs', testId: 'nav-jobs-alumni', flag: 'jobs_enabled', employerHidden: true },
       // Employers: manage postings (single entry point, body has tabs for Drafts/Offers/Applicants)
       { path: '/jobs/manage', label: 'My Postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
     ],
@@ -148,16 +157,10 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── STUDENT PLACEMENT (1 item → direct link; body has tabs for Drives/Profile/Status) ───
-  {
-    id: 'student-placement',
-    label: 'Placement',
-    icon: AcademicCapIcon,
-    employerHidden: true,
-    items: [
-      { path: '/placement/drives', label: 'Placement Hub', icon: RocketLaunchIcon, permission: 'access:profile_settings', testId: 'nav-student-drives', flag: 'placements_enabled' },
-    ],
-  },
+  // FC-UI-10: Student Placement sidebar group REMOVED.
+  // Students access campus placement opportunities via Opportunities → Campus Placement.
+  // The /placement/drives route still exists for direct URL access and is linked
+  // from the Campus Placement view when no drive-linked jobs are found.
 
   // ─── MENTORSHIP (1 item → direct link; body has tabs for Find/Requests/Sessions/Settings) ───
   {

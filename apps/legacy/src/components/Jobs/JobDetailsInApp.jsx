@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
-import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
+import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName, getOpportunitySource, getOpportunitySourceBadge, isReferralAvailable } from '../../utils/jobs';
 import logger from '../../utils/logger';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { getApplicantsCount } from '../../utils/applicants';
@@ -116,9 +116,27 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
               <span className="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 In-app
               </span>
+              {/* FC-UI-10: Opportunity source badge */}
+              {(() => {
+                const badge = getOpportunitySourceBadge(job);
+                if (!badge) return null;
+                // Don't duplicate — placement drive badge below covers campus
+                if (job?.placement_drive_id) return null;
+                return (
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-full border ${badge.className}`}>
+                    {badge.label}
+                  </span>
+                );
+              })()}
               {job?.placement_drive_id && (
                 <span className="text-xs font-semibold px-2 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
                   {placementDriveTitle ? `Placement Drive: ${placementDriveTitle}` : 'Placement Drive'}
+                </span>
+              )}
+              {/* FC-UI-10: Referral available badge */}
+              {isReferralAvailable(job) && (
+                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                  Referral Available
                 </span>
               )}
             </div>

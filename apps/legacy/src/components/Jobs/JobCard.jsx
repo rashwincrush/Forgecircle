@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { getDeadline, computeJobApplyState, coalesceAppUrl } from '../../utils/jobs';
+import { getDeadline, computeJobApplyState, coalesceAppUrl, getOpportunitySourceBadge } from '../../utils/jobs';
 import { isAdmin } from '../../utils/roles';
 import { jobAnalytics } from '../../utils/jobAnalytics';
 import dayjs from 'dayjs';
@@ -14,6 +14,7 @@ export default function JobCard({ row, role }) {
   const deadline = getDeadline(row);
   const deadlineLabel = deadline ? dayjs(deadline).format('DD MMM YYYY') : '—';
   const placementDriveTitle = row.placement_drive_title || row.placement_drive_name || null;
+  const sourceBadge = getOpportunitySourceBadge(row);
 
   const canManage =
     isAdmin(role) || row.posted_by === row?.__auth_user_id || row.created_by === row?.__auth_user_id;
@@ -50,6 +51,12 @@ export default function JobCard({ row, role }) {
           {row.placement_drive_id && (
             <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
               {placementDriveTitle ? `Drive: ${placementDriveTitle}` : 'Placement Drive'}
+            </span>
+          )}
+          {/* FC-UI-10: Opportunity source badge */}
+          {sourceBadge && !row.placement_drive_id && (
+            <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${sourceBadge.className}`}>
+              {sourceBadge.label}
             </span>
           )}
         </div>

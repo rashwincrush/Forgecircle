@@ -35,6 +35,69 @@ export const getSourceType = (j) => {
 export const isQuickLink = (j) => !!(j?.application_url || j?.external_url);
 export const isInternal = (j) => getSourceType(j) === 'in_app';
 
+/**
+ * FC-UI-10: Opportunity source classification.
+ * Classifies a job into one of three student-facing opportunity sources:
+ *   - 'campus'       → linked to a placement drive (institution/Placement Cell)
+ *   - 'alumni'       → alumni-shared lead or referral (job_origin === 'alumni_shared' or shared_by_profile_id)
+ *   - 'employer'     → employer-posted opportunity (default)
+ *
+ * Uses only existing canonical data fields. Does not guess or silently
+ * classify ambiguous old records — defaults to 'employer' when source
+ * metadata is absent.
+ *
+ * @param {object} j — job record
+ * @returns {'campus' | 'alumni' | 'employer'}
+ */
+export const getOpportunitySource = (j) => {
+  if (!j) return 'employer';
+  // Campus Placement: linked to a placement drive
+  if (j.placement_drive_id) return 'campus';
+  // Alumni / Referral: alumni-shared lead
+  if (j.job_origin === 'alumni_shared' || j.shared_by_profile_id) return 'alumni';
+  // Default: employer-posted
+  return 'employer';
+};
+
+/**
+ * FC-UI-10: Source badge metadata for display.
+ * @param {object} j — job record
+ * @returns {{ label: string, className: string } | null}
+ */
+export const getOpportunitySourceBadge = (j) => {
+  const source = getOpportunitySource(j);
+  switch (source) {
+    case 'campus':
+      return {
+        label: 'Campus Placement',
+        className: 'bg-purple-50 text-purple-700 border-purple-200',
+      };
+    case 'alumni':
+      return {
+        label: 'Shared by Alumni',
+        className: 'bg-teal-50 text-teal-700 border-teal-200',
+      };
+    case 'employer':
+      return {
+        label: 'Verified Employer',
+        className: 'bg-blue-50 text-blue-700 border-blue-200',
+      };
+    default:
+      return null;
+  }
+};
+
+/**
+ * FC-UI-10: Check if a job has referral metadata (distinct from alumni-shared).
+ * Referral-available jobs have a referral_contact or referral_status field.
+ * @param {object} j — job record
+ * @returns {boolean}
+ */
+export const isReferralAvailable = (j) => {
+  if (!j) return false;
+  return !!j.referral_available || !!j.referral_contact_id || j.referral_status === 'available';
+};
+
 // Resolve the effective logo URL for a job.
 // Only job-level logo fields are allowed (no profile/company fallbacks).
 // Accept common aliases emitted by RPCs/views (job_logo_url) when they

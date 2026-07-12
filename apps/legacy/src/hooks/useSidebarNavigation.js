@@ -128,10 +128,18 @@ export function filterNavGroups(groups, ctx) {
  * @param {string} pathname
  * @returns {boolean}
  */
-export function isPathActive(path, pathname) {
+export function isPathActive(path, pathname, search) {
   // Strip query string for matching purposes (e.g. /directory?view=bookmarks)
-  const cleanPath = path.split('?')[0];
-  if (pathname === cleanPath || pathname.startsWith(cleanPath + '/')) return true;
+  const [cleanPath, pathQuery] = path.split('?');
+  if (pathname === cleanPath || pathname.startsWith(cleanPath + '/')) {
+    // FC-UI-10: For /jobs?source=... items, also match the source query param
+    if (cleanPath === '/jobs' && pathQuery) {
+      const pathSource = new URLSearchParams(pathQuery).get('source');
+      const currentSource = search ? new URLSearchParams(search).get('source') : null;
+      if (pathSource !== currentSource) return false;
+    }
+    return true;
+  }
   // Special case: /jobs group should highlight when on /my-applications
   if (cleanPath === '/jobs' && pathname === '/my-applications') return true;
   // Special case: /profile group covers /settings/notifications
@@ -147,10 +155,10 @@ export function isPathActive(path, pathname) {
  * @param {string} pathname
  * @returns {string|null}
  */
-export function findActiveGroupId(visibleGroups, pathname) {
+export function findActiveGroupId(visibleGroups, pathname, search) {
   for (const group of visibleGroups) {
     for (const item of group.items) {
-      if (isPathActive(item.path, pathname)) return group.id;
+      if (isPathActive(item.path, pathname, search)) return group.id;
     }
   }
   return null;
@@ -185,13 +193,13 @@ export function useSidebarNavigation() {
   const visibleGroups = useMemo(() => filterNavGroups(NAV_GROUPS, ctx), [ctx]);
 
   const activeGroupId = useMemo(
-    () => findActiveGroupId(visibleGroups, location.pathname),
-    [visibleGroups, location.pathname]
+    () => findActiveGroupId(visibleGroups, location.pathname, location.search),
+    [visibleGroups, location.pathname, location.search]
   );
 
   const isActive = useCallback(
-    (path) => isPathActive(path, location.pathname),
-    [location.pathname]
+    (path) => isPathActive(path, location.pathname, location.search),
+    [location.pathname, location.search]
   );
 
   const roleLabel = useMemo(() => {

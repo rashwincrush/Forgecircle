@@ -16,11 +16,12 @@ import {
   CurrencyDollarIcon,
   CalendarIcon,
   XMarkIcon,
+  AcademicCapIcon,
 } from '@heroicons/react/24/outline';
 import { CircularProgress } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, computeJobApplyState } from '../../utils/jobs';
+import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, getOpportunitySource, getOpportunitySourceBadge, computeJobApplyState } from '../../utils/jobs';
 import { toggleJobVisibility } from '../../services/jobService';
 import { sanitizeJobDescription } from '../../utils/sanitize';
 import { mapJobError } from '../../utils/jobErrors';
@@ -289,6 +290,16 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 {job.placement_drive_title ? `Drive: ${job.placement_drive_title}` : 'Placement Drive'}
               </span>
             )}
+            {/* FC-UI-10: Opportunity source badge (non-campus, to avoid duplication) */}
+            {(() => {
+              const badge = getOpportunitySourceBadge(job);
+              if (!badge || job?.placement_drive_id) return null;
+              return (
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border flex-shrink-0 ${badge.className}`}>
+                  {badge.label}
+                </span>
+              );
+            })()}
             {showMatchExplanation && matchKeywords.length > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-200">
                 🎓{' '}
@@ -869,7 +880,10 @@ const JobListingsPage = () => {
   const [appliedJobIds, setAppliedJobIds] = useState([]);
   const rawSourceQS = searchParams.get('source') || 'all';
   const canonicalSource = rawSourceQS === 'quick' ? 'quick_link' : rawSourceQS === 'internal' ? 'in_app' : rawSourceQS;
-  const [sourceFilter] = useState(['quick_link', 'in_app'].includes(canonicalSource) ? canonicalSource : 'all');
+  // FC-UI-10: Support opportunity source filters (campus/employer/alumni) alongside legacy source_type filters
+  const [sourceFilter] = useState(
+    ['quick_link', 'in_app', 'campus', 'employer', 'alumni'].includes(canonicalSource) ? canonicalSource : 'all'
+  );
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState(() => {
     const statusParam = (searchParams.get('status') || '').toLowerCase();
@@ -1261,9 +1275,16 @@ const JobListingsPage = () => {
 
       // Apply source filter
       if (sourceFilter !== 'all') {
-        const st = getSourceType(j);
-        if (sourceFilter === 'quick_link' && st !== 'quick_link') return false;
-        if (sourceFilter === 'in_app' && st !== 'in_app') return false;
+        // FC-UI-10: Opportunity source filters (campus/employer/alumni)
+        if (sourceFilter === 'campus' || sourceFilter === 'employer' || sourceFilter === 'alumni') {
+          const oppSource = getOpportunitySource(j);
+          if (oppSource !== sourceFilter) return false;
+        } else {
+          // Legacy source_type filters (quick_link/in_app)
+          const st = getSourceType(j);
+          if (sourceFilter === 'quick_link' && st !== 'quick_link') return false;
+          if (sourceFilter === 'in_app' && st !== 'in_app') return false;
+        }
       }
       if (filters.jobType !== 'all' && (j.job_type || '').toLowerCase() !== filters.jobType) return false;
       if (filters.experience !== 'all' && (j.experience_level || '').toLowerCase() !== filters.experience) return false;
@@ -1423,6 +1444,24 @@ const JobListingsPage = () => {
     };
   }, [fetchJobs]);
 
+  // FC-UI-10: Source-aware page heading (must be before early returns)
+  const sourceHeading = useMemo(() => {
+    switch (sourceFilter) {
+      case 'campus': return 'Campus Placement';
+      case 'employer': return 'Employer Jobs';
+      case 'alumni': return 'Alumni / Referrals';
+      default: return 'Find Your Next Opportunity';
+    }
+  }, [sourceFilter]);
+  const sourceSubheading = useMemo(() => {
+    switch (sourceFilter) {
+      case 'campus': return 'Institution and Placement Cell opportunities linked to placement drives';
+      case 'employer': return 'Opportunities posted by verified employers';
+      case 'alumni': return 'Leads and referrals shared by alumni';
+      default: return null;
+    }
+  }, [sourceFilter]);
+
   /* ---------- FIXED: Optimistic toggle that doesn’t rely on feed flags ---------- */
   const handleBookmark = async (jobId) => {
     if (!user) {
@@ -1530,8 +1569,11 @@ const JobListingsPage = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
           <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold text-gray-900">Find Your Next Opportunity</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{sourceHeading}</h1>
           </div>
+          {sourceSubheading && (
+            <p className="text-sm text-gray-500 mt-1">{sourceSubheading}</p>
+          )}
           <p className="text-gray-600 mt-1">Showing {jobs.length} of {totalJobs} jobs</p>
           {matchMyEducation && ['alumni','student'].includes(userRole) && (
             <p className="text-xs text-ocean-700 font-medium mt-1 flex items-center gap-1">
@@ -1791,6 +1833,13 @@ const JobListingsPage = () => {
               <BellIcon className="w-4 h-4 mr-2" />
               Create Job Alert
             </Link>
+            {/* FC-UI-10: Campus placement fallback — link to placement drives */}
+            {sourceFilter === 'campus' && ['student', 'alumni'].includes(userRole) && (
+              <Link to="/placement/drives" className="btn-ocean px-4 py-2 rounded-lg text-sm flex items-center">
+                <AcademicCapIcon className="w-4 h-4 mr-2" />
+                Browse Placement Drives
+              </Link>
+            )}
           </div>
         </div>
       )}
