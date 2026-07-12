@@ -149,7 +149,19 @@ const Navigation = () => {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <GroupIcon className="app-v2-nav-item-icon" />
-                      <span className="app-v2-nav-group-label">{group.label}</span>
+                      {/* FC-UI-10R: If group has a path, render label as a Link to the default destination */}
+                      {group.path ? (
+                        <Link
+                          to={group.path}
+                          onClick={(e) => e.stopPropagation()}
+                          className="app-v2-nav-group-label"
+                          data-testid={`nav-group-${group.id}`}
+                        >
+                          {group.label}
+                        </Link>
+                      ) : (
+                        <span className="app-v2-nav-group-label">{group.label}</span>
+                      )}
                     </div>
                     <span className="app-v2-nav-group-count">{group.items.length}</span>
                   </div>

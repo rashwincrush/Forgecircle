@@ -37,6 +37,10 @@ const CollapsedSidebarNav = ({ visibleGroups, activeGroupId, isActive, onLogout 
         navigate(group.items[0].path);
         return;
       }
+      // FC-UI-10R: Parent group with path → navigate to default destination AND open flyout
+      if (group.path) {
+        navigate(group.path);
+      }
       // Parent group → toggle flyout
       setOpenGroupId((prev) => (prev === group.id ? null : group.id));
     },

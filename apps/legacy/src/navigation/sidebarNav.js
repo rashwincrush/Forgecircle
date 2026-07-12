@@ -79,6 +79,7 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {string} id
  * @property {string} label
  * @property {React.ComponentType<{ className?: string }>} icon
+ * @property {string} [path] — FC-UI-10R: optional default path for the parent label (navigates + expands)
  * @property {NavItem[]} items
  * @property {boolean} [adminOnly]
  * @property {boolean} [placementOnly]
@@ -109,17 +110,17 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── OPPORTUNITIES (student: 3 source-filtered views; employer: 1 manage link) ───
-  // FC-UI-10: Student Opportunities IA — one coherent opportunity system.
-  // Students see Campus Placement / Employer Jobs / Alumni Referrals.
+  // ─── OPPORTUNITIES (student: 3 source-filtered children; employer: 1 manage link) ───
+  // FC-UI-10R: Student Opportunities IA — one coherent opportunity system.
+  // Parent "Opportunities" opens /jobs (all opportunities).
+  // Students see exactly 3 children: Campus Placement / Employer Jobs / Alumni Referrals.
   // Employers see My Postings only.
   {
     id: 'opportunities',
     label: 'Opportunities',
     icon: BriefcaseIcon,
+    path: '/jobs',
     items: [
-      // Students/Alumni: All Opportunities (default)
-      { path: '/jobs', label: 'All Opportunities', icon: BriefcaseIcon, permission: 'view:jobs', testId: 'nav-jobs', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Campus Placement (drive-linked jobs only)
       { path: '/jobs?source=campus', label: 'Campus Placement', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Employer Jobs (employer-posted only)

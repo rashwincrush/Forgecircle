@@ -36,31 +36,34 @@ export const isQuickLink = (j) => !!(j?.application_url || j?.external_url);
 export const isInternal = (j) => getSourceType(j) === 'in_app';
 
 /**
- * FC-UI-10: Opportunity source classification.
- * Classifies a job into one of three student-facing opportunity sources:
- *   - 'campus'       → linked to a placement drive (institution/Placement Cell)
- *   - 'alumni'       → alumni-shared lead or referral (job_origin === 'alumni_shared' or shared_by_profile_id)
- *   - 'employer'     → employer-posted opportunity (default)
+ * FC-UI-10R: Opportunity source classification.
+ * Classifies a job into one of four student-facing opportunity sources:
+ *   - 'campus'       → linked to a placement drive (placement_drive_id present)
+ *   - 'alumni'       → alumni-shared lead (job_origin === 'alumni_shared' or shared_by_profile_id present)
+ *   - 'employer'     → reliably proven employer-posted (job_origin === 'employer_posted' or employer_owner_id present)
+ *   - 'unknown'      → ambiguous/legacy record with no proven source metadata
  *
- * Uses only existing canonical data fields. Does not guess or silently
- * classify ambiguous old records — defaults to 'employer' when source
- * metadata is absent.
+ * NEVER classifies an ambiguous job as 'employer'. Unknown records are kept
+ * in the parent All Opportunities view with a neutral label and excluded
+ * from the Employer Jobs filtered view.
  *
  * @param {object} j — job record
- * @returns {'campus' | 'alumni' | 'employer'}
+ * @returns {'campus' | 'alumni' | 'employer' | 'unknown'}
  */
 export const getOpportunitySource = (j) => {
-  if (!j) return 'employer';
+  if (!j) return 'unknown';
   // Campus Placement: linked to a placement drive
   if (j.placement_drive_id) return 'campus';
-  // Alumni / Referral: alumni-shared lead
+  // Alumni / Referral: explicit alumni-shared metadata
   if (j.job_origin === 'alumni_shared' || j.shared_by_profile_id) return 'alumni';
-  // Default: employer-posted
-  return 'employer';
+  // Employer: reliably proven via explicit employer origin or employer_owner_id
+  if (j.job_origin === 'employer_posted' || j.employer_owner_id) return 'employer';
+  // Ambiguous / legacy: do not guess
+  return 'unknown';
 };
 
 /**
- * FC-UI-10: Source badge metadata for display.
+ * FC-UI-10R: Source badge metadata for display.
  * @param {object} j — job record
  * @returns {{ label: string, className: string } | null}
  */
@@ -82,20 +85,28 @@ export const getOpportunitySourceBadge = (j) => {
         label: 'Verified Employer',
         className: 'bg-blue-50 text-blue-700 border-blue-200',
       };
+    case 'unknown':
+      return {
+        label: 'Source pending verification',
+        className: 'bg-gray-50 text-gray-600 border-gray-200',
+      };
     default:
       return null;
   }
 };
 
 /**
- * FC-UI-10: Check if a job has referral metadata (distinct from alumni-shared).
- * Referral-available jobs have a referral_contact or referral_status field.
+ * FC-UI-10R: Check if a job has positive proof of referral availability.
+ * Only returns true when existing referral data positively proves that
+ * a referral is available. Does not imply a referral merely because a
+ * job was shared by alumni.
  * @param {object} j — job record
  * @returns {boolean}
  */
 export const isReferralAvailable = (j) => {
   if (!j) return false;
-  return !!j.referral_available || !!j.referral_contact_id || j.referral_status === 'available';
+  // Positive proof only: explicit referral_available flag, referral_contact_id, or referral_status === 'available'
+  return j.referral_available === true || !!j.referral_contact_id || j.referral_status === 'available';
 };
 
 // Resolve the effective logo URL for a job.

@@ -157,6 +157,8 @@ export function isPathActive(path, pathname, search) {
  */
 export function findActiveGroupId(visibleGroups, pathname, search) {
   for (const group of visibleGroups) {
+    // FC-UI-10R: Check group.path first (parent default destination)
+    if (group.path && isPathActive(group.path, pathname, search)) return group.id;
     for (const item of group.items) {
       if (isPathActive(item.path, pathname, search)) return group.id;
     }
