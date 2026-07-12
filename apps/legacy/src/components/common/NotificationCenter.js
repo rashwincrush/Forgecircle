@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import PropTypes from 'prop-types';
-import { toast, Toaster } from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
@@ -187,18 +187,6 @@ export const NotificationProvider = ({ children }) => {
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          // Default options for all toasts
-          className: '',
-          duration: 4000,
-          style: {
-            background: '#fff',
-            color: '#363636',
-          },
-        }}
-      />
     </NotificationContext.Provider>
   );
 };

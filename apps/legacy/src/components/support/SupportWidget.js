@@ -29,7 +29,7 @@ export default function SupportWidget() {
   const toggleOpen = () => setIsOpen((prev) => !prev);
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)] flex flex-col items-end">
       {isOpen && (
         <div className="mb-3 animate-fade-in-up">
           <SupportPanel onClose={() => setIsOpen(false)} />

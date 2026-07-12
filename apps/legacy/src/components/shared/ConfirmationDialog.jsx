@@ -143,7 +143,7 @@ export function ConfirmationDialog({
 
   const dialogContent = (
     <div
-      className="fixed inset-0 z-[9999] overflow-y-auto"
+      className="fixed inset-0 z-[var(--fc-layer-modal-content)] overflow-y-auto"
       aria-labelledby="confirmation-dialog-title"
       role="dialog"
       aria-modal="true"

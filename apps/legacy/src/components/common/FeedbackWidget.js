@@ -131,7 +131,7 @@ const FeedbackWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)]">
       {isOpen ? (
         <div className="bg-white rounded-lg shadow-lg w-80 overflow-hidden transition-all duration-300 ease-in-out">
           <div className="bg-indigo-600 px-4 py-3 text-white flex justify-between items-center">

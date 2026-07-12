@@ -340,7 +340,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                     <MoreHorizontal className="w-4 h-4" />
                   </button>
                   {menuOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl border border-gray-200 shadow-lg z-20 py-1 overflow-hidden">
+                    <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl border border-gray-200 shadow-lg z-[var(--fc-layer-popover)] py-1 overflow-hidden">
                       <button
                         onClick={() => { populateForm(item); setEditingItem(item); setOpenMenuId(null); }}
                         className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -646,7 +646,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
       {viewingItem && (
         <div
           ref={viewingModalRef}
-          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
           aria-label={viewingItem.title}

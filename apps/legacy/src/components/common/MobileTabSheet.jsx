@@ -105,7 +105,7 @@ const MobileTabSheet = ({ tabs, activeKey, onChange, title = 'Menu' }) => {
       {/* Bottom sheet */}
       {open && (
         <div
-          className="fixed inset-0 z-[60] flex flex-col justify-end"
+          className="fixed inset-0 z-[var(--fc-layer-drawer)] flex flex-col justify-end"
           role="dialog"
           aria-modal="true"
           aria-label={title}

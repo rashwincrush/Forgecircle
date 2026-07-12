@@ -60,7 +60,7 @@ export default function UserDetailDrawer({
 
   return (
     <Transition.Root show={open} as={React.Fragment}>
-      <Dialog as="div" className="relative z-30" onClose={onClose}>
+      <Dialog as="div" className="relative z-[var(--fc-layer-drawer)]" onClose={onClose}>
         <Transition.Child
           as={React.Fragment}
           enter="ease-out duration-300"

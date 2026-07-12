@@ -75,7 +75,7 @@ export default function MessagesPopover() {
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 w-72 max-w-[90vw] bg-white rounded-lg shadow-lg z-50 border border-gray-200"
+          className="absolute right-0 top-full mt-1 w-72 max-w-[90vw] bg-white rounded-lg shadow-lg z-[var(--fc-layer-popover)] border border-gray-200"
           role="menu"
           aria-label="Messages menu"
         >

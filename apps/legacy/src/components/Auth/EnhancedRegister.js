@@ -1363,7 +1363,7 @@ const EnhancedRegister = () => {
       </div>
 
       {showCompletionBanner && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-center justify-center bg-black/50">
           <div
             role="status"
             aria-live="polite"
@@ -1399,7 +1399,7 @@ const EnhancedRegister = () => {
       )}
 
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-[var(--fc-layer-modal-content)] flex items-center justify-center">
           <div className="mx-4 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3 mb-4">
               <Logo className="h-10 w-auto" />

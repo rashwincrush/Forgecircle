@@ -699,7 +699,7 @@ const AlumniProfile = () => {
     </div>
     {avatarSrc && isAvatarOpen && (
       <div
-        className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
+        className="fixed inset-0 z-[var(--fc-layer-modal-content)] bg-black/80 flex items-center justify-center p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Enlarged profile picture"
@@ -729,7 +729,7 @@ const AlumniProfile = () => {
     {/* ─── Cover Image Lightbox ─── */}
     {alumnus.coverImage && isCoverOpen && (
       <div
-        className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
+        className="fixed inset-0 z-[var(--fc-layer-modal-content)] bg-black/80 flex items-center justify-center p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Enlarged cover image"

@@ -85,7 +85,7 @@ import PostJobWithLink from './components/Jobs/PostJobWithLink';
 import JobAlerts from './components/Jobs/JobAlerts';
 import Messages from './components/Messages/Messages';
 // REMOVED: JobApplication - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
-import ApplicationTracking from './components/Jobs/ApplicationTracking';
+// REMOVED: ApplicationTracking - was routed as employer-only but component redirected employers away; consolidated to /jobs/applicants (CandidatePipeline)
 import EditJob from './components/Jobs/EditJob';
 import MyJobPostings from './components/Jobs/MyJobPostings';
 // New mentorship module components
@@ -412,10 +412,11 @@ function AppContent() {
                 {/* Employer: Offers and drafts (redirect to manage for now) */}
                 <Route path="/jobs/offers" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/drafts" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/applications" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/applications/:id" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ApplicationTracking /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* Consolidated: /jobs/applications now redirects to the Kanban pipeline */}
+                <Route path="/jobs/applications" element={<Navigate to="/jobs/applicants" replace />} />
+                <Route path="/jobs/applications/:id" element={<Navigate to="/jobs/applicants" replace />} />
                 <Route path="/jobs/:jobId/apply" element={<JobApplyRedirect />} />
-                <Route path="/jobs/:jobId/application-success" element={<Navigate to="/jobs/applications" />} />
+                <Route path="/jobs/:jobId/application-success" element={<Navigate to="/my-applications" />} />
                 <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobDetails /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Support canonical edit route used by details components */}
                 <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />

@@ -43,7 +43,7 @@ export default function ShareProfileModal({ open, onClose, url }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" data-testid="share-profile-modal">
+    <div className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-center justify-center" data-testid="share-profile-modal">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
       <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white shadow-xl">
         <div className="px-6 py-4 border-b">

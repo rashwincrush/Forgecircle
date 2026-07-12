@@ -13,7 +13,6 @@
     "/jobs/applicants",
     "/jobs/offers",
     "/jobs/drafts",
-    "/jobs/applications",
     "/jobs/:id",
     "/jobs/:id/edit",
     "/jobs/:jobId/manage",

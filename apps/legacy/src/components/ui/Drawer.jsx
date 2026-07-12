@@ -74,7 +74,7 @@ export function Drawer({
   };
 
   const content = (
-    <div className="fixed inset-0 z-[9999]" aria-modal="true" role="dialog">
+    <div className="fixed inset-0 z-[var(--fc-layer-drawer)]" aria-modal="true" role="dialog">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"

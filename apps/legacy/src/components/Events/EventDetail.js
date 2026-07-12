@@ -1260,7 +1260,7 @@ const EventDetail = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Full size event image"
-                className="fixed inset-0 z-40 flex items-center justify-center"
+                className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-center justify-center"
               >
                 <div
                   className="absolute inset-0 bg-black bg-opacity-70"
@@ -1288,7 +1288,7 @@ const EventDetail = () => {
 
             {/* Delete Confirmation Modal */}
             {showDeleteModal && (
-              <div ref={deleteModalRef} role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" className="fixed inset-0 z-50 flex items-center justify-center">
+              <div ref={deleteModalRef} role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-center justify-center">
                 <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setShowDeleteModal(false)} />
                 <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
                   <h3 id="delete-modal-title" className="text-lg font-bold text-gray-900 mb-2">Delete Event</h3>
@@ -1316,7 +1316,7 @@ const EventDetail = () => {
 
             {/* Attendees Modal */}
             {attendeesOpen && (
-              <div ref={attendeesModalRef} role="dialog" aria-modal="true" aria-labelledby="attendees-title" className="fixed inset-0 z-50 flex items-center justify-center">
+              <div ref={attendeesModalRef} role="dialog" aria-modal="true" aria-labelledby="attendees-title" className="fixed inset-0 z-[var(--fc-layer-modal-content)] flex items-center justify-center">
                 <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setAttendeesOpen(false)}></div>
                 <div className="relative bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 p-6">
                   <div className="flex items-center justify-between mb-4">

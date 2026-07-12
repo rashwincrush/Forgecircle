@@ -28,7 +28,7 @@ const QATogglesBanner = () => {
   const toggleButtonClass = "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 hover:bg-blue-200";
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gray-800 text-white shadow-lg border-t-2 border-blue-500">
+    <div className="fixed bottom-0 left-0 right-0 z-[var(--fc-layer-popover)] bg-gray-800 text-white shadow-lg border-t-2 border-blue-500">
       <div className="flex justify-between items-center px-4 py-1">
         <div className="flex items-center">
           <span className="text-xs font-semibold bg-yellow-400 text-black px-2 py-0.5 rounded mr-2">
