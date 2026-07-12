@@ -22,7 +22,7 @@ import ApplicantPipelineTable from '../../Placement/ApplicantPipelineTable';
 import InterviewScheduleForm from '../../Placement/InterviewScheduleForm';
 import InterviewFeedbackForm from '../../Placement/InterviewFeedbackForm';
 
-export default function AdminDriveApplicantsPage() {
+export default function AdminDriveApplicantsPage({ embedded = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showSuccess, showError } = useNotification();
@@ -156,16 +156,18 @@ export default function AdminDriveApplicantsPage() {
 
   return (
     <PlacementFeatureGate>
-      <div className="container mx-auto p-4 space-y-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Applicants</h1>
-            {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+      <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
+        {!embedded && (
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-2xl font-bold">Applicants</h1>
+              {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+            </div>
+            <div className="space-x-2">
+              <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
+            </div>
           </div>
-          <div className="space-x-2">
-            <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
-          </div>
-        </div>
+        )}
 
         <ApplicantPipelineTable
           applicants={applicants}

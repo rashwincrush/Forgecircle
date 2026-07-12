@@ -115,7 +115,7 @@ function buildFeedbackTimeline(applicant) {
   return timeline;
 }
 
-export default function AdminDriveInterviewsPage() {
+export default function AdminDriveInterviewsPage({ embedded = false }) {
   const { id } = useParams();
   const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
@@ -263,23 +263,25 @@ export default function AdminDriveInterviewsPage() {
 
   return (
     <PlacementFeatureGate>
-      <div className="container mx-auto p-4 space-y-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Interviews</h1>
-            {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+      <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
+        {!embedded && (
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-2xl font-bold">Interviews</h1>
+              {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+            </div>
+            <div className="flex items-center space-x-4">
+              <Link
+                to="/admin/placement-drives/all-interviews"
+                className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                data-testid="all-drives-interviews-link"
+              >
+                View All Drives
+              </Link>
+              <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
+            </div>
           </div>
-          <div className="flex items-center space-x-4">
-            <Link
-              to="/admin/placement-drives/all-interviews"
-              className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-              data-testid="all-drives-interviews-link"
-            >
-              View All Drives
-            </Link>
-            <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
-          </div>
-        </div>
+        )}
 
         {/* View toggle */}
         <div className="flex items-center justify-between">

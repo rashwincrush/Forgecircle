@@ -165,15 +165,17 @@ import AdminPlacementDriveDetailPage from './components/Admin/placement/AdminPla
 import AdminPlacementDriveEditPage from './components/Admin/placement/AdminPlacementDriveEditPage';
 import AdminPlacementDriveCreateJobPage from './components/Admin/placement/AdminPlacementDriveCreateJobPage';
 import AdminPlacementDriveLinkJobsPage from './components/Admin/placement/AdminPlacementDriveLinkJobsPage';
-import AdminDriveEligibilityPage from './components/Admin/placement/AdminDriveEligibilityPage';
-import AdminDriveApplicantsPage from './components/Admin/placement/AdminDriveApplicantsPage';
-import AdminDriveInterviewsPage from './components/Admin/placement/AdminDriveInterviewsPage';
-import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
-import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
+// FC-UI-05: Sub-page components now embedded as tab panels in AdminPlacementDriveDetailPage
+// import AdminDriveEligibilityPage from './components/Admin/placement/AdminDriveEligibilityPage';
+// import AdminDriveApplicantsPage from './components/Admin/placement/AdminDriveApplicantsPage';
+// import AdminDriveInterviewsPage from './components/Admin/placement/AdminDriveInterviewsPage';
+// import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
+// import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
 import AdminReferralImpactPage from './components/Admin/placement/AdminReferralImpactPage';
 import StudentPlacementProfileSection from './components/Placement/StudentPlacementProfileSection';
 import StudentPlacementStatusSection from './components/Placement/StudentPlacementStatusSection';
 import StudentPlacementDrivesSection from './components/Placement/StudentPlacementDrivesSection';
+import StudentPlacementDriveDetail from './components/Placement/StudentPlacementDriveDetail';
 
 // Lazy-loaded founder cockpit keeps its CSS scoped to the /founder-cockpit route.
 const FounderCockpit = lazy(() => import('./components/Founder/FounderCockpit'));
@@ -193,6 +195,13 @@ const queryClient = new QueryClient({
 const JobApplyRedirect = () => {
   const { jobId } = useParams();
   return <Navigate to={`/jobs/${jobId}`} replace />;
+};
+
+// FC-UI-05: Redirect scattered placement drive sub-routes to the tabbed workspace
+// Preserves direct URLs by redirecting /admin/placement-drives/:id/eligibility → /admin/placement-drives/:id?tab=eligibility
+const DriveTabRedirect = ({ tab }) => {
+  const { id } = useParams();
+  return <Navigate to={`/admin/placement-drives/${id}?tab=${tab}`} replace />;
 };
 
 /**
@@ -444,6 +453,7 @@ function AppContent() {
               <>
                 <Route path="/placement" element={<Navigate to="/placement/drives" replace />} />
                 <Route path="/placement/drives" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDrivesSection /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/placement/drives/:id" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDriveDetail /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/placement/profile" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/placement/status" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute>} />
               </>
@@ -635,14 +645,14 @@ function AppContent() {
             <Route path="/admin/placement-drives/:id/jobs/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreateJobPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
             <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
-            {/* Phase 2: Applicant pipeline + eligibility */}
-            <Route path="/admin/placement-drives/:id/eligibility" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveEligibilityPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-            <Route path="/admin/placement-drives/:id/applicants" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveApplicantsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-            <Route path="/admin/placement-drives/:id/interviews" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveInterviewsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+            {/* FC-UI-05: Scattered drive sub-routes now redirect to the tabbed workspace */}
+            <Route path="/admin/placement-drives/:id/eligibility" element={<DriveTabRedirect tab="eligibility" />} />
+            <Route path="/admin/placement-drives/:id/applicants" element={<DriveTabRedirect tab="applicants" />} />
+            <Route path="/admin/placement-drives/:id/interviews" element={<DriveTabRedirect tab="interviews" />} />
 
             {/* Phase 3B: Offers + Reports + Referrals */}
-            <Route path="/admin/placement-drives/:id/offers" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminDriveOffersPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-            <Route path="/admin/placement-drives/:id/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+            <Route path="/admin/placement-drives/:id/offers" element={<DriveTabRedirect tab="offers" />} />
+            <Route path="/admin/placement-drives/:id/reports" element={<DriveTabRedirect tab="reports" />} />
             <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
             {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}

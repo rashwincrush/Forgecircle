@@ -30,7 +30,7 @@ const TABS = [
   { key: 'referrals', label: 'Referrals' },
 ];
 
-export default function AdminPlacementReportsPage() {
+export default function AdminPlacementReportsPage({ embedded = false }) {
   const { id } = useParams();
   const { showError } = useNotification();
   const [drive, setDrive] = useState(null);
@@ -281,18 +281,40 @@ export default function AdminPlacementReportsPage() {
 
   return (
     <PlacementFeatureGate>
-      <div className="container mx-auto p-4 space-y-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Reports</h1>
-            {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+      <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
+        {!embedded && (
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-2xl font-bold">Reports</h1>
+              {drive && <p className="text-sm text-gray-600">{drive.title}</p>}
+            </div>
+            <div className="space-x-2 flex items-center">
+              <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
+              <button
+                onClick={handleExportCSV}
+                data-testid="export-csv-btn"
+                className="ml-2 px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+              >
+                Export CSV
+              </button>
+              <button
+                onClick={() => setShowCompare((s) => !s)}
+                data-testid="compare-years-btn"
+                className="px-3 py-1.5 text-sm font-medium text-ocean-600 border border-ocean-300 rounded hover:bg-ocean-50"
+              >
+                Compare Years
+              </button>
+            </div>
           </div>
-          <div className="space-x-2 flex items-center">
-            <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
+        )}
+
+        {/* Embedded mode: show export/compare buttons inline */}
+        {embedded && (
+          <div className="flex flex-wrap items-center gap-2 justify-end">
             <button
               onClick={handleExportCSV}
               data-testid="export-csv-btn"
-              className="ml-2 px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+              className="px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
             >
               Export CSV
             </button>
@@ -304,7 +326,7 @@ export default function AdminPlacementReportsPage() {
               Compare Years
             </button>
           </div>
-        </div>
+        )}
 
         {showCompare && (
           <div className="bg-white rounded-lg shadow p-4 space-y-3" data-testid="compare-years-panel">

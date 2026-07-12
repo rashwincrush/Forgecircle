@@ -136,7 +136,11 @@ export default function StudentPlacementDrivesSection() {
             <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-md font-medium text-gray-900">{drive.title}</h3>
+                  <h3 className="text-md font-medium text-gray-900">
+                    <Link to={`/placement/drives/${drive.id}`} className="hover:text-ocean-600 hover:underline">
+                      {drive.title}
+                    </Link>
+                  </h3>
                   <span
                     data-testid={`drive-eligibility-${drive.id}`}
                     className={`px-2 py-0.5 rounded-full text-xs font-medium ${

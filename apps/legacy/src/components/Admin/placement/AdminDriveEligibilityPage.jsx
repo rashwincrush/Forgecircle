@@ -110,7 +110,7 @@ function getEligibilityReason(student, rules) {
   return uniqueFailures.length > 0 ? uniqueFailures.join('; ') : 'Does not meet rule criteria';
 }
 
-export default function AdminDriveEligibilityPage() {
+export default function AdminDriveEligibilityPage({ embedded = false }) {
   const { id } = useParams();
   const { showSuccess, showError } = useNotification();
   const [drive, setDrive] = useState(null);
@@ -238,31 +238,52 @@ export default function AdminDriveEligibilityPage() {
 
   return (
     <PlacementFeatureGate>
-      <div className="container mx-auto p-4 space-y-6">
-        <AdminPageHeader
-          title="Eligibility Rules"
-          subtitle={drive?.title}
-          backTo={`/admin/placement-drives/${id}`}
-          backLabel="Back to drive"
-          actions={
-            !editingRule && (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  onClick={handleOpenOverrideHistory}
-                  variant="outline"
-                  data-testid="override-history-btn"
-                >
-                  <ClockIcon className="w-4 h-4 mr-1" />
-                  Override History
-                </Button>
-                <Button onClick={() => setEditingRule({})} data-testid="add-eligibility-rule">
-                  <PlusIcon className="w-4 h-4 mr-1" />
-                  Add Rule
-                </Button>
-              </div>
-            )
-          }
-        />
+      <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
+        {!embedded && (
+          <AdminPageHeader
+            title="Eligibility Rules"
+            subtitle={drive?.title}
+            backTo={`/admin/placement-drives/${id}`}
+            backLabel="Back to drive"
+            actions={
+              !editingRule && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    onClick={handleOpenOverrideHistory}
+                    variant="outline"
+                    data-testid="override-history-btn"
+                  >
+                    <ClockIcon className="w-4 h-4 mr-1" />
+                    Override History
+                  </Button>
+                  <Button onClick={() => setEditingRule({})} data-testid="add-eligibility-rule">
+                    <PlusIcon className="w-4 h-4 mr-1" />
+                    Add Rule
+                  </Button>
+                </div>
+              )
+            }
+          />
+        )}
+
+        {/* Embedded mode: show action buttons inline */}
+        {embedded && !editingRule && (
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            <Button
+              onClick={handleOpenOverrideHistory}
+              variant="outline"
+              size="sm"
+              data-testid="override-history-btn"
+            >
+              <ClockIcon className="w-4 h-4 mr-1" />
+              Override History
+            </Button>
+            <Button onClick={() => setEditingRule({})} size="sm" data-testid="add-eligibility-rule">
+              <PlusIcon className="w-4 h-4 mr-1" />
+              Add Rule
+            </Button>
+          </div>
+        )}
 
         {editingRule && (
           <div className="mb-6">
