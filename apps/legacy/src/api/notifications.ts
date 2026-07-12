@@ -213,7 +213,8 @@ export function deriveNotificationLink(notification: Notification): string | nul
       case 'application':
         return `/applications/${id}`;
       case 'connection':
-        return `/messages?tab=connections`;
+        // FC-UI-15: deep-link to Directory (My Connections view)
+        return `/directory`;
       case 'group':
         return `/groups/${id}`;
       case 'profile': {

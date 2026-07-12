@@ -107,9 +107,9 @@ export default function MessagesPopover() {
               )}
             </Link>
 
-            {/* Connection Requests */}
+            {/* Connection Requests — FC-UI-15: deep-link to Directory/My Connections */}
             <Link
-              to="/messages"
+              to="/directory"
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
               role="menuitem"

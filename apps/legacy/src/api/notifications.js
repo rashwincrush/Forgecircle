@@ -77,7 +77,8 @@ export function deriveNotificationLink(notification) {
       case 'application':
         return `/applications/${metadata.entity_id}`;
       case 'connection':
-        return '/network';
+        // FC-UI-15: deep-link to Directory (My Connections view)
+        return '/directory';
       case 'group':
         return `/groups/${metadata.entity_id}`;
       default:
