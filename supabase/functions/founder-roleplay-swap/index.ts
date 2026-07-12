@@ -38,16 +38,10 @@ const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
 });
 
 // Allowed test persona emails — must match personas.config.js
-const ALLOWED_PERSONA_EMAILS = [
-  "test+student@forgecircle.dev",
-  "test+employer@forgecircle.dev",
-  "test+alumni@forgecircle.dev",
-  "test+placement@forgecircle.dev",
-  "test+admin@forgecircle.dev",
-  "test+superadmin@forgecircle.dev",
-  "test+pending-employer@forgecircle.dev",
-  "test+rejected-student@forgecircle.dev",
-];
+// NOTE: @forgecircle.dev test accounts were deleted on 2026-07-13.
+// This allowlist is intentionally empty. Re-populate when test accounts
+// are re-seeded and personas.config.js is updated.
+const ALLOWED_PERSONA_EMAILS: string[] = [];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

@@ -8,8 +8,14 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = 'https://sjksibkuxvduuuvakwqx.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqa3NpYmt1eHZkdXV1dmFrd3F4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMzc3OTMsImV4cCI6MjA5MTgxMzc5M30.WgDipf1uz1eRwVDjI2hc-J80lGPtZV_eGfeahpkLw68';
+const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || 'https://sjksibkuxvduuuvakwqx.supabase.co';
+const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
+
+if (!SUPABASE_ANON_KEY) {
+  console.error('❌ Missing REACT_APP_SUPABASE_ANON_KEY env variable.');
+  console.error('   Set it in .env.development or export it in your shell.');
+  process.exit(1);
+}
 
 // Real user credentials (from DB discovery)
 // NOTE: We don't have passwords. We'll test with anon key + RLS checks instead.
@@ -269,13 +275,18 @@ async function testAuthLogin() {
   console.log('\n=== Auth Login Tests ===\n');
 
   // We don't have passwords for real users, so we test with known test credentials
-  // The smoke test users should have known passwords
+  // The smoke test users should have known passwords (read from env, not hardcoded)
+  const testPassword = process.env.E2E_TEST_PASSWORD || process.env.DISCOVERY_PASSWORD;
+  if (!testPassword) {
+    log('Auth Login Tests', 'BLOCK', 'Missing E2E_TEST_PASSWORD or DISCOVERY_PASSWORD env var — skipping login tests');
+    return;
+  }
   const testUsers = [
-    { email: 'ashwinproject2024@gmail.com', label: 'super_admin', password: 'TestPass123!' },
-    { email: 'rashwin.kumar0120@gmail.com', label: 'admin', password: 'TestPass123!' },
-    { email: 'placement.officer.smoke.test@forgecircle.in', label: 'placement_officer', password: 'TestPass123!' },
-    { email: 'forgeash83@gmail.com', label: 'employer', password: 'TestPass123!' },
-    { email: 'forgeashtechnologies@gmail.com', label: 'student', password: 'TestPass123!' },
+    { email: 'ashwinproject2024@gmail.com', label: 'super_admin', password: testPassword },
+    { email: 'rashwin.kumar0120@gmail.com', label: 'admin', password: testPassword },
+    { email: 'placement.officer.smoke.test@forgecircle.in', label: 'placement_officer', password: testPassword },
+    { email: 'forgeash83@gmail.com', label: 'employer', password: testPassword },
+    { email: 'forgeashtechnologies@gmail.com', label: 'student', password: testPassword },
   ];
 
   for (const testUser of testUsers) {
@@ -415,9 +426,14 @@ async function testPendingUser() {
   console.log('\n=== Pending User (Rohan Verma) Tests ===\n');
 
   // Try to login as Rohan Verma (pending approval)
+  const pendingPassword = process.env.E2E_TEST_PASSWORD || process.env.DISCOVERY_PASSWORD;
+  if (!pendingPassword) {
+    log('Login: alumni (pending)', 'BLOCK', 'Missing E2E_TEST_PASSWORD or DISCOVERY_PASSWORD env var');
+    return;
+  }
   const { data, error } = await supabase.auth.signInWithPassword({
     email: 'rohan.verma@dummy-applicant.local',
-    password: 'TestPass123!',
+    password: pendingPassword,
   });
 
   if (error) {

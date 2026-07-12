@@ -8,11 +8,16 @@ import logger from './logger';
 
 // ─── Roleplay notification guard (P1) ───────────────────────────────────
 // While a super_admin is roleplaying as a test persona, block outbound
-// emails to any address that isn't one of the 8 seeded @forgecircle.dev
-// test addresses. This prevents real emails from firing to real recipients
-// during QA testing.
+// emails to any address that isn't a test persona address.
+// This prevents real emails from firing to real recipients during QA.
+//
+// The test persona domain is configurable via env var. Defaults to
+// @forgecircle.in (the remaining test account domain after the
+// @forgecircle.dev accounts were deleted on 2026-07-13).
 
-const TEST_PERSONA_DOMAIN = '@forgecircle.dev';
+const TEST_PERSONA_DOMAINS = (process.env.REACT_APP_TEST_PERSONA_DOMAINS || '@forgecircle.in')
+  .split(',')
+  .map((d) => d.trim().toLowerCase());
 
 /**
  * Check if an email address is a test persona address.
@@ -21,7 +26,8 @@ const TEST_PERSONA_DOMAIN = '@forgecircle.dev';
  */
 const isTestPersonaEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
-  return email.toLowerCase().endsWith(TEST_PERSONA_DOMAIN);
+  const lower = email.toLowerCase();
+  return TEST_PERSONA_DOMAINS.some((domain) => lower.endsWith(domain));
 };
 
 /**
@@ -34,7 +40,7 @@ let _roleplayActive = false;
 export const setRoleplayActive = (active) => {
   _roleplayActive = active;
   if (active) {
-    logger.info('[EmailService] Roleplay active — outbound emails restricted to @forgecircle.dev');
+    logger.info(`[EmailService] Roleplay active — outbound emails restricted to test domains: ${TEST_PERSONA_DOMAINS.join(', ')}`);
   }
 };
 

@@ -43,9 +43,11 @@ const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-// ─── Persona definitions (must match personas.config.js) ───────────────
+// ─── Persona definitions ──────────────────────────────────────────────
 // Password is read from env only — no hardcoded fallback in source.
 // Set FOUNDER_TEST_PASSWORD in your .env.development or shell environment.
+// NOTE: Test accounts were deleted on 2026-07-13. Re-run this script to
+// re-create them if needed. The persona list below defines what gets seeded.
 const TEST_PASSWORD = process.env.FOUNDER_TEST_PASSWORD || process.env.REACT_APP_FOUNDER_TEST_PASSWORD;
 if (!TEST_PASSWORD) {
   console.error('❌ Missing FOUNDER_TEST_PASSWORD env variable.');
@@ -68,93 +70,9 @@ interface Persona {
   graduationYear?: string;
 }
 
-const PERSONAS: Persona[] = [
-  {
-    id: 'student',
-    label: 'Student',
-    email: 'test+student@forgecircle.dev',
-    role: 'student',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    graduationYear: '2025',
-  },
-  {
-    id: 'employer',
-    label: 'Employer',
-    email: 'test+employer@forgecircle.dev',
-    role: 'employer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    companyName: 'ForgeCircle Test Corp',
-  },
-  {
-    id: 'alumni',
-    label: 'Alumni',
-    email: 'test+alumni@forgecircle.dev',
-    role: 'alumni',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    graduationYear: '2020',
-  },
-  {
-    id: 'placement',
-    label: 'Placement Officer',
-    email: 'test+placement@forgecircle.dev',
-    role: 'placement_officer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-  },
-  {
-    id: 'admin',
-    label: 'Admin',
-    email: 'test+admin@forgecircle.dev',
-    role: 'admin',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-  },
-  {
-    id: 'super_admin',
-    label: 'Super Admin',
-    email: 'test+superadmin@forgecircle.dev',
-    role: 'super_admin',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'enterprise',
-  },
-  {
-    id: 'pending-employer',
-    label: 'Pending Employer',
-    email: 'test+pending-employer@forgecircle.dev',
-    role: 'employer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'pending',
-    plan: 'starter',
-    companyName: 'Pending Corp',
-  },
-  {
-    id: 'rejected-student',
-    label: 'Rejected Student',
-    email: 'test+rejected-student@forgecircle.dev',
-    role: 'student',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'rejected',
-    plan: 'starter',
-    graduationYear: '2025',
-  },
-];
+// Persona list is intentionally empty — accounts were deleted on 2026-07-13.
+// Add personas back here when you want to re-seed test accounts.
+const PERSONAS: Persona[] = [];
 
 // ─── Seeding Logic ─────────────────────────────────────────────────────
 

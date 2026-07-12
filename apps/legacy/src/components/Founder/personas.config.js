@@ -20,6 +20,10 @@
  *   fallback password) was a P0 vulnerability — the password was
  *   compiled into the public JS bundle.
  * - These accounts must NEVER exist in production.
+ *
+ * NOTE: Test accounts were deleted on 2026-07-13. The PERSONAS array
+ * is intentionally empty. Add personas back here when you re-seed
+ * test accounts via seed-founder-test-accounts.ts.
  */
 
 // Default tenant ID (matches useTenantConfig.js DEFAULT_TENANT_ID)
@@ -42,117 +46,9 @@ const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
  */
 
 /** @type {Persona[]} */
-export const PERSONAS = [
-  {
-    id: 'student',
-    label: 'Student',
-    email: 'test+student@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'student',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    color: '#8b5cf6',
-    description: 'Browse jobs, apply, events, directory, mentorship',
-    graduationYear: '2025',
-  },
-  {
-    id: 'employer',
-    label: 'Employer',
-    email: 'test+employer@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'employer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    color: '#f59e0b',
-    description: 'Post jobs, manage applications, company profile, hosted events',
-    companyName: 'ForgeCircle Test Corp',
-  },
-  {
-    id: 'alumni',
-    label: 'Alumni',
-    email: 'test+alumni@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'alumni',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    color: '#3b82f6',
-    description: 'Alumni directory, mentorship, job leads, giving, events',
-    graduationYear: '2020',
-  },
-  {
-    id: 'placement',
-    label: 'Placement Officer',
-    email: 'test+placement@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'placement_officer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    color: '#10b981',
-    description: 'Placement drives, company CRM, reports, eligibility',
-  },
-  {
-    id: 'admin',
-    label: 'Admin',
-    email: 'test+admin@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'admin',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'starter',
-    color: '#ef4444',
-    description: 'User approvals, content moderation, analytics, settings',
-  },
-  {
-    id: 'super_admin',
-    label: 'Super Admin (You)',
-    email: 'test+superadmin@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'super_admin',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'approved',
-    plan: 'enterprise',
-    color: '#ec4899',
-    description: 'Full access — packages, feature flags, super admin panel',
-  },
-  {
-    id: 'pending-employer',
-    label: 'Pending Employer',
-    email: 'test+pending-employer@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'employer',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'pending',
-    plan: 'starter',
-    color: '#f97316',
-    description: 'Unapproved employer — tests gated state, pending screen',
-    companyName: 'Pending Corp',
-  },
-  {
-    id: 'rejected-student',
-    label: 'Rejected Student',
-    email: 'test+rejected-student@forgecircle.dev',
-    // No password here — swap is server-side via founder-roleplay-swap Edge Function
-    role: 'student',
-    tenantId: DEFAULT_TENANT,
-    tenantLabel: 'Default Institution',
-    approvalStatus: 'rejected',
-    plan: 'starter',
-    color: '#dc2626',
-    description: 'Rejected student — tests rejection page, blocked actions',
-    graduationYear: '2025',
-  },
-];
+// Intentionally empty — accounts were deleted on 2026-07-13.
+// Re-add personas here after re-seeding test accounts.
+export const PERSONAS = [];
 
 /**
  * Get a persona by ID.
