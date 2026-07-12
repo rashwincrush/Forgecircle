@@ -1,6 +1,6 @@
 # Active Migration Chain
 
-**Date:** 2026-06-22  
+**Date:** 2026-07-13  
 **Source-of-truth DB:** `sjksibkuxvduuuvakwqx` (Alumni-Standalone)
 
 ## Active Migration Files
@@ -13,6 +13,20 @@ These migrations are validated and may run against a fresh local database.
 | 1 | `20241207_000000_baseline_schema.sql` | Baseline schema capture from production |
 | 2 | `20260622090026_p0b2_export_hardening.sql` | Export hardening — denial audit log + rate limiting |
 | 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
+| 4 | `20260709235724_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
+
+## Phase 0.5 Safety Notes
+
+**Multi-tenant foundation:** Phase 0.5 creates the tenant RLS infrastructure but does NOT require multi-tenant mode to be enabled. Behavior:
+- When `multi_tenant_enabled = false` (default): `current_tenant_id()` returns the default tenant ID (`00000000-0000-0000-0000-000000000001`), so all existing single-tenant code continues to work
+- When `multi_tenant_enabled = true`: `current_tenant_id()` resolves the user's tenant from `tenant_memberships`, enabling per-tenant isolation
+- Single-tenant mode is preserved; when multi_tenant_enabled flips to true, isolation is automatic
+
+**Tenant_id scope decision:** Phase 0.5 adds tenant isolation to `tenants`, `tenant_memberships`, and `tenant_feature_flags` tables only. As of this phase:
+- Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2)
+- Tables with nullable `tenant_id` (not yet RLS-scoped): `notifications`, `admin_notifications`, `notification_preferences`
+- ~183 other tables: do NOT have `tenant_id`
+- **Later phases will add `tenant_id` and RLS policies to other tables as needed for multi-tenant expansion.** For now, tenant infrastructure is isolated to these core tables.
 
 ### Proposed / pending staging review
 These files are present in the directory for review and diffing, but they are **not yet approved** as part of the active chain. They must be reviewed and applied against a confirmed staging/test database before being considered validated.
@@ -37,7 +51,7 @@ These files are present in the directory for review and diffing, but they are **
 
 ## Local Reset / Fresh Database
 
-A local reset should use **only** the three validated migrations. Do not replay the legacy archive without a documented review. If the proposed `20260624` migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+A local reset should use **only** the validated migrations (currently 4: baseline, export hardening, GDPR/DPDP, and Phase 0.5 tenant RLS). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
 
 ```bash
 # Verify all files in the directory (proposed files will be visible)
