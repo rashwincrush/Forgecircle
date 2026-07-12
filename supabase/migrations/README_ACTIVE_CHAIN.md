@@ -16,6 +16,7 @@ These migrations are validated and may run against a fresh local database.
 | 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
 | 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
 | 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
+| 7 | `20260713_000002_fc_p4_unified_feature_access.sql` | Unified Feature Access — can_access_feature(feature_key, action) RPC + feature_access_audit log |
 
 ## Phase 0.5 Safety Notes
 
@@ -58,6 +59,23 @@ These migrations are validated and may run against a fresh local database.
 
 **Seed data live:** default tenant has `primary_color = #0D9488` and `sidebar_background = #111b2e` brand tokens.
 
+## Phase 4 Unified Feature Access
+
+**Function:** `can_access_feature(feature_key text, action text DEFAULT 'view')`
+
+**Resolution order:**
+1. User must be authenticated and have a profile role.
+2. `admin` / `super_admin` bypass all checks (always true).
+3. Global `feature_flags` entry must be enabled.
+4. If feature_key exists in `feature_catalog`:
+   - Current tenant must have an active entitlement that includes the feature.
+   - User's role must have the requested permission in `feature_role_permissions`.
+5. If feature_key is NOT in `feature_catalog` (legacy flag): global flag is the only gate.
+
+**Audit:** `feature_access_audit` table logs decisions. Read by admins; written by service role / function.
+
+**Migration target:** Replaces scattered `TIER_GATES`, `useJobTierAccess`, and ad-hoc sidebar filtering with one audited SQL function. Frontend hook to follow in a later pass.
+
 **Tenant_id scope decision:** Phase 0.5 adds tenant isolation to `tenants`, `tenant_memberships`, and `tenant_feature_flags` tables only. As of this phase:
 - Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2), `tenant_customizations` (Phase 3)
 - Tables with nullable `tenant_id` (not yet RLS-scoped): `notifications`, `admin_notifications`, `notification_preferences`
@@ -87,7 +105,7 @@ These files are present in the directory for review and diffing, but they are **
 
 ## Local Reset / Fresh Database
 
-A local reset should use **only** the validated migrations (currently 6: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, Phase 2 package entitlements, and Phase 3 tenant customizations). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+A local reset should use **only** the validated migrations (currently 7: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, Phase 2 package entitlements, Phase 3 tenant customizations, and Phase 4 unified feature access). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
 
 ```bash
 # Verify all files in the directory (proposed files will be visible)
