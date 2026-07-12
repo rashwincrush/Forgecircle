@@ -8,11 +8,12 @@ import { FeatureUnavailable } from '../common/FeatureUnavailable';
 
 // Panel imports
 import FindMentorsPanel from './panels/FindMentorsPanel';
-import MyMentorsPanel from './panels/MyMentorsPanel';
-import MyMenteesPanel from './panels/MyMenteesPanel';
 import RequestsPanel from './panels/RequestsPanel';
 import MentorshipSettingsPanel from './panels/MentorshipSettingsPanel';
 import SessionsPanel from './panels/SessionsPanel';
+import MentorshipHomePanel from './panels/MentorshipHomePanel';
+import MyMentorshipPanel from './panels/MyMentorshipPanel';
+import AdminMentorApprovals from './AdminMentorApprovals.js';
 
 /**
  * Central hub for the Mentorship module.
@@ -59,8 +60,7 @@ export default function MentorshipHub() {
   }, [profile?.is_mentor, profile?.mentor_status, roleContext.hasMentorProfile, roleContext.mentorStatus, auth]);
 
   // Determine default tab based on role when tab param is missing.
-  // Uses synchronous profile fields for role checks; async summary counts
-  // for request/relationship prioritization only.
+  // FC-UI-11: Updated for new tab keys (home, discover, my-mentorship, requests, sessions, profile, admin)
   const defaultTab = useMemo(() => {
     const {
       menteeActiveCount,
@@ -92,39 +92,34 @@ export default function MentorshipHub() {
         (menteeRequestsSentCount && menteeRequestsSentCount > 0) ||
         (menteeRequestsReceivedCount && menteeRequestsReceivedCount > 0);
 
-      return hasPendingRequests ? 'requests' : 'mentee';
+      return hasPendingRequests ? 'requests' : 'my-mentorship';
     }
 
-    // Mentor-only (approved): show mentees
+    // Mentor-only (approved): show my mentorship (mentees)
     if (syncHasMentorProfile && !syncIsMenteeApproved && syncMentorStatus === 'approved') {
-      return 'mentor';
+      return 'my-mentorship';
     }
 
-    // Mentee-only: show find if no active mentors, else show mentors
+    // Mentee-only: show discover if no active mentors, else show my mentorship
     if (syncIsMenteeApproved && !syncHasMentorProfile) {
       const hasActiveMentors = menteeActiveCount && menteeActiveCount > 0;
       const hasSentRequests = menteeRequestsSentCount && menteeRequestsSentCount > 0;
 
-      return (hasActiveMentors || hasSentRequests) ? 'mentee' : 'find';
+      return (hasActiveMentors || hasSentRequests) ? 'my-mentorship' : 'discover';
     }
 
-    // Pending/rejected mentor applicant: settings only
+    // Pending/rejected mentor applicant: profile only
     if (syncHasMentorProfile && syncMentorStatus && syncMentorStatus !== 'approved') {
-      return 'settings';
+      return 'profile';
     }
 
-    // Fallback: find mentors
-    return 'find';
+    // Fallback: home
+    return 'home';
   }, [roleContext, profile]);
 
   // Tab guard: determine which tabs are allowed for this user.
-  // Uses auth.profile (synchronous, already loaded) instead of the async
-  // mentorProfile query to avoid flash-of-wrong-tab on initial render.
+  // FC-UI-11: Updated for new tab keys
   const allowedTabs = useMemo(() => {
-    // eslint-disable-next-line no-unused-vars
-    const { isDualRole, hasMentorProfile, isMenteeApproved, mentorStatus } = roleContext;
-
-    // Prefer synchronous profile fields over async query results
     const syncIsMentor = !!profile?.is_mentor;
     const syncMentorStatus = profile?.mentor_status || null;
     const syncMenteeStatus = profile?.mentee_status || null;
@@ -132,6 +127,7 @@ export default function MentorshipHub() {
     const syncIsStudent = syncRole === 'student';
     const syncApprovalStatus = profile?.approval_status || null;
     const syncIsApproved = syncApprovalStatus === 'approved' || profile?.is_approved === true;
+    const syncIsAdmin = syncRole === 'admin' || syncRole === 'super_admin';
 
     const syncIsMenteeApproved = syncIsApproved && (
       syncIsStudent ||
@@ -142,29 +138,39 @@ export default function MentorshipHub() {
 
     const syncHasMentorProfile = syncIsMentor && (syncMentorStatus === 'approved' || syncMentorStatus === 'pending' || syncMentorStatus === 'rejected');
 
-    // Dual role: both mentee-approved AND has mentor profile
+    // Dual role: both mentee-approved AND has approved mentor profile
     if (syncIsMenteeApproved && syncHasMentorProfile && syncMentorStatus === 'approved') {
-      return ['find', 'mentee', 'mentor', 'requests', 'sessions', 'settings'];
+      const tabs = ['home', 'discover', 'my-mentorship', 'requests', 'sessions', 'profile'];
+      if (syncIsAdmin) tabs.push('admin');
+      return tabs;
     }
 
     // Mentor-only (approved)
     if (syncHasMentorProfile && !syncIsMenteeApproved && syncMentorStatus === 'approved') {
-      return ['mentor', 'requests', 'sessions', 'settings'];
+      const tabs = ['home', 'my-mentorship', 'requests', 'sessions', 'profile'];
+      if (syncIsAdmin) tabs.push('admin');
+      return tabs;
     }
 
     // Pending/rejected mentor applicant
     if (syncHasMentorProfile && syncMentorStatus && syncMentorStatus !== 'approved') {
-      return ['settings', 'sessions'];
+      const tabs = ['home', 'sessions', 'profile'];
+      if (syncIsAdmin) tabs.push('admin');
+      return tabs;
     }
 
     // Mentee-only (student or alumni mentee)
     if (syncIsMenteeApproved && !syncHasMentorProfile) {
-      return ['find', 'mentee', 'requests', 'sessions', 'settings'];
+      const tabs = ['home', 'discover', 'my-mentorship', 'requests', 'sessions', 'profile'];
+      if (syncIsAdmin) tabs.push('admin');
+      return tabs;
     }
 
-    // Fallback: anyone approved for mentorship can browse and use settings
-    return ['find', 'sessions', 'settings'];
-  }, [roleContext, profile]);
+    // Fallback: anyone approved for mentorship can see home, discover, sessions, profile
+    const fallback = ['home', 'discover', 'sessions', 'profile'];
+    if (syncIsAdmin) fallback.push('admin');
+    return fallback;
+  }, [profile]);
 
   const activeTab = tabParam || defaultTab;
 
@@ -173,14 +179,37 @@ export default function MentorshipHub() {
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled'); // entitlement-aware
 
   // Redirect unauthorized tabs to the default allowed tab
-  // Also redirect legacy tab names (plans, appointments, programs) to consolidated 'sessions'
+  // FC-UI-11: Legacy tab name redirects for backward compatibility
   useEffect(() => {
-    const LEGACY_TAB_MAP = { plans: 'sessions', appointments: 'sessions', programs: 'sessions' };
+    // Legacy tab name → new tab name mapping
+    const LEGACY_TAB_MAP = {
+      plans: 'sessions',
+      appointments: 'sessions',
+      programs: 'sessions',
+      // FC-UI-11: Old tab names → new tab names
+      find: 'discover',
+      mentee: 'my-mentorship',
+      mentor: 'my-mentorship',
+      settings: 'profile',
+    };
     if (tabParam && LEGACY_TAB_MAP[tabParam]) {
       const next = new URLSearchParams(searchParams);
-      next.set('tab', 'sessions');
-      // Preserve the old tab as sessionsSub for deep-linking
-      next.set('sessionsSub', tabParam === 'appointments' ? 'appointments' : tabParam === 'plans' ? 'plans' : 'programs');
+      const newTab = LEGACY_TAB_MAP[tabParam];
+      next.set('tab', newTab);
+      // Preserve sessionsSub for legacy session tab names
+      if (newTab === 'sessions' && ['appointments', 'plans', 'programs'].includes(tabParam)) {
+        next.set('sessionsSub', tabParam === 'appointments' ? 'appointments' : tabParam === 'plans' ? 'plans' : 'programs');
+      }
+      // Preserve mode for legacy settings → profile
+      if (tabParam === 'settings' && searchParams.get('mode')) {
+        next.set('mode', searchParams.get('mode'));
+      }
+      // Preserve sub for legacy mentee/mentor → my-mentorship
+      if (tabParam === 'mentee') {
+        next.set('mySub', 'mentors');
+      } else if (tabParam === 'mentor') {
+        next.set('mySub', 'mentees');
+      }
       setSearchParams(next, { replace: true });
       return;
     }
@@ -192,24 +221,22 @@ export default function MentorshipHub() {
   }, [tabParam, allowedTabs, defaultTab, searchParams, setSearchParams]);
 
   // Render appropriate panel
+  // FC-UI-11: New tab keys (home, discover, my-mentorship, requests, sessions, profile, admin)
   const renderPanel = () => {
-    // If current tab is not allowed, render the default panel instead
     const effectiveTab = allowedTabs.includes(activeTab) ? activeTab : defaultTab;
+    const mySub = searchParams.get('mySub') || 'mentors';
 
     switch (effectiveTab) {
-      case 'find':
+      case 'home':
+        return <MentorshipHomePanel />;
+
+      case 'discover':
         return <FindMentorsPanel />;
 
-      case 'mentee':
+      case 'my-mentorship':
         return (
-          <MyMentorsPanel
-            highlightRelationshipId={highlightRelationshipId}
-          />
-        );
-
-      case 'mentor':
-        return (
-          <MyMenteesPanel
+          <MyMentorshipPanel
+            sub={mySub}
             highlightRelationshipId={highlightRelationshipId}
           />
         );
@@ -225,16 +252,17 @@ export default function MentorshipHub() {
       case 'sessions':
         return <SessionsPanel />;
 
-      case 'settings':
-        // If mode is explicitly set in URL, use it. Otherwise show the default
-        // dual-option panel so users can choose mentor vs mentee settings.
+      case 'profile':
         {
           const effectiveMode = mode || undefined;
           return <MentorshipSettingsPanel mode={effectiveMode} />;
         }
 
+      case 'admin':
+        return <AdminMentorApprovals />;
+
       default:
-        return <FindMentorsPanel />;
+        return <MentorshipHomePanel />;
     }
   };
 

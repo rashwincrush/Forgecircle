@@ -1,20 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
 import MentorshipTabs from './MentorshipTabs';
 import MentorshipHub from './MentorshipHub';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 
 /**
  * Main layout shell for the mentorship module.
- * Provides consistent header, status banners, tab navigation, and hub.
- * Uses 4px spacing grid for atomic UI consistency.
+ * FC-UI-11: Admin link removed from header — now an "Administration" tab inside the hub.
  */
 export default function MentorshipLayout() {
-  const { role: authRole, getUserRole } = useAuth();
-  const computedRole = authRole || (typeof getUserRole === 'function' ? getUserRole() : null);
-  const isAdmin = computedRole === 'admin' || computedRole === 'super_admin';
-
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -32,14 +26,6 @@ export default function MentorshipLayout() {
                 Info
               </Link>
             </div>
-            {isAdmin && (
-              <Link
-                to="/admin/mentor-approvals"
-                className="inline-flex items-center justify-center rounded-md border border-ocean-500 text-ocean-700 px-4 py-2 text-sm font-semibold hover:bg-ocean-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors shadow-sm"
-              >
-                Mentorship Admin
-              </Link>
-            )}
           </div>
           <p className="text-sm text-slate-600 max-w-2xl">
             Connect with mentors, guide mentees, and grow your professional network.

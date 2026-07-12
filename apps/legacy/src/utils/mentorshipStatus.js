@@ -243,7 +243,7 @@ export function getMentorshipStatusMessage(profile, mentorRow) {
           title: 'You are at capacity',
           body: `You are currently mentoring ${current} of ${max} mentees. Update your capacity or pause accepting new requests.`,
           ctaLabel: 'Manage capacity',
-          ctaHref: '/mentorship/me',
+          ctaHref: '/mentorship?tab=profile&mode=mentor',
         };
       }
     }

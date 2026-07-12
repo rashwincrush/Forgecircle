@@ -70,7 +70,7 @@ export default function MentorMatchCard() {
           Find My Perfect Mentor
         </button>
         <button
-          onClick={() => navigate('/mentorship/find')}
+          onClick={() => navigate('/mentorship?tab=discover')}
           className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50 transition-colors"
         >
           Browse all mentors
@@ -94,7 +94,7 @@ export default function MentorMatchCard() {
         <p className="text-sm text-amber-800">{errorMsg}</p>
         <div className="flex gap-2">
           <button onClick={() => setState('idle')} className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-xs hover:bg-gray-50">Try again</button>
-          <button onClick={() => navigate('/mentorship/find')} className="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs hover:bg-indigo-700">Browse mentors</button>
+          <button onClick={() => navigate('/mentorship?tab=discover')} className="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs hover:bg-indigo-700">Browse mentors</button>
         </div>
       </div>
     );

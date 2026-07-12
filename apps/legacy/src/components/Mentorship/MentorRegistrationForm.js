@@ -38,6 +38,7 @@ const MentorRegistrationForm = () => {
     mentoring_statement: '',
     max_mentees: '',
     mentoring_experience_description: '',
+    visibility_consent: true,
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -91,6 +92,7 @@ const MentorRegistrationForm = () => {
               max_mentees: mentorProfile.max_mentees || '',
               mentoring_experience_description:
                 mentorProfile.mentoring_experience_description || '',
+              visibility_consent: mentorProfile.visibility_consent !== false,
             });
           } else {
             setIsNewMentor(true);
@@ -195,6 +197,7 @@ const MentorRegistrationForm = () => {
       max_mentees: parseNumeric(formData.max_mentees),
       mentoring_experience_description:
         formData.mentoring_experience_description || null,
+      visibility_consent: formData.visibility_consent !== false,
       status: forceStatus || existingMentorStatus || 'pending',
     };
 
@@ -210,7 +213,7 @@ const MentorRegistrationForm = () => {
           setExistingMentorStatus(data.status);
         }
         setIsDirty(false);
-        setTimeout(() => navigate('/mentorship/me'), 800);
+        setTimeout(() => navigate('/mentorship?tab=my-mentorship&mySub=mentees'), 800);
       }
     } finally {
       setSaving(false);
@@ -248,6 +251,7 @@ const MentorRegistrationForm = () => {
       mentoring_statement: formData.mentoring_statement,
       max_mentees: parseNumeric(formData.max_mentees),
       mentoring_experience_description: formData.mentoring_experience_description || null,
+      visibility_consent: formData.visibility_consent !== false,
     };
     setSaving(true);
     try {
@@ -257,7 +261,7 @@ const MentorRegistrationForm = () => {
         notification.showError(`Failed to save profile: ${error}`);
       } else {
         notification.showSuccess('Updated profile saved. An admin will review your resubmission.');
-        setTimeout(() => navigate('/mentorship/me'), 800);
+        setTimeout(() => navigate('/mentorship?tab=my-mentorship&mySub=mentees'), 800);
       }
     } finally {
       setSaving(false);
@@ -678,6 +682,27 @@ const MentorRegistrationForm = () => {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Visibility / Consent */}
+          <div className="bg-slate-50 rounded-lg p-6 border border-slate-200">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">Visibility & Consent</h3>
+            <label className="flex items-start gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={formData.visibility_consent}
+                onChange={(e) => {
+                  setFormData(prev => ({ ...prev, visibility_consent: e.target.checked }));
+                  setIsDirty(true);
+                }}
+                className="mt-1 h-5 w-5"
+              />
+              <span className="text-sm text-slate-700">
+                <span className="font-medium">Visible in mentor directory</span>
+                <br />
+                <span className="text-slate-500">When enabled, approved mentors appear in the Discover directory and can receive mentorship requests. Disable to hide from the directory while keeping your profile active.</span>
+              </span>
+            </label>
           </div>
 
           {/* Action Buttons */}

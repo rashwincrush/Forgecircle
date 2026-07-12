@@ -131,7 +131,7 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
           title="No mentors yet"
           description="Browse available mentors and send a mentorship request to get started."
           actionLabel="Find mentors"
-          onAction={() => navigate('/mentorship?tab=find')}
+          onAction={() => navigate('/mentorship?tab=discover')}
         />
       )}
 

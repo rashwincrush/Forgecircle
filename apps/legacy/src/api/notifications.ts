@@ -171,7 +171,7 @@ export function deriveNotificationLink(notification: Notification): string | nul
 
     // Request accepted/rejected -> mentee goes to My Mentors or Sent Requests
     if (metadata.status === 'accepted' && metadata.relationship_id) {
-      return `/mentorship?tab=mentee&highlightRelationshipId=${metadata.relationship_id}`;
+      return `/mentorship?tab=my-mentorship&mySub=mentors&highlightRelationshipId=${metadata.relationship_id}`;
     }
     if (metadata.status === 'rejected' || metadata.status === 'pending') {
       return '/mentorship?tab=requests&sub=sent';

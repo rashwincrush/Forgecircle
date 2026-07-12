@@ -543,18 +543,18 @@ function AppContent() {
                       )
                   }
                 />
-                {/* Legacy route redirects - maintain backwards compatibility */}
-                <Route path="/mentorship/find" element={<Navigate to="/mentorship?tab=find" replace />} />
+                {/* FC-UI-11: Legacy route redirects → new tab names */}
+                <Route path="/mentorship/find" element={<Navigate to="/mentorship?tab=discover" replace />} />
                 <Route path="/mentorship/my-requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
                 <Route path="/mentorship/requests-to-me" element={<Navigate to="/mentorship?tab=requests&sub=received" replace />} />
                 <Route path="/mentorship/requests" element={<Navigate to="/mentorship?tab=requests&sub=sent" replace />} />
-                <Route path="/mentorship/me" element={<Navigate to="/mentorship?tab=mentee" replace />} />
-                <Route path="/mentorship/my-mentorships" element={<Navigate to="/mentorship?tab=mentee" replace />} />
+                <Route path="/mentorship/me" element={<Navigate to="/mentorship?tab=my-mentorship&mySub=mentors" replace />} />
+                <Route path="/mentorship/my-mentorships" element={<Navigate to="/mentorship?tab=my-mentorship&mySub=mentors" replace />} />
                 {/* Standalone mentor profile routes (outside hub) */}
-                <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
-                <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentee" replace />} />
+                <Route path="/mentorship/become-mentor" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=profile&mode=mentor" replace />} />
+                <Route path="/mentorship/become-mentee" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=profile&mode=mentee" replace />} />
                 <Route path="/mentorship/mentor/:id" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute>} />
-                <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=settings&mode=mentor" replace />} />
+                <Route path="/mentorship/mentor-settings" element={getUserRole() === 'employer' ? <EmployerRestrictedNotice feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal" /> : <Navigate to="/mentorship?tab=profile&mode=mentor" replace />} />
               </>
             )}
             {!isEnabled('mentorship_enabled') && (

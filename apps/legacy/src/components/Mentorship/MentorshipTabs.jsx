@@ -2,91 +2,94 @@ import React, { useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.js';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
+import { useAuth } from '../../contexts/AuthContext.js';
 import clsx from 'clsx';
 import MobileTabSheet from '../common/MobileTabSheet';
 import {
+  HomeIcon,
   MagnifyingGlassIcon,
   UserGroupIcon,
   EnvelopeIcon,
   CalendarDaysIcon,
   Cog6ToothIcon,
+  ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 
 /**
- * Role-aware tab navigation for mentorship module.
- * FC-UI-06: Consolidated from 8 tabs to 5 with Heroicons.
+ * FC-UI-11: Role-aware tab navigation for mentorship module.
  *
- * Tabs: Find Mentors | My Mentorship | Requests | Sessions | Settings
+ * Locked tab structure:
+ *   Home | Discover | My Mentorship | Requests | Sessions | Mentorship Profile | Mentorship Administration
+ *
+ * Tab visibility by role/capability:
+ *   Student (mentee only):     Home, Discover, My Mentorship, Requests, Sessions, Profile
+ *   Alumni (mentor only):      Home, Discover, My Mentorship, Requests, Sessions, Profile
+ *   Alumni/Admin (dual):       Home, Discover, My Mentorship, Requests, Sessions, Profile
+ *   Admin/Super Admin:         Home, Discover, My Mentorship, Requests, Sessions, Profile, Administration
+ *
  * Uses query params (?tab=...) instead of separate routes.
- * Shows different tabs based on role: mentee-only, mentor-only, or dual-role.
  */
 export default function MentorshipTabs() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
+  const { getUserRole } = useAuth();
+  const userRole = getUserRole();
+  const isAdmin = userRole === 'admin' || userRole === 'super_admin';
 
   const tabParam = searchParams.get('tab');
 
   // Build role-aware tab configuration
   const tabs = useMemo(() => {
-    // eslint-disable-next-line no-unused-vars
-    const { isMenteeApproved, hasMentorProfile, isDualRole, isStudent, menteeActiveCount, menteeRequestsSentCount, menteeRequestsReceivedCount } = roleContext;
+    const { isMenteeApproved, hasMentorProfile, isStudent, mentorStatus } = roleContext;
+    const isApprovedMentor = hasMentorProfile && mentorStatus === 'approved';
+    const isPendingMentor = hasMentorProfile && mentorStatus && mentorStatus !== 'approved';
 
     const allTabs = [];
 
-    // Mentee-only tabs (student or alumni without an approved mentor profile)
-    if (isMenteeApproved && !hasMentorProfile) {
-      allTabs.push(
-        { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
-        { key: 'mentee', label: 'My Mentors', icon: UserGroupIcon },
-        { key: 'requests', label: 'Requests', icon: EnvelopeIcon, sub: 'sent' },
-        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
-        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
-      );
+    // ─── Home (all roles) ───
+    allTabs.push({ key: 'home', label: 'Home', icon: HomeIcon });
+
+    // ─── Discover (all roles — browse mentors) ───
+    // Students and mentee-capable users can browse mentors.
+    // Pending/rejected mentors can still browse (read-only).
+    if (isMenteeApproved || isStudent || !hasMentorProfile) {
+      allTabs.push({ key: 'discover', label: 'Discover', icon: MagnifyingGlassIcon });
     }
 
-    // Approved mentor (active status) — may be pure mentor or dual-role
-    else if (hasMentorProfile && roleContext.mentorStatus === 'approved') {
-      const mentorTabs = [
-        { key: 'mentor', label: 'My Mentees', icon: UserGroupIcon },
-        { key: 'requests', label: 'Requests', icon: EnvelopeIcon, sub: 'received' },
-        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
-        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
-      ];
+    // ─── My Mentorship (all roles with active or past relationships) ───
+    // Consolidates "My Mentors" (mentee view) and "My Mentees" (mentor view)
+    if (isMenteeApproved || isApprovedMentor) {
+      allTabs.push({ key: 'my-mentorship', label: 'My Mentorship', icon: UserGroupIcon });
+    }
 
-      // Dual-role: also show mentee tabs
-      if (isMenteeApproved) {
-        allTabs.push(
-          { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
-          { key: 'mentee', label: 'My Mentors', icon: UserGroupIcon }
-        );
-        // Remove forced 'received' sub for dual-role so panel can default appropriately
-        mentorTabs[1] = { key: 'requests', label: 'Requests', icon: EnvelopeIcon };
+    // ─── Requests (all roles) ───
+    // Sub-tab defaults: sent for mentee-only, received for mentor-only, both for dual
+    if (isMenteeApproved || isApprovedMentor || isPendingMentor) {
+      const reqTab = { key: 'requests', label: 'Requests', icon: EnvelopeIcon };
+      if (isApprovedMentor && !isMenteeApproved) {
+        reqTab.sub = 'received';
+      } else if (isMenteeApproved && !isApprovedMentor) {
+        reqTab.sub = 'sent';
       }
-
-      allTabs.push(...mentorTabs);
+      allTabs.push(reqTab);
     }
 
-    // Pending or rejected mentor applicant — settings/status only
-    else if (hasMentorProfile) {
-      allTabs.push(
-        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' },
-        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon }
-      );
-    }
+    // ─── Sessions (all roles) ───
+    allTabs.push({ key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon });
 
-    // Fallback: basic tabs for unapproved or edge-case users
-    else {
-      allTabs.push(
-        { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
-        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
-        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
-      );
+    // ─── Mentorship Profile (all roles) ───
+    // Students: mentee profile only. Alumni/Admin: mentee + mentor profile.
+    allTabs.push({ key: 'profile', label: 'Mentorship Profile', icon: Cog6ToothIcon });
+
+    // ─── Mentorship Administration (admin/super_admin only) ───
+    if (isAdmin) {
+      allTabs.push({ key: 'admin', label: 'Administration', icon: ShieldCheckIcon });
     }
 
     return allTabs;
-  }, [roleContext]);
+  }, [roleContext, isAdmin]);
 
   // Mirror MentorshipHub defaultTab logic so the highlighted tab
   // always matches the rendered panel when no explicit ?tab= is set.
@@ -104,20 +107,20 @@ export default function MentorshipTabs() {
       const hasPendingRequests =
         (menteeRequestsSentCount && menteeRequestsSentCount > 0) ||
         (menteeRequestsReceivedCount && menteeRequestsReceivedCount > 0);
-      return hasPendingRequests ? 'requests' : 'mentee';
+      return hasPendingRequests ? 'requests' : 'my-mentorship';
     }
 
     if (hasMentorProfile && !isMenteeApproved) {
-      return 'mentor';
+      return 'my-mentorship';
     }
 
     if (isMenteeApproved && !hasMentorProfile) {
       const hasActiveMentors = menteeActiveCount && menteeActiveCount > 0;
       const hasSentRequests = menteeRequestsSentCount && menteeRequestsSentCount > 0;
-      return hasActiveMentors || hasSentRequests ? 'mentee' : 'find';
+      return hasActiveMentors || hasSentRequests ? 'my-mentorship' : 'discover';
     }
 
-    return 'find';
+    return 'home';
   }, [roleContext]);
 
   const activeTab = tabParam || defaultTab;

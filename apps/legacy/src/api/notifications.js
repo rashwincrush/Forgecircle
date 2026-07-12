@@ -46,7 +46,7 @@ export function deriveNotificationLink(notification) {
   // Mentorship-specific routing
   if (type === 'mentorship' && metadata.status) {
     if (metadata.status === 'accepted' && metadata.relationship_id) {
-      return `/mentorship?tab=mentee&highlightRelationshipId=${metadata.relationship_id}`;
+      return `/mentorship?tab=my-mentorship&mySub=mentors&highlightRelationshipId=${metadata.relationship_id}`;
     }
     if (metadata.status === 'rejected' || metadata.status === 'pending') {
       return '/mentorship?tab=requests&sub=sent';

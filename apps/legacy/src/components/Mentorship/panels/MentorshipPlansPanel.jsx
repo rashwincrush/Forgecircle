@@ -128,7 +128,7 @@ export default function MentorshipPlansPanel() {
         title="No active mentorships"
         description="You need an active mentorship relationship to create plans."
         actionLabel="Find mentors"
-        onAction={() => window.history.pushState({}, '', '/mentorship?tab=find')}
+        onAction={() => window.history.pushState({}, '', '/mentorship?tab=discover')}
       />
     );
   }

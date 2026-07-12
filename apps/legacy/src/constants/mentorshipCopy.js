@@ -18,7 +18,7 @@ export const MENTORSHIP_COPY = {
         title: 'You dont have a trainer yet',
         body: 'Browse the trainer directory and send a request to someone who matches your goals.',
         ctaLabel: 'Find a trainer',
-        ctaHref: '/mentorship?tab=find',
+        ctaHref: '/mentorship?tab=discover',
       },
       hasActiveMentors: {
         id: 'mentee_has_active_mentors',
@@ -26,7 +26,7 @@ export const MENTORSHIP_COPY = {
         title: 'You have active trainers',
         body: 'Check in with your trainers, review your goals, and schedule your next conversation.',
         ctaLabel: 'View my trainers',
-        ctaHref: '/mentorship?tab=mentee',
+        ctaHref: '/mentorship?tab=my-mentorship&mySub=mentors',
       },
       pendingRequestsOnly: {
         id: 'mentee_pending_requests_only',
@@ -42,7 +42,7 @@ export const MENTORSHIP_COPY = {
         title: 'No active mentorships right now',
         body: 'You can keep your connections and still explore new trainers at any time.',
         ctaLabel: 'Explore trainers',
-        ctaHref: '/mentorship?tab=find',
+        ctaHref: '/mentorship?tab=discover',
       },
     },
     mentor: {
@@ -52,7 +52,7 @@ export const MENTORSHIP_COPY = {
         title: 'Share your experience as a trainer',
         body: 'Create a trainer profile so students and alumni can find you and request mentorship.',
         ctaLabel: 'Become a trainer',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
       pendingApproval: {
         id: 'mentor_pending_approval',
@@ -60,7 +60,7 @@ export const MENTORSHIP_COPY = {
         title: 'Your trainer application is under review',
         body: 'An admin is reviewing your trainer profile. Youll be notified when youre approved.',
         ctaLabel: 'Edit trainer profile',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
       rejectedApplication: {
         id: 'mentor_rejected',
@@ -68,7 +68,7 @@ export const MENTORSHIP_COPY = {
         title: 'Your trainer application was not approved',
         body: 'You can edit your details and submit your trainer profile again for review.',
         ctaLabel: 'Review and resubmit',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
       approvedAvailable: {
         id: 'mentor_approved_available',
@@ -76,7 +76,7 @@ export const MENTORSHIP_COPY = {
         title: 'Youre visible in the trainer directory',
         body: 'Students and alumni can discover you and send new mentorship requests.',
         ctaLabel: 'Manage trainees',
-        ctaHref: '/mentorship?tab=mentor',
+        ctaHref: '/mentorship?tab=my-mentorship&mySub=mentees',
       },
       approvedAtCapacity: {
         id: 'mentor_approved_at_capacity',
@@ -84,7 +84,7 @@ export const MENTORSHIP_COPY = {
         title: 'Youre at capacity for new trainees',
         body: 'You wont receive new mentorship requests until you free up capacity or adjust your settings.',
         ctaLabel: 'Adjust capacity',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
       unavailable: {
         id: 'mentor_unavailable',
@@ -92,7 +92,7 @@ export const MENTORSHIP_COPY = {
         title: 'Youre currently hidden from the trainer directory',
         body: 'Turn on your availability when youre ready to take on new trainees.',
         ctaLabel: 'Update availability',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
     },
     dual: {
@@ -119,13 +119,13 @@ export const MENTORSHIP_COPY = {
         title: 'You dont have any trainers yet',
         body: 'Request mentorship from alumni who match your interests and goals.',
         ctaLabel: 'Browse trainers',
-        ctaHref: '/mentorship?tab=find',
+        ctaHref: '/mentorship?tab=discover',
       },
       pastOnly: {
         title: 'You have past mentorships, but none active',
         body: 'You can reconnect with previous trainers or find new trainers as your goals evolve.',
         ctaLabel: 'Find new trainers',
-        ctaHref: '/mentorship?tab=find',
+        ctaHref: '/mentorship?tab=discover',
       },
     },
     myMentees: {
@@ -133,13 +133,13 @@ export const MENTORSHIP_COPY = {
         title: 'You dont have any trainees yet',
         body: 'Once your trainer profile is approved and youre available, trainees can request mentorship from you.',
         ctaLabel: 'Review trainer settings',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
       pastOnly: {
         title: 'You have past trainees, but none active',
         body: 'When youre ready, make yourself available again to take on new trainees.',
         ctaLabel: 'Open to trainees',
-        ctaHref: '/mentorship?tab=settings&mode=mentor',
+        ctaHref: '/mentorship?tab=profile&mode=mentor',
       },
     },
     requests: {
@@ -148,7 +148,7 @@ export const MENTORSHIP_COPY = {
           title: 'No mentorship requests sent yet',
           body: 'You havent requested mentorship from anyone yet. Start by finding a trainer who fits your goals.',
           ctaLabel: 'Find a trainer',
-          ctaHref: '/mentorship?tab=find',
+          ctaHref: '/mentorship?tab=discover',
         },
       },
       received: {
@@ -156,7 +156,7 @@ export const MENTORSHIP_COPY = {
           title: 'No mentorship requests received yet',
           body: 'Youll see new requests here when trainees ask you for mentorship.',
           ctaLabel: 'Review trainer profile',
-          ctaHref: '/mentorship?tab=settings&mode=mentor',
+          ctaHref: '/mentorship?tab=profile&mode=mentor',
         },
       },
     },

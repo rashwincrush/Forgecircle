@@ -237,10 +237,10 @@ const NotificationBell = ({ currentUser }) => {
         // Navigate to mentorship hub with highlight on the relationship
         // The relationship_id should be in metadata after accept
         if (meta.relationship_id) {
-          return `/mentorship?tab=mentee&highlightRelationshipId=${meta.relationship_id}`;
+          return `/mentorship?tab=my-mentorship&mySub=mentors&highlightRelationshipId=${meta.relationship_id}`;
         }
-        // Fallback: go to My Mentors tab
-        return '/mentorship?tab=mentee';
+        // Fallback: go to My Mentorship tab
+        return '/mentorship?tab=my-mentorship&mySub=mentors';
       }
       if (meta.status === 'rejected') {
         return '/mentorship?tab=requests&sub=sent';

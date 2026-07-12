@@ -39,7 +39,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
         body: 'Before you can request mentorship, we need a few more details about your background and goals.',
         primaryCta: {
           label: 'Complete my profile',
-          to: '/mentorship?tab=settings&mode=mentee',
+          to: '/mentorship?tab=profile&mode=mentee',
         },
       });
     } else if (isMenteeApproved && !hasMentorProfile) {
@@ -52,7 +52,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
           body: 'Browse alumni mentors who match your interests and send a mentorship request.',
           primaryCta: {
             label: 'Browse mentors',
-            to: '/mentorship?tab=find',
+            to: '/mentorship?tab=discover',
           },
         });
       } else if (menteeRequestsSentCount && menteeRequestsSentCount > 0) {
@@ -79,7 +79,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
         body: 'Create a mentor profile so students and younger alumni can request mentorship from you.',
         primaryCta: {
           label: 'Become a mentor',
-          to: '/mentorship?tab=settings&mode=mentor',
+          to: '/mentorship?tab=profile&mode=mentor',
         },
       });
     } else if (hasMentorProfile) {
@@ -91,7 +91,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
           body: "We're reviewing your mentor application. You'll be notified once it's approved.",
           primaryCta: {
             label: 'Review my profile',
-            to: '/mentorship?tab=settings&mode=mentor',
+            to: '/mentorship?tab=profile&mode=mentor',
           },
         });
       } else if (mentorStatus === 'rejected') {
@@ -102,7 +102,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
           body: 'Please review the feedback and update your profile to reapply.',
           primaryCta: {
             label: 'Review feedback',
-            to: '/mentorship?tab=settings&mode=mentor',
+            to: '/mentorship?tab=profile&mode=mentor',
           },
         });
       } else if (mentorStatus === 'approved') {
@@ -119,7 +119,7 @@ export function useMentorshipBannerModel(): BannerConfig[] {
             body: 'New mentorship requests are paused until you increase your capacity or complete an existing mentorship.',
             primaryCta: {
               label: 'Manage capacity',
-              to: '/mentorship?tab=settings&mode=mentor',
+              to: '/mentorship?tab=profile&mode=mentor',
             },
           });
         }
