@@ -210,6 +210,49 @@ export async function removePackageFeatureMapping(packageKey, featureKey) {
   return { error };
 }
 
+/**
+ * Create a new sellable package (super_admin only).
+ * @param {object} pkg - Package fields
+ * @returns {Promise<{ data: object|null, error: object|null }>}
+ */
+export async function createPackage(pkg) {
+  const { data, error } = await supabase
+    .from('packages')
+    .insert(pkg)
+    .select()
+    .single();
+  return { data, error };
+}
+
+/**
+ * Create a package and its feature mappings in one transaction-like sequence.
+ * (Best-effort: if feature inserts fail, caller can retry or clean up.)
+ * @param {object} pkg - Package fields
+ * @param {Array<{feature_key: string, is_included: boolean, is_addon: boolean}>} features
+ * @returns {Promise<{ data: object|null, error: object|null }>}
+ */
+export async function createPackageWithFeatures(pkg, features) {
+  const { data: newPackage, error: pkgError } = await createPackage(pkg);
+  if (pkgError || !newPackage) {
+    return { data: null, error: pkgError };
+  }
+
+  if (features && features.length > 0) {
+    const rows = features.map((f) => ({
+      package_id: newPackage.id,
+      feature_key: f.feature_key,
+      is_included: f.is_included ?? true,
+      is_addon: f.is_addon ?? false,
+    }));
+    const { error: featError } = await supabase.from('package_features').insert(rows);
+    if (featError) {
+      return { data: newPackage, error: featError };
+    }
+  }
+
+  return { data: newPackage, error: null };
+}
+
 // --- REALTIME CONTEXT AND PROVIDER ---
 
 // Realtime context for system status

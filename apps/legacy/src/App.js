@@ -99,6 +99,7 @@ import AdminUsersPage from './components/Admin/users/AdminUsersPage';
 import SuperAdminPanel from './components/Admin/SuperAdminPanel';
 import FeatureCoverageConsole from './components/Admin/FeatureCoverageConsole';
 import PackageManagementConsole from './components/Admin/PackageManagementConsole';
+import PackageBuilder from './components/Admin/PackageBuilder';
 import PreviewWrapper from './components/Admin/PreviewWrapper';
 import FeedbackReport from './components/Admin/FeedbackReport';
 import ActivityLogs from './components/Admin/ActivityLogs';
@@ -651,6 +652,7 @@ function AppContent() {
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/feature-coverage" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/packages" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/package-builder" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/breach" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
               </>
