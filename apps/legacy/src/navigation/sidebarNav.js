@@ -98,7 +98,7 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── DIRECTORY (1 item → direct link; body has tabs for Bookmarks/Connections) ───
+  // ─── DIRECTORY (1 item → direct link; FC-UI-14: body has Directory/Connections view switcher) ───
   {
     id: 'directory',
     label: 'Directory',

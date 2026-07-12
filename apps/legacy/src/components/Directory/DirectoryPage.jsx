@@ -4,12 +4,13 @@ import DirectoryGrid from './DirectoryGrid';
 import DirectoryMetricCards from './DirectoryMetricCards';
 import DirectoryFilterPanel from './DirectoryFilterPanel';
 import { useConnectionsRealtime } from '../../hooks/useConnectionsRealtime';
-import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon, UsersIcon, LinkIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import useDirectorySecure from '../../hooks/useDirectorySecure';
 import useRoleCounts from '../../hooks/useRoleCounts';
 import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
+import ConnectionsPanel from '../Messages/ConnectionsPanel';
 import logger from '../../utils/logger';
 
 export default function DirectoryPage() {
@@ -18,6 +19,8 @@ export default function DirectoryPage() {
   const [relMap, setRelMap] = useState(new Map());
   const [counts, setCounts] = useState({ received: 0, sent: 0, connected: 0 });
   const [activeFilter] = useState('alumni');
+  // FC-UI-14: Directory / My Connections view switcher
+  const [directoryView, setDirectoryView] = useState('directory'); // 'directory' | 'connections'
   // Search & pagination
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -528,6 +531,55 @@ export default function DirectoryPage() {
             </div>
           </header>
 
+          {/* ====== FC-UI-14: Directory / My Connections view switcher ====== */}
+          <div className="flex items-center gap-2" role="tablist" aria-label="Directory view">
+            <button
+              type="button"
+              onClick={() => setDirectoryView('directory')}
+              role="tab"
+              aria-selected={directoryView === 'directory'}
+              data-testid="directory-view-tab"
+              style={directoryView === 'directory'
+                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
+            >
+              <UsersIcon className="h-4 w-4" aria-hidden="true" />
+              Directory
+            </button>
+            <button
+              type="button"
+              onClick={() => setDirectoryView('connections')}
+              role="tab"
+              aria-selected={directoryView === 'connections'}
+              data-testid="connections-view-tab"
+              style={directoryView === 'connections'
+                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
+            >
+              <LinkIcon className="h-4 w-4" aria-hidden="true" />
+              My Connections
+              {(counts.received || 0) > 0 && (
+                <span style={{ background: directoryView === 'connections' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: directoryView === 'connections' ? '#FFFFFF' : '#FFFFFF' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                  {counts.received}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* ====== My Connections view (FC-UI-14: reuse existing ConnectionsPanel) ====== */}
+          {directoryView === 'connections' && (
+            <div className="rounded-xl" style={{ background: 'var(--fc-surface)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)' }}>
+              <div className="p-4 sm:p-6">
+                <ConnectionsPanel currentUserId={me?.id} />
+              </div>
+            </div>
+          )}
+
+          {/* ====== Directory view (default) ====== */}
+          {directoryView === 'directory' && (
+          <>
           {/* ====== Metric Cards Row (Penpot style — white, no gradient) ====== */}
           <DirectoryMetricCards
             peopleShown={pageItems.length || totalCount || 0}
@@ -916,6 +968,8 @@ export default function DirectoryPage() {
                 </div>
               </div>
             </>
+          )}
+          </>
           )}
         </div>
       </ErrorBoundary>
