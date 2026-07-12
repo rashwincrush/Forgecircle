@@ -15,6 +15,7 @@ These migrations are validated and may run against a fresh local database.
 | 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
 | 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
 | 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
+| 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
 
 ## Phase 0.5 Safety Notes
 
@@ -40,8 +41,25 @@ These migrations are validated and may run against a fresh local database.
 
 **Seed data live:** 5 packages, 3 active entitlements, package features linked to the 3 POC manifest features.
 
+## Phase 3 Tenant Customizations
+
+**Table:** `tenant_customizations`
+
+**Customization types (config-only, no code changes per tenant):**
+- `branding` — primary/secondary colors, logo URL, favicon
+- `nav_labels` — rename sidebar navigation items
+- `dashboard_layout` — reorder/hide dashboard widgets
+- `email_template` — subject/body overrides
+- `report_template` — header/footer/branding overrides
+
+**RPC:** `get_tenant_customization(p_type, p_key, p_default)` returns the value for the current tenant, or p_default if not found.
+
+**RLS:** tenant members can read their own customizations; admins can read all; admin/service can write.
+
+**Seed data live:** default tenant has `primary_color = #0D9488` and `sidebar_background = #111b2e` brand tokens.
+
 **Tenant_id scope decision:** Phase 0.5 adds tenant isolation to `tenants`, `tenant_memberships`, and `tenant_feature_flags` tables only. As of this phase:
-- Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2)
+- Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2), `tenant_customizations` (Phase 3)
 - Tables with nullable `tenant_id` (not yet RLS-scoped): `notifications`, `admin_notifications`, `notification_preferences`
 - ~183 other tables: do NOT have `tenant_id`
 - **Later phases will add `tenant_id` and RLS policies to other tables as needed for multi-tenant expansion.** For now, tenant infrastructure is isolated to these core tables.
@@ -69,7 +87,7 @@ These files are present in the directory for review and diffing, but they are **
 
 ## Local Reset / Fresh Database
 
-A local reset should use **only** the validated migrations (currently 5: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, and Phase 2 package entitlements). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+A local reset should use **only** the validated migrations (currently 6: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, Phase 2 package entitlements, and Phase 3 tenant customizations). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
 
 ```bash
 # Verify all files in the directory (proposed files will be visible)
