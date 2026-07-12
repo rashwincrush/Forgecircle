@@ -29,7 +29,6 @@ import {
   UsersIcon,
   CalendarIcon,
   BriefcaseIcon,
-  BookmarkIcon,
   AcademicCapIcon,
   ChatBubbleLeftRightIcon,
   CogIcon,
@@ -174,37 +173,22 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── EVENTS (1 item → direct link; body has tabs for Discover/RSVP/Hosted) ───
-  {
-    id: 'events',
-    label: 'Events',
-    icon: CalendarIcon,
-    items: [
-      { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
-    ],
-  },
-
-  // ─── COMMUNITIES (2 items → expandable; genuine sub-modules) ───
-  // Messages moved to header (MessagesPopover) per navigation law:
+  // ─── COMMUNITIES (parent: Events + Groups + Contributions) ───
+  // FC-UI-12: Communities is the participation parent.
+  //   Events = event participation/workspace
+  //   Groups = group/community workspace
+  //   Contributions = existing contribution experience (role-gated)
+  // Messages stays in the global header (MessagesPopover) per navigation law:
   //   Header = messages, notifications, profile.
   {
     id: 'communities',
     label: 'Communities',
     icon: UserGroupIcon,
     items: [
+      { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
       { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
-      { path: '/news', label: 'News', icon: BookmarkIcon, permission: 'access:news', testId: 'nav-news', flag: 'news_enabled' },
-    ],
-  },
-
-  // ─── ALUMNI GIVING (1 item → direct link; body has tabs for Browse/Contributions/Recurring/Leaderboard) ───
-  {
-    id: 'alumni-giving',
-    label: 'Alumni Giving',
-    icon: HeartIcon,
-    employerHidden: true,
-    items: [
-      { path: '/alumni-giving', label: 'Giving', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-alumni-giving', flag: 'alumni_giving_enabled' },
+      // Contributions: alumni/admin/super_admin only (role-gated via filterNavItem path check)
+      { path: '/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-contributions', flag: 'alumni_giving_enabled' },
     ],
   },
 
@@ -246,7 +230,7 @@ export const NAV_GROUPS = [
       { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'access:all', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/alumni-giving', label: 'Giving', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 

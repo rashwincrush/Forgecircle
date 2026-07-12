@@ -348,7 +348,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
                     className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                   >
                     <HeartHandshake className="w-4 h-4" />
-                    {hubEnabled && campaignHubMap[campaign.id] ? 'Contribute via Alumni Giving' : 'Contribute'}
+                    {hubEnabled && campaignHubMap[campaign.id] ? 'Contribute via Contributions' : 'Contribute'}
                   </button>
                 )}
               </div>

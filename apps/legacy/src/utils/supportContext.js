@@ -37,7 +37,7 @@ export function detectSupportModule(pathname = window.location.pathname) {
     return { module: 'admin', label: 'Admin Console', suggested_type: 'access_issue' };
   }
   if (p.startsWith('/alumni-giving')) {
-    return { module: 'alumni_giving', label: 'Alumni Giving', suggested_type: 'payment_issue' };
+    return { module: 'alumni_giving', label: 'Contributions', suggested_type: 'payment_issue' };
   }
   if (p.startsWith('/news')) {
     return { module: 'news', label: 'News', suggested_type: 'bug' };

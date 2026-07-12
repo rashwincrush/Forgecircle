@@ -19,7 +19,7 @@ const FEATURES = [
   { icon: CalendarIcon, title: 'Events', description: 'Event creation, RSVP, attendance tracking, and feedback collection.', bg: 'bg-orange-50', color: 'text-orange-600', to: '/events' },
   { icon: ChatBubbleLeftRightIcon, title: 'Groups', description: 'Interest-based communities with moderation and communication.', bg: 'bg-red-50', color: 'text-red-600', to: '/register' },
   { icon: ChatBubbleLeftRightIcon, title: 'Messaging', description: 'Real-time messaging between alumni and within groups.', bg: 'bg-sky-50', color: 'text-sky-600', to: '/register' },
-  { icon: HeartIcon, title: 'Alumni Giving', description: 'Community contribution system for institutional support.', bg: 'bg-pink-50', color: 'text-pink-600', to: '/register' },
+  { icon: HeartIcon, title: 'Contributions', description: 'Community contribution system for institutional support.', bg: 'bg-pink-50', color: 'text-pink-600', to: '/register' },
   { icon: ChartBarIcon, title: 'Analytics', description: 'Real-time institutional analytics and engagement reporting.', bg: 'bg-gray-50', color: 'text-gray-600', to: '/register' },
 ];
 
@@ -95,7 +95,7 @@ const PRICING_FEATURES = [
   ['Events Management', true, true, true],
   ['Groups & Communities', true, true, true],
   ['Messaging', true, true, true],
-  ['Alumni Giving', true, true, true],
+  ['Contributions', true, true, true],
   ['Analytics', 'Basic', 'Advanced', 'Custom'],
   ['White-Label', false, true, true],
   ['Custom Domain', false, true, true],
@@ -106,7 +106,7 @@ const PRICING_FEATURES = [
 const BLOG_POSTS = [
   { title: 'How to Rebuild Your Alumni Network in 90 Days', cat: 'Guide', mins: 8, excerpt: 'Your alumni are scattered. Excel sheets don\'t cut it. Here\'s the strategic playbook to centralise, engage, and activate your alumni community.' },
   { title: '5 Ways Mentorship Improves Placement Rates', cat: 'Case Study', mins: 6, excerpt: 'Structured mentorship increased placements by 67% for our launch partner. Here\'s how — and how your institution can replicate it.' },
-  { title: 'Alumni Giving: The Complete Playbook', cat: 'Strategy', mins: 12, excerpt: 'How to convert alumni from passive observers to active contributors — messaging, timing, transparency, impact reporting.' },
+  { title: 'Contributions: The Complete Playbook', cat: 'Strategy', mins: 12, excerpt: 'How to convert alumni from passive observers to active contributors — messaging, timing, transparency, impact reporting.' },
   { title: 'Why Your Excel Sheet Isn\'t Enough for Alumni Management', cat: 'Opinion', mins: 5, excerpt: 'You\'re losing data. Missing relationships. Wasting time on manual work. Here\'s why you need a proper alumni platform.' },
   { title: 'International Alumni: Best Practices for Global Engagement', cat: 'Guide', mins: 10, excerpt: '40% of your alumni live abroad — but you\'re not engaging them. Here\'s how to maintain connections across timezones.' },
 ];

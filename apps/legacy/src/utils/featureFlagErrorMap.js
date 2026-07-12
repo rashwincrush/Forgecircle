@@ -53,7 +53,7 @@ export function mapFeatureFlagError(error) {
       isFlagDenied: true,
       isTierDenied: false,
       code: 'FEATURE_DISABLED',
-      message: 'Alumni Giving is currently disabled. Please contact your administrator.',
+      message: 'Contributions is currently disabled. Please contact your administrator.',
     };
   }
 

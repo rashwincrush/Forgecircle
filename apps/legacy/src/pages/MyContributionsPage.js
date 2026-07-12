@@ -24,7 +24,7 @@ export default function MyContributionsPage() {
       <div className="max-w-4xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">My Contributions</h1>
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600">The Alumni Giving hub is not enabled yet.</p>
+          <p className="text-gray-600">The Contributions hub is not enabled yet.</p>
         </div>
       </div>
     );
@@ -37,7 +37,7 @@ export default function MyContributionsPage() {
           to="/alumni-giving"
           className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Alumni Giving
+          <ArrowLeft className="w-4 h-4" /> Back to Contributions
         </Link>
         <h1 className="text-2xl font-bold text-gray-900">My Contributions</h1>
         <p className="text-gray-600 mt-1">View your contribution history and statuses.</p>

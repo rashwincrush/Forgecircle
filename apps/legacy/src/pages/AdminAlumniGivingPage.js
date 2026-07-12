@@ -43,7 +43,7 @@ const decisionButtons = [
 const HIGH_VALUE_THRESHOLD = 10000;
 
 const tabs = [
-  { key: 'items', label: 'Giving Items' },
+  { key: 'items', label: 'Contribution Items' },
   { key: 'queue', label: 'Verification Queue' },
   { key: 'backfill', label: 'Backfill Readiness' },
 ];
@@ -166,9 +166,9 @@ export default function AdminAlumniGivingPage() {
   if (!hubEnabled) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Giving & Contributions — Admin</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Contributions — Admin</h1>
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600">The Alumni Giving hub is not enabled yet.</p>
+          <p className="text-gray-600">The Contributions hub is not enabled yet.</p>
         </div>
       </div>
     );
@@ -921,7 +921,7 @@ export default function AdminAlumniGivingPage() {
         <div className="bg-white rounded-lg border shadow-sm p-6 mt-6">
           <h3 className="text-base font-semibold text-gray-900 mb-2">Enterprise Audit Export</h3>
           <p className="text-sm text-gray-600 mb-4">
-            Export Alumni Giving audit events for SIEM integration or compliance review.
+            Export Contributions audit events for SIEM integration or compliance review.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

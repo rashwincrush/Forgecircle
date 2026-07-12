@@ -23,7 +23,7 @@ export default function LinkedGivingWidget({ entityType, entityId, compact = fal
       <div className="bg-blue-50 rounded-lg border border-blue-100 p-3" data-testid="linked-giving-widget-compact">
         <div className="flex items-center gap-2 mb-2">
           <HeartHandshake className="w-4 h-4 text-blue-600" aria-hidden="true" />
-          <span className="text-sm font-semibold text-blue-900">Alumni Giving</span>
+          <span className="text-sm font-semibold text-blue-900">Contributions</span>
         </div>
         <div className="space-y-2">
           {activeItems.map((item) => (

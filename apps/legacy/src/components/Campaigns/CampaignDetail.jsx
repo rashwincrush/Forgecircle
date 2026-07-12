@@ -286,7 +286,7 @@ export default function CampaignDetail() {
             <div className="space-y-3">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p className="text-sm text-blue-800 font-medium">
-                  Campaign contributions are now managed via Alumni Giving.
+                  Campaign contributions are now managed via Contributions.
                 </p>
                 <p className="text-xs text-blue-600 mt-1">
                   Please use the Alumni Giving link below to contribute. Legacy contribution records remain available for reference.
@@ -298,7 +298,7 @@ export default function CampaignDetail() {
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <HeartHandshake className="w-5 h-5" />
-                  Contribute via Alumni Giving
+                  Contribute via Contributions
                 </Link>
               )}
             </div>

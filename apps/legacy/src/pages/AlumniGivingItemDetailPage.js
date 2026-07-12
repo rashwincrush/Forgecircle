@@ -135,9 +135,9 @@ export default function AlumniGivingItemDetailPage() {
   if (!hubEnabled) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Alumni Giving</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Contributions</h1>
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600">The Alumni Giving hub is not enabled yet.</p>
+          <p className="text-gray-600">The Contributions hub is not enabled yet.</p>
         </div>
       </div>
     );
@@ -161,9 +161,9 @@ export default function AlumniGivingItemDetailPage() {
         <button
           onClick={() => navigate('/alumni-giving')}
           className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-4"
-          aria-label="Back to Alumni Giving"
+          aria-label="Back to Contributions"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Alumni Giving
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Contributions
         </button>
         <p className="text-gray-600">Giving item not found or no longer active.</p>
       </div>
@@ -183,9 +183,9 @@ export default function AlumniGivingItemDetailPage() {
       <button
         onClick={() => navigate('/alumni-giving')}
         className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 mb-4"
-        aria-label="Back to Alumni Giving"
+        aria-label="Back to Contributions"
       >
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Alumni Giving
+        <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Contributions
       </button>
 
       <div className="bg-white rounded-lg border shadow-sm p-6 mb-6">
@@ -459,7 +459,7 @@ export default function AlumniGivingItemDetailPage() {
             <p className="text-sm text-gray-600">Your account is blocked. You cannot contribute.</p>
           )}
           {role !== 'alumni' && isApproved && (
-            <p className="text-sm text-gray-600">Alumni Giving is currently available to approved alumni only.</p>
+            <p className="text-sm text-gray-600">Contributions is currently available to approved alumni only.</p>
           )}
         </div>
       )}

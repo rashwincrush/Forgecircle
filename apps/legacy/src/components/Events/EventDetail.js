@@ -1245,7 +1245,7 @@ const EventDetail = () => {
                 {hasHubItem && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
                     <p className="text-sm text-blue-800 font-medium">
-                      Event contributions are now managed via Alumni Giving.
+                      Event contributions are now managed via Contributions.
                     </p>
                     <p className="text-xs text-blue-600 mt-1">
                       Please use the Alumni Giving links below to contribute. Legacy payment records remain available for reference.

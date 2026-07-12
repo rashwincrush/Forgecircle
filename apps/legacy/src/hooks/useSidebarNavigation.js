@@ -78,10 +78,11 @@ export function filterNavItem(item, ctx) {
  */
 export function filterNavGroups(groups, ctx) {
   // Placement Officer workspace: role-exclusive sidebar
-  // PO sees ONLY Placement module + scoped Account (Profile, Notifications, Help)
-  // All other modules (Home, Directory, Opportunities, Jobs, Communities, Alumni Giving, Admin Console) are hidden
+  // PO sees Placement module + Communities (Events, Groups) + scoped Account
+  // FC-UI-12: Placement Officer now sees Events and Groups under Communities
+  // Contributions is blocked by the /alumni-giving path check in filterNavItem
   if (ctx.role === 'placement_officer') {
-    const PLACEMENT_ALLOWED_GROUPS = new Set(['placement', 'account']);
+    const PLACEMENT_ALLOWED_GROUPS = new Set(['placement', 'communities', 'account']);
     const PLACEMENT_ALLOWED_ACCOUNT_PATHS = new Set([
       '/profile',
       '/profile/security',

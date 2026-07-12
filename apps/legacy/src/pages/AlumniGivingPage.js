@@ -43,10 +43,10 @@ export default function AlumniGivingPage() {
   if (!hubEnabled) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Alumni Giving</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Contributions</h1>
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
           <HeartHandshake className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          <p className="text-gray-600">The Alumni Giving hub is not enabled yet.</p>
+          <p className="text-gray-600">The Contributions hub is not enabled yet.</p>
         </div>
       </div>
     );
@@ -56,7 +56,7 @@ export default function AlumniGivingPage() {
     <div className="max-w-5xl mx-auto px-4 py-10" data-testid="alumni-giving-page">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900" id="alumni-giving-heading">Alumni Giving</h1>
+          <h1 className="text-2xl font-bold text-gray-900" id="alumni-giving-heading">Contributions</h1>
           <p className="text-gray-600 mt-1">
             {isAdminLike
               ? 'Manage giving campaigns and verify contributions.'
@@ -87,7 +87,7 @@ export default function AlumniGivingPage() {
         <Link
           to="/alumni-giving/leaderboard"
           className="inline-flex items-center gap-2 text-sm font-medium text-amber-600 hover:text-amber-700"
-          aria-label="Giving Leaderboard"
+          aria-label="Contributions Leaderboard"
           data-testid="giving-leaderboard-link"
         >
           <Trophy className="w-4 h-4" aria-hidden="true" />
@@ -97,11 +97,11 @@ export default function AlumniGivingPage() {
           <Link
             to="/admin/alumni-giving"
             className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white text-sm font-medium rounded-lg hover:bg-ocean-700 transition-colors"
-            aria-label="Admin: Giving and Contributions"
+            aria-label="Admin: Contributions"
             data-testid="admin-giving-link"
           >
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            Giving & Contributions
+            Contributions Admin
           </Link>
         )}
       </div>
@@ -114,8 +114,8 @@ export default function AlumniGivingPage() {
             Administrator view
           </p>
           <p>
-            You are browsing Alumni Giving as an administrator. Only approved alumni can submit contributions.
-            Use <span className="font-medium">Giving & Contributions</span> to manage items and verify submissions.
+            You are browsing Contributions as an administrator. Only approved alumni can submit contributions.
+            Use <span className="font-medium">Contributions Admin</span> to manage items and verify submissions.
           </p>
         </div>
       )}
@@ -133,7 +133,7 @@ export default function AlumniGivingPage() {
       )}
       {!isAdminLike && !isPending && !isRejected && !isEligibleContributor && user && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 text-sm text-gray-700">
-          <p className="font-medium mb-1">Alumni Giving</p>
+          <p className="font-medium mb-1">Contributions</p>
           <p>This section is currently available to approved alumni only.</p>
         </div>
       )}

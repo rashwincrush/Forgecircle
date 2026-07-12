@@ -89,7 +89,7 @@ const FEATURES = [
   },
   {
     icon: HeartIcon,
-    title: 'Alumni Giving',
+    title: 'Contributions',
     description: 'Crowdfunding for scholarships, infrastructure, and causes. Campaigns, recurring contributions, and impact leaderboards.',
     link: '/alumni-giving',
     color: 'bg-pink-500',

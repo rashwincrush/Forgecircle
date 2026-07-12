@@ -163,7 +163,7 @@ export default function AlumniConversionPrompt() {
               <ul className="text-xs text-blue-700 space-y-1 list-disc list-inside">
                 <li>Post jobs and share referrals</li>
                 <li>Become a mentor for current students</li>
-                <li>Access the Alumni Giving portal</li>
+                <li>Access the Contributions portal</li>
                 <li>Appear in the Alumni Directory</li>
                 <li>Manage groups and communities</li>
               </ul>

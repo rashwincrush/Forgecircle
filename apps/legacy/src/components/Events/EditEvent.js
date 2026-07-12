@@ -580,16 +580,16 @@ const EditEvent = () => {
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
                       <InformationCircleIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                       <div className="text-sm text-blue-800">
-                        <p className="font-medium mb-1">Paid events are managed through Alumni Giving</p>
+                        <p className="font-medium mb-1">Paid events are managed through Contributions</p>
                         <p>
-                          When you save this event, a contribution item is created in the Alumni Giving hub. Attendees contribute through the Alumni Giving flow. Advanced payment settings are managed in Alumni Giving.
+                          When you save this event, a contribution item is created in the Contributions hub. Attendees contribute through the Contributions flow. Advanced payment settings are managed in Contributions.
                         </p>
                       </div>
                     </div>
 
                     {hasLinkedGivingItem && (
                       <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-4">
-                        <p className="text-sm font-medium text-green-800 mb-1">Linked Alumni Giving Item</p>
+                        <p className="text-sm font-medium text-green-800 mb-1">Linked Contribution Item</p>
                         <p className="text-sm text-green-700">
                           This event is linked to: <span className="font-semibold">{linkedGivingItems[0].title}</span>
                         </p>
