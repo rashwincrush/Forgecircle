@@ -1,11 +1,10 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import EventsList from '../components/Events/EventsList';
 import CreateEvent from '../components/Events/CreateEvent';
 import EventDetail from '../components/Events/EventDetail';
 import EditEvent from '../components/Events/EditEvent';
-import EventFeedback from '../components/Events/EventFeedback';
 import EventFeedbackDashboard from '../components/Events/EventFeedbackDashboard';
 import { SentryErrorBoundary } from '../utils/sentry';
 
@@ -51,16 +50,7 @@ const EventsPage = () => {
             )
           }
         />
-        <Route
-          path=":id/feedback"
-          element={
-            user ? (
-              <EventFeedback />
-            ) : (
-              <Navigate to="/login" replace state={{ from: window.location.pathname }} />
-            )
-          }
-        />
+        {/* FC-UI-08: /events/:id/feedback now redirects to event workspace ?tab=feedback (handled by App.js) */}
         <Route
           path=":id/feedback-dashboard"
           element={

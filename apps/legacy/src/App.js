@@ -11,6 +11,7 @@ import forgeCircleTheme from './styles/muiForgeCircleTheme';
 
 // Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
+import { MobileNavProvider } from './components/Layout/MobileNavContext';
 import { RoleplayProvider } from './contexts/RoleplayContext';
 import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
@@ -34,10 +35,8 @@ import BlockedUserBanner from './components/common/BlockedUserBanner';
 import Navigation from './components/Layout/Navigation';
 import Header from './components/Layout/Header';
 import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
-import EditEvent from './components/Events/EditEvent';
 import CreateEvent from './components/Events/CreateEvent';
 import EventFeedbackReport from './components/Admin/EventFeedbackReport';
-import EventFeedbackPage from './components/Events/EventFeedbackPage';
 import MyRegistrationsList from './components/Events/MyRegistrationsList';
 
 import AuthListener from './components/Auth/AuthListener';
@@ -202,6 +201,19 @@ const JobApplyRedirect = () => {
 const DriveTabRedirect = ({ tab }) => {
   const { id } = useParams();
   return <Navigate to={`/admin/placement-drives/${id}?tab=${tab}`} replace />;
+};
+
+// FC-UI-08: Redirect legacy event sub-routes to the tabbed event workspace
+// Preserves direct URLs: /events/:id/feedback → /events/:id?tab=feedback
+const EventTabRedirect = ({ tab }) => {
+  const { id } = useParams();
+  return <Navigate to={`/events/${id}?tab=${tab}`} replace />;
+};
+
+// FC-UI-08: Consolidate edit path — /events/edit/:id → /events/:id/edit
+const EventEditRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/events/${id}/edit`} replace />;
 };
 
 /**
@@ -395,10 +407,12 @@ function AppContent() {
                 <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
                 {/* Employer: hosted events management */}
                 <Route path="/events/hosted" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
-                <Route path="/events/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><EditEvent /></ProtectedRoute>} />
+                {/* FC-UI-08: Consolidate edit path — /events/edit/:id → /events/:id/edit (handled by EventsPage) */}
+                <Route path="/events/edit/:id" element={<EventEditRedirect />} />
                 <Route path="/events/create" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/new" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
-                <Route path="/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:events"><EventFeedbackPage /></ProtectedRoute>} />
+                <Route path="/events/new" element={<Navigate to="/events/create" replace />} />
+                {/* FC-UI-08: Legacy feedback routes redirect to event workspace ?tab=feedback */}
+                <Route path="/events/:id/feedback" element={<EventTabRedirect tab="feedback" />} />
                 <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
               </>
             )}
@@ -741,6 +755,7 @@ function SupportWidgetGate() {
 function App() {
   return (
     <Router>
+      <MobileNavProvider>
       <ThemeProvider theme={forgeCircleTheme}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
@@ -782,6 +797,7 @@ function App() {
           </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>
+      </MobileNavProvider>
     </Router>
   );
 }
