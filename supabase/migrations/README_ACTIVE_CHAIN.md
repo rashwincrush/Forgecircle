@@ -13,7 +13,7 @@ These migrations are validated and may run against a fresh local database.
 | 1 | `20241207_000000_baseline_schema.sql` | Baseline schema capture from production |
 | 2 | `20260622090026_p0b2_export_hardening.sql` | Export hardening — denial audit log + rate limiting |
 | 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
-| 4 | `20260709235724_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
+| 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
 
 ## Phase 0.5 Safety Notes
 
@@ -21,6 +21,7 @@ These migrations are validated and may run against a fresh local database.
 - When `multi_tenant_enabled = false` (default): `current_tenant_id()` returns the default tenant ID (`00000000-0000-0000-0000-000000000001`), so all existing single-tenant code continues to work
 - When `multi_tenant_enabled = true`: `current_tenant_id()` resolves the user's tenant from `tenant_memberships`, enabling per-tenant isolation
 - Single-tenant mode is preserved; when multi_tenant_enabled flips to true, isolation is automatic
+- **Current state (2026-07-13):** `multi_tenant_enabled` is `false` in production. It was briefly `true` but was flipped back because Founder Cockpit test personas and new signups don't have `tenant_memberships` rows. Flip to `true` only after a signup trigger creates default-tenant memberships for all new users.
 
 **Tenant_id scope decision:** Phase 0.5 adds tenant isolation to `tenants`, `tenant_memberships`, and `tenant_feature_flags` tables only. As of this phase:
 - Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2)
