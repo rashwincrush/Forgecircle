@@ -248,3 +248,113 @@ export const SYSTEM_PANELS = [
     roles: ['super_admin', 'admin'],
   },
 ];
+
+/**
+ * UI Recovery Quick Access — FC-UI-11 through FC-UI-16
+ * Maps every updated screen to a direct link so the founder can
+ * switch persona → click → see the updated screen instantly.
+ *
+ * `roles` = which persona roles can actually access this screen.
+ * The cockpit shows all links but greys out ones the active persona can't access.
+ */
+export const UI_RECOVERY_SCREENS = [
+  {
+    id: 'fc-ui-11-mentorship',
+    label: 'Mentorship Workspace',
+    route: '/mentorship',
+    icon: 'check',
+    description: 'FC-UI-11: Single workspace with tabs — Discover, Requests, My Mentorship, Sessions, Profile',
+    task: 'FC-UI-11',
+    roles: ['student', 'alumni', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-12-communities',
+    label: 'Communities (Events + Groups + Contributions)',
+    route: '/events',
+    icon: 'users',
+    description: 'FC-UI-12: Communities parent with Events, Groups, Contributions (role-gated)',
+    task: 'FC-UI-12',
+    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+  },
+  {
+    id: 'fc-ui-13-groups',
+    label: 'Group Workspace + Employer Participation',
+    route: '/groups',
+    icon: 'users',
+    description: 'FC-UI-13: Group detail with 7 tabs; employers can join/post/comment but not manage',
+    task: 'FC-UI-13',
+    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+  },
+  {
+    id: 'fc-ui-14-directory',
+    label: 'Directory + My Connections',
+    route: '/directory',
+    icon: 'users',
+    description: 'FC-UI-14: Directory with view switcher — Directory search + My Connections tab',
+    task: 'FC-UI-14',
+    roles: ['student', 'alumni', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-14-profile',
+    label: 'Profile Workspace',
+    route: '/directory',
+    icon: 'list',
+    description: 'FC-UI-14: Profile detail — professional summary, connection state, mentorship link, privacy',
+    task: 'FC-UI-14',
+    roles: ['student', 'alumni', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-15-header',
+    label: 'Header (Messages → Notifications → Profile)',
+    route: '/dashboard',
+    icon: 'list',
+    description: 'FC-UI-15: Locked header order; connection requests deep-link to Directory',
+    task: 'FC-UI-15',
+    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+  },
+  {
+    id: 'fc-ui-16-sidebar',
+    label: 'Sidebar (Role × Navigation)',
+    route: '/dashboard',
+    icon: 'list',
+    description: 'FC-UI-16: Role-aware sidebar — Placement Officer now has Home + Groups access',
+    task: 'FC-UI-16',
+    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+  },
+  {
+    id: 'fc-ui-16-opportunities',
+    label: 'Opportunities (Student 3-filter)',
+    route: '/jobs',
+    icon: 'list',
+    description: 'FC-UI-10: Campus Placement / Employer Jobs / Alumni Referrals source filters',
+    task: 'FC-UI-10',
+    roles: ['student', 'alumni', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-16-employer-postings',
+    label: 'My Postings (Employer)',
+    route: '/jobs/manage',
+    icon: 'list',
+    description: 'Employer job management — drafts, active, applicants, offers tabs',
+    task: 'FC-UI-09',
+    roles: ['employer', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-16-placement',
+    label: 'Placement Workspace (PO)',
+    route: '/admin/placement-drives',
+    icon: 'list',
+    description: 'FC-UI-16: Placement Officer — Companies, Drives, Reports, Referrals',
+    task: 'FC-UI-16',
+    roles: ['placement_officer', 'admin', 'super_admin'],
+  },
+  {
+    id: 'fc-ui-16-contributions',
+    label: 'Contributions (Alumni)',
+    route: '/alumni-giving',
+    icon: 'flag',
+    description: 'FC-UI-12: Alumni giving/contributions — alumni/admin/super_admin only',
+    task: 'FC-UI-12',
+    roles: ['alumni', 'admin', 'super_admin'],
+  },
+];

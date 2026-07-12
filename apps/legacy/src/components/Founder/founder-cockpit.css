@@ -382,6 +382,18 @@
   font-size: 13px;
 }
 
+.fc-task-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #6366f1;
+  background: #eef2ff;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
 .fc-panel-card-desc {
   font-size: 10px;
   color: #9ca3af;

@@ -22,7 +22,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
-import { PERSONAS, SYSTEM_PANELS } from './personas.config';
+import { PERSONAS, SYSTEM_PANELS, UI_RECOVERY_SCREENS } from './personas.config';
 import TenantManagementPanel from './TenantManagementPanel';
 import { supabase } from '../../utils/supabase';
 import './founder-cockpit.css';
@@ -319,6 +319,55 @@ const FounderCockpit = () => {
             {switching ? 'Exiting...' : '✕ Exit Roleplay & Return to Cockpit'}
           </button>
         )}
+      </div>
+
+      {/* ─── UI Recovery Quick Access (FC-UI-11 → FC-UI-16) ──────────── */}
+      <div className="fc-section">
+        <div className="fc-section-header">
+          <h2>UI Recovery Screens</h2>
+          {isRoleplaying && (
+            <span className="fc-roleplay-active">
+              Viewing as <strong style={{ color: activePersona.color }}>{activePersona.label}</strong>
+            </span>
+          )}
+        </div>
+        <p className="fc-section-subtitle">
+          Switch to a persona above, then click any screen below to jump straight to it.
+          Greyed-out screens are not accessible to the current persona.
+        </p>
+        <div className="fc-panels-grid">
+          {UI_RECOVERY_SCREENS.map((screen) => {
+            const accessible = !isRoleplaying || screen.roles.includes(activePersona?.role);
+            return (
+              <button
+                key={screen.id}
+                type="button"
+                onClick={() => accessible && handlePanelNavigate(screen.route)}
+                disabled={!accessible}
+                className="fc-panel-card"
+                data-testid={`fc-recovery-${screen.id}`}
+                style={!accessible ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
+              >
+                <div className="fc-panel-card-icon">
+                  <Icon name={screen.icon} />
+                </div>
+                <div className="fc-panel-card-body">
+                  <div className="fc-panel-card-label">
+                    {screen.label}
+                    <span className="fc-task-badge">{screen.task}</span>
+                  </div>
+                  <div className="fc-panel-card-desc">{screen.description}</div>
+                  {!accessible && (
+                    <div className="fc-panel-card-desc" style={{ color: '#ef4444', fontSize: '11px' }}>
+                      Not available for {activePersona?.label}
+                    </div>
+                  )}
+                </div>
+                <div className="fc-panel-card-arrow">{accessible ? '→' : '🔒'}</div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ─── System Dashboard ───────────────────────────────────────── */}
