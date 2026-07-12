@@ -318,15 +318,7 @@ const GroupsList = () => {
   // This prevents re-fetch + skeleton jitter on every keystroke
   useEffect(() => {
     const getGroups = async () => {
-      // Employers should not see or fetch groups; keep loading false and list empty
-      if (userRole === 'employer') {
-        if (!isMountedRef.current) return;
-        setAllFetchedGroups([]);
-        setLoading(false);
-        setError(null);
-        return;
-      }
-
+      // FC-UI-12R: Employers can now discover and join public groups
       if (!isMountedRef.current) return;
       setLoading(true);
       // P2: Don't clear error immediately - only clear on success
@@ -505,19 +497,7 @@ const GroupsList = () => {
     }
   };
 
-  if (userRole === 'employer') {
-    return (
-      <div className="container mx-auto p-4 md:p-6">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
-          <p className="text-gray-600">
-            This feature is only available for alumni, students, or administrators.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  // FC-UI-12R: Employers can now access Groups (removed Access Denied block)
   // P2: Only show full-page blocking error if we have NO data at all
   if (error && allFetchedGroups.length === 0) {
     return (

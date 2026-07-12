@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { addComment, editComment, fetchComments } from '../../api/comments'
 import { supabase } from '../../utils/supabase'
-import { canCommentOnGroup, isEmployer, getGroupStatus } from '../../utils/acl'
+import { canCommentOnGroup, getGroupStatus } from '../../utils/acl'
 import { useAuth } from '../../contexts/AuthContext'
 import { useApproval } from '../../hooks/useApproval'
 import { useAvatars } from '../../hooks/useAvatar'
@@ -24,11 +24,11 @@ export default function CommentsThread({ postId, group, isMember }) {
   const [draft, setDraft] = useState('')
 
   // Use centralized ACL check for commenting
-  // - Employers cannot comment
+  // FC-UI-12R: Employers can now comment if they are members
   // - Archived groups are read-only
   // - Both public and private groups require membership to comment
   const groupStatus = getGroupStatus(group)
-  const canComment = !isEmployer(userRole) &&
+  const canComment =
     isApproved &&
     isMember &&
     canCommentOnGroup(group, userRole, isMember)
@@ -168,9 +168,7 @@ export default function CommentsThread({ postId, group, isMember }) {
         </form>
       ) : (
         <div className="text-xs opacity-70 bg-gray-50 rounded-lg p-3 border border-gray-200">
-          {isEmployer(userRole)
-            ? 'Employers cannot comment on group posts.'
-            : groupStatus.isArchived
+          {groupStatus.isArchived
               ? 'This group is archived. Comments are read-only.'
               : groupStatus.isRejected
                 ? 'This group has been rejected. Comments are disabled.'

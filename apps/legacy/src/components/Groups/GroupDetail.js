@@ -931,7 +931,7 @@ const GroupDetail = () => {
     // Respect posting policy: archived or admin-only
     const isSiteAdmin = profile?.is_admin === true;
     const me = isAdmin ? { role: 'admin', status: 'active' } : (isMember ? { role: 'member', status: 'active' } : null);
-    if (userRole === 'employer' || !canPostToGroup(group || {}, !!isSiteAdmin, me || undefined)) {
+    if (!canPostToGroup(group || {}, !!isSiteAdmin, me || undefined)) {
       setError('You don’t have permission for that.');
       return;
     }
@@ -1163,9 +1163,10 @@ const GroupDetail = () => {
   const headerIsApproved = group.is_approved === true;
   const headerIsPrivate = group.is_private === true;
   const headerShowManage = (isAdmin || isModerator) && !group.is_archived;
-  const headerShowJoin = userRole !== 'employer' && !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
+  // FC-UI-12R: Employers can now join/request groups
+  const headerShowJoin = !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
   const headerShowLeave = !group.is_archived && isMember && !isAdmin;
-  const headerShowRequest = userRole !== 'employer' && !group.is_archived && !isMember && headerIsPrivate && !isAdmin;
+  const headerShowRequest = !group.is_archived && !isMember && headerIsPrivate && !isAdmin;
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -26,8 +26,9 @@ export const canPostToGroup = (group = {}, isSiteAdminFlag = false, m) => {
 };
 
 // Single source of truth for comment composer eligibility (JS)
+// FC-UI-12R: Employers can now comment if they are members
 export const canCommentOnGroup = (group = {}, role, isMember) => {
-  if (!role || role === 'employer') return false;
+  if (!role) return false;
   if (role === 'admin' || role === 'super_admin') return true;
   // For non-admin users, require group membership regardless of privacy
   return !!isMember;
@@ -41,7 +42,7 @@ export const isAlumni = (role) => role === 'alumni';
 export const canJoinGroup = (group = {}, role, isMember) => {
   if (!group) return { allowed: false, reason: 'Group not found.' };
   if (isMember) return { allowed: false, reason: 'Already a member.' };
-  if (isEmployer(role)) return { allowed: false, reason: 'Employers cannot join groups.' };
+  // FC-UI-12R: Employers can now join public groups
   if (group.is_archived) return { allowed: false, reason: 'This group is archived.' };
   if (group.approval_status === 'rejected') return { allowed: false, reason: 'This group has been rejected.' };
   if (!group.is_approved && group.approval_status !== 'approved') {
