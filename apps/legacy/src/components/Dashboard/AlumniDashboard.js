@@ -22,8 +22,6 @@ import {
   UsersIcon,
   CalendarIcon,
   BriefcaseIcon,
-  DocumentIcon,
-  ClipboardDocumentCheckIcon
 } from '@heroicons/react/24/outline';
 
 
@@ -433,99 +431,53 @@ const AlumniDashboard = () => {
           </div>
         ) : (
           <React.Fragment>
-            {/* Stats Cards — Fix A: role-specific KPIs for employer vs alumni/student */}
+            {/* Stats Cards — Alumni / Student KPI cards with action CTAs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6 page-enter">
-              {isEmployer ? (
-                // Employer KPI cards: hiring pipeline metrics
-                <>
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Active Job Postings: ${dashboardData.jobOpportunitiesCount}`}>
-                    <div className="bg-blue-100 rounded-full p-3 mr-4">
-                      <BriefcaseIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Active Job Postings</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.jobOpportunitiesCount}</p>
-                    </div>
+              <>
+                <Link to="/directory" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Total Alumni: ${dashboardData.totalAlumni}`}>
+                  <div className="bg-ocean-100 rounded-full p-3 mr-4">
+                    <UsersIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
                   </div>
-
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Alumni Network: ${dashboardData.totalAlumni}`}>
-                    <div className="bg-green-100 rounded-full p-3 mr-4">
-                      <ClipboardDocumentCheckIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Alumni Network</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
-                    </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Total Alumni</p>
+                    <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
+                    <p className="text-xs text-ocean-600 font-medium mt-0.5">Browse directory →</p>
                   </div>
+                </Link>
 
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Your Connections: ${dashboardData.personalConnections}`}>
-                    <div className="bg-amber-100 rounded-full p-3 mr-4">
-                      <DocumentIcon className="w-6 h-6 text-amber-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Your Connections</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
-                    </div>
+                <Link to="/events" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
+                  <div className="bg-green-100 rounded-full p-3 mr-4">
+                    <CalendarIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
                   </div>
-
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
-                    <div className="bg-orange-100 rounded-full p-3 mr-4">
-                      <CalendarIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Upcoming Events</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.upcomingEventsCount}</p>
-                    </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Upcoming Events</p>
+                    <p className="text-2xl font-bold text-gray-900">{dashboardData.upcomingEventsCount}</p>
+                    <p className="text-xs text-emerald-600 font-medium mt-0.5">View events →</p>
                   </div>
-                </>
-              ) : (
-                // Alumni / Student KPI cards — clickable with action CTAs
-                <>
-                  <Link to="/directory" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Total Alumni: ${dashboardData.totalAlumni}`}>
-                    <div className="bg-ocean-100 rounded-full p-3 mr-4">
-                      <UsersIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Total Alumni</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
-                      <p className="text-xs text-ocean-600 font-medium mt-0.5">Browse directory →</p>
-                    </div>
-                  </Link>
+                </Link>
 
-                  <Link to="/events" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
-                    <div className="bg-green-100 rounded-full p-3 mr-4">
-                      <CalendarIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Upcoming Events</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.upcomingEventsCount}</p>
-                      <p className="text-xs text-emerald-600 font-medium mt-0.5">View events →</p>
-                    </div>
-                  </Link>
+                <Link to="/jobs" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Job Opportunities: ${dashboardData.jobOpportunitiesCount}`}>
+                  <div className="bg-orange-100 rounded-full p-3 mr-4">
+                    <BriefcaseIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Job Opportunities</p>
+                    <p className="text-2xl font-bold text-gray-900">{dashboardData.jobOpportunitiesCount}</p>
+                    <p className="text-xs text-amber-600 font-medium mt-0.5">Browse jobs →</p>
+                  </div>
+                </Link>
 
-                  <Link to="/jobs" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Job Opportunities: ${dashboardData.jobOpportunitiesCount}`}>
-                    <div className="bg-orange-100 rounded-full p-3 mr-4">
-                      <BriefcaseIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Job Opportunities</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.jobOpportunitiesCount}</p>
-                      <p className="text-xs text-amber-600 font-medium mt-0.5">Browse jobs →</p>
-                    </div>
-                  </Link>
-
-                  <Link to="/mentorship" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Connections: ${dashboardData.personalConnections}`}>
-                    <div className="bg-purple-100 rounded-full p-3 mr-4">
-                      <UsersIcon className="w-6 h-6 text-purple-600" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Connections</p>
-                      <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
-                      <p className="text-xs text-purple-600 font-medium mt-0.5">Find mentor →</p>
-                    </div>
-                  </Link>
-                </>
-              )}
+                <Link to="/directory" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Connections: ${dashboardData.personalConnections}`}>
+                  <div className="bg-purple-100 rounded-full p-3 mr-4">
+                    <UsersIcon className="w-6 h-6 text-purple-600" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Connections</p>
+                    <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
+                    <p className="text-xs text-purple-600 font-medium mt-0.5">View network →</p>
+                  </div>
+                </Link>
+              </>
             </div>
 
             {/* Main Content Area */}
@@ -580,90 +532,44 @@ const AlumniDashboard = () => {
                   </div>
                 </div>
 
-                {/* Fix F: Employer sees My Job Postings; others see Recommended Jobs */}
-                {isEmployer ? (
-                  <div className="glass-card rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">My Job Postings</h3>
-                    <div className="space-y-3">
-                      {dashboardData.jobRecommendationsList.length > 0 ? (
-                        dashboardData.jobRecommendationsList.map((job) => (
-                          <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-ocean-50 rounded-lg hover:bg-ocean-100">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <h4 className="font-medium text-gray-900 text-sm truncate">{job.title}</h4>
-                                <p className="text-xs text-gray-600">{job.location}</p>
-                              </div>
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 shrink-0">
-                                Active
-                              </span>
-                            </div>
-                            <p className="text-xs text-gray-500 mt-1">{formatRelativeTime(job.created_at)}</p>
-                          </Link>
-                        ))
-                      ) : (
-                        <div className="text-center py-6">
-                          <div className="w-12 h-12 bg-ocean-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <BriefcaseIcon className="w-6 h-6 text-blue-400" />
-                          </div>
-                          <h4 className="text-sm font-semibold text-gray-700">No active job postings</h4>
-                          <p className="text-xs text-gray-500 mt-1">Post your first job to start receiving applications.</p>
+                {/* Recommended Jobs — alumni/student only (employers route to EmployerDashboard) */}
+                <div className="glass-card rounded-lg p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommended Jobs</h3>
+                  <div className="space-y-3">
+                    {dashboardData.jobRecommendationsList.length > 0 ? dashboardData.jobRecommendationsList.map((job) => (
+                      <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100">
+                        <h4 className="font-medium text-gray-900 text-sm">{job.title}</h4>
+                        <p className="text-xs text-gray-600">{job.company_name} - {job.location}</p>
+                        <div className="flex justify-between items-center mt-1">
+                          <p className="text-xs text-emerald-600 font-medium">{job.salary_range || 'Not specified'}</p>
+                          <p className="text-xs text-gray-500">{formatRelativeTime(job.created_at)}</p>
                         </div>
-                      )}
-                    </div>
-                    <div className="mt-4 flex flex-col space-y-2">
-                      <Link
-                        to="/jobs/create"
-                        className="btn-ocean-fill w-full py-2 px-4 rounded-lg text-center block text-sm"
-                      >
-                        + Post a New Job
                       </Link>
-                      <Link
-                        to="/jobs"
-                        className="btn-ocean-outline w-full py-2 px-4 rounded-lg text-center block text-sm"
-                      >
-                        Manage All Postings
-                      </Link>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="glass-card rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommended Jobs</h3>
-                    <div className="space-y-3">
-                      {dashboardData.jobRecommendationsList.length > 0 ? dashboardData.jobRecommendationsList.map((job) => (
-                        <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100">
-                          <h4 className="font-medium text-gray-900 text-sm">{job.title}</h4>
-                          <p className="text-xs text-gray-600">{job.company_name} - {job.location}</p>
-                          <div className="flex justify-between items-center mt-1">
-                            <p className="text-xs text-emerald-600 font-medium">{job.salary_range || 'Not specified'}</p>
-                            <p className="text-xs text-gray-500">{formatRelativeTime(job.created_at)}</p>
-                          </div>
-                        </Link>
-                      )) : (
-                        <div className="text-center py-4">
-                          <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <BriefcaseIcon className="w-6 h-6 text-green-400" />
-                          </div>
-                          <h4 className="text-md font-semibold text-gray-700">No Recommended Jobs</h4>
-                          <p className="text-sm text-gray-500 mt-1">Explore the job portal for opportunities.</p>
+                    )) : (
+                      <div className="text-center py-4">
+                        <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <BriefcaseIcon className="w-6 h-6 text-green-400" />
                         </div>
-                      )}
-                    </div>
-                    <div className="mt-4 flex flex-col space-y-2">
-                      <Link
-                        to="/jobs"
-                        className="btn-ocean-outline w-full py-2 px-4 rounded-lg text-center block text-sm"
-                      >
-                        Browse All Jobs
-                      </Link>
-                      <Link
-                        to="/my-applications"
-                        className="text-ocean-600 hover:text-ocean-800 text-center block text-sm"
-                      >
-                        View My Applications
-                      </Link>
-                    </div>
+                        <h4 className="text-md font-semibold text-gray-700">No Recommended Jobs</h4>
+                        <p className="text-sm text-gray-500 mt-1">Explore the job portal for opportunities.</p>
+                      </div>
+                    )}
                   </div>
-                )}
+                  <div className="mt-4 flex flex-col space-y-2">
+                    <Link
+                      to="/jobs"
+                      className="btn-ocean-outline w-full py-2 px-4 rounded-lg text-center block text-sm"
+                    >
+                      Browse All Jobs
+                    </Link>
+                    <Link
+                      to="/my-applications"
+                      className="text-ocean-600 hover:text-ocean-800 text-center block text-sm"
+                    >
+                      View My Applications
+                    </Link>
+                  </div>
+                </div>
 
 
               </div>
