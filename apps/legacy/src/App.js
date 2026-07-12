@@ -565,7 +565,7 @@ function AppContent() {
                 <Route
                   path="/groups/*"
                   element={
-                    <ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin']} requiredPermission="access:groups">
+                    <ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer']} requiredPermission="access:groups">
                       <GroupsPage />
                     </ProtectedRoute>
                   }

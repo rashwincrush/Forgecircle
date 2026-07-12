@@ -79,27 +79,16 @@ export function filterNavItem(item, ctx) {
  */
 export function filterNavGroups(groups, ctx) {
   // Placement Officer workspace: role-exclusive sidebar
-  // PO sees Placement module + Communities (Events, Groups) + scoped Account
+  // PO sees Home (PlacementDashboard) + Placement module + Communities (Events, Groups)
   // FC-UI-12: Placement Officer now sees Events and Groups under Communities
+  // FC-UI-16: Added 'home' group — PO was missing Dashboard sidebar entry (P1 defect)
   // Contributions is blocked by the /alumni-giving path check in filterNavItem
+  // Account actions (Profile, Security, etc.) are in the header profile menu per navigation law
   if (ctx.role === 'placement_officer') {
-    const PLACEMENT_ALLOWED_GROUPS = new Set(['placement', 'communities', 'account']);
-    const PLACEMENT_ALLOWED_ACCOUNT_PATHS = new Set([
-      '/profile',
-      '/profile/security',
-      '/notifications',
-      '/help',
-      '/contact',
-    ]);
+    const PLACEMENT_ALLOWED_GROUPS = new Set(['home', 'placement', 'communities']);
     return groups
       .filter((group) => PLACEMENT_ALLOWED_GROUPS.has(group.id))
       .map((group) => {
-        if (group.id === 'account') {
-          const scopedItems = group.items.filter((item) =>
-            PLACEMENT_ALLOWED_ACCOUNT_PATHS.has(item.path)
-          );
-          return scopedItems.length > 0 ? { ...group, items: scopedItems } : null;
-        }
         const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
         return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
       })

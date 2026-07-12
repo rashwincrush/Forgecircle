@@ -130,12 +130,15 @@ describe('filterNavGroups — role visibility', () => {
     expect(paths).not.toContain('/directory');
   });
 
-  test('placement_officer sees Placement group (Companies, Drives, Reports) and Opportunities; NOT Admin Console', () => {
+  test('placement_officer sees Home, Placement group (Companies, Drives, Reports), Communities; NOT Admin Console or Opportunities', () => {
     const ctx = makeCtx('placement_officer');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
+    // FC-UI-16: Placement officers see Home (PlacementDashboard), Placement, Communities
+    expect(ids).toContain('home');
     expect(ids).toContain('placement');
-    expect(ids).toContain('opportunities');
+    expect(ids).toContain('communities');
+    expect(ids).not.toContain('opportunities'); // PO does not see student/alumni job filters
     expect(ids).not.toContain('admin'); // placement_officer is not admin
     // Placement group should have the 4 placement items
     const placementGroup = groups.find((g) => g.id === 'placement');
