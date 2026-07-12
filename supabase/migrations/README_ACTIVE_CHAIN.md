@@ -14,6 +14,7 @@ These migrations are validated and may run against a fresh local database.
 | 2 | `20260622090026_p0b2_export_hardening.sql` | Export hardening — denial audit log + rate limiting |
 | 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
 | 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
+| 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
 
 ## Phase 0.5 Safety Notes
 
@@ -22,6 +23,22 @@ These migrations are validated and may run against a fresh local database.
 - When `multi_tenant_enabled = true`: `current_tenant_id()` resolves the user's tenant from `tenant_memberships`, enabling per-tenant isolation
 - Single-tenant mode is preserved; when multi_tenant_enabled flips to true, isolation is automatic
 - **Current state (2026-07-13):** `multi_tenant_enabled` is `false` in production. It was briefly `true` but was flipped back because Founder Cockpit test personas and new signups don't have `tenant_memberships` rows. Flip to `true` only after a signup trigger creates default-tenant memberships for all new users.
+
+## Phase 2 Entitlement System
+
+**Tables added:** `packages`, `package_features`, `tenant_entitlements`.
+- `packages` — sellable package definitions (Starter, Growth, Enterprise, Plus, Employer Pro)
+- `package_features` — maps packages to `feature_catalog` entries
+- `tenant_entitlements` — maps tenants to active packages + billing state
+
+**RPC:** `get_entitled_features()` returns the merged feature map for the current tenant's active entitlements, layered with `tenant_feature_flags` overrides.
+
+**RLS:**
+- `packages`: all authenticated users can read active packages; admins/service can write
+- `package_features`: all authenticated users can read; admins/service can write
+- `tenant_entitlements`: tenant members can read own tenant's entitlements; admins/service can write
+
+**Seed data live:** 5 packages, 3 active entitlements, package features linked to the 3 POC manifest features.
 
 **Tenant_id scope decision:** Phase 0.5 adds tenant isolation to `tenants`, `tenant_memberships`, and `tenant_feature_flags` tables only. As of this phase:
 - Tables with `tenant_id`: `tenants`, `tenant_memberships`, `tenant_feature_flags`, `tenant_entitlements` (Phase 2)
@@ -52,7 +69,7 @@ These files are present in the directory for review and diffing, but they are **
 
 ## Local Reset / Fresh Database
 
-A local reset should use **only** the validated migrations (currently 4: baseline, export hardening, GDPR/DPDP, and Phase 0.5 tenant RLS). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+A local reset should use **only** the validated migrations (currently 5: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, and Phase 2 package entitlements). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
 
 ```bash
 # Verify all files in the directory (proposed files will be visible)
