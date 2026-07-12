@@ -7,7 +7,7 @@ import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 function getPhaseLabel(week) {
   if (week <= 4) return { label: 'Foundation', color: 'bg-emerald-100 text-emerald-700' };
   if (week <= 8) return { label: 'Growth', color: 'bg-blue-100 text-blue-700' };
-  return { label: 'Achievement', color: 'bg-purple-100 text-purple-700' };
+  return { label: 'Achievement', color: 'bg-ocean-100 text-ocean-700' };
 }
 
 export default function MentorMatchCard() {
@@ -57,7 +57,7 @@ export default function MentorMatchCard() {
 
   if (state === 'idle') {
     return (
-      <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-6 text-center space-y-3">
+      <div className="bg-gradient-to-br from-ocean-50 to-ocean-100 border border-ocean-200 rounded-xl p-6 text-center space-y-3">
         <div className="text-3xl">🎯</div>
         <h3 className="text-base font-semibold text-gray-900">AI Mentor Match</h3>
         <p className="text-sm text-gray-600">
@@ -65,7 +65,7 @@ export default function MentorMatchCard() {
         </p>
         <button
           onClick={findMatch}
-          className="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+          className="w-full px-4 py-2 bg-ocean-500 text-white rounded-lg text-sm font-medium hover:bg-ocean-600 transition-colors"
         >
           Find My Perfect Mentor
         </button>
@@ -81,9 +81,9 @@ export default function MentorMatchCard() {
 
   if (state === 'loading') {
     return (
-      <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6 text-center animate-pulse">
-        <p className="text-sm text-indigo-700 font-medium">Finding your perfect mentor…</p>
-        <p className="text-xs text-indigo-500 mt-1">Analysing profiles and building your 12-week blueprint</p>
+      <div className="bg-ocean-50 border border-ocean-200 rounded-xl p-6 text-center animate-pulse">
+        <p className="text-sm text-ocean-700 font-medium">Finding your perfect mentor…</p>
+        <p className="text-xs text-ocean-500 mt-1">Analysing profiles and building your 12-week blueprint</p>
       </div>
     );
   }
@@ -94,7 +94,7 @@ export default function MentorMatchCard() {
         <p className="text-sm text-amber-800">{errorMsg}</p>
         <div className="flex gap-2">
           <button onClick={() => setState('idle')} className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-xs hover:bg-gray-50">Try again</button>
-          <button onClick={() => navigate('/mentorship?tab=discover')} className="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs hover:bg-indigo-700">Browse mentors</button>
+          <button onClick={() => navigate('/mentorship?tab=discover')} className="flex-1 px-3 py-2 bg-ocean-500 text-white rounded-lg text-xs hover:bg-ocean-600">Browse mentors</button>
         </div>
       </div>
     );
@@ -103,7 +103,7 @@ export default function MentorMatchCard() {
   if (!result) return null;
 
   return (
-    <div className="bg-white border border-indigo-200 border-l-4 border-l-purple-600 rounded-xl p-5 space-y-4 shadow-sm">
+    <div className="bg-white border border-ocean-200 border-l-4 border-l-ocean-600 rounded-xl p-5 space-y-4 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -112,13 +112,13 @@ export default function MentorMatchCard() {
             <p className="text-xs text-gray-500">{result.mentorName} · {result.mentorHeadline || 'Alumni Mentor'}</p>
           )}
         </div>
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-ocean-100 text-ocean-700">
           {result.compatibilityScore || result.matchScore || 0}% match
         </span>
       </div>
 
       {result.matchReason && (
-        <div className="bg-purple-50 rounded-lg p-3">
+        <div className="bg-ocean-50 rounded-lg p-3">
           <p className="text-sm text-gray-700">{result.matchReason}</p>
         </div>
       )}
@@ -156,7 +156,7 @@ export default function MentorMatchCard() {
                           <ul className="space-y-1">
                             {w.suggestedQuestions.map((q, i) => (
                               <li key={i} className="text-xs text-gray-600 flex gap-1.5">
-                                <span className="text-purple-400">•</span>
+                                <span className="text-ocean-400">•</span>
                                 <span>{q}</span>
                               </li>
                             ))}
@@ -179,9 +179,9 @@ export default function MentorMatchCard() {
           <ul className="space-y-1">
             {result.conversationStarters.slice(0, 2).map((s, i) => (
               <li key={i} className="text-xs text-gray-600 flex gap-1">
-                <span className="text-purple-400">"</span>
+                <span className="text-ocean-400">"</span>
                 <span className="italic">{s}</span>
-                <span className="text-purple-400">"</span>
+                <span className="text-ocean-400">"</span>
               </li>
             ))}
           </ul>
@@ -192,7 +192,7 @@ export default function MentorMatchCard() {
       <div className="flex gap-2 pt-2 border-t border-gray-100">
         <button
           onClick={() => navigate(`/mentorship/mentor/${result.mentorId}`)}
-          className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+          className="flex-1 px-4 py-2 bg-ocean-500 text-white rounded-lg text-sm font-medium hover:bg-ocean-600 transition-colors"
         >
           View Mentor Profile
         </button>
