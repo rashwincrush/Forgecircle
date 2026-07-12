@@ -22,8 +22,6 @@ import {
   UsersIcon,
   CalendarIcon,
   BriefcaseIcon,
-  AcademicCapIcon,
-  ChatBubbleLeftRightIcon,
   DocumentIcon,
   ClipboardDocumentCheckIcon
 } from '@heroicons/react/24/outline';
@@ -481,47 +479,51 @@ const AlumniDashboard = () => {
                   </div>
                 </>
               ) : (
-                // Alumni / Student KPI cards
+                // Alumni / Student KPI cards — clickable with action CTAs
                 <>
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Total Alumni: ${dashboardData.totalAlumni}`}>
+                  <Link to="/directory" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Total Alumni: ${dashboardData.totalAlumni}`}>
                     <div className="bg-ocean-100 rounded-full p-3 mr-4">
                       <UsersIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Total Alumni</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
+                      <p className="text-xs text-ocean-600 font-medium mt-0.5">Browse directory →</p>
                     </div>
-                  </div>
+                  </Link>
 
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
+                  <Link to="/events" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Upcoming Events: ${dashboardData.upcomingEventsCount}`}>
                     <div className="bg-green-100 rounded-full p-3 mr-4">
                       <CalendarIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Upcoming Events</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.upcomingEventsCount}</p>
+                      <p className="text-xs text-emerald-600 font-medium mt-0.5">View events →</p>
                     </div>
-                  </div>
+                  </Link>
 
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Job Opportunities: ${dashboardData.jobOpportunitiesCount}`}>
+                  <Link to="/jobs" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Job Opportunities: ${dashboardData.jobOpportunitiesCount}`}>
                     <div className="bg-orange-100 rounded-full p-3 mr-4">
                       <BriefcaseIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Job Opportunities</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.jobOpportunitiesCount}</p>
+                      <p className="text-xs text-amber-600 font-medium mt-0.5">Browse jobs →</p>
                     </div>
-                  </div>
+                  </Link>
 
-                  <div className="glass-card p-4 flex items-center" role="status" aria-label={`Connections: ${dashboardData.personalConnections}`}>
+                  <Link to="/mentorship" className="glass-card p-4 flex items-center hover:shadow-md transition-shadow" role="status" aria-label={`Connections: ${dashboardData.personalConnections}`}>
                     <div className="bg-purple-100 rounded-full p-3 mr-4">
                       <UsersIcon className="w-6 h-6 text-purple-600" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Connections</p>
                       <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
+                      <p className="text-xs text-purple-600 font-medium mt-0.5">Find mentor →</p>
                     </div>
-                  </div>
+                  </Link>
                 </>
               )}
             </div>
@@ -669,59 +671,6 @@ const AlumniDashboard = () => {
           </React.Fragment>
         )}
       </div> {/* This closes the main grid <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> */}
-
-      {/* Quick Action Buttons - Role-Gated — hidden for restricted accounts */}
-      {!isRestricted && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {(() => {
-          // Define all possible quick actions with role requirements
-          const ALL_QUICK_ACTIONS = [
-            // Alumni + Student
-            { icon: UsersIcon, label: 'Find Alumni', href: '/directory', roles: ['alumni', 'student'], color: 'text-ocean-500' },
-            { icon: AcademicCapIcon, label: 'Find Mentor', href: '/mentorship', roles: ['alumni', 'student'], color: 'text-purple-500' },
-
-            // Alumni only
-            { icon: CalendarIcon, label: 'Create Event', href: '/events/create', roles: ['alumni'], color: 'text-green-500' },
-            { icon: ChatBubbleLeftRightIcon, label: 'Join Groups', href: '/groups', roles: ['alumni'], color: 'text-orange-500' },
-
-            // Alumni + Student (job applications)
-            { icon: ClipboardDocumentCheckIcon, label: 'My Applications', href: '/my-applications', roles: ['alumni', 'student'], color: 'text-orange-500' },
-
-            // Employer only
-            { icon: BriefcaseIcon, label: 'Post Job', href: '/jobs/create', roles: ['employer'], color: 'text-blue-500' },
-            // Route contract: employers manage applications from their job cards on /jobs.
-            { icon: ClipboardDocumentCheckIcon, label: 'Manage Jobs', href: '/jobs', roles: ['employer'], color: 'text-green-500' },
-
-            // Admin + Super Admin
-            { icon: AcademicCapIcon, label: 'Mentorship Admin', href: '/admin/mentor-approvals', roles: ['admin', 'super_admin'], color: 'text-ocean-600', special: true },
-          ];
-
-          // Filter actions by current user role
-          const visibleActions = ALL_QUICK_ACTIONS.filter(action =>
-            action.roles.includes(role)
-          );
-
-          return visibleActions.map((action) => {
-            const Icon = action.icon;
-            const cardClass = action.special
-              ? 'glass-card rounded-lg p-4 text-center card-hover border border-ocean-200 bg-ocean-50/60'
-              : 'glass-card rounded-lg p-4 text-center card-hover';
-
-            return (
-              <Link key={action.href} to={action.href} className={cardClass}>
-                <Icon className={`w-8 h-8 ${action.color} mx-auto mb-2`} />
-                <p className={`text-sm ${action.special ? 'font-semibold' : 'font-medium'} text-gray-900`}>
-                  {action.label}
-                </p>
-                {action.special && (
-                  <p className="mt-1 text-xs text-gray-600">Review & approve mentors</p>
-                )}
-              </Link>
-            );
-          });
-        })()}
-      </div>
-      )}
 
       {/* GRA-01: Alumni conversion prompt for graduated students */}
       <AlumniConversionPrompt />

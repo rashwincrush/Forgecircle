@@ -138,7 +138,7 @@ export function WelcomeGuide({ className = '' }) {
           title: 'Post your first job',
           description: 'Start attracting candidates from the alumni network.',
           icon: UsersIcon,
-          link: '/jobs/create',
+          link: '/jobs/post',
           linkText: 'Post a Job',
           priority: 5,
           isComplete: false, // We don't track this in profile; always shows as a CTA
@@ -432,7 +432,7 @@ export function QuickActions({ className = '' }) {
       title: 'Post Job',
       description: 'Add a new listing',
       icon: UsersIcon,
-      link: '/jobs/create',
+      link: '/jobs/post',
       color: 'ocean',
       roles: ['employer'],
     },
