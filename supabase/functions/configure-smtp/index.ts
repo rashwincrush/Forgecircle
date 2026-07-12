@@ -120,7 +120,7 @@ serve(async (req) => {
             }
           );
         }
-      } else if (provider_name === 'sendgrid' || provider_name === 'resend') {
+      } else if (provider_name === 'sendgrid' || provider_name === 'resend' || provider_name === 'plunk') {
         if (!api_key) {
           return new Response(
             JSON.stringify({ 
@@ -135,7 +135,7 @@ serve(async (req) => {
       }
 
       // Validate provider name
-      const validProviders = ['sendgrid', 'resend', 'custom_smtp'];
+      const validProviders = ['sendgrid', 'resend', 'plunk', 'custom_smtp'];
       if (!validProviders.includes(provider_name)) {
         return new Response(
           JSON.stringify({ 

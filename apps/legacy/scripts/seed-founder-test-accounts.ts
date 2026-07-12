@@ -150,8 +150,8 @@ const PERSONAS: Persona[] = [
 
 // ─── Seeding Logic ─────────────────────────────────────────────────────
 
-async function checkUserExists(email: string): Promise<string | null> {
-  // Try to sign in with the test password — if it works, user exists
+async function signInOrCreate(email: string, persona: Persona): Promise<{ status: string; userId?: string }> {
+  // Try to sign in with the test password — if it works, user exists with correct password
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: TEST_PASSWORD,
@@ -159,34 +159,17 @@ async function checkUserExists(email: string): Promise<string | null> {
   if (data?.user) {
     // Sign out immediately
     await supabase.auth.signOut();
-    return data.user.id;
-  }
-  // If error is invalid credentials, user might exist with different password
-  if (error && error.message.includes('Invalid login')) {
-    return 'EXISTS_DIFFERENT_PASSWORD';
-  }
-  return null;
-}
-
-async function seedPersona(persona: Persona): Promise<{ status: string; userId?: string; error?: string }> {
-  console.log(`\n  Processing: ${persona.label} (${persona.email})`);
-
-  // 1. Check if user already exists
-  const existingId = await checkUserExists(persona.email);
-  if (existingId === 'EXISTS_DIFFERENT_PASSWORD') {
-    console.log(`  ⚠️  User exists with different password. Skipping. Update password in Supabase Studio to: ${TEST_PASSWORD}`);
-    return { status: 'skipped_different_password' };
-  }
-  if (existingId) {
-    console.log(`  ✓ User already exists (ID: ${existingId}). Upserting profile...`);
-    // Upsert profile
-    await upsertProfile(existingId, persona);
-    return { status: 'exists', userId: existingId };
+    return { status: 'exists', userId: data.user.id };
   }
 
-  // 2. Create auth user
+  // If sign-in failed, the account either:
+  //   (a) does not exist, or
+  //   (b) exists with a different password.
+  // Supabase returns the same ambiguous error for both.
+  // Try signUp: if it succeeds, the account did not exist and is now created.
+  // If signUp fails with "User already registered", the account exists with a different password.
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-    email: persona.email,
+    email,
     password: TEST_PASSWORD,
     options: {
       data: {
@@ -196,26 +179,52 @@ async function seedPersona(persona: Persona): Promise<{ status: string; userId?:
     },
   });
 
-  if (signUpError) {
-    console.log(`  ✕ Failed to create auth user: ${signUpError.message}`);
-    return { status: 'error', error: signUpError.message };
+  if (signUpData?.user) {
+    return { status: 'created', userId: signUpData.user.id };
   }
 
-  if (!signUpData?.user) {
-    console.log(`  ✕ No user returned from signUp`);
-    return { status: 'error', error: 'No user returned' };
+  if (signUpError?.message?.includes('already registered') || signUpError?.code === 'user_already_exists') {
+    return { status: 'skipped_different_password' };
   }
 
-  const userId = signUpData.user.id;
-  console.log(`  ✓ Created auth user (ID: ${userId})`);
+  // Some other signUp error — surface it
+  throw new Error(signUpError?.message || 'signUp failed with no error details');
+}
 
-  // 3. Upsert profile
-  await upsertProfile(userId, persona);
+async function seedPersona(persona: Persona): Promise<{ status: string; userId?: string; error?: string }> {
+  console.log(`\n  Processing: ${persona.label} (${persona.email})`);
 
-  return { status: 'created', userId };
+  // 1. Sign in (if password matches) or create via signUp
+  let result;
+  try {
+    result = await signInOrCreate(persona.email, persona);
+  } catch (err: any) {
+    console.log(`  ✕ Failed to create/auth user: ${err.message}`);
+    return { status: 'error', error: err.message };
+  }
+
+  if (result.status === 'skipped_different_password') {
+    console.log(`  ⚠️  User exists with different password. Skipping. Update password in Supabase Studio to: ${TEST_PASSWORD}`);
+    return { status: 'skipped_different_password' };
+  }
+
+  if (result.status === 'exists') {
+    console.log(`  ✓ User already exists (ID: ${result.userId}). Upserting profile...`);
+  } else if (result.status === 'created') {
+    console.log(`  ✓ Created auth user (ID: ${result.userId})`);
+  }
+
+  // 2. Upsert profile
+  await upsertProfile(result.userId!, persona);
+
+  return result;
 }
 
 async function upsertProfile(userId: string, persona: Persona): Promise<void> {
+  // Match the live profiles schema. is_profile_complete is GENERATED ALWAYS,
+  // so we must populate every column it checks:
+  //   email, first_name, last_name, graduation_year, degree_program,
+  //   current_job_title, company_name, avatar_url
   const profileData: Record<string, unknown> = {
     id: userId,
     email: persona.email,
@@ -223,26 +232,18 @@ async function upsertProfile(userId: string, persona: Persona): Promise<void> {
     first_name: 'Test',
     last_name: persona.label,
     full_name: `Test ${persona.label}`,
+    graduation_year: persona.graduationYear ? parseInt(persona.graduationYear, 10) : 2020,
+    degree_program: 'B.Tech',
+    current_job_title: persona.companyName ? 'Hiring Manager' : 'Software Engineer',
+    company_name: persona.companyName || 'ForgeCircle Test Co',
+    avatar_url: 'https://ui-avatars.com/api/?name=Test&background=random',
     approval_status: persona.approvalStatus,
     is_approved: persona.approvalStatus === 'approved',
     alumni_verification_status: persona.approvalStatus === 'approved' ? 'approved' : persona.approvalStatus,
-    is_profile_complete: true,
-    onboarding_completed_at: new Date().toISOString(),
-    onboarding_skipped: false,
     is_admin: persona.role === 'admin' || persona.role === 'super_admin',
     plan: persona.plan,
-    tenant_id: persona.tenantId,
+    verified: persona.approvalStatus === 'approved',
   };
-
-  if (persona.companyName) {
-    profileData.company_name = persona.companyName;
-    profileData.current_job_title = 'Hiring Manager';
-  }
-
-  if (persona.graduationYear) {
-    profileData.graduation_year = parseInt(persona.graduationYear, 10);
-    profileData.degree_program = 'B.Tech';
-  }
 
   const { error: profileError } = await supabase
     .from('profiles')

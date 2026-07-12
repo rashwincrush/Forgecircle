@@ -276,18 +276,56 @@ async function processSingle(item: any, smtpSettings: any) {
       console.warn(`Template warnings for ${item.template_key}:`, rendered.warnings);
     }
 
-    // Send via configured provider
+    // Send via configured provider, with Plunk fallback
     let providerMessageId: string;
-    const provider = smtpSettings.provider_name;
+    let actualProvider: string;
+    const primaryProvider = smtpSettings.provider_name;
+    const plunkApiKey = Deno.env.get('PLUNK_API_KEY');
 
-    if (provider === 'resend') {
-      providerMessageId = await sendViaResend(smtpSettings.api_key, template, item, rendered, BASE_URL);
-    } else if (provider === 'sendgrid') {
-      providerMessageId = await sendViaSendGrid(smtpSettings.api_key, template, item, rendered, BASE_URL);
-    } else if (provider === 'custom_smtp') {
-      providerMessageId = await sendViaCustomSMTP(smtpSettings, template, item, rendered);
-    } else {
-      throw new Error(`Unsupported provider: ${provider}`);
+    try {
+      if (primaryProvider === 'resend') {
+        providerMessageId = await sendViaResend(smtpSettings.api_key, template, item, rendered, BASE_URL);
+        actualProvider = 'resend';
+      } else if (primaryProvider === 'sendgrid') {
+        providerMessageId = await sendViaSendGrid(smtpSettings.api_key, template, item, rendered, BASE_URL);
+        actualProvider = 'sendgrid';
+      } else if (primaryProvider === 'plunk') {
+        providerMessageId = await sendViaPlunk(smtpSettings.api_key, template, item, rendered, BASE_URL);
+        actualProvider = 'plunk';
+      } else if (primaryProvider === 'custom_smtp') {
+        providerMessageId = await sendViaCustomSMTP(smtpSettings, template, item, rendered);
+        actualProvider = 'custom_smtp';
+      } else {
+        throw new Error(`Unsupported provider: ${primaryProvider}`);
+      }
+    } catch (primaryError: any) {
+      // If primary is not Plunk and Plunk fallback is configured, try it
+      if (primaryProvider !== 'plunk' && plunkApiKey && shouldFallback(primaryError)) {
+        console.warn(`Primary provider ${primaryProvider} failed (${primaryError.message}), falling back to Plunk [queue_id:${item.id}]`);
+        try {
+          providerMessageId = await sendViaPlunk(plunkApiKey, template, item, rendered, BASE_URL);
+          actualProvider = 'plunk';
+          // Log the fallback event for monitoring
+          await supabase.from('email_logs').insert({
+            queue_id: item.id,
+            template_key: item.template_key,
+            category: template.category,
+            recipient_email: item.to_email,
+            recipient_user_id: item.recipient_user_id || null,
+            provider: primaryProvider,
+            status: 'fallback_triggered',
+            subject: rendered.subject,
+            body_preview: `Primary ${primaryProvider} failed: ${primaryError.message}. Fell back to Plunk.`,
+            created_at: new Date().toISOString(),
+          });
+        } catch (fallbackError: any) {
+          // Both providers failed — throw combined error to trigger retry/backoff
+          throw new Error(`Primary ${primaryProvider}: ${primaryError.message} | Fallback Plunk: ${fallbackError.message}`);
+        }
+      } else {
+        // No fallback configured or non-fallback-worthy error — rethrow
+        throw primaryError;
+      }
     }
 
     // Update queue
@@ -306,7 +344,7 @@ async function processSingle(item: any, smtpSettings: any) {
       recipient_email: item.to_email,
       recipient_user_id: item.recipient_user_id || null,
       provider_message_id: providerMessageId,
-      provider: 'resend',
+      provider: actualProvider,
       status: 'sent',
       subject: rendered.subject,
       body_preview: rendered.text.substring(0, 200),
@@ -467,7 +505,51 @@ function getNextQuietHoursEnd(end: string, timezone: string): string {
   return new Date(nextEnd.getTime() - offset).toISOString();
 }
 
+// Determine whether a primary provider error should trigger Plunk fallback.
+// Fallback on: 5xx server errors, 429 rate limits, timeouts, network errors, auth failures.
+// Do NOT fallback on: 400/422 (bad request / invalid recipient — would fail on Plunk too).
+function shouldFallback(error: any): boolean {
+  const msg = String(error.message || '').toLowerCase();
+  if (msg.includes('429')) return true;
+  if (msg.includes('timeout')) return true;
+  if (msg.includes('econnrefused') || msg.includes('econnreset') || msg.includes('enotfound')) return true;
+  if (msg.includes('401') || msg.includes('unauthorized') || msg.includes('forbidden')) return true;
+  if (msg.includes('502') || msg.includes('503') || msg.includes('504')) return true;
+  if (/error\s+5\d\d/.test(msg)) return true;
+  return false;
+}
+
 // Provider-specific send functions
+async function sendViaPlunk(
+  apiKey: string,
+  template: any,
+  item: any,
+  rendered: RenderedEmail,
+  baseUrl: string
+): Promise<string> {
+  const res = await fetch('https://next-api.useplunk.com/v1/send', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      to: item.to_email,
+      from: { email: template.from_email, name: template.from_name },
+      subject: rendered.subject,
+      body: rendered.html,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Plunk API error ${res.status}: ${err}`);
+  }
+
+  const data = await res.json();
+  return data.id || `plunk-${Date.now()}-${item.id}`;
+}
+
 async function sendViaResend(
   apiKey: string,
   template: any,

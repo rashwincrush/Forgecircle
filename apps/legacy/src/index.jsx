@@ -2,7 +2,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
-import { MobileNavProvider } from "./components/Layout/MobileNavContext";
 import { lockdownConsoleInProduction } from "./utils/logger";
 import { initSentry, SentryErrorBoundary, withProfiler } from "./utils/sentry";
 import { Analytics } from "@vercel/analytics/react";
@@ -59,9 +58,7 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <SentryErrorBoundary fallback={<div>Error loading application. Please refresh.</div>}>
-      <MobileNavProvider>
-        <SentryApp />
-      </MobileNavProvider>
+      <SentryApp />
     </SentryErrorBoundary>
     <Analytics />
     <SpeedInsights />
