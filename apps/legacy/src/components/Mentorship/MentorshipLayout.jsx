@@ -16,10 +16,10 @@ export default function MentorshipLayout() {
   const isAdmin = computedRole === 'admin' || computedRole === 'super_admin';
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="space-y-4">
       {/* Header */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 py-6 space-y-3">
+        <div className="px-4 py-6 space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold text-slate-900">
@@ -51,7 +51,7 @@ export default function MentorshipLayout() {
       <MentorshipTabs />
 
       {/* Hub Content */}
-      <div className="max-w-5xl mx-auto px-4 py-6">
+      <div className="py-6">
         <ErrorBoundary>
           <MentorshipHub />
         </ErrorBoundary>

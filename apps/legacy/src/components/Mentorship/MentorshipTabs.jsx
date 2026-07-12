@@ -4,9 +4,19 @@ import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext.j
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
 import clsx from 'clsx';
 import MobileTabSheet from '../common/MobileTabSheet';
+import {
+  MagnifyingGlassIcon,
+  UserGroupIcon,
+  EnvelopeIcon,
+  CalendarDaysIcon,
+  Cog6ToothIcon,
+} from '@heroicons/react/24/outline';
 
 /**
  * Role-aware tab navigation for mentorship module.
+ * FC-UI-06: Consolidated from 8 tabs to 5 with Heroicons.
+ *
+ * Tabs: Find Mentors | My Mentorship | Requests | Sessions | Settings
  * Uses query params (?tab=...) instead of separate routes.
  * Shows different tabs based on role: mentee-only, mentor-only, or dual-role.
  */
@@ -28,36 +38,31 @@ export default function MentorshipTabs() {
     // Mentee-only tabs (student or alumni without an approved mentor profile)
     if (isMenteeApproved && !hasMentorProfile) {
       allTabs.push(
-        { key: 'find', label: 'Find Mentors', icon: '🔍' },
-        { key: 'mentee', label: 'My Mentors', icon: '👥' },
-        { key: 'requests', label: 'My Requests', icon: '📨', sub: 'sent' },
-        { key: 'plans', label: 'Plans', icon: '📋' },
-        { key: 'appointments', label: 'Appointments', icon: '📅' },
-        { key: 'programs', label: 'Programs', icon: '🎯' },
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
+        { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
+        { key: 'mentee', label: 'My Mentors', icon: UserGroupIcon },
+        { key: 'requests', label: 'Requests', icon: EnvelopeIcon, sub: 'sent' },
+        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
+        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
       );
     }
 
     // Approved mentor (active status) — may be pure mentor or dual-role
     else if (hasMentorProfile && roleContext.mentorStatus === 'approved') {
-      // Core mentor tabs always visible for approved mentors
       const mentorTabs = [
-        { key: 'mentor', label: 'My Mentees', icon: '🎓' },
-        { key: 'requests', label: 'Requests', icon: '📨', sub: 'received' },
-        { key: 'plans', label: 'Plans', icon: '📋' },
-        { key: 'appointments', label: 'Appointments', icon: '📅' },
-        { key: 'programs', label: 'Programs', icon: '🎯' },
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
+        { key: 'mentor', label: 'My Mentees', icon: UserGroupIcon },
+        { key: 'requests', label: 'Requests', icon: EnvelopeIcon, sub: 'received' },
+        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
+        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
       ];
 
       // Dual-role: also show mentee tabs
       if (isMenteeApproved) {
         allTabs.push(
-          { key: 'find', label: 'Find Mentors', icon: '🔍' },
-          { key: 'mentee', label: 'My Mentors', icon: '👥' }
+          { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
+          { key: 'mentee', label: 'My Mentors', icon: UserGroupIcon }
         );
         // Remove forced 'received' sub for dual-role so panel can default appropriately
-        mentorTabs[1] = { key: 'requests', label: 'Requests', icon: '📨' };
+        mentorTabs[1] = { key: 'requests', label: 'Requests', icon: EnvelopeIcon };
       }
 
       allTabs.push(...mentorTabs);
@@ -66,17 +71,17 @@ export default function MentorshipTabs() {
     // Pending or rejected mentor applicant — settings/status only
     else if (hasMentorProfile) {
       allTabs.push(
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' },
-        { key: 'programs', label: 'Programs', icon: '🎯' }
+        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' },
+        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon }
       );
     }
 
     // Fallback: basic tabs for unapproved or edge-case users
     else {
       allTabs.push(
-        { key: 'find', label: 'Find Mentors', icon: '🔍' },
-        { key: 'programs', label: 'Programs', icon: '🎯' },
-        { key: 'settings', label: 'Settings', icon: '⚙️', mode: 'mentor' }
+        { key: 'find', label: 'Find Mentors', icon: MagnifyingGlassIcon },
+        { key: 'sessions', label: 'Sessions', icon: CalendarDaysIcon },
+        { key: 'settings', label: 'Settings', icon: Cog6ToothIcon, mode: 'mentor' }
       );
     }
 
@@ -165,7 +170,7 @@ export default function MentorshipTabs() {
             tabs={tabs.map((tab) => ({
               key: tab.key,
               label: tab.label,
-              icon: <span className="text-lg">{tab.icon}</span>,
+              icon: <tab.icon className="w-5 h-5" />,
             }))}
           />
         </div>
@@ -180,6 +185,7 @@ export default function MentorshipTabs() {
           >
             {tabs.map((tab, index) => {
               const isActive = activeTab === tab.key;
+              const Icon = tab.icon;
 
               return (
                 <button
@@ -195,12 +201,12 @@ export default function MentorshipTabs() {
                     'focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2',
                     'min-h-[44px] sm:min-h-[36px]',
                     isActive
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-ocean-600 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
                   )}
                   aria-current={isActive ? 'page' : undefined}
                 >
-                  <span aria-hidden="true">{tab.icon}</span>
+                  <Icon className="w-4 h-4" />
                   <span>{tab.label}</span>
                 </button>
               );

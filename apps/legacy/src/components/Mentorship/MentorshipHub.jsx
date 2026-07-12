@@ -6,15 +6,13 @@ import { useFeatureFlags } from '../../hooks/usePayments.js';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
 import { FeatureUnavailable } from '../common/FeatureUnavailable';
 
-// Panel imports (to be created)
+// Panel imports
 import FindMentorsPanel from './panels/FindMentorsPanel';
 import MyMentorsPanel from './panels/MyMentorsPanel';
 import MyMenteesPanel from './panels/MyMenteesPanel';
 import RequestsPanel from './panels/RequestsPanel';
 import MentorshipSettingsPanel from './panels/MentorshipSettingsPanel';
-import MentorshipPlansPanel from './panels/MentorshipPlansPanel';
-import MentorshipAppointmentsPanel from './panels/MentorshipAppointmentsPanel';
-import MentorshipProgramsPanel from './panels/MentorshipProgramsPanel';
+import SessionsPanel from './panels/SessionsPanel';
 
 /**
  * Central hub for the Mentorship module.
@@ -146,26 +144,26 @@ export default function MentorshipHub() {
 
     // Dual role: both mentee-approved AND has mentor profile
     if (syncIsMenteeApproved && syncHasMentorProfile && syncMentorStatus === 'approved') {
-      return ['find', 'mentee', 'mentor', 'requests', 'plans', 'appointments', 'programs', 'settings'];
+      return ['find', 'mentee', 'mentor', 'requests', 'sessions', 'settings'];
     }
 
     // Mentor-only (approved)
     if (syncHasMentorProfile && !syncIsMenteeApproved && syncMentorStatus === 'approved') {
-      return ['mentor', 'requests', 'plans', 'appointments', 'programs', 'settings'];
+      return ['mentor', 'requests', 'sessions', 'settings'];
     }
 
     // Pending/rejected mentor applicant
     if (syncHasMentorProfile && syncMentorStatus && syncMentorStatus !== 'approved') {
-      return ['settings', 'programs'];
+      return ['settings', 'sessions'];
     }
 
     // Mentee-only (student or alumni mentee)
     if (syncIsMenteeApproved && !syncHasMentorProfile) {
-      return ['find', 'mentee', 'requests', 'plans', 'appointments', 'programs', 'settings'];
+      return ['find', 'mentee', 'requests', 'sessions', 'settings'];
     }
 
     // Fallback: anyone approved for mentorship can browse and use settings
-    return ['find', 'programs', 'settings'];
+    return ['find', 'sessions', 'settings'];
   }, [roleContext, profile]);
 
   const activeTab = tabParam || defaultTab;
@@ -175,7 +173,17 @@ export default function MentorshipHub() {
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled'); // entitlement-aware
 
   // Redirect unauthorized tabs to the default allowed tab
+  // Also redirect legacy tab names (plans, appointments, programs) to consolidated 'sessions'
   useEffect(() => {
+    const LEGACY_TAB_MAP = { plans: 'sessions', appointments: 'sessions', programs: 'sessions' };
+    if (tabParam && LEGACY_TAB_MAP[tabParam]) {
+      const next = new URLSearchParams(searchParams);
+      next.set('tab', 'sessions');
+      // Preserve the old tab as sessionsSub for deep-linking
+      next.set('sessionsSub', tabParam === 'appointments' ? 'appointments' : tabParam === 'plans' ? 'plans' : 'programs');
+      setSearchParams(next, { replace: true });
+      return;
+    }
     if (tabParam && !allowedTabs.includes(tabParam)) {
       const next = new URLSearchParams(searchParams);
       next.set('tab', defaultTab);
@@ -214,14 +222,8 @@ export default function MentorshipHub() {
           />
         );
 
-      case 'plans':
-        return <MentorshipPlansPanel />;
-
-      case 'appointments':
-        return <MentorshipAppointmentsPanel />;
-
-      case 'programs':
-        return <MentorshipProgramsPanel />;
+      case 'sessions':
+        return <SessionsPanel />;
 
       case 'settings':
         // If mode is explicitly set in URL, use it. Otherwise show the default
