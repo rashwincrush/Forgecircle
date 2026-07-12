@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
@@ -14,6 +14,7 @@ import { hasApplied as hasAppliedHelper } from '../../utils/jobApplications';
 import ImageWithFallback from '../common/ImageWithFallback';
 import FitScoreCard from './FitScoreCard';
 import AIErrorBoundary from '../common/AIErrorBoundary';
+import { UsersIcon, ClipboardDocumentListIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
 export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner, isAdmin }) {
   const { user, userRole, isBlocked } = useAuth();
@@ -23,6 +24,17 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
   const employerId = job?.posted_by || job?.user_id || job?.created_by;
   const [applyOpen, setApplyOpen] = useState(false);
   const [applied, setApplied] = useState(false);
+
+  // ─── Tab navigation (employer workspace) ───
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'overview';
+  const setTab = useCallback((tab) => {
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'overview') next.delete('tab');
+    else next.set('tab', tab);
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const coalescedDeadline = job?.deadline || job?.application_deadline || null;
   const applyState = computeJobApplyState(job);
   const { canApplyInApp, isClosed, disabledReason } = applyState;
@@ -227,7 +239,131 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
         )}
       </div>
 
-      {/* Layout: description + overview */}
+      {/* ─── Employer Workspace Tabs ─── */}
+      {isEmployerOwner && !isAlumniShared && (
+        <div className="mb-6 border-b border-gray-200" role="tablist" aria-label="Job workspace">
+          <nav className="flex gap-1 -mb-px overflow-x-auto" aria-label="Job tabs">
+            <button
+              role="tab"
+              aria-selected={activeTab === 'overview'}
+              onClick={() => setTab('overview')}
+              className={`whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 ${
+                activeTab === 'overview'
+                  ? 'border-ocean-500 text-ocean-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <DocumentTextIcon className="w-4 h-4" /> Overview
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'applicants'}
+              onClick={() => setTab('applicants')}
+              className={`whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 ${
+                activeTab === 'applicants'
+                  ? 'border-ocean-500 text-ocean-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <UsersIcon className="w-4 h-4" /> Applicants
+              {(() => { const c = getApplicantsCount(job); return c !== null && c > 0 ? (
+                <span className="px-1.5 py-0.5 text-xs bg-ocean-100 text-ocean-700 rounded-full">{c}</span>
+              ) : null; })()}
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'manage'}
+              onClick={() => setTab('manage')}
+              className={`whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 ${
+                activeTab === 'manage'
+                  ? 'border-ocean-500 text-ocean-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <ClipboardDocumentListIcon className="w-4 h-4" /> Manage
+            </button>
+          </nav>
+        </div>
+      )}
+
+      {/* ─── Applicants Tab (employer only) ─── */}
+      {isEmployerOwner && !isAlumniShared && activeTab === 'applicants' ? (
+        <div className="bg-white rounded-2xl shadow-sm border p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">Applicants for this job</h2>
+              <p className="text-sm text-gray-600 mt-1">Review and manage candidates who applied to this posting.</p>
+            </div>
+          </div>
+          {(() => { const c = getApplicantsCount(job); return c !== null && c > 0 ? (
+            <div className="space-y-4">
+              <div className="bg-ocean-50 border border-ocean-200 rounded-lg p-4">
+                <p className="text-sm text-ocean-800">
+                  <strong>{c}</strong> applicant{c !== 1 ? 's' : ''} for <strong>{job.title}</strong>
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to={`/jobs/${job.id}/manage`}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-semibold hover:bg-ocean-700 transition-colors"
+                >
+                  <UsersIcon className="w-4 h-4" /> Manage applicants
+                </Link>
+                <Link
+                  to="/jobs/applicants"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
+                >
+                  <ClipboardDocumentListIcon className="w-4 h-4" /> Cross-job pipeline
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <UsersIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+              <p className="text-gray-500 font-medium">No applicants yet</p>
+              <p className="text-gray-400 text-sm mt-1">Applicants will appear here once candidates apply.</p>
+              <Link
+                to={`/jobs/${job.id}/manage`}
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
+              >
+                Open applicant manager
+              </Link>
+            </div>
+          ); })()}
+        </div>
+      ) : isEmployerOwner && !isAlumniShared && activeTab === 'manage' ? (
+        /* ─── Manage Tab (employer only) ─── */
+        <div className="bg-white rounded-2xl shadow-sm border p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Manage this job</h2>
+          <div className="flex flex-col gap-3 max-w-md">
+            <Link
+              to={`/jobs/${job.id}/edit`}
+              className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <DocumentTextIcon className="w-5 h-5 text-amber-500" /> Edit job details
+            </Link>
+            <Link
+              to={`/jobs/${job.id}/manage`}
+              className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <UsersIcon className="w-5 h-5 text-ocean-500" /> Manage applicants
+            </Link>
+            <Link
+              to="/jobs/applicants"
+              className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <ClipboardDocumentListIcon className="w-5 h-5 text-indigo-500" /> Cross-job candidate pipeline
+            </Link>
+            <Link
+              to="/jobs/manage"
+              className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              <DocumentTextIcon className="w-5 h-5 text-gray-500" /> All my postings
+            </Link>
+          </div>
+        </div>
+      ) : (
+      /* ─── Overview Tab (default — all roles) ─── */
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Summary/Description */}
@@ -428,6 +564,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
           </aside>
         )}
       </div>
+      )} {/* end Overview tab conditional */}
     </div>
   );
 }

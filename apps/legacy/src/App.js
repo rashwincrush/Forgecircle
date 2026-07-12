@@ -216,6 +216,18 @@ const EventEditRedirect = () => {
   return <Navigate to={`/events/${id}/edit`} replace />;
 };
 
+// FC-UI-09: Consolidate job edit path — /jobs/edit/:id → /jobs/:id/edit
+const JobEditRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/jobs/${id}/edit`} replace />;
+};
+
+// FC-UI-09: Consolidate job applications path — /jobs/:id/applications → /jobs/:jobId/manage
+const JobApplicationsRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/jobs/${id}/manage`} replace />;
+};
+
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
  * - While auth/flags are loading: show a loading spinner (don't redirect yet)
@@ -443,10 +455,11 @@ function AppContent() {
                 <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobDetails /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Support canonical edit route used by details components */}
                 <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
-                {/* Backward-compat legacy edit route */}
-                <Route path="/jobs/edit/:id" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* FC-UI-09: Consolidate edit path — /jobs/edit/:id → /jobs/:id/edit */}
+                <Route path="/jobs/edit/:id" element={<JobEditRedirect />} />
                 <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/:id/applications" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* FC-UI-09: Consolidate manage routes — /jobs/:id/applications → /jobs/:jobId/manage */}
+                <Route path="/jobs/:id/applications" element={<JobApplicationsRedirect />} />
                 <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobPortalErrorBoundary><JobApplicationStatus /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route
                   path="/jobs/:jobId/applicants/:id"

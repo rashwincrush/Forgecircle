@@ -268,7 +268,7 @@ const JobDetails = () => {
 
   if (loading) {
     return (
-      <div className="bg-gray-100 min-h-screen flex items-center justify-center py-12">
+      <div className="bg-gray-100 flex items-center justify-center py-12">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-ocean-500 mx-auto mb-4"></div>
           <h2 className="text-xl font-semibold text-gray-700">Loading job details...</h2>
@@ -279,7 +279,7 @@ const JobDetails = () => {
 
   if (error || !job) {
     return (
-      <div className="bg-gray-100 min-h-screen flex items-center justify-center py-12">
+      <div className="bg-gray-100 flex items-center justify-center py-12">
         <div className="text-center max-w-md mx-auto glass-card p-8 rounded-lg shadow-lg">
           <ExclamationTriangleIcon className="h-16 w-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Error Loading Job</h2>
