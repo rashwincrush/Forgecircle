@@ -12,12 +12,14 @@
  * block the underlying route.
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
+import { supabase } from '../utils/supabase';
+import logger from '../utils/logger';
 
 /**
  * Decide whether a single nav item should render for the current user.
@@ -53,8 +55,14 @@ export function filterNavItem(item, ctx) {
   const canBypassPlanTier = ctx.isAdminLike || (item.placementOnly && ctx.isPlacementStaff);
   if (requiredPlans && !canBypassPlanTier && !requiredPlans.includes(ctx.plan)) return false;
 
-  // Feature flag (fail-closed: missing flag = hidden)
-  if (item.flag && !ctx.featureFlags?.[item.flag]) return false;
+  // Phase 6: Unified feature access check (async result, fallback to merged flags while loading)
+  if (item.flag) {
+    if (ctx.featureAccess && item.flag in ctx.featureAccess) {
+      if (!ctx.featureAccess[item.flag]) return false;
+    } else if (!ctx.featureFlags?.[item.flag]) {
+      return false;
+    }
+  }
 
   // Admin-only / super-admin-only
   if (item.adminOnly) {
@@ -178,9 +186,60 @@ export function useSidebarNavigation() {
     [featureFlags, entitledFeatures]
   );
 
+  // Phase 6: Pre-fetch unified access decisions for all flagged nav items
+  const [featureAccess, setFeatureAccess] = useState({});
+  const [featureAccessLoading, setFeatureAccessLoading] = useState(false);
+
+  const allFlags = useMemo(() => {
+    const flags = new Set();
+    NAV_GROUPS.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.flag) flags.add(item.flag);
+      });
+    });
+    return Array.from(flags);
+  }, []);
+
+  useEffect(() => {
+    if (!profile?.id || allFlags.length === 0) {
+      setFeatureAccess({});
+      return;
+    }
+    let cancelled = false;
+    async function fetchAccess() {
+      setFeatureAccessLoading(true);
+      try {
+        const results = await Promise.all(
+          allFlags.map(async (flag) => {
+            try {
+              const { data, error } = await supabase.rpc('can_access_feature', {
+                p_feature_key: flag,
+                p_action: 'view',
+              });
+              if (error) return [flag, null];
+              return [flag, data === true];
+            } catch (err) {
+              logger.warn('Sidebar feature access check failed:', flag, err);
+              return [flag, null];
+            }
+          })
+        );
+        if (cancelled) return;
+        const map = Object.fromEntries(results.filter(([, value]) => value !== null));
+        setFeatureAccess(map);
+      } finally {
+        if (!cancelled) setFeatureAccessLoading(false);
+      }
+    }
+    fetchAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.id, allFlags]);
+
   const ctx = useMemo(
-    () => ({ role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags: mergedFlags, hasPermission }),
-    [role, isAdmin, isAdminLike, isPlacementStaff, plan, mergedFlags, hasPermission]
+    () => ({ role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
+    [role, isAdmin, isAdminLike, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
   );
 
   const visibleGroups = useMemo(() => filterNavGroups(NAV_GROUPS, ctx), [ctx]);
@@ -205,7 +264,7 @@ export function useSidebarNavigation() {
     return 'User';
   }, [role]);
 
-  return { visibleGroups, activeGroupId, isActive, roleLabel, role };
+  return { visibleGroups, activeGroupId, isActive, roleLabel, role, featureAccessLoading };
 }
 
 /**

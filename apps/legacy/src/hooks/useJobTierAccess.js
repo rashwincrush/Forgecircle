@@ -15,6 +15,7 @@
 
 import { useMemo } from 'react';
 import { useFeatureFlagChecker } from './useFeatureFlag';
+import { useCanAccessFeature } from './useFeatureAccess';
 import { useAuth } from '../contexts/AuthContext';
 
 const TIER_ORDER = { starter: 0, plus: 1, enterprise: 2 };
@@ -27,34 +28,56 @@ export function useJobTierAccess() {
   const isEnabled = useFeatureFlagChecker();
   const { profile } = useAuth();
 
+  // Phase 6: per-feature unified access checks (fallback to legacy if RPC errors)
+  const { isEnabled: jobsEnabled } = useCanAccessFeature('jobs_enabled');
+  const { isEnabled: applicationsEnabled } = useCanAccessFeature('job_applications_enabled');
+  const { isEnabled: alertsEnabled } = useCanAccessFeature('job_alerts_enabled');
+  const { isEnabled: priorityAlertsEnabled } = useCanAccessFeature('priority_job_alerts_enabled');
+  const { isEnabled: offerLettersEnabled } = useCanAccessFeature('offer_letters_enabled');
+  const { isEnabled: alumniLeadsEnabled } = useCanAccessFeature('alumni_job_leads_enabled');
+  const { isEnabled: employerJobsEnabled } = useCanAccessFeature('employer_jobs_enabled');
+  const { isEnabled: aiAssistantEnabled } = useCanAccessFeature('ai_features_enabled');
+
   const userTier = profile?.plan || profile?.tier || 'starter';
   const userTierValue = tierValue(userTier);
 
   return useMemo(() => ({
-    // Flags (entitlement-aware via useFeatureFlagChecker)
-    jobsEnabled: isEnabled('jobs_enabled'),
-    jobApplicationsEnabled: isEnabled('job_applications_enabled'),
-    jobAlertsEnabled: isEnabled('job_alerts_enabled'),
-    priorityJobAlertsEnabled: isEnabled('priority_job_alerts_enabled'),
-    offerLettersEnabled: isEnabled('offer_letters_enabled'),
-    alumniJobLeadsEnabled: isEnabled('alumni_job_leads_enabled'),
-    employerJobsEnabled: isEnabled('employer_jobs_enabled'),
-    aiJobAssistantEnabled: isEnabled('ai_features_enabled'),
+    // Phase 6: flags gated by unified can_access_feature() (legacy fallback preserved)
+    jobsEnabled: jobsEnabled && isEnabled('jobs_enabled'),
+    jobApplicationsEnabled: applicationsEnabled && isEnabled('job_applications_enabled'),
+    jobAlertsEnabled: alertsEnabled && isEnabled('job_alerts_enabled'),
+    priorityJobAlertsEnabled: priorityAlertsEnabled && isEnabled('priority_job_alerts_enabled'),
+    offerLettersEnabled: offerLettersEnabled && isEnabled('offer_letters_enabled'),
+    alumniJobLeadsEnabled: alumniLeadsEnabled && isEnabled('alumni_job_leads_enabled'),
+    employerJobsEnabled: employerJobsEnabled && isEnabled('employer_jobs_enabled'),
+    aiJobAssistantEnabled: aiAssistantEnabled && isEnabled('ai_features_enabled'),
 
     // Tier checks — tier gating removed 2026-07-08. All features available to all users.
     // Feature flags remain the single source of truth for enabling/disabling.
     canBrowseJobs: true,
     canApplyToJobs: true,
     canBookmarkJobs: true,
-    canUseJobAlerts: isEnabled('job_alerts_enabled'),
-    canUsePriorityAlerts: isEnabled('priority_job_alerts_enabled'),
-    canUseOfferLetters: isEnabled('offer_letters_enabled'),
-    canPostAlumniJobLead: isEnabled('alumni_job_leads_enabled'),
-    canPostEmployerJob: isEnabled('employer_jobs_enabled'),
-    canUseAiJobAssistant: isEnabled('ai_features_enabled'),
+    canUseJobAlerts: alertsEnabled && isEnabled('job_alerts_enabled'),
+    canUsePriorityAlerts: priorityAlertsEnabled && isEnabled('priority_job_alerts_enabled'),
+    canUseOfferLetters: offerLettersEnabled && isEnabled('offer_letters_enabled'),
+    canPostAlumniJobLead: alumniLeadsEnabled && isEnabled('alumni_job_leads_enabled'),
+    canPostEmployerJob: employerJobsEnabled && isEnabled('employer_jobs_enabled'),
+    canUseAiJobAssistant: aiAssistantEnabled && isEnabled('ai_features_enabled'),
 
     // Helpers
     userTier,
     userTierValue,
-  }), [isEnabled, userTier, userTierValue]);
+  }), [
+    isEnabled,
+    jobsEnabled,
+    applicationsEnabled,
+    alertsEnabled,
+    priorityAlertsEnabled,
+    offerLettersEnabled,
+    alumniLeadsEnabled,
+    employerJobsEnabled,
+    aiAssistantEnabled,
+    userTier,
+    userTierValue,
+  ]);
 }

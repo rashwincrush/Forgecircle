@@ -17,6 +17,7 @@ These migrations are validated and may run against a fresh local database.
 | 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
 | 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
 | 7 | `20260713_000002_fc_p4_unified_feature_access.sql` | Unified Feature Access — can_access_feature(feature_key, action) RPC + feature_access_audit log |
+| 8 | `20260713_000003_fc_p6_can_access_feature_fallback.sql` | Phase 6 Runtime Enforcement — safe fallback when no role permissions exist |
 
 ## Phase 0.5 Safety Notes
 
@@ -105,7 +106,7 @@ These files are present in the directory for review and diffing, but they are **
 
 ## Local Reset / Fresh Database
 
-A local reset should use **only** the validated migrations (currently 7: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, Phase 2 package entitlements, Phase 3 tenant customizations, and Phase 4 unified feature access). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
+A local reset should use **only** the validated migrations (currently 8: baseline, export hardening, GDPR/DPDP, Phase 0.5 tenant RLS, Phase 2 package entitlements, Phase 3 tenant customizations, Phase 4 unified feature access, and Phase 6 can_access_feature fallback). Do not replay the legacy archive without a documented review. If the proposed migrations are present in the directory, `supabase db reset` will attempt to run them; either move them aside for a pure validated reset or explicitly approve them for staging first.
 
 ```bash
 # Verify all files in the directory (proposed files will be visible)

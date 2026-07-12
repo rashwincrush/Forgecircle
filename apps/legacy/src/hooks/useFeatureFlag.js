@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
+import { useCanAccessFeature } from './useFeatureAccess';
 import logger from '../utils/logger';
 
 /**
@@ -24,6 +25,7 @@ export function useFeatureFlag(flagName) {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
   const { profile } = useAuth();
+  const { isEnabled: accessEnabled, isLoading: accessLoading } = useCanAccessFeature(flagName);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -35,18 +37,24 @@ export function useFeatureFlag(flagName) {
   const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
   const requiredTiers = TIER_GATES[flagName];
-  const isLoading = flagsLoading || entLoading;
+  const isLoading = flagsLoading || entLoading || accessLoading;
   const error = flagsError || entError;
 
   return useMemo(() => {
     if (!hydrated || isLoading || error) return false;
     if (!flagName) return false;
 
+    // Phase 6: Unified feature access enforcement.
+    // can_access_feature() checks global flag + entitlement + role permission.
+    // We use its result when available, but still respect legacy tier gates for
+    // backward compat until tier gates are fully migrated to role permissions.
+    if (!accessLoading && accessEnabled === false) {
+      return false;
+    }
+
     // Phase 3: Entitlement resolution (entitlements win over global flags)
-    // If the flag is in entitledFeatures, use that value (true or false).
     if (entitledFeatures && flagName in entitledFeatures) {
       if (entitledFeatures[flagName] !== true) return false;
-      // Entitlement says yes — still respect tier gates for non-admins
       if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
         logger.metric('feature_flag_tier_denied', 1, {
           flag: flagName,
@@ -58,12 +66,11 @@ export function useFeatureFlag(flagName) {
       return true;
     }
 
-    // Fall back to global feature flags (backward compat for flags not in package system)
+    // Fall back to global feature flags
     if (featureFlags?.[flagName] !== true) return false;
 
     // Tier enforcement (admins bypass)
     if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-      // Telemetry: log tier-gate denial for product analytics
       logger.metric('feature_flag_tier_denied', 1, {
         flag: flagName,
         user_plan: plan,
@@ -73,7 +80,19 @@ export function useFeatureFlag(flagName) {
     }
 
     return true;
-  }, [hydrated, isLoading, error, flagName, featureFlags, entitledFeatures, requiredTiers, isAdminLike, plan]);
+  }, [
+    hydrated,
+    isLoading,
+    error,
+    flagName,
+    featureFlags,
+    entitledFeatures,
+    requiredTiers,
+    isAdminLike,
+    plan,
+    accessLoading,
+    accessEnabled,
+  ]);
 }
 
 /**

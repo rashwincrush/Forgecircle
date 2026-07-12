@@ -10,6 +10,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { useFeatureFlag, useFeatureFlagChecker, TIER_GATES } from '../useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from '../usePayments';
 import { useAuth } from '../../contexts/AuthContext';
+import { useCanAccessFeature } from '../useFeatureAccess';
 
 jest.mock('../usePayments', () => ({
   useFeatureFlags: jest.fn(),
@@ -20,11 +21,17 @@ jest.mock('../../contexts/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock('../useFeatureAccess', () => ({
+  useCanAccessFeature: jest.fn(),
+}));
+
 describe('useFeatureFlag', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Default: no entitlements (fall back to global flags — backward compat)
     useEntitledFeatures.mockReturnValue({ data: {}, isLoading: false, error: null });
+    // Phase 6: default access check returns true so legacy tests still pass
+    useCanAccessFeature.mockReturnValue({ isEnabled: true, isLoading: false, error: null, rpcResult: true, legacyEnabled: true });
   });
 
   // ─── Core safety tests ───
