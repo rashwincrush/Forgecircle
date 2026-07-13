@@ -12,7 +12,7 @@
 --
 --   CI gate: fail the build if any row has status = 'FAIL'.
 --
--- LAST UPDATED: 2026-07-13
+-- LAST UPDATED: 2026-07-14
 -- =============================================================================
 
 WITH checks AS (
@@ -109,16 +109,34 @@ WITH checks AS (
 
   UNION ALL
 
-  -- 6. anon_security_definer: SECURITY DEFINER functions executable by anon
+  -- 6a. anon_executable_sd: SECURITY DEFINER functions executable by anon
   --    anon = unauthenticated role. These functions run with owner privileges.
   SELECT
-    'anon_security_definer' AS check_name,
+    'anon_executable_sd' AS check_name,
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname IN ('public', 'graphql_public', 'graphql')
     AND p.prosecdef = true
+    AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
+
+  UNION ALL
+
+  -- 6b. anon_executable_non_sd: non-SECURITY DEFINER functions executable by anon
+  --    These run as the caller (anon). If underlying tables/views have anon
+  --    grants, they expose data. Triggers excluded (not directly callable).
+  --    Root cause (P22): check #6 only covered SD functions, leaving 160 non-SD
+  --    functions anon-executable including drop_all_policies() and purge_old_logs().
+  SELECT
+    'anon_executable_non_sd' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.prosecdef = false
+    AND p.prokind = 'f'
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
 
   UNION ALL

@@ -137,16 +137,17 @@ Instead, use the source-of-truth verification script:
 - **CI Job:** `db-health-check` in `.github/workflows/ci.yml` (runs on main pushes)
 - **Manual:** Run via `execute_sql` MCP tool with the script contents, or via psql
 
-The script checks 8 invariants directly against `pg_catalog` / `information_schema`:
+The script checks 9 invariants directly against `pg_catalog` / `information_schema`:
 
 | Check | Expected | Source |
 |-------|----------|--------|
-| `auth_rls_initplan` | 0 | `pg_policies` regex for direct `auth.uid()` |
+| `auth_rls_initplan` | 0 | `pg_policies` regex for direct `auth.uid()`/`auth.email()`/`current_setting()` |
 | `multiple_permissive` | ≤69 | `pg_policies` GROUP BY |
 | `no_primary_key` | 0 | `pg_indexes` |
 | `unindexed_fk` | 0 | `pg_constraint` + `pg_index` (array_to_string) |
 | `duplicate_index` | 0 | `pg_index` GROUP BY |
-| `anon_security_definer` | 0 | `has_function_privilege('anon', ...)` |
+| `anon_executable_sd` | 0 | `has_function_privilege('anon', ...)` on SECURITY DEFINER functions |
+| `anon_executable_non_sd` | 0 | `has_function_privilege('anon', ...)` on non-SD functions (P22) |
 | `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
 | `for_all_missing_using` | 0 | `pg_policies` WHERE cmd='ALL' and qual IS NULL |
 
@@ -167,6 +168,20 @@ The script checks 8 invariants directly against `pg_catalog` / `information_sche
 **Prevention:** The `for_all_missing_using` check in `db_health_check.sql` now catches this pattern. Run the verification script after every migration that creates or modifies RLS policies.
 
 **Pattern lesson:** Broad batch fixes (22 tables at once) are efficient but prone to copy-paste gaps. When creating `FOR ALL` policies, always specify BOTH `USING` and `WITH CHECK` — even if they're identical expressions.
+
+### Non-SD Function Anon Exposure (P22 Incident RCA)
+
+**Root cause:** Check #6 (`anon_security_definer`) only filtered `prosecdef = true` (SECURITY DEFINER) functions. Non-SD functions — which run as the caller (anon) instead of the owner — were invisible to the check. 160 non-SD functions retained default `anon:EXECUTE` and `PUBLIC:EXECUTE` grants, including two catastrophic ones: `drop_all_policies(text)` and `purge_old_logs(integer)`.
+
+**Impact:** The health check reported `anon_security_definer: 0 PASS` while 160 functions were actually anon-callable. This is a **false-positive verification** — the check passed for the wrong reason because its scope didn't match the actual exposure surface.
+
+**Additional finding:** `REVOKE FROM PUBLIC` does NOT remove `anon` grants in Postgres. `PUBLIC` is a pseudo-role for all roles, but `anon` is a specific named role with its own grant. Always revoke from BOTH `anon` AND `PUBLIC`.
+
+**Fix (P22):** Revoke `anon, PUBLIC` EXECUTE on all 160 non-SD functions. `authenticated` and `service_role` retain access via their own direct grants (163/163 confirmed).
+
+**Prevention:** Check #6 split into `anon_executable_sd` (6a, SD functions) and `anon_executable_non_sd` (6b, non-SD functions). Both must be 0.
+
+**Pattern lesson:** When a check says PASS, ask: "PASS for what scope?" A check that covers 670 of 844 functions is not a complete check — it's a partial check with a misleading name. Always verify that the check's scope matches the full exposure surface, not just the subset you happened to fix.
 
 ### Local Verification Commands
 ```bash
