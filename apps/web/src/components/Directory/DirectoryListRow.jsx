@@ -38,6 +38,23 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
   const degreeLabel = profile.degree_program || null;
   const departmentLabel = profile.department || null;
 
+  // Skills: parse from array or JSON string, show 2-5 chips
+  const skills = useMemo(() => {
+    let raw = profile.skills;
+    if (Array.isArray(raw)) return raw.filter(Boolean).slice(0, 5);
+    if (typeof raw === 'string' && raw.trim()) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(Boolean).slice(0, 5);
+      } catch (_) {
+        return raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 5);
+      }
+    }
+    return [];
+  }, [profile.skills]);
+
+  const isMentor = Boolean(profile.is_mentor);
+
   const message = () => navigate(`/messages?peer=${profile.id}`);
   const viewProfile = () => navigate(`/directory/${profile.id}`);
 
@@ -70,6 +87,11 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
         <div className="flex items-center gap-1.5 mb-0.5">
           <h3 className="text-sm font-bold truncate" style={{ color: 'var(--fc-text-heading)' }} title={displayName}>
             {displayName}
+            {isMentor && (
+              <span className="ml-1.5 text-xs font-semibold" style={{ color: 'var(--fc-primary)' }}>
+                · Mentor
+              </span>
+            )}
           </h3>
           {profile.is_verified && (
             <CheckBadgeIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--fc-primary)' }} aria-label="Verified" title="Verified profile" />
@@ -96,6 +118,22 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
           {position && <PositionChip>{position}</PositionChip>}
           {company && <CompanyChip>{company}</CompanyChip>}
         </div>
+
+        {/* Skills chips */}
+        {skills.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {skills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded-full px-2.5 py-1 text-xs font-medium truncate"
+                style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }}
+                title={skill}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex items-center gap-2">

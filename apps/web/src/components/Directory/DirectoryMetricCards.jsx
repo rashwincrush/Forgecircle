@@ -7,12 +7,12 @@ import PropTypes from 'prop-types';
  * Soft border/shadow, large heading number, small uppercase label, sub-text.
  * No gradient backgrounds, no icons.
  */
-function DirectoryMetricCards({ peopleShown, connections, pending, cardFields, loading }) {
+function DirectoryMetricCards({ peopleShown, connections, mentorsAvailable, pending, loading }) {
   const cards = [
-    { key: 'people', label: 'People shown', value: peopleShown, sub: 'Matching filters' },
-    { key: 'connections', label: 'Connections', value: connections, sub: 'Can message' },
-    { key: 'pending', label: 'Pending', value: pending, sub: 'Requests waiting' },
-    { key: 'fields', label: 'Card fields', value: cardFields, sub: 'Degree, dept, role, company' },
+    { key: 'profiles', label: 'Visible profiles', value: peopleShown, sub: 'Matching filters' },
+    { key: 'connections', label: 'My connections', value: connections, sub: 'Can message' },
+    { key: 'mentors', label: 'Mentors available', value: mentorsAvailable, sub: 'Approved mentors' },
+    { key: 'pending', label: 'Pending requests', value: pending, sub: 'Requests waiting' },
   ];
 
   return (
@@ -68,16 +68,16 @@ function DirectoryMetricCards({ peopleShown, connections, pending, cardFields, l
 DirectoryMetricCards.propTypes = {
   peopleShown: PropTypes.number,
   connections: PropTypes.number,
+  mentorsAvailable: PropTypes.number,
   pending: PropTypes.number,
-  cardFields: PropTypes.number,
   loading: PropTypes.bool,
 };
 
 DirectoryMetricCards.defaultProps = {
   peopleShown: 0,
   connections: 0,
+  mentorsAvailable: 0,
   pending: 0,
-  cardFields: 4,
   loading: false,
 };
 

@@ -53,6 +53,7 @@ function DirectoryFilterPanel({
 
   const hasActiveFilters =
     filters.mentorsOnly ||
+    filters.connectionState ||
     (filters.batchYears && filters.batchYears.length > 0) ||
     (filters.locations && filters.locations.length > 0) ||
     (filters.departments && filters.departments.length > 0) ||
@@ -166,6 +167,33 @@ function DirectoryFilterPanel({
 
       {/* Degree checkboxes */}
       {renderCheckboxSection('Degree', 'degrees', facets.degrees)}
+
+      {/* Connection state filter */}
+      <div className="border-b p-4" style={{ borderColor: 'var(--fc-divider)' }}>
+        <label htmlFor="connectionStateFilter" className="block text-sm font-medium mb-2" style={{ color: 'var(--fc-text-heading)' }}>
+          Connection state
+        </label>
+        <select
+          id="connectionStateFilter"
+          value={filters.connectionState || ''}
+          onChange={(e) => onFilterChange('connectionState', e.target.value)}
+          className="w-full px-3 py-2 text-sm transition-all focus:outline-none"
+          style={{
+            background: 'var(--fc-surface)',
+            border: '1px solid var(--fc-border)',
+            borderRadius: 'var(--fc-radius-button)',
+            color: 'var(--fc-text-heading)',
+          }}
+          aria-label="Filter by connection state"
+          data-testid="filter-connection-state"
+        >
+          <option value="">Any state</option>
+          <option value="connected">Connected</option>
+          <option value="open">Open to connect</option>
+          <option value="incoming">Incoming request</option>
+          <option value="sent">Request sent</option>
+        </select>
+      </div>
     </div>
   );
 }
@@ -177,6 +205,7 @@ DirectoryFilterPanel.propTypes = {
     locations: PropTypes.array,
     departments: PropTypes.array,
     degrees: PropTypes.array,
+    connectionState: PropTypes.string,
   }).isRequired,
   onFilterChange: PropTypes.func.isRequired,
   onClearAll: PropTypes.func.isRequired,

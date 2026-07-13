@@ -81,6 +81,23 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
   const degreeLabel = profile.degree_program || profile.degree || null;
   const departmentLabel = profile.department || profile.degree_department || null;
 
+  // Skills: parse from array or JSON string, show 2-5 chips
+  const skills = useMemo(() => {
+    let raw = profile.skills;
+    if (Array.isArray(raw)) return raw.filter(Boolean).slice(0, 5);
+    if (typeof raw === 'string' && raw.trim()) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(Boolean).slice(0, 5);
+      } catch (_) {
+        return raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 5);
+      }
+    }
+    return [];
+  }, [profile.skills]);
+
+  const isMentor = Boolean(profile.is_mentor);
+
   const batchLabel = batch ? `BATCH ${batch}` : null;
 
   // Determine connection state — brand pill colors
@@ -89,8 +106,8 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
       return {
         key: 'connected',
         label: 'Connected',
-        pillStyle: { background: 'rgba(85, 181, 166, 0.12)', color: '#3D8B7E' },
-        explanation: 'Connection accepted, messaging enabled, contact details remain private.',
+        pillStyle: { background: 'rgba(85, 181, 166, 0.14)', color: '#287c71' },
+        explanation: 'Connection accepted. Messaging is enabled, while contact details stay permission-gated.',
       };
     }
     if (status === 'pending' && side === 'sent') {
@@ -98,7 +115,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
         key: 'request',
         label: 'Request sent',
         pillStyle: { background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' },
-        explanation: 'Outgoing request waiting for response, no message access yet.',
+        explanation: 'Outgoing request waiting for response. Messaging is not enabled yet.',
       };
     }
     if (status === 'pending' && side === 'received') {
@@ -106,7 +123,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
         key: 'incoming',
         label: 'Incoming request',
         pillStyle: { background: 'var(--fc-primary)', color: '#FFFFFF' },
-        explanation: 'Incoming request fallback for profile-level review and action.',
+        explanation: 'This alumnus has requested to connect. Review before accepting.',
       };
     }
     return {
@@ -302,6 +319,11 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate text-base font-bold tracking-tight" style={{ color: 'var(--fc-text-heading)' }} title={displayName}>
                 {displayName}
+                {isMentor && (
+                  <span className="ml-1.5 text-xs font-semibold" style={{ color: 'var(--fc-primary)' }}>
+                    · Mentor
+                  </span>
+                )}
               </h3>
               {profile.is_verified && (
                 <span style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
@@ -310,15 +332,20 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
                 </span>
               )}
             </div>
+            {(position || company) && (
+              <p className="mt-0.5 text-sm truncate" style={{ color: 'var(--fc-text-body)' }} title={position && company ? `${position} at ${company}` : position || company}>
+                {position && company ? `${position} at ${company}` : position || company}
+              </p>
+            )}
             {batchLabel && (
-              <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em]" style={{ color: 'var(--fc-text-muted)' }}>
-                {batchLabel}
+              <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.12em]" style={{ color: 'var(--fc-text-muted)' }}>
+                {batchLabel}{locationText ? ` · ${locationText}` : ''}
               </p>
             )}
           </div>
         </div>
 
-        {/* Chip grid — auto-fills, no empty slots */}
+        {/* Chip grid — degree, dept, role, company */}
         {chips.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
@@ -334,17 +361,24 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           </div>
         )}
 
-        {/* Location + explanation */}
+        {/* Skills chips — 2-5 skills if available */}
+        {skills.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {skills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded-full px-2.5 py-1 text-xs font-medium truncate"
+                style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }}
+                title={skill}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Explanation */}
         <div className="mt-3 space-y-1.5 text-sm" style={{ color: 'var(--fc-text-body)' }}>
-          {locationText && (
-            <p className="flex items-center gap-1.5 truncate" title={locationText}>
-              <svg className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--fc-text-light)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-              </svg>
-              <span className="truncate">{locationText}</span>
-            </p>
-          )}
           <p className="leading-5 text-xs" style={{ color: 'var(--fc-text-muted)' }}>{stateInfo.explanation}</p>
         </div>
 
@@ -353,7 +387,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           <span style={stateInfo.pillStyle} className="rounded-full px-3 py-1.5 text-xs font-semibold" data-testid="card-state-pill">
             {stateInfo.label}
           </span>
-          {profile.is_mentor && (
+          {isMentor && (
             <span style={{ background: 'var(--fc-lavender-bg)', color: 'var(--fc-primary-text)' }} className="rounded-full px-3 py-1.5 text-xs font-semibold">
               Mentor
             </span>
