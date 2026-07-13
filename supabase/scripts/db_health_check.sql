@@ -16,7 +16,7 @@
 -- =============================================================================
 
 WITH checks AS (
-  -- 1. auth_rls_initplan: RLS policies using direct auth.uid() (init plan per-row)
+  -- 1. auth_rls_initplan: RLS policies using direct auth.uid()/auth.email()/current_setting() (init plan per-row)
   SELECT
     'auth_rls_initplan' AS check_name,
     0 AS expected,
@@ -25,8 +25,11 @@ WITH checks AS (
   WHERE schemaname = 'public'
     AND (
       (qual ~ 'auth\.uid\(\)' AND qual !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
-      OR
-      (with_check ~ 'auth\.uid\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
+      OR (with_check ~ 'auth\.uid\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
+      OR (qual ~ 'auth\.email\(\)' AND qual !~ '\(\s*SELECT\s+auth\.email\(\)')
+      OR (with_check ~ 'auth\.email\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.email\(\)')
+      OR (qual ~ 'current_setting' AND qual !~ '\(\s*SELECT\s+current_setting')
+      OR (with_check ~ 'current_setting' AND with_check !~ '\(\s*SELECT\s+current_setting')
     )
 
   UNION ALL
