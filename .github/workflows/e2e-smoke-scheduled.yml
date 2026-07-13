@@ -20,7 +20,7 @@ jobs:
       has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -108,5 +108,5 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: scheduled-smoke-report-${{ github.run_number }}
-          path: apps/legacy/playwright-report/
+          path: apps/web/playwright-report/
           retention-days: 30

@@ -75,7 +75,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         run: |
           pnpm install --frozen-lockfile
           npx playwright install --with-deps chromium
@@ -88,7 +88,7 @@ jobs:
 
       - name: Setup environment variables
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         run: |
           cp .env.e2e.example .env.e2e
           echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}" >> .env.e2e
@@ -147,7 +147,7 @@ jobs:
 
       - name: Run smoke tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -159,7 +159,7 @@ jobs:
 
       - name: Run lifecycle tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -173,7 +173,7 @@ jobs:
 
       - name: Run RBAC tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -185,7 +185,7 @@ jobs:
 
       - name: Run RLS tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -197,7 +197,7 @@ jobs:
 
       - name: Run access matrix tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -209,7 +209,7 @@ jobs:
 
       - name: Run error tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        working-directory: ./apps/legacy
+        working-directory: ./apps/web
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
@@ -336,7 +336,7 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: playwright-report-${{ github.run_number }}
-          path: apps/legacy/playwright-report/
+          path: apps/web/playwright-report/
           retention-days: 30
 
       - name: Upload screenshots
@@ -344,7 +344,7 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: playwright-screenshots-${{ github.run_number }}
-          path: apps/legacy/test-results/
+          path: apps/web/test-results/
           retention-days: 30
 
       - name: Send Slack notification on failure
