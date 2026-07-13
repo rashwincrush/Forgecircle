@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ForgeCircle — Admin Users V3 Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ════════════════════════════════════════════════════════════
+   FORGECIRCLE ADMIN USERS V3 — PROTOTYPE
+   Matches admin-dashboard-v3-prototype.html design system
+   Grounded in AdminUsersPage.jsx real functionality:
+   - Search (debounced) + role/status/mentor-status filters
+   - Bulk approve/reject/soft-delete with selection bar
+   - Row actions: approve, reject, edit role, toggle active,
+     soft delete, purge, hard delete, delete auth, restore
+   - Detail drawer on row click
+   - Pagination (20/page)
+   - Deep-link ?status= support
+   Toggle Light/Night with the button top-right
+   ════════════════════════════════════════════════════════════ */
+
+:root {
+  --sb-bg: #f8fafc;
+  --sb-bg-hover: #f1f5f9;
+  --sb-text: #64748b;
+  --sb-text-active: #0f172a;
+  --sb-accent: #0f172a;
+  --sb-accent-hover: #1e293b;
+  --sb-accent-soft: rgba(15, 23, 42, 0.08);
+  --sb-divider: rgba(0, 0, 0, 0.06);
+  --sb-radius: 24px;
+  --sb-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --app-bg: #f0f4f8;
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+  --app-heading: #0f172a;
+  --app-body: #475569;
+  --app-card-bg: #f8fafc;
+  --app-input-bg: #f8fafc;
+  --app-shadow-sidebar: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --app-shadow-main: 0 4px 24px rgba(15, 23, 42, 0.06);
+
+  --fc-bg: var(--app-bg);
+  --fc-surface: var(--app-surface);
+  --fc-surface-soft: var(--app-card-bg);
+  --fc-border: var(--app-border);
+  --fc-border-soft: #f1f5f9;
+  --fc-border-strong: #cbd5e1;
+  --fc-divider: var(--sb-divider);
+
+  --fc-text-heading: var(--app-heading);
+  --fc-text-body: var(--app-body);
+  --fc-text-muted: #64748b;
+  --fc-text-light: #b8c7d9;
+  --fc-text-on-primary: #ffffff;
+
+  --fc-primary: var(--sb-accent);
+  --fc-primary-hover: var(--sb-accent-hover);
+  --fc-primary-soft: var(--sb-accent-soft);
+  --fc-primary-text: var(--sb-accent);
+
+  --fc-accent: #f59e0b;
+  --fc-accent-soft: #fef3c7;
+  --fc-accent-text: #92400e;
+
+  --fc-success: #16a34a;
+  --fc-success-soft: #dcfce7;
+  --fc-success-text: #166534;
+  --fc-error: #dc2626;
+  --fc-error-soft: #fee2e2;
+  --fc-error-text: #991b1b;
+  --fc-warning: #d97706;
+  --fc-warning-soft: #fef3c7;
+  --fc-warning-text: #92400e;
+
+  --fc-sidebar: var(--sb-bg);
+  --fc-sidebar-hover: var(--sb-bg-hover);
+  --fc-sidebar-text: var(--sb-text);
+  --fc-sidebar-text-active: var(--sb-text-active);
+
+  --fc-purple: #883ae2;
+  --fc-purple-soft: #ede9fe;
+  --fc-purple-text: #5b21b6;
+  --fc-blue: #2563eb;
+  --fc-blue-soft: #dbeafe;
+  --fc-blue-text: #1e40af;
+  --fc-green: #16a34a;
+  --fc-green-soft: #dcfce7;
+  --fc-green-text: #166534;
+
+  --fc-radius-container: 24px;
+  --fc-radius-card: 16px;
+  --fc-radius-card-sm: 12px;
+  --fc-radius-input: 12px;
+  --fc-radius-button: 10px;
+  --fc-radius-pill: 9999px;
+  --fc-radius-avatar: 8px;
+
+  --fc-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --fc-shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --fc-shadow-hover: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --fc-shadow-drawer: -8px 0 32px rgba(15, 23, 42, 0.12);
+
+  --fc-font-family: var(--sb-font);
+}
+
+/* NIGHT MODE */
+body.night {
+  --sb-bg: #0f172a;
+  --sb-bg-hover: #1e293b;
+  --sb-text: #94a3b8;
+  --sb-text-active: #f8fafc;
+  --sb-divider: rgba(255, 255, 255, 0.08);
+
+  --app-bg: #0a0f1e;
+  --app-surface: #1e293b;
+  --app-border: #334155;
+  --app-heading: #f1f5f9;
+  --app-body: #94a3b8;
+  --app-card-bg: #1e293b;
+  --app-input-bg: #0f172a;
+  --app-shadow-sidebar: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --app-shadow-main: 0 4px 24px rgba(0, 0, 0, 0.3);
+
+  --fc-text-muted: #94a3b8;
+  --fc-text-light: #475569;
+  --fc-text-on-primary: #f8fafc;
+  --fc-border-soft: #1e293b;
+  --fc-border-strong: #334155;
+
+  --fc-success-soft: rgba(34, 197, 94, 0.15);
+  --fc-success-text: #4ade80;
+  --fc-error-soft: rgba(248, 113, 113, 0.15);
+  --fc-error-text: #f87171;
+  --fc-accent-soft: rgba(251, 191, 36, 0.15);
+  --fc-accent-text: #fbbf24;
+  --fc-warning-soft: rgba(251, 191, 36, 0.15);
+  --fc-warning-text: #fbbf24;
+  --fc-primary-soft: rgba(148, 163, 184, 0.12);
+  --fc-primary-text: #cbd5e1;
+  --fc-blue-soft: rgba(59, 130, 246, 0.15);
+  --fc-blue-text: #93c5fd;
+  --fc-purple-soft: rgba(168, 85, 247, 0.15);
+  --fc-purple-text: #c4b5fd;
+  --fc-green-soft: rgba(34, 197, 94, 0.15);
+  --fc-green-text: #4ade80;
+}
+
+/* ─── BASE ─── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--fc-font-family);
+  background: var(--fc-bg);
+  color: var(--fc-text-body);
+  -webkit-font-smoothing: antialiased;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+/* ─── SIDEBAR (mock — same as dashboard V3) ─── */
+.sidebar {
+  position: fixed;
+  left: 16px; top: 16px; bottom: 16px;
+  width: 260px;
+  background: var(--fc-sidebar);
+  border-radius: var(--sb-radius);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--app-shadow-sidebar);
+  border: 1px solid var(--fc-border);
+  z-index: 10;
+}
+.sidebar-logo {
+  font-size: 18px; font-weight: 800;
+  color: var(--fc-sidebar-text-active);
+  padding: 8px 12px 16px;
+  letter-spacing: -0.5px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px; font-weight: 500;
+  color: var(--fc-sidebar-text);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.sidebar-item:hover { background: var(--fc-sidebar-hover); }
+.sidebar-item.active {
+  background: var(--fc-primary-soft);
+  color: var(--fc-sidebar-text-active);
+  font-weight: 600;
+}
+.sidebar-item .icon { width: 20px; height: 20px; flex-shrink: 0; }
+.sidebar-badge {
+  margin-left: auto;
+  background: var(--fc-error);
+  color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--fc-radius-pill);
+}
+
+/* ─── MAIN CONTENT ─── */
+.main {
+  margin-left: 292px;
+  padding: 32px 40px;
+  max-width: 1280px;
+}
+
+/* ─── PROTOTYPE TOOLBAR ─── */
+.proto-toolbar {
+  position: fixed;
+  top: 16px; right: 24px;
+  display: flex; gap: 8px;
+  z-index: 100;
+}
+.proto-btn {
+  padding: 8px 16px;
+  border-radius: var(--fc-radius-button);
+  font-size: 13px; font-weight: 600;
+  font-family: var(--fc-font-family);
+  border: 1px solid var(--fc-border);
+  background: var(--fc-surface);
+  color: var(--fc-text-heading);
+  cursor: pointer;
+  transition: all 150ms ease;
+  box-shadow: var(--fc-shadow-card);
+}
+.proto-btn:hover { box-shadow: var(--fc-shadow-hover); }
+.proto-btn.active {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border-color: var(--fc-primary);
+}
+
+/* ════════════════════════════════════════════════════════════
+   USERS PAGE LAYOUT
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── PAGE HEADER ─── */
+.page-header {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.page-header-text h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+.page-header-text p {
+  font-size: 14px;
+  color: var(--fc-text-muted);
+  margin-top: 4px;
+  font-weight: 400;
+}
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--fc-radius-button);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  border: 1px solid var(--fc-border);
+  background: var(--fc-surface);
+  color: var(--fc-text-body);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.btn-secondary:hover {
+  border-color: var(--fc-border-strong);
+  color: var(--fc-text-heading);
+}
+.btn-secondary svg { width: 16px; height: 16px; }
+
+/* ─── STAT ROW ─── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card-sm);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+.stat-card:hover {
+  box-shadow: var(--fc-shadow-hover);
+  border-color: var(--fc-border-strong);
+}
+.stat-card.active {
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+}
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.stat-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.stat-icon svg { width: 18px; height: 18px; }
+.stat-icon.teal { background: var(--fc-primary-soft); }
+.stat-icon.teal svg { color: var(--fc-primary); }
+.stat-icon.amber { background: var(--fc-accent-soft); }
+.stat-icon.amber svg { color: var(--fc-accent); }
+.stat-icon.green { background: var(--fc-success-soft); }
+.stat-icon.green svg { color: var(--fc-success); }
+.stat-icon.red { background: var(--fc-error-soft); }
+.stat-icon.red svg { color: var(--fc-error); }
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-text-muted);
+}
+.stat-change {
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.stat-change.up { color: var(--fc-success); }
+.stat-change.down { color: var(--fc-error); }
+.stat-change.neutral { color: var(--fc-text-muted); }
+.stat-change svg { width: 14px; height: 14px; }
+
+/* ─── FILTERS BAR ─── */
+.filters-bar {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card-sm);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.search-input {
+  flex: 1;
+  min-width: 240px;
+  position: relative;
+}
+.search-input svg {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 18px; height: 18px;
+  color: var(--fc-text-muted);
+  pointer-events: none;
+}
+.search-input input {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-input);
+  font-size: 14px;
+  font-family: var(--fc-font-family);
+  background: var(--fc-input-bg);
+  color: var(--fc-text-heading);
+  transition: all 150ms ease;
+}
+.search-input input:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+}
+.search-input input::placeholder { color: var(--fc-text-light); }
+
+.filter-select {
+  padding: 10px 32px 10px 14px;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-input);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--fc-font-family);
+  background: var(--fc-input-bg);
+  color: var(--fc-text-heading);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: all 150ms ease;
+}
+.filter-select:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+}
+
+/* ─── BULK ACTION BAR ─── */
+.bulk-bar {
+  background: var(--fc-primary-soft);
+  border: 1px solid var(--fc-primary);
+  border-radius: var(--fc-radius-card-sm);
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bulk-bar-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fc-primary-text);
+}
+.bulk-bar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-bulk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  border: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.btn-bulk svg { width: 14px; height: 14px; }
+.btn-bulk.approve { background: var(--fc-success); color: #fff; }
+.btn-bulk.approve:hover { filter: brightness(0.9); }
+.btn-bulk.reject { background: var(--fc-warning); color: #fff; }
+.btn-bulk.reject:hover { filter: brightness(0.9); }
+.btn-bulk.delete { background: var(--fc-error); color: #fff; }
+.btn-bulk.delete:hover { filter: brightness(0.9); }
+.btn-bulk.ghost {
+  background: transparent;
+  border: 1px solid var(--fc-border-strong);
+  color: var(--fc-text-body);
+}
+.btn-bulk.ghost:hover { background: var(--fc-surface-soft); }
+
+/* ─── USER TABLE ─── */
+.table-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  overflow: hidden;
+}
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.user-table thead {
+  background: var(--fc-surface-soft);
+  border-bottom: 1px solid var(--fc-border);
+}
+.user-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.user-table th.checkbox-col,
+.user-table td.checkbox-col {
+  width: 40px;
+  text-align: center;
+}
+.user-table th.actions-col,
+.user-table td.actions-col {
+  width: 1px;
+  white-space: nowrap;
+}
+.user-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--fc-border-soft);
+  font-size: 13px;
+  color: var(--fc-text-body);
+  vertical-align: middle;
+}
+.user-table tbody tr {
+  transition: background 150ms ease;
+  cursor: pointer;
+}
+.user-table tbody tr:hover { background: var(--fc-surface-soft); }
+.user-table tbody tr:last-child td { border-bottom: none; }
+.user-table tbody tr.selected {
+  background: var(--fc-primary-soft);
+}
+
+/* Custom checkbox */
+.fc-checkbox {
+  width: 18px; height: 18px;
+  border: 2px solid var(--fc-border-strong);
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms ease;
+  background: var(--fc-surface);
+}
+.fc-checkbox.checked {
+  background: var(--fc-primary);
+  border-color: var(--fc-primary);
+}
+.fc-checkbox.checked::after {
+  content: '';
+  width: 5px; height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+
+/* User cell (avatar + name + email) */
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.user-avatar.teal { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
+.user-avatar.amber { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+.user-avatar.blue { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
+.user-avatar.purple { background: var(--fc-purple-soft); color: var(--fc-purple-text); }
+.user-avatar.green { background: var(--fc-green-soft); color: var(--fc-green-text); }
+.user-avatar.red { background: var(--fc-error-soft); color: var(--fc-error-text); }
+.user-avatar.grey { background: var(--fc-surface-soft); color: var(--fc-text-muted); }
+.user-info {
+  min-width: 0;
+}
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-email {
+  font-size: 11px;
+  color: var(--fc-text-muted);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Role badge */
+.role-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--fc-radius-pill);
+  text-transform: capitalize;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.role-badge.alumni { background: var(--fc-purple-soft); color: var(--fc-purple-text); }
+.role-badge.student { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
+.role-badge.employer { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+.role-badge.admin { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
+.role-badge.super_admin { background: var(--fc-error-soft); color: var(--fc-error-text); }
+.role-badge.placement { background: var(--fc-green-soft); color: var(--fc-green-text); }
+
+/* Status badge */
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--fc-radius-pill);
+  text-transform: capitalize;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.status-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+.status-badge.approved { background: var(--fc-success-soft); color: var(--fc-success-text); }
+.status-badge.approved::before { background: var(--fc-success); }
+.status-badge.pending { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+.status-badge.pending::before { background: var(--fc-accent); }
+.status-badge.rejected { background: var(--fc-error-soft); color: var(--fc-error-text); }
+.status-badge.rejected::before { background: var(--fc-error); }
+.status-badge.deleted { background: var(--fc-surface-soft); color: var(--fc-text-muted); }
+.status-badge.deleted::before { background: var(--fc-text-muted); }
+
+/* Mentor status */
+.mentor-status {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fc-text-muted);
+  white-space: nowrap;
+}
+.mentor-status.approved { color: var(--fc-success-text); }
+.mentor-status.pending { color: var(--fc-accent-text); }
+.mentor-status.rejected { color: var(--fc-error-text); }
+.mentor-status.not_set { color: var(--fc-text-light); }
+
+/* Row action buttons */
+.row-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.btn-row {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  border: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.btn-row svg { width: 14px; height: 14px; }
+.btn-row.approve { background: var(--fc-success); color: #fff; }
+.btn-row.approve:hover { filter: brightness(0.9); }
+.btn-row.reject {
+  background: transparent;
+  border: 1px solid var(--fc-error-soft);
+  color: var(--fc-error);
+}
+.btn-row.reject:hover { background: var(--fc-error-soft); }
+.btn-row.icon-only {
+  background: transparent;
+  color: var(--fc-text-muted);
+  padding: 6px;
+}
+.btn-row.icon-only:hover {
+  background: var(--fc-surface-soft);
+  color: var(--fc-text-heading);
+}
+.btn-restore {
+  background: var(--fc-blue-soft);
+  color: var(--fc-blue-text);
+}
+.btn-restore:hover { filter: brightness(0.95); }
+
+/* ─── PAGINATION ─── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--fc-border-soft);
+  background: var(--fc-surface-soft);
+}
+.pagination-info {
+  font-size: 12px;
+  color: var(--fc-text-muted);
+  font-weight: 500;
+}
+.pagination-controls {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.page-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-border);
+  background: var(--fc-surface);
+  color: var(--fc-text-body);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-btn:hover:not(:disabled) {
+  border-color: var(--fc-border-strong);
+  color: var(--fc-text-heading);
+}
+.page-btn.active {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border-color: var(--fc-primary);
+}
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ─── DETAIL DRAWER ─── */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.3);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.drawer-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer {
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  width: 440px;
+  max-width: 90vw;
+  background: var(--fc-surface);
+  border-left: 1px solid var(--fc-border);
+  box-shadow: var(--fc-shadow-drawer);
+  z-index: 51;
+  transform: translateX(100%);
+  transition: transform 250ms ease;
+  display: flex;
+  flex-direction: column;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--fc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.drawer-header-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.drawer-close {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: var(--fc-surface-soft);
+  color: var(--fc-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms ease;
+}
+.drawer-close:hover {
+  background: var(--fc-primary-soft);
+  color: var(--fc-text-heading);
+}
+.drawer-close svg { width: 18px; height: 18px; }
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+.drawer-section {
+  margin-bottom: 24px;
+}
+.drawer-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.drawer-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fc-border-soft);
+}
+.drawer-field:last-child { border-bottom: none; }
+.drawer-field-label {
+  font-size: 13px;
+  color: var(--fc-text-muted);
+  font-weight: 500;
+}
+.drawer-field-value {
+  font-size: 13px;
+  color: var(--fc-text-heading);
+  font-weight: 600;
+  text-align: right;
+}
+.drawer-actions {
+  padding: 16px 24px;
+  border-top: 1px solid var(--fc-border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.btn-drawer {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px 14px;
+  border-radius: var(--fc-radius-button);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  border: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-drawer svg { width: 16px; height: 16px; }
+.btn-drawer.primary { background: var(--fc-primary); color: var(--fc-text-on-primary); }
+.btn-drawer.primary:hover { background: var(--fc-primary-hover); }
+.btn-drawer.success { background: var(--fc-success); color: #fff; }
+.btn-drawer.success:hover { filter: brightness(0.9); }
+.btn-drawer.danger { background: var(--fc-error); color: #fff; }
+.btn-drawer.danger:hover { filter: brightness(0.9); }
+.btn-drawer.ghost {
+  background: transparent;
+  border: 1px solid var(--fc-border);
+  color: var(--fc-text-body);
+}
+.btn-drawer.ghost:hover { border-color: var(--fc-border-strong); }
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.empty-state-icon {
+  width: 48px; height: 48px;
+  color: var(--fc-text-light);
+  margin-bottom: 8px;
+}
+.empty-state-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+}
+.empty-state-text {
+  font-size: 13px;
+  color: var(--fc-text-muted);
+  max-width: 320px;
+}
+
+/* ─── ANNOTATION LABELS ─── */
+.annotation {
+  position: relative;
+}
+.annotation::after {
+  content: attr(data-label);
+  position: absolute;
+  top: -8px; right: -8px;
+  font-size: 9px; font-weight: 700;
+  font-family: var(--fc-font-family);
+  background: var(--fc-accent);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: var(--fc-radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  z-index: 5;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 20px; }
+  .stat-row { grid-template-columns: 1fr; }
+  .user-table th:nth-child(5),
+  .user-table td:nth-child(5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PROTOTYPE TOOLBAR ═══ -->
+<div class="proto-toolbar">
+  <button class="proto-btn active" id="btn-light" onclick="setMode('light')">Light Mode</button>
+  <button class="proto-btn" id="btn-night" onclick="setMode('night')">Night Mode</button>
+</div>
+
+<!-- ═══ SIDEBAR (mock) ═══ -->
+<div class="sidebar">
+  <div class="sidebar-logo">ForgeCircle</div>
+  <div class="sidebar-item">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Dashboard
+  </div>
+  <div class="sidebar-item active">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+    Users
+    <span class="sidebar-badge">3</span>
+  </div>
+  <div class="sidebar-item">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    Content
+    <span class="sidebar-badge">2</span>
+  </div>
+  <div class="sidebar-item">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    Events
+  </div>
+  <div class="sidebar-item">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+    Jobs
+  </div>
+  <div class="sidebar-item">
+    <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
+    Settings
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="main">
+
+  <!-- ─── PAGE HEADER ─── -->
+  <div class="page-header annotation" data-label="No card">
+    <div class="page-header-text">
+      <h1>User Management</h1>
+      <p>Oversee, manage, and moderate all users on the platform</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Invite User
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── STAT ROW (4 compact cards — mirrors AdminUsersPage filter dimensions) ─── -->
+  <div class="stat-row">
+    <div class="stat-card annotation" data-label="Click = filter" onclick="filterByStatus('pending')">
+      <div class="stat-card-top">
+        <div class="stat-icon amber">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+      <div class="stat-value">3</div>
+      <div class="stat-label">Pending Approval</div>
+      <div class="stat-change down">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"/></svg>
+        Needs review
+      </div>
+    </div>
+
+    <div class="stat-card" onclick="filterByStatus('approved')">
+      <div class="stat-card-top">
+        <div class="stat-icon green">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+      <div class="stat-value">1,247</div>
+      <div class="stat-label">Approved Users</div>
+      <div class="stat-change up">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        12 new this week
+      </div>
+    </div>
+
+    <div class="stat-card" onclick="filterByStatus('rejected')">
+      <div class="stat-card-top">
+        <div class="stat-icon red">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+      </div>
+      <div class="stat-value">8</div>
+      <div class="stat-label">Rejected</div>
+      <div class="stat-change neutral">—</div>
+    </div>
+
+    <div class="stat-card" onclick="filterByStatus('deleted')">
+      <div class="stat-card-top">
+        <div class="stat-icon teal">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+      </div>
+      <div class="stat-value">15</div>
+      <div class="stat-label">Deleted</div>
+      <div class="stat-change neutral">Soft-deleted</div>
+    </div>
+  </div>
+
+  <!-- ─── FILTERS BAR ─── -->
+  <div class="filters-bar annotation" data-label="Debounced search">
+    <div class="search-input">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" placeholder="Search by name, email, or role…" id="search-field" oninput="onSearch(this.value)" />
+    </div>
+    <select class="filter-select" id="filter-role" onchange="onFilterChange()">
+      <option value="all">All Roles</option>
+      <option value="alumni">Alumni</option>
+      <option value="student">Student</option>
+      <option value="employer">Employer</option>
+      <option value="admin">Admin & Super Admin</option>
+      <option value="placement">Placement Officer</option>
+    </select>
+    <select class="filter-select" id="filter-status" onchange="onFilterChange()">
+      <option value="all">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+      <option value="deleted">Deleted</option>
+    </select>
+    <select class="filter-select" id="filter-mentor" onchange="onFilterChange()">
+      <option value="all">Mentor: Any</option>
+      <option value="approved">Mentor: Approved</option>
+      <option value="pending">Mentor: Pending</option>
+      <option value="rejected">Mentor: Rejected</option>
+      <option value="not_set">Mentor: Not Set</option>
+    </select>
+  </div>
+
+  <!-- ─── BULK ACTION BAR (hidden until selection) ─── -->
+  <div class="bulk-bar annotation" id="bulk-bar" data-label="Bulk actions" style="display:none;">
+    <div class="bulk-bar-text"><span id="bulk-count">0</span> users selected</div>
+    <div class="bulk-bar-actions">
+      <button class="btn-bulk approve" onclick="bulkAction('approve')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Approve All
+      </button>
+      <button class="btn-bulk reject" onclick="bulkAction('reject')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        Reject All
+      </button>
+      <button class="btn-bulk delete" onclick="bulkAction('delete')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6"/></svg>
+        Soft Delete
+      </button>
+      <button class="btn-bulk ghost" onclick="clearSelection()">Clear</button>
+    </div>
+  </div>
+
+  <!-- ─── USER TABLE ─── -->
+  <div class="table-card annotation" data-label="Row click = drawer">
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th class="checkbox-col">
+            <div class="fc-checkbox" id="select-all" onclick="toggleSelectAll()"></div>
+          </th>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Mentor</th>
+          <th>Joined</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="user-tbody">
+        <!-- Rows populated by JS -->
+      </tbody>
+    </table>
+
+    <!-- ─── PAGINATION ─── -->
+    <div class="pagination">
+      <div class="pagination-info" id="pagination-info">Showing 1–8 of 1,273</div>
+      <div class="pagination-controls">
+        <button class="page-btn" disabled>&lt;</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">…</button>
+        <button class="page-btn">64</button>
+        <button class="page-btn">&gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── EMPTY STATE (hidden — shown when filters return nothing) ─── -->
+  <div class="table-card" id="empty-state" style="display:none;">
+    <div class="empty-state">
+      <svg class="empty-state-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <div class="empty-state-title">No users found</div>
+      <div class="empty-state-text">Try adjusting your search or filters to find what you're looking for.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ DETAIL DRAWER ═══ -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-header-content">
+      <div class="user-avatar teal" id="drawer-avatar">A</div>
+      <div>
+        <div class="user-name" id="drawer-name" style="font-size:16px;">Aarav Sharma</div>
+        <div class="user-email" id="drawer-email">aarav@iitb.ac.in</div>
+      </div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-section-title">Profile</div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Full Name</div>
+        <div class="drawer-field-value" id="drawer-fullname">Aarav Sharma</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Email</div>
+        <div class="drawer-field-value" id="drawer-email-val">aarav@iitb.ac.in</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Role</div>
+        <div class="drawer-field-value"><span class="role-badge student" id="drawer-role">student</span></div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Account Status</div>
+        <div class="drawer-field-value"><span class="status-badge pending" id="drawer-status">pending</span></div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Mentor Status</div>
+        <div class="drawer-field-value" id="drawer-mentor">Not applicable</div>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Details</div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Joined</div>
+        <div class="drawer-field-value" id="drawer-joined">Jul 14, 2026</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Last Active</div>
+        <div class="drawer-field-value" id="drawer-active">2h ago</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Batch</div>
+        <div class="drawer-field-value" id="drawer-batch">2025</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Department</div>
+        <div class="drawer-field-value" id="drawer-dept">Computer Science</div>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Admin Actions Log</div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Profile approval</div>
+        <div class="drawer-field-value">Pending review</div>
+      </div>
+      <div class="drawer-field">
+        <div class="drawer-field-label">Warnings</div>
+        <div class="drawer-field-value">0 active</div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-actions">
+    <button class="btn-drawer success" onclick="drawerAction('approve')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      Approve
+    </button>
+    <button class="btn-drawer ghost" onclick="drawerAction('edit-role')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      Edit Role
+    </button>
+    <button class="btn-drawer ghost" onclick="drawerAction('toggle-active')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+      Deactivate
+    </button>
+    <button class="btn-drawer danger" onclick="drawerAction('soft-delete')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6"/></svg>
+      Soft Delete
+    </button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// MOCK DATA — mirrors AdminUsersPage.jsx row structure
+// ════════════════════════════════════════════════════════════
+const mockUsers = [
+  { id: 1, name: 'Aarav Sharma', email: 'aarav@iitb.ac.in', role: 'student', status: 'pending', mentor: null, joined: 'Jul 14, 2026', active: '2h ago', batch: '2025', dept: 'Computer Science', avatar: 'A', avatarColor: 'blue' },
+  { id: 2, name: 'Priya Patel', email: 'priya@alumni.org', role: 'alumni', status: 'pending', mentor: 'pending', joined: 'Jul 14, 2026', active: '1h ago', batch: '2018', dept: 'Electrical Eng', avatar: 'P', avatarColor: 'purple' },
+  { id: 3, name: 'Rohan Mehta', email: 'rohan@techcorp.com', role: 'employer', status: 'pending', mentor: null, joined: 'Jul 13, 2026', active: '5h ago', batch: '—', dept: 'TechCorp India', avatar: 'R', avatarColor: 'amber' },
+  { id: 4, name: 'Ananya Reddy', email: 'ananya.r@iitb.ac.in', role: 'student', status: 'approved', mentor: null, joined: 'Jul 12, 2026', active: '1d ago', batch: '2025', dept: 'Mechanical', avatar: 'A', avatarColor: 'blue' },
+  { id: 5, name: 'Vikram Nair', email: 'vikram@alumni.org', role: 'alumni', status: 'approved', mentor: 'approved', joined: 'Jul 10, 2026', active: '3h ago', batch: '2015', dept: 'Computer Science', avatar: 'V', avatarColor: 'purple' },
+  { id: 6, name: 'Sneha Iyer', email: 'sneha@mentor.io', role: 'alumni', status: 'approved', mentor: 'rejected', joined: 'Jul 08, 2026', active: '6h ago', batch: '2016', dept: 'Information Tech', avatar: 'S', avatarColor: 'purple' },
+  { id: 7, name: 'Arjun Gupta', email: 'arjun@startup.in', role: 'employer', status: 'approved', mentor: null, joined: 'Jul 05, 2026', active: '2d ago', batch: '—', dept: 'StartupHub', avatar: 'A', avatarColor: 'amber' },
+  { id: 8, name: 'Kavya Rao', email: 'kavya@iitb.ac.in', role: 'student', status: 'rejected', mentor: null, joined: 'Jul 03, 2026', active: '5d ago', batch: '2024', dept: 'Civil Eng', avatar: 'K', avatarColor: 'blue' },
+];
+
+let selectedIds = [];
+let filters = { role: 'all', status: 'all', mentor: 'all' };
+let searchTerm = '';
+
+// ════════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════════
+function getFilteredRows() {
+  return mockUsers.filter(u => {
+    // Search
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      if (!u.name.toLowerCase().includes(q) && !u.email.toLowerCase().includes(q) && !u.role.includes(q)) return false;
+    }
+    // Role filter (admin = admin + super_admin, same as AdminUsersPage.jsx)
+    if (filters.role !== 'all') {
+      if (filters.role === 'admin') {
+        if (u.role !== 'admin' && u.role !== 'super_admin') return false;
+      } else if (u.role !== filters.role) return false;
+    }
+    // Status filter
+    if (filters.status !== 'all' && u.status !== filters.status) return false;
+    // Mentor filter
+    if (filters.mentor !== 'all') {
+      if (filters.mentor === 'not_set') {
+        if (u.mentor !== null) return false;
+      } else {
+        if (u.mentor !== filters.mentor) return false;
+      }
+    }
+    return true;
+  });
+}
+
+function renderTable() {
+  const rows = getFilteredRows();
+  const tbody = document.getElementById('user-tbody');
+  const emptyState = document.getElementById('empty-state');
+  const tableCard = document.querySelector('.table-card');
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    tableCard.style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+
+  tableCard.style.display = 'block';
+  emptyState.style.display = 'none';
+
+  tbody.innerHTML = rows.map(u => {
+    const isSelected = selectedIds.includes(u.id);
+    const mentorText = u.mentor === null
+      ? (u.role === 'alumni' ? '<span class="mentor-status not_set">Not set</span>' : '<span class="mentor-status not_set">—</span>')
+      : `<span class="mentor-status ${u.mentor}">${u.mentor}</span>`;
+
+    let actions = '';
+    if (u.status === 'pending') {
+      actions = `
+        <button class="btn-row approve" onclick="event.stopPropagation(); rowAction(${u.id}, 'approve')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Approve
+        </button>
+        <button class="btn-row reject" onclick="event.stopPropagation(); rowAction(${u.id}, 'reject')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>`;
+    } else if (u.status === 'deleted') {
+      actions = `
+        <button class="btn-row btn-restore" onclick="event.stopPropagation(); rowAction(${u.id}, 'restore')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Restore
+        </button>`;
+    } else {
+      actions = `
+        <button class="btn-row icon-only" onclick="event.stopPropagation(); rowAction(${u.id}, 'edit-role')" title="Edit Role">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </button>
+        <button class="btn-row icon-only" onclick="event.stopPropagation(); rowAction(${u.id}, 'toggle-active')" title="Toggle Active">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+        </button>
+        <button class="btn-row icon-only" onclick="event.stopPropagation(); rowAction(${u.id}, 'soft-delete')" title="Soft Delete">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6"/></svg>
+        </button>`;
+    }
+
+    return `
+      <tr class="${isSelected ? 'selected' : ''}" onclick="openDrawer(${u.id})">
+        <td class="checkbox-col" onclick="event.stopPropagation(); toggleSelect(${u.id})">
+          <div class="fc-checkbox ${isSelected ? 'checked' : ''}"></div>
+        </td>
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar ${u.avatarColor}">${u.avatar}</div>
+            <div class="user-info">
+              <div class="user-name">${u.name}</div>
+              <div class="user-email">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="role-badge ${u.role}">${u.role.replace('_', ' ')}</span></td>
+        <td><span class="status-badge ${u.status}">${u.status}</span></td>
+        <td>${mentorText}</td>
+        <td style="font-size:12px;color:var(--fc-text-muted);white-space:nowrap;">${u.joined}</td>
+        <td class="actions-col"><div class="row-actions">${actions}</div></td>
+      </tr>`;
+  }).join('');
+
+  // Update pagination info
+  document.getElementById('pagination-info').textContent = `Showing 1–${rows.length} of ${mockUsers.length}`;
+  updateBulkBar();
+}
+
+// ════════════════════════════════════════════════════════════
+// SELECTION & BULK ACTIONS
+// ════════════════════════════════════════════════════════════
+function toggleSelect(id) {
+  if (selectedIds.includes(id)) {
+    selectedIds = selectedIds.filter(x => x !== id);
+  } else {
+    selectedIds.push(id);
+  }
+  renderTable();
+}
+
+function toggleSelectAll() {
+  const rows = getFilteredRows();
+  if (selectedIds.length === rows.length) {
+    selectedIds = [];
+  } else {
+    selectedIds = rows.map(u => u.id);
+  }
+  document.getElementById('select-all').classList.toggle('checked', selectedIds.length > 0);
+  renderTable();
+}
+
+function clearSelection() {
+  selectedIds = [];
+  document.getElementById('select-all').classList.remove('checked');
+  renderTable();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-bar');
+  if (selectedIds.length > 0) {
+    bar.style.display = 'flex';
+    document.getElementById('bulk-count').textContent = selectedIds.length;
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+function bulkAction(action) {
+  // Prototype: just clear selection and re-render
+  console.log(`Bulk ${action} on IDs:`, selectedIds);
+  selectedIds = [];
+  document.getElementById('select-all').classList.remove('checked');
+  renderTable();
+}
+
+// ════════════════════════════════════════════════════════════
+// ROW ACTIONS (approve, reject, edit-role, toggle, delete, restore)
+// ════════════════════════════════════════════════════════════
+function rowAction(id, action) {
+  console.log(`Row action ${action} on user ${id}`);
+  // Prototype: no real mutation
+}
+
+// ════════════════════════════════════════════════════════════
+// DETAIL DRAWER
+// ════════════════════════════════════════════════════════════
+function openDrawer(id) {
+  const u = mockUsers.find(x => x.id === id);
+  if (!u) return;
+
+  document.getElementById('drawer-avatar').textContent = u.avatar;
+  document.getElementById('drawer-avatar').className = `user-avatar ${u.avatarColor}`;
+  document.getElementById('drawer-name').textContent = u.name;
+  document.getElementById('drawer-email').textContent = u.email;
+  document.getElementById('drawer-fullname').textContent = u.name;
+  document.getElementById('drawer-email-val').textContent = u.email;
+
+  const roleEl = document.getElementById('drawer-role');
+  roleEl.textContent = u.role.replace('_', ' ');
+  roleEl.className = `role-badge ${u.role}`;
+
+  const statusEl = document.getElementById('drawer-status');
+  statusEl.textContent = u.status;
+  statusEl.className = `status-badge ${u.status}`;
+
+  document.getElementById('drawer-mentor').textContent =
+    u.mentor === null ? (u.role === 'alumni' ? 'Not set' : 'Not applicable') : u.mentor;
+  document.getElementById('drawer-joined').textContent = u.joined;
+  document.getElementById('drawer-active').textContent = u.active;
+  document.getElementById('drawer-batch').textContent = u.batch;
+  document.getElementById('drawer-dept').textContent = u.dept;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+
+function drawerAction(action) {
+  console.log(`Drawer action: ${action}`);
+  closeDrawer();
+}
+
+// ════════════════════════════════════════════════════════════
+// FILTERS & SEARCH
+// ════════════════════════════════════════════════════════════
+let searchTimer = null;
+function onSearch(val) {
+  // Debounce 300ms — mirrors AdminUsersPage.jsx
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchTerm = val;
+    renderTable();
+  }, 300);
+}
+
+function onFilterChange() {
+  filters.role = document.getElementById('filter-role').value;
+  filters.status = document.getElementById('filter-status').value;
+  filters.mentor = document.getElementById('filter-mentor').value;
+  renderTable();
+}
+
+function filterByStatus(status) {
+  filters.status = status;
+  document.getElementById('filter-status').value = status;
+  renderTable();
+}
+
+// ════════════════════════════════════════════════════════════
+// THEME TOGGLE
+// ════════════════════════════════════════════════════════════
+function setMode(mode) {
+  document.body.classList.remove('night', 'light');
+  document.body.classList.add(mode);
+  document.getElementById('btn-light').classList.toggle('active', mode === 'light');
+  document.getElementById('btn-night').classList.toggle('active', mode === 'night');
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT — check URL for ?status= deep-link (mirrors AdminUsersPage.jsx)
+// ════════════════════════════════════════════════════════════
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const statusParam = params.get('status');
+  if (statusParam && ['pending', 'approved', 'rejected', 'deleted', 'all'].includes(statusParam)) {
+    filters.status = statusParam;
+    document.getElementById('filter-status').value = statusParam;
+  }
+  renderTable();
+})();
+</script>
+
+</body>
+</html>
