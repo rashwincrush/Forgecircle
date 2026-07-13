@@ -108,7 +108,7 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 ## File Locations
 
 - **Devin Rule:** `.devin/rules/fados-core.md`
-- **Windsurf Rule:** `.windsurf/rules/fados-core.md`
+- **Windsurf Rule:** `.windsurf/rules/fados-core.md` (symlink to Devin rule)
 - **Canonical FADOS:** `prompts/FADOS_V4/`
 - **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, FADOS artifacts, and run manifests
 
@@ -131,11 +131,11 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 # Install (from repo root)
 pnpm install
 
-# Lint (legacy app)
-cd apps/legacy && pnpm lint
+# Lint (web app)
+cd apps/web && pnpm lint
 
-# Build (legacy app)
-cd apps/legacy && pnpm build
+# Build (web app)
+cd apps/web && pnpm build
 
 # Build (landing page)
 cd apps/landing && pnpm build
@@ -143,17 +143,17 @@ cd apps/landing && pnpm build
 # Build all (via Turborepo)
 pnpm build
 
-# Dev (legacy app)
-pnpm dev:legacy
+# Dev (web app)
+pnpm dev:web
 
 # Dev (landing page)
 pnpm dev:landing
 
 # E2E (all messaging tests)
-cd apps/legacy && npx playwright test tests/e2e/messaging/
+cd apps/web && npx playwright test tests/e2e/messaging/
 
 # E2E (CI config)
-cd apps/legacy && npx playwright test --config playwright.ci.config.ts
+cd apps/web && npx playwright test --config playwright.ci.config.ts
 ```
 
 ---
@@ -182,8 +182,9 @@ This repository is a **pnpm + Turborepo monorepo**.
 ```
 forgecircle/
 ├── apps/
-│   ├── legacy/     ← Old CRA app (untouched, backed up at tag backup/pre-monorepo-2026-07-08)
-│   └── landing/    ← Next.js 16 landing page
+│   ├── web/        ← Main Vite + React app (formerly apps/legacy)
+│   ├── landing/    ← Next.js 16 landing page
+│   └── reports/    ← Report/evidence output directory
 ├── packages/       ← Shared packages (future: ui, api, auth, config, types)
 ├── supabase/       ← Shared backend
 ├── pnpm-workspace.yaml
@@ -202,7 +203,7 @@ forgecircle/
 
 ---
 
-*Generated: 2026-06-08 | FADOS V4 Only Cleanup*
+*Generated: 2026-06-08 | FADOS V4 Only Cleanup | Updated: 2026-07-13 | Tool-sprawl cleanup*
 
 ---
 

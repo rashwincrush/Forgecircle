@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# FADOS V4 — Devin Always-On Rule
+# FADOS V4 — Always-On Rule (Devin + Windsurf)
 
 Use FADOS V4 as the only active operating system for this repository.
 
@@ -38,6 +38,25 @@ Use FADOS V4 as the only active operating system for this repository.
 | Handover | `@HandoverOS + @DocumentationOS + @ClaimSafety` |
 | Founder decisions | `@FounderCEO + @FounderCFO + @FounderCTO` |
 
+## Council Mode
+
+For high-risk decisions, use multiple personas:
+
+```text
+@Council: FounderCEO + SaaSArchitect + SecurityAudit + QAEngineer
+Decision: [task]
+```
+
+## Default Safe First Command
+
+```text
+@DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer:
+Use FADOS V4 Discovery Mode only.
+Audit this repository without editing files.
+Map stack, modules, roles, database, RLS, auth, storage, API, tests, deployment, and P0-P4 risks.
+End with a handoff packet for Fix Mode.
+```
+
 ## Evidence Before Confidence
 
 Never claim something is complete, secure, compliant, enterprise-grade, production-ready, or tested without verification.
@@ -48,7 +67,9 @@ For human instructions, read:
 
 - `prompts/FADOS_V4/README_FOR_ASHWIN.md`
 
-If Ashwin asks how to use FADOS in Devin, explain using this README and provide a copy-paste command.
+If Ashwin asks how to use FADOS in Devin or Windsurf, explain using this README and provide a copy-paste command.
+
+Note: FADOS V4 does not require `/` slash workflows. Use `FADOS Persona:` or `@PersonaName:` in normal chat.
 
 ---
 

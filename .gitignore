@@ -27,8 +27,8 @@ supabase/.temp/
 supabase/.env
 
 # Frontend / landing env (monorepo paths)
-apps/legacy/.env
-apps/legacy/.env.*
+apps/web/.env
+apps/web/.env.*
 apps/landing/.env
 apps/landing/.env.*
 # Legacy paths (pre-monorepo)
@@ -82,6 +82,14 @@ __pycache__/
 
 # Local-only credentials and runbooks
 .local/
+
+# Misnamed .dev file (MCP config lives in .mcp.json)
+.dev
+
+# Stale artifact directories (removed 2026-07-13, kept out to prevent re-creation)
+.fados_artifacts/
+.codex/
+discovery/
 
 
 # Edge Function secrets
