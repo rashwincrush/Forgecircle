@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useNotification } from '../common/NotificationCenter';
@@ -33,6 +33,24 @@ const MenteeRegistrationForm = () => {
   const [currentExcelTag, setCurrentExcelTag] = useState('');
 
   useBeforeUnload(isDirty);
+
+  // Profile completeness calculation
+  const profileCompleteness = useMemo(() => {
+    const checks = [
+      { key: 'career_direction', label: 'Career direction', filled: !!(formData.career_direction && formData.career_direction.trim()) },
+      { key: 'career_goals', label: 'Mentorship goals', filled: !!(formData.career_goals && formData.career_goals.trim()) },
+      { key: 'areas_seeking_mentorship', label: 'Areas of interest', filled: formData.areas_seeking_mentorship.length > 0 },
+      { key: 'specific_skills_to_develop', label: 'Topics to learn', filled: formData.specific_skills_to_develop.length > 0 },
+      { key: 'preferred_mentor_characteristics', label: 'Preferred mentor domains', filled: !!(formData.preferred_mentor_characteristics && formData.preferred_mentor_characteristics.trim()) },
+      { key: 'time_commitment_available', label: 'Availability', filled: !!(formData.time_commitment_available && formData.time_commitment_available.toString().trim()) },
+      { key: 'preferred_communication_method', label: 'Preferred session format', filled: !!(formData.preferred_communication_method && formData.preferred_communication_method.trim()) },
+      { key: 'statement_of_expectations', label: 'Statement of expectations', filled: !!(formData.statement_of_expectations && formData.statement_of_expectations.trim()) },
+    ];
+    const filledCount = checks.filter((c) => c.filled).length;
+    const percentage = Math.round((filledCount / checks.length) * 100);
+    const missing = checks.filter((c) => !c.filled).map((c) => c.label);
+    return { percentage, filledCount, total: checks.length, missing, checks };
+  }, [formData]);
 
   const fetchUserAndProfile = useCallback(async (sessionUser) => {
     try {
@@ -187,6 +205,50 @@ const MenteeRegistrationForm = () => {
         <h1 className="form-title">Mentee Profile</h1>
         <p className="form-subtitle">Share your learning goals and preferences to find the right mentor.</p>
 
+        {/* Profile Completeness Meter */}
+        <div className="mt-6 bg-slate-50 rounded-lg border border-slate-200 p-4">
+          <div className="flex items-center justify-between mb-2">
+            <div>
+              <strong className="text-sm font-semibold text-slate-900">Profile completeness</strong>
+              {profileCompleteness.missing.length > 0 && (
+                <span className="block text-xs text-slate-500 mt-0.5">
+                  Add {profileCompleteness.missing[0]} to improve match quality.
+                </span>
+              )}
+            </div>
+            <strong className={`text-lg font-bold ${
+              profileCompleteness.percentage >= 80 ? 'text-emerald-600' :
+              profileCompleteness.percentage >= 50 ? 'text-amber-600' :
+              'text-slate-500'
+            }`}>
+              {profileCompleteness.percentage}%
+            </strong>
+          </div>
+          <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                profileCompleteness.percentage >= 80 ? 'bg-emerald-500' :
+                profileCompleteness.percentage >= 50 ? 'bg-amber-400' :
+                'bg-slate-400'
+              }`}
+              style={{ width: `${profileCompleteness.percentage}%` }}
+              aria-label={`${profileCompleteness.percentage}% complete`}
+            />
+          </div>
+          {profileCompleteness.percentage < 100 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {profileCompleteness.missing.slice(0, 4).map((label) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-600 border border-slate-200"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Career Direction */}
@@ -266,6 +328,44 @@ const MenteeRegistrationForm = () => {
                   <span className="text-slate-500">When enabled, approved mentors can see your career direction, goals, areas of interest, and help needed when reviewing your mentorship request. Disable to keep your profile private.</span>
                 </span>
               </label>
+            </div>
+          </div>
+
+          {/* Before you request checklist */}
+          <div className="mt-8 bg-slate-50 rounded-lg border border-slate-200 p-5">
+            <h3 className="text-sm font-semibold text-slate-900 mb-3">Before you request</h3>
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <span className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
+                  profileCompleteness.percentage >= 50 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-400'
+                }`}>
+                  {profileCompleteness.percentage >= 50 ? '✓' : '1'}
+                </span>
+                <div>
+                  <strong className="text-sm text-slate-700">Profile started</strong>
+                  <small className="block text-xs text-slate-500">Add your goals and areas of interest</small>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
+                  profileCompleteness.percentage >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-400'
+                }`}>
+                  {profileCompleteness.percentage >= 80 ? '✓' : '2'}
+                </span>
+                <div>
+                  <strong className="text-sm text-slate-700">Profile detailed</strong>
+                  <small className="block text-xs text-slate-500">Helps mentors decide if they're a fit</small>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-400">
+                  3
+                </span>
+                <div>
+                  <strong className="text-sm text-slate-700">Send a focused request</strong>
+                  <small className="block text-xs text-slate-500">Share why a specific mentor is a fit</small>
+                </div>
+              </div>
             </div>
           </div>
 

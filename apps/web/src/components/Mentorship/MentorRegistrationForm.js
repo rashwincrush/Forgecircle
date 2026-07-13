@@ -33,7 +33,7 @@ const MentorRegistrationForm = () => {
   const initialFormData = {
     mentoring_capacity_hours_per_month: '',
     expertise: [],
-    mentoring_preferences: { communication: '', format: '', duration: '' },
+    mentoring_preferences: { communication: '', format: '', duration: '', timezone: '', rhythm: '', expectations: '' },
     mentoring_experience_years: '',
     mentoring_statement: '',
     max_mentees: '',
@@ -85,6 +85,9 @@ const MentorRegistrationForm = () => {
                   communication: '',
                   format: '',
                   duration: '',
+                  timezone: '',
+                  rhythm: '',
+                  expectations: '',
                 },
               mentoring_experience_years:
                 mentorProfile.mentoring_experience_years || '',
@@ -678,6 +681,62 @@ const MentorRegistrationForm = () => {
                       <option value="6-12 Months">6-12 Months</option>
                       <option value="Ongoing">Ongoing</option>
                     </select>
+                  </div>
+                  <div>
+                    <label htmlFor="rhythm" className="form-label">
+                      Session rhythm
+                    </label>
+                    <select
+                      name="rhythm"
+                      id="rhythm"
+                      value={formData.mentoring_preferences.rhythm}
+                      onChange={handlePreferenceChange}
+                      className="form-input"
+                    >
+                      <option value="">Select a rhythm</option>
+                      <option value="Weekly">Weekly</option>
+                      <option value="Every two weeks">Every two weeks</option>
+                      <option value="Monthly">Monthly</option>
+                      <option value="Flexible">Flexible</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="timezone" className="form-label">
+                      Timezone
+                    </label>
+                    <select
+                      name="timezone"
+                      id="timezone"
+                      value={formData.mentoring_preferences.timezone}
+                      onChange={handlePreferenceChange}
+                      className="form-input"
+                    >
+                      <option value="">Select your timezone</option>
+                      <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                      <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                      <option value="Asia/Dubai">Asia/Dubai (GST)</option>
+                      <option value="Europe/London">Europe/London (GMT/BST)</option>
+                      <option value="Europe/Berlin">Europe/Berlin (CET)</option>
+                      <option value="America/New_York">America/New_York (EST)</option>
+                      <option value="America/Chicago">America/Chicago (CST)</option>
+                      <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+                      <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="expectations" className="form-label">
+                      What do you expect from mentees?
+                    </label>
+                    <textarea
+                      name="expectations"
+                      id="expectations"
+                      rows="3"
+                      maxLength={1000}
+                      value={formData.mentoring_preferences.expectations}
+                      onChange={handlePreferenceChange}
+                      className="form-input"
+                      placeholder="e.g., Come prepared with specific questions, follow through on action items, be punctual for sessions..."
+                    />
                   </div>
                 </div>
               </div>

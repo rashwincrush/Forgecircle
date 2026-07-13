@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
+import { useMentorshipRoleContext } from '../../../hooks/useMentorshipRoleContext';
 import { fetchMenteeRequests, fetchMentorRequests } from '../../../lib/queries/mentorship';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
 import { respondToMentorshipRequest, cancelMentorshipRequest, notifyMentorshipRequestResponded } from '../../../api/mentorshipApi';
@@ -15,61 +16,88 @@ import { RequestCardSkeleton } from '../MentorshipSkeleton';
 
 /**
  * Panel showing mentorship requests (sent and received).
- * Integrates with real data and mutation hooks.
+ *
+ * Prototype alignment:
+ * - Dual-role users see a two-column layout (Received | Sent) side by side.
+ * - Single-role users see a toggle between Sent / Received.
+ * - Each column has a count badge and a "needs response" / "waiting" label.
  */
 export default function RequestsPanel({ sub, highlightRequestId }) {
   const { user } = useAuth();
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
+  const roleContext = useMentorshipRoleContext();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSub, setActiveSub] = useState(sub === 'received' ? 'received' : 'sent');
   const isSent = activeSub === 'sent';
   const highlightRef = useRef(null);
   const { openChat } = useOpenMentorshipChat();
 
-  const handleSubChange = (nextSub) => {
+  const { isMenteeApproved, hasMentorProfile, mentorStatus } = roleContext;
+  const isApprovedMentor = hasMentorProfile && mentorStatus === 'approved';
+  const isDualRole = isMenteeApproved && isApprovedMentor;
+
+  const handleSubChange = useCallback((nextSub) => {
     setActiveSub(nextSub);
     const params = new URLSearchParams(searchParams);
     params.set('tab', 'requests');
     params.set('sub', nextSub);
     setSearchParams(params);
-  };
+  }, [searchParams, setSearchParams]);
 
-  // Fetch requests based on direction
-  const { data: requests, isLoading, error, refetch } = useQuery({
-    queryKey: ['mentorship-requests', user?.id, isSent ? 'sent' : 'received'],
+  // Fetch sent requests (mentee side)
+  const {
+    data: sentRequests,
+    isLoading: sentLoading,
+    error: sentError,
+    refetch: refetchSent,
+  } = useQuery({
+    queryKey: ['mentorship-requests', user?.id, 'sent'],
     queryFn: async () => {
-      if (!user?.id) return [];
-
-      // Only show pending requests in this panel. Accepted requests
-      // move into mentorship relationships panels.
-      const query = isSent
-        ? await fetchMenteeRequests(user.id, { status: 'pending' })
-        : await fetchMentorRequests(user.id, { status: 'pending' });
-
+      if (!user?.id || !isMenteeApproved) return [];
+      const query = await fetchMenteeRequests(user.id, { status: 'pending' });
       const { data, error } = query;
-
       if (error) throw error;
-
       const rows = data || [];
-
-      // Hydrate identities via getPublicIdentity so we always show the
-      // canonical name/avatar from alumni_directory_public / profiles,
-      // just like the legacy MyMentorship component.
       return Promise.all(
         rows.map(async (req) => {
           const out = { ...req };
-          if (isSent && req.mentor_id) {
+          if (req.mentor_id) {
             out.mentor = await getPublicIdentity(req.mentor_id);
           }
-          if (!isSent && req.mentee_id) {
+          return out;
+        }),
+      );
+    },
+    enabled: !!user?.id && isMenteeApproved,
+    staleTime: 30 * 1000,
+  });
+
+  // Fetch received requests (mentor side)
+  const {
+    data: receivedRequests,
+    isLoading: receivedLoading,
+    error: receivedError,
+    refetch: refetchReceived,
+  } = useQuery({
+    queryKey: ['mentorship-requests', user?.id, 'received'],
+    queryFn: async () => {
+      if (!user?.id || !isApprovedMentor) return [];
+      const query = await fetchMentorRequests(user.id, { status: 'pending' });
+      const { data, error } = query;
+      if (error) throw error;
+      const rows = data || [];
+      return Promise.all(
+        rows.map(async (req) => {
+          const out = { ...req };
+          if (req.mentee_id) {
             out.mentee = await getPublicIdentity(req.mentee_id);
           }
           return out;
         }),
       );
     },
-    enabled: !!user?.id,
-    staleTime: 30 * 1000, // 30 seconds
+    enabled: !!user?.id && isApprovedMentor,
+    staleTime: 30 * 1000,
   });
 
   // Scroll to highlighted request
@@ -85,12 +113,11 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       const { relationshipId } = await respondToMentorshipRequest(request.id, 'accepted');
       toast.success('Mentorship request accepted');
-      // MEN-02: Notify mentee that their request was accepted
       if (request.mentee_id) {
         const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
         notifyMentorshipRequestResponded(request.mentee_id, 'accepted', mentorName).catch(() => {});
       }
-      refetch();
+      refetchReceived();
       if (relationshipId) {
         openChat(relationshipId);
       }
@@ -104,13 +131,12 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
-      // MEN-02: Notify mentee that their request was rejected
-      const request = requests?.find(r => r.id === requestId);
+      const request = receivedRequests?.find((r) => r.id === requestId);
       if (request?.mentee_id) {
         const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
         notifyMentorshipRequestResponded(request.mentee_id, 'rejected', mentorName, reason).catch(() => {});
       }
-      refetch();
+      refetchReceived();
     } catch (error) {
       const mapped = mapMentorshipError(error);
       toast.error(mapped.message);
@@ -121,29 +147,143 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       await cancelMentorshipRequest(requestId);
       toast.success('Request cancelled');
-      refetch();
+      refetchSent();
     } catch (error) {
       const mapped = mapMentorshipError(error);
       toast.error(mapped.message);
     }
   };
 
-  if (error) {
+  if (!mentorshipEnabled) return null;
+
+  // Render a single request list (used for both single-column and two-column modes)
+  const renderRequestList = (direction, requests, isLoading, error, refetch) => {
+    if (error) {
+      return (
+        <div className="bg-white rounded-lg border border-slate-200 p-6">
+          <p className="text-rose-600 mb-3">Error loading requests: {error.message}</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+
+    if (isLoading) {
+      return (
+        <div role="status" aria-live="polite">
+          <span className="sr-only">Loading requests...</span>
+          <RequestCardSkeleton count={3} />
+        </div>
+      );
+    }
+
+    if (!requests || requests.length === 0) {
+      return (
+        <div className="bg-white rounded-lg border border-slate-200 p-8 text-center">
+          <div className="text-3xl mb-3">
+            {direction === 'sent' ? '📨' : '📬'}
+          </div>
+          <h4 className="text-sm font-semibold text-slate-900 mb-1">
+            {direction === 'sent'
+              ? MENTORSHIP_COPY.emptyStates.requests.sent.none.title
+              : MENTORSHIP_COPY.emptyStates.requests.received.none.title}
+          </h4>
+          <p className="text-sm text-slate-500">
+            {direction === 'sent'
+              ? MENTORSHIP_COPY.emptyStates.requests.sent.none.body
+              : MENTORSHIP_COPY.emptyStates.requests.received.none.body}
+          </p>
+        </div>
+      );
+    }
+
     return (
-      <div className="bg-white rounded-lg border border-slate-200 p-6">
-        <p className="text-rose-600 mb-3">Error loading requests: {error.message}</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
-        >
-          Retry
-        </button>
+      <div className="space-y-3 page-enter">
+        {requests.map((request) => (
+          <div
+            key={request.id}
+            ref={request.id === highlightRequestId ? highlightRef : null}
+          >
+            <MentorshipRequestCard
+              direction={direction}
+              otherUser={direction === 'sent' ? request.mentor : request.mentee}
+              status={request.status}
+              requestId={request.id}
+              createdAt={request.created_at}
+              relationshipId={request.relationship_id}
+              onAccept={direction === 'received' ? () => handleAccept(request) : undefined}
+              onReject={direction === 'received' ? (reason) => handleReject(request.id, reason) : undefined}
+              onCancel={direction === 'sent' ? () => handleCancel(request.id) : undefined}
+              highlighted={request.id === highlightRequestId}
+              message={request.message}
+              goals={request.goals}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // Render a column header with count badge
+  const renderColumnHeader = (title, count, subtitle) => (
+    <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center gap-2">
+        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        {count > 0 && (
+          <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">
+            {count}
+          </span>
+        )}
+      </div>
+      <span className="text-xs text-slate-500">{subtitle}</span>
+    </div>
+  );
+
+  // Two-column layout for dual-role users
+  if (isDualRole) {
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h2 className="text-xl font-bold text-slate-900">Manage mentorship requests</h2>
+          <p className="text-sm text-slate-600 mt-1">
+            Review the context behind every request before accepting or declining.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Received column */}
+          <div>
+            {renderColumnHeader(
+              'Received',
+              receivedRequests?.length || 0,
+              'Needs your response',
+            )}
+            {renderRequestList('received', receivedRequests, receivedLoading, receivedError, refetchReceived)}
+          </div>
+
+          {/* Sent column */}
+          <div>
+            {renderColumnHeader(
+              'Sent',
+              sentRequests?.length || 0,
+              'Waiting for response',
+            )}
+            {renderRequestList('sent', sentRequests, sentLoading, sentError, refetchSent)}
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!mentorshipEnabled) return null;
+  // Single-column layout with toggle for non-dual-role users
+  const showReceivedToggle = isApprovedMentor;
+  const showSentToggle = isMenteeApproved;
 
   return (
     <div className="space-y-6">
@@ -158,78 +298,31 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
             : MENTORSHIP_COPY.emptyStates.requests.received.none.body}
         </p>
 
-        {/* Local toggle between Sent / Received to support dual-role mentors */}
-        <div className="mt-4 inline-flex rounded-full bg-slate-100 p-1 text-sm">
-          <button
-            type="button"
-            className={`px-3 py-1.5 rounded-full ${isSent ? 'bg-white shadow text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
-            onClick={() => handleSubChange('sent')}
-          >
-            Sent
-          </button>
-          <button
-            type="button"
-            className={`px-3 py-1.5 rounded-full ${!isSent ? 'bg-white shadow text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
-            onClick={() => handleSubChange('received')}
-          >
-            Received
-          </button>
-        </div>
+        {/* Toggle between Sent / Received if user has both capabilities */}
+        {showReceivedToggle && showSentToggle && (
+          <div className="mt-4 inline-flex rounded-full bg-slate-100 p-1 text-sm">
+            <button
+              type="button"
+              className={`px-3 py-1.5 rounded-full ${isSent ? 'bg-white shadow text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+              onClick={() => handleSubChange('sent')}
+            >
+              Sent
+            </button>
+            <button
+              type="button"
+              className={`px-3 py-1.5 rounded-full ${!isSent ? 'bg-white shadow text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+              onClick={() => handleSubChange('received')}
+            >
+              Received
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Loading State */}
-      {isLoading && (
-        <div role="status" aria-live="polite">
-          <span className="sr-only">Loading requests...</span>
-          <RequestCardSkeleton count={3} />
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && (!requests || requests.length === 0) && (
-        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center">
-          <div className="text-4xl mb-4">
-            {isSent ? '📨' : '📬'}
-          </div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            {isSent
-              ? MENTORSHIP_COPY.emptyStates.requests.sent.none.title
-              : MENTORSHIP_COPY.emptyStates.requests.received.none.title}
-          </h3>
-          <p className="text-slate-600">
-            {isSent
-              ? MENTORSHIP_COPY.emptyStates.requests.sent.none.body
-              : MENTORSHIP_COPY.emptyStates.requests.received.none.body}
-          </p>
-        </div>
-      )}
-
-      {/* Request Cards */}
-      {!isLoading && requests && requests.length > 0 && (
-        <div className="space-y-4 page-enter">
-          {requests.map((request) => (
-            <div
-              key={request.id}
-              ref={request.id === highlightRequestId ? highlightRef : null}
-            >
-              <MentorshipRequestCard
-                direction={isSent ? 'sent' : 'received'}
-                otherUser={isSent ? request.mentor : request.mentee}
-                status={request.status}
-                requestId={request.id}
-                createdAt={request.created_at}
-                relationshipId={request.relationship_id}
-                onAccept={!isSent ? () => handleAccept(request) : undefined}
-                onReject={!isSent ? (reason) => handleReject(request.id, reason) : undefined}
-                onCancel={isSent ? () => handleCancel(request.id) : undefined}
-                highlighted={request.id === highlightRequestId}
-                message={request.message}
-                goals={request.goals}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Request list */}
+      {isSent
+        ? renderRequestList('sent', sentRequests, sentLoading, sentError, refetchSent)
+        : renderRequestList('received', receivedRequests, receivedLoading, receivedError, refetchReceived)}
     </div>
   );
 }

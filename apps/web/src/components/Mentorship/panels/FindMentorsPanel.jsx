@@ -25,6 +25,8 @@ export default function FindMentorsPanel() {
   const { openChat, loadingId } = useOpenMentorshipChat();
   const [searchQuery, setSearchQuery] = useState('');
   const [showAcceptingOnly, setShowAcceptingOnly] = useState(true);
+  const [topicFilter, setTopicFilter] = useState('');
+  const [availabilityFilter, setAvailabilityFilter] = useState('');
   const [cancellingRequestId, setCancellingRequestId] = useState(null);
   const { requests, relationships, pendingRequestCount, hasReachedRequestLimit, refetch: refetchSummary } = useMentorshipSummary();
 
@@ -64,16 +66,67 @@ export default function FindMentorsPanel() {
     refetchOnWindowFocus: false,
   });
 
-  // Client-side text search over the fetched mentor list
+  // Extract unique expertise topics from all mentors for the filter dropdown
+  const availableTopics = useMemo(() => {
+    const topicSet = new Set();
+    (mentors || []).forEach((m) => {
+      if (Array.isArray(m.expertise)) {
+        m.expertise.forEach((t) => {
+          if (t && typeof t === 'string') topicSet.add(t.trim());
+        });
+      }
+    });
+    return Array.from(topicSet).sort();
+  }, [mentors]);
+
+  // Client-side text search + topic + availability filtering over the fetched mentor list
   const filteredMentors = useMemo(() => {
-    if (!searchQuery.trim()) return mentors;
-    const q = searchQuery.toLowerCase();
-    return (mentors || []).filter((m) => (
-      (m.full_name || '').toLowerCase().includes(q) ||
-      (m.organization || '').toLowerCase().includes(q) ||
-      (m.title || '').toLowerCase().includes(q)
-    ));
-  }, [mentors, searchQuery]);
+    let result = mentors || [];
+
+    // Text search
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter((m) => (
+        (m.full_name || '').toLowerCase().includes(q) ||
+        (m.organization || '').toLowerCase().includes(q) ||
+        (m.title || '').toLowerCase().includes(q) ||
+        (Array.isArray(m.expertise) && m.expertise.some((t) => t.toLowerCase().includes(q)))
+      ));
+    }
+
+    // Topic/expertise filter
+    if (topicFilter) {
+      result = result.filter((m) =>
+        Array.isArray(m.expertise) && m.expertise.some((t) => t === topicFilter)
+      );
+    }
+
+    // Availability filter
+    if (availabilityFilter) {
+      result = result.filter((m) => {
+        const current = m.current_mentees_count || 0;
+        const max = m.max_mentees || 0;
+        const hasCapacity = m.is_available_for_mentorship && (max <= 0 || current < max);
+        if (availabilityFilter === 'high') {
+          // High capacity: more than 50% slots open
+          if (max <= 0) return m.is_available_for_mentorship;
+          const openSlots = max - current;
+          return m.is_available_for_mentorship && openSlots >= Math.ceil(max * 0.5);
+        }
+        if (availabilityFilter === 'medium') {
+          // Some capacity: at least 1 slot open
+          return hasCapacity;
+        }
+        if (availabilityFilter === 'full') {
+          // At or near capacity
+          return !hasCapacity;
+        }
+        return true;
+      });
+    }
+
+    return result;
+  }, [mentors, searchQuery, topicFilter, availabilityFilter]);
 
   // Get relationship state for a mentor
   const getRelationshipState = (mentorUserId) => {
@@ -199,25 +252,68 @@ export default function FindMentorsPanel() {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3">
         <input
           type="search"
-          placeholder="Search by name, company, or title"
+          placeholder="Search expertise, role, or industry..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="flex-1 px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-400 focus:border-transparent"
           aria-label="Search mentors"
         />
-        <label className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-md cursor-pointer hover:bg-slate-50">
+        <select
+          value={topicFilter}
+          onChange={(e) => setTopicFilter(e.target.value)}
+          className="px-4 py-2 border border-slate-300 rounded-md bg-white text-sm text-slate-700 focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+          aria-label="Filter by topic"
+        >
+          <option value="">All topics</option>
+          {availableTopics.map((topic) => (
+            <option key={topic} value={topic}>{topic}</option>
+          ))}
+        </select>
+        <select
+          value={availabilityFilter}
+          onChange={(e) => setAvailabilityFilter(e.target.value)}
+          className="px-4 py-2 border border-slate-300 rounded-md bg-white text-sm text-slate-700 focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+          aria-label="Filter by availability"
+        >
+          <option value="">Any availability</option>
+          <option value="high">High capacity</option>
+          <option value="medium">Some capacity</option>
+          <option value="full">At capacity</option>
+        </select>
+        <label className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-md cursor-pointer hover:bg-slate-50 whitespace-nowrap">
           <input
             type="checkbox"
             checked={showAcceptingOnly}
             onChange={(e) => setShowAcceptingOnly(e.target.checked)}
             className="w-4 h-4 text-slate-900 border-slate-300 rounded focus:ring-slate-400"
           />
-          <span className="text-sm text-slate-700">Show accepting only</span>
+          <span className="text-sm text-slate-700">Accepting only</span>
         </label>
       </div>
+
+      {/* Active filter indicator */}
+      {(topicFilter || availabilityFilter || searchQuery) && (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-slate-500">
+            Showing {filteredMentors.length} of {mentors.length} mentors
+          </span>
+          {(topicFilter || availabilityFilter || searchQuery) && (
+            <button
+              onClick={() => {
+                setTopicFilter('');
+                setAvailabilityFilter('');
+                setSearchQuery('');
+              }}
+              className="text-ocean-600 hover:text-ocean-700 font-medium"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Loading State */}
       {isLoading && (
@@ -310,6 +406,25 @@ export default function FindMentorsPanel() {
                       <p className="mt-1 text-xs text-slate-600 overflow-hidden text-ellipsis">
                         {mentor.mentoring_statement}
                       </p>
+                    )}
+
+                    {/* Expertise tags */}
+                    {Array.isArray(mentor.expertise) && mentor.expertise.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {mentor.expertise.slice(0, 4).map((tag, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                        {mentor.expertise.length > 4 && (
+                          <span className="inline-flex items-center text-xs text-slate-500">
+                            +{mentor.expertise.length - 4} more
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
