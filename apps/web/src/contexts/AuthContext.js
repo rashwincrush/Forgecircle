@@ -1097,6 +1097,11 @@ export const AuthProvider = ({ children }) => {
   const isBlocked = !!profile && profile.is_active === false && !!profile.blocked_at;
   const blockedReason = isBlocked ? profile.blocked_reason : null;
 
+  // Warned user state (warned_until > NOW())
+  const isWarned = !!profile && !!profile.warned_until && new Date(profile.warned_until) > new Date();
+  const warnedUntil = isWarned ? profile.warned_until : null;
+  const warningReason = isWarned ? profile.warning_reason : null;
+
   const value = {
     user,
     profile,
@@ -1131,6 +1136,10 @@ export const AuthProvider = ({ children }) => {
     // Blocked user state
     isBlocked,
     blockedReason,
+    // Warned user state
+    isWarned,
+    warnedUntil,
+    warningReason,
     // Dev-only role switcher (no-op in production)
     isDevBypass: devBypassActive,
     switchDevRole,

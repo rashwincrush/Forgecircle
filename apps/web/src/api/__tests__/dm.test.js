@@ -11,7 +11,6 @@ import {
   findMyThreadById,
   findMyThreadByOtherUserId,
   mapDmErrorToMessage,
-  reportDmMessage,
   exportDmData,
   fetchThreadMessages,
 } from '../dm';
@@ -173,48 +172,6 @@ describe('dm.js — enterprise readiness', () => {
 
       const result = await findMyThreadByOtherUserId(VALID_UUID2);
       expect(result).toEqual(threads[0]);
-    });
-  });
-
-  describe('reportDmMessage', () => {
-    it('throws when messageId is missing', async () => {
-      await expect(reportDmMessage('', 'spam')).rejects.toThrow('messageId required');
-    });
-
-    it('throws when reason is empty', async () => {
-      await expect(reportDmMessage(VALID_UUID, '')).rejects.toThrow('reason required');
-      await expect(reportDmMessage(VALID_UUID, '   ')).rejects.toThrow('reason required');
-    });
-
-    it('throws when reason exceeds max length', async () => {
-      const longReason = 'x'.repeat(501);
-      await expect(reportDmMessage(VALID_UUID, longReason)).rejects.toThrow('500 characters or fewer');
-    });
-
-    it('throws when details exceed max length', async () => {
-      const longDetails = 'x'.repeat(2001);
-      await expect(reportDmMessage(VALID_UUID, 'spam', longDetails)).rejects.toThrow('2000 characters or fewer');
-    });
-
-    it('calls report_dm_message RPC correctly', async () => {
-      mockRpc.mockResolvedValue({ data: 'report-1', error: null });
-      const result = await reportDmMessage(VALID_UUID, 'Harassment', 'Details here');
-      expect(result).toBe('report-1');
-      expect(mockRpc).toHaveBeenCalledWith('report_dm_message', {
-        p_message_id: VALID_UUID,
-        p_reason: 'Harassment',
-        p_details: 'Details here',
-      });
-    });
-
-    it('passes null details when empty', async () => {
-      mockRpc.mockResolvedValue({ data: 'report-2', error: null });
-      await reportDmMessage(VALID_UUID, 'Spam', '');
-      expect(mockRpc).toHaveBeenCalledWith('report_dm_message', {
-        p_message_id: VALID_UUID,
-        p_reason: 'Spam',
-        p_details: null,
-      });
     });
   });
 

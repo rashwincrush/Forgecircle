@@ -16,7 +16,7 @@ module.exports = {
     extend: {
       fontFamily: {
         'serif': ['"Playfair Display"', 'serif'],
-        'sans': ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        'sans': ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
       colors: {
         // ─── shadcn semantic tokens (wired to CSS variables) ───
@@ -73,7 +73,7 @@ module.exports = {
           5: 'var(--chart-5)',
         },
         // ─── Brand ocean scale (wired to --fc-* tokens via --ocean-* CSS vars) ───
-        // Source of truth: brand-tokens.css --fc-* (LOCKED v2)
+        // V3: --fc-primary and --fc-sidebar are now dynamic (driven by useTheme hook)
         // App.css maps --ocean-* → --fc-*; Tailwind utilities reference --ocean-*
         ocean: {
           50: 'var(--ocean-50, #F3F6FB)',    /* fc-bg */
@@ -81,11 +81,11 @@ module.exports = {
           200: 'var(--ocean-200, #E2E8F0)',  /* fc-border */
           300: 'var(--ocean-300, #99F6E4)',  /* teal-200 */
           400: 'var(--ocean-400, #14B8A6)',  /* teal-400 */
-          500: 'var(--ocean-500, #0D9488)',  /* fc-primary */
-          600: 'var(--ocean-600, #0F766E)',  /* fc-primary-hover */
-          700: 'var(--ocean-700, #115E59)',  /* fc-primary-text */
+          500: 'var(--ocean-500, #0D9488)',  /* fc-primary (dynamic via --fc-primary) */
+          600: 'var(--ocean-600, #0F766E)',  /* fc-primary-hover (dynamic) */
+          700: 'var(--ocean-700, #115E59)',  /* fc-primary-text (dynamic) */
           800: 'var(--ocean-800, #134E4A)',  /* dark teal */
-          900: 'var(--ocean-900, #111B2E)',  /* fc-sidebar */
+          900: 'var(--ocean-900, #111B2E)',  /* fc-sidebar (dynamic via --fc-sidebar) */
           950: 'var(--ocean-950, #0F172A)',  /* near-black */
         },
       },

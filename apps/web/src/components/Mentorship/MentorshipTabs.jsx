@@ -85,7 +85,7 @@ export default function MentorshipTabs() {
 
     // ─── Mentorship Administration (admin/super_admin only) ───
     if (isAdmin) {
-      allTabs.push({ key: 'admin', label: 'Administration', icon: ShieldCheckIcon });
+      allTabs.push({ key: 'admin', label: 'Mentorship Administration', icon: ShieldCheckIcon });
     }
 
     return allTabs;

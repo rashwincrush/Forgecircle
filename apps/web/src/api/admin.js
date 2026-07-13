@@ -2,6 +2,7 @@
 
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
+import { withErrorHandler } from './apiHelpers';
 
 const ADMIN_RETRY_OPTS = { maxRetries: 3, delayMs: 800, timeoutMs: 15000 };
 
@@ -9,9 +10,9 @@ const ADMIN_RETRY_OPTS = { maxRetries: 3, delayMs: 800, timeoutMs: 15000 };
  * Update profile approval state via centralized admin RPC.
  * @param {{ profileId: string, decision: string, notes?: string | null }} params
  * decision: 'approve' | 'reject' | 'block' | 'unblock' | 'deactivate' | 'reactivate' | 'reset'
- * @returns {Promise<any>} RPC response data
+ * @returns {Promise<{ data: any|null, error: { message: string, code: string|null }|null }>}
  */
-export async function adminUpdateProfileApproval({ profileId, decision, notes }) {
+export const adminUpdateProfileApproval = withErrorHandler(({ profileId, decision, notes }) => {
 	return withRetry(async () => {
 		const { data, error } = await supabase.rpc('admin_update_profile_approval', {
 			p_profile_id: profileId,
@@ -21,7 +22,7 @@ export async function adminUpdateProfileApproval({ profileId, decision, notes })
 		if (error) throw error;
 		return data;
 	}, ADMIN_RETRY_OPTS);
-}
+});
 
 /**
  * List profiles for approval queues with optional filters.
@@ -29,7 +30,7 @@ export async function adminUpdateProfileApproval({ profileId, decision, notes })
  * status: 'pending' | 'approved' | 'rejected' | null
  * role: 'alumni' | 'student' | 'employer' | 'admin' | null
  */
-export async function adminListProfilesForApproval({ status, role, search, limit = 50, offset = 0 }) {
+export const adminListProfilesForApproval = withErrorHandler(({ status, role, search, limit = 50, offset = 0 }) => {
 	return withRetry(async () => {
 		const { data, error } = await supabase.rpc('admin_list_profiles_for_approval', {
 			p_status: status ?? null,
@@ -41,7 +42,7 @@ export async function adminListProfilesForApproval({ status, role, search, limit
 		if (error) throw error;
 		return data;
 	}, ADMIN_RETRY_OPTS);
-}
+});
 
 /**
  * Count profiles for admin queues with optional filters.

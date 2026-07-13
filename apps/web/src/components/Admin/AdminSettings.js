@@ -430,13 +430,13 @@ const AdminSettings = () => {
     },
   ];
 
-  // Only include Reports tab if user has explicit permission (Super Admin only)
-  if (hasPermission('view:feedback_reports')) {
+  // Only include Reports tab if user has access:all (admin and super_admin)
+  if (hasPermission('access:all')) {
     tabs.push({
       name: 'Reports',
       icon: ClipboardDocumentListIcon,
       component: <Reports />,
-      permission: 'view:feedback_reports',
+      permission: 'access:all',
       superAdminOnly: false,
     });
   }

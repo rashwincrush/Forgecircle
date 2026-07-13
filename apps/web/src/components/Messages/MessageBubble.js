@@ -2,52 +2,16 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { CheckIcon, PaperClipIcon, FlagIcon } from '@heroicons/react/24/outline';
 import DOMPurify from 'dompurify';
-import { reportDmMessage } from '../../api/dm';
-import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
-
-const REPORT_REASONS = [
-  'Harassment or bullying',
-  'Spam or scam',
-  'Inappropriate content',
-  'Hate speech',
-  'Other',
-];
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import ReportModal from '../common/ReportModal';
 
 const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt = null }) => {
-  const { isFullyApproved, isBlocked } = useAuth();
-  const [isReporting, setIsReporting] = useState(false);
-  const [reportReason, setReportReason] = useState('');
-  const [reportDetails, setReportDetails] = useState('');
-  const canReport = isFullyApproved && !isBlocked && !isOwn;
-
-  const handleReport = async () => {
-    if (!reportReason) {
-      toast.error('Please select a reason');
-      return;
-    }
-    setIsReporting(true);
-    try {
-      await reportDmMessage(message.id, reportReason, reportDetails || null);
-      toast.success('Message reported. Thank you for helping keep our community safe.');
-      setReportReason('');
-      setReportDetails('');
-    } catch (err) {
-      const msg = String(err.message || '').toLowerCase();
-      if (msg.includes('already reported')) {
-        toast.error('You have already reported this message.');
-      } else {
-        toast.error('Failed to report message. Please try again.');
-      }
-    } finally {
-      setIsReporting(false);
-    }
-  };
-
-  const cancelReport = () => {
-    setReportReason('');
-    setReportDetails('');
-  };
+  const { isFullyApproved, isBlocked, isWarned } = useAuth();
+  const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
+  const [showReportModal, setShowReportModal] = useState(false);
+  const canReport = contentReportsEnabled && isFullyApproved && !isBlocked && !isWarned && !isOwn;
+  const senderId = message.sender_id;
   // Helper function to determine if a URL is an image
   const isImageUrl = (url) => {
     if (!url) return false;
@@ -166,11 +130,11 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt =
             </span>
           )}
           <span className="text-xs">{timestamp}</span>
-          {/* Report button — only for other people's messages from approved non-blocked users */}
-          {canReport && !isReporting && (
+          {/* Report button — only for other people's messages from approved non-blocked non-warned users */}
+          {canReport && (
             <button
               type="button"
-              onClick={() => setIsReporting(true)}
+              onClick={() => setShowReportModal(true)}
               className={`ml-2 text-xs opacity-50 hover:opacity-100 underline ${isOwn ? 'text-ocean-200' : 'text-gray-500'}`}
               aria-label="Report this message"
               title="Report this message"
@@ -179,48 +143,18 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt =
             </button>
           )}
         </div>
-
-        {/* Inline report form */}
-        {canReport && isReporting && (
-          <div className={`mt-2 p-2 rounded text-xs ${isOwn ? 'bg-ocean-600' : 'bg-gray-200'}`}>
-            <p className="font-medium mb-1">Report this message:</p>
-            <select
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              className="w-full mb-1 px-1 py-0.5 rounded text-gray-800 text-xs"
-              aria-label="Report reason"
-            >
-              <option value="">Select a reason...</option>
-              {REPORT_REASONS.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
-            <textarea
-              value={reportDetails}
-              onChange={(e) => setReportDetails(e.target.value)}
-              placeholder="Additional details (optional)"
-              className="w-full mb-1 px-1 py-0.5 rounded text-gray-800 text-xs"
-              rows={2}
-              aria-label="Report details"
-            />
-            <div className="flex gap-2">
-              <button
-                onClick={handleReport}
-                disabled={!reportReason}
-                className="px-2 py-0.5 bg-red-600 text-white rounded disabled:opacity-50"
-              >
-                Report
-              </button>
-              <button
-                onClick={cancelReport}
-                className="px-2 py-0.5 bg-gray-400 text-white rounded"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Unified report modal */}
+      {showReportModal && senderId && (
+        <ReportModal
+          isOpen={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          source="dm"
+          targetUserId={senderId}
+          dmMessageId={message.id}
+        />
+      )}
     </div>
   );
 };

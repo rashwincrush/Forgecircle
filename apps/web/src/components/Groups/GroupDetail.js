@@ -13,15 +13,16 @@ import {
   updateGroupDetails,
   uploadPostImage,
   updateGroupPost,
-  reportGroupPost,
   setMemberRole,
   fetchGroupMembers,
   acceptGroupInvitation,
   rejectGroupInvitation,
 } from '../../utils/supabase';
+import ReportModal from '../common/ReportModal';
 import { saveReaction, deleteReaction, fetchReactions } from '../../api/groups';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
+import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   Users,
   MessageSquare,
@@ -82,6 +83,7 @@ const GroupDetail = () => {
   const { id } = useParams();
   const { user, profile, userRole } = useAuth();
   const { isApproved: isUserApproved } = useApproval();
+  const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
   const [group, setGroup] = useState(null);
   const [posts, setPosts] = useState([]);
   const [isMember, setIsMember] = useState(false);
@@ -113,8 +115,7 @@ const GroupDetail = () => {
   const [editText, setEditText] = useState('');
   const [showEditModal, setShowEditModal] = useState(false);
   const [reportPostId, setReportPostId] = useState(null);
-  const [reportCategory, setReportCategory] = useState('');
-  const [reportReason, setReportReason] = useState('');
+  const [reportPostAuthorId, setReportPostAuthorId] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
   // Emoji reactions: { [postId]: { [emoji]: count, myReaction: emoji|null } }
   const [reactions, setReactions] = useState({});
@@ -145,7 +146,6 @@ const GroupDetail = () => {
   const confirmTriggerRef = useRef(null);
   const editModalRef = useRef(null);
   const editTriggerRef = useRef(null);
-  const reportModalRef = useRef(null);
   const editGroupModalRef = useRef(null);
   const isMountedRef = useRef(true);
 
@@ -169,13 +169,6 @@ const GroupDetail = () => {
       return cleanup;
     }
   }, [showEditModal]);
-
-  useEffect(() => {
-    if (showReportModal && reportModalRef.current) {
-      const cleanup = trapFocus(reportModalRef.current);
-      return cleanup;
-    }
-  }, [showReportModal]);
 
   useEffect(() => {
     if (showEditGroup && editGroupModalRef.current) {
@@ -639,36 +632,11 @@ const GroupDetail = () => {
     }
   };
 
-  // Report post modal handlers
-  const REPORT_CATEGORIES = [
-    { id: 'spam', label: 'Spam / Scams', desc: 'Unwanted promotion or fraudulent content' },
-    { id: 'harassment', label: 'Harassment', desc: 'Bullying, threats, or targeted abuse' },
-    { id: 'misinformation', label: 'Misinformation', desc: 'False or misleading information' },
-    { id: 'inappropriate', label: 'Inappropriate', desc: 'Offensive, explicit, or harmful content' },
-    { id: 'other', label: 'Other', desc: 'Something else not listed above' },
-  ];
-
-  const openReportModal = (postId) => {
-    setReportPostId(postId);
-    setReportCategory('');
-    setReportReason('');
+  // Report post modal handlers — uses unified ReportModal
+  const openReportModal = (post) => {
+    setReportPostId(post.id);
+    setReportPostAuthorId(post.user_id);
     setShowReportModal(true);
-  };
-  const submitReportPost = async () => {
-    if (!reportPostId || !reportCategory) return;
-    const fullReason = reportCategory + (reportReason.trim() ? `: ${reportReason.trim()}` : '');
-    try {
-      const { error } = await reportGroupPost({ post_id: reportPostId, reason: fullReason.slice(0, 240) });
-      if (error) throw error;
-      setShowReportModal(false);
-      setReportPostId(null);
-      setReportCategory('');
-      setReportReason('');
-      toast.success('Report sent to admins. Thank you for keeping the community safe.');
-    } catch (err) {
-      logger.error('Error reporting post:', err);
-      setError('Failed to submit report. Please try again.');
-    }
   };
 
   // Emoji reactions — synced to DB with optimistic UI
@@ -1277,85 +1245,20 @@ const GroupDetail = () => {
         </div>
       )}
 
-      {/* Report Post Modal */}
-      {showReportModal && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
-          onClick={() => setShowReportModal(false)}
-          role="presentation"
-        >
-          <div
-            ref={reportModalRef}
-            className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="report-post-title"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === 'Escape') setShowReportModal(false); }}
-            tabIndex={-1}
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div className="p-2.5 bg-red-100 rounded-full">
-                <Flag className="w-5 h-5 text-red-600" />
-              </div>
-              <div>
-                <h3 id="report-post-title" className="text-base font-semibold text-gray-900">Report Post</h3>
-                <p className="text-xs text-gray-500">Help keep this community safe and respectful</p>
-              </div>
-            </div>
-
-            <p className="text-sm font-medium text-gray-700 mb-3">What's the issue?</p>
-            <div className="space-y-2 mb-4">
-              {REPORT_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setReportCategory(cat.label)}
-                  className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
-                    reportCategory === cat.label
-                      ? 'border-red-400 bg-red-50 text-red-800'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700'
-                  }`}
-                >
-                  <p className="text-sm font-medium">{cat.label}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{cat.desc}</p>
-                </button>
-              ))}
-            </div>
-
-            {reportCategory && (
-              <div className="mb-4">
-                <label htmlFor="report-detail" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Additional details <span className="text-gray-400 font-normal">(optional)</span>
-                </label>
-                <textarea
-                  id="report-detail"
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
-                  maxLength={200}
-                  rows={2}
-                  placeholder="Provide any helpful context..."
-                />
-              </div>
-            )}
-
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setShowReportModal(false)}
-                className="px-4 py-2.5 border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={submitReportPost}
-                disabled={!reportCategory}
-                className="px-4 py-2.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-              >
-                Submit Report
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Report Post Modal — unified ReportModal */}
+      {showReportModal && reportPostAuthorId && group?.id && (
+        <ReportModal
+          isOpen={showReportModal}
+          onClose={() => {
+            setShowReportModal(false);
+            setReportPostId(null);
+            setReportPostAuthorId(null);
+          }}
+          source="group_post"
+          targetUserId={reportPostAuthorId}
+          groupPostId={reportPostId}
+          groupId={group.id}
+        />
       )}
 
       {/* Edit Group Modal */}
@@ -1846,10 +1749,10 @@ const GroupDetail = () => {
                                 <Trash2 size={18} aria-hidden="true" />
                               </button>
                             )}
-                            {/* Report button — only visible to members who didn't author the post */}
-                            {isMember && post.user_id !== user?.id && (
+                            {/* Report button — only visible to members who didn't author the post and when content reports are enabled */}
+                            {contentReportsEnabled && isMember && post.user_id !== user?.id && (
                               <button
-                                onClick={() => openReportModal(post.id)}
+                                onClick={() => openReportModal(post)}
                                 className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
                                 aria-label="Report this post"
                                 title="Report post"

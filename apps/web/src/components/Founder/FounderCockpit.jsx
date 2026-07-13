@@ -157,7 +157,15 @@ const EmailOutbox = ({ limit = 20 }) => {
         <div className="fc-email-list">
           {emails.map((email) => (
             <div key={email.id} className="fc-email-item">
-              <div className="fc-email-item-header" onClick={() => setExpanded(expanded === email.id ? null : email.id)}>
+              <div
+                className="fc-email-item-header"
+                role="button"
+                tabIndex={0}
+                aria-expanded={expanded === email.id}
+                aria-label={`Toggle email preview for ${email.to_email}`}
+                onClick={() => setExpanded(expanded === email.id ? null : email.id)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(expanded === email.id ? null : email.id); } }}
+              >
                 <div className="fc-email-item-to">{email.to_email}</div>
                 <div className="fc-email-item-subject">{email.subject}</div>
                 <div className="fc-email-item-meta">

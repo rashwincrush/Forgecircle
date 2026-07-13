@@ -9,6 +9,7 @@
 
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
+import { withErrorHandler } from './apiHelpers';
 
 /* ---------- validation helpers ---------- */
 
@@ -48,7 +49,7 @@ async function mentorshipRpc(rpcName, params) {
 
 /* ---------- exports ---------- */
 
-export async function createMentorshipRequest(mentorId, message, goals) {
+export const createMentorshipRequest = withErrorHandler(async (mentorId, message, goals) => {
   validateUuid('mentorId', mentorId);
   validateLength('message', message, MAX_MESSAGE_LENGTH);
   validateLength('goals', goals, MAX_GOALS_LENGTH);
@@ -58,7 +59,7 @@ export async function createMentorshipRequest(mentorId, message, goals) {
     p_message: trimToNull(message),
     p_goals: trimToNull(goals),
   });
-}
+});
 
 // End all active mentorship relationships between the current user and another user.
 // RPC: mentorship_end_all_between(p_other_user_id uuid, p_reason text)
@@ -84,15 +85,15 @@ export async function fullDisconnectFromUser(otherUserId, reason) {
   });
 }
 
-export async function cancelMentorshipRequest(requestId) {
+export const cancelMentorshipRequest = withErrorHandler(async (requestId) => {
   validateUuid('requestId', requestId);
 
   await mentorshipRpc('mentorship_request_cancel', {
     p_request_id: requestId,
   });
-}
+});
 
-export async function respondToMentorshipRequest(requestId, status, reason) {
+export const respondToMentorshipRequest = withErrorHandler(async (requestId, status, reason) => {
   validateUuid('requestId', requestId);
   validateLength('reason', reason, MAX_REASON_LENGTH);
 
@@ -108,7 +109,7 @@ export async function respondToMentorshipRequest(requestId, status, reason) {
     null;
 
   return { relationshipId };
-}
+});
 
 export async function endMentorshipRelationship(relationshipId, reason) {
   validateUuid('relationshipId', relationshipId);

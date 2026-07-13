@@ -254,7 +254,8 @@ const Header = ({ user }) => {
               {/* Dropdown Menu */}
               {showUserMenu && (
                 <div
-                  className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] bg-white rounded-md shadow-lg z-50 border border-gray-200"
+                  className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] rounded-md shadow-lg z-50 border"
+                  style={{ background: 'var(--fc-surface)', borderColor: 'var(--fc-border)' }}
                   role="menu"
                   aria-label="User menu"
                   onKeyDown={(e) => {
@@ -266,17 +267,20 @@ const Header = ({ user }) => {
                   }}
                 >
                   <div className="py-1">
-                    <div className="px-4 py-3 border-b border-gray-200" role="none">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{isLoading ? '…' : displayName}</p>
-                      <p className="text-xs text-gray-500 truncate">{currentUser?.email || 'No email provided'}</p>
-                      <p className="text-xs text-[var(--fc-primary)] mt-1 font-medium">
+                    <div className="px-4 py-3 border-b" role="none" style={{ borderColor: 'var(--fc-border)' }}>
+                      <p className="text-sm font-semibold truncate" style={{ color: 'var(--fc-text-heading)' }}>{isLoading ? '…' : displayName}</p>
+                      <p className="text-xs truncate" style={{ color: 'var(--fc-text-muted)' }}>{currentUser?.email || 'No email provided'}</p>
+                      <p className="text-xs mt-1 font-medium" style={{ color: 'var(--fc-primary)' }}>
                         {resolvedRoleLabel}
                       </p>
                     </div>
                     <Link
                       ref={firstMenuItemRef}
                       to="/profile"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      style={{ color: 'var(--fc-text-body)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
@@ -286,7 +290,10 @@ const Header = ({ user }) => {
                     {userRole === 'employer' && (
                       <Link
                         to="/company"
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                        className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                        style={{ color: 'var(--fc-text-body)' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                         onClick={() => setShowUserMenu(false)}
                         role="menuitem"
                         tabIndex={-1}
@@ -296,7 +303,10 @@ const Header = ({ user }) => {
                     )}
                     <Link
                       to="/profile/security"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      style={{ color: 'var(--fc-text-body)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
@@ -305,17 +315,23 @@ const Header = ({ user }) => {
                     </Link>
                     <Link
                       to="/settings/notifications"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      style={{ color: 'var(--fc-text-body)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
                     >
                       Notification Settings
                     </Link>
-                    <div className="border-t border-gray-200 my-1" role="separator"></div>
+                    <div className="border-t my-1" role="separator" style={{ borderColor: 'var(--fc-border)' }}></div>
                     <Link
                       to="/help"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      style={{ color: 'var(--fc-text-body)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
@@ -324,19 +340,25 @@ const Header = ({ user }) => {
                     </Link>
                     <Link
                       to="/contact"
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
+                      style={{ color: 'var(--fc-text-body)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-surface-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       onClick={() => setShowUserMenu(false)}
                       role="menuitem"
                       tabIndex={-1}
                     >
                       Contact Us
                     </Link>
-                    <div className="border-t border-gray-200 my-1" role="separator"></div>
+                    <div className="border-t my-1" role="separator" style={{ borderColor: 'var(--fc-border)' }}></div>
                     <button
                       ref={lastMenuItemRef}
                       onClick={handleLogout}
                       disabled={isLoggingOut}
-                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="block w-full text-left px-4 py-2 text-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
+                      style={{ color: 'var(--fc-error)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--fc-error-soft)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                       role="menuitem"
                       tabIndex={-1}
                     >

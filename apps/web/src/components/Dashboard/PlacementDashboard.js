@@ -29,7 +29,7 @@ import { fetchCompaniesForCrm, fetchPlacementDrives } from '../../api/placementA
  */
 const PlacementDashboard = ({ user }) => {
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, isBlocked } = useAuth();
   const displayName = profile?.full_name || user?.email || 'Placement Officer';
   const [stats, setStats] = useState({ companies: 0, drives: 0, openDrives: 0, partners: 0, draftDrives: 0 });
   const [loading, setLoading] = useState(true);
@@ -149,6 +149,17 @@ const PlacementDashboard = ({ user }) => {
     { label: 'View Reports', to: '/admin/outcomes', icon: ChartBarIcon, variant: 'outline' },
   ];
 
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-2">Access restricted</h2>
+          <p className="text-sm text-[var(--fc-text-muted)]">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DashboardShell
       breadcrumb="Placement Officer Dashboard"
@@ -161,8 +172,8 @@ const PlacementDashboard = ({ user }) => {
     >
       {/* Today's Actions — contextual queue */}
       {todaysActions.length > 0 && (
-        <div className="bg-white rounded-lg shadow-sm p-6" role="region" aria-label="Today's actions">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div className="bg-[var(--fc-surface)] rounded-lg shadow-sm p-4 sm:p-6" role="region" aria-label="Today's actions">
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4 flex items-center gap-2">
             <ClipboardDocumentListIcon className="h-5 w-5 text-ocean-600" aria-hidden="true" />
             Today's Actions
           </h2>
@@ -171,17 +182,17 @@ const PlacementDashboard = ({ user }) => {
               <li key={idx}>
                 <button
                   onClick={() => navigate(action.path)}
-                  className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-ocean-500"
+                  className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-[var(--fc-surface-soft)] transition-colors focus:outline-none focus:ring-2 focus:ring-ocean-500"
                   aria-label={action.label}
                 >
                   <div className="flex items-center gap-3">
                     <action.icon
-                      className={`h-5 w-5 ${action.priority === 'high' ? 'text-red-500' : action.priority === 'medium' ? 'text-amber-500' : 'text-gray-400'}`}
+                      className={`h-5 w-5 ${action.priority === 'high' ? 'text-red-500' : action.priority === 'medium' ? 'text-amber-500' : 'text-[var(--fc-text-muted)]'}`}
                       aria-hidden="true"
                     />
-                    <span className="text-sm text-gray-700">{action.label}</span>
+                    <span className="text-sm text-[var(--fc-text-body)]">{action.label}</span>
                   </div>
-                  <ArrowRightIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+                  <ArrowRightIcon className="h-4 w-4 text-[var(--fc-text-muted)]" aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -191,9 +202,9 @@ const PlacementDashboard = ({ user }) => {
 
       {/* Active Drives — deep-link to specific drive workspace */}
       {openDrivesList.length > 0 ? (
-        <div className="bg-white rounded-lg shadow-sm p-6" role="region" aria-label="Open drives quick access">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Active Drives</h2>
+        <div className="bg-[var(--fc-surface)] rounded-lg shadow-sm p-4 sm:p-6" role="region" aria-label="Open drives quick access">
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-[var(--fc-text-heading)]">Active Drives</h2>
             <Link
               to="/admin/placement-drives"
               className="text-sm font-semibold text-ocean-600 hover:text-ocean-700"
@@ -206,26 +217,26 @@ const PlacementDashboard = ({ user }) => {
               <li key={drive.id}>
                 <button
                   onClick={() => navigate(`/admin/placement-drives/${drive.id}`)}
-                  className="w-full flex items-center justify-between text-left py-3 hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-ocean-500 rounded-lg px-3"
+                  className="w-full flex items-center justify-between text-left py-3 hover:bg-[var(--fc-surface-soft)] transition-colors focus:outline-none focus:ring-2 focus:ring-ocean-500 rounded-lg px-3"
                   aria-label={`Open drive: ${drive.title}`}
                 >
                   <div className="flex items-center gap-3">
                     <RocketLaunchIcon className="h-5 w-5 text-green-500" aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{drive.title}</p>
-                      <p className="text-xs text-gray-500">{drive.companies?.name || '—'} · {drive.academic_year} · {drive.season}</p>
+                      <p className="text-sm font-medium text-[var(--fc-text-heading)]">{drive.title}</p>
+                      <p className="text-xs text-[var(--fc-text-muted)]">{drive.companies?.name || '—'} · {drive.academic_year} · {drive.season}</p>
                     </div>
                   </div>
-                  <ArrowRightIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+                  <ArrowRightIcon className="h-4 w-4 text-[var(--fc-text-muted)]" aria-hidden="true" />
                 </button>
               </li>
             ))}
           </ul>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow-sm p-6" role="region" aria-label="Active drives empty state">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Active Drives</h2>
-          <p className="text-sm text-gray-600 mb-4">No active drives at the moment. Create a new drive to get started.</p>
+        <div className="bg-[var(--fc-surface)] rounded-lg shadow-sm p-4 sm:p-6" role="region" aria-label="Active drives empty state">
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-2">Active Drives</h2>
+          <p className="text-sm text-[var(--fc-text-muted)] mb-4">No active drives at the moment. Create a new drive to get started.</p>
           <Link to="/admin/placement-drives/new" className="inline-flex items-center text-sm font-medium text-ocean-600 hover:text-ocean-700">
             Create a new drive
             <ArrowRightIcon className="h-4 w-4 ml-1" aria-hidden="true" />
@@ -234,11 +245,11 @@ const PlacementDashboard = ({ user }) => {
       )}
 
       {/* Stat summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" role="region" aria-label="Placement statistics">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" role="region" aria-label="Placement statistics">
         {statCards.map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-lg shadow-sm p-4"
+            className="bg-[var(--fc-surface)] rounded-lg shadow-sm p-4"
             aria-label={`${stat.label}: ${stat.value}`}
           >
             <div className="flex items-center gap-3">
@@ -246,8 +257,8 @@ const PlacementDashboard = ({ user }) => {
                 <stat.icon className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                <p className="text-xs text-gray-500">{stat.label}</p>
+                <p className="text-xl sm:text-2xl font-bold text-[var(--fc-text-heading)]">{stat.value}</p>
+                <p className="text-xs text-[var(--fc-text-muted)]">{stat.label}</p>
               </div>
             </div>
           </div>
@@ -255,12 +266,12 @@ const PlacementDashboard = ({ user }) => {
       </div>
 
       {/* Scoped access notice */}
-      <div className="bg-white rounded-lg shadow-sm p-6">
+      <div className="bg-[var(--fc-surface)] rounded-lg shadow-sm p-4 sm:p-6">
         <div className="flex items-start gap-3">
           <ClipboardDocumentListIcon className="h-5 w-5 text-ocean-600 mt-0.5" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Scoped access only</h3>
-            <p className="text-sm text-gray-600 mt-1">
+            <h3 className="text-sm font-semibold text-[var(--fc-text-heading)]">Scoped access only</h3>
+            <p className="text-sm text-[var(--fc-text-muted)] mt-1">
               This account is limited to placement-related modules. It cannot access user management, payments, settings, exports, feature flags, or security pages.
             </p>
           </div>

@@ -212,6 +212,40 @@ export async function updatePlacementDrive(id, updates) {
   if (invalidId) return invalidId;
   const invalidPayload = validatePayload(updates, 'updates');
   if (invalidPayload) return invalidPayload;
+
+  // If status is being changed, route through RPC so the DB trigger enforces
+  // valid state transitions (draft->open/cancelled, open->closed/cancelled,
+  // closed->cancelled). Non-status fields still use direct update.
+  if (updates.status) {
+    const { data: rpcData, error: rpcError } = await supabase
+      .rpc('update_placement_drive_status', {
+        p_drive_id: id,
+        p_new_status: updates.status,
+      });
+    if (rpcError) {
+      return logAndReturn({ data: null, error: rpcError }, 'updatePlacementDrive(status)');
+    }
+    // If there are additional non-status fields to update, apply them now
+    const { status: _status, ...restUpdates } = updates;
+    if (Object.keys(restUpdates).length > 0) {
+      const { data, error } = await supabase
+        .from('placement_drives')
+        .update(restUpdates)
+        .eq('id', id)
+        .select(DRIVE_COLUMNS)
+        .single();
+      return logAndReturn({ data, error }, 'updatePlacementDrive(extra)');
+    }
+    // Re-fetch the full drive row after status-only update
+    const { data: fullData, error: fullError } = await supabase
+      .from('placement_drives')
+      .select(DRIVE_COLUMNS)
+      .eq('id', id)
+      .single();
+    return logAndReturn({ data: fullData, error: fullError }, 'updatePlacementDrive(refetch)');
+  }
+
+  // No status change — direct update for other fields
   const { data, error } = await supabase
     .from('placement_drives')
     .update(updates)

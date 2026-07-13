@@ -209,14 +209,14 @@ export async function connectTo(meId, otherId) {
 }
 
 export async function updateEdge(edgeId, status) {
-  const { data, error } = await supabase
-    .from('connections')
-    .update({ status })
-    .eq('id', edgeId)
-    .select('id')
-    .maybeSingle();
+  // Use RPC wrapper so the DB trigger enforces valid state transitions
+  // and authorization is checked server-side
+  const { error } = await supabase
+    .rpc('update_connection_status', {
+      p_connection_id: edgeId,
+      p_new_status: status,
+    });
   if (error) throw error;
-  if (!data?.id) throw new Error('No row updated');
 }
 
 export async function cancelPending(meId, otherId) {

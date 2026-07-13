@@ -15,7 +15,7 @@ import {
 // ─── Stat Item ───
 const StatItem = ({ value, label }) => (
   <div className="text-center">
-    <p className="text-2xl font-bold fc-heading">{value}</p>
+    <p className="text-xl sm:text-2xl font-bold fc-heading">{value}</p>
     <p className="text-xs fc-muted mt-1">{label}</p>
   </div>
 );
@@ -43,7 +43,7 @@ const JobRow = ({ job, navigate }) => (
 
 // ─── Main EmployerCompanyProfile ───
 const EmployerCompanyProfile = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, isBlocked } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [company, setCompany] = useState(null);
@@ -130,15 +130,26 @@ const EmployerCompanyProfile = () => {
 
   // No tabs — single page with sections (Company Details + Hiring Team inline)
 
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ErrorBoundary>
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumb */}
         <p className="text-sm fc-muted mb-2">Company Details</p>
 
         {/* Company banner */}
-        <div className="fc-card p-6 mt-2">
-          <div className="flex items-start gap-4">
+        <div className="fc-card p-4 sm:p-6 mt-2">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             {/* Logo */}
             <div
               className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -153,8 +164,8 @@ const EmployerCompanyProfile = () => {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold fc-heading">{company.name || 'Your Company'}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold fc-heading">{company.name || 'Your Company'}</h1>
                 {company.verification_status === 'verified' && (
                   <span className="fc-pill" style={{ background: '#DCFCE7', color: '#166534' }}>
                     <CheckBadgeIcon className="w-4 h-4 inline mr-1" />
@@ -178,7 +189,7 @@ const EmployerCompanyProfile = () => {
                 {profile?.company_size && ` · ${profile.company_size}`}
               </p>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex flex-col sm:flex-row items-center gap-2 flex-shrink-0 w-full sm:w-auto">
               {company.id && (
                 <Link
                   to={`/companies/${company.id}`}
@@ -201,9 +212,9 @@ const EmployerCompanyProfile = () => {
 
         {/* ─── Section: About ─── */}
         {(company.industry || company.website) && (
-          <div className="fc-card p-6 mt-6">
+          <div className="fc-card p-4 sm:p-6 mt-6">
             <h2 className="text-xl font-bold fc-heading mb-3">About</h2>
-            <p className="text-sm fc-body">
+            <p className="text-sm sm:text-base fc-body">
               {company.name} is {company.industry ? `in the ${company.industry} industry` : 'a company'}
               {company.location ? ` based in ${company.location}` : ''}.
             </p>
@@ -222,8 +233,8 @@ const EmployerCompanyProfile = () => {
         )}
 
         {/* ─── Section: Open Positions ─── */}
-        <div className="fc-card p-6 mt-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="fc-card p-4 sm:p-6 mt-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-4">
             <h2 className="text-xl font-bold fc-heading">Open Positions</h2>
             <span className="fc-pill">{jobs.length} jobs</span>
           </div>
@@ -254,8 +265,8 @@ const EmployerCompanyProfile = () => {
         </div>
 
         {/* ─── Section: Hiring Team (inline, full management) ─── */}
-        <div className="fc-card p-6 mt-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="fc-card p-4 sm:p-6 mt-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-4">
             <h2 className="text-xl font-bold fc-heading">Hiring Team</h2>
             <span className="fc-pill">{team.length} members</span>
           </div>
@@ -266,8 +277,8 @@ const EmployerCompanyProfile = () => {
         </div>
 
         {/* ─── Section: Stats ─── */}
-        <div className="fc-card p-6 mt-6">
-          <div className="grid grid-cols-5 gap-4">
+        <div className="fc-card p-4 sm:p-6 mt-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <StatItem value={jobs.length} label="Open Jobs" />
             <StatItem value={jobs.filter(j => j.status === 'active').length} label="Active" />
             <StatItem value={team.length} label="Team Members" />

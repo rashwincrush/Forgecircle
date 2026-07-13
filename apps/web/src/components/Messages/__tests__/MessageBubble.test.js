@@ -9,15 +9,11 @@ import { render, screen } from '@testing-library/react';
 import MessageBubble from '../MessageBubble';
 
 jest.mock('../../../contexts/AuthContext', () => ({
-  useAuth: () => ({ isFullyApproved: true, isBlocked: false }),
+  useAuth: () => ({ isFullyApproved: true, isBlocked: false, isWarned: false }),
 }));
 
 jest.mock('dompurify', () => ({
   sanitize: (input) => input,
-}));
-
-jest.mock('../../../api/dm', () => ({
-  reportDmMessage: jest.fn(() => Promise.resolve('report-1')),
 }));
 
 describe('MessageBubble', () => {

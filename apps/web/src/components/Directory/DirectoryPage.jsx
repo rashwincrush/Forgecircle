@@ -14,6 +14,7 @@ import ConnectionsPanel from '../Messages/ConnectionsPanel';
 import logger from '../../utils/logger';
 
 export default function DirectoryPage() {
+  const { isBlocked } = useAuth();
   const [me, setMe] = useState(null);
   // Profiles now come from RPC-only hook via `dataset`
   const [relMap, setRelMap] = useState(new Map());
@@ -494,6 +495,17 @@ export default function DirectoryPage() {
       <div className="mx-auto max-w-[1600px] px-4 py-6">
         <div className="p-6 text-sm text-center" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)', background: 'var(--fc-surface)', color: 'var(--fc-text-body)' }}>
           You do not have access to this directory with an employer account.
+        </div>
+      </div>
+    );
+  }
+
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
         </div>
       </div>
     );

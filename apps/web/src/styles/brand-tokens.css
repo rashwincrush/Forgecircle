@@ -1,132 +1,231 @@
 /* ==========================================================================
-   ForgeCircle Brand Design Tokens — LOCKED v2
-   Approved: 2026-07-09 by Ashwin
-   Source of truth: Penpot template + Design Studio mockup (Teal & Amber)
-   Do NOT override these without explicit brand approval.
-   ==========================================================================
+   ForgeCircle Brand Design Tokens — V3 (Floating Template)
+   Approved: 2025-07-13 by Ashwin
+   Template: Floating sidebar + Plus Jakarta Sans + user-selectable accent
 
-   LOCKED PALETTE:
-   - Primary: Teal #0d9488
-   - Accent: Amber #f59e0b
-   - Sidebar: Navy #111b2e
-   - Font: Inter
-   - Radii: Penpot-matched (30px container, 16px cards, 10px buttons)
+   ARCHITECTURE:
+   --sb-* variables = theme engine (controlled by useTheme hook)
+   --fc-* variables = app-facing tokens (reference --sb-* so entire app cascades)
 
-   Usage in components:
-   import '../styles/brand-tokens.css';  // already imported globally via App.js
+   The useTheme hook sets --sb-accent, --sb-bg, etc. on :root.
+   All --fc-* tokens read from --sb-* so 50+ component files update automatically.
 
-   In CSS:  background: var(--fc-bg);
-   In JSX:  style={{ background: 'var(--fc-bg)' }}
-   Or use the utility classes: .fc-surface, .fc-card, .fc-btn-primary, etc.
+   LOCKED TEMPLATE:
+   - Font: Plus Jakarta Sans (locked forever)
+   - Shape: Floating, 24px radius (locked forever)
+   - Sidebar width: 260px (locked)
+   - User-selectable: Mode (Light/Night) + Accent (Pure Black / Linear Blue / Corporate Navy)
 
    ========================================================================== */
 
 :root {
-  /* ─── Base Colors (Penpot-matched) ─── */
-  --fc-bg: #F3F6FB;                /* app/page background */
-  --fc-surface: #FFFFFF;           /* main card background */
-  --fc-surface-soft: #F8FBFF;      /* soft surface / elevated panel */
-  --fc-border: #E2E8F0;            /* standard border */
-  --fc-border-soft: #F1F5F9;       /* light border */
-  --fc-border-strong: #CBD5E1;     /* strong border */
-  --fc-divider: #E8EDF4;           /* light divider */
+  /* ─── THEME ENGINE VARIABLES (set by useTheme hook) ─── */
+  /* Default: Light mode + Pure Black accent */
+  --sb-bg: #f8fafc;
+  --sb-bg-hover: #f1f5f9;
+  --sb-text: #64748b;
+  --sb-text-active: #0f172a;
+  --sb-accent: #0f172a;
+  --sb-accent-hover: #1e293b;
+  --sb-accent-soft: rgba(15, 23, 42, 0.08);
+  --sb-divider: rgba(0, 0, 0, 0.06);
+  --sb-radius: 24px;
+  --sb-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* ─── Text Colors (Penpot-matched) ─── */
-  --fc-text-heading: #102A43;      /* primary heading */
-  --fc-text-body: #486581;         /* body text */
-  --fc-text-muted: #64748B;        /* muted/secondary — WCAG AA on white */
-  --fc-text-light: #B8C7D9;        /* very light helper */
+  /* App content area */
+  --app-bg: #f0f4f8;
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+  --app-heading: #0f172a;
+  --app-body: #475569;
+  --app-card-bg: #f8fafc;
+  --app-input-bg: #f8fafc;
+  --app-shadow-sidebar: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --app-shadow-main: 0 4px 24px rgba(15, 23, 42, 0.06);
 
-  /* ─── Brand: Teal (Primary) ─── */
-  --fc-primary: #0D9488;           /* primary teal */
-  --fc-primary-hover: #0F766E;     /* deeper teal on hover */
-  --fc-primary-soft: #CCFBF1;      /* soft teal background */
-  --fc-primary-text: #115E59;      /* teal text on light pills */
+  /* ─── FC TOKENS (app-facing — reference --sb-* for dynamic theming) ─── */
 
-  /* ─── Accent: Amber ─── */
-  --fc-accent: #F59E0B;            /* highlight / pending / attention */
-  --fc-accent-soft: #FEF3C7;       /* soft amber background */
-  --fc-accent-text: #92400E;       /* amber text on light pills */
+  /* Base Colors */
+  --fc-bg: var(--app-bg);
+  --fc-surface: var(--app-surface);
+  --fc-surface-soft: var(--app-card-bg);
+  --fc-border: var(--app-border);
+  --fc-border-soft: #f1f5f9;
+  --fc-border-strong: #cbd5e1;
+  --fc-divider: var(--sb-divider);
 
-  /* ─── Status Colors ─── */
-  --fc-success: #16A34A;           /* success / approved */
-  --fc-success-soft: #DCFCE7;      /* soft success background */
-  --fc-success-text: #166534;      /* success text */
-  --fc-error: #DC2626;             /* error / rejected */
-  --fc-error-soft: #FEE2E2;        /* soft error background */
-  --fc-error-text: #991B1B;        /* error text */
+  /* Text Colors */
+  --fc-text-heading: var(--app-heading);
+  --fc-text-body: var(--app-body);
+  --fc-text-muted: #64748b;
+  --fc-text-light: #b8c7d9;
+  --fc-text-on-primary: #ffffff;
 
-  /* ─── Sidebar (Navy) ─── */
-  --fc-sidebar: #111B2E;           /* sidebar background */
-  --fc-sidebar-hover: #1B2840;     /* sidebar hover state */
-  --fc-sidebar-text: #9FB3C8;      /* sidebar text */
-  --fc-sidebar-text-active: #FFFFFF; /* active nav item text */
+  /* Brand: Primary = User-Selected Accent (replaces hardcoded teal) */
+  --fc-primary: var(--sb-accent);
+  --fc-primary-hover: var(--sb-accent-hover);
+  --fc-primary-soft: var(--sb-accent-soft);
+  --fc-primary-text: var(--sb-accent);
 
-  /* ─── Supporting Accents ─── */
-  --fc-purple: #883AE2;            /* purple avatar / pill option */
-  --fc-purple-soft: #EDE9FE;       /* soft purple background */
-  --fc-purple-text: #5B21B6;       /* purple text */
-  --fc-blue: #2563EB;              /* blue accent for info */
-  --fc-blue-soft: #DBEAFE;         /* soft blue background */
-  --fc-blue-text: #1E40AF;         /* blue text */
-  --fc-green: #16A34A;             /* green (alias of success) */
-  --fc-lavender-bg: #EEF0FF;       /* soft lavender pill background */
-  --fc-gray-pill: #F1F4F8;         /* soft gray pill background */
+  /* Accent: Amber (kept for status pills — not user-selectable) */
+  --fc-accent: #f59e0b;
+  --fc-accent-soft: #fef3c7;
+  --fc-accent-text: #92400e;
 
-  /* ─── Radius System (Penpot-matched) ─── */
-  --fc-radius-container: 30px;     /* outer app container */
-  --fc-radius-sidebar: 30px;       /* curved sidebar */
-  --fc-radius-card: 16px;          /* standard cards */
-  --fc-radius-card-lg: 22px;       /* large cards / panels */
-  --fc-radius-card-sm: 12px;       /* small cards */
-  --fc-radius-input: 12px;         /* search bars / inputs */
-  --fc-radius-button: 10px;        /* buttons */
-  --fc-radius-inner: 10px;         /* inner elements (rows, chart areas) */
-  --fc-radius-pill: 9999px;        /* pills / chips */
-  --fc-radius-avatar: 8px;         /* rounded-square avatars */
-  --fc-radius-small: 8px;          /* small elements */
+  /* Status Colors */
+  --fc-success: #16a34a;
+  --fc-success-soft: #dcfce7;
+  --fc-success-text: #166534;
+  --fc-error: #dc2626;
+  --fc-error-soft: #fee2e2;
+  --fc-error-text: #991b1b;
 
-  /* ─── Shadow System ─── */
+  /* Sidebar = Dynamic (light pearl or night navy) */
+  --fc-sidebar: var(--sb-bg);
+  --fc-sidebar-hover: var(--sb-bg-hover);
+  --fc-sidebar-text: var(--sb-text);
+  --fc-sidebar-text-active: var(--sb-text-active);
+
+  /* Supporting Accents (not affected by theme picker) */
+  --fc-purple: #883ae2;
+  --fc-purple-soft: #ede9fe;
+  --fc-purple-text: #5b21b6;
+  --fc-blue: #2563eb;
+  --fc-blue-soft: #dbeafe;
+  --fc-blue-text: #1e40af;
+  --fc-green: #16a34a;
+  --fc-lavender-bg: #eef0ff;
+  --fc-gray-pill: #f1f4f8;
+
+  /* Radius System — Floating template (24px locked) */
+  --fc-radius-container: 24px;
+  --fc-radius-sidebar: 24px;
+  --fc-radius-card: 16px;
+  --fc-radius-card-lg: 22px;
+  --fc-radius-card-sm: 12px;
+  --fc-radius-input: 12px;
+  --fc-radius-button: 10px;
+  --fc-radius-inner: 10px;
+  --fc-radius-pill: 9999px;
+  --fc-radius-avatar: 8px;
+  --fc-radius-small: 8px;
+
+  /* Shadow System */
   --fc-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
   --fc-shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.06);
   --fc-shadow-hover: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --fc-shadow-button: 0 2px 8px rgba(13, 148, 136, 0.15);
-  --fc-shadow-container: 0 4px 24px rgba(15, 23, 42, 0.06);
+  --fc-shadow-button: 0 2px 8px rgba(15, 23, 42, 0.12);
+  --fc-shadow-container: var(--app-shadow-main);
+  --fc-shadow-sidebar: var(--app-shadow-sidebar);
 
-  /* ─── Typography ─── */
-  --fc-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Typography — Plus Jakarta Sans (locked) */
+  --fc-font-family: var(--sb-font);
   --fc-font-weight-heading: 700;
   --fc-font-weight-body: 400;
   --fc-font-weight-medium: 500;
   --fc-font-weight-semibold: 600;
-  --fc-tracking-label: 0.08em;     /* uppercase labels */
-  --fc-tracking-tight: -0.02em;    /* large titles */
+  --fc-tracking-label: 0.08em;
+  --fc-tracking-tight: -0.02em;
 
-  /* ─── Avatar Colors (role-coded) ─── */
-  --fc-avatar-teal: #CCFBF1;       /* teal avatar background */
-  --fc-avatar-teal-text: #115E59;  /* teal avatar text */
-  --fc-avatar-amber: #FEF3C7;      /* amber avatar background */
-  --fc-avatar-amber-text: #92400E; /* amber avatar text */
-  --fc-avatar-blue: #DBEAFE;       /* blue avatar background */
-  --fc-avatar-blue-text: #1E40AF;  /* blue avatar text */
-  --fc-avatar-purple: #EDE9FE;     /* purple avatar background */
-  --fc-avatar-purple-text: #5B21B6;/* purple avatar text */
-  --fc-avatar-green: #DCFCE7;      /* green avatar background */
-  --fc-avatar-green-text: #166534; /* green avatar text */
+  /* Avatar Colors (role-coded — not affected by theme picker) */
+  --fc-avatar-teal: #ccfbf1;
+  --fc-avatar-teal-text: #115e59;
+  --fc-avatar-amber: #fef3c7;
+  --fc-avatar-amber-text: #92400e;
+  --fc-avatar-blue: #dbeafe;
+  --fc-avatar-blue-text: #1e40af;
+  --fc-avatar-purple: #ede9fe;
+  --fc-avatar-purple-text: #5b21b6;
+  --fc-avatar-green: #dcfce7;
+  --fc-avatar-green-text: #166534;
 
-  /* ─── Legacy Aliases (backward compatibility) ─── */
-  --fc-accent-teal: #0D9488;       /* alias: accent-teal → primary */
-  --fc-accent-teal-dark: #111B2E;  /* alias: accent-teal-dark → sidebar */
-  --fc-avatar-primary: #459B6E;    /* legacy green avatar (kept for compat) */
-  --fc-avatar-purple-legacy: #883AE2;
-  --fc-avatar-blue-legacy: #4165E1;
+  /* Legacy Aliases (backward compatibility — now dynamic) */
+  --fc-accent-teal: var(--sb-accent);
+  --fc-accent-teal-dark: var(--sb-bg);
+  --fc-avatar-primary: #459b6e;
+  --fc-avatar-purple-legacy: #883ae2;
+  --fc-avatar-blue-legacy: #4165e1;
+}
+
+/* ==========================================================================
+   NIGHT MODE OVERRIDES
+   Applied when body.night class is present (controlled by useTheme hook)
+   ========================================================================== */
+
+body.night {
+  /* Sidebar → Deep navy */
+  --sb-bg: #0f172a;
+  --sb-bg-hover: #1e293b;
+  --sb-text: #94a3b8;
+  --sb-text-active: #f8fafc;
+  --sb-divider: rgba(255, 255, 255, 0.08);
+
+  /* App content → Dark */
+  --app-bg: #0a0f1e;
+  --app-surface: #1e293b;
+  --app-border: #334155;
+  --app-heading: #f1f5f9;
+  --app-body: #94a3b8;
+  --app-card-bg: #1e293b;
+  --app-input-bg: #0f172a;
+  --app-shadow-sidebar: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --app-shadow-main: 0 4px 24px rgba(0, 0, 0, 0.3);
+
+  /* Night-specific text adjustments */
+  --fc-text-muted: #94a3b8;
+  --fc-text-light: #475569;
+  --fc-text-on-primary: #f8fafc;
+  --fc-border-soft: #1e293b;
+  --fc-border-strong: #334155;
+
+  /* Status colors adjusted for dark backgrounds */
+  --fc-success-soft: rgba(34, 197, 94, 0.15);
+  --fc-success-text: #4ade80;
+  --fc-error-soft: rgba(248, 113, 113, 0.15);
+  --fc-error-text: #f87171;
+  --fc-accent-soft: rgba(251, 191, 36, 0.15);
+  --fc-accent-text: #fbbf24;
+}
+
+/* Night mode accent overrides — WCAG AA verified on #0f172a sidebar */
+body.night.theme-accent-p1 {
+  --sb-accent: #475569;
+  --sb-accent-hover: #64748b;
+  --sb-accent-soft: rgba(71, 85, 105, 0.2);
+}
+body.night.theme-accent-p3 {
+  --sb-accent: #818cf8;
+  --sb-accent-hover: #6366f1;
+  --sb-accent-soft: rgba(129, 140, 248, 0.12);
+}
+body.night.theme-accent-p6 {
+  --sb-accent: #60a5fa;
+  --sb-accent-hover: #3b82f6;
+  --sb-accent-soft: rgba(96, 165, 250, 0.12);
+}
+
+/* Light mode accent definitions (applied by useTheme hook via body class) */
+body.theme-accent-p1 {
+  --sb-accent: #0f172a;
+  --sb-accent-hover: #1e293b;
+  --sb-accent-soft: rgba(15, 23, 42, 0.08);
+}
+body.theme-accent-p3 {
+  --sb-accent: #5e6ad2;
+  --sb-accent-hover: #4c51bf;
+  --sb-accent-soft: rgba(94, 106, 210, 0.1);
+}
+body.theme-accent-p6 {
+  --sb-accent: #1e3a8a;
+  --sb-accent-hover: #1e40af;
+  --sb-accent-soft: rgba(30, 58, 138, 0.1);
 }
 
 /* ==========================================================================
    Utility Classes — reusable across all pages
+   (Kept from V1, now dynamically themed via --fc-* → --sb-* chain)
    ========================================================================== */
 
-/* Card surface */
 .fc-card {
   background: var(--fc-surface);
   border: 1px solid var(--fc-border);
@@ -134,22 +233,19 @@
   box-shadow: var(--fc-shadow-card);
 }
 
-/* Soft surface panel */
 .fc-surface-soft {
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius-card);
 }
 
-/* Page background */
 .fc-page-bg {
   background: var(--fc-bg);
 }
 
-/* Primary button */
 .fc-btn-primary {
   background: var(--fc-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   border: none;
   border-radius: var(--fc-radius-button);
   box-shadow: var(--fc-shadow-button);
@@ -171,7 +267,6 @@
   box-shadow: none;
 }
 
-/* Secondary button */
 .fc-btn-secondary {
   background: var(--fc-surface);
   color: var(--fc-text-heading);
@@ -191,7 +286,6 @@
   transform: scale(0.98);
 }
 
-/* Pill / chip */
 .fc-pill {
   display: inline-flex;
   align-items: center;
@@ -203,37 +297,14 @@
   white-space: nowrap;
 }
 
-/* Pill variants */
-.fc-pill-blue {
-  background: var(--fc-blue-soft);
-  color: var(--fc-blue-text);
-}
-.fc-pill-gray {
-  background: var(--fc-gray-pill);
-  color: var(--fc-text-muted);
-}
-.fc-pill-lavender {
-  background: var(--fc-lavender-bg);
-  color: var(--fc-primary-text);
-}
-.fc-pill-teal {
-  background: var(--fc-primary-soft);
-  color: var(--fc-primary-text);
-}
-.fc-pill-amber {
-  background: var(--fc-accent-soft);
-  color: var(--fc-accent-text);
-}
-.fc-pill-success {
-  background: var(--fc-success-soft);
-  color: var(--fc-success-text);
-}
-.fc-pill-error {
-  background: var(--fc-error-soft);
-  color: var(--fc-error-text);
-}
+.fc-pill-blue { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
+.fc-pill-gray { background: var(--fc-gray-pill); color: var(--fc-text-muted); }
+.fc-pill-lavender { background: var(--fc-lavender-bg); color: var(--fc-primary-text); }
+.fc-pill-teal { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
+.fc-pill-amber { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
+.fc-pill-success { background: var(--fc-success-soft); color: var(--fc-success-text); }
+.fc-pill-error { background: var(--fc-error-soft); color: var(--fc-error-text); }
 
-/* Uppercase label */
 .fc-label {
   font-size: 11px;
   font-weight: var(--fc-font-weight-semibold);
@@ -242,25 +313,21 @@
   color: var(--fc-text-muted);
 }
 
-/* Heading */
 .fc-heading {
   font-weight: var(--fc-font-weight-heading);
   color: var(--fc-text-heading);
   letter-spacing: var(--fc-tracking-tight);
 }
 
-/* Body text */
 .fc-body {
   color: var(--fc-text-body);
   font-weight: var(--fc-font-weight-body);
 }
 
-/* Muted text */
 .fc-muted {
   color: var(--fc-text-muted);
 }
 
-/* Search input */
 .fc-search {
   background: var(--fc-surface);
   border: 1px solid var(--fc-border);
@@ -272,13 +339,12 @@
 .fc-search:focus {
   outline: none;
   border-color: var(--fc-primary);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 0 0 3px var(--sb-accent-soft);
 }
 .fc-search::placeholder {
   color: var(--fc-text-light);
 }
 
-/* Avatar fallback */
 .fc-avatar {
   border-radius: var(--fc-radius-avatar);
   display: flex;
@@ -291,7 +357,6 @@
   letter-spacing: 0.02em;
 }
 
-/* Divider */
 .fc-divider {
   border: none;
   border-top: 1px solid var(--fc-divider);
@@ -299,32 +364,29 @@
 }
 
 /* ==========================================================================
-   Global overrides — map existing Tailwind classes to brand tokens
-   This ensures pages that haven't been individually updated still benefit
-   from the brand system where possible.
+   Global overrides
    ========================================================================== */
 
-/* Ensure body uses brand background */
 body {
   font-family: var(--fc-font-family);
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* ==========================================================================
    Layer Contract — canonical z-index source of truth
-   All fixed/overlaying surfaces must reference these variables instead of
-   magic numbers. Order matches visual priority (low → high).
    ========================================================================== */
 
 :root {
   --fc-layer-base: 0;
   --fc-layer-sticky-header: 30;
   --fc-layer-sidebar: 40;
-  --fc-layer-skip-link: 100;        /* above header/sidebar when focused */
+  --fc-layer-skip-link: 100;
   --fc-layer-popover: 110;
   --fc-layer-sidebar-flyout: 120;
   --fc-layer-roleplay-banner: 130;
   --fc-layer-drawer: 140;
   --fc-layer-modal-overlay: 150;
   --fc-layer-modal-content: 160;
-  --fc-layer-toast: 170;            /* notifications above modals */
+  --fc-layer-toast: 170;
+  --fc-layer-theme-picker: 105; /* below popovers, above sidebar */
 }

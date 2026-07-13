@@ -30,7 +30,6 @@ import {
   CalendarIcon,
   BriefcaseIcon,
   AcademicCapIcon,
-  ChatBubbleLeftRightIcon,
   CogIcon,
   UserGroupIcon,
   ShieldCheckIcon,
@@ -54,6 +53,7 @@ import {
   NewspaperIcon,
   CheckBadgeIcon,
   AdjustmentsHorizontalIcon,
+  FlagIcon,
 } from '@heroicons/react/24/outline';
 
 export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
@@ -71,6 +71,7 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
  * @property {boolean} [employerHidden]
+ * @property {boolean} [danger] — P2-3: marks high-risk items for visual danger-zone treatment
  */
 
 /**
@@ -81,6 +82,7 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {string} [path] — FC-UI-10R: optional default path for the parent label (navigates + expands)
  * @property {NavItem[]} items
  * @property {boolean} [adminOnly]
+ * @property {boolean} [superAdminOnly] — P1-1: entire hub is super-admin-only
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
  * @property {boolean} [employerHidden]
@@ -260,7 +262,8 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // Hub 5: Platform Settings (5 items)
+  // Hub 5: Platform Settings (3 items — admin-only, no more mixed permissions)
+  // P1-1: Super-admin-only items (Super Admin, Feature Coverage) moved to Hub 7.
   {
     id: 'admin-governance',
     label: 'Platform Settings',
@@ -269,24 +272,39 @@ export const NAV_GROUPS = [
     items: [
       { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/messaging', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/super-admin', label: 'Super Admin', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
     ],
   },
 
-  // Hub 6: Security & Support (5 items)
+  // Hub 6: Security & Support (2 items — admin-only, no more mixed permissions)
+  // P1-1: Super-admin-only items (Bugs & Issues, Feedback Reports, Packages) moved to Hub 7.
   {
     id: 'admin-security',
     label: 'Security & Support',
-    icon: ShieldCheckIcon,
     adminOnly: true,
+    icon: ShieldCheckIcon,
     items: [
       { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/feedback', label: 'Feedback Reports', icon: DocumentTextIcon, permission: 'view:feedback_reports', testId: 'nav-admin-feedback', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/reports', label: 'Content Reports', icon: FlagIcon, permission: 'access:all', testId: 'nav-admin-reports', flag: 'content_reports_enabled', adminOnly: true },
+      { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true, danger: true },
+    ],
+  },
+
+  // Hub 7: Platform Owner (5 items — super-admin-only, P1-1)
+  // P1-1: Dedicated hub for super-admin-exclusive capabilities.
+  // Eliminates mixed-permission hubs — every item here is superAdminOnly.
+  // P1-4: "Super Admin" renamed to "Access Control" to avoid label collision.
+  // P2-3: danger flag marks high-risk items for visual treatment.
+  {
+    id: 'admin-platform-owner',
+    label: 'Platform Owner',
+    icon: ShieldCheckIcon,
+    adminOnly: true,
+    superAdminOnly: true,
+    items: [
+      { path: '/admin/super-admin', label: 'Access Control', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
+      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
+      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'support_assistant_enabled', adminOnly: true, superAdminOnly: true },
     ],
   },
 ];

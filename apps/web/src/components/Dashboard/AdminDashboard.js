@@ -7,17 +7,13 @@ import {
   BriefcaseIcon,
   CheckCircleIcon,
   ClockIcon,
-  RocketLaunchIcon,
   UserGroupIcon,
   XMarkIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
-  MinusIcon,
-  DocumentCheckIcon,
-  BuildingOffice2Icon
+  MinusIcon
 } from '@heroicons/react/24/outline';
 import useRoleCounts from '../../hooks/useRoleCounts';
-import AdminNarrativeCard from '../Admin/AdminNarrativeCard';
 import NewsWidget from './NewsWidget';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
@@ -60,23 +56,23 @@ const StatCard = ({ title, value, change, changeType, icon: Icon, color, loading
     role="status"
     aria-label={`${title}: ${loading ? 'loading' : value}${change ? `, ${change}` : ''}`}
   >
-    <div className="flex items-center justify-between">
+    <div className="dashboard-v2-stat-card-top">
       <div className={`dashboard-v2-stat-icon ${color}`}>
         <Icon className="w-4 h-4" aria-hidden="true" />
       </div>
-      {change !== undefined && (
-        <div className={`dashboard-v2-stat-change ${changeType}`}>
-          {changeType === 'up' && <ArrowTrendingUpIcon className="w-3 h-3" aria-hidden="true" />}
-          {changeType === 'down' && <ArrowTrendingDownIcon className="w-3 h-3" aria-hidden="true" />}
-          {changeType === 'neutral' && <MinusIcon className="w-3 h-3" aria-hidden="true" />}
-          <span>{change}</span>
-        </div>
-      )}
     </div>
-    <p className="dashboard-v2-stat-label">{title}</p>
     <p className="dashboard-v2-stat-value">
       {loading ? '…' : value}
     </p>
+    <p className="dashboard-v2-stat-label">{title}</p>
+    {change !== undefined && (
+      <div className={`dashboard-v2-stat-change ${changeType}`}>
+        {changeType === 'up' && <ArrowTrendingUpIcon className="w-3 h-3" aria-hidden="true" />}
+        {changeType === 'down' && <ArrowTrendingDownIcon className="w-3 h-3" aria-hidden="true" />}
+        {changeType === 'neutral' && <MinusIcon className="w-3 h-3" aria-hidden="true" />}
+        <span>{change || '—'}</span>
+      </div>
+    )}
   </div>
 );
 
@@ -333,19 +329,6 @@ const AdminDashboard = ({ user }) => {
     },
   ];
 
-  const placementsEnabled = useFeatureFlag('placements_enabled');
-
-  const quickActions = [
-    { title: 'User Management', icon: UsersIcon, link: '/admin/users' },
-    { title: 'Content Moderation', icon: DocumentCheckIcon, link: '/admin/settings?tab=content' },
-    ...(placementsEnabled
-      ? [
-          { title: 'Companies', icon: BuildingOffice2Icon, link: '/admin/companies' },
-          { title: 'Placement Drives', icon: RocketLaunchIcon, link: '/admin/placement-drives' },
-        ]
-      : []),
-  ];
-
   const getActionIcon = (type) => {
     if (type?.includes('profile') || type?.includes('user')) return <UsersIcon className="w-4 h-4" />;
     if (type?.includes('event')) return <CalendarIcon className="w-4 h-4" />;
@@ -374,9 +357,9 @@ const AdminDashboard = ({ user }) => {
             gap: '16px',
             padding: '12px 16px',
             marginBottom: '16px',
-            border: '1px solid #FCA5A5',
-            backgroundColor: '#FEF2F2',
-            color: '#991B1B',
+            border: '1px solid var(--fc-error)',
+            backgroundColor: 'var(--fc-error-soft)',
+            color: 'var(--fc-error-text)',
             fontSize: '14px',
           }}
         >
@@ -392,51 +375,30 @@ const AdminDashboard = ({ user }) => {
         </div>
       )}
 
-      {/* Welcome Header */}
-      <div className="dashboard-v2-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div className="dashboard-v2-header-icon">
-            <RocketLaunchIcon className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="dashboard-v2-header-title">Admin Dashboard</h1>
-            <p className="dashboard-v2-header-subtitle">Manage users, approvals, and platform activity</p>
-          </div>
+      {/* Page Header — lightweight, no card */}
+      <div className="dashboard-v2-page-header">
+        <div className="dashboard-v2-page-header-text">
+          <h1 className="dashboard-v2-page-header-title">
+            {(() => {
+              const hour = new Date().getHours();
+              if (hour < 12) return 'Good morning';
+              if (hour < 17) return 'Good afternoon';
+              return 'Good evening';
+            })()}, {user?.user_metadata?.first_name || user?.email?.split('@')[0] || 'Admin'}
+          </h1>
+          <p className="dashboard-v2-page-header-subtitle">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — manage users, approvals, and platform activity
+          </p>
         </div>
-        <div className="dashboard-v2-quick-actions">
-          {quickActions.map((action, i) => {
-            const Icon = action.icon;
-            return (
-              <Link
-                key={i}
-                to={action.link}
-                aria-label={action.title}
-                className="dashboard-v2-quick-btn"
-              >
-                <Icon className="w-4 h-4" />
-                {action.title}
-              </Link>
-            );
-          })}
-          <DashboardPreferences
-            triggerClassName="dashboard-v2-quick-btn"
-            onChange={(widgets) => {
-              const next = {};
-              widgets.forEach(w => { next[w.id] = w.visible; });
-              setVisibleWidgets(prev => ({ ...prev, ...next }));
-            }}
-          />
-        </div>
+        <DashboardPreferences
+          triggerClassName="dashboard-v2-quick-btn"
+          onChange={(widgets) => {
+            const next = {};
+            widgets.forEach(w => { next[w.id] = w.visible; });
+            setVisibleWidgets(prev => ({ ...prev, ...next }));
+          }}
+        />
       </div>
-
-      <AdminNarrativeCard />
-
-      {/* Latest Announcements — only when feature flag is enabled */}
-      {newsEnabled && visibleWidgets.news && (
-        <ErrorBoundary fallback={<div className="dashboard-v2-card" style={{ padding: '24px', marginBottom: '24px', fontSize: '14px', color: 'var(--fc-text-body, #486581)' }}>Announcements unavailable</div>}>
-          <NewsWidget />
-        </ErrorBoundary>
-      )}
 
       {/* Stat Cards */}
       {visibleWidgets.stats && (
@@ -447,11 +409,10 @@ const AdminDashboard = ({ user }) => {
         </div>
       )}
 
-      {/* Main Content: Pending Users + Chart */}
+      {/* Action Queue */}
+      <div className="dashboard-v2-section-label">Action Queue</div>
       <div className="dashboard-v2-grid">
-        {/* Pending User Approvals — takes 2/3 */}
-        <div className="dashboard-v2-grid-left">
-          {visibleWidgets.pendingUsers && (
+        {visibleWidgets.pendingUsers && (
           <div className="dashboard-v2-card">
             <div className="dashboard-v2-card-header">
               <div>
@@ -480,131 +441,61 @@ const AdminDashboard = ({ user }) => {
                   const role = (profile.role || 'user').toLowerCase();
                   const avatarColor = role === 'employer' ? 'amber' : role === 'student' ? 'blue' : role === 'placement_officer' || role === 'admin' ? 'purple' : 'teal';
                   return (
-                  <div key={profile.id} className="dashboard-v2-list-item">
-                    <div className={`dashboard-v2-avatar av-${avatarColor}`}>
-                      {(profile.first_name?.[0] || profile.email?.[0] || '?').toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="dashboard-v2-item-title truncate">
-                        {profile.first_name || ''} {profile.last_name || ''}
-                        {!profile.first_name && !profile.last_name && profile.email}
-                      </p>
-                      <p className="dashboard-v2-item-subtitle truncate">{profile.email}</p>
-                      <div className="dashboard-v2-item-meta">
-                        <span className="dashboard-v2-tag">
-                          {profile.role || 'user'}
-                        </span>
-                        {profile.graduation_year && (
-                          <span className="dashboard-v2-item-subtitle">
-                            Batch {profile.graduation_year}
+                    <div key={profile.id} className="dashboard-v2-list-item">
+                      <div className={`dashboard-v2-avatar av-${avatarColor}`}>
+                        {(profile.first_name?.[0] || profile.email?.[0] || '?').toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="dashboard-v2-item-title truncate">
+                          {profile.first_name || ''} {profile.last_name || ''}
+                          {!profile.first_name && !profile.last_name && profile.email}
+                        </p>
+                        <p className="dashboard-v2-item-subtitle truncate">{profile.email}</p>
+                        <div className="dashboard-v2-item-meta">
+                          <span className="dashboard-v2-tag">
+                            {profile.role || 'user'}
                           </span>
-                        )}
-                        <span className="dashboard-v2-item-subtitle">
-                          {formatRelativeTime(profile.created_at)}
-                        </span>
+                          {profile.graduation_year && (
+                            <span className="dashboard-v2-item-subtitle">
+                              Batch {profile.graduation_year}
+                            </span>
+                          )}
+                          <span className="dashboard-v2-item-subtitle">
+                            {formatRelativeTime(profile.created_at)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          onClick={() => handleApproveUser(profile)}
+                          disabled={processingId === profile.id}
+                          className="dashboard-v2-btn-approve"
+                        >
+                          {processingId === profile.id ? (
+                            <ClockIcon className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <CheckCircleIcon className="w-4 h-4" />
+                          )}
+                          {processingId === profile.id ? '…' : 'Approve'}
+                        </button>
+                        <button
+                          onClick={() => handleRejectUser(profile)}
+                          disabled={processingId === profile.id}
+                          className="dashboard-v2-btn-reject"
+                        >
+                          <XMarkIcon className="w-4 h-4" />
+                          Reject
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <button
-                        onClick={() => handleApproveUser(profile)}
-                        disabled={processingId === profile.id}
-                        className="dashboard-v2-btn-approve"
-                      >
-                        {processingId === profile.id ? (
-                          <ClockIcon className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <CheckCircleIcon className="w-4 h-4" />
-                        )}
-                        {processingId === profile.id ? '…' : 'Approve'}
-                      </button>
-                      <button
-                        onClick={() => handleRejectUser(profile)}
-                        disabled={processingId === profile.id}
-                        className="dashboard-v2-btn-reject"
-                      >
-                        <XMarkIcon className="w-4 h-4" />
-                        Reject
-                      </button>
-                    </div>
-                  </div>
                   );
                 })}
               </div>
             )}
           </div>
-          )}
+        )}
 
-          {/* Registration Trend Chart */}
-          {visibleWidgets.chart && (
-          <div className="dashboard-v2-card" style={{ padding: '24px' }}>
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="dashboard-v2-card-title">New Registrations</h2>
-                <p className="dashboard-v2-card-subtitle">Last 30 days</p>
-              </div>
-              <div className="dashboard-v2-chart-legend">
-                <span className="dashboard-v2-chart-legend-dot" />
-                Users
-              </div>
-            </div>
-            {chartLoading ? (
-              <div className="dashboard-v2-loading" style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading chart…</div>
-            ) : chartData.length === 0 ? (
-              <div className="dashboard-v2-loading" style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>No data</div>
-            ) : (
-              <ResponsiveContainer width="100%" height={240}>
-                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--fc-primary, #0D9488)" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="var(--fc-primary, #0D9488)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--fc-border-soft, #f1f5f9)" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted, #829AB1)' }}
-                    tickLine={false}
-                    axisLine={{ stroke: 'var(--fc-border, #e2e8f0)' }}
-                    interval={4}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted, #829AB1)' }}
-                    tickLine={false}
-                    axisLine={false}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--fc-surface, #fff)',
-                      border: '1px solid var(--fc-border, #e2e8f0)',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="count"
-                    stroke="var(--fc-primary, #0D9488)"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#colorCount)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-          )}
-        </div>
-
-        {/* Right Sidebar — takes 1/3 */}
-        <div className="dashboard-v2-grid-right">
-          {/* System Health — Enterprise observability */}
-          <HealthDashboard />
-
-          {/* Pending Jobs */}
-          {visibleWidgets.pendingJobs && (
+        {visibleWidgets.pendingJobs && (
           <div className="dashboard-v2-card">
             <div className="dashboard-v2-card-header">
               <div>
@@ -641,10 +532,9 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
-          )}
+        )}
 
-          {/* Pending Events */}
-          {visibleWidgets.pendingEvents && (
+        {visibleWidgets.pendingEvents && (
           <div className="dashboard-v2-card">
             <div className="dashboard-v2-card-header">
               <div>
@@ -681,10 +571,77 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
-          )}
+        )}
 
-          {/* Recent Activity */}
-          {visibleWidgets.recentActivity && (
+        <HealthDashboard />
+      </div>
+
+      {/* Insights */}
+      <div className="dashboard-v2-section-label">Insights</div>
+      <div className="dashboard-v2-grid">
+        {visibleWidgets.chart && (
+          <div className="dashboard-v2-card" style={{ padding: '16px' }}>
+            <div className="flex flex-col sm:flex-row items-center justify-between mb-6">
+              <div>
+                <h2 className="dashboard-v2-card-title">New Registrations</h2>
+                <p className="dashboard-v2-card-subtitle">Last 30 days</p>
+              </div>
+              <div className="dashboard-v2-chart-legend">
+                <span className="dashboard-v2-chart-legend-dot" />
+                Users
+              </div>
+            </div>
+            {chartLoading ? (
+              <div className="dashboard-v2-loading" style={{ height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading chart…</div>
+            ) : chartData.length === 0 ? (
+              <div className="dashboard-v2-loading" style={{ height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>No data</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={180}>
+                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--fc-primary)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--fc-primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--fc-border-soft)" />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted)' }}
+                    tickLine={false}
+                    axisLine={{ stroke: 'var(--fc-border)' }}
+                    interval={4}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: 'var(--fc-text-muted)' }}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--fc-surface)',
+                      border: '1px solid var(--fc-border)',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="count"
+                    stroke="var(--fc-primary)"
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill="url(#colorCount)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        )}
+
+        {visibleWidgets.recentActivity && (
           <div className="dashboard-v2-card">
             <div className="dashboard-v2-card-header">
               <h3 className="dashboard-v2-card-title">Recent Activity</h3>
@@ -709,7 +666,7 @@ const AdminDashboard = ({ user }) => {
                     <div className="flex-1 min-w-0">
                       <p className="dashboard-v2-item-title capitalize">
                         {row.action_type?.replace(/_/g, ' ')}
-                        {row.target_type && <span style={{ color: 'var(--fc-text-body, #486581)' }}> {row.target_type}</span>}
+                        {row.target_type && <span style={{ color: 'var(--fc-text-body)' }}> {row.target_type}</span>}
                       </p>
                       {row.description && (
                         <p className="dashboard-v2-item-subtitle truncate">
@@ -718,7 +675,7 @@ const AdminDashboard = ({ user }) => {
                       )}
                       <p className="dashboard-v2-item-subtitle">
                         {row.admin_name && row.admin_name !== 'Unknown Admin' && (
-                          <span style={{ color: 'var(--fc-text-body, #486581)' }}>by {row.admin_name} · </span>
+                          <span style={{ color: 'var(--fc-text-body)' }}>by {row.admin_name} · </span>
                         )}
                         {formatRelativeTime(row.created_at)}
                       </p>
@@ -728,9 +685,16 @@ const AdminDashboard = ({ user }) => {
               </div>
             )}
           </div>
-          )}
-        </div>
+        )}
       </div>
+
+      {/* Latest Announcements — only when feature flag is enabled */}
+      {newsEnabled && visibleWidgets.news && (
+        <ErrorBoundary fallback={<div className="dashboard-v2-card" style={{ padding: '24px', marginBottom: '24px', fontSize: '14px', color: 'var(--fc-text-body)' }}>Announcements unavailable</div>}>
+          <NewsWidget />
+        </ErrorBoundary>
+      )}
+
 
       {/* Rejection Modal */}
       <ConfirmationDialog

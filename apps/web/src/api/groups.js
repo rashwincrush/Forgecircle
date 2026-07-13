@@ -3,9 +3,10 @@ import { sanitizeText } from '../utils/sanitize';
 import { withRetry } from '../utils/withRetry';
 import logger from '../utils/logger';
 import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
+import { withErrorHandler } from './apiHelpers';
 
 // Create (pending) via SECURITY DEFINER RPC
-export async function createGroup({ name, description = '', isPrivate = false, tags = [], category = null }) {
+export const createGroup = withErrorHandler(async ({ name, description = '', isPrivate = false, tags = [], category = null }) => {
   await guardEmployers();
   await ensureValidSession();
 
@@ -34,17 +35,17 @@ export async function createGroup({ name, description = '', isPrivate = false, t
   }
 
   return data; // group_id
-}
+});
 
 // Load groups visible to the current user (RLS will filter)
-export async function fetchGroups() {
+export const fetchGroups = withErrorHandler(async () => {
   const { data, error } = await supabase
     .from('groups')
     .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,tags,created_at')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return data;
-}
+});
 
 // Role-aware listing via secure RPC (preferred for new code)
 export async function fetchGroupsRpc() {
@@ -175,7 +176,7 @@ export { deleteComment } from './comments';
 // Moderation RPCs (JS build uses this file by default when importing '../api/groups')
 // Join a group using the hardened join_group RPC.
 // Returns a membership state string: 'active' | 'pending'.
-export async function joinGroup(groupId) {
+export const joinGroup = withErrorHandler(async (groupId) => {
   await guardEmployers();
   const { data, error } = await withRetry(
     () => supabase.rpc('join_group', { p_group_id: groupId }),
@@ -183,7 +184,7 @@ export async function joinGroup(groupId) {
   );
   if (error) throw error;
   return data; // expected to be 'active' or 'pending'
-}
+});
 
 // Alias matching the TypeScript helper name
 export async function joinGroupRpc(groupId) {

@@ -7,6 +7,7 @@ import { getFriendlyErrorMessage } from '../../utils/errors';
 import logger from '../../utils/logger';
 import { safeObjectName } from '../../utils/files';
 import { computeJobApplyState } from '../../utils/jobs';
+import { trapFocus } from '../../utils/a11y';
 import ToneAssistant from '../common/ToneAssistant';
 
 export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess }) {
@@ -43,6 +44,14 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
         try { el.focus(); } catch (_) { void 0; }
       }
     };
+  }, [open]);
+
+  // Focus trap via shared a11y utility
+  useEffect(() => {
+    if (open && dialogRef.current) {
+      const cleanup = trapFocus(dialogRef.current);
+      return cleanup;
+    }
   }, [open]);
 
   const deadlinePassed = deadline ? new Date(deadline).getTime() < Date.now() : false;

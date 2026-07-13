@@ -115,7 +115,6 @@ const AppSettings = () => {
         { key: 'email_verification', value: 'true', description: 'Require email verification', type: 'boolean' },
         { key: 'max_file_size', value: '5', description: 'Maximum file upload size (MB)', type: 'number' },
         { key: 'primary_color', value: '#2563EB', description: 'Primary brand color', type: 'color' },
-        { key: 'content_moderation', value: 'true', description: 'Enable content moderation', type: 'boolean' },
       ];
 
       const { error } = await supabase

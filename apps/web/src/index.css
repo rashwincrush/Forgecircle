@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -73,42 +73,46 @@
   --chart-5: var(--fc-blue);            /* blue info */
 }
 
-/* Dark mode tokens */
-.dark {
-  --background: #111B2E;           /* fc-sidebar */
-  --foreground: #F3F6FB;
+/* Dark mode tokens — V3: mapped to night mode --fc-* variables.
+   The .dark class is a shadcn convention. Our useTheme hook uses body.night
+   which overrides --fc-* at the root. This .dark block ensures any shadcn
+   component that checks .dark also gets the right values. */
+.dark,
+body.night {
+  --background: var(--fc-bg);
+  --foreground: var(--fc-text-heading);
 
-  --card: #1B2840;                 /* fc-sidebar-hover */
-  --card-foreground: #F3F6FB;
+  --card: var(--fc-surface);
+  --card-foreground: var(--fc-text-heading);
 
-  --popover: #1B2840;
-  --popover-foreground: #F3F6FB;
+  --popover: var(--fc-surface);
+  --popover-foreground: var(--fc-text-heading);
 
-  --primary: #14B8A6;              /* teal-400 (brighter for dark) */
+  --primary: var(--fc-primary);
   --primary-foreground: #ffffff;
 
-  --secondary: #115E59;            /* fc-primary-text */
-  --secondary-foreground: #CCFBF1;
+  --secondary: var(--fc-primary-soft);
+  --secondary-foreground: var(--fc-primary-text);
 
-  --muted: #1B2840;
-  --muted-foreground: #9FB3C8;     /* fc-sidebar-text */
+  --muted: var(--fc-surface-soft);
+  --muted-foreground: var(--fc-text-muted);
 
-  --accent: #92400E;
-  --accent-foreground: #FEF3C7;
+  --accent: var(--fc-accent-soft);
+  --accent-foreground: var(--fc-accent-text);
 
-  --destructive: #f87171;
+  --destructive: var(--fc-error);
   --destructive-foreground: #ffffff;
 
-  --border: #1B2840;
-  --input: #1B2840;
-  --ring: #14B8A6;                 /* teal-400 */
+  --border: var(--fc-border);
+  --input: var(--fc-border);
+  --ring: var(--fc-primary);
 
-  --success: #34d399;
-  --success-foreground: #064e3b;
-  --warning: #fbbf24;
-  --warning-foreground: #451a03;
-  --info: #14B8A6;
-  --info-foreground: #082f49;
+  --success: var(--fc-success);
+  --success-foreground: var(--fc-success-text);
+  --warning: var(--fc-accent);
+  --warning-foreground: var(--fc-accent-text);
+  --info: var(--fc-primary);
+  --info-foreground: var(--fc-primary-text);
 
   --chart-1: #38bdf8;
   --chart-2: #34d399;
@@ -131,7 +135,7 @@
 
   /* Ensure focus is always visible for keyboard users */
   :focus-visible {
-    outline: 2px solid #0D9488; /* teal primary */
+    outline: 2px solid var(--fc-primary); /* teal primary */
     outline-offset: 2px;
   }
 
@@ -855,7 +859,7 @@
    ============================================ */
 body {
   margin: 0;
-  font-family: var(--fc-font-family, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-family: var(--fc-font-family, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--fc-text-heading, #102A43);

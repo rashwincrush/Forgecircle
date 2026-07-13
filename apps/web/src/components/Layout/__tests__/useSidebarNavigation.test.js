@@ -49,6 +49,9 @@ const ALL_FLAGS_ON = {
   news_enabled: true,
   messaging_enabled: true,
   admin_console_enabled: true,
+  content_reports_enabled: true,
+  user_warnings_enabled: true,
+  support_assistant_enabled: true,
 };
 
 const makeCtx = (role, overrides = {}) => {

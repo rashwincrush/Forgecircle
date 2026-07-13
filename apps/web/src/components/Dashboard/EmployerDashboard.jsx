@@ -164,7 +164,7 @@ const InterviewRow = ({ interview }) => (
 
 // ─── Main EmployerDashboard ───
 const EmployerDashboard = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, isBlocked } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -191,51 +191,71 @@ const EmployerDashboard = () => {
     if (!employerId) return;
     setLoading(true);
     setError(null);
-    try {
-      // Fetch jobs posted by this employer (include placement fields for visibility)
-      const { data: jobs, error: jobsError } = await supabase
+
+    // Jobs query — fetches jobs posted by this employer (include placement fields for visibility).
+    // Wrapped in its own async IIFE so a failure here does not block the applications query.
+    const jobsPromise = (async () => {
+      const { data, error } = await supabase
         .from('jobs')
         .select('id, title, status, is_approved, created_at, placement_drive_id, placement_status, placement_visibility')
         .or(`posted_by.eq.${employerId},created_by.eq.${employerId},user_id.eq.${employerId}`)
         .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    })();
 
-      if (jobsError) throw jobsError;
+    // Applications query — fetches applications for this employer's jobs via an inner join on
+    // job_id, filtered by the employer's columns. This makes it independent of the jobs query so
+    // the two can run in parallel (previously the applications query waited on jobIds from jobs).
+    // Note: profile joins may silently drop rows for unapproved applicants due to profiles RLS.
+    // This is acceptable for dashboard stats — full applicant details are fetched via RPC in ManageJobApplications.
+    const applicationsPromise = (async () => {
+      const { data: apps, error: appsError } = await supabase
+        .from('job_applications')
+        .select('id, job_id, applicant_id, status, created_at, profiles:applicant_id(full_name, first_name, last_name), jobs:job_id!inner(title)')
+        .or(`job_id.posted_by.eq.${employerId},job_id.created_by.eq.${employerId},job_id.user_id.eq.${employerId}`)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (appsError) {
+        // Fallback: fetch without profile joins if RLS blocks the join
+        logger.warn('EmployerDashboard: profile join failed, fetching without joins:', appsError);
+        const { data: appsFallback, error: fallbackError } = await supabase
+          .from('job_applications')
+          .select('id, job_id, applicant_id, status, created_at, jobs:job_id!inner(title)')
+          .or(`job_id.posted_by.eq.${employerId},job_id.created_by.eq.${employerId},job_id.user_id.eq.${employerId}`)
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (fallbackError) throw fallbackError;
+        return (appsFallback || []).map(a => ({ ...a, profiles: null, jobs: a.jobs || null }));
+      }
+      return apps || [];
+    })();
 
-      const allJobs = jobs || [];
+    // Run both queries in parallel — one failing does not block the other.
+    const [jobsResult, applicationsResult] = await Promise.allSettled([jobsPromise, applicationsPromise]);
+
+    // Process jobs result (graceful fallback to empty list on failure)
+    const allJobs = jobsResult.status === 'fulfilled' ? jobsResult.value : [];
+    if (jobsResult.status === 'rejected') {
+      logger.error('EmployerDashboard: jobs query failed:', jobsResult.reason);
+    }
+
+    // Process applications result (graceful fallback to empty list on failure)
+    const applications = applicationsResult.status === 'fulfilled' ? applicationsResult.value : [];
+    if (applicationsResult.status === 'rejected') {
+      logger.error('EmployerDashboard: applications query failed:', applicationsResult.reason);
+    }
+
+    // If both queries failed, surface a user-facing error; otherwise render whatever loaded.
+    const bothFailed = jobsResult.status === 'rejected' && applicationsResult.status === 'rejected';
+
+    try {
       const openJobs = allJobs.filter(j => j.status === 'active' || j.status === 'open').length;
       const pendingApprovals = allJobs.filter(j => j.is_approved === false || j.status === 'pending').length;
-      const jobIds = allJobs.map(j => j.id);
 
       // Count jobs assigned to placement drives
       const placementJobs = allJobs.filter(j => j.placement_drive_id !== null);
       const placementCount = placementJobs.length;
-
-      // Fetch applications for these jobs
-      // Note: profile joins may silently drop rows for unapproved applicants due to profiles RLS.
-      // This is acceptable for dashboard stats — full applicant details are fetched via RPC in ManageJobApplications.
-      let applications = [];
-      if (jobIds.length > 0) {
-        const { data: apps, error: appsError } = await supabase
-          .from('job_applications')
-          .select('id, job_id, applicant_id, status, created_at, profiles:applicant_id(full_name, first_name, last_name), jobs:job_id(title)')
-          .in('job_id', jobIds)
-          .order('created_at', { ascending: false })
-          .limit(50);
-        if (appsError) {
-          // Fallback: fetch without profile joins if RLS blocks the join
-          logger.warn('EmployerDashboard: profile join failed, fetching without joins:', appsError);
-          const { data: appsFallback, error: fallbackError } = await supabase
-            .from('job_applications')
-            .select('id, job_id, applicant_id, status, created_at')
-            .in('job_id', jobIds)
-            .order('created_at', { ascending: false })
-            .limit(50);
-          if (fallbackError) throw fallbackError;
-          applications = (appsFallback || []).map(a => ({ ...a, profiles: null, jobs: null }));
-        } else {
-          applications = apps || [];
-        }
-      }
 
       const totalApplicants = applications.length;
       const needTriage = applications.filter(a => a.status === 'submitted' || a.status === 'new').length;
@@ -288,13 +308,20 @@ const EmployerDashboard = () => {
         }));
 
       if (isMountedRef.current) {
-        setStats({ openJobs, totalApplicants, pendingApprovals, interviewsScheduled, placementJobs: placementCount });
-        setRecentApplicants(recent);
-        setPipeline(pipelineData);
-        setUpcomingInterviews(upcoming);
+        if (bothFailed) {
+          // Both queries failed — surface a user-facing error so the EmptyState retry UI shows.
+          const err = jobsResult.reason || applicationsResult.reason;
+          setError(err);
+          toFriendlyToast(toast, err, 'Failed to load dashboard data.');
+        } else {
+          setStats({ openJobs, totalApplicants, pendingApprovals, interviewsScheduled, placementJobs: placementCount });
+          setRecentApplicants(recent);
+          setPipeline(pipelineData);
+          setUpcomingInterviews(upcoming);
+        }
       }
     } catch (err) {
-      logger.error('EmployerDashboard: Failed to fetch data:', err);
+      logger.error('EmployerDashboard: Failed to process dashboard data:', err);
       if (isMountedRef.current) {
         setError(err);
         toFriendlyToast(toast, err, 'Failed to load dashboard data.');
@@ -328,6 +355,17 @@ const EmployerDashboard = () => {
           />
         </div>
       </ErrorBoundary>
+    );
+  }
+
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
     );
   }
 

@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavig
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RealtimeProvider } from './utils/supabase';
 import { Toaster } from 'react-hot-toast';
-import { ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import './App.css';
 import './styles/brand-tokens.css';
 import logger from './utils/logger';
@@ -28,9 +28,11 @@ const LandingPage = lazy(() => import('./components/Landing/LandingPage'));
 // Notifications Component - Use NotificationsPage (canonical) instead of legacy Notifications.js
 const NotificationsPage = lazy(() => import('./components/Notifications/NotificationsPage'));
 import { NotificationProvider } from './components/common/NotificationCenter';
-import FeedbackWidget from './components/common/FeedbackWidget';
+import ThemePickerWidget from './components/common/ThemePickerWidget';
+import { ThemeProvider } from './hooks/useTheme';
 import SupportWidget from './components/support/SupportWidget';
 import BlockedUserBanner from './components/common/BlockedUserBanner';
+import WarningBanner from './components/common/WarningBanner';
 
 // Layout Components (static — shell rendered on every authenticated page)
 import Navigation from './components/Layout/Navigation';
@@ -103,7 +105,6 @@ const FeatureCoverageConsole = lazy(() => import('./components/Admin/FeatureCove
 const PackageManagementConsole = lazy(() => import('./components/Admin/PackageManagementConsole'));
 const PackageBuilder = lazy(() => import('./components/Admin/PackageBuilder'));
 import PreviewWrapper from './components/Admin/PreviewWrapper';
-const FeedbackReport = lazy(() => import('./components/Admin/FeedbackReport'));
 const ActivityLogs = lazy(() => import('./components/Admin/ActivityLogs'));
 const EventModerationPanel = lazy(() => import('./components/Events/EventModerationPanel'));
 const JobApplicationStatus = lazy(() => import('./components/Jobs/JobApplicationStatus'));
@@ -139,7 +140,7 @@ import { FeatureUnavailable, FeatureGate } from './components/shared';
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
 const AdminNewsPage = lazy(() => import('./pages/AdminNewsPage'));
-const AdminMessagingPage = lazy(() => import('./pages/AdminMessagingPage'));
+const SupportReportsDashboard = lazy(() => import('./pages/SupportReportsDashboard'));
 const AdminWorklistPage = lazy(() => import('./pages/AdminWorklistPage'));
 const AdminNotificationAnalytics = lazy(() => import('./components/Admin/AdminNotificationAnalytics'));
 const AdminBreachWorkflow = lazy(() => import('./components/Admin/AdminBreachWorkflow'));
@@ -280,7 +281,7 @@ const PageSuspense = ({ children }) => (
 );
 
 function AppContent() {
-  const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
+  const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked, isWarned } = useAuth();
   const isEnabled = useFeatureFlagChecker();
   const location = useLocation();
   const navigate = useNavigate();
@@ -387,9 +388,11 @@ function AppContent() {
         Skip to content
       </a>
       <Navigation user={profile || user} />
-      <div className={`app-v2-content-wrapper ${isBlocked ? 'pt-16' : ''}`}>
-        {/* Blocked user banner - fixed at top */}
+      <div className={`app-v2-content-wrapper ${isBlocked ? 'pt-16' : ''} ${isWarned ? 'pt-16' : ''}`}>
+        {/* Blocked user banner - fixed at top (red) */}
         <BlockedUserBanner />
+        {/* Warning banner - fixed at top (yellow, 7-day auto-expiry) */}
+        <WarningBanner />
         <Header user={profile || user} />
         <main
           id="main-content"
@@ -417,11 +420,13 @@ function AppContent() {
             {/* Employer billing placeholder */}
             <Route path="/billing" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><FeatureUnavailable /></ProtectedRoute>} />
             <Route path="/complete-profile" element={<ProfileCompletion />} />
-            {/* Legacy /dashboard → role-specific home */}
+            {/* /dashboard is a one-way alias into the role-specific home — it must never
+                be a redirect target itself, or it forms a cycle with the routes below. */}
             <Route path="/dashboard" element={
               <ProtectedRoute requiredPermission="access:dashboard"><DashboardRedirect /></ProtectedRoute>
             } />
-            {/* Role-specific home routes */}
+            {/* Canonical role-specific dashboard routes — render the actual dashboard content.
+                RoleDashboard self-corrects to the right role's path if landed on the wrong one. */}
             <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
             <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
             <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
@@ -439,7 +444,8 @@ function AppContent() {
             <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
             {/* Employer company details — single page with hiring team section inline */}
             <Route path="/company" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
-            <Route path="/company/team" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
+            {/* Legacy /company/team route redirects to canonical /company */}
+            <Route path="/company/team" element={<Navigate to="/company" replace />} />
             {isEnabled('events_enabled') && (
               <>
                 <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
@@ -471,9 +477,9 @@ function AppContent() {
                 <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Employer: Kanban candidate pipeline across all jobs */}
                 <Route path="/jobs/applicants" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
-                {/* Employer: Offers and drafts (redirect to manage for now) */}
-                <Route path="/jobs/offers" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/drafts" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
+                {/* Employer: Offers and drafts redirect to manage with tab param */}
+                <Route path="/jobs/offers" element={<Navigate to="/jobs/manage?tab=offers" replace />} />
+                <Route path="/jobs/drafts" element={<Navigate to="/jobs/manage?tab=drafts" replace />} />
                 {/* Consolidated: /jobs/applications now redirects to the Kanban pipeline */}
                 <Route path="/jobs/applications" element={<Navigate to="/jobs/applicants" replace />} />
                 <Route path="/jobs/applications/:id" element={<Navigate to="/jobs/applicants" replace />} />
@@ -663,9 +669,10 @@ function AppContent() {
                 <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminMessagingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/notifications" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="view:feedback_reports"><AdminGate><ErrorBoundary><FeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
@@ -779,36 +786,39 @@ function AppContent() {
 }
 
 function SupportWidgetGate() {
-  const isEnabled = useFeatureFlagChecker();
-  if (isEnabled('support_assistant_enabled')) {
-    return <SupportWidget />;
-  }
-  return <FeedbackWidget />;
+  return <SupportWidget />;
 }
 
 function App() {
   return (
     <Router>
       <MobileNavProvider>
-      <ThemeProvider theme={forgeCircleTheme}>
+      <MuiThemeProvider theme={forgeCircleTheme}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <RealtimeProvider>
               <NotificationProvider>
                 <RoleplayProvider>
-                  <AuthListener />
-                  <ErrorBoundary>
-                    <AppContent />
-                  </ErrorBoundary>
-                  <SupportWidgetGate />
-                  <CookieConsentBanner />
-                  <Toaster
+                  <ThemeProvider>
+                    <AuthListener />
+                    <ErrorBoundary>
+                      <AppContent />
+                    </ErrorBoundary>
+                    <div
+                      className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)] flex items-end gap-2"
+                      aria-label="Floating actions"
+                    >
+                      <ThemePickerWidget />
+                      <SupportWidgetGate />
+                    </div>
+                    <CookieConsentBanner />
+                    <Toaster
                     position="top-right"
                     toastOptions={{
                       duration: 4000,
                       style: {
-                        background: '#fff',
-                        color: '#333',
+                        background: 'var(--fc-surface)',
+                        color: 'var(--fc-text-heading)',
                       },
                       success: {
                         style: {
@@ -825,12 +835,13 @@ function App() {
                       },
                     }}
                   />
+                  </ThemeProvider>
                 </RoleplayProvider>
               </NotificationProvider>
             </RealtimeProvider>
           </AuthProvider>
         </QueryClientProvider>
-      </ThemeProvider>
+      </MuiThemeProvider>
       </MobileNavProvider>
     </Router>
   );

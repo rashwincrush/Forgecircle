@@ -141,8 +141,11 @@ const V2Sidebar = ({ role = 'Super Admin', activePath = '/dashboard', collapsed 
               <div
                 className={`app-v2-nav-group-header ${isGroupActive ? 'active' : ''}`}
                 onClick={() => !collapsed && toggleGroup(group.id)}
+                onKeyDown={(e) => { if (!collapsed && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleGroup(group.id); } }}
                 role="button"
                 tabIndex={0}
+                aria-label={`Toggle ${group.label} group`}
+                aria-expanded={isExpanded}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <GroupIcon className="app-v2-nav-item-icon" />

@@ -3,12 +3,24 @@ import { Link } from 'react-router-dom';
 import MentorshipTabs from './MentorshipTabs';
 import MentorshipHub from './MentorshipHub';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
+import { useAuth } from '../../contexts/AuthContext';
 
 /**
  * Main layout shell for the mentorship module.
  * FC-UI-11: Admin link removed from header — now an "Administration" tab inside the hub.
  */
 export default function MentorshipLayout() {
+  const { isBlocked } = useAuth();
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {/* Header */}

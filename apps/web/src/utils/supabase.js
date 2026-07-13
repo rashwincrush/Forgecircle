@@ -1320,17 +1320,6 @@ export const updateGroupPost = async (postId, updates) => {
   return { data, error };
 };
 
-// Report a group post (via RPC with rate limiting and RLS)
-export const reportGroupPost = async ({ post_id, reason }) => {
-  await guardEmployers();
-  await ensureValidSession();
-  const { data, error } = await supabase.rpc('report_group_post', {
-    p_post_id: post_id,
-    p_reason: reason,
-  });
-  return { data, error };
-};
-
 /**
  * @deprecated Use removeMemberRpc from '../api/groups' instead.
  * The RPC enforces last-admin safety and proper authorization.

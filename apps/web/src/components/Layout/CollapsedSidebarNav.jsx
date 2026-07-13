@@ -24,7 +24,7 @@ import React, { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as Popover from '@radix-ui/react-popover';
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { ArrowRightOnRectangleIcon } from '@heroicons/react/24/outline';
+import { ArrowRightOnRectangleIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 
 const CollapsedSidebarNav = ({ visibleGroups, activeGroupId, isActive, onLogout }) => {
   const navigate = useNavigate();
@@ -77,9 +77,12 @@ const CollapsedSidebarNav = ({ visibleGroups, activeGroupId, isActive, onLogout 
                     data-testid={`collapsed-nav-${group.id}`}
                     aria-label={item.label}
                     aria-current={active ? 'page' : undefined}
-                    className={`app-v2-collapsed-icon-btn ${active ? 'active' : ''}`}
+                    className={`app-v2-collapsed-icon-btn ${active ? 'active' : ''} ${item.superAdminOnly ? 'collapsed-super-admin' : ''}`}
                   >
                     <Icon className="app-v2-nav-item-icon" />
+                    {item.superAdminOnly && (
+                      <ShieldCheckIcon className="collapsed-super-admin-badge" aria-label="Super Admin only" />
+                    )}
                   </Link>
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
@@ -113,9 +116,12 @@ const CollapsedSidebarNav = ({ visibleGroups, activeGroupId, isActive, onLogout 
                       aria-expanded={isFlyoutOpen}
                       aria-haspopup="menu"
                       onClick={() => handleGroupClick(group)}
-                      className={`app-v2-collapsed-icon-btn ${isGroupActive ? 'active' : ''}`}
+                      className={`app-v2-collapsed-icon-btn ${isGroupActive ? 'active' : ''} ${group.superAdminOnly ? 'collapsed-super-admin' : ''}`}
                     >
                       <GroupIcon className="app-v2-nav-item-icon" />
+                      {group.superAdminOnly && (
+                        <ShieldCheckIcon className="collapsed-super-admin-badge" aria-label="Super Admin only" />
+                      )}
                     </button>
                   </Popover.Trigger>
                 </Tooltip.Trigger>

@@ -1,24 +1,24 @@
 /* ==========================================================================
-   Legacy Ocean Theme — REMAPPED to Teal & Amber palette (2026-07-09)
+   Legacy Ocean Theme — V3 Dynamic (2025-07-13)
    These variables are kept for backward compatibility with 165+ files.
-   They now point to the new brand tokens so all pages inherit the new
-   palette automatically. Do not use --ocean-* in new code — use --fc-*.
+   They now point to --fc-* tokens which are DYNAMIC (driven by useTheme hook).
+   --fc-primary = user-selected accent, --fc-sidebar = light/night sidebar bg.
+   Do not use --ocean-* in new code — use --fc-*.
    ========================================================================== */
 :root {
-  /* Ocean aliases now wired to --fc-* brand tokens (LOCKED v2).
-     brand-tokens.css is the single source of truth. These aliases
-     exist for backward compatibility with 165+ files using ocean-* classes. */
-  --ocean-50: var(--fc-bg);           /* #F3F6FB */
-  --ocean-100: var(--fc-primary-soft); /* #CCFBF1 */
-  --ocean-200: var(--fc-border);      /* #E2E8F0 */
-  --ocean-300: #99F6E4;               /* lighter teal — no fc-* equivalent */
-  --ocean-400: #14B8A6;               /* teal-400 — no fc-* equivalent */
-  --ocean-500: var(--fc-primary);     /* #0D9488 */
-  --ocean-600: var(--fc-primary-hover); /* #0F766E */
-  --ocean-700: var(--fc-primary-text);  /* #115E59 */
-  --ocean-800: #134E4A;               /* dark teal — no fc-* equivalent */
-  --ocean-900: var(--fc-sidebar);     /* #111B2E */
-  --ocean-950: #0F172A;               /* near-black — no fc-* equivalent */
+  /* Ocean aliases wired to --fc-* brand tokens (V3 dynamic).
+     brand-tokens.css is the single source of truth. */
+  --ocean-50: var(--fc-bg);
+  --ocean-100: var(--fc-primary-soft);
+  --ocean-200: var(--fc-border);
+  --ocean-300: var(--fc-primary-soft);   /* dynamic: light tint of accent */
+  --ocean-400: var(--fc-primary);        /* dynamic: user-selected accent */
+  --ocean-500: var(--fc-primary);       /* dynamic: user-selected accent */
+  --ocean-600: var(--fc-primary-hover);  /* dynamic: accent hover */
+  --ocean-700: var(--fc-primary-text);   /* dynamic: accent text */
+  --ocean-800: var(--fc-primary-text);   /* dynamic: dark accent variant */
+  --ocean-900: var(--fc-sidebar);        /* dynamic: light pearl or night navy */
+  --ocean-950: var(--fc-sidebar);        /* dynamic: deepest sidebar bg */
 }
 
 /* Custom Ocean Theme Classes */
@@ -62,22 +62,22 @@
 
 /* Glassmorphism Effect */
 .glass {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--fc-glass-bg, rgba(255, 255, 255, 0.1));
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--fc-glass-border, rgba(255, 255, 255, 0.2));
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--fc-surface);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(13, 148, 136, 0.1);
+  border: 1px solid var(--fc-border);
   border-radius: 0.5rem;
-  box-shadow: 0 1px 3px 0 rgba(13, 148, 136, 0.1);
+  box-shadow: var(--fc-shadow-card);
   transition: box-shadow 0.2s ease-in-out;
 }
 
 .glass-card:hover {
-  box-shadow: 0 4px 12px 0 rgba(13, 148, 136, 0.15);
+  box-shadow: var(--fc-shadow-elevated);
 }
 
 /* Custom Scrollbar — transparent for clean look */
@@ -95,13 +95,13 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--fc-border-strong);
 }
 
 /* Button Styles */
 .btn-ocean {
   background: linear-gradient(135deg, var(--ocean-500), var(--ocean-600));
-  color: white;
+  color: var(--fc-text-on-primary);
   border: none;
   transition: all 0.3s ease;
 }
@@ -109,7 +109,7 @@
 .btn-ocean:hover {
   background: linear-gradient(135deg, var(--ocean-600), var(--ocean-700));
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+  box-shadow: 0 4px 12px var(--fc-primary-soft);
 }
 
 .btn-ocean-outline {
@@ -132,12 +132,12 @@
 
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 12px 32px var(--fc-primary-soft);
 }
 
 /* Navigation Active State — Linear Clean: subtle pill, no gradient, no left bar */
 .nav-active {
-  background-color: rgba(13, 148, 136, 0.08);
+  background-color: var(--fc-primary-soft);
   color: var(--ocean-700);
   font-weight: 600;
 }
@@ -163,7 +163,7 @@
 
 .form-input:focus {
   border-color: var(--ocean-500);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
 }
 
 /* Ocean Gradient Backgrounds */

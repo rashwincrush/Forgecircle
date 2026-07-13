@@ -1,8 +1,9 @@
 import { supabase } from '../utils/supabase';
 import { normalizeJob } from '../utils/jobs';
 import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
+import { withErrorHandler } from './apiHelpers';
 
-export async function fetchJobsFeed({ limit = 50, offset = 0, sortBy = 'created_at', sortOrder = 'desc' } = {}) {
+export const fetchJobsFeed = withErrorHandler(async ({ limit = 50, offset = 0, sortBy = 'created_at', sortOrder = 'desc' } = {}) => {
   const { data, error } = await supabase.rpc('get_jobs_public_v5', {
     p_search_query: null,
     p_sort_by: sortBy,
@@ -20,18 +21,18 @@ export async function fetchJobsFeed({ limit = 50, offset = 0, sortBy = 'created_
   });
   if (error) throw error;
   return (data || []).map(normalizeJob);
-}
+});
 
-export async function fetchJobById(jobId) {
+export const fetchJobById = withErrorHandler(async (jobId) => {
   // Prefer canonical details RPC for single job
   const { data, error } = await supabase.rpc('get_job_details', { p_id: jobId });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
   return row ? normalizeJob(row) : null;
-}
+});
 
 // Expired jobs feeds (admin/employer)
-export async function fetchExpiredJobsAdmin({ limit = 50, offset = 0, search = null }) {
+export const fetchExpiredJobsAdmin = withErrorHandler(async ({ limit = 50, offset = 0, search = null }) => {
   const { data, error } = await supabase.rpc('get_expired_jobs_admin', {
     p_limit: limit,
     p_offset: offset,
@@ -39,9 +40,9 @@ export async function fetchExpiredJobsAdmin({ limit = 50, offset = 0, search = n
   });
   if (error) throw error;
   return (data ?? []).map(normalizeJob);
-}
+});
 
-export async function fetchMyExpiredJobs({ limit = 50, offset = 0, search = null }) {
+export const fetchMyExpiredJobs = withErrorHandler(async ({ limit = 50, offset = 0, search = null }) => {
   const { data, error } = await supabase.rpc('get_my_expired_jobs', {
     p_limit: limit,
     p_offset: offset,
@@ -49,16 +50,16 @@ export async function fetchMyExpiredJobs({ limit = 50, offset = 0, search = null
   });
   if (error) throw error;
   return (data ?? []).map(normalizeJob);
-}
+});
 
 /**
  * Submit a job application via the canonical `job_apply` RPC.
  * Includes a client-side rate limit guard (UX layer only — RLS/RPC is the authoritative boundary).
  * @param {string} jobId - Job ID to apply to
  * @param {{ resumePath?: string|null, coverLetter?: string|null }} [options] - Resume storage path and optional cover letter
- * @returns {Promise<void>}
+ * @returns {Promise<{ data: void|null, error: { message: string, code: string|null }|null }>}
  */
-export async function submitJobApplication(jobId, { resumePath = null, coverLetter = null } = {}) {
+export const submitJobApplication = withErrorHandler(async (jobId, { resumePath = null, coverLetter = null } = {}) => {
   if (!jobId) throw new Error('jobId required');
 
   // Client-side rate limit guard (UX layer only — RLS/RPC is the authoritative boundary)
@@ -74,4 +75,4 @@ export async function submitJobApplication(jobId, { resumePath = null, coverLett
     p_cover_letter: coverLetter || null,
   });
   if (error) throw error;
-}
+});

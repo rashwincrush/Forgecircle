@@ -130,6 +130,7 @@ export default function NewsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles, events, announcements..."
+              aria-label="Search articles, events, and announcements"
               className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-400 text-sm transition-all"
             />
             {searchQuery && (

@@ -122,7 +122,7 @@ function GroupChip({
         </span>
       </button>
       <div
-        className={`absolute right-0 top-full mt-2 w-64 rounded-xl border shadow-2xl transform origin-top transition-all duration-150 z-30 ${
+        className={`absolute right-0 top-full mt-2 w-64 max-w-[90vw] rounded-xl border shadow-2xl transform origin-top transition-all duration-150 z-30 ${
           isOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'
         }`}
         style={{ borderColor: 'var(--fc-border)', background: 'var(--fc-surface)' }}

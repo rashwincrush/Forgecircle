@@ -9,9 +9,6 @@ import {
   ShieldCheckIcon,
   KeyIcon,
   ExclamationTriangleIcon,
-  UserGroupIcon,
-  BriefcaseIcon,
-  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 
 const ManageSuperAdmins = ({ isSuperAdmin }) => {
@@ -234,68 +231,10 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   );
 };
 
-const ReviewUsers = () => {
-  // Redirect to the functional AdminUsersPage for user approvals
-  return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-      <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-        <UserGroupIcon className="h-6 w-6 mr-2 text-blue-600" /> User Approval Queue
-      </h4>
-      <p className="text-gray-600 mb-4">
-        User approvals are managed through the Admin Users page. Click below to access the full user management interface.
-      </p>
-      <a
-        href="/admin/users"
-        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-      >
-        <UserGroupIcon className="h-5 w-5 mr-2" />
-        Go to User Management
-      </a>
-    </div>
-  );
-};
-
-const ReviewJobs = () => {
-  // Redirect to the functional ContentApproval page for job approvals
-  return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-      <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-        <BriefcaseIcon className="h-6 w-6 mr-2 text-green-600" /> Job Posting Approval Queue
-      </h4>
-      <p className="text-gray-600 mb-4">
-        Job posting approvals are managed through the Content Approval page. Click below to review pending job posts.
-      </p>
-      <a
-        href="/admin/content-approval"
-        className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-      >
-        <BriefcaseIcon className="h-5 w-5 mr-2" />
-        Go to Content Approval
-      </a>
-    </div>
-  );
-};
-
-const ReviewEvents = () => {
-  // Redirect to the functional ContentApproval page for event approvals
-  return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-      <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-        <CalendarDaysIcon className="h-6 w-6 mr-2 text-yellow-600" /> Event Submission Approval Queue
-      </h4>
-      <p className="text-gray-600 mb-4">
-        Event submissions are managed through the Content Approval page. Click below to review pending events.
-      </p>
-      <a
-        href="/admin/content-approval"
-        className="inline-flex items-center px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
-      >
-        <CalendarDaysIcon className="h-5 w-5 mr-2" />
-        Go to Content Approval
-      </a>
-    </div>
-  );
-};
+// P0-1/P0-2: ReviewUsers, ReviewJobs, ReviewEvents redirect components REMOVED.
+// These were redundant — they just linked to pages already in the sidebar
+// (Users, Worklist) and used a dead route (/admin/content-approval).
+// The SuperAdminPanel now focuses on its unique purpose: access control.
 
 const SuperAdminPanel = () => {
   const { getUserRole } = useAuth();
@@ -319,9 +258,6 @@ const SuperAdminPanel = () => {
 
   const tabs = [
     { id: 'manageSuperAdmins', label: 'Manage Super Admins', icon: KeyIcon, component: <ManageSuperAdmins isSuperAdmin={isSuperAdmin} /> },
-    { id: 'reviewUsers', label: 'Review Users', icon: UserGroupIcon, component: <ReviewUsers /> },
-    { id: 'reviewJobs', label: 'Review Jobs', icon: BriefcaseIcon, component: <ReviewJobs /> },
-    { id: 'reviewEvents', label: 'Review Events', icon: CalendarDaysIcon, component: <ReviewEvents /> },
   ];
 
   return (

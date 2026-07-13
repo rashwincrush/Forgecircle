@@ -109,7 +109,15 @@ const V2AppShell = ({ role = 'Super Admin', userName = 'Ashwin Kumar', activePat
             const isGroupActive = group.items.some(i => isActive(i.path));
             return (
               <div key={group.id} className="app-v2-nav-group">
-                <div className={`app-v2-nav-group-header ${isGroupActive ? 'active' : ''}`} onClick={() => toggleGroup(group.id)} role="button" tabIndex={0}>
+                <div
+                  className={`app-v2-nav-group-header ${isGroupActive ? 'active' : ''}`}
+                  onClick={() => toggleGroup(group.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleGroup(group.id); } }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Toggle ${group.label} group`}
+                  aria-expanded={isExpanded}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <GroupIcon className="app-v2-nav-item-icon" />
                     <span className="app-v2-nav-group-label">{group.label}</span>

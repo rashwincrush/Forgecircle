@@ -28,7 +28,15 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
 
   return (
     <div className="fc-tenant-card" style={{ borderLeftColor: tenant.primary_color || planColor }}>
-      <div className="fc-tenant-card-header" onClick={onToggleExpand}>
+      <div
+        className="fc-tenant-card-header"
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={`Toggle details for ${tenant.name}`}
+        onClick={onToggleExpand}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggleExpand(); } }}
+      >
         <div className="fc-tenant-card-info">
           <div className="fc-tenant-card-name">
             <span className="fc-tenant-color-dot" style={{ background: tenant.primary_color || planColor }} />

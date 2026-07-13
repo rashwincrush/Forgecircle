@@ -31,11 +31,37 @@ export function withErrorHandler(fn) {
  * @returns {{ message: string, code: string|null }}
  */
 export function sanitizeError(error) {
-  const code = error?.code || null;
   const raw = String(error?.message || 'Unknown error');
   // Drop Postgrest hint/details which may leak schema info.
   const message = raw.split('\n')[0].slice(0, 300);
+  // Use explicit code if present, otherwise map the PostgREST code.
+  const code = error?.code ? mapPostgrestCode(error.code) : ERROR_CODES.INTERNAL_ERROR;
   return { message, code };
+}
+
+export const ERROR_CODES = {
+  PERMISSION_DENIED: 'PERMISSION_DENIED',
+  NOT_FOUND: 'NOT_FOUND',
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
+  NETWORK_ERROR: 'NETWORK_ERROR',
+  TIMEOUT: 'TIMEOUT',
+  CONFLICT: 'CONFLICT',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+};
+
+// Map PostgREST error codes to our error codes
+export function mapPostgrestCode(code) {
+  if (!code) return ERROR_CODES.INTERNAL_ERROR;
+  const map = {
+    '42501': ERROR_CODES.PERMISSION_DENIED,
+    '23505': ERROR_CODES.CONFLICT,
+    '23514': ERROR_CODES.VALIDATION_ERROR,
+    '42P01': ERROR_CODES.NOT_FOUND,
+    'P0002': ERROR_CODES.NOT_FOUND,
+  };
+  return map[code] || ERROR_CODES.INTERNAL_ERROR;
 }
 
 /**

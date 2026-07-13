@@ -955,10 +955,10 @@ const LandingPage = () => {
               <Link to="/contact" className="hover:text-gray-900 no-tap-target">
                 Contact
               </Link>
-              <Link to="/privacy" className="hover:text-gray-900 no-tap-target">
+              <Link to="/privacy-policy" className="hover:text-gray-900 no-tap-target">
                 Privacy
               </Link>
-              <Link to="/terms" className="hover:text-gray-900 no-tap-target">
+              <Link to="/terms-of-service" className="hover:text-gray-900 no-tap-target">
                 Terms
               </Link>
             </div>

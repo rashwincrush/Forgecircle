@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import {
   UsersIcon,
   BriefcaseIcon,
@@ -58,7 +59,7 @@ const CATEGORY_CONFIG = {
     icon: ExclamationTriangleIcon,
     color: 'bg-red-50 text-red-700 border-red-200',
     badgeColor: 'bg-red-500',
-    route: '/admin/messaging',
+    route: '/admin/reports',
   },
 };
 
@@ -70,6 +71,7 @@ export default function AdminWorklistPage() {
   const [pendingItems, setPendingItems] = useState([]);
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [batchActionLoading, setBatchActionLoading] = useState(false);
+  const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
 
   const fetchDigestCounts = useCallback(async () => {
     try {
@@ -340,7 +342,9 @@ export default function AdminWorklistPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-        {Object.entries(CATEGORY_CONFIG).map(([key, config]) => {
+        {Object.entries(CATEGORY_CONFIG)
+          .filter(([key]) => contentReportsEnabled || key !== 'content_flagged')
+          .map(([key, config]) => {
           const count = digestCounts[key] || 0;
           const Icon = config.icon;
           return (
@@ -371,7 +375,7 @@ export default function AdminWorklistPage() {
       </div>
 
       {/* Critical Alert Banner */}
-      {digestCounts.content_flagged > 0 && (
+      {contentReportsEnabled && digestCounts.content_flagged > 0 && (
         <div className="mb-6 rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
           <ExclamationTriangleIcon className="w-6 h-6 text-red-600 flex-shrink-0" />
           <div>
@@ -408,9 +412,11 @@ export default function AdminWorklistPage() {
             aria-label="Filter by category"
           >
             <option value="all">All Categories</option>
-            {Object.entries(CATEGORY_CONFIG).map(([key, config]) => (
-              <option key={key} value={key}>{config.label}</option>
-            ))}
+            {Object.entries(CATEGORY_CONFIG)
+              .filter(([key]) => contentReportsEnabled || key !== 'content_flagged')
+              .map(([key, config]) => (
+                <option key={key} value={key}>{config.label}</option>
+              ))}
           </select>
         </div>
 

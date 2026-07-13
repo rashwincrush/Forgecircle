@@ -128,7 +128,7 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
               <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
                 <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900 flex justify-between items-center">
                   <span>{item.type} Details</span>
-                  <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><XMarkIcon className="h-6 w-6" /></button>
+                  <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600"><XMarkIcon className="h-6 w-6" /></button>
                 </Dialog.Title>
 
                 <div className="mt-4">

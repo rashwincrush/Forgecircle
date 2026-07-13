@@ -29,6 +29,7 @@ import {
   unlinkJobFromDrive,
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import { useAuth } from '../../../contexts/AuthContext';
 import { Button } from '../../../components/ui/button';
 import {
   Card,
@@ -67,6 +68,7 @@ export default function AdminPlacementDriveDetailPage() {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError } = useNotification();
+  const { isBlocked } = useAuth();
   const [drive, setDrive] = useState(null);
   const [summary, setSummary] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -408,6 +410,17 @@ export default function AdminPlacementDriveDetailPage() {
       </div>
     </div>
   );
+
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-4 space-y-6">

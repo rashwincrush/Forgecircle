@@ -68,3 +68,54 @@ DROP INDEX IF EXISTS public.idx_push_tokens_user;
 DROP INDEX IF EXISTS public.idx_sso_provider_domain;
 DROP INDEX IF EXISTS public.idx_support_search_logs_created;
 DROP INDEX IF EXISTS public.idx_support_search_logs_query_hash;
+
+-- ============================================================================
+-- FC-Reports-Warnings Feature Flags
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   feature_flags rows inserted: content_reports_enabled=true, user_warnings_enabled=true, support_assistant_enabled=true
+--   is_feature_enabled('content_reports_enabled') returns true
+--   is_feature_enabled('user_warnings_enabled') returns true
+--   create_report, admin_list_reports, admin_resolve_report now check content_reports_enabled
+--   admin_warn_user now checks user_warnings_enabled
+-- ============================================================================
+
+INSERT INTO public.feature_flags (key, enabled)
+VALUES
+  ('content_reports_enabled', true),
+  ('user_warnings_enabled', true),
+  ('support_assistant_enabled', true)
+ON CONFLICT (key) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.is_feature_enabled(p_key TEXT) RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = 'public', 'pg_temp'
+AS $$
+  SELECT COALESCE(enabled, false) FROM public.feature_flags WHERE key = p_key;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.is_feature_enabled(TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_feature_enabled(TEXT) TO authenticated, service_role;
+
+-- ============================================================================
+-- Fix: is_feature_enabled must fail-closed for missing keys
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Root cause: The original scalar query "SELECT COALESCE(enabled, false) FROM
+--   public.feature_flags WHERE key = p_key" returns NULL (not false) when no
+--   row matches, so PL/pgSQL treats "IF NOT is_feature_enabled(...) THEN" as
+--   false and skips the disable branch.
+-- Fix: Wrap the subquery: COALESCE((SELECT enabled ...), false).
+-- Verification: SELECT is_feature_enabled('nonexistent_flag') returns false.
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.is_feature_enabled(p_key TEXT) RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = 'public', 'pg_temp'
+AS $$
+  SELECT COALESCE((SELECT enabled FROM public.feature_flags WHERE key = p_key), false);
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.is_feature_enabled(TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_feature_enabled(TEXT) TO authenticated, service_role;

@@ -15,13 +15,13 @@ export default function JobsFilterBar({
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search title or company"
-        className="border rounded-lg px-3 py-1.5 text-sm w-[260px]"
+        className="border rounded-lg px-3 py-2 text-sm w-[260px] max-w-[90vw] min-h-[44px]"
       />
 
       <select
         value={sort}
         onChange={(e) => setSort(e.target.value)}
-        className="border rounded-lg px-3 py-1.5 text-sm"
+        className="border rounded-lg px-3 py-2 text-sm min-h-[44px]"
         aria-label="Sort jobs"
       >
         <option value="newest">Date Posted (Newest)</option>

@@ -112,7 +112,7 @@ const employerFAQs = [
     question: 'How do I add team members to my company?',
     answer: (
       <p>
-        Go to <Link to="/company/team" className="text-[var(--fc-primary)] hover:underline">Hiring Team</Link>{' '}
+        Go to <Link to="/company" className="text-[var(--fc-primary)] hover:underline">Company Details</Link>{' '}
         and click <strong>Add Member</strong>. Enter their email and select a role (Admin, Member, or Viewer).
         Team members can collaborate on job postings and applicant management based on their permissions.
       </p>

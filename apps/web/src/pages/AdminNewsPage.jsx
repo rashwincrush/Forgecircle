@@ -802,7 +802,7 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-gray-100">
         <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-lg font-bold text-gray-900">{item ? 'Edit News' : 'Create News'}</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
+          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-gray-100 rounded-xl transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
         </div>
 
         {/* Tabs */}

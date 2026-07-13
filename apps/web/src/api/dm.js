@@ -7,7 +7,6 @@ const sleep = (n) => new Promise((r) => setTimeout(r, n));
 const isUuid = (s) => !!s && /^[0-9a-f-]{36}$/i.test(s);
 
 const MAX_BODY_LENGTH = 4000;
-const MAX_REASON_LENGTH = 500;
 
 export async function ensureDmThreadWith(otherUserId, metadata = {}) {
   if (!otherUserId) throw new Error('otherUserId required');
@@ -132,25 +131,6 @@ export function mapDmErrorToMessage(error) {
   }
 
   return fallback;
-}
-
-export async function reportDmMessage(messageId, reason, details = null) {
-  if (!messageId) throw new Error('messageId required');
-  if (!reason || !reason.trim()) throw new Error('reason required');
-  if (reason.length > MAX_REASON_LENGTH) throw new Error(`Reason must be ${MAX_REASON_LENGTH} characters or fewer`);
-  if (details && details.length > 2000) throw new Error('Details must be 2000 characters or fewer');
-
-  const call = async () => {
-    const { data, error } = await supabase.rpc('report_dm_message', {
-      p_message_id: messageId,
-      p_reason: reason.trim(),
-      p_details: details || null,
-    });
-    if (error) throw error;
-    return data;
-  };
-
-  return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 }
 
 export async function exportDmData(userId = null) {

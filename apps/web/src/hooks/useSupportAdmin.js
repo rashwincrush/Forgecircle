@@ -10,15 +10,16 @@ import {
   adminAssignSupportTicket,
   adminAddSupportTicketMessage,
 } from '../api/support';
+// Mock data is dev-only — static import is safe (tree-shaken in prod by Vite),
+// but usage is gated behind NODE_ENV so mock data never leaks to production
 import { getMockSupportTickets, getMockSupportTicketDetail } from '../api/supportMockData';
+
+const isDev = import.meta.env?.DEV ?? false;
 
 const ADMIN_QUEUE_KEY = 'adminSupportQueue';
 const ADMIN_DETAIL_KEY = 'adminSupportTicketDetail';
 const USER_TICKET_DETAIL_KEY = 'supportTicketDetail';
 const USER_TICKETS_KEY = 'mySupportTickets';
-
-// Dev-mode helper: use mock data on localhost for rich demo experience
-const isLocalhost = typeof window !== 'undefined' && window.location.hostname === 'localhost';
 
 // ============================================================================
 // Query: admin ticket queue
@@ -36,18 +37,12 @@ export function useAdminSupportTickets({
   return useQuery({
     queryKey: [ADMIN_QUEUE_KEY, { status, module, severity, assigned_to, search, limit, offset }],
     queryFn: async () => {
-      // On localhost, always return rich mock data for demo/development
-      if (isLocalhost) {
+      // Dev-only mock data for local demo/development
+      if (isDev && getMockSupportTickets) {
         return getMockSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
       }
-      try {
-        return await adminListSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
-      } catch (err) {
-        // Graceful fallback: if RPC/table is missing, return production mock data
-        // eslint-disable-next-line no-console
-        console.warn('[useAdminSupportTickets] RPC unavailable, falling back to mock data:', err.message || err);
-        return getMockSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
-      }
+      // Production: call the real API — no mock fallback
+      return await adminListSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
     },
     staleTime: 1000 * 60, // 1 minute
     retry: 1,
@@ -62,16 +57,12 @@ export function useAdminSupportTicketDetail(ticketId) {
   return useQuery({
     queryKey: [ADMIN_DETAIL_KEY, ticketId],
     queryFn: async () => {
-      if (isLocalhost) {
+      // Dev-only mock data for local demo/development
+      if (isDev && getMockSupportTicketDetail) {
         return getMockSupportTicketDetail(ticketId);
       }
-      try {
-        return await getSupportTicketDetail(ticketId);
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.warn('[useAdminSupportTicketDetail] RPC unavailable, falling back to mock data:', err.message || err);
-        return getMockSupportTicketDetail(ticketId);
-      }
+      // Production: call the real API — no mock fallback
+      return await getSupportTicketDetail(ticketId);
     },
     enabled: !!ticketId,
     staleTime: 1000 * 60, // 1 minute

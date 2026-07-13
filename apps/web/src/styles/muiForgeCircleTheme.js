@@ -43,7 +43,7 @@ const BRAND = {
   surface: '#FFFFFF',
   textHeading: '#102A43',
   textBody: '#486581',
-  textMuted: '#829AB1',
+  textMuted: '#64748B',
   border: '#E2E8F0',
   divider: '#E8EDF4',
   success: '#16A34A',
@@ -105,7 +105,7 @@ const forgeCircleTheme = createTheme({
     divider: BRAND.divider,
   },
   typography: {
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     h1: { fontWeight: 700, color: BRAND.textHeading },
     h2: { fontWeight: 700, color: BRAND.textHeading },
     h3: { fontWeight: 600, color: BRAND.textHeading },
@@ -203,7 +203,7 @@ const forgeCircleTheme = createTheme({
         },
         paper: {
           borderRadius: 16,
-          boxShadow: '0 4px 24px rgba(15, 23, 42, 0.06)',
+          boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)',
         },
       },
     },

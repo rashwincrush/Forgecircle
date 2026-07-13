@@ -108,6 +108,8 @@ export function filterNavGroups(groups, ctx) {
     .map((group) => {
       // Group-level filters
       if (group.adminOnly && !ctx.isAdmin) return null;
+      // P1-1: Group-level superAdminOnly — hide entire hub for non-super_admin
+      if (group.superAdminOnly && ctx.role !== 'super_admin') return null;
       if (group.placementOnly && !ctx.isPlacementStaff) return null;
       if (group.employerOnly && ctx.role !== 'employer') return null;
       // Group-level employerHidden: hide entire module for employers

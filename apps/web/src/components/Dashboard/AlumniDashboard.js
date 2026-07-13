@@ -30,7 +30,7 @@ const PageLoadingSpinner = ({ message = 'Loading dashboard...' }) => (
   <div className="flex items-center justify-center min-h-[300px]" role="status" aria-live="polite">
     <div className="flex flex-col items-center gap-3">
       <div className="spinner spinner-lg" aria-hidden="true" />
-      <p className="text-sm text-gray-500 font-medium">{message}</p>
+      <p className="text-sm text-[var(--fc-text-muted)] font-medium">{message}</p>
       <span className="sr-only">Loading dashboard content...</span>
     </div>
   </div>
@@ -352,7 +352,7 @@ const AlumniDashboard = () => {
   // NOT unmount the entire dashboard — that causes visible flickering.
   if (authLoading && !profile) {
     return (
-      <div className="p-6 bg-gray-50 min-h-screen">
+      <div className="p-6 bg-[var(--fc-surface-soft)] min-h-screen">
         <div className="max-w-7xl mx-auto">
           <PageLoadingSpinner message="Loading your dashboard..." />
         </div>
@@ -361,10 +361,10 @@ const AlumniDashboard = () => {
   }
 
   return (
-    <div className="p-4 md:p-6 bg-gray-50 min-h-screen" role="main" aria-label="Alumni dashboard">
+    <div className="p-4 md:p-6 bg-[var(--fc-surface-soft)] min-h-screen" role="main" aria-label="Alumni dashboard">
       <a href="#dashboard-main" className="skip-link">Skip to main content</a>
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Welcome back, {userName}!</h1>
+        <h1 className="text-2xl font-bold text-[var(--fc-text-heading)] mb-6">Welcome back, {userName}!</h1>
 
         {/* APR-01: Detailed approval status widget for pending students */}
         {!approvalLoading && !isAdminLike && isStudent && (
@@ -427,7 +427,7 @@ const AlumniDashboard = () => {
 
         {/* Latest Announcements — only when feature flag is enabled */}
         {newsEnabled && (
-          <ErrorBoundary fallback={<div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6 shadow-sm text-sm text-gray-500">Announcements unavailable</div>}>
+          <ErrorBoundary fallback={<div className="bg-[var(--fc-surface)] rounded-2xl border border-[var(--fc-border)] p-6 mb-6 shadow-sm text-sm text-[var(--fc-text-muted)]">Announcements unavailable</div>}>
             <NewsWidget />
           </ErrorBoundary>
         )}
@@ -453,8 +453,8 @@ const AlumniDashboard = () => {
                     <UsersIcon className="w-6 h-6 text-ocean-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Total Alumni</p>
-                    <p className="text-2xl font-bold text-gray-900">{dashboardData.totalAlumni}</p>
+                    <p className="text-sm text-[var(--fc-text-muted)]">Total Alumni</p>
+                    <p className="text-2xl font-bold text-[var(--fc-text-heading)]">{dashboardData.totalAlumni}</p>
                     <p className="text-xs text-ocean-600 font-medium mt-0.5">Browse directory →</p>
                   </div>
                 </Link>
@@ -464,8 +464,8 @@ const AlumniDashboard = () => {
                     <CalendarIcon className="w-6 h-6 text-emerald-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Upcoming Events</p>
-                    <p className="text-2xl font-bold text-gray-900">{dashboardData.upcomingEventsCount}</p>
+                    <p className="text-sm text-[var(--fc-text-muted)]">Upcoming Events</p>
+                    <p className="text-2xl font-bold text-[var(--fc-text-heading)]">{dashboardData.upcomingEventsCount}</p>
                     <p className="text-xs text-emerald-600 font-medium mt-0.5">View events →</p>
                   </div>
                 </Link>
@@ -475,8 +475,8 @@ const AlumniDashboard = () => {
                     <BriefcaseIcon className="w-6 h-6 text-orange-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Job Opportunities</p>
-                    <p className="text-2xl font-bold text-gray-900">{dashboardData.jobOpportunitiesCount}</p>
+                    <p className="text-sm text-[var(--fc-text-muted)]">Job Opportunities</p>
+                    <p className="text-2xl font-bold text-[var(--fc-text-heading)]">{dashboardData.jobOpportunitiesCount}</p>
                     <p className="text-xs text-amber-600 font-medium mt-0.5">Browse jobs →</p>
                   </div>
                 </Link>
@@ -486,8 +486,8 @@ const AlumniDashboard = () => {
                     <UsersIcon className="w-6 h-6 text-purple-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Connections</p>
-                    <p className="text-2xl font-bold text-gray-900">{dashboardData.personalConnections}</p>
+                    <p className="text-sm text-[var(--fc-text-muted)]">Connections</p>
+                    <p className="text-2xl font-bold text-[var(--fc-text-heading)]">{dashboardData.personalConnections}</p>
                     <p className="text-xs text-purple-600 font-medium mt-0.5">View network →</p>
                   </div>
                 </Link>
@@ -509,7 +509,7 @@ const AlumniDashboard = () => {
 
                 {/* Alumni Referral Summary — only for alumni role */}
                 {role === 'alumni' && !isRestricted && (
-                  <ErrorBoundary fallback={<div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm text-sm text-gray-500">Referral summary unavailable</div>}>
+                  <ErrorBoundary fallback={<div className="bg-[var(--fc-surface)] rounded-2xl border border-[var(--fc-border)] p-6 shadow-sm text-sm text-[var(--fc-text-muted)]">Referral summary unavailable</div>}>
                     <AlumniReferralSummarySection />
                   </ErrorBoundary>
                 )}
@@ -519,12 +519,12 @@ const AlumniDashboard = () => {
               <div className="space-y-6">
                 {/* Upcoming Events */}
                 <div className="glass-card rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Events</h3>
+                  <h3 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">Upcoming Events</h3>
                   <div className="space-y-3">
                     {dashboardData.upcomingEventsList.length > 0 ? dashboardData.upcomingEventsList.map((event) => (
                       <Link to={`/events/${event.id}`} key={event.id} className="block p-3 bg-ocean-50 rounded-lg hover:bg-ocean-100">
-                        <h4 className="font-medium text-gray-900 text-sm">{event.title}</h4>
-                        <p className="text-xs text-gray-600">{event.location}</p>
+                        <h4 className="font-medium text-[var(--fc-text-heading)] text-sm">{event.title}</h4>
+                        <p className="text-xs text-[var(--fc-text-muted)]">{event.location}</p>
                         <p className="text-xs text-ocean-600 font-medium">{formatEventDateTime(event.start_date, event.start_time)}</p>
                       </Link>
                     )) :
@@ -532,8 +532,8 @@ const AlumniDashboard = () => {
                       <div className="w-12 h-12 bg-ocean-50 rounded-full flex items-center justify-center mx-auto mb-3">
                         <CalendarIcon className="w-6 h-6 text-blue-400" />
                       </div>
-                      <h4 className="text-md font-semibold text-gray-700">No Upcoming Events</h4>
-                      <p className="text-sm text-gray-500 mt-1">Check the events page for new listings.</p>
+                      <h4 className="text-md font-semibold text-[var(--fc-text-body)]">No Upcoming Events</h4>
+                      <p className="text-sm text-[var(--fc-text-muted)] mt-1">Check the events page for new listings.</p>
                     </div>}
                   </div>
                   <div className="mt-4">
@@ -548,15 +548,15 @@ const AlumniDashboard = () => {
 
                 {/* Recommended Jobs — alumni/student only (employers route to EmployerDashboard) */}
                 <div className="glass-card rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommended Jobs</h3>
+                  <h3 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">Recommended Jobs</h3>
                   <div className="space-y-3">
                     {dashboardData.jobRecommendationsList.length > 0 ? dashboardData.jobRecommendationsList.map((job) => (
                       <Link to={`/jobs/${job.id}`} key={job.id} className="block p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100">
-                        <h4 className="font-medium text-gray-900 text-sm">{job.title}</h4>
-                        <p className="text-xs text-gray-600">{job.company_name} - {job.location}</p>
+                        <h4 className="font-medium text-[var(--fc-text-heading)] text-sm">{job.title}</h4>
+                        <p className="text-xs text-[var(--fc-text-muted)]">{job.company_name} - {job.location}</p>
                         <div className="flex justify-between items-center mt-1">
                           <p className="text-xs text-emerald-600 font-medium">{job.salary_range || 'Not specified'}</p>
-                          <p className="text-xs text-gray-500">{formatRelativeTime(job.created_at)}</p>
+                          <p className="text-xs text-[var(--fc-text-muted)]">{formatRelativeTime(job.created_at)}</p>
                         </div>
                       </Link>
                     )) : (
@@ -564,8 +564,8 @@ const AlumniDashboard = () => {
                         <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
                           <BriefcaseIcon className="w-6 h-6 text-green-400" />
                         </div>
-                        <h4 className="text-md font-semibold text-gray-700">No Recommended Jobs</h4>
-                        <p className="text-sm text-gray-500 mt-1">Explore the job portal for opportunities.</p>
+                        <h4 className="text-md font-semibold text-[var(--fc-text-body)]">No Recommended Jobs</h4>
+                        <p className="text-sm text-[var(--fc-text-muted)] mt-1">Explore the job portal for opportunities.</p>
                       </div>
                     )}
                   </div>

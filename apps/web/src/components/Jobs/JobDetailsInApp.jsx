@@ -395,14 +395,14 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
           )}
 
           <style>{`
-            .job-content {
-              text-align: left !important;
+            .job-content.job-content {
+              text-align: left;
             }
-            .job-content p,
-            .job-content ul,
-            .job-content ol,
-            .job-content li {
-              text-align: left !important;
+            .job-content.job-content p,
+            .job-content.job-content ul,
+            .job-content.job-content ol,
+            .job-content.job-content li {
+              text-align: left;
               margin: 0;
             }
             .job-content ul,

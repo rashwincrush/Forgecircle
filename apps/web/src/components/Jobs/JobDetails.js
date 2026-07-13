@@ -32,7 +32,7 @@ const JobDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [, setIsBookmarked] = useState(false);
-  const { user, getUserRole } = useAuth();
+  const { user, getUserRole, isBlocked } = useAuth();
   const [, setBookmarking] = useState(false); // For loading state of bookmark action
   const [, setSharing] = useState(false); // For loading state of share action
   const isMountedRef = useRef(true);
@@ -43,6 +43,17 @@ const JobDetails = () => {
       isMountedRef.current = false;
     };
   }, []);
+
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
 
 
 
@@ -268,10 +279,10 @@ const JobDetails = () => {
 
   if (loading) {
     return (
-      <div className="bg-gray-100 flex items-center justify-center py-12">
+      <div className="bg-gray-100 flex items-center justify-center py-12 px-4 sm:px-6">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-ocean-500 mx-auto mb-4"></div>
-          <h2 className="text-xl font-semibold text-gray-700">Loading job details...</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-700">Loading job details...</h2>
         </div>
       </div>
     );
@@ -279,11 +290,11 @@ const JobDetails = () => {
 
   if (error || !job) {
     return (
-      <div className="bg-gray-100 flex items-center justify-center py-12">
-        <div className="text-center max-w-md mx-auto glass-card p-8 rounded-lg shadow-lg">
+      <div className="bg-gray-100 flex items-center justify-center py-12 px-4 sm:px-6">
+        <div className="text-center max-w-md mx-auto glass-card p-6 sm:p-8 rounded-lg shadow-lg">
           <ExclamationTriangleIcon className="h-16 w-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Error Loading Job</h2>
-          <p className="text-gray-600 mb-6">{error || 'Job not found'}</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">Error Loading Job</h2>
+          <p className="text-sm sm:text-base text-gray-600 mb-6">{error || 'Job not found'}</p>
           <Link to="/jobs" className="bg-ocean-600 hover:bg-ocean-700 text-white px-6 py-3 rounded-md inline-block">
             Return to Jobs
           </Link>

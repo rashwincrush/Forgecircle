@@ -1,17 +1,17 @@
 /* react-big-calendar overlay overrides to better match MUI Paper styling */
 .rbc-overlay {
-  background-color: #ffffff;
+  background-color: var(--fc-surface);
   border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--fc-shadow-elevated);
   padding: 8px 12px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--fc-border);
 }
 
 .rbc-overlay-header {
   font-weight: 600;
   padding: 4px 8px 8px;
   margin: -4px -8px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--fc-divider);
 }
 
 .rbc-overlay .rbc-event {
