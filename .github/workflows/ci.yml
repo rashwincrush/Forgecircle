@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
 
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +49,7 @@ jobs:
     needs: lint
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
 
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,7 @@ jobs:
     needs: [lint, features-validate]
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
 
     env:
       REACT_APP_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL || 'https://placeholder.supabase.co' }}
@@ -111,7 +111,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: legacy-build-${{ github.sha }}
-          path: apps/legacy/build/
+          path: apps/web/build/
           retention-days: 7
 
   # ─── Job 3: Unit Tests ──────────────────────────────────────────────────────
@@ -121,7 +121,7 @@ jobs:
     needs: build
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
 
     env:
       CI: "true"
@@ -152,7 +152,7 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     defaults:
       run:
-        working-directory: apps/legacy
+        working-directory: apps/web
 
     env:
       REACT_APP_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
@@ -189,7 +189,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ github.sha }}
-          path: apps/legacy/playwright-report/
+          path: apps/web/playwright-report/
           retention-days: 14
 
   # ─── Job 5: Security Scan ───────────────────────────────────────────────────
@@ -210,18 +210,18 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        working-directory: apps/legacy
+        working-directory: apps/web
         run: pnpm install --frozen-lockfile
 
       - name: Audit dependencies for vulnerabilities
-        working-directory: apps/legacy
+        working-directory: apps/web
         run: pnpm audit --audit-level=high 2>&1 || echo "Audit complete (fix vulnerabilities before release)"
         continue-on-error: true
 
       - name: Check for hardcoded secrets
         run: |
           # Simple check for common secret patterns
-          if grep -rE "(password|secret|api_key|apikey)\s*=\s*['\"][^'\"]{8,}" apps/legacy/src/ \
+          if grep -rE "(password|secret|api_key|apikey)\s*=\s*['\"][^'\"]{8,}" apps/web/src/ \
             --include="*.js" --include="*.jsx" --include="*.ts" --include="*.tsx" \
             --exclude-dir=node_modules \
             -l 2>/dev/null; then
