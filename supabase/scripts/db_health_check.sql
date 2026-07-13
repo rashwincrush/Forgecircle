@@ -1,0 +1,144 @@
+-- =============================================================================
+-- ForgeCircle DB Health Check — Source-of-Truth Verification Script
+-- =============================================================================
+-- PURPOSE:
+--   The Supabase get_advisors() MCP tool reads from a cached background scan
+--   that can lag real database state by hours. This script queries the actual
+--   information_schema / pg_catalog directly and returns a pass/fail per check.
+--
+-- USAGE:
+--   Run via execute_sql MCP tool or psql. Returns one row per check with:
+--     check_name  | expected | actual | status (PASS/FAIL)
+--
+--   CI gate: fail the build if any row has status = 'FAIL'.
+--
+-- LAST UPDATED: 2026-07-13
+-- =============================================================================
+
+WITH checks AS (
+  -- 1. auth_rls_initplan: RLS policies using direct auth.uid() (init plan per-row)
+  SELECT
+    'auth_rls_initplan' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND (
+      (qual ~ 'auth\.uid\(\)' AND qual !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
+      OR
+      (with_check ~ 'auth\.uid\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
+    )
+
+  UNION ALL
+
+  -- 2. multiple_permissive: tables with >1 permissive policy for same cmd
+  --    Expected: 69 (legitimate own+admin+public SELECT patterns; consolidating
+  --    further risks breaking access control)
+  SELECT
+    'multiple_permissive' AS check_name,
+    69 AS expected,
+    COUNT(*)::int AS actual
+  FROM (
+    SELECT tablename, cmd
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND permissive = 'PERMISSIVE'
+      AND cmd IN ('SELECT','INSERT','UPDATE','DELETE')
+    GROUP BY tablename, cmd
+    HAVING COUNT(*) > 1
+  ) t
+
+  UNION ALL
+
+  -- 3. no_primary_key: tables without a unique index (PK or UNIQUE constraint)
+  SELECT
+    'no_primary_key' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_tables pt
+  WHERE pt.schemaname = 'public'
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_indexes pi
+      WHERE pi.schemaname = 'public'
+        AND pi.tablename = pt.tablename
+        AND pi.indexdef LIKE '%CREATE UNIQUE INDEX%'
+    )
+    AND pt.tablename NOT IN ('sqlglot_parse_errors','sqlglot_optimize')
+
+  UNION ALL
+
+  -- 4. unindexed_fk: foreign keys without a covering non-partial index
+  --    Uses array_to_string comparison (indkey is int2vector, conkey is smallint[])
+  SELECT
+    'unindexed_fk' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_constraint c
+  WHERE c.contype = 'f'
+    AND c.connamespace = 'public'::regnamespace
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_index i
+      WHERE i.indrelid = c.conrelid
+        AND i.indisvalid
+        AND array_to_string(i.indkey, ',') = array_to_string(c.conkey, ',')
+        AND i.indpred IS NULL
+    )
+
+  UNION ALL
+
+  -- 5. duplicate_index: redundant indexes (same table, same columns, same predicate)
+  SELECT
+    'duplicate_index' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM (
+    SELECT i.indrelid, i.indkey, i.indpred, i.indclass, COUNT(*) AS cnt
+    FROM pg_index i
+    JOIN pg_class c ON c.oid = i.indexrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND i.indisvalid
+      AND NOT c.relname LIKE '%_pkey'
+      AND NOT c.relname LIKE '%_key'
+    GROUP BY i.indrelid, i.indkey, i.indpred, i.indclass
+    HAVING COUNT(*) > 1
+  ) t
+
+  UNION ALL
+
+  -- 6. anon_security_definer: SECURITY DEFINER functions executable by anon
+  --    anon = unauthenticated role. These functions run with owner privileges.
+  SELECT
+    'anon_security_definer' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname IN ('public', 'graphql_public', 'graphql')
+    AND p.prosecdef = true
+    AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
+
+  UNION ALL
+
+  -- 7. rls_enabled_no_policy: tables with RLS enabled but zero policies
+  --    These tables silently block ALL access (no policy = deny all)
+  SELECT
+    'rls_enabled_no_policy' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_tables t
+  WHERE t.schemaname = 'public'
+    AND t.rowsecurity = true
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_policies p
+      WHERE p.schemaname = 'public'
+        AND p.tablename = t.tablename
+    )
+)
+SELECT
+  check_name,
+  expected,
+  actual,
+  CASE WHEN actual <= expected THEN 'PASS' ELSE 'FAIL' END AS status
+FROM checks
+ORDER BY check_name;

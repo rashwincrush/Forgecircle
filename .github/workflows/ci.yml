@@ -241,3 +241,42 @@ jobs:
             echo "No obvious hardcoded secrets found"
           fi
         continue-on-error: true
+
+  # ─── Job 6: DB Health Check (Source-of-Truth Verification) ──────────────────
+  # Runs the db_health_check.sql script directly against the Supabase database.
+  # This replaces get_advisors() as a CI gate because the advisor cache can lag
+  # real database state by hours. See supabase/scripts/db_health_check.sql.
+  db-health-check:
+    name: DB Health Check
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Run DB health check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL not set — skipping DB health check"
+            exit 0
+          fi
+          # Run the verification script and check for FAIL status
+          RESULT=$(psql "$SUPABASE_DB_URL" -f supabase/scripts/db_health_check.sql --tuples-only --no-align -F '|')
+          echo "$RESULT"
+          # Extract any FAIL rows
+          FAILS=$(echo "$RESULT" | grep '|FAIL$' || true)
+          if [ -n "$FAILS" ]; then
+            echo "::error::DB health check FAILED for:"
+            echo "$FAILS" | while IFS='|' read -r check expected actual status; do
+              echo "::error::  $check: expected=$expected actual=$actual status=$status"
+            done
+            exit 1
+          fi
+          echo "::notice::All DB health checks PASS"

@@ -117,7 +117,7 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 ## CI/CD Pipeline
 
 ### Workflows
-- `.github/workflows/ci.yml` — Runs on every push/PR: lint → build → unit tests → E2E smoke → security scan
+- `.github/workflows/ci.yml` — Runs on every push/PR: lint → build → unit tests → E2E smoke → security scan → DB health check
 - `.github/workflows/release.yml` — Runs on main branch push: pre-deploy validation gate
 
 ### Required GitHub Secrets
@@ -125,6 +125,31 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 |--------|---------|
 | `REACT_APP_SUPABASE_URL` | Supabase project URL |
 | `REACT_APP_SUPABASE_ANON_KEY` | Supabase anon key |
+| `SUPABASE_DB_URL` | Postgres connection string for DB health check CI gate |
+
+### DB Health Check (CI Gate)
+
+The Supabase `get_advisors()` MCP tool reads from a **cached background scan** that can lag real database state by hours. It also has known false positives (e.g., `unindexed_fk` uses a broken `indkey::int2[]` cast). **Do not use `get_advisors()` as a CI gate or to verify your own fixes.**
+
+Instead, use the source-of-truth verification script:
+
+- **Script:** `supabase/scripts/db_health_check.sql`
+- **CI Job:** `db-health-check` in `.github/workflows/ci.yml` (runs on main pushes)
+- **Manual:** Run via `execute_sql` MCP tool with the script contents, or via psql
+
+The script checks 7 invariants directly against `pg_catalog` / `information_schema`:
+
+| Check | Expected | Source |
+|-------|----------|--------|
+| `auth_rls_initplan` | 0 | `pg_policies` regex for direct `auth.uid()` |
+| `multiple_permissive` | ≤69 | `pg_policies` GROUP BY |
+| `no_primary_key` | 0 | `pg_indexes` |
+| `unindexed_fk` | 0 | `pg_constraint` + `pg_index` (array_to_string) |
+| `duplicate_index` | 0 | `pg_index` GROUP BY |
+| `anon_security_definer` | 0 | `has_function_privilege('anon', ...)` |
+| `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
+
+**Rule:** Always verify fixes against this script, not `get_advisors()`. The advisor is useful for discovery but not for verification.
 
 ### Local Verification Commands
 ```bash
