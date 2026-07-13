@@ -91,11 +91,11 @@ export default function StickyNav() {
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                   activeSection === link.href.replace('#', '')
                     ? scrolled
-                      ? 'text-blue-700 bg-blue-50'
+                      ? 'text-teal-700 bg-teal-50'
                       : 'text-white bg-white/20'
                     : scrolled
-                      ? 'text-gray-600 hover:text-blue-700 hover:bg-gray-50'
-                      : 'text-blue-100 hover:text-white hover:bg-white/10'
+                      ? 'text-gray-600 hover:text-teal-700 hover:bg-gray-50'
+                      : 'text-teal-100 hover:text-white hover:bg-white/10'
                 }`}
               >
                 {link.label}
@@ -109,7 +109,7 @@ export default function StickyNav() {
               href="/login"
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 ${
                 scrolled
-                  ? 'text-gray-700 hover:text-blue-700'
+                  ? 'text-gray-700 hover:text-teal-700'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -119,8 +119,8 @@ export default function StickyNav() {
               onClick={() => scrollTo('#cta')}
               className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
                 scrolled
-                  ? 'bg-blue-700 text-white hover:bg-blue-800 shadow-md hover:shadow-lg'
-                  : 'bg-white text-blue-900 hover:bg-blue-50 shadow-lg'
+                  ? 'bg-teal-700 text-white hover:bg-teal-800 shadow-md hover:shadow-lg'
+                  : 'bg-white text-teal-900 hover:bg-teal-50 shadow-lg'
               }`}
             >
               Schedule Demo
@@ -149,7 +149,7 @@ export default function StickyNav() {
                 onClick={() => scrollTo(link.href)}
                 className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   activeSection === link.href.replace('#', '')
-                    ? 'text-blue-700 bg-blue-50'
+                    ? 'text-teal-700 bg-teal-50'
                     : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -162,7 +162,7 @@ export default function StickyNav() {
               </a>
               <button
                 onClick={() => scrollTo('#cta')}
-                className="px-4 py-3 bg-blue-700 text-white rounded-lg text-sm font-semibold"
+                className="px-4 py-3 bg-teal-700 text-white rounded-lg text-sm font-semibold"
               >
                 Schedule Demo
               </button>

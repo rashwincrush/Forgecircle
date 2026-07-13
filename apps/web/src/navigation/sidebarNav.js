@@ -1,0 +1,294 @@
+/**
+ * sidebarNav.js — Centralized sidebar navigation config for ForgeCircle.
+ *
+ * Single source of truth for the role-aware, permission-driven, collapsible
+ * left sidebar. Extracted from Navigation.js so the config and the filtering
+ * logic can be unit-tested independently of React rendering.
+ *
+ * Conventions:
+ * - Each group has: id, label, icon, items[], optional adminOnly/placementOnly flags.
+ * - Each item has: path, label, icon, permission, testId, flag (feature flag key or null).
+ * - Optional item flags: adminOnly, superAdminOnly, placementOnly, employerOnly.
+ * - Icons are Heroicons components (kept as references; consumers render them).
+ * - Routes MUST already exist in App.js. Do not invent routes here.
+ *
+ * IA Principle (FC-UI-04):
+ * - Sidebar = module-level navigation only.
+ * - Sub-features that are tabs/query-params in the body are NOT listed in the sidebar.
+ * - Single-item groups render as direct links (no expand/collapse).
+ * - Multi-item groups (3+ genuine sub-modules) render as expandable accordions.
+ * - Actions (Post Job, Invite) are header CTA buttons, not sidebar items.
+ *
+ * Security note: This config is UX only. Route guards (ProtectedRoute, AdminGate,
+ * FeatureGate) and RLS remain the source of truth for authorization. Hiding a nav
+ * item here does NOT block the route.
+ */
+
+import {
+  HomeIcon,
+  UsersIcon,
+  CalendarIcon,
+  BriefcaseIcon,
+  AcademicCapIcon,
+  ChatBubbleLeftRightIcon,
+  CogIcon,
+  UserGroupIcon,
+  ShieldCheckIcon,
+  ClipboardDocumentCheckIcon,
+  ChartBarIcon,
+  DocumentCheckIcon,
+  HeartIcon,
+  TicketIcon,
+  RocketLaunchIcon,
+  BuildingOffice2Icon,
+  UserPlusIcon,
+  BellIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
+  CurrencyDollarIcon,
+  MegaphoneIcon,
+  ExclamationTriangleIcon,
+  KeyIcon,
+  SparklesIcon,
+  CubeIcon,
+  NewspaperIcon,
+  CheckBadgeIcon,
+  AdjustmentsHorizontalIcon,
+} from '@heroicons/react/24/outline';
+
+export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
+
+/**
+ * @typedef {Object} NavItem
+ * @property {string} path
+ * @property {string} label
+ * @property {React.ComponentType<{ className?: string }>} icon
+ * @property {string} permission
+ * @property {string} testId
+ * @property {string|null} flag
+ * @property {boolean} [adminOnly]
+ * @property {boolean} [superAdminOnly]
+ * @property {boolean} [placementOnly]
+ * @property {boolean} [employerOnly]
+ * @property {boolean} [employerHidden]
+ */
+
+/**
+ * @typedef {Object} NavGroup
+ * @property {string} id
+ * @property {string} label
+ * @property {React.ComponentType<{ className?: string }>} icon
+ * @property {string} [path] — FC-UI-10R: optional default path for the parent label (navigates + expands)
+ * @property {NavItem[]} items
+ * @property {boolean} [adminOnly]
+ * @property {boolean} [placementOnly]
+ * @property {boolean} [employerOnly]
+ * @property {boolean} [employerHidden]
+ */
+
+/** @type {NavGroup[]} */
+export const NAV_GROUPS = [
+  // ─── HOME (1 item → direct link) ───
+  {
+    id: 'home',
+    label: 'Home',
+    icon: HomeIcon,
+    items: [
+      { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard', flag: null },
+    ],
+  },
+
+  // ─── DIRECTORY (1 item → direct link; FC-UI-14: body has Directory/Connections view switcher) ───
+  {
+    id: 'directory',
+    label: 'Directory',
+    icon: UsersIcon,
+    employerHidden: true,
+    items: [
+      { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
+    ],
+  },
+
+  // ─── OPPORTUNITIES (student: 3 source-filtered children; employer: 1 manage link) ───
+  // FC-UI-10R: Student Opportunities IA — one coherent opportunity system.
+  // Parent "Opportunities" opens /jobs (all opportunities).
+  // Students see exactly 3 children: Campus Placement / Employer Jobs / Alumni Referrals.
+  // Employers see My Postings only.
+  {
+    id: 'opportunities',
+    label: 'Opportunities',
+    icon: BriefcaseIcon,
+    path: '/jobs',
+    items: [
+      // Students/Alumni: Campus Placement (drive-linked jobs only)
+      { path: '/jobs?source=campus', label: 'Campus Placement', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Employer Jobs (employer-posted only)
+      { path: '/jobs?source=employer', label: 'Employer Jobs', icon: BuildingOffice2Icon, permission: 'view:jobs', testId: 'nav-jobs-employer', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Alumni / Referrals (alumni-shared leads only)
+      { path: '/jobs?source=alumni', label: 'Alumni / Referrals', icon: UserPlusIcon, permission: 'view:jobs', testId: 'nav-jobs-alumni', flag: 'jobs_enabled', employerHidden: true },
+      // Employers: manage postings (single entry point, body has tabs for Drafts/Offers/Applicants)
+      { path: '/jobs/manage', label: 'My Job Postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
+    ],
+  },
+
+  // ─── COMPANY (1 item → direct link; body has tabs for Details/Hiring Team) ───
+  {
+    id: 'employer-company',
+    label: 'Company',
+    icon: BuildingOffice2Icon,
+    employerOnly: true,
+    items: [
+      { path: '/company', label: 'Company Profile', icon: BuildingOffice2Icon, permission: 'manage:company_profile', testId: 'nav-company-details', flag: null, employerOnly: true },
+    ],
+  },
+
+  // ─── PLACEMENT (4 items → expandable; genuine sub-modules for placement staff) ───
+  {
+    id: 'placement',
+    label: 'Placement',
+    icon: BuildingOffice2Icon,
+    placementOnly: true,
+    employerHidden: true,
+    items: [
+      { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
+      { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
+      { path: '/admin/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'placements_enabled', placementOnly: true },
+      { path: '/admin/placement-referrals', label: 'Referral Impact', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
+    ],
+  },
+
+  // FC-UI-10: Student Placement sidebar group REMOVED.
+  // Students access campus placement opportunities via Opportunities → Campus Placement.
+  // The /placement/drives route still exists for direct URL access and is linked
+  // from the Campus Placement view when no drive-linked jobs are found.
+
+  // ─── MENTORSHIP (1 item → direct link; body has tabs for Find/Requests/Sessions/Settings) ───
+  {
+    id: 'mentorship',
+    label: 'Mentorship',
+    icon: AcademicCapIcon,
+    employerHidden: true,
+    items: [
+      { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
+    ],
+  },
+
+  // ─── COMMUNITIES (parent: Events + Groups + Contributions) ───
+  // FC-UI-12: Communities is the participation parent.
+  //   Events = event participation/workspace
+  //   Groups = group/community workspace
+  //   Contributions = existing contribution experience (role-gated)
+  // Messages stays in the global header (MessagesPopover) per navigation law:
+  //   Header = messages, notifications, profile.
+  {
+    id: 'communities',
+    label: 'Communities',
+    icon: UserGroupIcon,
+    items: [
+      { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
+      { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
+      // Contributions: alumni/admin/super_admin only (role-gated via filterNavItem path check)
+      { path: '/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-contributions', flag: 'alumni_giving_enabled' },
+    ],
+  },
+
+  // ─── ACCOUNT group removed from sidebar per navigation law ───
+  // Profile, Help, Contact, Security, Notification Settings are now in the
+  // header profile menu (Header.js user dropdown).
+  //   Header = messages, notifications, profile.
+  //   Sidebar = durable modules only.
+
+  // ─── ADMIN HUB GROUPS (6 expandable groups, 26 items total) ───
+  // Restructured from a single flat 26-item group into 6 hub groups
+  // per navigation law: Sidebar = durable modules only.
+  // Each hub is an expandable accordion. All existing routes remain
+  // directly accessible — no routes were changed or removed.
+
+  // Hub 1: People (3 items)
+  {
+    id: 'admin-people',
+    label: 'People',
+    icon: UsersIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/users', label: 'Users', icon: UsersIcon, permission: 'access:all', testId: 'nav-admin-users', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'access:all', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/activity-logs', label: 'Activity Logs', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-activity-logs', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 2: Content & Approvals (7 items)
+  {
+    id: 'admin-content',
+    label: 'Content & Approvals',
+    icon: DocumentCheckIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:all', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'access:all', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 3: Analytics (3 items)
+  {
+    id: 'admin-analytics',
+    label: 'Analytics',
+    icon: ChartBarIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'access:all', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/insights', label: 'Insights', icon: SparklesIcon, permission: 'access:all', testId: 'nav-admin-insights', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 4: Data Tools (3 items)
+  {
+    id: 'admin-data',
+    label: 'Data Tools',
+    icon: AdjustmentsHorizontalIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'access:all', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'access:all', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/csv', label: 'CSV Import/Export', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-csv', flag: 'admin_console_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 5: Platform Settings (5 items)
+  {
+    id: 'admin-governance',
+    label: 'Platform Settings',
+    icon: CogIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/messaging', label: 'Messaging', icon: ChatBubbleLeftRightIcon, permission: 'access:all', testId: 'nav-admin-messaging', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/super-admin', label: 'Super Admin', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+    ],
+  },
+
+  // Hub 6: Security & Support (5 items)
+  {
+    id: 'admin-security',
+    label: 'Security & Support',
+    icon: ShieldCheckIcon,
+    adminOnly: true,
+    items: [
+      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/support', label: 'Bugs & Issues', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/feedback', label: 'Feedback Reports', icon: DocumentTextIcon, permission: 'view:feedback_reports', testId: 'nav-admin-feedback', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+    ],
+  },
+];
+
+export default NAV_GROUPS;

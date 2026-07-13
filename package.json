@@ -4,16 +4,16 @@
   "private": true,
   "description": "ForgeCircle monorepo — alumni portal, landing page, and shared packages",
   "scripts": {
-    "dev:legacy": "pnpm --filter @forgecircle/legacy dev",
+    "dev:web": "pnpm --filter @forgecircle/web dev",
     "dev:landing": "pnpm --filter @forgecircle/landing dev",
     "build": "turbo run build",
-    "build:legacy": "pnpm --filter @forgecircle/legacy build",
+    "build:web": "pnpm --filter @forgecircle/web build",
     "build:landing": "pnpm --filter @forgecircle/landing build",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "clean": "turbo run clean && rm -rf node_modules",
-    "dev": "pnpm dev:legacy",
-    "build:active": "pnpm build:legacy && pnpm build:landing"
+    "dev": "pnpm dev:web",
+    "build:active": "pnpm build:web && pnpm build:landing"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

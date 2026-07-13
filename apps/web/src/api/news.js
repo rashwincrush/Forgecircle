@@ -1,0 +1,551 @@
+import { supabase } from '../utils/supabase';
+import DOMPurify from 'dompurify';
+import { withRetry } from '../utils/withRetry';
+
+/**
+ * Client-side guard for admin-only news management functions.
+ * RLS remains the source of truth, but this prevents non-admins from
+ * accidentally calling admin-only operations and gives a clear error.
+ */
+async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = prof?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
+    const err = new Error('Admin access required for this operation.');
+    err.code = 'ADMIN_REQUIRED';
+    throw err;
+  }
+}
+
+// ─── Constants ─────────────────────────────────────────────────────────────
+const MAX_COMMENT_LENGTH = 2000;
+
+// ─── Constants ─────────────────────────────────────────────────────────────
+const NEWS_TABLE = 'news';
+const CATEGORIES_TABLE = 'news_categories';
+const VIEWS_TABLE = 'news_views';
+const STORAGE_BUCKET = 'news-images';
+
+const PUBLISHED_FIELDS = `
+  id, title, slug, excerpt, content, featured, view_count, featured_image_url, published_at, created_at,
+  author:author_id(id, full_name, avatar_url),
+  category:category_id(id, name, slug)
+`;
+
+const ADMIN_FIELDS = `
+  id, title, slug, excerpt, status, featured, view_count, featured_image_url, featured_image_path,
+  published_at, expires_at, created_at, updated_at,
+  author:author_id(id, full_name),
+  category:category_id(id, name),
+  group:group_id(id, name)
+`;
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function sanitizeNewsInput(data) {
+  const out = { ...data };
+  if (out.title) out.title = DOMPurify.sanitize(out.title.trim());
+  if (out.excerpt) out.excerpt = DOMPurify.sanitize(out.excerpt.trim());
+  if (out.content) out.content = DOMPurify.sanitize(out.content.trim());
+  return out;
+}
+
+function buildSlug(title) {
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 50);
+  return `${base}-${Date.now()}`;
+}
+
+// ─── Reader APIs ─────────────────────────────────────────────────────────────
+
+export async function fetchPublishedNews({ categoryId, search, offset = 0, limit = 20 } = {}) {
+  return withRetry(async () => {
+    let query = supabase
+      .from(NEWS_TABLE)
+      .select(PUBLISHED_FIELDS, { count: 'exact' })
+      .eq('status', 'published')
+      .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (categoryId && categoryId !== 'all') {
+      query = query.eq('category_id', categoryId);
+    }
+    if (search?.trim?.()) {
+      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+    }
+
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { items: data || [], count: count || 0 };
+  }, { maxRetries: 2, delayMs: 800 });
+}
+
+export async function fetchNewsBySlug(slug) {
+  return withRetry(async () => {
+    const { data, error } = await supabase
+      .from(NEWS_TABLE)
+      .select(`
+        id, title, slug, excerpt, content, featured, status, view_count, featured_image_url,
+        published_at, created_at, updated_at, group_id,
+        author:author_id(id, full_name, avatar_url),
+        category:category_id(id, name, slug)
+      `)
+      .eq('slug', slug)
+      .limit(1);
+
+    if (error) throw error;
+    return data?.[0] || null;
+  }, { maxRetries: 2, delayMs: 800 });
+}
+
+export async function fetchNewsCategories() {
+  const { data, error } = await supabase
+    .from(CATEGORIES_TABLE)
+    .select('id, name, slug')
+    .order('name');
+  if (error) throw error;
+  return data || [];
+}
+
+export async function fetchWidgetNews(limit = 5) {
+  return withRetry(async () => {
+    const { data, error } = await supabase
+      .from(NEWS_TABLE)
+      .select(`
+        id, title, slug, excerpt, featured, featured_image_url, published_at,
+        author:author_id(full_name),
+        category:category_id(name)
+      `)
+      .eq('status', 'published')
+      .or(`expires_at.is.null,expires_at.gte.${new Date().toISOString()}`)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+    return data || [];
+  }, { maxRetries: 2, delayMs: 800 });
+}
+
+// ─── Admin APIs ──────────────────────────────────────────────────────────────
+
+export async function fetchAllNews({ status, search, offset = 0, limit = 25 } = {}) {
+  return withRetry(async () => {
+    let query = supabase
+      .from(NEWS_TABLE)
+      .select(ADMIN_FIELDS, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (status && status !== 'all') {
+      query = query.eq('status', status);
+    }
+    if (search?.trim?.()) {
+      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+    }
+
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { items: data || [], count: count || 0 };
+  }, { maxRetries: 2, delayMs: 800 });
+}
+
+export async function createNewsArticle({ title, excerpt, content, categoryId, status, expiresAt, scheduledAt, seoTitle, seoDescription, imageFile, userId }) {
+  await requireAdmin();
+  const slug = buildSlug(title);
+  const insert = sanitizeNewsInput({
+    title: title.trim(),
+    slug,
+    excerpt: excerpt?.trim() || null,
+    content: content.trim(),
+    category_id: categoryId || null,
+    status: status || 'draft',
+    expires_at: expiresAt || null,
+    scheduled_at: scheduledAt || null,
+    seo_title: seoTitle?.trim() || null,
+    seo_description: seoDescription?.trim() || null,
+    author_id: userId,
+  });
+
+  let { data: inserted, error } = await supabase.from(NEWS_TABLE).insert(insert).select().single();
+
+  // Fallback: if new columns don't exist yet, retry without them
+  if (error && /column.*does not exist|column.*is not known|Could not find.*column|schema cache/i.test(error.message)) {
+    const fallback = { ...insert };
+    delete fallback.scheduled_at;
+    delete fallback.seo_title;
+    delete fallback.seo_description;
+    const result = await supabase.from(NEWS_TABLE).insert(fallback).select().single();
+    inserted = result.data;
+    error = result.error;
+  }
+
+  if (error) throw error;
+
+  let imageUrl = '';
+  let imagePath = '';
+  if (imageFile) {
+    const uploadResult = await uploadNewsImage(imageFile, inserted.id, userId);
+    imageUrl = uploadResult.url;
+    imagePath = uploadResult.path;
+    const { error: updErr } = await supabase.from(NEWS_TABLE)
+      .update({ featured_image_url: imageUrl, featured_image_path: imagePath })
+      .eq('id', inserted.id);
+    if (updErr) {
+      await removeNewsImage(imagePath);
+      throw updErr;
+    }
+  }
+
+  return { ...inserted, featured_image_url: imageUrl, featured_image_path: imagePath };
+}
+
+export async function updateNewsArticle(id, { title, excerpt, content, categoryId, status, expiresAt, scheduledAt, seoTitle, seoDescription, featured, publishedAt }) {
+  await requireAdmin();
+  const updates = sanitizeNewsInput({
+    title: title?.trim(),
+    excerpt: excerpt?.trim() || null,
+    content: content?.trim(),
+    category_id: categoryId || null,
+    status: status || undefined,
+    expires_at: expiresAt || null,
+    scheduled_at: scheduledAt || null,
+    seo_title: seoTitle?.trim() || null,
+    seo_description: seoDescription?.trim() || null,
+    featured: featured !== undefined ? featured : undefined,
+    published_at: publishedAt || undefined,
+  });
+
+  // Remove undefined keys
+  Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
+
+  let { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+
+  // Fallback: if new columns don't exist yet, retry without them
+  if (error && /column.*does not exist|column.*is not known|Could not find.*column|schema cache/i.test(error.message)) {
+    const fallback = { ...updates };
+    delete fallback.scheduled_at;
+    delete fallback.seo_title;
+    delete fallback.seo_description;
+    const result = await supabase.from(NEWS_TABLE).update(fallback).eq('id', id);
+    error = result.error;
+  }
+
+  if (error) throw error;
+}
+
+export async function updateNewsImage(id, imageFile, userId, oldImagePath) {
+  const uploadResult = await uploadNewsImage(imageFile, id, userId);
+  const { error } = await supabase.from(NEWS_TABLE)
+    .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
+    .eq('id', id);
+  if (error) {
+    await removeNewsImage(uploadResult.path);
+    throw error;
+  }
+  if (oldImagePath && oldImagePath !== uploadResult.path) {
+    await removeNewsImage(oldImagePath);
+  }
+  return uploadResult;
+}
+
+export async function deleteNewsArticle(id, imagePath) {
+  await requireAdmin();
+  const { error } = await supabase.from(NEWS_TABLE).delete().eq('id', id);
+  if (error) throw error;
+  if (imagePath) {
+    await removeNewsImage(imagePath);
+  }
+}
+
+export async function bulkDeleteNewsArticles(ids, items) {
+  await requireAdmin();
+  const imagePaths = (items || [])
+    .filter((n) => ids.includes(n.id) && n.featured_image_path)
+    .map((n) => n.featured_image_path);
+
+  const { error } = await supabase.from(NEWS_TABLE).delete().in('id', ids);
+  if (error) throw error;
+
+  if (imagePaths.length > 0) {
+    await supabase.storage.from(STORAGE_BUCKET).remove(imagePaths);
+  }
+}
+
+export async function changeNewsStatus(id, newStatus) {
+  await requireAdmin();
+  const updates = { status: newStatus };
+  if (newStatus === 'published') {
+    updates.published_at = new Date().toISOString();
+  }
+  const { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+  if (error) throw error;
+}
+
+export async function toggleNewsFeatured(id, current) {
+  await requireAdmin();
+  const { error } = await supabase.from(NEWS_TABLE).update({ featured: !current }).eq('id', id);
+  if (error) throw error;
+}
+
+// ─── Group Announcement APIs ─────────────────────────────────────────────────
+
+export async function fetchGroupAnnouncements(groupId) {
+  const { data, error } = await supabase
+    .from(NEWS_TABLE)
+    .select(`
+      id, title, slug, excerpt, content, featured, status, view_count, featured_image_url, featured_image_path,
+      published_at, created_at, updated_at, category_id,
+      author:author_id(id, full_name, avatar_url),
+      category:category_id(id, name, slug)
+    `)
+    .eq('group_id', groupId)
+    .eq('status', 'published')
+    .order('featured', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createGroupAnnouncement({ title, excerpt, content, groupId, categoryId, status, imageFile, userId }) {
+  const slug = buildSlug(title);
+  const insert = sanitizeNewsInput({
+    title: title.trim(),
+    slug,
+    excerpt: excerpt?.trim() || null,
+    content: content.trim(),
+    group_id: groupId,
+    category_id: categoryId || null,
+    status: status || 'published',
+    author_id: userId,
+  });
+
+  const { data: inserted, error } = await supabase.from(NEWS_TABLE).insert(insert).select().single();
+  if (error) throw error;
+
+  if (imageFile) {
+    const uploadResult = await uploadNewsImage(imageFile, inserted.id, userId);
+    await supabase.from(NEWS_TABLE)
+      .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
+      .eq('id', inserted.id);
+  }
+
+  return inserted;
+}
+
+export async function updateGroupAnnouncement(id, { title, excerpt, content, featured, status, categoryId }) {
+  const updates = sanitizeNewsInput({
+    title: title?.trim(),
+    excerpt: excerpt?.trim() || null,
+    content: content?.trim(),
+    featured: featured !== undefined ? featured : undefined,
+    status: status || undefined,
+    category_id: categoryId || null,
+  });
+  Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
+
+  const { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteGroupAnnouncement(id, imagePath) {
+  await deleteNewsArticle(id, imagePath);
+}
+
+// ─── View Tracking ───────────────────────────────────────────────────────────
+
+export async function trackNewsView(newsId, userId) {
+  const { error } = await supabase.from(VIEWS_TABLE).insert({ news_id: newsId, user_id: userId });
+  // Silently ignore unique-constraint violations (already viewed)
+  if (error && !error.message?.includes('duplicate')) {
+    // eslint-disable-next-line no-console
+    console.warn('News view tracking error:', error.message);
+  }
+}
+
+// ─── Storage ─────────────────────────────────────────────────────────────────
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+export function validateNewsImage(file) {
+  if (!file) return { valid: false, error: 'No file provided' };
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return { valid: false, error: 'Only JPG, PNG, WebP, GIF, and SVG images are allowed' };
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    return { valid: false, error: 'Image must be under 5MB' };
+  }
+  return { valid: true };
+}
+
+export async function uploadNewsImage(file, newsId, userId) {
+  const validation = validateNewsImage(file);
+  if (!validation.valid) throw new Error(validation.error);
+
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const objectPath = `${userId}/${newsId}/${Date.now()}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, file, {
+    upsert: true,
+    contentType: file.type || `image/${ext}`,
+    cacheControl: '31536000',
+  });
+
+  if (uploadError) throw uploadError;
+
+  const { data: pub } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath);
+  return { url: pub?.publicUrl || '', path: objectPath };
+}
+
+export async function removeNewsImage(path) {
+  if (!path) return;
+  await supabase.storage.from(STORAGE_BUCKET).remove([path]).catch(() => {});
+}
+
+// ─── Realtime ────────────────────────────────────────────────────────────────
+
+export function subscribeToNewsChanges(callback) {
+  const channel = supabase
+    .channel('realtime:news')
+    .on('postgres_changes', { event: '*', schema: 'public', table: NEWS_TABLE }, callback)
+    .subscribe();
+
+  return channel;
+}
+
+export function unsubscribeFromNewsChanges(channel) {
+  if (channel) supabase.removeChannel(channel);
+}
+
+// ─── Scheduled Publishing ────────────────────────────────────────────────────
+
+export async function scheduleNewsArticle(id, scheduledAt) {
+  await requireAdmin();
+  const { error } = await supabase
+    .from(NEWS_TABLE)
+    .update({ scheduled_at: scheduledAt, status: 'draft' })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function publishScheduledNews() {
+  const { data, error } = await supabase.rpc('publish_scheduled_news');
+  if (error) throw error;
+  return data || 0;
+}
+
+// ─── SEO ───────────────────────────────────────────────────────────────────────
+
+export async function updateNewsSeo(id, { seoTitle, seoDescription }) {
+  await requireAdmin();
+  const { error } = await supabase
+    .from(NEWS_TABLE)
+    .update({ seo_title: seoTitle || null, seo_description: seoDescription || null })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+// ─── Comments ──────────────────────────────────────────────────────────────────
+
+export async function fetchNewsComments(newsId) {
+  const { data, error } = await supabase
+    .from('news_comments')
+    .select(`
+      id, content, created_at, updated_at, parent_id,
+      user:user_id(id, full_name, avatar_url)
+    `)
+    .eq('news_id', newsId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createNewsComment({ newsId, userId, content, parentId }) {
+  const sanitized = DOMPurify.sanitize(content.trim());
+  if (!sanitized) throw new Error('Comment cannot be empty');
+  if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+  // Backend rate-limiting check
+  const { data: rateOk, error: rateErr } = await supabase.rpc('check_news_comment_rate_limit', { p_user_id: userId });
+  if (rateErr) {
+    // If RPC doesn't exist, fall through silently
+    if (!/function.*does not exist/i.test(rateErr.message)) throw rateErr;
+  } else if (rateOk === false) {
+    throw new Error('Rate limit exceeded. Please wait before posting more comments.');
+  }
+  const { data, error } = await supabase
+    .from('news_comments')
+    .insert({ news_id: newsId, user_id: userId, content: sanitized, parent_id: parentId || null })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateNewsComment(id, content) {
+  const sanitized = DOMPurify.sanitize(content.trim());
+  if (!sanitized) throw new Error('Comment cannot be empty');
+  if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+  const { error } = await supabase
+    .from('news_comments')
+    .update({ content: sanitized })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteNewsComment(id) {
+  const { error } = await supabase.from('news_comments').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ─── Analytics ───────────────────────────────────────────────────────────────
+
+export async function fetchNewsViewsOverTime(days = 30) {
+  const { data, error } = await supabase.rpc('get_news_views_over_time', { p_days: days });
+  if (error && /function.*does not exist/i.test(error.message)) return [];
+  if (error) throw error;
+  return data || [];
+}
+
+export async function fetchPopularNews(limit = 10, days = 30) {
+  const { data, error } = await supabase.rpc('get_popular_news', { p_limit: limit, p_days: days });
+  if (error && /function.*does not exist/i.test(error.message)) return [];
+  if (error) throw error;
+  return data || [];
+}
+
+export async function fetchNewsCategoryStats() {
+  const { data, error } = await supabase.rpc('get_news_category_stats');
+  if (error && /function.*does not exist/i.test(error.message)) return [];
+  if (error) throw error;
+  return data || [];
+}
+
+export async function fetchNewsAdminStats() {
+  const { data, error } = await supabase.rpc('get_news_admin_stats');
+  if (error && /function.*does not exist|procedure.*does not exist/i.test(error.message)) {
+    return [];
+  }
+  if (error) throw error;
+  return data || [];
+}
+
+export async function exportNewsAnalytics({ format = 'json', days = 30 } = {}) {
+  const { data, error } = await supabase.rpc('export_news_analytics', {
+    p_format: format,
+    p_days: days,
+  });
+  if (error && /function.*does not exist/i.test(error.message)) {
+    return [];
+  }
+  if (error) throw error;
+  return data || [];
+}

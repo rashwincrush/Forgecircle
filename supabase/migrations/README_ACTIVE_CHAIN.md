@@ -8,16 +8,18 @@
 ### Validated chain
 These migrations are validated and may run against a fresh local database.
 
-| Order | File | Purpose |
-|-------|------|---------|
-| 1 | `20241207_000000_baseline_schema.sql` | Baseline schema capture from production |
-| 2 | `20260622090026_p0b2_export_hardening.sql` | Export hardening — denial audit log + rate limiting |
-| 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | GDPR/DPDP privacy foundation |
-| 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
-| 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
-| 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
-| 7 | `20260713_000002_fc_p4_unified_feature_access.sql` | Unified Feature Access — can_access_feature(feature_key, action) RPC + feature_access_audit log |
-| 8 | `20260713_000003_fc_p6_can_access_feature_fallback.sql` | Phase 6 Runtime Enforcement — safe fallback when no role permissions exist |
+**Note:** Migrations 4-8 (control plane Phases 0.5, 2, 3, 4, 6) have been applied to production and archived to `supabase/migrations_legacy_archived/` per the locked migration workflow. For a fresh local reset, copy them back from the archive before running `supabase db reset`.
+
+| Order | File | Status | Purpose |
+|-------|------|--------|---------|
+| 1 | `20241207_000000_baseline_schema.sql` | Active | Baseline schema capture from production |
+| 2 | `20260622090026_p0b2_export_hardening.sql` | Active | Export hardening — denial audit log + rate limiting |
+| 3 | `20260623_gdpr_dpdp_privacy_foundation.sql` | Active | GDPR/DPDP privacy foundation |
+| 4 | `20260710_000002_fc_p05_tenant_rls_foundation.sql` | Archived | Tenant RLS foundation — `current_tenant_id()` helper + scoped policies for tenants/memberships/feature_flags |
+| 5 | `20260710_000003_fc_p2_package_entitlements.sql` | Archived | Package & Entitlement System — packages, package_features, tenant_entitlements tables + get_entitled_features() RPC |
+| 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Archived | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
+| 7 | `20260713_000002_fc_p4_unified_feature_access.sql` | Archived | Unified Feature Access — can_access_feature(feature_key, action) RPC + feature_access_audit log |
+| 8 | `20260713_000003_fc_p6_can_access_feature_fallback.sql` | Archived | Phase 6 Runtime Enforcement — safe fallback when no role permissions exist |
 
 ## Phase 0.5 Safety Notes
 
@@ -88,6 +90,7 @@ These files are present in the directory for review and diffing, but they are **
 
 | File | Purpose |
 |------|---------|
+| `20260709_000000_fc_p2_missing_indexes.sql` | Add missing indexes on profiles.role, profiles.approval_status, profiles.is_active, jobs.status (safe, idempotent) |
 | `20260624_210100_p0e1_storage_bucket_rls_active_chain.sql` | Storage bucket + RLS closure (awaiting staging confirmation) |
 | `20260624_210200_p0e3_feature_flag_backend_enforcement.sql` | Alumni Giving backend feature-flag enforcement (awaiting staging confirmation) |
 | `20260624_212800_p0f2_remaining_feature_flag_enforcement_proposal.sql` | Mentorship + placement offer creation feature-flag enforcement (awaiting staging confirmation) |

@@ -6,13 +6,13 @@ const features = [
     icon: Shield,
     title: 'Row-Level Security',
     description: '100+ row-level security policies ensure data is protected at every level. Role-based access control for all users.',
-    gradient: 'from-blue-500 to-indigo-600',
+    gradient: 'from-teal-500 to-teal-600',
   },
   {
     icon: Zap,
     title: 'Automated Backups',
     description: 'Daily automated backups with point-in-time recovery via Supabase infrastructure. Your data is safe and recoverable.',
-    gradient: 'from-cyan-500 to-blue-600',
+    gradient: 'from-teal-400 to-teal-600',
   },
   {
     icon: Database,
@@ -90,9 +90,9 @@ export default function Technology() {
             <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">Technology Stack</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               {techStack.map((tech, index) => (
-                <div key={index} className="bg-gray-50 p-4 rounded-xl border border-gray-100 hover:bg-blue-50 hover:border-blue-100 transition-colors group">
-                  <p className="text-sm text-gray-500 mb-1 group-hover:text-blue-600 transition-colors">{tech.name}</p>
-                  <p className="font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">{tech.value}</p>
+                <div key={index} className="bg-gray-50 p-4 rounded-xl border border-gray-100 hover:bg-teal-50 hover:border-teal-100 transition-colors group">
+                  <p className="text-sm text-gray-500 mb-1 group-hover:text-teal-600 transition-colors">{tech.name}</p>
+                  <p className="font-semibold text-gray-900 group-hover:text-teal-700 transition-colors">{tech.value}</p>
                 </div>
               ))}
             </div>
@@ -103,8 +103,8 @@ export default function Technology() {
         <FadeIn delay={300}>
           <div className="bg-theme-dark-to-slate rounded-2xl p-8 text-white relative overflow-hidden">
             <div className="absolute inset-0 mesh-gradient-dark opacity-40" />
-            <div className="absolute -top-20 -right-20 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl" />
+            <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)' }} />
+            <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(20, 184, 166, 0.1)' }} />
 
             <h3 className="text-2xl font-bold mb-10 text-center relative z-10">Why Trust Forgecircle?</h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-6 relative z-10">

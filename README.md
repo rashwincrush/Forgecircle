@@ -151,7 +151,7 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
 
 The following features require external provider configuration to function:
 
-- **Email Notifications** - Requires SendGrid/SMTP configuration in Supabase
+- **Email Notifications** - Requires Resend/SMTP configuration in Supabase
 - **Job Alert Emails** - Requires email provider configuration
 - **Event Reminder Emails** - Requires email provider configuration
 - **Google Calendar Integration** - Requires Google Calendar API OAuth credentials
@@ -231,7 +231,7 @@ npm start
 ### Email Provider (Optional but Recommended)
 
 To enable email notifications:
-1. Configure SendGrid or SMTP in Supabase
+1. Configure Resend or SMTP in Supabase
 2. Set up email templates in the database
 3. Verify email delivery with test sends
 

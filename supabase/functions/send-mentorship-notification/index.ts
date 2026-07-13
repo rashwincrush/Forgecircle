@@ -1,23 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': req => {
-    const origin = req?.headers.get('origin') || '';
-    if (['https://circle.forgeash.in', 'https://app.forgecircle.com', 'http://localhost:3000', 'http://localhost:5173'].includes(origin)) return origin;
-    return 'https://circle.forgeash.in';
-  },
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
-
-function getCors(req) {
-  const origin = typeof corsHeaders['Access-Control-Allow-Origin'] === 'function'
-    ? corsHeaders['Access-Control-Allow-Origin'](req)
-    : corsHeaders['Access-Control-Allow-Origin'];
-  return { ...corsHeaders, 'Access-Control-Allow-Origin': origin };
-}
+import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -35,14 +19,12 @@ function escapeHtml(str) {
 }
 
 export default async function handler(req) {
-  const cors = getCors(req);
+  
 
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: cors });
-  }
+  if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: cors });
+    return new Response('Method not allowed', { status: 405, headers: corsHeaders(req) });
   }
 
   // AUTHENTICATION: Require Bearer token
@@ -50,7 +32,7 @@ export default async function handler(req) {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return new Response(
       JSON.stringify({ error: 'Authentication required' }),
-      { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+      { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
@@ -69,7 +51,7 @@ export default async function handler(req) {
       console.log('Mentorship notification skipped: mentorship_enabled is false');
       return new Response(
         JSON.stringify({ error: 'Mentorship notifications are currently disabled' }),
-        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+        { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -86,7 +68,7 @@ export default async function handler(req) {
     if (authError || !user) {
       return new Response(
         JSON.stringify({ error: 'Invalid or expired session' }),
-        { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+        { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -96,7 +78,7 @@ export default async function handler(req) {
     if (!type) {
       return new Response(
         JSON.stringify({ error: 'Missing required field: type' }),
-        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -104,7 +86,7 @@ export default async function handler(req) {
     if (!resendApiKey) {
       return new Response(
         JSON.stringify({ error: 'RESEND_API_KEY not configured' }),
-        { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
+        { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -139,14 +121,14 @@ export default async function handler(req) {
       default:
         return new Response(
           JSON.stringify({ error: 'Invalid notification type' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
         );
     }
 
     if (!to || !isValidEmail(to)) {
       return new Response(
         JSON.stringify({ error: 'Invalid or missing recipient email' }),
-        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -178,13 +160,13 @@ export default async function handler(req) {
 
     return new Response(
       JSON.stringify({ success: true, id: result.id, templateKey, type }),
-      { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } }
+      { status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   } catch (err) {
     console.error('Function error:', err);
     return new Response(
       JSON.stringify({ error: 'Failed to send notification' }),
-      { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 }

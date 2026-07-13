@@ -1,4 +1,4 @@
 packages:
-  - "apps/legacy"
+  - "apps/web"
   - "apps/landing"
   - "packages/*"

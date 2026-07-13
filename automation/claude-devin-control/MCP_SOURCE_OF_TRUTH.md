@@ -15,7 +15,6 @@ The Supabase MCP live schema is the authoritative source for DB state.
 
 ## Local DB State (post-reset 2026-06-22)
 
-- **Connection:** `postgresql://postgres:postgres@127.0.0.1:55422/postgres` (temporary; container stopped)
 - **Supabase project ID:** `forgecircle`
 - **Tables:** 198 (public schema)
 - **Policies:** 656

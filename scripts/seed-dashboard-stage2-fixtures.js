@@ -15,7 +15,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD || '';
+const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD;
 
 if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
@@ -23,7 +23,8 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 }
 
 if (!TEST_PASSWORD) {
-  console.warn('Warning: CANONICAL_TEST_PASSWORD not set. Fixtures will be created but you must know the password used.');
+  console.error('Missing CANONICAL_TEST_PASSWORD env variable.');
+  process.exit(1);
 }
 
 async function adminApi(path, method, body) {
@@ -62,7 +63,7 @@ async function dbQuery(table, action, options = {}) {
 async function createAuthUser(email, metadata = {}) {
   const { ok, data, status } = await adminApi('/users', 'POST', {
     email,
-    password: TEST_PASSWORD || 'ChangeMe123!',
+    password: TEST_PASSWORD,
     email_confirm: true,
     user_metadata: metadata,
   });

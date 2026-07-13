@@ -9,9 +9,9 @@
 ## Current State
 
 Sentry SDK is fully integrated in the codebase:
-- `frontend/src/utils/sentry.js` — Sentry client configuration
-- `frontend/src/index.js` — `initSentry()` called before app render
-- `frontend/src/utils/logger.js` — `captureException` wired to Sentry
+- `apps/web/src/utils/sentry.js` — Sentry client configuration
+- `apps/web/src/index.jsx` — `initSentry()` called before app render
+- `apps/web/src/utils/logger.js` — `captureException` wired to Sentry
 
 **Missing:** `REACT_APP_SENTRY_DSN` environment variable is not configured.
 

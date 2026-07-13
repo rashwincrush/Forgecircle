@@ -1,21 +1,31 @@
+/*
+ * DEPRECATED: This file is kept for backwards compatibility.
+ * The canonical design tokens are in apps/web/src/styles/brand-tokens.css (LOCKED v2).
+ * Do not add new tokens here. Update brand-tokens.css instead.
+ *
+ * Color values below have been aligned to match brand-tokens.css so that
+ * legacy consumers of --color-* variables do not conflict with the
+ * canonical --fc-* tokens.
+ */
+
 /* ============================================================
-   ForgeCircle — Design Tokens V2
-   Source: PROFESSIONAL_UI_PROTOTYPES_V2 plan (locked 2026-07-07)
+   ForgeCircle — Design Tokens V2 (LEGACY — aligned to LOCKED v2)
+   Canonical source: apps/web/src/styles/brand-tokens.css
    Aesthetic: dark navy sidebar + teal primary + clean white content
    ============================================================ */
 
 :root {
-  /* ---------- Color: Brand ---------- */
-  --color-sidebar-dark: #1a1f3a;
-  --color-sidebar-dark-2: #232a4d;
-  --color-sidebar-hover: #2d3768;
-  --color-sidebar-active: #2d9d7d;
+  /* ---------- Color: Brand (aligned to brand-tokens.css) ---------- */
+  --color-sidebar-dark: #111b2e;       /* = --fc-sidebar */
+  --color-sidebar-dark-2: #1b2840;     /* = --fc-sidebar-hover */
+  --color-sidebar-hover: #1b2840;      /* = --fc-sidebar-hover */
+  --color-sidebar-active: #0D9488;     /* = --fc-primary */
 
-  --color-primary: #2d9d7d;
-  --color-primary-hover: #258369;
-  --color-primary-active: #1f6b56;
-  --color-primary-light: #d1f2eb;
-  --color-primary-lighter: #e8f8f4;
+  --color-primary: #0D9488;            /* = --fc-primary */
+  --color-primary-hover: #0F766E;      /* = --fc-primary-hover */
+  --color-primary-active: #115E59;     /* = --fc-primary-text */
+  --color-primary-light: #CCFBF1;      /* = --fc-primary-soft */
+  --color-primary-lighter: #e8f8f4;    /* no direct fc-* equivalent (kept as-is) */
 
   /* ---------- Color: Status ---------- */
   --color-success: #16a34a;
@@ -44,7 +54,7 @@
 
   --color-border: #e5e7eb;
   --color-border-strong: #d1d5db;
-  --color-border-dark: #2d3768;
+  --color-border-dark: #1b2840;       /* = --fc-sidebar-hover */
 
   /* ---------- Typography ---------- */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;

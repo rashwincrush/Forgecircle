@@ -18,7 +18,11 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || process.env.CANONICAL_TEST_PASSWORD || 'TestPass123!';
+const TEST_PASSWORD = process.env.MENTORSHIP_TEST_PASSWORD || process.env.CANONICAL_TEST_PASSWORD;
+if (!TEST_PASSWORD) {
+  console.error('Missing MENTORSHIP_TEST_PASSWORD or CANONICAL_TEST_PASSWORD env variable.');
+  process.exit(1);
+}
 
 async function adminApi(path, method, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin${path}`, {

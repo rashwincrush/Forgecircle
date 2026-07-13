@@ -81,11 +81,11 @@ export default function Footer() {
                 <input
                   type="email"
                   placeholder="Your email"
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none text-sm"
+                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full px-4 py-2.5 bg-blue-700 text-white rounded-xl hover:bg-blue-600 transition-colors font-semibold text-sm"
+                  className="w-full px-4 py-2.5 bg-teal-700 text-white rounded-xl hover:bg-teal-600 transition-colors font-semibold text-sm"
                 >
                   Subscribe
                 </button>
@@ -111,7 +111,7 @@ export default function Footer() {
             </a>
           </div>
 
-          <button className="inline-flex items-center justify-center px-6 py-3 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl text-sm">
+          <button className="inline-flex items-center justify-center px-6 py-3 bg-teal-700 text-white font-semibold rounded-xl hover:bg-teal-600 transition-all shadow-lg hover:shadow-xl text-sm">
             Schedule Demo
           </button>
         </div>

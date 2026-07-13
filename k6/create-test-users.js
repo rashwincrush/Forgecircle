@@ -7,26 +7,29 @@
  * - testuser1@alumni-test.edu
  * - ... through testuser99@alumni-test.edu
  * 
- * All users get the same password: TestPass123!
+ * All users get the same password (from CANONICAL_TEST_PASSWORD env var)
  * 
  * Run: node create-test-users.js
  */
 
 // ============================================
-// CONFIGURATION - PASTE YOUR KEYS HERE
+// CONFIGURATION - Read from env vars
 // ============================================
 
 // Your Supabase project URL
-const SUPABASE_URL = 'https://your-project.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL;
 
 // Your Supabase ANON KEY (public key - safe to use client-side)
-// Get this from: Supabase Dashboard → Project Settings → API → anon public
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.PLACEHOLDER_ANON_KEY_REPLACE_WITH_REAL';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
 
-// ⚠️ SERVICE ROLE KEY - PASTE THIS HERE ⚠️
-// Get this from: Supabase Dashboard → Project Settings → API → service_role secret
+// ⚠️ SERVICE ROLE KEY - from env only ⚠️
 // WARNING: This key has admin privileges! Keep it secret!
-const SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.PLACEHOLDER_SERVICE_ROLE_KEY_REPLACE_WITH_REAL';
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+  console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env variable.');
+  process.exit(1);
+}
 
 // ============================================
 // TEST USER CONFIGURATION
@@ -34,7 +37,11 @@ const SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.PLACEHOLDER_SERVI
 
 const TOTAL_USERS = 100;
 const EMAIL_DOMAIN = 'alumni-test.edu';
-const PASSWORD = 'TestPass123!';
+const PASSWORD = process.env.CANONICAL_TEST_PASSWORD;
+if (!PASSWORD) {
+  console.error('Missing CANONICAL_TEST_PASSWORD env variable.');
+  process.exit(1);
+}
 
 // ============================================
 // CREATE USER FUNCTION
@@ -52,7 +59,7 @@ async function createUser(index) {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${SERVICE_ROLE_KEY}`,
-        'apikey': SUPABASE_ANON_KEY,
+        'apikey': SUPABASE_ANON_KEY || SERVICE_ROLE_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

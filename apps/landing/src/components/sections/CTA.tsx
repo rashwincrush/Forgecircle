@@ -43,13 +43,13 @@ export default function CTA() {
   return (
     <section className="py-24 bg-theme-dark relative overflow-hidden">
       <div className="absolute inset-0 mesh-gradient-dark opacity-60" />
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-mesh-breathe" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-mesh-breathe" style={{ animationDelay: '3s' }} />
+      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)' }} />
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(20, 184, 166, 0.1)', animationDelay: '3s' }} />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-cyan-300 text-sm font-semibold mb-4 border border-white/10">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-teal-300 text-sm font-semibold mb-4 border border-white/10">
               Get Started
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
@@ -64,8 +64,8 @@ export default function CTA() {
         <FadeIn delay={150}>
           <div className="grid md:grid-cols-3 gap-8 mb-16">
             {[
-              { id: 'demo' as const, icon: Calendar, title: 'Schedule Demo', desc: '20-minute walkthrough. See a launch partner\'s implementation. Ask questions.', gradient: 'from-blue-500 to-indigo-600' },
-              { id: 'casestudy' as const, icon: Download, title: 'Download Case Study', desc: 'Full case study PDF. Metrics and results. Stakeholder quotes.', gradient: 'from-cyan-500 to-blue-600' },
+              { id: 'demo' as const, icon: Calendar, title: 'Schedule Demo', desc: '20-minute walkthrough. See a launch partner\'s implementation. Ask questions.', gradient: 'from-teal-500 to-teal-600' },
+              { id: 'casestudy' as const, icon: Download, title: 'Download Case Study', desc: 'Full case study PDF. Metrics and results. Stakeholder quotes.', gradient: 'from-teal-400 to-teal-600' },
               { id: 'contact' as const, icon: MessageSquare, title: 'Talk to Our Team', desc: 'No commitment. Understand your needs. Custom implementation discussion.', gradient: 'from-emerald-500 to-teal-600' },
             ].map((opt) => (
               <button
@@ -78,7 +78,7 @@ export default function CTA() {
                 </div>
                 <h3 className="text-xl font-bold text-white mb-2">{opt.title}</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">{opt.desc}</p>
-                <div className="mt-4 flex items-center text-blue-400 text-sm font-medium group-hover:text-cyan-300 transition-colors">
+                <div className="mt-4 flex items-center text-teal-400 text-sm font-medium group-hover:text-teal-300 transition-colors">
                   Get Started
                   <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -118,22 +118,22 @@ export default function CTA() {
                     name="name"
                     placeholder="Your Name"
                     required
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                   />
                   <input
                     type="email"
                     name="email"
                     placeholder="Email Address"
                     required
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                   />
                   <input
                     type="text"
                     name="institution"
                     placeholder="Institution Name"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                   />
-                  <select name="role" className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none bg-white">
+                  <select name="role" className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none bg-white">
                     <option value="">Select Your Role</option>
                     <option value="provost">Provost</option>
                     <option value="director">Director of Alumni Relations</option>
@@ -145,13 +145,13 @@ export default function CTA() {
                       name="message"
                       placeholder="Your Message"
                       rows={4}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none resize-none"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none resize-none"
                     />
                   )}
                   <button
                     type="submit"
                     disabled={submitStatus === 'submitting'}
-                    className="w-full bg-blue-700 text-white py-3.5 rounded-xl font-semibold hover:bg-blue-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-60"
+                    className="w-full bg-teal-700 text-white py-3.5 rounded-xl font-semibold hover:bg-teal-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-60"
                   >
                     {submitStatus === 'submitting' ? 'Opening email…' :
                     activeForm === 'demo' ? 'Schedule Demo' :
@@ -176,7 +176,7 @@ export default function CTA() {
             <p className="text-lg text-slate-200 leading-relaxed max-w-3xl mx-auto">
               Forgecircle is currently in pilot with our launch partner institution. Let&apos;s explore what&apos;s possible for your alumni community.
             </p>
-            <p className="text-cyan-300 mt-4 font-semibold">
+            <p className="text-teal-300 mt-4 font-semibold">
               No pricing surprises. No obligation. Just a conversation about value.
             </p>
           </div>
@@ -187,13 +187,13 @@ export default function CTA() {
           <div className="mt-12 grid md:grid-cols-2 gap-8 text-center">
             <div className="glass rounded-xl p-6 border border-white/10">
               <p className="text-slate-400 mb-2 text-sm">Email</p>
-              <a href="mailto:connect@forgecircle.in" className="text-white font-semibold text-lg hover:text-cyan-300 transition-colors hover:underline">
+              <a href="mailto:connect@forgecircle.in" className="text-white font-semibold text-lg hover:text-teal-300 transition-colors hover:underline">
                 connect@forgecircle.in
               </a>
             </div>
             <div className="glass rounded-xl p-6 border border-white/10">
               <p className="text-slate-400 mb-2 text-sm">Phone (Mon-Fri, 9am-5pm IST)</p>
-              <a href="tel:+916369126439" className="text-white font-semibold text-lg hover:text-cyan-300 transition-colors hover:underline">
+              <a href="tel:+916369126439" className="text-white font-semibold text-lg hover:text-teal-300 transition-colors hover:underline">
                 +91 63691 26439
               </a>
               <p className="text-slate-500 text-sm mt-1">WhatsApp available</p>

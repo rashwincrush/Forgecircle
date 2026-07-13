@@ -7,16 +7,16 @@ const features = [
     title: 'Jobs Portal',
     description: 'AI-powered job matching platform connecting students and alumni with opportunities from alumni employers. AI matching requires API configuration.',
     details: 'Our intelligent matching algorithm analyzes skills, experience, and preferences to create perfect connections. Alumni can post jobs directly, students get personalized recommendations, and employers access a pool of pre-vetted talent from your institution.',
-    gradient: 'from-blue-500 to-indigo-600',
-    bgGlow: 'group-hover:shadow-blue-500/20',
+    gradient: 'from-teal-500 to-teal-600',
+    bgGlow: 'group-hover:shadow-teal-500/20',
   },
   {
     icon: Users,
     title: 'Mentorship Network',
     description: 'Connect mentors with mentees through a structured program with optional Google Calendar integration (requires configuration).',
     details: 'Mentors can set availability, mentees can book sessions, and the system tracks progress. Features include goal setting, session notes, and impact metrics. Perfect for career guidance, industry insights, and professional development.',
-    gradient: 'from-cyan-500 to-blue-600',
-    bgGlow: 'group-hover:shadow-cyan-500/20',
+    gradient: 'from-teal-400 to-teal-600',
+    bgGlow: 'group-hover:shadow-teal-400/20',
   },
   {
     icon: Calendar,
@@ -60,7 +60,7 @@ export default function Solution() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 text-blue-700 text-sm font-semibold mb-4 border border-blue-100">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-teal-50 text-teal-700 text-sm font-semibold mb-4 border border-teal-100">
               The Solution
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
@@ -85,7 +85,7 @@ export default function Solution() {
                   <feature.icon className="w-7 h-7 text-white" />
                 </div>
 
-                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-700 transition-colors">
+                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-teal-700 transition-colors">
                   {feature.title}
                 </h3>
                 <p className="text-gray-600 mb-4 leading-relaxed">{feature.description}</p>

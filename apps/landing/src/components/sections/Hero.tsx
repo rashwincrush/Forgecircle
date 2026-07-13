@@ -29,8 +29,8 @@ export default function Hero() {
           }}
         />
         {/* Floating orbs */}
-        <div className="absolute top-20 left-[10%] w-72 h-72 bg-blue-600/20 rounded-full blur-3xl animate-mesh-breathe" />
-        <div className="absolute bottom-20 right-[15%] w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-mesh-breathe" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-20 left-[10%] w-72 h-72 rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)' }} />
+        <div className="absolute bottom-20 right-[15%] w-96 h-96 rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(20, 184, 166, 0.1)', animationDelay: '2s' }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-indigo-500/5 rounded-full blur-3xl animate-mesh-breathe" style={{ animationDelay: '4s' }} />
       </div>
 
@@ -45,27 +45,27 @@ export default function Hero() {
           {/* Left Content */}
           <FadeIn animation="fadeUp" duration={900}>
             <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-blue-200 text-sm font-medium">
-                <Sparkles className="w-4 h-4 text-cyan-400" />
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-teal-200 text-sm font-medium">
+                <Sparkles className="w-4 h-4 text-teal-400" />
                 Built for Indian universities — piloted with a launch partner
               </div>
 
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] text-white">
                 Unify Your{' '}
-                <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-teal-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">
                   Alumni
                 </span>
                 . Strengthen Your Institution.
               </h1>
 
               <p className="text-xl sm:text-2xl text-slate-300 leading-relaxed max-w-xl">
-                The platform built <span className="text-cyan-400 font-semibold">FOR Indian universities</span>. Proven with a launch partner. Ready for yours.
+                The platform built <span className="text-teal-400 font-semibold">FOR Indian universities</span>. Proven with a launch partner. Ready for yours.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="group inline-flex items-center justify-center px-8 py-4 bg-white text-blue-900 font-bold rounded-xl hover:bg-blue-50 transition-all glow-shadow-primary animate-pulse-glow"
+                  className="group inline-flex items-center justify-center px-8 py-4 bg-white text-teal-900 font-bold rounded-xl hover:bg-teal-50 transition-all glow-shadow-primary animate-pulse-glow"
                 >
                   <Calendar className="w-5 h-5 mr-2" />
                   See Live Demo
@@ -83,7 +83,7 @@ export default function Hero() {
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="w-10 h-10 rounded-full border-2 border-[var(--c-bg)] bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold"
+                      className="w-10 h-10 rounded-full border-2 border-[var(--c-bg)] bg-gradient-to-br from-teal-500 to-teal-400 flex items-center justify-center text-white text-xs font-bold"
                     >
                       {['AK', 'RS', 'SP', 'MP'][i - 1]}
                     </div>
@@ -112,8 +112,8 @@ export default function Hero() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3">
                     {[
-                      { label: 'Alumni', value: 'Live', color: 'from-blue-500 to-blue-600' },
-                      { label: 'Mentors', value: 'Active', color: 'from-cyan-500 to-cyan-600' },
+                      { label: 'Alumni', value: 'Live', color: 'from-teal-500 to-teal-600' },
+                      { label: 'Mentors', value: 'Active', color: 'from-teal-400 to-teal-500' },
                       { label: 'Events', value: 'Live', color: 'from-emerald-500 to-emerald-600' },
                     ].map((stat) => (
                       <div key={stat.label} className="bg-slate-900/60 rounded-xl p-4 border border-slate-700/50">
@@ -134,7 +134,7 @@ export default function Hero() {
                       {[40, 55, 45, 70, 60, 85, 75, 90].map((h, i) => (
                         <div
                           key={i}
-                          className="flex-1 bg-gradient-to-t from-blue-600/60 to-cyan-400/60 rounded-t-sm transition-all hover:from-blue-500 hover:to-cyan-400"
+                          className="flex-1 bg-gradient-to-t from-teal-600/60 to-teal-400/60 rounded-t-sm transition-all hover:from-teal-500 hover:to-teal-400"
                           style={{ height: `${h}%`, animationDelay: `${i * 100}ms` }}
                         />
                       ))}
@@ -143,8 +143,8 @@ export default function Hero() {
 
                   <div className="flex gap-3">
                     <div className="flex-1 bg-slate-900/40 rounded-xl p-3 border border-slate-700/50 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
-                        <Sparkles className="w-4 h-4 text-blue-400" />
+                      <div className="w-8 h-8 rounded-full bg-teal-500/20 flex items-center justify-center">
+                        <Sparkles className="w-4 h-4 text-teal-400" />
                       </div>
                       <div>
                         <div className="text-xs text-slate-300 font-medium">AI Matching</div>
@@ -166,11 +166,11 @@ export default function Hero() {
 
               {/* Floating stat cards */}
               <div className="absolute -bottom-6 -left-6 glass-card p-4 rounded-xl shadow-xl animate-float-slow">
-                <div className="text-3xl font-bold text-blue-700">40%</div>
+                <div className="text-3xl font-bold text-teal-700">40%</div>
                 <div className="text-sm text-gray-600">Engagement Increase</div>
               </div>
               <div className="absolute -top-6 -right-6 glass-card p-4 rounded-xl shadow-xl animate-float">
-                <div className="text-3xl font-bold text-cyan-600">3.2x</div>
+                <div className="text-3xl font-bold text-teal-600">3.2x</div>
                 <div className="text-sm text-gray-600">Job Placements</div>
               </div>
             </div>
@@ -197,19 +197,19 @@ export default function Hero() {
                 <input
                   type="text"
                   placeholder="Your Name"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
                 <input
                   type="email"
                   placeholder="Email Address"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Institution Name"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
-                <select className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none bg-white">
+                <select className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none bg-white">
                   <option value="">Select Your Role</option>
                   <option value="provost">Provost</option>
                   <option value="director">Director of Alumni Relations</option>
@@ -218,7 +218,7 @@ export default function Hero() {
                 </select>
                 <button
                   type="submit"
-                  className="w-full bg-blue-700 text-white py-3.5 rounded-xl font-semibold hover:bg-blue-800 transition-all shadow-lg hover:shadow-xl"
+                  className="w-full bg-teal-700 text-white py-3.5 rounded-xl font-semibold hover:bg-teal-800 transition-all shadow-lg hover:shadow-xl"
                 >
                   Schedule Demo
                 </button>

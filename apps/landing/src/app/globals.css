@@ -2,27 +2,28 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════════
-   COLOR SYSTEM — Arctic palette as CSS custom properties
+   COLOR SYSTEM — ForgeCircle brand palette as CSS custom properties
    Tailwind color tokens are mapped to these variables so all existing
-   bg-blue-700, text-cyan-400, etc. classes automatically use the Arctic palette.
+   bg-blue-700, text-cyan-400, etc. classes automatically use the brand palette.
+   Brand: Teal #0D9488 primary, Amber #F59E0B accent, Navy #111B2E sidebar.
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --color-primary: #1e3a5f;
-  --color-primary-light: #2563eb;
-  --color-accent: #06b6d4;
+  --color-primary: #0D9488;
+  --color-primary-light: #14B8A6;
+  --color-accent: #F59E0B;
   --color-accent-warm: #f59e0b;
 
-  /* ── Default theme: Arctic ── */
-  --c1: #0891b2;   /* primary brand  (cyan-blue)  */
-  --c2: #38bdf8;   /* accent         (sky blue)  */
-  --c3: #3b82f6;   /* success        (blue) */
-  --c-bg: #05131a; /* dark section bg */
+  /* ── Default theme: ForgeCircle brand ── */
+  --c1: #0D9488;   /* primary brand  (teal)      */
+  --c2: #14B8A6;   /* accent         (teal-400)  */
+  --c3: #16A34A;   /* success        (green)     */
+  --c-bg: #111B2E; /* dark section bg (navy)     */
 }
 
-/* Map Tailwind color tokens to the Arctic CSS variables.
+/* Map Tailwind color tokens to the ForgeCircle brand CSS variables.
    Using @theme inline so utilities emit var(--c1) directly. */
 @theme inline {
   --color-background: var(--background);
@@ -32,7 +33,7 @@
   --color-primary: var(--color-primary);
   --color-accent: var(--color-accent);
 
-  /* Blue → --c1 (primary) */
+  /* Blue → --c1 (primary teal) */
   --color-blue-50:  color-mix(in srgb, var(--c1) 5%, white);
   --color-blue-100: color-mix(in srgb, var(--c1) 12%, white);
   --color-blue-200: color-mix(in srgb, var(--c1) 25%, white);
@@ -44,7 +45,7 @@
   --color-blue-800: color-mix(in srgb, var(--c1) 75%, black);
   --color-blue-900: color-mix(in srgb, var(--c1) 60%, black);
 
-  /* Cyan → --c2 (accent) */
+  /* Cyan → --c2 (accent teal-400) */
   --color-cyan-100: color-mix(in srgb, var(--c2) 12%, white);
   --color-cyan-200: color-mix(in srgb, var(--c2) 25%, white);
   --color-cyan-300: color-mix(in srgb, var(--c2) 55%, white);
@@ -53,7 +54,7 @@
   --color-cyan-600: color-mix(in srgb, var(--c2) 75%, black);
   --color-cyan-700: color-mix(in srgb, var(--c2) 60%, black);
 
-  /* Emerald → --c3 (success) */
+  /* Emerald → --c3 (success green) */
   --color-emerald-100: color-mix(in srgb, var(--c3) 12%, white);
   --color-emerald-200: color-mix(in srgb, var(--c3) 25%, white);
   --color-emerald-300: color-mix(in srgb, var(--c3) 50%, white);
@@ -84,7 +85,7 @@ body {
 }
 
 .bg-theme-dark-to-slate {
-  background: linear-gradient(135deg, var(--c-bg), #1e293b);
+  background: linear-gradient(135deg, var(--c-bg), #111B2E);
 }
 
 /* Custom Animations */

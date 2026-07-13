@@ -1,0 +1,377 @@
+import React, { useState } from 'react';
+import { TextPill } from './Chips';
+import { idempotentConnect, cancelPending, acceptPending, declinePending, removeConnection } from '../../utils/connections';
+import { logActivity } from '../../utils/activityLogger';
+import { MessageButton, RemoveButton, primaryButtonClasses } from './Buttons';
+import { Loader2 } from 'lucide-react';
+import logger from '../../utils/logger';
+import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../utils/supabase';
+import toast from 'react-hot-toast';
+
+// NET-07: Notify the requester when their connection request is accepted
+async function notifyConnectionAccepted(recipientId, requesterId) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: requesterId,
+      type: 'connection_accepted',
+      title: 'Connection Accepted',
+      message: 'Your connection request has been accepted. You can now send messages.',
+      metadata: { entity_type: 'connection', accepted_by: recipientId },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+// scope: 'directory' | 'profile'
+// currentTab: 'all' | 'received' | 'sent' | 'connected' (optional outside Directory)
+export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', scope = 'directory', onChanged, onMessage, profileName = '' }) {
+  const [busy, setBusy] = useState(false);
+  const [overrideRel, setOverrideRel] = useState(null); // used to force immediate fallback after remove
+  const [error, setError] = useState(null);
+  // NET-01: Context modal for connection requests
+  const [showContextModal, setShowContextModal] = useState(false);
+  const [contextMessage, setContextMessage] = useState('');
+
+  // Frontend gating to mirror backend fc_is_fully_approved():
+  // pending / not-fully-approved users can browse but must not initiate new connection requests.
+  const { isFullyApproved, approvalStatus, isBlocked } = useAuth();
+
+  const blockedGuard = () => {
+    if (isBlocked) {
+      toast.error('Your account is restricted and cannot perform this action');
+      return true;
+    }
+    return false;
+  };
+
+  const safe = (fn) => async () => {
+    if (!meId || !peerId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      onChanged?.();
+    } catch (err) {
+      setError(err.message || 'Action failed');
+      logger.error('Connection action error:', err);
+      toast.error(err.message || 'Action failed. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // NET-01: Open context modal before connecting
+  const doConnect = () => {
+    if (blockedGuard()) return;
+    if (!meId || !peerId || busy) return;
+    setShowContextModal(true);
+  };
+
+  // NET-01: Actually send the connection request with optional context message
+  const doConnectWithContext = async () => {
+    if (blockedGuard()) return;
+    if (!meId || !peerId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await idempotentConnect(meId, peerId, { status: effStatus, pending_side: effSide });
+      // NET-01: If context message provided, send it as the first DM after connection
+      // (The connection request itself doesn't have a message field in the RPC,
+      //  but we store it as metadata for the notification)
+      if (contextMessage.trim()) {
+        try {
+          await supabase.from('notifications').insert({
+            recipient_id: peerId,
+            type: 'connection_request',
+            title: 'New Connection Request',
+            message: `${profileName ? profileName + ' wants to connect' : 'Someone wants to connect'}: "${contextMessage.trim().substring(0, 200)}"`,
+            metadata: { entity_type: 'connection', context_message: contextMessage.trim() },
+          });
+        } catch (_) { /* non-blocking */ }
+      }
+      onChanged?.();
+      setOverrideRel({ status: 'pending', pending_side: 'sent' });
+      logActivity({ action: 'connection_request', meta: { peer_id: peerId, has_context: !!contextMessage.trim() } }).catch(() => {});
+      setShowContextModal(false);
+      setContextMessage('');
+    } catch (e) {
+      const statusCode = e?.status || e?.code;
+      if (statusCode === 409 || statusCode === '23505') {
+        setOverrideRel({ status: 'pending', pending_side: 'sent' });
+        setShowContextModal(false);
+      } else {
+        setError('Connection request failed');
+        logger.error('Connect error:', e);
+        toast.error('Connection request failed. Please try again.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doCancel = safe(async () => {
+    if (blockedGuard()) return;
+    await cancelPending(meId, peerId);
+    // Reset optimistic state
+    setOverrideRel({ status: null, pending_side: null });
+    logActivity({ action: 'connection_cancelled', meta: { peer_id: peerId } }).catch(() => {});
+  });
+
+  const doAccept = safe(async () => {
+    if (blockedGuard()) return;
+    await acceptPending(meId, peerId);
+    logActivity({ action: 'connection_accepted', meta: { peer_id: peerId } }).catch(() => {});
+    // NET-07: Notify the requester that their connection was accepted
+    notifyConnectionAccepted(meId, peerId).catch(() => {});
+  });
+  const doDecline = safe(async () => {
+    if (blockedGuard()) return;
+    await declinePending(meId, peerId);
+    logActivity({ action: 'connection_declined', meta: { peer_id: peerId } }).catch(() => {});
+  });
+  const doRemove = safe(async () => {
+    if (blockedGuard()) return;
+    await removeConnection(meId, peerId);
+    // Immediately reflect as disconnected in UI
+    setOverrideRel({ status: null, pending_side: null });
+    logActivity({ action: 'connection_removed', meta: { peer_id: peerId } }).catch(() => {});
+  });
+
+  const effStatus = (overrideRel?.status ?? rel?.status) ?? null;
+  const effSide = (overrideRel?.pending_side ?? rel?.pending_side) ?? null;
+
+  const isConnected = (s) => ['accepted', 'connected'].includes(s);
+  const nullishOrReset = !effStatus || ['declined', 'removed'].includes(effStatus);
+
+  // Directory scope: simplified 3-state model
+  if (scope === 'directory') {
+    // State 1: No relationship → Connect button
+    if (nullishOrReset) {
+      return (
+        <div className="w-full">
+          <button
+            type="button"
+            onClick={isFullyApproved && !isBlocked ? doConnect : blockedGuard}
+            disabled={!meId || busy || !isFullyApproved || isBlocked}
+            className={`${primaryButtonClasses} w-full min-h-[44px]`}
+            aria-label={profileName ? `Connect with ${profileName}` : 'Connect'}
+            data-testid={`connect-button-${peerId}`}
+          >
+            {busy ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Connecting…
+              </span>
+            ) : !isFullyApproved ? (
+              approvalStatus === 'pending'
+                ? 'Pending approval – cannot connect'
+                : 'Cannot connect'
+            ) : (
+              'Connect'
+            )}
+          </button>
+          {(!isFullyApproved || isBlocked) && (
+            <p className="mt-1 text-xs text-amber-700" role="note">
+              {isBlocked
+                ? 'Your account is currently restricted. You cannot send connection requests.'
+                : approvalStatus === 'pending'
+                ? 'Your account is pending approval. You can browse but cannot send new connection requests yet.'
+                : 'You are not allowed to send new connection requests.'}
+            </p>
+          )}
+          {error && (
+            <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>
+          )}
+        </div>
+      );
+    }
+
+    // State 2: Pending (we sent) → Request sent pill + Cancel link
+    if (effStatus === 'pending' && effSide === 'sent') {
+      return (
+        <div className="w-full space-y-2">
+          <TextPill>Request sent</TextPill>
+          <button
+            type="button"
+            onClick={doCancel}
+            disabled={!meId || busy}
+            className="
+              w-full min-h-[36px] py-2 text-sm font-medium
+              text-slate-600 hover:text-slate-900 hover:underline
+              rounded-md transition-colors
+              disabled:opacity-50 disabled:cursor-not-allowed
+            "
+            aria-label={profileName ? `Cancel connection request to ${profileName}` : 'Cancel request'}
+          >
+            {busy ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Canceling…
+              </span>
+            ) : (
+              'Cancel'
+            )}
+          </button>
+          {error && (
+            <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>
+          )}
+        </div>
+      );
+    }
+
+    // State 3: Connected → Message button
+    if (isConnected(effStatus)) {
+      return (
+        <div className="w-full">
+          <button
+            type="button"
+            onClick={onMessage}
+            disabled={!meId}
+            className={`${primaryButtonClasses} w-full min-h-[44px]`}
+            aria-label={profileName ? `Send message to ${profileName}` : 'Message'}
+          >
+            Message
+          </button>
+        </div>
+      );
+    }
+
+    // Fallback: pending (they sent) - should not appear in directory, but handle gracefully
+    if (effStatus === 'pending' && effSide === 'received') {
+      return (
+        <div className="w-full">
+          <TextPill>Pending request</TextPill>
+        </div>
+      );
+    }
+
+    // Unknown state fallback
+    return null;
+  }
+
+  // Profile scope: full feature set (Accept/Decline, Remove, etc.)
+  const showAcceptDecline = scope === 'profile' && (currentTab === 'received' || (effStatus === 'pending' && effSide === 'received'));
+  const showRequestSent = currentTab === 'sent' || (effStatus === 'pending' && effSide === 'sent');
+  const showMessage = currentTab === 'connected' || isConnected(effStatus);
+  const showConnect = scope === 'profile' && nullishOrReset;
+
+  return (
+    <div className="space-y-2 w-full">
+      {showAcceptDecline && (
+        <div className="flex gap-2">
+          <button
+            onClick={doAccept}
+            disabled={!meId || busy}
+            className="btn-ocean flex-1 min-h-[44px] py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+            aria-label={profileName ? `Accept connection from ${profileName}` : 'Accept'}
+            data-testid={`accept-connection-button-${peerId}`}
+          >
+            {busy ? 'Accepting…' : 'Accept'}
+          </button>
+          <button
+            onClick={doDecline}
+            disabled={!meId || busy}
+            className="btn-outline flex-1 min-h-[44px] py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+            aria-label={profileName ? `Decline connection from ${profileName}` : 'Decline'}
+            data-testid={`reject-connection-button-${peerId}`}
+          >
+            {busy ? 'Declining…' : 'Decline'}
+          </button>
+        </div>
+      )}
+
+      {showRequestSent && (
+        <>
+          <TextPill>Request sent</TextPill>
+          <button
+            onClick={doCancel}
+            disabled={!meId || busy}
+            className="w-full min-h-[36px] py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:underline rounded-md disabled:opacity-50"
+            aria-label="Cancel request"
+          >
+            {busy ? 'Canceling…' : 'Cancel'}
+          </button>
+        </>
+      )}
+
+      {showMessage && (
+        <div className="flex gap-2">
+          <MessageButton onClick={onMessage} disabled={!meId} />
+          <RemoveButton onClick={doRemove} disabled={!meId} loading={busy} />
+        </div>
+      )}
+
+      {showConnect && (
+        <button
+          onClick={isFullyApproved ? doConnect : undefined}
+          disabled={!meId || busy || !isFullyApproved}
+          className={`${primaryButtonClasses} w-full min-h-[44px]`}
+          aria-label={profileName ? `Connect with ${profileName}` : 'Connect'}
+        >
+          {busy
+            ? 'Connecting…'
+            : !isFullyApproved
+              ? (approvalStatus === 'pending'
+                  ? 'Pending approval – cannot connect'
+                  : 'Cannot connect')
+              : 'Connect'}
+        </button>
+      )}
+
+      {error && (
+        <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>
+      )}
+
+      {/* NET-01: Context modal for connection request */}
+      {showContextModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="connect-context-title"
+          data-testid="connect-context-modal"
+        >
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 id="connect-context-title" className="text-lg font-semibold text-gray-900 mb-2">
+              Connect with {profileName || 'this person'}
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Add a brief message to introduce yourself (optional). This helps them understand why you want to connect.
+            </p>
+            <textarea
+              value={contextMessage}
+              onChange={(e) => setContextMessage(e.target.value)}
+              rows={3}
+              maxLength={500}
+              placeholder="e.g. Hi! I'm a final-year student interested in your industry. Would love to connect and learn from your experience."
+              className="w-full rounded-lg border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
+              data-testid="connect-context-message"
+              disabled={busy}
+            />
+            <p className="text-xs text-gray-500 mt-1">{contextMessage.length}/500</p>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => { setShowContextModal(false); setContextMessage(''); }}
+                disabled={busy}
+                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={doConnectWithContext}
+                disabled={busy}
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-ocean-500 rounded-lg hover:bg-ocean-600 disabled:opacity-50"
+                data-testid="connect-context-submit"
+              >
+                {busy ? 'Connecting…' : 'Send Request'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

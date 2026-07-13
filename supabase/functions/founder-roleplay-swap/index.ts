@@ -25,6 +25,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -43,22 +44,16 @@ const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
 // are re-seeded and personas.config.js is updated.
 const ALLOWED_PERSONA_EMAILS: string[] = [];
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return handleOptionsRequest(req);
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
+      headers: { "Content-Type": "application/json", ...corsHeaders(req) },
     });
   }
 
@@ -68,7 +63,7 @@ serve(async (req) => {
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), {
         status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
     }
 
@@ -79,7 +74,7 @@ serve(async (req) => {
     if (authError || !callerUser) {
       return new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), {
         status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
     }
 
@@ -93,7 +88,7 @@ serve(async (req) => {
     if (profileError || !callerProfile || callerProfile.role !== "super_admin") {
       return new Response(JSON.stringify({ error: "Forbidden: super_admin role required" }), {
         status: 403,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
     }
 
@@ -108,7 +103,7 @@ serve(async (req) => {
       if (!persona_email || typeof persona_email !== "string") {
         return new Response(JSON.stringify({ error: "persona_email is required" }), {
           status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -116,7 +111,7 @@ serve(async (req) => {
       if (!ALLOWED_PERSONA_EMAILS.includes(persona_email)) {
         return new Response(JSON.stringify({ error: "Unknown persona email" }), {
           status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -129,7 +124,7 @@ serve(async (req) => {
       if (listError) {
         return new Response(JSON.stringify({ error: "Failed to query users" }), {
           status: 500,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -137,7 +132,7 @@ serve(async (req) => {
       if (!targetUser) {
         return new Response(JSON.stringify({ error: "Persona account not found. Run the seeder script." }), {
           status: 404,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -164,7 +159,7 @@ serve(async (req) => {
         console.error("generateLink error:", linkError);
         return new Response(JSON.stringify({ error: "Failed to generate session for persona" }), {
           status: 500,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -173,7 +168,7 @@ serve(async (req) => {
       if (!hashedToken) {
         return new Response(JSON.stringify({ error: "Failed to extract token from link" }), {
           status: 500,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -187,7 +182,7 @@ serve(async (req) => {
         console.error("verifyOtp error:", verifyError);
         return new Response(JSON.stringify({ error: "Failed to create session for persona" }), {
           status: 500,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -213,7 +208,7 @@ serve(async (req) => {
         full_name: targetProfile?.full_name || null,
       }), {
         status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
 
     } else if (action === "exit") {
@@ -223,7 +218,7 @@ serve(async (req) => {
       if (!original_access_token || !original_refresh_token) {
         return new Response(JSON.stringify({ error: "original_access_token and original_refresh_token are required" }), {
           status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -234,7 +229,7 @@ serve(async (req) => {
       if (restoreVerifyError || !originalUser) {
         return new Response(JSON.stringify({ error: "Invalid original session tokens" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -248,7 +243,7 @@ serve(async (req) => {
       if (!origProfile || origProfile.role !== "super_admin") {
         return new Response(JSON.stringify({ error: "Original session is not super_admin" }), {
           status: 403,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
+          headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });
       }
 
@@ -267,13 +262,13 @@ serve(async (req) => {
         refresh_token: original_refresh_token,
       }), {
         status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
 
     } else {
       return new Response(JSON.stringify({ error: "Invalid action. Use 'start' or 'exit'." }), {
         status: 400,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
     }
 
@@ -281,7 +276,7 @@ serve(async (req) => {
     console.error("founder-roleplay-swap error:", err);
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
+      headers: { "Content-Type": "application/json", ...corsHeaders(req) },
     });
   }
 });

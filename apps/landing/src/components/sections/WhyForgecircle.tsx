@@ -74,7 +74,7 @@ export default function WhyForgecircle() {
                 <thead>
                   <tr className="bg-theme-dark">
                     <th className="px-6 py-5 text-left font-semibold text-white">Feature</th>
-                    <th className="px-6 py-5 text-center font-semibold bg-blue-700 text-white">
+                    <th className="px-6 py-5 text-center font-semibold bg-teal-700 text-white">
                       <div className="flex items-center justify-center gap-2">
                         <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
                         Forgecircle
@@ -89,10 +89,10 @@ export default function WhyForgecircle() {
                   {comparisons.map((item, index) => (
                     <tr
                       key={index}
-                      className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'} hover:bg-blue-50/30 transition-colors`}
+                      className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'} hover:bg-teal-50/30 transition-colors`}
                     >
                       <td className="px-6 py-4 text-gray-900 font-medium">{item.feature}</td>
-                      <td className="px-6 py-4 text-center bg-blue-50/50">
+                      <td className="px-6 py-4 text-center bg-teal-50/50">
                         {item.forgecircle ? <Check className="w-6 h-6 text-emerald-500 mx-auto" /> : <X className="w-6 h-6 text-red-400 mx-auto" />}
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -117,8 +117,8 @@ export default function WhyForgecircle() {
           {advantages.map((adv, index) => (
             <FadeIn key={index} delay={index * 100} animation="fadeUp">
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover-lift group">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <span className="text-lg font-bold text-blue-700">{String(index + 1).padStart(2, '0')}</span>
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-100 to-teal-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <span className="text-lg font-bold text-teal-700">{String(index + 1).padStart(2, '0')}</span>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">{adv.title}</h3>
                 <p className="text-gray-600 leading-relaxed">{adv.description}</p>

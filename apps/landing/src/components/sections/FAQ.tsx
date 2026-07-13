@@ -97,9 +97,9 @@ export default function FAQ() {
                   onClick={() => setOpenIndex(openIndex === index ? null : index)}
                   className="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors group"
                 >
-                  <span className="font-semibold text-gray-900 group-hover:text-blue-700 transition-colors pr-4">{faq.question}</span>
+                  <span className="font-semibold text-gray-900 group-hover:text-teal-700 transition-colors pr-4">{faq.question}</span>
                   <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                    openIndex === index ? 'bg-blue-100 text-blue-600 rotate-180' : 'bg-gray-100 text-gray-500'
+                    openIndex === index ? 'bg-teal-100 text-teal-600 rotate-180' : 'bg-gray-100 text-gray-500'
                   }`}>
                     <ChevronDown className="w-5 h-5" />
                   </div>

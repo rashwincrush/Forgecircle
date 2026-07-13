@@ -19,7 +19,7 @@ on:
         default: false
 
 env:
-  NODE_VERSION: '18'
+  NODE_VERSION: '20'
   E2E_TIMEOUT: 120000
 
 permissions:
