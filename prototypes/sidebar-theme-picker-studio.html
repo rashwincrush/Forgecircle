@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgeCircle — Final Theme Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* === LOCKED TEMPLATE === */
+    /* Font: Plus Jakarta Sans (locked forever) */
+    /* Shape: Floating, 24px radius (locked forever) */
+    --sb-font: 'Plus Jakarta Sans', sans-serif;
+    --sb-radius: 24px;
+
+    /* Default = Light + Pure Black */
+    --sb-bg: #f8fafc;
+    --sb-bg-hover: #f1f5f9;
+    --sb-text: #64748b;
+    --sb-text-active: #0f172a;
+    --sb-accent: #0f172a;
+    --sb-accent-hover: #1e293b;
+    --sb-accent-soft: rgba(15,23,42,0.08);
+    --sb-divider: rgba(0,0,0,0.06);
+    --app-surface: #ffffff;
+    --app-border: #e2e8f0;
+    --app-heading: #0f172a;
+    --app-body: #475569;
+    --app-card-bg: #f8fafc;
+    --app-row-border: #e2e8f0;
+    --app-input-bg: #f8fafc;
+    --shadow-sidebar: 0 8px 32px rgba(15,23,42,0.08);
+    --shadow-main: 0 4px 24px rgba(15,23,42,0.06);
+  }
+
+  /* ===================== NIGHT MODE ===================== */
+  body.night {
+    --sb-bg: #0f172a;
+    --sb-bg-hover: #1e293b;
+    --sb-text: #94a3b8;
+    --sb-text-active: #f8fafc;
+    --sb-divider: rgba(255,255,255,0.08);
+    --app-surface: #1e293b;
+    --app-border: #334155;
+    --app-heading: #f1f5f9;
+    --app-body: #94a3b8;
+    --app-card-bg: #1e293b;
+    --app-row-border: #334155;
+    --app-input-bg: #0f172a;
+    --shadow-sidebar: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-main: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  /* Night accent overrides — WCAG AA verified on #0f172a */
+  body.night .theme-p1 {
+    --sb-accent: #475569; --sb-accent-hover: #64748b; --sb-accent-soft: rgba(71,85,105,0.20);
+  }
+  body.night .theme-p3 {
+    --sb-accent: #818cf8; --sb-accent-hover: #6366f1; --sb-accent-soft: rgba(129,140,248,0.12);
+  }
+  body.night .theme-p6 {
+    --sb-accent: #60a5fa; --sb-accent-hover: #3b82f6; --sb-accent-soft: rgba(96,165,250,0.12);
+  }
+
+  body {
+    font-family: var(--sb-font);
+    background: #e8edf5;
+    color: #333;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s, color 0.3s;
+  }
+  body.night { background: #0a0f1e; color: #cbd5e1; }
+
+  /* ===================== STUDIO LAYOUT ===================== */
+  .studio { display: flex; min-height: 100vh; }
+
+  /* Controls Panel */
+  .controls {
+    width: 340px;
+    background: #fff;
+    border-right: 1px solid #e2e8f0;
+    padding: 28px;
+    overflow-y: auto;
+    max-height: 100vh;
+    flex-shrink: 0;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  body.night .controls { background: #111827; border-right-color: #1e293b; }
+
+  .controls h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+    transition: color 0.3s;
+  }
+  body.night .controls h1 { color: #f1f5f9; }
+
+  .controls .subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 20px;
+  }
+
+  .locked-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+  }
+  body.night .locked-badge {
+    background: #1e293b; border-color: #334155; color: #94a3b8;
+  }
+
+  .control-section { margin-bottom: 24px; }
+  .control-section h2 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    transition: color 0.3s;
+  }
+  body.night .control-section h2 { color: #64748b; }
+
+  /* Mode Toggle */
+  .mode-toggle {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    transition: background 0.3s;
+  }
+  body.night .mode-toggle { background: #1e293b; }
+
+  .mode-btn {
+    flex: 1;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sb-font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .mode-btn:hover { color: #334155; }
+  body.night .mode-btn:hover { color: #cbd5e1; }
+  .mode-btn.active {
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  body.night .mode-btn.active {
+    background: #0f172a;
+    color: #f1f5f9;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  /* Accent Cards */
+  .accent-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .accent-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  body.night .accent-card { background: #1e293b; border-color: #334155; }
+  .accent-card:hover {
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .accent-card.active {
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.04);
+  }
+
+  .accent-card .swatch {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    transition: all 0.3s;
+  }
+
+  .accent-card .accent-text { text-align: left; flex: 1; }
+  .accent-card .accent-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #334155;
+    transition: color 0.3s;
+  }
+  body.night .accent-card .accent-name { color: #e2e8f0; }
+  .accent-card .accent-hex {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+    font-family: 'SF Mono', monospace;
+  }
+  .accent-card .accent-vibe {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  /* Export */
+  .export-btn {
+    width: 100%;
+    padding: 12px;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: var(--sb-font);
+  }
+  .export-btn:hover { background: #1e293b; }
+  body.night .export-btn { background: #e2e8f0; color: #0f172a; }
+  body.night .export-btn:hover { background: #cbd5e1; }
+
+  .css-output {
+    background: #0f172a;
+    color: #a7f3d0;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'SF Mono', 'Monaco', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 12px;
+  }
+  body.night .css-output { background: #0a0f1e; border: 1px solid #1e293b; }
+
+  /* ===================== PREVIEW ===================== */
+  .preview {
+    flex: 1;
+    padding: 28px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+
+  .preview-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+
+  /* App Container — floating shape locked */
+  .app-container {
+    display: flex;
+    border-radius: 28px;
+    background: transparent;
+    overflow: visible;
+    min-height: 680px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Sidebar — floating, 24px radius, LOCKED */
+  .sidebar {
+    width: 260px;
+    background: var(--sb-bg);
+    border-radius: var(--sb-radius);
+    margin: 20px 0 20px 20px;
+    padding: 24px 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    box-shadow: var(--shadow-sidebar);
+    border: 1px solid var(--sb-divider);
+    transition: all 0.3s;
+  }
+
+  .sidebar-brand {
+    padding: 0 24px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sidebar-brand .logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--sb-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 17px;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .sidebar-brand .logo-text {
+    color: var(--sb-text-active);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .sidebar-brand .logo-text span { opacity: 0.4; font-weight: 400; }
+
+  .sidebar-section { padding: 0 16px; margin-bottom: 8px; }
+  .sidebar-section-label {
+    padding: 8px 12px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    transition: color 0.3s;
+  }
+  body.night .sidebar-section-label { color: #475569; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--sb-text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover {
+    background: var(--sb-bg-hover);
+    color: var(--sb-text-active);
+  }
+  .nav-item.active {
+    background: var(--sb-accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  body.night .theme-p1 .nav-item.active {
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+  }
+  .nav-item .nav-icon {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+  }
+  .nav-item .nav-badge {
+    margin-left: auto;
+    background: var(--sb-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .nav-item.active .nav-badge { background: rgba(255,255,255,0.3); }
+  .nav-item .nav-dot {
+    margin-left: auto;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--sb-accent);
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--sb-divider);
+    margin: 12px 24px;
+  }
+
+  .sidebar-footer { margin-top: auto; padding: 16px 24px; }
+  .sidebar-footer .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sidebar-footer .user-card:hover { background: var(--sb-bg-hover); }
+  .sidebar-footer .avatar {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--sb-accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .sidebar-footer .user-info .name {
+    font-size: 13px; font-weight: 700;
+    color: var(--sb-text-active);
+  }
+  .sidebar-footer .user-info .role {
+    font-size: 11px; color: var(--sb-text);
+  }
+
+  /* Main Content */
+  .preview-main {
+    flex: 1;
+    background: var(--app-surface);
+    border-radius: 24px;
+    margin: 20px 20px 20px 0;
+    box-shadow: var(--shadow-main);
+    padding: 32px;
+    overflow-y: auto;
+    transition: all 0.3s;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .preview-header h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--app-heading);
+    letter-spacing: -0.5px;
+    transition: color 0.3s;
+  }
+  .preview-header .search-bar {
+    width: 280px;
+    padding: 10px 16px;
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--app-body);
+    background: var(--app-input-bg);
+    font-family: var(--sb-font);
+    transition: all 0.3s;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--app-card-bg);
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.3s;
+  }
+  .stat-card .label {
+    font-size: 12px; color: var(--app-body); margin-bottom: 4px;
+  }
+  .stat-card .value {
+    font-size: 30px; font-weight: 800;
+    color: var(--app-heading);
+    letter-spacing: -1px;
+    transition: color 0.3s;
+  }
+  .stat-card .change { font-size: 12px; margin-top: 4px; }
+  .stat-card .change.up { color: #16a34a; }
+  .stat-card .change.down { color: #dc2626; }
+  body.night .stat-card .change.up { color: #4ade80; }
+  body.night .stat-card .change.down { color: #f87171; }
+
+  .content-card {
+    background: var(--app-card-bg);
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+  .content-card h3 {
+    font-size: 16px; font-weight: 700;
+    color: var(--app-heading);
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+
+  .alumni-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--app-row-border);
+    transition: border-color 0.3s;
+  }
+  .alumni-row:last-child { border-bottom: none; }
+  .alumni-row .avatar {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--sb-accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .alumni-row .info { flex: 1; }
+  .alumni-row .name {
+    font-size: 14px; font-weight: 700;
+    color: var(--app-heading);
+    transition: color 0.3s;
+  }
+  .alumni-row .meta {
+    font-size: 12px; color: var(--app-body);
+  }
+  .status-pill {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .status-pill.connected { background: rgba(22,163,74,0.1); color: #166534; }
+  .status-pill.pending { background: rgba(245,158,11,0.1); color: #92400e; }
+  body.night .status-pill.connected { background: rgba(34,197,94,0.15); color: #4ade80; }
+  body.night .status-pill.pending { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+  /* Accent themes */
+  .theme-p1 { --sb-accent: #0f172a; --sb-accent-hover: #1e293b; --sb-accent-soft: rgba(15,23,42,0.08); }
+  .theme-p3 { --sb-accent: #5e6ad2; --sb-accent-hover: #4c51bf; --sb-accent-soft: rgba(94,106,210,0.10); }
+  .theme-p6 { --sb-accent: #1e3a8a; --sb-accent-hover: #1e40af; --sb-accent-soft: rgba(30,58,138,0.10); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .studio { flex-direction: column; }
+    .controls { width: 100%; max-height: none; border-right: none; border-bottom: 1px solid #e2e8f0; }
+    body.night .controls { border-bottom-color: #1e293b; }
+    .preview { padding: 16px; }
+    .app-container { flex-direction: column; }
+    .sidebar { width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+    .preview-main { margin: 0; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="studio">
+  <!-- ============ CONTROLS ============ -->
+  <div class="controls">
+    <h1>Theme Picker</h1>
+    <p class="subtitle">3 accents · Light + Night · Final template</p>
+    <div class="locked-badge">
+      🔒 Plus Jakarta Sans · Floating 24px · Locked
+    </div>
+
+    <!-- MODE TOGGLE -->
+    <div class="control-section">
+      <h2>Mode</h2>
+      <div class="mode-toggle" id="modeToggle">
+        <button class="mode-btn active" data-mode="light">
+          <span>☀️</span> Light
+        </button>
+        <button class="mode-btn" data-mode="night">
+          <span>🌙</span> Night
+        </button>
+      </div>
+    </div>
+
+    <!-- ACCENT PICKER -->
+    <div class="control-section">
+      <h2>Accent Color</h2>
+      <div class="accent-grid" id="accentGrid"></div>
+    </div>
+
+    <!-- CSS OUTPUT -->
+    <div class="control-section">
+      <h2>CSS Variables</h2>
+      <button class="export-btn" onclick="copyCSS()">Copy CSS</button>
+      <div class="css-output" id="cssOutput"></div>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview">
+    <div class="preview-label" id="previewLabel">Live Preview — Light · Pure Black</div>
+    <div class="app-container" id="appContainer">
+      <aside class="sidebar theme-p1" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="logo-mark">F</div>
+          <div class="logo-text">Forge<span>Circle</span></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Main</div>
+          <div class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</div>
+          <div class="nav-item"><span class="nav-icon">👥</span> Directory</div>
+          <div class="nav-item"><span class="nav-icon">💼</span> Opportunities <span class="nav-badge">3</span></div>
+          <div class="nav-item"><span class="nav-icon">🎓</span> Mentorship <span class="nav-dot"></span></div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Community</div>
+          <div class="nav-item"><span class="nav-icon">📅</span> Events</div>
+          <div class="nav-item"><span class="nav-icon">💬</span> Groups</div>
+          <div class="nav-item"><span class="nav-icon">❤️</span> Contributions</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Account</div>
+          <div class="nav-item"><span class="nav-icon">⚙️</span> Settings</div>
+          <div class="nav-item"><span class="nav-icon">🔔</span> Notifications <span class="nav-badge">5</span></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <div class="avatar">AS</div>
+            <div class="user-info">
+              <div class="name">Ashwin S.</div>
+              <div class="role">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="preview-main">
+        <div class="preview-header">
+          <h2>Dashboard</h2>
+          <input class="search-bar" placeholder="Search alumni, mentors, jobs..." readonly>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="label">Total Alumni</div>
+            <div class="value">1,247</div>
+            <div class="change up">+12% this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Active Mentors</div>
+            <div class="value">47</div>
+            <div class="change up">+8% vs avg</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Open Jobs</div>
+            <div class="value">23</div>
+            <div class="change down">-3% vs avg</div>
+          </div>
+        </div>
+
+        <div class="content-card">
+          <h3>Recent Mentorship Requests</h3>
+          <div class="alumni-row">
+            <div class="avatar">PS</div>
+            <div class="info">
+              <div class="name">Priya Sharma</div>
+              <div class="meta">Batch 2025 · CS Student · Seeking: Backend Engineering</div>
+            </div>
+            <span class="status-pill pending">Pending</span>
+          </div>
+          <div class="alumni-row">
+            <div class="avatar">RK</div>
+            <div class="info">
+              <div class="name">Rahul Kumar</div>
+              <div class="meta">Batch 2018 · Sr Engineer @ Microsoft · Mentor</div>
+            </div>
+            <span class="status-pill connected">Active</span>
+          </div>
+          <div class="alumni-row">
+            <div class="avatar">AN</div>
+            <div class="info">
+              <div class="name">Ananya Nair</div>
+              <div class="meta">Batch 2020 · Data Scientist @ Netflix · Mentor</div>
+            </div>
+            <span class="status-pill connected">Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const accents = [
+    { id:'p1', name:'Pure Black',      hex:'#0f172a', hover:'#1e293b', vibe:'Vercel · editorial' },
+    { id:'p3', name:'Linear Blue',     hex:'#5e6ad2', hover:'#4c51bf', vibe:'Linear · minimal' },
+    { id:'p6', name:'Corporate Navy',  hex:'#1e3a8a', hover:'#1e40af', vibe:'Enterprise · trust' },
+  ];
+
+  const nightAccents = {
+    'p1': { hex:'#475569', hover:'#64748b' },
+    'p3': { hex:'#818cf8', hover:'#6366f1' },
+    'p6': { hex:'#60a5fa', hover:'#3b82f6' },
+  };
+
+  // Build accent cards
+  const accentGrid = document.getElementById('accentGrid');
+  accents.forEach((a, i) => {
+    const card = document.createElement('div');
+    card.className = 'accent-card' + (i === 0 ? ' active' : '');
+    card.dataset.accent = a.id;
+    card.style.borderColor = i === 0 ? a.hex : '';
+    card.innerHTML = `
+      <div class="swatch" style="background:${a.hex};">A</div>
+      <div class="accent-text">
+        <div class="accent-name">${a.name}</div>
+        <div class="accent-hex">${a.hex}</div>
+        <div class="accent-vibe">${a.vibe}</div>
+      </div>
+    `;
+    card.addEventListener('click', () => selectAccent(a.id));
+    accentGrid.appendChild(card);
+  });
+
+  let currentAccent = 'p1';
+  let currentMode = 'light';
+
+  function selectAccent(id) {
+    currentAccent = id;
+    const accent = accents.find(a => a.id === id);
+    document.querySelectorAll('.accent-card').forEach(c => {
+      const a = accents.find(x => x.id === c.dataset.accent);
+      c.classList.toggle('active', c.dataset.accent === id);
+      c.style.borderColor = c.dataset.accent === id ? a.hex : '';
+    });
+    const sidebar = document.getElementById('sidebar');
+    accents.forEach(a => sidebar.classList.remove(`theme-${a.id}`));
+    sidebar.classList.add(`theme-${id}`);
+    updateCSSOutput();
+    updateLabel();
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.body.classList.toggle('night', mode === 'night');
+      updateCSSOutput();
+      updateLabel();
+    });
+  });
+
+  function updateLabel() {
+    const accent = accents.find(a => a.id === currentAccent);
+    document.getElementById('previewLabel').textContent =
+      `Live Preview — ${currentMode === 'night' ? 'Night' : 'Light'} · ${accent.name}`;
+  }
+
+  function updateCSSOutput() {
+    const accent = accents.find(a => a.id === currentAccent);
+    const isNight = currentMode === 'night';
+    const na = nightAccents[currentAccent];
+    const aHex = isNight ? na.hex : accent.hex;
+    const aHover = isNight ? na.hover : accent.hover;
+
+    const vals = isNight ? {
+      sbBg:'#0f172a', sbBgHover:'#1e293b', sbText:'#94a3b8', sbTextActive:'#f8fafc',
+      sbDivider:'rgba(255,255,255,0.08)',
+      appSurface:'#1e293b', appBorder:'#334155', appHeading:'#f1f5f9', appBody:'#94a3b8',
+      appCardBg:'#1e293b', shadow:'0 8px 32px rgba(0,0,0,0.4)',
+    } : {
+      sbBg:'#f8fafc', sbBgHover:'#f1f5f9', sbText:'#64748b', sbTextActive:'#0f172a',
+      sbDivider:'rgba(0,0,0,0.06)',
+      appSurface:'#ffffff', appBorder:'#e2e8f0', appHeading:'#0f172a', appBody:'#475569',
+      appCardBg:'#f8fafc', shadow:'0 8px 32px rgba(15,23,42,0.08)',
+    };
+
+    const css = `:root {
+  /* ${isNight ? 'NIGHT' : 'LIGHT'} MODE · ${accent.name} Accent */
+  /* Vibe: ${accent.vibe} */
+  --sb-bg: ${vals.sbBg};
+  --sb-bg-hover: ${vals.sbBgHover};
+  --sb-text: ${vals.sbText};
+  --sb-text-active: ${vals.sbTextActive};
+  --sb-accent: ${aHex};
+  --sb-accent-hover: ${aHover};
+  --sb-accent-soft: ${aHex}1a;
+  --sb-divider: ${vals.sbDivider};
+  --sb-radius: 24px;
+  --sb-font: 'Plus Jakarta Sans', sans-serif;
+
+  /* App content area */
+  --app-surface: ${vals.appSurface};
+  --app-border: ${vals.appBorder};
+  --app-heading: ${vals.appHeading};
+  --app-body: ${vals.appBody};
+  --app-card-bg: ${vals.appCardBg};
+}
+
+/* Shape: floating (locked) */
+.sidebar {
+  background: var(--sb-bg);
+  border-radius: var(--sb-radius);
+  box-shadow: ${vals.shadow};
+}`;
+
+    document.getElementById('cssOutput').textContent = css;
+  }
+
+  function copyCSS() {
+    navigator.clipboard.writeText(document.getElementById('cssOutput').textContent).then(() => {
+      const btn = document.querySelector('.export-btn');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      btn.style.background = '#0d9488';
+      setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2000);
+    });
+  }
+
+  updateCSSOutput();
+  updateLabel();
+</script>
+
+</body>
+</html>

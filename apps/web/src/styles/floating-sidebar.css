@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Floating Sidebar Overrides — V3 Template
+   Loaded AFTER authV2.css to override the flat sidebar with floating design.
+
+   What this does:
+   - Adds 20px margin around sidebar (detached from edges)
+   - Sets 24px border-radius (floating shape, locked)
+   - Adds floating shadow
+   - Changes sidebar bg to use --fc-sidebar (which = --sb-bg = light pearl or night navy)
+   - Active nav item uses --fc-primary (which = --sb-accent = user-selected accent)
+   - All text colors use --sb-* variables for light/night mode support
+
+   Locked: 24px radius, 20px margin, floating shape
+   ========================================================================== */
+
+/* ─── Main sidebar container: floating ─── */
+.app-v2-sidebar {
+  background: var(--fc-sidebar) !important;
+  border-radius: var(--fc-radius-sidebar) !important;
+  margin: 20px 0 20px 20px !important;
+  box-shadow: var(--fc-shadow-sidebar) !important;
+  border: 1px solid var(--sb-divider) !important;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* Collapsed state — still floating but narrower */
+.app-v2-sidebar.collapsed {
+  margin: 20px 0 20px 20px !important;
+  border-radius: var(--fc-radius-sidebar) !important;
+}
+
+/* ─── Sidebar header ─── */
+.app-v2-sidebar-header {
+  border-bottom: 1px solid var(--sb-divider) !important;
+}
+
+.app-v2-sidebar-logo {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+  border-radius: var(--fc-radius-avatar) !important;
+  transition: background 0.3s ease !important;
+}
+
+.app-v2-sidebar-name {
+  color: var(--sb-text-active) !important;
+  transition: color 0.3s ease !important;
+}
+
+.app-v2-sidebar-tagline {
+  color: var(--sb-text) !important;
+  transition: color 0.3s ease !important;
+}
+
+/* ─── Collapse button ─── */
+.app-v2-collapse-btn {
+  background: var(--sb-bg-hover) !important;
+  color: var(--sb-text) !important;
+  border-radius: var(--fc-radius-small) !important;
+  transition: all 0.2s ease !important;
+}
+.app-v2-collapse-btn:hover {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+}
+
+/* ─── Navigation items ─── */
+.app-v2-nav-group-label {
+  color: var(--sb-text-active) !important;
+  transition: color 0.3s ease !important;
+}
+
+.app-v2-nav-group-header {
+  border-radius: var(--fc-radius-inner) !important;
+  transition: background 0.15s ease !important;
+}
+.app-v2-nav-group-header:hover {
+  background: var(--sb-bg-hover) !important;
+}
+.app-v2-nav-group-header.active {
+  background: var(--sb-bg-hover) !important;
+}
+
+.app-v2-nav-group-count {
+  background: var(--sb-bg-hover) !important;
+  color: var(--sb-text) !important;
+  transition: all 0.3s ease !important;
+}
+
+/* ─── Direct link (single-item group) ─── */
+.app-v2-nav-direct-link {
+  color: var(--sb-text) !important;
+  border-radius: var(--fc-radius-inner) !important;
+  transition: all 0.15s ease !important;
+}
+.app-v2-nav-direct-link:hover {
+  background: var(--sb-bg-hover) !important;
+  color: var(--sb-text-active) !important;
+}
+.app-v2-nav-direct-link.active {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+}
+
+/* ─── Nav items (multi-item groups) ─── */
+.app-v2-nav-item {
+  color: var(--sb-text) !important;
+  border-radius: var(--fc-radius-inner) !important;
+  transition: all 0.15s ease !important;
+}
+.app-v2-nav-item:hover {
+  background: var(--sb-bg-hover) !important;
+  color: var(--sb-text-active) !important;
+}
+.app-v2-nav-item.active {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+}
+
+/* Night mode: Pure Black active item gets subtle inner border for visibility */
+body.night.theme-accent-p1 .app-v2-nav-item.active,
+body.night.theme-accent-p1 .app-v2-nav-direct-link.active {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ─── Nav item icons ─── */
+.app-v2-nav-item-icon {
+  color: inherit !important;
+}
+
+/* ─── Section divider ─── */
+.app-v2-nav-section-divider {
+  border-top: 1px solid var(--sb-divider) !important;
+}
+.app-v2-nav-section-divider-label {
+  color: var(--sb-text) !important;
+  opacity: 0.6 !important;
+}
+
+/* ─── Role card ─── */
+.app-v2-role-card {
+  background: var(--sb-bg-hover) !important;
+  border: 1px solid var(--sb-divider) !important;
+  border-radius: var(--fc-radius-inner) !important;
+  transition: all 0.3s ease !important;
+}
+.app-v2-role-card-label {
+  color: var(--sb-text) !important;
+}
+.app-v2-role-card-value {
+  color: var(--sb-text-active) !important;
+}
+
+/* Super admin role card */
+.app-v2-role-card.super-admin-role-card {
+  border-color: var(--fc-primary) !important;
+}
+
+/* ─── Super admin mode sidebar ─── */
+.app-v2-sidebar.super-admin-mode {
+  /* No longer purple — uses the same accent as everything else */
+  border-color: var(--fc-primary) !important;
+}
+
+/* ─── Collapsed sidebar nav ─── */
+.app-v2-collapsed-nav {
+  background: transparent !important;
+}
+
+.app-v2-collapsed-icon-btn {
+  background: var(--sb-bg-hover) !important;
+  color: var(--sb-text) !important;
+  border-radius: var(--fc-radius-inner) !important;
+  transition: all 0.15s ease !important;
+}
+.app-v2-collapsed-icon-btn:hover {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+}
+.app-v2-collapsed-icon-btn.active {
+  background: var(--fc-primary) !important;
+  color: var(--fc-text-on-primary) !important;
+}
+
+.app-v2-collapsed-tooltip {
+  background: var(--fc-surface) !important;
+  color: var(--fc-text-heading) !important;
+  border: 1px solid var(--fc-border) !important;
+  box-shadow: var(--fc-shadow-elevated) !important;
+}
+
+.app-v2-collapsed-flyout {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-border) !important;
+  box-shadow: var(--fc-shadow-elevated) !important;
+}
+
+.app-v2-collapsed-flyout-item {
+  color: var(--fc-text-body) !important;
+  border-radius: var(--fc-radius-small) !important;
+}
+.app-v2-collapsed-flyout-item:hover {
+  background: var(--fc-surface-soft) !important;
+  color: var(--fc-text-heading) !important;
+}
+
+/* ─── Mobile nav overlay ─── */
+#mobile-nav .absolute.left-0.top-0.h-full {
+  background: var(--fc-sidebar) !important;
+  border-radius: 0 !important;
+}
+
+/* ─── Content wrapper: adjust for floating sidebar margin ─── */
+.app-v2-content-wrapper {
+  margin-right: 20px !important;
+}
+
+/* ─── Main content area: floating with radius ─── */
+.app-v2-main {
+  background: var(--fc-surface) !important;
+  border-radius: var(--fc-radius-sidebar) !important;
+  margin: 20px 20px 20px 0 !important;
+  box-shadow: var(--fc-shadow-container) !important;
+  padding: 28px !important;
+  transition: background 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* When sidebar is collapsed, reduce its width but keep floating */
+.app-v2-sidebar.collapsed {
+  width: 72px !important;
+}
+
+/* ─── Scrollbar styling for sidebar ─── */
+.app-v2-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.app-v2-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-v2-sidebar::-webkit-scrollbar-thumb {
+  background: var(--sb-divider);
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   NIGHT MODE — Tailwind Utility Overrides
+   In night mode, common light-mode Tailwind classes (bg-white, text-gray-*)
+   would render wrong (white bg, dark text on dark bg). These overrides
+   remap them to our --fc-* variables so ALL components support night mode
+   without needing to edit each file individually.
+
+   This is a blanket fix for the 165+ files using Tailwind gray classes.
+   ========================================================================== */
+
+body.night {
+  /* Backgrounds */
+  --tw-bg-white: var(--fc-surface);
+}
+body.night .bg-white {
+  background-color: var(--fc-surface) !important;
+}
+body.night .bg-gray-50 {
+  background-color: var(--fc-surface-soft) !important;
+}
+body.night .bg-gray-100 {
+  background-color: var(--fc-surface-soft) !important;
+}
+body.night .hover\:bg-gray-50:hover {
+  background-color: var(--fc-surface-soft) !important;
+}
+body.night .hover\:bg-gray-100:hover {
+  background-color: var(--fc-surface-soft) !important;
+}
+
+/* Text colors */
+body.night .text-gray-900 {
+  color: var(--fc-text-heading) !important;
+}
+body.night .text-gray-800 {
+  color: var(--fc-text-heading) !important;
+}
+body.night .text-gray-700 {
+  color: var(--fc-text-body) !important;
+}
+body.night .text-gray-600 {
+  color: var(--fc-text-muted) !important;
+}
+body.night .text-gray-500 {
+  color: var(--fc-text-muted) !important;
+}
+body.night .text-gray-400 {
+  color: var(--fc-text-light) !important;
+}
+body.night .text-slate-900 {
+  color: var(--fc-text-heading) !important;
+}
+body.night .text-slate-700 {
+  color: var(--fc-text-body) !important;
+}
+body.night .text-slate-500 {
+  color: var(--fc-text-muted) !important;
+}
+
+/* Borders */
+body.night .border-gray-100 {
+  border-color: var(--fc-border) !important;
+}
+body.night .border-gray-200 {
+  border-color: var(--fc-border) !important;
+}
+body.night .border-gray-300 {
+  border-color: var(--fc-border-strong) !important;
+}
+body.night .border-slate-200 {
+  border-color: var(--fc-border) !important;
+}
+
+/* Divide (border between rows) */
+body.night .divide-gray-100 > * + * {
+  border-color: var(--fc-border) !important;
+}
+body.night .divide-gray-200 > * + * {
+  border-color: var(--fc-border) !important;
+}
+
+/* Ring */
+body.night .ring-gray-200 {
+  --tw-ring-color: var(--fc-border) !important;
+}
+
+/* Placeholder text */
+body.night input::placeholder,
+body.night textarea::placeholder {
+  color: var(--fc-text-light) !important;
+}
+
+/* Body background */
+body.night {
+  background-color: var(--fc-bg) !important;
+  color: var(--fc-text-body) !important;
+}
