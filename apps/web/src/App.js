@@ -20,164 +20,165 @@ import { getRoleHomePath } from './utils/roles';
 // Founder QA Cockpit (internal tool, super_admin only)
 import RoleplayBanner from './components/Founder/RoleplayBanner';
 
-// Common Components
+// Common Components (static — needed on every render)
 
 // Home Page
-import LandingPage from './components/Landing/LandingPage';
+const LandingPage = lazy(() => import('./components/Landing/LandingPage'));
 
 // Notifications Component - Use NotificationsPage (canonical) instead of legacy Notifications.js
-import NotificationsPage from './components/Notifications/NotificationsPage';
+const NotificationsPage = lazy(() => import('./components/Notifications/NotificationsPage'));
 import { NotificationProvider } from './components/common/NotificationCenter';
 import FeedbackWidget from './components/common/FeedbackWidget';
 import SupportWidget from './components/support/SupportWidget';
 import BlockedUserBanner from './components/common/BlockedUserBanner';
 
-// Layout Components
+// Layout Components (static — shell rendered on every authenticated page)
 import Navigation from './components/Layout/Navigation';
 import Header from './components/Layout/Header';
 import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
-import CreateEvent from './components/Events/CreateEvent';
-import EventFeedbackReport from './components/Admin/EventFeedbackReport';
-import MyRegistrationsList from './components/Events/MyRegistrationsList';
+const CreateEvent = lazy(() => import('./components/Events/CreateEvent'));
+const EventFeedbackReport = lazy(() => import('./components/Admin/EventFeedbackReport'));
+const MyRegistrationsList = lazy(() => import('./components/Events/MyRegistrationsList'));
 
 import AuthListener from './components/Auth/AuthListener';
-import Login from './components/Auth/Login';
-import EnhancedRegister from './components/Auth/EnhancedRegister';
-import Profile from './components/Auth/Profile';
-import ForgotPassword from './components/Auth/ForgotPassword';
-import UpdatePassword from './components/Auth/UpdatePassword';
-import AuthCallback from './components/Auth/AuthCallback';
+const Login = lazy(() => import('./components/Auth/Login'));
+const EnhancedRegister = lazy(() => import('./components/Auth/EnhancedRegister'));
+const Profile = lazy(() => import('./components/Auth/Profile'));
+const ForgotPassword = lazy(() => import('./components/Auth/ForgotPassword'));
+const UpdatePassword = lazy(() => import('./components/Auth/UpdatePassword'));
+const AuthCallback = lazy(() => import('./components/Auth/AuthCallback'));
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import EmployerRestrictedRoute from './components/Auth/EmployerRestrictedRoute';
-import AccessDenied from './components/Auth/AccessDenied';
-import RejectionPage from './components/Auth/RejectionPage';
-import PendingApprovalPage from './components/Auth/PendingApprovalPage';
-import ApprovalPendingScreen from './components/Auth/ApprovalPendingScreen';
-import OnboardingWizard from './components/Onboarding/OnboardingWizard';
-import VerifyEmailPage from './components/Auth/VerifyEmailPage';
+const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
+const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));
+const PendingApprovalPage = lazy(() => import('./components/Auth/PendingApprovalPage'));
+const ApprovalPendingScreen = lazy(() => import('./components/Auth/ApprovalPendingScreen'));
+const OnboardingWizard = lazy(() => import('./components/Onboarding/OnboardingWizard'));
+const VerifyEmailPage = lazy(() => import('./components/Auth/VerifyEmailPage'));
 
 // Dashboard Components
-import AlumniDashboard from './components/Dashboard/AlumniDashboard';
-import AdminDashboard from './components/Dashboard/AdminDashboard';
-import PlacementDashboard from './components/Dashboard/PlacementDashboard';
-import EmployerDashboard from './components/Dashboard/EmployerDashboard';
+const AlumniDashboard = lazy(() => import('./components/Dashboard/AlumniDashboard'));
+const AdminDashboard = lazy(() => import('./components/Dashboard/AdminDashboard'));
+const PlacementDashboard = lazy(() => import('./components/Dashboard/PlacementDashboard'));
+const EmployerDashboard = lazy(() => import('./components/Dashboard/EmployerDashboard'));
 // Route to role-specific dashboards
 
 
 // Feature Components
-import DirectoryPage from './components/Directory/DirectoryPage';
-import ProfileCompletion from './components/Auth/ProfileCompletion';
-import AlumniProfile from './components/Directory/AlumniProfile';
-import EventsPage from './pages/EventsPage';
-import EmployerHostedEvents from './components/Events/EmployerHostedEvents';
-import GroupsPage from './pages/GroupsPage';
-import GroupManage from './pages/GroupManage';
+const DirectoryPage = lazy(() => import('./components/Directory/DirectoryPage'));
+const ProfileCompletion = lazy(() => import('./components/Auth/ProfileCompletion'));
+const AlumniProfile = lazy(() => import('./components/Directory/AlumniProfile'));
+const EventsPage = lazy(() => import('./pages/EventsPage'));
+const EmployerHostedEvents = lazy(() => import('./components/Events/EmployerHostedEvents'));
+const GroupsPage = lazy(() => import('./pages/GroupsPage'));
+const GroupManage = lazy(() => import('./pages/GroupManage'));
 import RequireGroupAdmin from './routes/RequireGroupAdmin';
-import JobListingsPage from './components/Jobs/JobListingsPage';
-import JobDetails from './components/Jobs/JobDetails';
-import UserProfilePage from './pages/UserProfilePage';
-import PublicCompanyProfile from './components/Companies/PublicCompanyProfile';
-import CSVImportExport from './components/Admin/CSVImportExport';
-import EditCompanyProfile from './components/Companies/EditCompanyProfile';
-import EmployerCompanyProfile from './components/Companies/EmployerCompanyProfile';
-import PostJob from './components/Jobs/PostJob';
-import PostJobSelection from './components/Jobs/PostJobSelection';
-import PostJobWithLink from './components/Jobs/PostJobWithLink';
-import JobAlerts from './components/Jobs/JobAlerts';
-import Messages from './components/Messages/Messages';
+const JobListingsPage = lazy(() => import('./components/Jobs/JobListingsPage'));
+const JobDetails = lazy(() => import('./components/Jobs/JobDetails'));
+const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
+const PublicCompanyProfile = lazy(() => import('./components/Companies/PublicCompanyProfile'));
+const CSVImportExport = lazy(() => import('./components/Admin/CSVImportExport'));
+const EditCompanyProfile = lazy(() => import('./components/Companies/EditCompanyProfile'));
+const EmployerCompanyProfile = lazy(() => import('./components/Companies/EmployerCompanyProfile'));
+const PostJob = lazy(() => import('./components/Jobs/PostJob'));
+const PostJobSelection = lazy(() => import('./components/Jobs/PostJobSelection'));
+const PostJobWithLink = lazy(() => import('./components/Jobs/PostJobWithLink'));
+const JobAlerts = lazy(() => import('./components/Jobs/JobAlerts'));
+const Messages = lazy(() => import('./components/Messages/Messages'));
 // REMOVED: JobApplication - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 // REMOVED: ApplicationTracking - was routed as employer-only but component redirected employers away; consolidated to /jobs/applicants (CandidatePipeline)
-import EditJob from './components/Jobs/EditJob';
-import MyJobPostings from './components/Jobs/MyJobPostings';
+const EditJob = lazy(() => import('./components/Jobs/EditJob'));
+const MyJobPostings = lazy(() => import('./components/Jobs/MyJobPostings'));
 // New mentorship module components
-import MentorshipLayout from './components/Mentorship/MentorshipLayout';
-import MentorProfile from './components/Mentorship/MentorProfile';
-import Analytics from './components/Admin/Analytics';
+const MentorshipLayout = lazy(() => import('./components/Mentorship/MentorshipLayout'));
+const MentorProfile = lazy(() => import('./components/Mentorship/MentorProfile'));
+const Analytics = lazy(() => import('./components/Admin/Analytics'));
 import AdminGate from './components/Admin/AdminGate';
-import AdminNarrativeCard from './components/Admin/AdminNarrativeCard';
+const AdminNarrativeCard = lazy(() => import('./components/Admin/AdminNarrativeCard'));
 
-import AdminSettings from './components/Admin/AdminSettings';
-import AdminUsersPage from './components/Admin/users/AdminUsersPage';
-import SuperAdminPanel from './components/Admin/SuperAdminPanel';
-import FeatureCoverageConsole from './components/Admin/FeatureCoverageConsole';
-import PackageManagementConsole from './components/Admin/PackageManagementConsole';
-import PackageBuilder from './components/Admin/PackageBuilder';
+const AdminSettings = lazy(() => import('./components/Admin/AdminSettings'));
+const AdminUsersPage = lazy(() => import('./components/Admin/users/AdminUsersPage'));
+const SuperAdminPanel = lazy(() => import('./components/Admin/SuperAdminPanel'));
+const FeatureCoverageConsole = lazy(() => import('./components/Admin/FeatureCoverageConsole'));
+const PackageManagementConsole = lazy(() => import('./components/Admin/PackageManagementConsole'));
+const PackageBuilder = lazy(() => import('./components/Admin/PackageBuilder'));
 import PreviewWrapper from './components/Admin/PreviewWrapper';
-import FeedbackReport from './components/Admin/FeedbackReport';
-import ActivityLogs from './components/Admin/ActivityLogs';
-import EventModerationPanel from './components/Events/EventModerationPanel';
-import JobApplicationStatus from './components/Jobs/JobApplicationStatus';
-import ManageJobApplications from './components/Jobs/ManageJobApplications';
-import CandidatePipeline from './components/Jobs/CandidatePipeline';
-import JobPortalErrorBoundary from './components/Jobs/JobPortalErrorBoundary';
-import AdminMentorApprovals from './components/Mentorship/AdminMentorApprovals.js';
-import DataVerificationDashboard from './components/Admin/DataVerificationDashboard.jsx';
-import DataTools from './components/Admin/DataTools.jsx';
-import AdminGroupsPage from './pages/AdminGroupsPage';
-import PaymentVerificationQueue from './components/Admin/PaymentVerificationQueue.jsx';
-import CampaignReviewQueue from './components/Admin/CampaignReviewQueue.jsx';
-import EmailTemplateManager from './components/Admin/email/EmailTemplateManager';
-import EmailTemplateEditor from './components/Admin/email/EmailTemplateEditor';
-import { AdminSupportQueue, AdminSupportTicketDetail } from './components/Admin/support';
-import TermsOfService from './pages/TermsOfService';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import PrivacyCenter from './pages/PrivacyCenter';
-import AboutPage from './pages/AboutPage';
-import Security from './pages/Profile/Security';
-import ResumeProfileSettings from './pages/Profile/ResumeProfileSettings';
-import HelpCenter from './pages/HelpCenter';
-import MentorshipInfo from './pages/MentorshipInfo';
+const FeedbackReport = lazy(() => import('./components/Admin/FeedbackReport'));
+const ActivityLogs = lazy(() => import('./components/Admin/ActivityLogs'));
+const EventModerationPanel = lazy(() => import('./components/Events/EventModerationPanel'));
+const JobApplicationStatus = lazy(() => import('./components/Jobs/JobApplicationStatus'));
+const ManageJobApplications = lazy(() => import('./components/Jobs/ManageJobApplications'));
+const CandidatePipeline = lazy(() => import('./components/Jobs/CandidatePipeline'));
+const JobPortalErrorBoundary = lazy(() => import('./components/Jobs/JobPortalErrorBoundary'));
+const AdminMentorApprovals = lazy(() => import('./components/Mentorship/AdminMentorApprovals.js'));
+const DataVerificationDashboard = lazy(() => import('./components/Admin/DataVerificationDashboard.jsx'));
+const DataTools = lazy(() => import('./components/Admin/DataTools.jsx'));
+const AdminGroupsPage = lazy(() => import('./pages/AdminGroupsPage'));
+const PaymentVerificationQueue = lazy(() => import('./components/Admin/PaymentVerificationQueue.jsx'));
+const CampaignReviewQueue = lazy(() => import('./components/Admin/CampaignReviewQueue.jsx'));
+const EmailTemplateManager = lazy(() => import('./components/Admin/email/EmailTemplateManager'));
+const EmailTemplateEditor = lazy(() => import('./components/Admin/email/EmailTemplateEditor'));
+const AdminSupportQueue = lazy(() => import('./components/Admin/support').then(m => ({ default: m.AdminSupportQueue })));
+const AdminSupportTicketDetail = lazy(() => import('./components/Admin/support').then(m => ({ default: m.AdminSupportTicketDetail })));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const PrivacyCenter = lazy(() => import('./pages/PrivacyCenter'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const Security = lazy(() => import('./pages/Profile/Security'));
+const ResumeProfileSettings = lazy(() => import('./pages/Profile/ResumeProfileSettings'));
+const HelpCenter = lazy(() => import('./pages/HelpCenter'));
+const MentorshipInfo = lazy(() => import('./pages/MentorshipInfo'));
 
 import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
-import ContactUs from './pages/ContactUs';
-import NotificationSettings from './pages/Settings/NotificationSettings';
+const ContactUs = lazy(() => import('./pages/ContactUs'));
+const NotificationSettings = lazy(() => import('./pages/Settings/NotificationSettings'));
 
 // FADOS V4: New feature pages
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { FeatureUnavailable, FeatureGate } from './components/shared';
-import NewsPage from './pages/NewsPage';
-import NewsDetailPage from './pages/NewsDetailPage';
-import AdminNewsPage from './pages/AdminNewsPage';
-import AdminMessagingPage from './pages/AdminMessagingPage';
-import AdminWorklistPage from './pages/AdminWorklistPage';
-import AdminNotificationAnalytics from './components/Admin/AdminNotificationAnalytics';
-import AdminBreachWorkflow from './components/Admin/AdminBreachWorkflow';
-import OutcomeEvidenceCenterPage from './components/Admin/OutcomeEvidenceCenterPage';
-import InviteUsersPage from './components/Admin/InviteUsersPageNew';
-import AcceptInvitePage from './components/Auth/AcceptInvitePageNew';
-import PricingPage from './pages/PricingPage';
-import PlanUpgradePage from './pages/PlanUpgradePage';
+const NewsPage = lazy(() => import('./pages/NewsPage'));
+const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
+const AdminNewsPage = lazy(() => import('./pages/AdminNewsPage'));
+const AdminMessagingPage = lazy(() => import('./pages/AdminMessagingPage'));
+const AdminWorklistPage = lazy(() => import('./pages/AdminWorklistPage'));
+const AdminNotificationAnalytics = lazy(() => import('./components/Admin/AdminNotificationAnalytics'));
+const AdminBreachWorkflow = lazy(() => import('./components/Admin/AdminBreachWorkflow'));
+const OutcomeEvidenceCenterPage = lazy(() => import('./components/Admin/OutcomeEvidenceCenterPage'));
+const InviteUsersPage = lazy(() => import('./components/Admin/InviteUsersPageNew'));
+const AcceptInvitePage = lazy(() => import('./components/Auth/AcceptInvitePageNew'));
+const PricingPage = lazy(() => import('./pages/PricingPage'));
+const PlanUpgradePage = lazy(() => import('./pages/PlanUpgradePage'));
 
 // P0B: Alumni Giving Hub pages
-import AlumniGivingPage from './pages/AlumniGivingPage';
-import AlumniGivingItemDetailPage from './pages/AlumniGivingItemDetailPage';
-import MyContributionsPage from './pages/MyContributionsPage';
-import AdminAlumniGivingPage from './pages/AdminAlumniGivingPage';
-import RecurringSchedulesPage from './pages/RecurringSchedulesPage';
-import GivingLeaderboardPage from './pages/GivingLeaderboardPage';
+const AlumniGivingPage = lazy(() => import('./pages/AlumniGivingPage'));
+const AlumniGivingItemDetailPage = lazy(() => import('./pages/AlumniGivingItemDetailPage'));
+const MyContributionsPage = lazy(() => import('./pages/MyContributionsPage'));
+const AdminAlumniGivingPage = lazy(() => import('./pages/AdminAlumniGivingPage'));
+const RecurringSchedulesPage = lazy(() => import('./pages/RecurringSchedulesPage'));
+const GivingLeaderboardPage = lazy(() => import('./pages/GivingLeaderboardPage'));
 
 // Phase 1: Placement Lite admin UI
-import AdminCompaniesPage from './components/Admin/placement/AdminCompaniesPage';
-import AdminCompanyDetailPage from './components/Admin/placement/AdminCompanyDetailPage';
-import AdminCompanyEditPage from './components/Admin/placement/AdminCompanyEditPage';
-import AdminCompanyCreatePage from './components/Admin/placement/AdminCompanyCreatePage';
-import AdminPlacementDrivesPage from './components/Admin/placement/AdminPlacementDrivesPage';
-import AdminPlacementDriveCreatePage from './components/Admin/placement/AdminPlacementDriveCreatePage';
-import AdminPlacementDriveDetailPage from './components/Admin/placement/AdminPlacementDriveDetailPage';
-import AdminPlacementDriveEditPage from './components/Admin/placement/AdminPlacementDriveEditPage';
-import AdminPlacementDriveCreateJobPage from './components/Admin/placement/AdminPlacementDriveCreateJobPage';
-import AdminPlacementDriveLinkJobsPage from './components/Admin/placement/AdminPlacementDriveLinkJobsPage';
+const AdminCompaniesPage = lazy(() => import('./components/Admin/placement/AdminCompaniesPage'));
+const AdminCompanyDetailPage = lazy(() => import('./components/Admin/placement/AdminCompanyDetailPage'));
+const AdminCompanyEditPage = lazy(() => import('./components/Admin/placement/AdminCompanyEditPage'));
+const AdminCompanyCreatePage = lazy(() => import('./components/Admin/placement/AdminCompanyCreatePage'));
+const AdminPlacementDrivesPage = lazy(() => import('./components/Admin/placement/AdminPlacementDrivesPage'));
+const AdminPlacementDriveCreatePage = lazy(() => import('./components/Admin/placement/AdminPlacementDriveCreatePage'));
+const AdminPlacementDriveDetailPage = lazy(() => import('./components/Admin/placement/AdminPlacementDriveDetailPage'));
+const AdminPlacementDriveEditPage = lazy(() => import('./components/Admin/placement/AdminPlacementDriveEditPage'));
+const AdminPlacementDriveCreateJobPage = lazy(() => import('./components/Admin/placement/AdminPlacementDriveCreateJobPage'));
+const AdminPlacementDriveLinkJobsPage = lazy(() => import('./components/Admin/placement/AdminPlacementDriveLinkJobsPage'));
 // FC-UI-05: Sub-page components now embedded as tab panels in AdminPlacementDriveDetailPage
 // import AdminDriveEligibilityPage from './components/Admin/placement/AdminDriveEligibilityPage';
 // import AdminDriveApplicantsPage from './components/Admin/placement/AdminDriveApplicantsPage';
 // import AdminDriveInterviewsPage from './components/Admin/placement/AdminDriveInterviewsPage';
 // import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
 // import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
-import AdminReferralImpactPage from './components/Admin/placement/AdminReferralImpactPage';
-import StudentPlacementProfileSection from './components/Placement/StudentPlacementProfileSection';
-import StudentPlacementStatusSection from './components/Placement/StudentPlacementStatusSection';
-import StudentPlacementDrivesSection from './components/Placement/StudentPlacementDrivesSection';
-import StudentPlacementDriveDetail from './components/Placement/StudentPlacementDriveDetail';
+const AdminReferralImpactPage = lazy(() => import('./components/Admin/placement/AdminReferralImpactPage'));
+const StudentPlacementProfileSection = lazy(() => import('./components/Placement/StudentPlacementProfileSection'));
+const StudentPlacementStatusSection = lazy(() => import('./components/Placement/StudentPlacementStatusSection'));
+const StudentPlacementDrivesSection = lazy(() => import('./components/Placement/StudentPlacementDrivesSection'));
+const StudentPlacementDriveDetail = lazy(() => import('./components/Placement/StudentPlacementDriveDetail'));
 
 // Lazy-loaded founder cockpit keeps its CSS scoped to the /founder-cockpit route.
 const FounderCockpit = lazy(() => import('./components/Founder/FounderCockpit'));
@@ -265,6 +266,19 @@ function AdminCatchAll() {
   return <Navigate to="/dashboard" replace />;
 }
 
+// Suspense fallback for lazy-loaded route pages
+const PageSuspense = ({ children }) => (
+  <Suspense
+    fallback={
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="spinner spinner-lg" aria-hidden="true" />
+      </div>
+    }
+  >
+    {children}
+  </Suspense>
+);
+
 function AppContent() {
   const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
   const isEnabled = useFeatureFlagChecker();
@@ -342,10 +356,12 @@ function AppContent() {
   // Special handling for rejection page - no navigation, header or main app
   if (user && isRejected) {
     return (
+      <PageSuspense>
       <Routes>
         <Route path="*" element={<Navigate to="/rejection" />} />
         <Route path="/rejection" element={<RejectionPage />} />
       </Routes>
+      </PageSuspense>
     );
   }
 
@@ -388,6 +404,7 @@ function AppContent() {
               Your account is currently in read-only mode. You can view your past activity but cannot perform new actions. Contact your administrator for more information.
             </div>
           )}
+          <PageSuspense>
           <Routes>
             <Route path="/" element={<Navigate to={roleHomePath} replace />} />
             <Route path="/approval-pending" element={<ApprovalPendingScreen />} />
@@ -723,10 +740,12 @@ function AppContent() {
             <Route path="/access-denied" element={<AccessDenied />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
+          </PageSuspense>
         </main>
       </div>
     </div>
   ) : (
+    <PageSuspense>
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/home" element={<LandingPage />} />
@@ -755,6 +774,7 @@ function AppContent() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
+    </PageSuspense>
   );
 }
 
