@@ -134,6 +134,24 @@ WITH checks AS (
       WHERE p.schemaname = 'public'
         AND p.tablename = t.tablename
     )
+
+  UNION ALL
+
+  -- 8. for_all_missing_using: FOR ALL policies with WITH CHECK but no USING
+  --    This is a privilege escalation: no USING = unrestricted SELECT/DELETE
+  --    for any role that the policy applies to. Excludes service_role-only
+  --    policies (service_role is trusted server-side).
+  --    Root cause: P16 migration created 7 policies with this pattern.
+  SELECT
+    'for_all_missing_using' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND cmd = 'ALL'
+    AND (qual IS NULL OR qual = '')
+    AND with_check IS NOT NULL AND with_check != ''
+    AND NOT roles::text[] @> ARRAY['service_role']::text[]
 )
 SELECT
   check_name,

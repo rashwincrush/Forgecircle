@@ -137,7 +137,7 @@ Instead, use the source-of-truth verification script:
 - **CI Job:** `db-health-check` in `.github/workflows/ci.yml` (runs on main pushes)
 - **Manual:** Run via `execute_sql` MCP tool with the script contents, or via psql
 
-The script checks 7 invariants directly against `pg_catalog` / `information_schema`:
+The script checks 8 invariants directly against `pg_catalog` / `information_schema`:
 
 | Check | Expected | Source |
 |-------|----------|--------|
@@ -148,8 +148,25 @@ The script checks 7 invariants directly against `pg_catalog` / `information_sche
 | `duplicate_index` | 0 | `pg_index` GROUP BY |
 | `anon_security_definer` | 0 | `has_function_privilege('anon', ...)` |
 | `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
+| `for_all_missing_using` | 0 | `pg_policies` WHERE cmd='ALL' and qual IS NULL |
 
 **Rule:** Always verify fixes against this script, not `get_advisors()`. The advisor is useful for discovery but not for verification.
+
+### RLS Policy Pattern: FOR ALL Missing USING (P16 Incident RCA)
+
+**Root cause:** Batch-creating 22 RLS policies in one migration led to 7 `FOR ALL` policies being created with `WITH CHECK` but no `USING` clause. In Postgres, a `FOR ALL` policy with no `USING` means:
+- SELECT: all rows visible (unrestricted)
+- DELETE: all rows deletable (unrestricted)
+- INSERT: protected by WITH CHECK (correct)
+- UPDATE: old row unrestricted, new row checked by WITH CHECK (partially correct)
+
+**Impact:** Any authenticated user could SELECT and DELETE from admin-only tables (admin_actions, admin_analytics_audit_log, admin_impersonation_sessions, content_moderation, email_suppression, event_groups, resources).
+
+**Fix:** Drop and recreate each affected policy with matching `USING` and `WITH CHECK` expressions.
+
+**Prevention:** The `for_all_missing_using` check in `db_health_check.sql` now catches this pattern. Run the verification script after every migration that creates or modifies RLS policies.
+
+**Pattern lesson:** Broad batch fixes (22 tables at once) are efficient but prone to copy-paste gaps. When creating `FOR ALL` policies, always specify BOTH `USING` and `WITH CHECK` — even if they're identical expressions.
 
 ### Local Verification Commands
 ```bash
