@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 import { canCreateGroup, canJoinGroup, getGroupStatus, isEmployer } from '../../utils/acl';
 import { Users, Search, Calendar, AlertCircle, RefreshCw, Lock, CheckCircle, GraduationCap } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import logger from '../../utils/logger';
@@ -423,7 +424,7 @@ const GroupsList = () => {
 
     if (isBlocked) {
       // UX-only guard; backend RLS already enforces
-      try { (await import('react-hot-toast')).default.error('Your account is restricted and cannot perform this action'); } catch (e) { void e; }
+      try { toast.error('Your account is restricted and cannot perform this action'); } catch (e) { void e; }
       return;
     }
 

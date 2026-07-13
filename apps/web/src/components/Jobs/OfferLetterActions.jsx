@@ -36,18 +36,11 @@ const OfferLetterActions = ({ applicationId, offerId, offerStatus, onRespond, di
 
       let data, error;
       if (offerId) {
-        // eslint-disable-next-line no-console
-        console.log('[RPC CALL]', 'respond_to_placement_offer', { p_offer_id: offerId, p_response: response });
         ({ data, error } = await respondToPlacementOffer(offerId, response));
       } else {
         const rpcPayload = { p_offer_id: applicationId, p_response: response };
-        // eslint-disable-next-line no-console
-        console.log('[RPC CALL]', 'respond_to_offer', rpcPayload);
         ({ data, error } = await supabase.rpc('respond_to_offer', rpcPayload));
       }
-
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'respond_to_offer', { data, error });
 
       if (error) throw error;
 

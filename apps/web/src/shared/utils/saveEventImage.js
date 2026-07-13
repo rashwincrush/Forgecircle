@@ -20,9 +20,6 @@ export async function saveEventImage({ supabase, eventId, file, oldPath }) {
 
   const objectPath = `${authUserId}/${eventId}-${Date.now()}.${ext}`;
 
-  // eslint-disable-next-line no-console
-  console.log('[saveEventImage] Upload identity check:', { authUserId, objectPath });
-
   // upsert: false because filenames are already unique (timestamped).
   // upsert: true requires SELECT + UPDATE policies which event-images lacks.
   const { error: upErr } = await supabase.storage

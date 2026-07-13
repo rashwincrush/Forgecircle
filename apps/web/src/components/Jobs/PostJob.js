@@ -467,28 +467,20 @@ const PostJob = () => {
           const cleanFileName = logoFile.name.replace(/[^a-zA-Z0-9.]/g, '_');
           const fileName = `${session.user.id}/${Date.now()}_${cleanFileName}`;
 
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE CALL]', 'logos.upload (quick link)', { fileName, fileSize: logoFile.size });
           const { error: uploadError } = await supabase.storage
             .from('logos')
             .upload(fileName, logoFile, {
               cacheControl: '3600',
               upsert: false
             });
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE RESULT]', 'logos.upload (quick link)', { error: uploadError });
 
           if (uploadError) {
             throw new Error(`Failed to upload logo: ${uploadError.message}`);
           }
 
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE CALL]', 'logos.getPublicUrl (quick link)', { fileName });
           const { data: urlData } = supabase.storage
             .from('logos')
             .getPublicUrl(fileName);
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE RESULT]', 'logos.getPublicUrl (quick link)', { data: urlData });
           logoUrl = urlData.publicUrl;
         } catch (err) {
           logger.error('Logo upload failed (quick link):', err);
@@ -603,28 +595,20 @@ const PostJob = () => {
           const cleanFileName = logoFile.name.replace(/[^a-zA-Z0-9.]/g, '_');
           const fileName = `${session.user.id}/${Date.now()}_${cleanFileName}`;
 
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE CALL]', 'logos.upload (full form)', { fileName, fileSize: logoFile.size });
           const { error: uploadError } = await supabase.storage
             .from('logos')
             .upload(fileName, logoFile, {
               cacheControl: '3600',
               upsert: false
             });
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE RESULT]', 'logos.upload (full form)', { error: uploadError });
 
           if (uploadError) {
             throw new Error(`Failed to upload logo: ${uploadError.message}`);
           }
 
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE CALL]', 'logos.getPublicUrl (full form)', { fileName });
           const { data: urlData } = supabase.storage
             .from('logos')
             .getPublicUrl(fileName);
-          // eslint-disable-next-line no-console
-          console.log('[STORAGE RESULT]', 'logos.getPublicUrl (full form)', { data: urlData });
           jobLogoUrl = urlData.publicUrl;
         } catch (err) {
           logger.error('Logo upload failed (full form):', err);

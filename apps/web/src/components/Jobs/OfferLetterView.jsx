@@ -25,13 +25,9 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
       setLoading(true);
       setError(null);
 
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'get_offer_letter_signed_url', { p_file_path: offer.file_path });
       const { data, error } = await supabase.rpc('get_offer_letter_signed_url', {
         p_file_path: offer.file_path
       });
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'get_offer_letter_signed_url', { data, error });
 
       if (error) throw error;
 

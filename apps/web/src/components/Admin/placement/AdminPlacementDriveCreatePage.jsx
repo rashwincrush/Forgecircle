@@ -36,8 +36,6 @@ export default function AdminPlacementDriveCreatePage() {
   useEffect(() => {
     const load = async () => {
       const { data, error } = await fetchVerifiedCompanies();
-      // eslint-disable-next-line no-console
-      console.log('fetchVerifiedCompanies', { count: data?.length, error: error?.message });
       if (error) {
         showError('Failed to load companies');
       } else {

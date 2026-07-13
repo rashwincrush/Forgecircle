@@ -248,15 +248,11 @@ const ManageJobApplications = () => {
         // Use owner-scoped RPC with paging and total_count
         const offset = (currentPage - 1) * pageSize;
         const t1 = performance.now();
-        // eslint-disable-next-line no-console
-        console.log('[RPC CALL]', 'get_applications_for_job_v2', { p_job_id: actualJobId, p_limit: pageSize, p_offset: offset });
         const { data: rpcRows, error: rpcErr2 } = await supabase.rpc('get_applications_for_job_v2', {
           p_job_id: actualJobId,
           p_limit: pageSize,
           p_offset: offset,
         });
-        // eslint-disable-next-line no-console
-        console.log('[RPC RESULT]', 'get_applications_for_job_v2', { data: rpcRows, error: rpcErr2 });
         log.group('[APPS] list via get_applications_for_job', {
           ms: +(performance.now() - t1).toFixed(1),
           error: rpcErr2 ? { code: rpcErr2.code, message: rpcErr2.message, details: rpcErr2.details } : null,
@@ -271,14 +267,10 @@ const ManageJobApplications = () => {
           const out = { ...row };
           try {
             // Derive an authorization-checked resume path via RPC before signing
-            // eslint-disable-next-line no-console
-            console.log('[RPC CALL]', 'get_job_application_resume_path_for_viewer', { p_application_id: row.id });
             const { data: resumePath, error: pathErr } = await supabase.rpc(
               'get_job_application_resume_path_for_viewer',
               { p_application_id: row.id }
             );
-            // eslint-disable-next-line no-console
-            console.log('[RPC RESULT]', 'get_job_application_resume_path_for_viewer', { data: resumePath, error: pathErr });
 
             if (!pathErr && resumePath) {
               const { data: signed, error: signErr } = await supabase
@@ -483,14 +475,6 @@ const ManageJobApplications = () => {
       }
 
       // GAP 1 FIX: Pass rejection reason and internal notes to RPC
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'set_application_status', {
-        p_application_id: applicationId,
-        p_status: newStatus,
-        p_notes: null,
-        p_rejection_reason: rejectionReason,
-        p_internal_notes: internalNotes
-      });
       const { error } = await supabase.rpc('set_application_status', {
         p_application_id: applicationId,
         p_status: newStatus,
@@ -498,8 +482,6 @@ const ManageJobApplications = () => {
         p_rejection_reason: rejectionReason,
         p_internal_notes: internalNotes,
       });
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'set_application_status', { error });
 
       if (error) throw error;
 
@@ -580,39 +562,27 @@ const ManageJobApplications = () => {
       const filePath = `${user.id}/${applicationId}/${Date.now()}_${cleanFileName}`;
 
       // Upload file to offer-letters bucket
-      // eslint-disable-next-line no-console
-      console.log('[STORAGE CALL]', 'offer-letters.upload', { filePath, fileSize: offerFile.size, fileType: offerFile.type });
       const { error: uploadError } = await supabase.storage
         .from('offer-letters')
         .upload(filePath, offerFile, {
           cacheControl: '3600',
         });
-      // eslint-disable-next-line no-console
-      console.log('[STORAGE RESULT]', 'offer-letters.upload', { error: uploadError });
 
       if (uploadError) {
         throw new Error(`Failed to upload file: ${uploadError.message}`);
       }
 
       // Call RPC to send offer letter
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'send_offer_letter', { p_application_id: applicationId, p_file_path: filePath, p_file_name: offerFile.name, p_notes: offerNotes?.trim() || null });
       const { data: rpcResult, error: rpcError } = await supabase.rpc('send_offer_letter', {
         p_application_id: applicationId,
         p_file_path: filePath,
         p_file_name: offerFile.name,
         p_notes: offerNotes?.trim() || null,
       });
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'send_offer_letter', { data: rpcResult, error: rpcError });
 
       if (rpcError) {
         // Clean up uploaded file on RPC failure
-        // eslint-disable-next-line no-console
-        console.log('[STORAGE CALL]', 'offer-letters.remove', { filePath });
         const removeResult = await supabase.storage.from('offer-letters').remove([filePath]);
-        // eslint-disable-next-line no-console
-        console.log('[STORAGE RESULT]', 'offer-letters.remove', removeResult);
         throw rpcError;
       }
 
@@ -665,15 +635,11 @@ const ManageJobApplications = () => {
 
     try {
       // Call RPC to revert status
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'set_application_status (undo)', { p_application_id: applicationId, p_status: previousStatus, p_notes: null });
       const { error } = await supabase.rpc('set_application_status', {
         p_application_id: applicationId,
         p_status: previousStatus,
         p_notes: null,
       });
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'set_application_status (undo)', { error });
 
       if (error) throw error;
 
@@ -779,14 +745,10 @@ const ManageJobApplications = () => {
 
     try {
       // Derive an authorization-checked resume path via RPC before signing
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'get_job_application_resume_path_for_viewer', { p_application_id: appId });
       const { data: resumePath, error: pathErr } = await supabase.rpc(
         'get_job_application_resume_path_for_viewer',
         { p_application_id: appId }
       );
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'get_job_application_resume_path_for_viewer', { data: resumePath, error: pathErr });
 
       if (pathErr || !resumePath) {
         throw new Error('Could not retrieve resume path');
@@ -941,15 +903,11 @@ const ManageJobApplications = () => {
       );
 
       // Call bulk RPC
-      // eslint-disable-next-line no-console
-      console.log('[RPC CALL]', 'bulk_set_application_status', { p_application_ids: idsToUpdate, p_status: targetStatus, p_notes: null, count: idsToUpdate.length });
       const { data: result, error } = await supabase.rpc('bulk_set_application_status', {
         p_application_ids: idsToUpdate,
         p_status: targetStatus,
         p_notes: null,
       });
-      // eslint-disable-next-line no-console
-      console.log('[RPC RESULT]', 'bulk_set_application_status', { data: result, error });
 
       toast.dismiss(progressToastId);
 

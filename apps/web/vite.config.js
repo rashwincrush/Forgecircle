@@ -76,6 +76,17 @@ export default defineConfig(({ mode }) => {
       outDir: 'build',
       sourcemap: true,
       chunkSizeWarningLimit: 1500,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-supabase': ['@supabase/supabase-js'],
+            'vendor-toast': ['react-hot-toast'],
+            'vendor-icons': ['lucide-react', '@heroicons/react'],
+            'vendor-utils': ['date-fns', 'dompurify'],
+          },
+        },
+      },
     },
     define: {
       'process.env': JSON.stringify(processEnv),

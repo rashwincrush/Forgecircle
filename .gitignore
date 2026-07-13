@@ -91,6 +91,19 @@ __pycache__/
 .codex/
 discovery/
 
+# Screenshot output directories (ephemeral, should not be committed)
+apps/web/screenshots/
+apps/web/tests/e2e/screenshots/
+apps/web/tests/e2e/screenshots-uiux/
+apps/web/tests/e2e/news-screenshots/
+apps/web/tests/e2e/proof-*.png
+apps/web/tests/e2e/batch-*.png
+apps/web/tests/e2e/mentorship/*-snapshots/
+reports/tmp/
+reports/evidence/
+reports/FC_OUTCOME_2_P0_EVIDENCE/
+reports/FC_OUTCOME_3C_EVIDENCE/
+
 
 # Edge Function secrets
 supabase/functions/.env

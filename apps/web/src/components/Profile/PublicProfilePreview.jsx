@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { EyeIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
+import { loadProfileSocialLinks } from '../../services/socialLinks';
 import logger from '../../utils/logger';
 
 /**
@@ -168,7 +169,6 @@ function PublicProfileView({ data, originalData }) {
   useEffect(() => {
     const loadSocialLinks = async () => {
       try {
-        const { loadProfileSocialLinks } = await import('../../services/socialLinks');
         const links = await loadProfileSocialLinks(data.id);
         setSocialLinks(links || {});
       } catch (err) {

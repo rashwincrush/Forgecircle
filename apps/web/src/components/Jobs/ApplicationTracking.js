@@ -229,13 +229,9 @@ const ApplicationTracking = () => {
     try {
       const offers = {};
       for (const app of offeredApps) {
-        // eslint-disable-next-line no-console
-        console.log('[RPC CALL]', 'get_offer_letter_for_applicant', { p_application_id: app.id });
         const { data, error } = await supabase.rpc('get_offer_letter_for_applicant', {
           p_application_id: app.id,
         });
-        // eslint-disable-next-line no-console
-        console.log('[RPC RESULT]', 'get_offer_letter_for_applicant', { data, error });
 
         if (!error && data?.success) {
           offers[app.id] = data.offer;
