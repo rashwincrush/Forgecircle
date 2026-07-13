@@ -61,8 +61,6 @@ jobs:
           E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node
         if: steps.check-secrets.outputs.has_secrets == 'true'
@@ -135,8 +133,6 @@ jobs:
         uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node
         uses: actions/setup-node@v4
