@@ -40,7 +40,8 @@ jobs:
         continue-on-error: true  # Don't fail on pre-existing warnings
 
       - name: Check for critical security issues
-        run: npx eslint src --ext .js,.jsx,.ts,.tsx --rule '{"no-eval": "error", "no-implied-eval": "error"}' --quiet
+        run: |
+          npx eslint src --ext .js,.jsx,.ts,.tsx --rule '{"no-eval":"error","no-implied-eval":"error"}' --quiet
         continue-on-error: true
 
   # ─── Job 1b: Feature Manifest Validation ────────────────────────────────────
