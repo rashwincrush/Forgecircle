@@ -47,3 +47,24 @@ BEGIN
   END LOOP;
   RAISE NOTICE 'FC-P22: Revoked anon+PUBLIC EXECUTE on % functions', revoked_count;
 END $$;
+
+-- ============================================================================
+-- FC-P23: Drop 8 unused non-FK, non-UNIQUE indexes (0 scans in 3.5 months)
+-- Date: 2026-07-14
+-- Applied via: Supabase MCP apply_migration
+-- Verification: 0 remaining droppable unused indexes, 9/9 health check PASS
+--   unindexed_fk: 0 PASS (FK-covering indexes preserved)
+--   duplicate_index: 0 PASS
+-- Stats last reset: 2026-03-30 (3.5 months of data, 0 scans is definitive)
+-- Note: 52 non-idx_fk_* indexes were also FK-covering — kept. Only 8 were
+--   truly non-FK, non-UNIQUE, unused. 15 UNIQUE indexes kept (constraint enforcement).
+-- ============================================================================
+
+DROP INDEX IF EXISTS public.idx_employer_pipeline_stages_company;
+DROP INDEX IF EXISTS public.idx_jobs_e2e_run_id;
+DROP INDEX IF EXISTS public.idx_notifications_bell_visible;
+DROP INDEX IF EXISTS public.idx_notifications_tenant;
+DROP INDEX IF EXISTS public.idx_push_tokens_user;
+DROP INDEX IF EXISTS public.idx_sso_provider_domain;
+DROP INDEX IF EXISTS public.idx_support_search_logs_created;
+DROP INDEX IF EXISTS public.idx_support_search_logs_query_hash;

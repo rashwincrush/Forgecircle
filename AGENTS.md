@@ -221,11 +221,13 @@ All SQL migrations follow this exact sequence to prevent drift between migration
 
 1. **Create** the migration file in `supabase/migrations/YYYYMMDD_HHMMSS_name.sql`
 2. **Push** to Supabase via the project's Supabase MCP `apply_migration` tool
-3. **Verify** the change applied via `execute_sql` or `get_advisors`
+3. **Verify** the change applied via `execute_sql` (NOT `get_advisors` — it reads a stale cache)
 4. **Archive** the migration file by moving it to `supabase/migrations_legacy_archived/`
 5. Also archive any corresponding rollback file
+6. **Append** the applied SQL to `supabase/applied_migrations_log.sql` with migration name, date, and verification result
+7. **Commit immediately** — do not leave archived migration files untracked. Untracked files get swept into unrelated commits by other agents.
 
-**Reason:** Every time a migration is pushed via MCP, the file and production state diverge. Archiving after push prevents confusion and accidental re-application.
+**Reason:** Every time a migration is pushed via MCP, the file and production state diverge. Archiving after push prevents confusion and accidental re-application. Committing immediately prevents files from being swept into unrelated commits by other agents working on the same repo. The `applied_migrations_log.sql` bridges the gap between MCP-applied SQL and git history so commits are auditable.
 
 **Exception:** The active chain documented in `supabase/migrations/README_ACTIVE_CHAIN.md` stays in place for fresh local resets.
 
