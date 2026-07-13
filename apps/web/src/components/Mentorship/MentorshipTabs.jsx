@@ -91,39 +91,9 @@ export default function MentorshipTabs() {
     return allTabs;
   }, [roleContext, isAdmin]);
 
-  // Mirror MentorshipHub defaultTab logic so the highlighted tab
-  // always matches the rendered panel when no explicit ?tab= is set.
-  const defaultTab = useMemo(() => {
-    const {
-      isDualRole,
-      hasMentorProfile,
-      isMenteeApproved,
-      menteeActiveCount,
-      menteeRequestsSentCount,
-      menteeRequestsReceivedCount,
-    } = roleContext || {};
-
-    if (isDualRole) {
-      const hasPendingRequests =
-        (menteeRequestsSentCount && menteeRequestsSentCount > 0) ||
-        (menteeRequestsReceivedCount && menteeRequestsReceivedCount > 0);
-      return hasPendingRequests ? 'requests' : 'my-mentorship';
-    }
-
-    if (hasMentorProfile && !isMenteeApproved) {
-      return 'my-mentorship';
-    }
-
-    if (isMenteeApproved && !hasMentorProfile) {
-      const hasActiveMentors = menteeActiveCount && menteeActiveCount > 0;
-      const hasSentRequests = menteeRequestsSentCount && menteeRequestsSentCount > 0;
-      return hasActiveMentors || hasSentRequests ? 'my-mentorship' : 'discover';
-    }
-
-    return 'home';
-  }, [roleContext]);
-
-  const activeTab = tabParam || defaultTab;
+  // The canonical /mentorship entry point is always the overview. This must
+  // match MentorshipHub; explicit ?tab= links still select role-specific views.
+  const activeTab = tabParam || 'home';
 
   const handleTabClick = (tab) => {
     const params = new URLSearchParams();

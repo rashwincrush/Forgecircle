@@ -173,7 +173,9 @@ export default function MentorshipHub() {
     return fallback;
   }, [profile]);
 
-  const activeTab = tabParam || defaultTab;
+  // The canonical /mentorship entry point is always the overview. Role-specific
+  // destinations remain available through explicit ?tab= links.
+  const activeTab = tabParam || 'home';
 
   // Feature flag gate — hooks must come before any early return
   const { isLoading: flagsLoading } = useFeatureFlags();
