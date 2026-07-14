@@ -6,7 +6,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { fetchMySharedLeads, fetchMyReferralImpact } from '../../api/placementApi';
+import { supabase } from '../../utils/supabase';
+import { fetchMySharedLeadsWithStatus, fetchMyReferralImpact } from '../../api/placementApi';
 
 const STATUS_BADGE = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -30,12 +31,65 @@ export default function AlumniReferralSummarySection() {
   const [impact, setImpact] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // AL6: Bulk referral state
+  const [shareLead, setShareLead] = useState(null); // lead being shared
+  const [shareEmails, setShareEmails] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const [shareMsg, setShareMsg] = useState(null); // { type: 'success' | 'error', text }
+
+  // AL6: Share a job lead with multiple students by email
+  const handleBulkShare = async () => {
+    setShareMsg(null);
+    const emails = shareEmails
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean);
+    if (emails.length === 0 || !shareLead) {
+      setShareMsg({ type: 'error', text: 'Please enter at least one student email.' });
+      return;
+    }
+    setSharing(true);
+    try {
+      // Look up student profile IDs by email
+      const { data: profiles, error: profileErr } = await supabase
+        .from('profiles')
+        .select('id')
+        .in('email', emails);
+      if (profileErr) throw profileErr;
+      if (!profiles || profiles.length === 0) {
+        setShareMsg({ type: 'error', text: 'No matching student profiles found for those emails.' });
+        setSharing(false);
+        return;
+      }
+      // Insert a notification for each matched student
+      const jobLink = `${window.location.origin}/jobs/${shareLead.id}`;
+      const inserts = profiles.map((p) => ({
+        recipient_id: p.id,
+        type: 'alumni_referral',
+        title: 'New Job Referral',
+        message: `An alumni has shared a job lead with you: "${shareLead.title}"${shareLead.company_name ? ` at ${shareLead.company_name}` : ''}. View it here: ${jobLink}`,
+        metadata: { entity_type: 'alumni_referral', job_id: shareLead.id, shared_by: user?.id },
+      }));
+      const { error: notifErr } = await supabase.from('notifications').insert(inserts);
+      if (notifErr) throw notifErr;
+      setShareMsg({
+        type: 'success',
+        text: `Shared with ${profiles.length} student${profiles.length === 1 ? '' : 's'} successfully.`,
+      });
+      setShareEmails('');
+    } catch (err) {
+      setShareMsg({ type: 'error', text: err.message || 'Failed to share referral.' });
+    } finally {
+      setSharing(false);
+    }
+  };
+
   useEffect(() => {
     const load = async () => {
       if (!user?.id) return;
       setLoading(true);
       const [leadsRes, impactRes] = await Promise.all([
-        fetchMySharedLeads(user.id),
+        fetchMySharedLeadsWithStatus(user.id),
         fetchMyReferralImpact(),
       ]);
       if (!leadsRes.error) setLeads(leadsRes.data || []);
@@ -89,8 +143,11 @@ export default function AlumniReferralSummarySection() {
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Job</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Company</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Referral Status</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Outcome</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Converted</th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Drive</th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Share</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -103,6 +160,20 @@ export default function AlumniReferralSummarySection() {
                         {lead.approval_status}
                       </span>
                     </td>
+                    {/* AL5: Referral status badge (expired/active/outcome) */}
+                    <td className="px-4 py-2">
+                      {lead.is_expired ? (
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Expired</span>
+                      ) : lead.is_active && !lead.is_deleted ? (
+                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+                      ) : lead.outcome_status ? (
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${OUTCOME_BADGE[lead.outcome_status] || 'bg-gray-100 text-gray-800'}`}>
+                          {lead.outcome_status}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
+                    </td>
                     <td className="px-4 py-2">
                       {lead.outcome_status ? (
                         <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${OUTCOME_BADGE[lead.outcome_status] || 'bg-gray-100 text-gray-800'}`}>
@@ -112,8 +183,24 @@ export default function AlumniReferralSummarySection() {
                         <span className="text-xs text-gray-400">—</span>
                       )}
                     </td>
+                    {/* AL5: Converted to application date */}
+                    <td className="px-4 py-2 text-sm text-gray-500">
+                      {lead.converted_to_application_at
+                        ? new Date(lead.converted_to_application_at).toLocaleDateString()
+                        : '—'}
+                    </td>
                     <td className="px-4 py-2 text-sm text-gray-500">
                       {lead.placement_drive_id ? 'Linked' : '—'}
+                    </td>
+                    {/* AL6: Share with students button */}
+                    <td className="px-4 py-2">
+                      <button
+                        type="button"
+                        onClick={() => { setShareLead(lead); setShareEmails(''); setShareMsg(null); }}
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                      >
+                        Share with Students
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -122,6 +209,62 @@ export default function AlumniReferralSummarySection() {
           </div>
         )}
       </div>
+
+      {/* AL6: Bulk Share with Students modal */}
+      {shareLead && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md space-y-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="text-md font-semibold">Share with Students</h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  {shareLead.title}{shareLead.company_name ? ` · ${shareLead.company_name}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareLead(null)}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Student emails (comma-separated)</label>
+              <input
+                type="text"
+                value={shareEmails}
+                onChange={(e) => setShareEmails(e.target.value)}
+                placeholder="student1@example.com, student2@example.com"
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
+            {shareMsg && (
+              <p className={`text-xs ${shareMsg.type === 'error' ? 'text-red-600' : 'text-green-600'}`}>
+                {shareMsg.text}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShareLead(null)}
+                className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkShare}
+                disabled={sharing}
+                className="px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {sharing ? 'Sharing…' : 'Share'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

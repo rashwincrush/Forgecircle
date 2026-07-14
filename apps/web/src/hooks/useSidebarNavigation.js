@@ -18,6 +18,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
+import { isAdminLike as isAdminLikeHelper, isPlacementStaff as isPlacementStaffHelper } from '../utils/roles';
 import { getRoleHomePath } from '../lib/roles';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
@@ -179,8 +180,8 @@ export function useSidebarNavigation() {
   const { data: entitledFeatures } = useEntitledFeatures();
 
   const role = getUserRole();
-  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
-  const isPlacementStaff = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+  const isAdminLike = isAdminLikeHelper(role);
+  const isPlacementStaff = isPlacementStaffHelper(role);
   const plan = profile?.plan || 'starter';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)

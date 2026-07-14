@@ -19,6 +19,7 @@ import { useFeatureFlags, useEntitledFeatures } from '../../hooks/usePayments';
 import { TIER_GATES } from '../../hooks/useFeatureFlag';
 import { LoadingSpinner } from './ListStates';
 import FeatureUnavailable from './FeatureUnavailable';
+import { PLACEMENT_STAFF_ROLES } from '../../utils/roles';
 
 export default function FeatureGate({
   flag,
@@ -28,7 +29,7 @@ export default function FeatureGate({
   title = 'Feature Unavailable',
   message = 'This feature is currently disabled.',
   showUpgrade = false,
-  tierBypassRoles = ['admin', 'super_admin', 'placement_officer'],
+  tierBypassRoles = PLACEMENT_STAFF_ROLES,
 }) {
   const { loading: authLoading, user, profile, userRole } = useAuth();
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();

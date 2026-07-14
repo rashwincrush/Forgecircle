@@ -8,17 +8,33 @@ import './App.css';
 import './styles/brand-tokens.css';
 import logger from './utils/logger';
 import forgeCircleTheme from './styles/muiForgeCircleTheme';
-
-// Context
 import { useAuth, AuthProvider } from './contexts/AuthContext';
 import { MobileNavProvider } from './components/Layout/MobileNavContext';
 import { RoleplayProvider } from './contexts/RoleplayContext';
 import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
 import { getRoleHomePath } from './utils/roles';
+import RoleplayBanner from './components/Founder/RoleplayBanner';
+import { NotificationProvider } from './components/common/NotificationCenter';
+import ThemePickerWidget from './components/common/ThemePickerWidget';
+import { ThemeProvider } from './hooks/useTheme';
+import SupportWidget from './components/support/SupportWidget';
+import V3DashboardShell from './components/Layout/V3DashboardShell';
+import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
+import AuthListener from './components/Auth/AuthListener';
+import ProtectedRoute from './components/Auth/ProtectedRoute';
+import EmployerRestrictedRoute from './components/Auth/EmployerRestrictedRoute';
+import RequireGroupAdmin from './routes/RequireGroupAdmin';
+import AdminGate from './components/Admin/AdminGate';
+import PreviewWrapper from './components/Admin/PreviewWrapper';
+import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
+import { ErrorBoundary } from './components/shared/ErrorBoundary';
+import { FeatureUnavailable, FeatureGate } from './components/shared';
+
+
+// Context
 
 // Founder QA Cockpit (internal tool, super_admin only)
-import RoleplayBanner from './components/Founder/RoleplayBanner';
 
 // Common Components (static — needed on every render)
 
@@ -27,30 +43,18 @@ const LandingPage = lazy(() => import('./components/Landing/LandingPage'));
 
 // Notifications Component - Use NotificationsPage (canonical) instead of legacy Notifications.js
 const NotificationsPage = lazy(() => import('./components/Notifications/NotificationsPage'));
-import { NotificationProvider } from './components/common/NotificationCenter';
-import ThemePickerWidget from './components/common/ThemePickerWidget';
-import { ThemeProvider } from './hooks/useTheme';
-import SupportWidget from './components/support/SupportWidget';
-import BlockedUserBanner from './components/common/BlockedUserBanner';
-import WarningBanner from './components/common/WarningBanner';
 
 // Layout Components (static — shell rendered on every authenticated page)
-import Navigation from './components/Layout/Navigation';
-import Header from './components/Layout/Header';
-import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
 const CreateEvent = lazy(() => import('./components/Events/CreateEvent'));
 const EventFeedbackReport = lazy(() => import('./components/Admin/EventFeedbackReport'));
 const MyRegistrationsList = lazy(() => import('./components/Events/MyRegistrationsList'));
 
-import AuthListener from './components/Auth/AuthListener';
 const Login = lazy(() => import('./components/Auth/Login'));
 const EnhancedRegister = lazy(() => import('./components/Auth/EnhancedRegister'));
 const Profile = lazy(() => import('./components/Auth/Profile'));
 const ForgotPassword = lazy(() => import('./components/Auth/ForgotPassword'));
 const UpdatePassword = lazy(() => import('./components/Auth/UpdatePassword'));
 const AuthCallback = lazy(() => import('./components/Auth/AuthCallback'));
-import ProtectedRoute from './components/Auth/ProtectedRoute';
-import EmployerRestrictedRoute from './components/Auth/EmployerRestrictedRoute';
 const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
 const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));
 const PendingApprovalPage = lazy(() => import('./components/Auth/PendingApprovalPage'));
@@ -59,10 +63,12 @@ const OnboardingWizard = lazy(() => import('./components/Onboarding/OnboardingWi
 const VerifyEmailPage = lazy(() => import('./components/Auth/VerifyEmailPage'));
 
 // Dashboard Components
-const AlumniDashboard = lazy(() => import('./components/Dashboard/AlumniDashboard'));
-const AdminDashboard = lazy(() => import('./components/Dashboard/AdminDashboard'));
-const PlacementDashboard = lazy(() => import('./components/Dashboard/PlacementDashboard'));
-const EmployerDashboard = lazy(() => import('./components/Dashboard/EmployerDashboard'));
+const AlumniDashboardV3 = lazy(() => import('./components/Dashboard/AlumniDashboard-V3'));
+const AdminDashboardV3 = lazy(() => import('./components/Dashboard/AdminDashboard-V3'));
+const PlacementDashboardV3 = lazy(() => import('./components/Dashboard/PlacementDashboard-V3'));
+const EmployerDashboardV3 = lazy(() => import('./components/Dashboard/EmployerDashboard-V3'));
+const StudentDashboardV3 = lazy(() => import('./components/Dashboard/StudentDashboard-V3'));
+const SuperAdminDashboardV3 = lazy(() => import('./components/Dashboard/SuperAdminDashboard-V3'));
 // Route to role-specific dashboards
 
 
@@ -74,7 +80,6 @@ const EventsPage = lazy(() => import('./pages/EventsPage'));
 const EmployerHostedEvents = lazy(() => import('./components/Events/EmployerHostedEvents'));
 const GroupsPage = lazy(() => import('./pages/GroupsPage'));
 const GroupManage = lazy(() => import('./pages/GroupManage'));
-import RequireGroupAdmin from './routes/RequireGroupAdmin';
 const JobListingsPage = lazy(() => import('./components/Jobs/JobListingsPage'));
 const JobDetails = lazy(() => import('./components/Jobs/JobDetails'));
 const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
@@ -95,7 +100,6 @@ const MyJobPostings = lazy(() => import('./components/Jobs/MyJobPostings'));
 const MentorshipLayout = lazy(() => import('./components/Mentorship/MentorshipLayout'));
 const MentorProfile = lazy(() => import('./components/Mentorship/MentorProfile'));
 const Analytics = lazy(() => import('./components/Admin/Analytics'));
-import AdminGate from './components/Admin/AdminGate';
 const AdminNarrativeCard = lazy(() => import('./components/Admin/AdminNarrativeCard'));
 
 const AdminSettings = lazy(() => import('./components/Admin/AdminSettings'));
@@ -104,7 +108,6 @@ const SuperAdminPanel = lazy(() => import('./components/Admin/SuperAdminPanel'))
 const FeatureCoverageConsole = lazy(() => import('./components/Admin/FeatureCoverageConsole'));
 const PackageManagementConsole = lazy(() => import('./components/Admin/PackageManagementConsole'));
 const PackageBuilder = lazy(() => import('./components/Admin/PackageBuilder'));
-import PreviewWrapper from './components/Admin/PreviewWrapper';
 const ActivityLogs = lazy(() => import('./components/Admin/ActivityLogs'));
 const EventModerationPanel = lazy(() => import('./components/Events/EventModerationPanel'));
 const JobApplicationStatus = lazy(() => import('./components/Jobs/JobApplicationStatus'));
@@ -130,13 +133,10 @@ const ResumeProfileSettings = lazy(() => import('./pages/Profile/ResumeProfileSe
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
 const MentorshipInfo = lazy(() => import('./pages/MentorshipInfo'));
 
-import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const NotificationSettings = lazy(() => import('./pages/Settings/NotificationSettings'));
 
 // FADOS V4: New feature pages
-import { ErrorBoundary } from './components/shared/ErrorBoundary';
-import { FeatureUnavailable, FeatureGate } from './components/shared';
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
 const AdminNewsPage = lazy(() => import('./pages/AdminNewsPage'));
@@ -176,6 +176,7 @@ const AdminPlacementDriveLinkJobsPage = lazy(() => import('./components/Admin/pl
 // import AdminDriveOffersPage from './components/Admin/placement/AdminDriveOffersPage';
 // import AdminPlacementReportsPage from './components/Admin/placement/AdminPlacementReportsPage';
 const AdminReferralImpactPage = lazy(() => import('./components/Admin/placement/AdminReferralImpactPage'));
+const AdminPlacementAuditTrailPage = lazy(() => import('./components/Admin/placement/AdminPlacementAuditTrailPage'));
 const StudentPlacementProfileSection = lazy(() => import('./components/Placement/StudentPlacementProfileSection'));
 const StudentPlacementStatusSection = lazy(() => import('./components/Placement/StudentPlacementStatusSection'));
 const StudentPlacementDrivesSection = lazy(() => import('./components/Placement/StudentPlacementDrivesSection'));
@@ -313,41 +314,6 @@ function AppContent() {
   const effectiveRole = profile?.role || user?.user_metadata?.role || 'alumni';
   const roleHomePath = getRoleHomePath(effectiveRole);
 
-  const lastPathRef = React.useRef(null);
-
-  const RoleDashboard = () => {
-    const { pathname: nextPath } = useLocation();
-    if (lastPathRef.current !== nextPath) {
-      logger.info('Dashboard selected', { role: effectiveRole, path: nextPath });
-      lastPathRef.current = nextPath;
-    }
-
-    // If the user landed on the wrong role-specific home (e.g. the login redirect
-    // fired before the profile loaded), correct the URL once the real role is known.
-    const expectedHome = getRoleHomePath(effectiveRole);
-    if (nextPath !== expectedHome) {
-      return <Navigate to={expectedHome} replace />;
-    }
-
-    // Admin and super_admin users see AdminDashboard
-    if (effectiveRole === 'admin' || effectiveRole === 'super_admin') {
-      return <AdminDashboard user={profile || user} />;
-    }
-
-    // placement_officer sees the scoped PlacementDashboard
-    if (effectiveRole === 'placement_officer') {
-      return <PlacementDashboard user={profile || user} />;
-    }
-
-    // employer sees the dedicated EmployerDashboard
-    if (effectiveRole === 'employer') {
-      return <EmployerDashboard />;
-    }
-
-    // All other roles (alumni, student) see AlumniDashboard
-    return <AlumniDashboard user={profile || user} />;
-  };
-
   const DashboardRedirect = () => <Navigate to={roleHomePath} replace />;
 
   // Check if user is rejected - if so, we'll only render the RejectionPage
@@ -379,35 +345,27 @@ function AppContent() {
   }
 
   // After loading, render routes based on user authentication
+  // V3DashboardShell is now the global shell for ALL authenticated routes.
+  // It renders the V3 sidebar + header + main content area.
+  // The old Navigation sidebar and old Header are no longer used.
+
   return user ? (
-    <div className="flex vh-100dvh safe-top safe-bottom bg-[var(--fc-bg)]">
+    <>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-ocean-600 focus:text-white focus:rounded-lg focus:shadow-lg"
       >
         Skip to content
       </a>
-      <Navigation user={profile || user} />
-      <div className={`app-v2-content-wrapper ${isBlocked ? 'pt-16' : ''} ${isWarned ? 'pt-16' : ''}`}>
-        {/* Blocked user banner - fixed at top (red) */}
-        <BlockedUserBanner />
-        {/* Warning banner - fixed at top (yellow, 7-day auto-expiry) */}
-        <WarningBanner />
-        <Header user={profile || user} />
-        <main
-          id="main-content"
-          className="app-v2-main"
-          aria-label="Main content"
-          tabIndex={-1}
-        >
-          <DevRoleSwitcher />
-          <RoleplayBanner />
-          {showReadOnlyBanner && !isBlocked && (
-            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Your account is currently in read-only mode. You can view your past activity but cannot perform new actions. Contact your administrator for more information.
-            </div>
-          )}
-          <PageSuspense>
+      <V3DashboardShell>
+        <DevRoleSwitcher />
+        <RoleplayBanner />
+        {showReadOnlyBanner && !isBlocked && (
+          <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Your account is currently in read-only mode. You can view your past activity but cannot perform new actions. Contact your administrator for more information.
+          </div>
+        )}
+        <PageSuspense>
           <Routes>
             <Route path="/" element={<Navigate to={roleHomePath} replace />} />
             <Route path="/approval-pending" element={<ApprovalPendingScreen />} />
@@ -425,14 +383,14 @@ function AppContent() {
             <Route path="/dashboard" element={
               <ProtectedRoute requiredPermission="access:dashboard"><DashboardRedirect /></ProtectedRoute>
             } />
-            {/* Canonical role-specific dashboard routes — render the actual dashboard content.
-                RoleDashboard self-corrects to the right role's path if landed on the wrong one. */}
-            <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
-            <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
-            <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
-            <Route path="/admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
-            <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
-            <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboard /></ProtectedRoute>} />
+            {/* V3 role-specific dashboard routes — each renders its own floating sidebar. */}
+            <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+            <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
+            <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
+            <Route path="/admin-dashboard" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
+            <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
+            <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
+            <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
             {/* Security settings and password management */}
             <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
@@ -706,6 +664,7 @@ function AppContent() {
             <Route path="/admin/placement-drives/:id/offers" element={<DriveTabRedirect tab="offers" />} />
             <Route path="/admin/placement-drives/:id/reports" element={<DriveTabRedirect tab="reports" />} />
             <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+            <Route path="/admin/placement-audit-trail" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementAuditTrailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
             {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
             <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
@@ -748,9 +707,8 @@ function AppContent() {
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
           </PageSuspense>
-        </main>
-      </div>
-    </div>
+      </V3DashboardShell>
+    </>
   ) : (
     <PageSuspense>
     <Routes>

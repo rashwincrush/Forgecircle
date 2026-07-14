@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { fetchMyPlacementApplications, checkStudentEligibilityForDrive, fetchMyPlacementOffers, respondToPlacementOffer, withdrawPlacementApplication } from '../../api/placementApi';
+import { fetchMyPlacementApplications, checkStudentEligibilityForDrive, fetchMyPlacementOffers, respondToPlacementOffer, withdrawPlacementApplication, applyToPlacementDrive, submitEligibilityAppeal } from '../../api/placementApi';
 import { supabase } from '../../utils/supabase';
 import OfferLetterActions from '../Jobs/OfferLetterActions';
 
@@ -199,6 +199,46 @@ export default function StudentPlacementStatusSection() {
     }
   };
 
+  // S6: Re-apply after withdrawal
+  const [reapplyingId, setReapplyingId] = useState(null);
+  const handleReapply = async (app) => {
+    if (!window.confirm('Are you sure you want to re-apply to this job?')) return;
+    setReapplyingId(app.id);
+    try {
+      const { error } = await applyToPlacementDrive(app.placement_drive_id, app.job_id, user.id);
+      if (error) {
+        alert(`Failed to re-apply: ${error.message}`);
+      } else {
+        const { data: apps } = await fetchMyPlacementApplications(user.id);
+        if (apps) setApplications(apps);
+      }
+    } catch (err) {
+      alert(`Failed to re-apply: ${err.message || 'Unknown error'}`);
+    } finally {
+      setReapplyingId(null);
+    }
+  };
+
+  // S8: Submit eligibility appeal
+  const [appealingId, setAppealingId] = useState(null);
+  const handleAppeal = async (app) => {
+    const reason = window.prompt('Please enter the reason for your eligibility appeal:');
+    if (!reason || !reason.trim()) return;
+    setAppealingId(app.id);
+    try {
+      const { error } = await submitEligibilityAppeal(app.placement_drive_id, app.job_id, reason);
+      if (error) {
+        alert(`Failed to submit appeal: ${error.message}`);
+      } else {
+        alert('Your appeal has been submitted. The placement office will review it and contact you.');
+      }
+    } catch (err) {
+      alert(`Failed to submit appeal: ${err.message || 'Unknown error'}`);
+    } finally {
+      setAppealingId(null);
+    }
+  };
+
   const interviews = applications.filter((a) => a.interview_scheduled_at);
 
   if (loading) {
@@ -301,7 +341,18 @@ export default function StudentPlacementStatusSection() {
 
               {/* PLM-03: Withdraw button for active applications */}
               {['applied', 'in_review', 'shortlisted', 'interview_scheduled', 'interview_completed'].includes(app.placement_status) && (
-                <div className="mt-3 flex justify-end">
+                <div className="mt-3 flex justify-end gap-3">
+                  {/* S8: Appeal button for ineligible applications */}
+                  {eligibility[app.id] === false && (
+                    <button
+                      onClick={() => handleAppeal(app)}
+                      disabled={appealingId === app.id}
+                      data-testid={`appeal-${app.id}`}
+                      className="text-xs font-medium text-amber-600 hover:text-amber-800 disabled:opacity-50"
+                    >
+                      {appealingId === app.id ? 'Submitting...' : 'Request Appeal'}
+                    </button>
+                  )}
                   <button
                     onClick={() => handleWithdraw(app.id)}
                     disabled={withdrawingId === app.id}
@@ -309,6 +360,20 @@ export default function StudentPlacementStatusSection() {
                     className="text-xs font-medium text-red-600 hover:text-red-800 disabled:opacity-50"
                   >
                     {withdrawingId === app.id ? 'Withdrawing...' : 'Withdraw Application'}
+                  </button>
+                </div>
+              )}
+
+              {/* S6: Re-apply button for withdrawn applications */}
+              {app.placement_status === 'withdrawn' && (
+                <div className="mt-3 flex justify-end">
+                  <button
+                    onClick={() => handleReapply(app)}
+                    disabled={reapplyingId === app.id}
+                    data-testid={`reapply-${app.id}`}
+                    className="text-xs font-medium text-indigo-600 hover:text-indigo-800 disabled:opacity-50"
+                  >
+                    {reapplyingId === app.id ? 'Re-applying...' : 'Re-apply'}
                   </button>
                 </div>
               )}

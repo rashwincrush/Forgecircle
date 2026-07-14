@@ -194,10 +194,12 @@ const CandidatePipeline = () => {
     setLoading(true);
     try {
       // Fetch employer's jobs (with company_id for custom stages)
+      // E3 fix: Include co_owner_id so employers can see jobs created by
+      // placement officers under their company (co-ownership model).
       const { data: employerJobs, error: jobsError } = await supabase
         .from('jobs')
-        .select('id, title, company_id')
-        .or(`posted_by.eq.${employerId},created_by.eq.${employerId},user_id.eq.${employerId}`)
+        .select('id, title, company_id, co_owner_id')
+        .or(`posted_by.eq.${employerId},created_by.eq.${employerId},user_id.eq.${employerId},co_owner_id.eq.${employerId}`)
         .order('created_at', { ascending: false });
 
       if (jobsError) throw jobsError;
@@ -445,28 +447,27 @@ const StageConfigPanel = ({ companyId, currentStages, onSave, onClose }) => {
     }
     setSaving(true);
     try {
-      // Delete existing stages for this company
-      await supabase
-        .from('employer_pipeline_stages')
-        .delete()
-        .eq('company_id', companyId);
-
-      // Insert new stages
-      const stageRows = stages.map((s, idx) => ({
-        company_id: companyId,
+      // Use the audited RPC wrapper for audit-log parity with other placement mutations
+      const stagePayload = stages.map((s, idx) => ({
         stage_key: s.key,
         stage_label: s.label,
         stage_color: s.color,
         stage_bg: s.bg,
         sort_order: idx,
-        is_active: true,
+        is_terminal: false,
       }));
 
-      const { error } = await supabase
-        .from('employer_pipeline_stages')
-        .insert(stageRows);
+      const { data, error } = await supabase
+        .rpc('save_employer_pipeline_stages', {
+          p_company_id: companyId,
+          p_stages: stagePayload,
+        });
 
       if (error) throw error;
+
+      if (data && data.success === false) {
+        throw new Error(data.error || 'Failed to save pipeline stages');
+      }
 
       toast.success('Pipeline stages saved successfully');
       onSave(stages);

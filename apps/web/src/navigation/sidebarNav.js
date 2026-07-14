@@ -25,7 +25,6 @@
  */
 
 import {
-  HomeIcon,
   UsersIcon,
   CalendarIcon,
   BriefcaseIcon,
@@ -90,16 +89,6 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
 
 /** @type {NavGroup[]} */
 export const NAV_GROUPS = [
-  // ─── HOME (1 item → direct link) ───
-  {
-    id: 'home',
-    label: 'Home',
-    icon: HomeIcon,
-    items: [
-      { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-dashboard', flag: null },
-    ],
-  },
-
   // ─── DIRECTORY (1 item → direct link; FC-UI-14: body has Directory/Connections view switcher) ───
   {
     id: 'directory',
@@ -156,6 +145,7 @@ export const NAV_GROUPS = [
       { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-referrals', label: 'Referral Impact', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
+      { path: '/admin/placement-audit-trail', label: 'Audit Trail', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-placement-audit-trail', flag: 'placements_enabled', placementOnly: true },
     ],
   },
 

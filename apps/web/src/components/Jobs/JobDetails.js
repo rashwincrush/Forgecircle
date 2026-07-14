@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 // REMOVED: JobApplicationForm - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 import { useAuth } from '../../contexts/AuthContext';
+import { isPlacementStaff } from '../../utils/roles';
 import { isQuickLink, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
 import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import JobDetailsQuickLink from './JobDetailsQuickLink';
@@ -78,7 +79,7 @@ const JobDetails = () => {
           const isOwner = !!(user?.id && row && (
             [row?.posted_by, row?.created_by, row?.user_id].some(v => v === user.id)
           ));
-          const isAdminLike = ['admin', 'super_admin', 'placement_officer'].includes(getUserRole?.() || userRole);
+          const isAdminLike = isPlacementStaff(getUserRole?.() || userRole);
           const canSeeAdminMeta = isOwner || isAdminLike;
 
           const safeFields = 'contact_name, contact_email, contact_phone, logo_url, shared_by_profile_id, job_origin, external_apply_url, application_instructions, sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)';

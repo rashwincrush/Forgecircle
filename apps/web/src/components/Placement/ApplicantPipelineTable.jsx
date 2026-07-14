@@ -70,6 +70,7 @@ export default function ApplicantPipelineTable({
   readOnly,
   // New optional props
   onBulkStatusChange,
+  onBulkOverrideEligibility,
   onSendEmail,
 }) {
   // ── URL filter persistence ───────────────────────────────────────────────
@@ -168,6 +169,15 @@ export default function ApplicantPipelineTable({
     const selectedApps = applicants.filter((a) => selectedIds.has(a.application_id));
     if (onScheduleInterview) {
       selectedApps.forEach((app) => onScheduleInterview(app));
+    }
+    clearSelection();
+  };
+
+  // A5: Bulk eligibility override
+  const handleBulkOverride = () => {
+    if (selectedIdArray.length === 0) return;
+    if (onBulkOverrideEligibility) {
+      onBulkOverrideEligibility(selectedIdArray);
     }
     clearSelection();
   };
@@ -401,6 +411,16 @@ export default function ApplicantPipelineTable({
             >
               Schedule Interviews
             </button>
+            {onBulkOverrideEligibility && (
+              <button
+                onClick={handleBulkOverride}
+                disabled={readOnly}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50"
+                data-testid="bulk-override-eligibility"
+              >
+                Bulk Override Eligibility
+              </button>
+            )}
             <button
               onClick={clearSelection}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 bg-white border border-gray-300 hover:bg-gray-50"

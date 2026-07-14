@@ -51,6 +51,12 @@ export const isPlacementStaff = (role) =>
   role === 'admin' || role === 'super_admin' || role === 'placement_officer';
 
 /**
+ * Canonical array of placement staff roles.
+ * Use this for default props, allowLists, and tierBypassRoles.
+ */
+export const PLACEMENT_STAFF_ROLES = ['admin', 'super_admin', 'placement_officer'];
+
+/**
  * Canonical home path for each role.
  * Used after login, for the sidebar Home link, and for /dashboard redirects.
  * @param {AppRole | null | undefined} role

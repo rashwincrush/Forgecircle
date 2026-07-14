@@ -4,6 +4,7 @@ import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils
 import { upsertMyProfileFillOnly } from '../services/profile';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import { isRole } from '../constants/roles';
+import { isAdminLike, isPlacementStaff } from '../utils/roles';
 import logger from '../utils/logger';
 import { initPushNotifications, unregisterPushNotifications } from '../utils/pushNotificationManager';
 
@@ -122,7 +123,7 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
   const isFullyApproved = approvalFlags?.isFullyApproved ?? false;
 
   // Admin, super_admin, and placement_officer always keep full permissions
-  if (role === 'admin' || role === 'super_admin' || role === 'placement_officer') {
+  if (isAdminLike(role)) {
     return base;
   }
 
@@ -170,7 +171,7 @@ function derivePermissions(role, approvalFlags, isReadOnlyAccount) {
     });
   }
 
-  if (isReadOnlyAccount && role !== 'admin' && role !== 'super_admin' && role !== 'placement_officer') {
+  if (isReadOnlyAccount && !isAdminLike(role)) {
     // BLOCKED_USER_FULLY_RESTRICTED: read-only/blocked users can only access dashboard
     // to view account status/blocked banner. All other protected routes redirect to /access-denied.
     permissions = ['access:dashboard'];
@@ -1015,7 +1016,7 @@ export const AuthProvider = ({ children }) => {
   const isSuperAdminFn = useCallback(() => userRole === 'super_admin', [userRole]);
   const isAdminFn = useCallback(() => userRole === 'admin' || userRole === 'super_admin', [userRole]);
   const isPlacementStaffFn = useCallback(() =>
-    userRole === 'admin' || userRole === 'super_admin' || userRole === 'placement_officer',
+    isPlacementStaff(userRole),
     [userRole]
   );
 

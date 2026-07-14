@@ -22,7 +22,7 @@ const ContactUs = () => {
   const [formValues, setFormValues] = useState({
     name: profile?.full_name || user?.user_metadata?.full_name || '',
     email: user?.email || '',
-    role: 'placement_officer',
+    role: 'student',
     subject: '',
     message: '',
   });
@@ -168,11 +168,11 @@ const ContactUs = () => {
                       onChange={handleChange}
                       className={FIELD_CLASS}
                     >
-                      <option value="placement_officer">Placement Officer</option>
                       <option value="student">Student</option>
                       <option value="alumni">Alumni</option>
                       <option value="employer">Employer</option>
                       <option value="institution">Institution / Admin</option>
+                      <option value="placement_officer">Placement Officer</option>
                       <option value="other">Other</option>
                     </select>
                   </div>

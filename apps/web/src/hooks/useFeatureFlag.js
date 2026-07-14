@@ -3,6 +3,7 @@ import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
 import { useCanAccessFeature } from './useFeatureAccess';
 import logger from '../utils/logger';
+import { isAdminLike as isAdminLikeHelper } from '../utils/roles';
 
 /**
  * Tier gates for plan-aware feature flags.
@@ -34,7 +35,7 @@ export function useFeatureFlag(flagName) {
 
   const plan = profile?.plan || 'starter';
   const role = profile?.role || '';
-  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+  const isAdminLike = isAdminLikeHelper(role);
 
   const requiredTiers = TIER_GATES[flagName];
   const isLoading = flagsLoading || entLoading || accessLoading;
@@ -112,7 +113,7 @@ export function useFeatureFlagChecker() {
 
   const plan = profile?.plan || 'starter';
   const role = profile?.role || '';
-  const isAdminLike = role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+  const isAdminLike = isAdminLikeHelper(role);
   const isLoading = flagsLoading || entLoading;
   const error = flagsError || entError;
 

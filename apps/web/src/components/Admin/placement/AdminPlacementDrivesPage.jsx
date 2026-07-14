@@ -6,7 +6,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { AcademicCapIcon, MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { fetchPlacementDrives } from '../../../api/placementApi';
+import { fetchPlacementDrives, archivePlacementDrive, unarchivePlacementDrive } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import StatusBadge from './shared/StatusBadge';
 import GlobalSearch from '../../Placement/GlobalSearch';
@@ -22,21 +22,49 @@ export default function AdminPlacementDrivesPage() {
   const [statusFilter, setStatusFilter] = useState('open');
   const [page, setPage] = useState(0);
   const [recentDrives, setRecentDrives] = useState([]);
-  const { showError } = useNotification();
+  const [showArchived, setShowArchived] = useState(false);
+  const [archivingId, setArchivingId] = useState(null);
+  const { showError, showSuccess } = useNotification();
+
+  const loadDrives = async () => {
+    setLoading(true);
+    const { data, error } = await fetchPlacementDrives();
+    if (error) {
+      showError('Failed to load placement drives');
+    } else {
+      setDrives(data || []);
+    }
+    setLoading(false);
+  };
 
   useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      const { data, error } = await fetchPlacementDrives();
-      if (error) {
-        showError('Failed to load placement drives');
-      } else {
-        setDrives(data || []);
-      }
-      setLoading(false);
-    };
-    load();
+    loadDrives();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showError]);
+
+  const handleArchive = async (driveId) => {
+    setArchivingId(driveId);
+    const { error } = await archivePlacementDrive(driveId);
+    setArchivingId(null);
+    if (error) {
+      showError('Failed to archive drive');
+    } else {
+      showSuccess('Drive archived');
+      loadDrives();
+    }
+  };
+
+  const handleUnarchive = async (driveId) => {
+    setArchivingId(driveId);
+    const { error } = await unarchivePlacementDrive(driveId);
+    setArchivingId(null);
+    if (error) {
+      showError('Failed to unarchive drive');
+    } else {
+      showSuccess('Drive unarchived');
+      loadDrives();
+    }
+  };
 
   // Read recently viewed drives from localStorage
   useEffect(() => {
@@ -66,7 +94,8 @@ export default function AdminPlacementDrivesPage() {
           d.title?.toLowerCase().includes(search.toLowerCase()) ||
           d.companies?.name?.toLowerCase().includes(search.toLowerCase());
         const matchesStatus = statusFilter === 'all' || d.status === statusFilter;
-        return matchesSearch && matchesStatus;
+        const matchesArchive = showArchived || !d.is_deleted;
+        return matchesSearch && matchesStatus && matchesArchive;
       })
       .sort((a, b) => {
         // Open drives first, then by created_at desc
@@ -74,7 +103,7 @@ export default function AdminPlacementDrivesPage() {
         if (orderDiff !== 0) return orderDiff;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
-  }, [drives, search, statusFilter]);
+  }, [drives, search, statusFilter, showArchived]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
@@ -150,6 +179,16 @@ export default function AdminPlacementDrivesPage() {
           <option value="closed">Closed</option>
           <option value="cancelled">Cancelled</option>
         </select>
+        <label className="inline-flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm text-gray-700 bg-white cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={showArchived}
+            onChange={(e) => { setShowArchived(e.target.checked); resetPage(); }}
+            className="h-4 w-4 rounded border-gray-300 text-ocean-600 focus:ring-ocean-500"
+            aria-label="Show archived drives"
+          />
+          Show Archived
+        </label>
       </div>
 
       {loading ? (
@@ -192,12 +231,26 @@ export default function AdminPlacementDrivesPage() {
                       </td>
                     </tr>
                   )}
-                  {pageData.map((drive) => (
-                    <tr key={drive.id}>
+                  {pageData.map((drive) => {
+                    const isArchived = !!drive.is_deleted;
+                    return (
+                    <tr key={drive.id} className={isArchived ? 'bg-gray-50 opacity-60' : ''}>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <AcademicCapIcon className="h-5 w-5 text-gray-400 mr-2" />
-                          <div className="text-sm font-medium text-gray-900">{drive.title}</div>
+                          <div>
+                            <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                              {drive.title}
+                              {isArchived && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-600" data-testid={`archived-badge-${drive.id}`}>
+                                  Archived
+                                </span>
+                              )}
+                            </div>
+                            {drive.created_by && (
+                              <div className="text-xs text-gray-400 mt-0.5">Created by: {drive.created_by}</div>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.companies?.name || '—'}</td>
@@ -216,9 +269,29 @@ export default function AdminPlacementDrivesPage() {
                         >
                           Clone
                         </Link>
+                        {isArchived ? (
+                          <button
+                            onClick={() => handleUnarchive(drive.id)}
+                            disabled={archivingId === drive.id}
+                            className="text-ocean-600 hover:text-ocean-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                            data-testid={`unarchive-drive-${drive.id}`}
+                          >
+                            {archivingId === drive.id ? '…' : 'Unarchive'}
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleArchive(drive.id)}
+                            disabled={archivingId === drive.id}
+                            className="text-gray-600 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                            data-testid={`archive-drive-${drive.id}`}
+                          >
+                            {archivingId === drive.id ? '…' : 'Archive'}
+                          </button>
+                        )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

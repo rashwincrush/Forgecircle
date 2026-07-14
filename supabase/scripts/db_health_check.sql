@@ -12,7 +12,7 @@
 --
 --   CI gate: fail the build if any row has status = 'FAIL'.
 --
--- LAST UPDATED: 2026-07-14
+-- LAST UPDATED: 2026-07-15
 -- =============================================================================
 
 WITH checks AS (
@@ -173,6 +173,22 @@ WITH checks AS (
     AND (qual IS NULL OR qual = '')
     AND with_check IS NOT NULL AND with_check != ''
     AND NOT roles::text[] @> ARRAY['service_role']::text[]
+
+  UNION ALL
+
+  -- 9. placement_officer_excluded_from_is_admin_like:
+  --    is_admin_like(uuid) must include 'placement_officer' in its role check.
+  --    8 RLS policies depend on this function. If placement_officer is missing,
+  --    they cannot read events, event_attendees, event_feedback, event_rsvps,
+  --    feature_catalog, feature_dependencies, feature_role_permissions, packages.
+  --    Root cause: P0 fix from 2026-07-14 — function was admin/super_admin only.
+  SELECT
+    'placement_officer_in_is_admin_like' AS check_name,
+    1 AS expected,
+    CASE
+      WHEN pg_get_functiondef('is_admin_like(uuid)'::regprocedure) ~* 'placement_officer'
+      THEN 1 ELSE 0
+    END AS actual
 )
 SELECT
   check_name,

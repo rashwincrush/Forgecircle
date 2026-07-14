@@ -8,7 +8,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { fetchOpenPlacementDrives, fetchDriveJobs, applyToPlacementDrive, checkStudentEligibilityForDrive } from '../../api/placementApi';
+import { fetchOpenPlacementDrives, fetchDriveJobs, applyToPlacementDrive, checkStudentEligibilityForDrive, fetchMyApplicationsForDrives } from '../../api/placementApi';
 import { useNotification } from '../../hooks/useNotification';
 
 // PLM-01: Wrap eligibility check with 5s timeout
@@ -80,6 +80,16 @@ export default function StudentPlacementDrivesSection() {
             });
         }
         setDriveJobs(jobsMap);
+
+        // S2: Preload existing applications so "Applied" state persists across refresh
+        const { data: myApps } = await fetchMyApplicationsForDrives(user.id);
+        if (myApps && Array.isArray(myApps)) {
+          const appliedMap = {};
+          for (const app of myApps) {
+            if (app.job_id) appliedMap[app.job_id] = true;
+          }
+          setApplied(appliedMap);
+        }
       }
       setLoading(false);
     };
@@ -118,6 +128,21 @@ export default function StudentPlacementDrivesSection() {
   return (
     <div className="bg-white rounded-lg shadow p-6 space-y-6" data-testid="student-placement-drives">
       <h2 className="text-lg font-semibold">Open Placement Drives</h2>
+
+      {/* S1: Onboarding prompt for first-time students with no placement profile */}
+      {drives.some((d) => {
+        const e = eligibilityMap[d.id];
+        return e?.eligible === false && !e?.error && !e?.timedOut;
+      }) && (
+        <div className="rounded-md bg-indigo-50 border border-indigo-200 px-4 py-3">
+          <p className="text-sm text-indigo-800">
+            You need a placement profile to apply.{' '}
+            <Link to="/placement/profile" className="font-medium text-indigo-700 hover:text-indigo-800 underline">
+              Create your profile →
+            </Link>
+          </p>
+        </div>
+      )}
 
       {drives.map((drive) => {
         const elig = eligibilityMap[drive.id];

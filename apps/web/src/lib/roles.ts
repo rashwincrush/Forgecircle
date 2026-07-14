@@ -11,5 +11,6 @@ export {
   isEmployer,
   isRole,
   isPlacementStaff,
+  PLACEMENT_STAFF_ROLES,
   getRoleHomePath,
 } from '../utils/roles';

@@ -1,6 +1,6 @@
 # Active Migration Chain
 
-**Date:** 2026-07-13  
+**Date:** 2026-07-14  
 **Source-of-truth DB:** `sjksibkuxvduuuvakwqx` (Alumni-Standalone)
 
 ## Active Migration Files
@@ -20,6 +20,9 @@ These migrations are validated and may run against a fresh local database.
 | 6 | `20260713_000001_fc_p3_tenant_customizations.sql` | Archived | Level 1 Tenant Customizations — config-only branding, nav labels, dashboard layout, email/report templates |
 | 7 | `20260713_000002_fc_p4_unified_feature_access.sql` | Archived | Unified Feature Access — can_access_feature(feature_key, action) RPC + feature_access_audit log |
 | 8 | `20260713_000003_fc_p6_can_access_feature_fallback.sql` | Archived | Phase 6 Runtime Enforcement — safe fallback when no role permissions exist |
+| 9 | `20260714_000001_p0_placement_officer_is_admin_like_fix.sql` | Archived | P0: Add placement_officer to is_admin_like(uuid) — fixes 8 RLS policies blocking placement officer access to events, feature_catalog, packages |
+| 10 | `20260714_000002_p1_placement_staff_consolidation.sql` | Archived | P1: Update notify_admin() for placement-scoped alerts, create save_employer_pipeline_stages() RPC, fix get_placement_drive_summary() to use placement_status |
+| 11 | `20260714_000003_p2_drop_dead_placement_stage_column.sql` | Archived | P2: Drop dead placement_stage column (depends on P1 fixing get_placement_drive_summary first) |
 
 ## Phase 0.5 Safety Notes
 

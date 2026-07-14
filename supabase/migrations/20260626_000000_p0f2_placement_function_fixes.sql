@@ -524,9 +524,9 @@ BEGIN
     SELECT
         COUNT(DISTINCT j.id)::bigint AS total_jobs,
         COUNT(DISTINCT ja.id) FILTER (WHERE ja.id IS NOT NULL)::bigint AS total_applications,
-        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_stage = 'shortlisted'::text)::bigint AS total_shortlisted,
-        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_stage = 'offer'::text)::bigint AS total_offers,
-        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_stage = 'hired'::text)::bigint AS total_hired
+        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_status = 'shortlisted')::bigint AS total_shortlisted,
+        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_status = 'offered')::bigint AS total_offers,
+        COUNT(DISTINCT ja.id) FILTER (WHERE ja.placement_status = 'hired')::bigint AS total_hired
     FROM public.placement_drives pd
     LEFT JOIN public.jobs j ON j.placement_drive_id = pd.id
     LEFT JOIN public.job_applications ja ON ja.job_id = j.id

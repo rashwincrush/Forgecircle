@@ -129,7 +129,7 @@ export async function fetchTeamMembersForCompany(companyId) {
 // Placement Drives
 // ---------------------------------------------------------------------------
 
-const DRIVE_COLUMNS = 'id, title, description, academic_year, season, drive_type, status, open_at, close_at, company_id, is_deleted, created_at, updated_at, companies(name)';
+const DRIVE_COLUMNS = 'id, title, description, academic_year, season, drive_type, status, open_at, close_at, company_id, is_deleted, created_by, created_at, updated_at, companies(name)';
 
 export async function fetchPlacementDrives() {
   const { data, error } = await supabase
@@ -193,18 +193,28 @@ export async function applyToPlacementDrive(driveId, jobId, applicantId) {
   if (invalidJob) return invalidJob;
   const invalidApplicant = validateId(applicantId, 'applicant id');
   if (invalidApplicant) return invalidApplicant;
+  // Route through server-side RPC that validates drive status, deadline,
+  // job linkage, and duplicate applications (S3 fix).
+  const { data, error } = await supabase
+    .rpc('apply_to_placement_drive_secure', {
+      p_drive_id: driveId,
+      p_job_id: jobId,
+      p_applicant_id: applicantId,
+    });
+  return logAndReturn({ data, error }, 'applyToPlacementDrive');
+}
+
+// Fetch existing applications for a student so the drives section can show
+// "Applied" state persistently (S2 fix — prevents duplicate applies on refresh).
+export async function fetchMyApplicationsForDrives(applicantId) {
+  const invalid = validateId(applicantId, 'applicant id');
+  if (invalid) return invalid;
   const { data, error } = await supabase
     .from('job_applications')
-    .insert({
-      applicant_id: applicantId,
-      placement_drive_id: driveId,
-      job_id: jobId,
-      placement_status: 'applied',
-      status: 'submitted',
-    })
-    .select()
-    .single();
-  return logAndReturn({ data, error }, 'applyToPlacementDrive');
+    .select('id, job_id, placement_drive_id, placement_status')
+    .eq('applicant_id', applicantId)
+    .neq('placement_status', 'withdrawn');
+  return { data: data || [], error };
 }
 
 export async function updatePlacementDrive(id, updates) {
@@ -217,7 +227,7 @@ export async function updatePlacementDrive(id, updates) {
   // valid state transitions (draft->open/cancelled, open->closed/cancelled,
   // closed->cancelled). Non-status fields still use direct update.
   if (updates.status) {
-    const { data: rpcData, error: rpcError } = await supabase
+    const { error: rpcError } = await supabase
       .rpc('update_placement_drive_status', {
         p_drive_id: id,
         p_new_status: updates.status,
@@ -419,9 +429,13 @@ export async function fetchEligibleStudentsForDrive(driveId, jobId = null) {
 // Phase 2 — Applicant Pipeline + Interviews
 // ---------------------------------------------------------------------------
 
-export async function fetchDriveApplicants(driveId) {
+export async function fetchDriveApplicants(driveId, limit = 50, offset = 0) {
   const { data, error } = await supabase
-    .rpc('get_drive_applicants', { p_drive_id: driveId });
+    .rpc('get_drive_applicants', {
+      p_drive_id: driveId,
+      p_limit: limit,
+      p_offset: offset,
+    });
   return { data: data || [], error };
 }
 
@@ -812,4 +826,233 @@ export async function notifyInterviewRescheduled(applicantId, driveTitle, newTim
   } catch (e) {
     return { error: e };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5 — Action-Driven Fixes (S2/S5/S6/S8/A3/A4/A5/A6/AL5/AL6/E2/E3)
+// ---------------------------------------------------------------------------
+
+// S5: Fetch offer with expiry details
+export async function fetchMyPlacementOffersWithExpiry(applicantId) {
+  const invalid = validateId(applicantId, 'applicant id');
+  if (invalid) return invalid;
+  const { data, error } = await supabase
+    .from('offer_letters')
+    .select(`
+      id, job_id, application_id, status, file_path, file_name, notes,
+      ctc, role, location, joining_date, expires_at, sent_at, responded_at,
+      offer_source,
+      jobs:job_id (id, title, company_name)
+    `)
+    .eq('applicant_id', applicantId)
+    .eq('offer_source', 'placement_admin')
+    .order('sent_at', { ascending: false });
+  return { data: data || [], error };
+}
+
+// A4: Fetch placement audit trail
+export async function fetchPlacementAuditTrail(entityType = null, entityId = null, limit = 50) {
+  let query = supabase
+    .from('activity_events')
+    .select(`
+      id, action_code, action_label, actor_id, actor_role,
+      category, entity_type, entity_id, old_values, new_values,
+      metadata, created_at,
+      actor:actor_id (id, full_name, email)
+    `)
+    .eq('category', 'placement')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (entityType) {
+    query = query.eq('entity_type', entityType);
+  }
+  if (entityId) {
+    query = query.eq('entity_id', entityId);
+  }
+
+  const { data, error } = await query;
+  return { data: data || [], error };
+}
+
+// A5: Bulk eligibility override
+export async function bulkEligibilityOverride(applicationIds, eligible, reason) {
+  const results = [];
+  for (const appId of applicationIds) {
+    const { data, error } = await supabase
+      .rpc('manual_eligibility_override', {
+        p_application_id: appId,
+        p_eligible: eligible,
+        p_reason: reason,
+      });
+    results.push({ applicationId: appId, data, error });
+  }
+  return { data: results, error: null };
+}
+
+// A6: Archive drive (soft delete via is_deleted)
+export async function archivePlacementDrive(driveId) {
+  const invalid = validateId(driveId, 'drive id');
+  if (invalid) return invalid;
+  const { data, error } = await supabase
+    .from('placement_drives')
+    .update({ is_deleted: true, updated_at: new Date().toISOString() })
+    .eq('id', driveId)
+    .select(DRIVE_COLUMNS)
+    .single();
+  return logAndReturn({ data, error }, 'archivePlacementDrive');
+}
+
+// A6: Unarchive drive
+export async function unarchivePlacementDrive(driveId) {
+  const invalid = validateId(driveId, 'drive id');
+  if (invalid) return invalid;
+  const { data, error } = await supabase
+    .from('placement_drives')
+    .update({ is_deleted: false, updated_at: new Date().toISOString() })
+    .eq('id', driveId)
+    .select(DRIVE_COLUMNS)
+    .single();
+  return logAndReturn({ data, error }, 'unarchivePlacementDrive');
+}
+
+// A6: Fetch drives with archive filter
+export async function fetchPlacementDrivesWithArchive(includeArchived = false) {
+  let query = supabase
+    .from('placement_drives')
+    .select(DRIVE_COLUMNS)
+    .order('created_at', { ascending: false });
+
+  if (!includeArchived) {
+    query = query.eq('is_deleted', false);
+  }
+
+  const { data, error } = await query;
+  return logAndReturn({ data: data || [], error }, 'fetchPlacementDrivesWithArchive');
+}
+
+// AL5: Fetch shared leads with job status (expired/active)
+export async function fetchMySharedLeadsWithStatus(profileId) {
+  const { data, error } = await supabase
+    .from('jobs')
+    .select(`
+      id, title, company_name, approval_status, placement_drive_id,
+      is_active, is_deleted, status, created_at,
+      alumni_referrals!left(outcome_status, converted_to_application_at)
+    `)
+    .eq('shared_by_profile_id', profileId)
+    .eq('job_origin', 'alumni_shared')
+    .order('created_at', { ascending: false });
+
+  const flattened = (data || []).map((lead) => ({
+    ...lead,
+    outcome_status: Array.isArray(lead.alumni_referrals) && lead.alumni_referrals.length > 0
+      ? lead.alumni_referrals[0].outcome_status
+      : null,
+    converted_to_application_at: Array.isArray(lead.alumni_referrals) && lead.alumni_referrals.length > 0
+      ? lead.alumni_referrals[0].converted_to_application_at
+      : null,
+    is_expired: !lead.is_active || lead.is_deleted,
+  }));
+
+  return { data: flattened, error };
+}
+
+// S8: Student appeal request (creates a notification for placement staff)
+export async function submitEligibilityAppeal(driveId, jobId, reason) {
+  const { data, error } = await supabase
+    .rpc('notify_admin', {
+      p_type: 'alert',
+      p_title: 'Eligibility Appeal Request',
+      p_message: `A student has requested an eligibility appeal for a placement drive. Reason: ${reason}`,
+      p_severity: 'info',
+      p_entity_type: 'eligibility_appeal',
+      p_entity_id: driveId,
+      p_action_required: true,
+      p_extra_metadata: { drive_id: driveId, job_id: jobId, reason, entity_type: 'appeal' },
+      p_include_placement_officer: true,
+    });
+  return { data, error };
+}
+
+// E2: Set co-owner on a job (for employer co-ownership)
+export async function setJobCoOwner(jobId, coOwnerId) {
+  const invalidJob = validateId(jobId, 'job id');
+  if (invalidJob) return invalidJob;
+  const { data, error } = await supabase
+    .from('jobs')
+    .update({ co_owner_id: coOwnerId })
+    .eq('id', jobId)
+    .select('id, title, co_owner_id')
+    .single();
+  return { data, error };
+}
+
+// E3: Fetch drive applicants for employer (uses company owner policy)
+export async function fetchDriveApplicantsForEmployer(companyId, driveId) {
+  const { data, error } = await supabase
+    .from('job_applications')
+    .select(`
+      id, job_id, applicant_id, placement_status, created_at,
+      jobs:job_id (id, title, placement_drive_id, placement_visibility),
+      applicant:applicant_id (id, full_name, email, department, batch)
+    `)
+    .eq('jobs.placement_drive_id', driveId)
+    .eq('jobs.company_id', companyId)
+    .order('created_at', { ascending: false });
+  return { data: data || [], error };
+}
+
+// AL3: Alumni refers a student to a placement drive
+// Creates an alumni_referrals record linking the alumni to a drive job.
+// The student gets a notification with a link to the drive.
+export async function referStudentToDrive(driveJobId, studentId, alumniProfileId) {
+  const invalidJob = validateId(driveJobId, 'job id');
+  if (invalidJob) return invalidJob;
+  const invalidStudent = validateId(studentId, 'student id');
+  if (invalidStudent) return invalidStudent;
+
+  // Create the referral record
+  const { data, error } = await supabase
+    .from('alumni_referrals')
+    .insert({
+      job_id: driveJobId,
+      shared_by_profile_id: alumniProfileId,
+      applicant_id: studentId,
+      outcome_status: 'pending',
+    })
+    .select('id')
+    .single();
+
+  if (error) return { data: null, error };
+
+  // Notify the student
+  try {
+    await supabase.from('notifications').insert({
+      recipient_id: studentId,
+      type: 'referral_received',
+      title: 'Alumni Referral',
+      message: 'An alumni has referred you to a placement drive job. Check the placement drives page to apply.',
+      metadata: { job_id: driveJobId, alumni_id: alumniProfileId, referral_id: data.id, entity_type: 'referral' },
+    });
+  } catch (e) {
+    // Notification is best-effort
+  }
+
+  return { data, error: null };
+}
+
+// AL3: Fetch drive jobs that alumni can refer to
+export async function fetchDriveJobsForReferral() {
+  const { data, error } = await supabase
+    .from('jobs')
+    .select(`
+      id, title, company_name, placement_drive_id,
+      placement_drives:placement_drive_id (id, title, status, academic_year, season)
+    `)
+    .not('placement_drive_id', 'is', null)
+    .eq('placement_visibility', 'drive_only')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
+  return { data: data || [], error };
 }
