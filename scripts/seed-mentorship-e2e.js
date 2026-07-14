@@ -10,6 +10,8 @@
  * to ensure test consistency.
  */
 
+const { createClient } = require('@supabase/supabase-js');
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -23,6 +25,10 @@ if (!TEST_PASSWORD) {
   console.error('Missing MENTORSHIP_TEST_PASSWORD or CANONICAL_TEST_PASSWORD env variable.');
   process.exit(1);
 }
+
+const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
 async function adminApi(path, method, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin${path}`, {
@@ -60,20 +66,40 @@ async function dbQuery(table, action, options = {}) {
 }
 
 async function createAuthUser(email, metadata = {}) {
-  const { ok, data, status } = await adminApi('/users', 'POST', {
+  const { data: createData, error: createError } = await adminClient.auth.admin.createUser({
     email,
     password: TEST_PASSWORD,
     email_confirm: true,
     user_metadata: metadata,
   });
-  if (ok && data?.id) return data.id;
-  if (status === 422) {
-    const { data: listData } = await adminApi('/users', 'GET');
-    const existing = listData?.users?.find(u => u.email === email);
-    if (existing) return existing.id;
+  if (!createError && createData?.user?.id) return createData.user.id;
+
+  const { data: listData, error: listError } = await adminClient.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
+  if (listError) {
+    console.error(`Failed to list users for ${email}:`, listError.message);
+    return null;
   }
-  console.error(`Failed to create ${email}:`, data?.msg || data?.message || status);
-  return null;
+
+  const existing = (listData?.users || []).find((u) => u.email === email);
+  if (!existing) {
+    console.error(`Failed to create ${email}:`, createError?.message || 'User not found after create failure');
+    return null;
+  }
+
+  const { error: updateError } = await adminClient.auth.admin.updateUserById(existing.id, {
+    password: TEST_PASSWORD,
+    email_confirm: true,
+    user_metadata: metadata,
+  });
+  if (updateError) {
+    console.error(`Failed to update ${email}:`, updateError.message);
+    return null;
+  }
+
+  return existing.id;
 }
 
 async function ensureProfile(userId, fields) {

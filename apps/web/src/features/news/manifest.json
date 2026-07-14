@@ -1,0 +1,33 @@
+{
+  "feature_key": "news_enabled",
+  "module": "news",
+  "display_name": "News",
+  "description": "News articles, categories, comments, views tracking, and admin analytics with scheduled publishing.",
+  "routes": [
+    "/news",
+    "/news/:slug",
+    "/admin/news"
+  ],
+  "sidebar": {
+    "group_id": "admin_content",
+    "label": "News",
+    "icon": "NewspaperIcon",
+    "flag_key": "admin_console_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:news" },
+    { "role": "student", "permission": "access:news" },
+    { "role": "employer", "permission": "access:news" },
+    { "role": "placement_officer", "permission": "access:news" },
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:all" }
+  ],
+  "dependencies": [],
+  "backend_bindings": {
+    "tables": ["news", "news_categories", "news_views", "news_comments"],
+    "rpcs": ["publish_scheduled_news", "check_news_comment_rate_limit", "get_news_views_over_time", "get_popular_news", "get_news_category_stats", "get_news_admin_stats", "export_news_analytics"],
+    "rls_verified": true
+  },
+  "flags": ["news_enabled", "admin_console_enabled"],
+  "readiness_status": "ready"
+}

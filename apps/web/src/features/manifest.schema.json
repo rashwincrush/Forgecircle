@@ -66,8 +66,8 @@
           },
           "permission": {
             "type": "string",
-            "description": "Permission key (e.g., 'view:jobs', 'request:mentorship').",
-            "pattern": "^[a-z_]+:[a-z_]+$"
+            "description": "Permission key (e.g., 'view:jobs', 'request:mentorship', 'manage_settings').",
+            "pattern": "^[a-z_]+(:[a-z_]+)?$"
           }
         },
         "required": ["role", "permission"]

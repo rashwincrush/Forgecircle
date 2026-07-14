@@ -1,0 +1,29 @@
+{
+  "feature_key": "privacy_center_enabled",
+  "module": "privacy_center",
+  "display_name": "Privacy Center",
+  "description": "GDPR/DPDP privacy center with cookie consent, data subject requests, data exports, account deletion, sub-processor registry, retention policies, and breach workflow.",
+  "routes": [
+    "/privacy-center",
+    "/privacy-policy",
+    "/admin/breach"
+  ],
+  "sidebar": {
+    "group_id": "admin_security",
+    "label": "Breach Report",
+    "icon": "ShieldExclamationIcon",
+    "flag_key": "breach_workflow_enabled"
+  },
+  "roles_permissions": [
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:all" }
+  ],
+  "dependencies": [],
+  "backend_bindings": {
+    "tables": ["export_requests", "export_audit_logs", "cookie_consent_logs", "data_subject_requests", "privacy_consents", "consent_versions", "sub_processors", "retention_policies", "privacy_incidents", "account_deletion_requests"],
+    "rpcs": ["log_cookie_consent", "get_my_cookie_consent_history", "submit_data_subject_request", "get_my_data_subject_requests", "get_data_subject_requests_for_admin", "update_data_subject_request", "request_my_data_export", "get_my_export_download_url"],
+    "rls_verified": true
+  },
+  "flags": ["privacy_center_enabled", "gdpr_rights_enabled", "breach_workflow_enabled", "cookie_consent_enabled", "consent_management_enabled", "export_control_enabled", "subprocessor_registry_enabled", "retention_policy_enabled"],
+  "readiness_status": "ready"
+}

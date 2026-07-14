@@ -1,12 +1,14 @@
 /**
- * PackageBuilder — Phase 5: Sellable Package Builder UI
+ * PackageBuilder — Drag-and-Drop Package Builder UI
  *
  * Allows super_admins to:
  *   - Define a new package (key, name, description, tier, pricing)
- *   - Select features from the feature_catalog
+ *   - Drag features from the catalog into the package (or drag out to remove)
  *   - See real-time dependency validation warnings
  *   - Preview monthly/annual quote and package summary
  *   - Save the package + feature mappings in one flow
+ *
+ * Uses native HTML5 Drag and Drop API — no external DnD library needed.
  *
  * Route: /admin/package-builder
  */
@@ -14,13 +16,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   CubeIcon,
-  PlusIcon,
-  MinusIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
   ArrowPathIcon,
   CurrencyDollarIcon,
   EyeIcon,
+  ArrowsRightLeftIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { getFeatureCatalog, createPackageWithFeatures } from '../../utils/supabase';
@@ -53,6 +55,8 @@ export default function PackageBuilder({ preview = false }) {
   const [selectedFeatureKeys, setSelectedFeatureKeys] = useState(new Set());
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [draggedKey, setDraggedKey] = useState(null);
+  const [dragOverZone, setDragOverZone] = useState(null); // 'available' | 'package' | null
 
   useEffect(() => {
     if (!isSuperAdmin) return;
@@ -73,20 +77,61 @@ export default function PackageBuilder({ preview = false }) {
     fetchFeatures();
   }, [isSuperAdmin]);
 
-  const toggleFeature = useCallback((featureKey) => {
+  // ── Feature selection ──────────────────────────────────────────────
+  const addFeature = useCallback((featureKey) => {
+    setSelectedFeatureKeys((prev) => new Set(prev).add(featureKey));
+  }, []);
+
+  const removeFeature = useCallback((featureKey) => {
     setSelectedFeatureKeys((prev) => {
       const next = new Set(prev);
-      if (next.has(featureKey)) next.delete(featureKey);
-      else next.add(featureKey);
+      next.delete(featureKey);
       return next;
     });
   }, []);
 
+  // ── Drag and Drop handlers ─────────────────────────────────────────
+  const handleDragStart = useCallback((e, featureKey) => {
+    setDraggedKey(featureKey);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', featureKey);
+  }, []);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedKey(null);
+    setDragOverZone(null);
+  }, []);
+
+  const handleDragOver = useCallback((e, zone) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverZone(zone);
+  }, []);
+
+  const handleDragLeave = useCallback((e, zone) => {
+    // Only clear if leaving the zone entirely (not entering a child)
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    setDragOverZone((prev) => (prev === zone ? null : prev));
+  }, []);
+
+  const handleDrop = useCallback(
+    (e, zone) => {
+      e.preventDefault();
+      const key = e.dataTransfer.getData('text/plain') || draggedKey;
+      if (!key) return;
+      if (zone === 'package') addFeature(key);
+      else if (zone === 'available') removeFeature(key);
+      setDraggedKey(null);
+      setDragOverZone(null);
+    },
+    [draggedKey, addFeature, removeFeature]
+  );
+
+  // ── Validation ─────────────────────────────────────────────────────
   const validation = useMemo(() => {
     const warnings = [];
     const selected = features.filter((f) => selectedFeatureKeys.has(f.feature_key));
 
-    // Required dependencies
     selected.forEach((f) => {
       (f.feature_dependencies || []).forEach((dep) => {
         if (dep.dependency_type === 'requires' && !selectedFeatureKeys.has(dep.depends_on_feature_key)) {
@@ -189,6 +234,17 @@ export default function PackageBuilder({ preview = false }) {
     }
   }, [form, selectedFeatureKeys, canSave, preview]);
 
+  // ── Derived lists ──────────────────────────────────────────────────
+  const availableFeatures = useMemo(
+    () => features.filter((f) => !selectedFeatureKeys.has(f.feature_key)),
+    [features, selectedFeatureKeys]
+  );
+  const selectedFeatures = useMemo(
+    () => features.filter((f) => selectedFeatureKeys.has(f.feature_key)),
+    [features, selectedFeatureKeys]
+  );
+
+  // ── Render guards ──────────────────────────────────────────────────
   if (!isSuperAdmin) {
     return (
       <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-md shadow-md mx-auto max-w-2xl my-10">
@@ -216,6 +272,55 @@ export default function PackageBuilder({ preview = false }) {
     );
   }
 
+  // ── Feature card component ─────────────────────────────────────────
+  const FeatureCard = ({ feature, isInPackage, onDragStart, onRemove }) => {
+    const deps = feature.feature_dependencies || [];
+    const reqDeps = deps.filter((d) => d.dependency_type === 'requires');
+    const recDeps = deps.filter((d) => d.dependency_type === 'recommends');
+
+    return (
+      <div
+        draggable
+        onDragStart={(e) => onDragStart(e, feature.feature_key)}
+        onDragEnd={handleDragEnd}
+        className={`group relative px-3 py-2.5 rounded-lg border text-sm cursor-grab active:cursor-grabbing transition-all ${
+          isInPackage
+            ? 'bg-blue-50 border-blue-300 text-blue-900'
+            : 'bg-white border-gray-200 text-gray-700 hover:border-blue-300 hover:shadow-sm'
+        } ${draggedKey === feature.feature_key ? 'opacity-40' : ''}`}
+      >
+        <div className="flex items-center justify-between">
+          <span className="font-medium">{feature.display_name}</span>
+          {isInPackage && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onRemove(feature.feature_key); }}
+              className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-500"
+              title="Remove from package"
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-gray-500 mt-0.5 truncate">{feature.feature_key}</p>
+        {(reqDeps.length > 0 || recDeps.length > 0) && (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {reqDeps.map((d) => (
+              <span key={`req-${d.depends_on_feature_key}`} className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-medium">
+                requires {d.depends_on_feature_key.replace('_enabled', '')}
+              </span>
+            ))}
+            {recDeps.map((d) => (
+              <span key={`rec-${d.depends_on_feature_key}`} className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700">
+                rec: {d.depends_on_feature_key.replace('_enabled', '')}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // ── Main render ────────────────────────────────────────────────────
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Header */}
@@ -226,7 +331,7 @@ export default function PackageBuilder({ preview = false }) {
             Package Builder
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Create sellable packages with dependency validation and price preview
+            Drag features into your package — dependency validation runs in real time
           </p>
         </div>
         <button
@@ -344,39 +449,81 @@ export default function PackageBuilder({ preview = false }) {
           </div>
         </div>
 
-        {/* Middle: Feature Catalog */}
-        <div className="lg:col-span-1 space-y-4 bg-white rounded-lg shadow-md border p-5">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Features ({selectedFeatureKeys.size} selected)
-          </h2>
-          <div className="max-h-[500px] overflow-y-auto space-y-2 pr-1">
-            {features.length === 0 && (
-              <p className="text-sm text-gray-500">No features in catalog yet.</p>
+        {/* Center: Drag-and-Drop Zone — Available → Package */}
+        <div className="lg:col-span-1 space-y-3">
+          {/* Available Features (drag source) */}
+          <div
+            onDragOver={(e) => handleDragOver(e, 'available')}
+            onDragLeave={(e) => handleDragLeave(e, 'available')}
+            onDrop={(e) => handleDrop(e, 'available')}
+            className={`bg-white rounded-lg shadow-md border p-4 transition-colors min-h-[200px] ${
+              dragOverZone === 'available' ? 'border-blue-400 border-2 bg-blue-50' : 'border-gray-200'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-gray-900">
+                Available Features
+              </h2>
+              <span className="text-xs text-gray-500">{availableFeatures.length} remaining</span>
+            </div>
+            {availableFeatures.length === 0 ? (
+              <div className="text-center py-8 text-sm text-gray-400">
+                <ArrowsRightLeftIcon className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                All features are in the package
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                {availableFeatures.map((feature) => (
+                  <FeatureCard
+                    key={feature.feature_key}
+                    feature={feature}
+                    isInPackage={false}
+                    onDragStart={handleDragStart}
+                  />
+                ))}
+              </div>
             )}
-            {features.map((feature) => {
-              const selected = selectedFeatureKeys.has(feature.feature_key);
-              return (
-                <button
-                  key={feature.feature_key}
-                  onClick={() => toggleFeature(feature.feature_key)}
-                  className={`w-full text-left px-3 py-2 rounded-md border text-sm transition-colors ${
-                    selected
-                      ? 'bg-blue-50 border-blue-300 text-blue-900'
-                      : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">{feature.display_name}</span>
-                    {selected ? (
-                      <MinusIcon className="h-4 w-4 text-blue-600" />
-                    ) : (
-                      <PlusIcon className="h-4 w-4 text-gray-400" />
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-0.5 truncate">{feature.feature_key}</p>
-                </button>
-              );
-            })}
+          </div>
+
+          {/* Visual arrow indicator */}
+          <div className="flex items-center justify-center text-gray-400">
+            <ArrowsRightLeftIcon className="h-5 w-5" />
+            <span className="text-xs ml-1">Drag features between zones</span>
+          </div>
+
+          {/* Package Contents (drop target) */}
+          <div
+            onDragOver={(e) => handleDragOver(e, 'package')}
+            onDragLeave={(e) => handleDragLeave(e, 'package')}
+            onDrop={(e) => handleDrop(e, 'package')}
+            className={`bg-white rounded-lg shadow-md border p-4 transition-colors min-h-[200px] ${
+              dragOverZone === 'package' ? 'border-blue-400 border-2 bg-blue-50' : 'border-gray-200'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-gray-900">
+                In This Package
+              </h2>
+              <span className="text-xs text-gray-500">{selectedFeatures.length} selected</span>
+            </div>
+            {selectedFeatures.length === 0 ? (
+              <div className="text-center py-8 text-sm text-gray-400">
+                <CubeIcon className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                Drag features here to add them
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                {selectedFeatures.map((feature) => (
+                  <FeatureCard
+                    key={feature.feature_key}
+                    feature={feature}
+                    isInPackage={true}
+                    onDragStart={handleDragStart}
+                    onRemove={removeFeature}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -445,23 +592,6 @@ export default function PackageBuilder({ preview = false }) {
             </div>
           )}
 
-          {/* Selected Features List */}
-          <div className="bg-white rounded-lg shadow-md border p-5">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">Selected Features</h2>
-            {validation.selected.length === 0 ? (
-              <p className="text-sm text-gray-500">No features selected.</p>
-            ) : (
-              <ul className="space-y-1 max-h-[250px] overflow-y-auto">
-                {validation.selected.map((f) => (
-                  <li key={f.feature_key} className="text-sm text-gray-700 flex items-center">
-                    <CheckCircleIcon className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                    {f.display_name}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
           {/* Save */}
           <button
             onClick={handleSave}
@@ -479,7 +609,7 @@ export default function PackageBuilder({ preview = false }) {
               </>
             ) : (
               <>
-                <PlusIcon className="h-4 w-4 mr-2" />
+                <CubeIcon className="h-4 w-4 mr-2" />
                 Create Package
               </>
             )}

@@ -23,6 +23,8 @@ const fingerprintToken = (token) => {
   }
 };
 
+const isDevRuntime = process.env.NODE_ENV === 'development';
+
 
 const AuthContext = createContext({});
 
@@ -47,7 +49,7 @@ if (!window.ALUMNI_AUTH) {
 }
 
 // Define base permissions for each role (full capabilities when fully approved)
-const BASE_PERMISSIONS = {
+export const BASE_PERMISSIONS = {
   // Alumni role permissions
   alumni: [
     'access:dashboard',
@@ -112,6 +114,8 @@ const BASE_PERMISSIONS = {
     'manage:placement_drives',
     'view:placement_reports',
     'view:jobs',
+    'access:events',
+    'access:groups',
     'message:users',
     'access:profile_settings',
   ],
@@ -499,7 +503,7 @@ export const AuthProvider = ({ children }) => {
     logger.log('Signing out user');
 
     // Dev bypass: set flag to '0' and reset state without touching Supabase
-    if (import.meta.env.DEV && localStorage.getItem('FC_DEV_BYPASS_AUTH') !== '0') {
+    if (isDevRuntime && localStorage.getItem('FC_DEV_BYPASS_AUTH') !== '0') {
       localStorage.setItem('FC_DEV_BYPASS_AUTH', '0');
       setProfile(null);
       setUser(null);
@@ -664,7 +668,7 @@ export const AuthProvider = ({ children }) => {
 
   // ─────────────────────────────────────────────────────────────────────
   // DEV-ONLY AUTH BYPASS
-  // Auto-activates in Vite dev mode (import.meta.env.DEV === true).
+  // Auto-activates in the development runtime.
   // In production builds, DEV is false so this never runs.
   // To force-disable in dev: set localStorage `FC_DEV_BYPASS_AUTH` = '0'.
   // Seeds a mock super_admin user + fully-approved profile so all
@@ -674,7 +678,7 @@ export const AuthProvider = ({ children }) => {
   const isDevBypassActive = () => {
     try {
       if (localStorage.getItem('FC_DEV_BYPASS_AUTH') === '0') return false;
-      return import.meta.env.DEV === true;
+      return isDevRuntime;
     } catch (_) {
       return false;
     }

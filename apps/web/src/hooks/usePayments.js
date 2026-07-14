@@ -14,6 +14,25 @@ import {
   getEventPaymentSettings,
 } from '../api/payments';
 
+/**
+ * Dev bypass mock feature flags.
+ * When window.ALUMNI_AUTH.devBypass is true (Vite dev mode), these flags
+ * are returned instead of querying Supabase so the sidebar and all
+ * feature-gated UI renders for local development and visual auditing.
+ */
+const DEV_MOCK_FEATURE_FLAGS = {
+  directory_enabled: true,
+  jobs_enabled: true,
+  placements_enabled: true,
+  mentorship_enabled: true,
+  events_enabled: true,
+  groups_enabled: true,
+  alumni_giving_enabled: true,
+  admin_console_enabled: true,
+  content_reports_enabled: true,
+  support_assistant_enabled: true,
+};
+
 export function useEventPaymentInfo(eventId) {
   return useQuery({
     queryKey: ['eventPaymentInfo', eventId],
@@ -123,6 +142,10 @@ export function useFeatureFlags() {
   return useQuery({
     queryKey: ['featureFlags', user?.id],
     queryFn: async () => {
+      // Dev bypass: return all flags enabled so sidebar + feature-gated UI renders
+      if (typeof window !== 'undefined' && window.ALUMNI_AUTH?.devBypass) {
+        return DEV_MOCK_FEATURE_FLAGS;
+      }
       const { data, error } = await supabase.rpc('get_feature_flags');
       // Silently return empty flags on auth errors so the gate can fail-closed
       // without crashing the page. Query-key scoping by user.id prevents stale
@@ -167,6 +190,10 @@ export function useEntitledFeatures() {
   return useQuery({
     queryKey: ['entitledFeatures', user?.id],
     queryFn: async () => {
+      // Dev bypass: return all features enabled so sidebar + feature-gated UI renders
+      if (typeof window !== 'undefined' && window.ALUMNI_AUTH?.devBypass) {
+        return DEV_MOCK_FEATURE_FLAGS;
+      }
       const { data, error } = await supabase.rpc('get_entitled_features');
       if (error) {
         const status = String(error?.status ?? '');

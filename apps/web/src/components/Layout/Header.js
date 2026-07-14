@@ -10,7 +10,8 @@ import {
   EyeIcon,
   PlusIcon,
   BriefcaseIcon,
-  UserGroupIcon
+  UserGroupIcon,
+  RocketLaunchIcon
 } from '@heroicons/react/24/outline';
 import { useMobileNav } from './MobileNavContext';
 import { supabase } from '../../utils/supabase';
@@ -63,6 +64,13 @@ const RoleQuickAction = ({ userRole }) => {
       label: 'Invite',
       ariaLabel: 'Invite new users',
       onClick: () => navigate('/admin/invites'),
+      show: true
+    },
+    placement_officer: {
+      icon: RocketLaunchIcon,
+      label: 'New Drive',
+      ariaLabel: 'Create a new placement drive',
+      onClick: () => navigate('/admin/placement-drives/new'),
       show: true
     }
   };

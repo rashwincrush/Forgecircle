@@ -13,12 +13,63 @@ if (!SUPABASE_URL) {
 const EDGE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/ai-job-post-assistant`;
 
 /**
+ * Finding 33: Heuristic check for speech-to-text (STT) artifacts.
+ * STT engines often produce garbage that confuses AI: repeated words,
+ * random punctuation clusters, phonetic noise, and lack of sentence structure.
+ * @param {string} text - The input job description text
+ * @returns {string|null} Error message if STT artifacts detected, null otherwise
+ */
+function detectSTTArtifacts(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  // Check 1: Excessive repeated words (e.g., "the the the the")
+  const words = trimmed.toLowerCase().split(/\s+/);
+  const wordCounts = {};
+  for (const w of words) {
+    if (w.length > 2) {
+      wordCounts[w] = (wordCounts[w] || 0) + 1;
+    }
+  }
+  const totalWords = words.length;
+  for (const [, count] of Object.entries(wordCounts)) {
+    // Single word repeated >40% of total text is likely STT garbage
+    if (count > 5 && count / totalWords > 0.4) {
+      return 'This text looks like it may have been transcribed from speech and contains repeated words. Please type or paste a written job description for best AI results.';
+    }
+  }
+
+  // Check 2: Random punctuation clusters (e.g., ".... ,,, ??? !!!")
+  const punctClusters = trimmed.match(/[.,!?;:]{4,}/g);
+  if (punctClusters && punctClusters.length >= 3) {
+    return 'This text contains unusual punctuation patterns that may indicate speech-to-text errors. Please review and clean up the text before using AI.';
+  }
+
+  // Check 3: No recognizable job-related keywords at all
+  const jobKeywords = ['job', 'hire', 'hiring', 'role', 'position', 'company', 'salary', 'experience', 'qualification', 'apply', 'candidate', 'engineer', 'manager', 'developer', 'executive', 'department'];
+  const hasJobKeyword = jobKeywords.some(kw => trimmed.toLowerCase().includes(kw));
+  if (!hasJobKeyword && totalWords > 20) {
+    return 'This text does not appear to be a job description. Please paste text that describes a job role, requirements, or hiring needs.';
+  }
+
+  // Check 4: Very high ratio of non-alphanumeric characters (phonetic noise)
+  const alphaNumCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
+  const totalCount = trimmed.replace(/\s/g, '').length;
+  if (totalCount > 0 && alphaNumCount / totalCount < 0.5) {
+    return 'This text contains too many non-text characters for AI to process reliably. Please paste a cleaner version of the job description.';
+  }
+
+  return null;
+}
+
+/**
  * Calls the AI Job Post Assistant Edge Function with retry logic
  * @param {string} jobText - Raw job description text
  * @param {string} token - Supabase auth token
+ * @param {AbortSignal} [signal] - Optional AbortSignal for cancellation (P2-88)
  * @returns {Promise<{ success: boolean, suggestions?: object, error?: string }>}
  */
-export async function callJobPostAI(jobText, token) {
+export async function callJobPostAI(jobText, token, signal) {
   try {
     if (!jobText || jobText.trim().length === 0) {
       return { success: false, error: 'Please paste job description text' };
@@ -30,6 +81,13 @@ export async function callJobPostAI(jobText, token) {
 
     if (jobText.length > 8000) {
       return { success: false, error: 'Job description too long (max 8000 characters)' };
+    }
+
+    // Finding 33: Heuristic check for speech-to-text (STT) artifacts that produce garbage AI output.
+    // STT engines often insert random punctuation, repeat words, or produce phonetic noise.
+    const sttArtifactCheck = detectSTTArtifacts(jobText);
+    if (sttArtifactCheck) {
+      return { success: false, error: sttArtifactCheck };
     }
 
     if (!token) {
@@ -44,6 +102,7 @@ export async function callJobPostAI(jobText, token) {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ jobText }),
+        signal, // P2-88: pass AbortSignal for cancellation
       }),
       {
         maxRetries: 2,

@@ -1,0 +1,62 @@
+{
+  "feature_key": "placements_enabled",
+  "module": "placement",
+  "display_name": "Placement",
+  "description": "Placement drives, company CRM, student eligibility, application pipeline, interviews, offers, and referral impact tracking.",
+  "routes": [
+    "/placement",
+    "/placement/drives",
+    "/placement/drives/:id",
+    "/placement/profile",
+    "/placement/status",
+    "/placement-dashboard",
+    "/admin/companies",
+    "/admin/companies/new",
+    "/admin/companies/:id",
+    "/admin/companies/:id/edit",
+    "/admin/placement-drives",
+    "/admin/placement-drives/new",
+    "/admin/placement-drives/:id",
+    "/admin/placement-drives/:id/edit",
+    "/admin/placement-drives/:id/jobs/new",
+    "/admin/placement-drives/:id/link-jobs",
+    "/admin/placement-drives/:id/eligibility",
+    "/admin/placement-drives/:id/applicants",
+    "/admin/placement-drives/:id/interviews",
+    "/admin/placement-drives/:id/offers",
+    "/admin/placement-drives/:id/reports",
+    "/admin/placement-referrals",
+    "/admin/placement-audit-trail"
+  ],
+  "sidebar": {
+    "group_id": "placement",
+    "label": "Placement",
+    "icon": "BuildingOffice2Icon",
+    "flag_key": "placements_enabled"
+  },
+  "roles_permissions": [
+    { "role": "student", "permission": "access:profile_settings" },
+    { "role": "alumni", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "manage:company_crm" },
+    { "role": "admin", "permission": "manage:placement_drives" },
+    { "role": "admin", "permission": "view:placement_reports" },
+    { "role": "super_admin", "permission": "manage:company_crm" },
+    { "role": "super_admin", "permission": "manage:placement_drives" },
+    { "role": "super_admin", "permission": "view:placement_reports" },
+    { "role": "placement_officer", "permission": "manage:company_crm" },
+    { "role": "placement_officer", "permission": "manage:placement_drives" },
+    { "role": "placement_officer", "permission": "view:placement_reports" }
+  ],
+  "dependencies": [
+    { "depends_on": "jobs_enabled", "type": "requires", "notes": "Placement drives link to jobs; job_applications has placement_drive_id column." },
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "Alumni directory used for referral source lookup." },
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Drive updates, interview schedules, and offer notifications." }
+  ],
+  "backend_bindings": {
+    "tables": ["placement_drives", "placement_eligibility_rules", "placement_eligibility_overrides", "student_placement_profiles", "companies", "company_team_members", "alumni_referrals", "offer_letters"],
+    "rpcs": ["apply_to_placement_drive_secure", "check_student_eligibility", "get_eligible_students_for_drive", "update_placement_drive_status", "get_placement_drive_summary", "get_drive_applicants", "update_application_pipeline_status", "schedule_interview", "record_interview_feedback", "create_placement_offer", "respond_to_placement_offer", "get_placement_outcome_summary", "get_my_referral_impact"],
+    "rls_verified": true
+  },
+  "flags": ["placements_enabled"],
+  "readiness_status": "ready"
+}

@@ -16,6 +16,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
+const isDevRuntime = process.env.NODE_ENV === 'development';
+
 const ROLES = [
   { id: 'alumni', label: 'Alumni', color: '#3b82f6' },
   { id: 'student', label: 'Student', color: '#8b5cf6' },
@@ -32,7 +34,7 @@ const DevRoleSwitcher = () => {
 
   // Production safety: never render if not in dev mode or bypass not active.
   // Check both the context flag AND import.meta.env.DEV for redundancy.
-  if (!import.meta.env.DEV) return null;
+  if (!isDevRuntime) return null;
   if (!isDevBypass) return null;
 
   const currentRole = userRole || (typeof localStorage !== 'undefined'

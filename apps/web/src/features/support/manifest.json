@@ -1,0 +1,35 @@
+{
+  "feature_key": "support_assistant_enabled",
+  "module": "support",
+  "display_name": "Support",
+  "description": "Help center, support tickets, knowledge base articles, and admin support queue with search analytics.",
+  "routes": [
+    "/support",
+    "/support/:ticketId",
+    "/admin/support",
+    "/admin/support/:ticketId"
+  ],
+  "sidebar": {
+    "group_id": "admin_platform_owner",
+    "label": "Support Tickets",
+    "icon": "LifebuoyIcon",
+    "flag_key": "support_assistant_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:profile_settings" },
+    { "role": "student", "permission": "access:profile_settings" },
+    { "role": "employer", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:profile_settings" },
+    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "placement_officer", "permission": "access:profile_settings" },
+    { "role": "super_admin", "permission": "access:all" }
+  ],
+  "dependencies": [],
+  "backend_bindings": {
+    "tables": ["support_tickets", "support_ticket_messages", "support_ticket_status_history", "support_articles", "support_search_logs", "support_article_feedback"],
+    "rpcs": ["create_support_ticket", "list_my_support_tickets", "get_support_ticket_detail", "add_support_ticket_message", "search_support_articles", "record_support_search", "admin_list_support_tickets", "admin_update_support_ticket_status", "admin_assign_support_ticket"],
+    "rls_verified": true
+  },
+  "flags": ["support_assistant_enabled"],
+  "readiness_status": "ready"
+}

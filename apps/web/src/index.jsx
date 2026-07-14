@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./i18n"; // P6: i18n initialization (react-i18next)
 import App from "./App";
 import { lockdownConsoleInProduction } from "./utils/logger";
 import { initSentry, SentryErrorBoundary, withProfiler } from "./utils/sentry";

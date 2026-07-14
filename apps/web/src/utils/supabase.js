@@ -11,6 +11,51 @@ if (!supabaseUrl || !supabaseKey) {
   throw new Error('Missing Supabase environment variables');
 }
 
+// --- P2: CSRF Protection Note ---
+// The Supabase JS client uses bearer tokens in the Authorization header (not cookies).
+// CSRF attacks exploit cookie-based auth where the browser automatically sends cookies
+// with cross-origin requests. With bearer tokens stored in localStorage:
+//   1. The browser does NOT automatically send localStorage tokens
+//   2. Cross-origin requests cannot read tokens from localStorage
+//   3. The Authorization header triggers CORS preflight (not a "simple" header)
+// Therefore CSRF is NOT a viable attack vector for this architecture.
+//
+// Defense-in-depth: If cookie-based auth is ever added (e.g. server-side rendering),
+// ensure cookies use SameSite=Strict and Secure attributes.
+// The `create_job_validated` RPC also exists as a server-side validation gate.
+
+// --- Fetch wrapper with timeout (P5: prevent indefinite hangs) ---
+// Default timeout: 30s for standard queries, 60s for uploads.
+// AbortController ensures requests don't hang indefinitely on network issues.
+const DEFAULT_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
+
+function fetchWithTimeout(originalFetch = window.fetch) {
+  return async (url, options = {}) => {
+    // Use longer timeout for storage uploads (PUT/POST with body)
+    const isUpload = typeof url === 'string' && /\/storage\/v1\/object\//.test(url);
+    const timeoutMs = isUpload ? UPLOAD_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await originalFetch(url, {
+        ...options,
+        signal: controller.signal,
+      });
+      return response;
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        throw new Error(`Request timed out after ${timeoutMs / 1000}s`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+}
+
 // Create the client with realtime configuration as a singleton to guard against HMR/rehydration
 export const supabase = (() => {
   // Force clear cache during development to handle API key changes
@@ -31,7 +76,11 @@ export const supabase = (() => {
       params: {
         eventsPerSecond: 5
       },
-    }
+    },
+    // P5: Global fetch with timeout to prevent indefinite hangs
+    global: {
+      fetch: fetchWithTimeout(),
+    },
   });
 
   // Store the client as a singleton

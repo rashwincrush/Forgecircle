@@ -2,6 +2,7 @@
  * @fileoverview Helper to build a job payload that matches the public.jobs schema.
  */
 import { parseINR } from './money';
+import { JOB_TYPE_VALUES, EXPERIENCE_LEVEL_VALUES, EDUCATION_REQUIREMENTS_VALUES, isValidEnum } from './validators';
 
 /**
  * Converts a CSV string to a clean array of strings.
@@ -10,10 +11,12 @@ import { parseINR } from './money';
  */
 const splitCsvToArray = (str) => {
   if (!str) return null;
-  return str
+  const arr = str
     .split(/[\n,]+/)
     .map((s) => s.trim())
     .filter(Boolean);
+  // Limit to 20 skills max to prevent oversized arrays
+  return arr.length ? arr.slice(0, 20) : null;
 };
 
 /**
@@ -75,12 +78,19 @@ export function buildJobPayload(form, mode) {
     return s ? [s] : null;
   })();
 
+  // Validate enum fields against allowed values (fallback to null if invalid)
+  const jobType = isValidEnum(form.job_type, JOB_TYPE_VALUES) ? form.job_type : null;
+  const experienceLevel = isValidEnum(form.experience_level, EXPERIENCE_LEVEL_VALUES) ? form.experience_level : null;
+
+  // Convert empty company_name to null (DB stores NULL, not empty string)
+  const companyName = form.company_name?.trim() || null;
+
   return {
     title: form.title?.trim(),
-    company_name: form.company_name?.trim(), // Optional, but good to have
+    company_name: companyName,
     location: form.location?.trim() || null,
-    job_type: form.job_type || null,
-    experience_level: form.experience_level || null,
+    job_type: jobType,
+    experience_level: experienceLevel,
     department: form.department?.trim() || null,
     industry: form.industry?.trim() || null,
     salary_min: sanitizedMin,

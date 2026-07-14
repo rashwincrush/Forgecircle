@@ -53,6 +53,7 @@ import {
   CheckBadgeIcon,
   AdjustmentsHorizontalIcon,
   FlagIcon,
+  HomeIcon,
 } from '@heroicons/react/24/outline';
 
 export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
@@ -89,6 +90,19 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
 
 /** @type {NavGroup[]} */
 export const NAV_GROUPS = [
+  // ─── HOME (1 item → direct link; path is rewritten to getRoleHomePath(role) in useSidebarNavigation) ───
+  // FC-UI-16: Every role gets a Home/Dashboard entry at the top of the sidebar.
+  // The path '/dashboard' is a placeholder — useSidebarNavigation rewrites it to
+  // the role-specific home (e.g. /placement-dashboard, /admin-dashboard).
+  {
+    id: 'home',
+    label: 'Home',
+    icon: HomeIcon,
+    items: [
+      { path: '/dashboard', label: 'Dashboard', icon: HomeIcon, permission: 'access:dashboard', testId: 'nav-home', flag: null },
+    ],
+  },
+
   // ─── DIRECTORY (1 item → direct link; FC-UI-14: body has Directory/Connections view switcher) ───
   {
     id: 'directory',

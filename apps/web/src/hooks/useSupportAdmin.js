@@ -14,7 +14,7 @@ import {
 // but usage is gated behind NODE_ENV so mock data never leaks to production
 import { getMockSupportTickets, getMockSupportTicketDetail } from '../api/supportMockData';
 
-const isDev = import.meta.env?.DEV ?? false;
+const isDev = process.env.NODE_ENV === 'development';
 
 const ADMIN_QUEUE_KEY = 'adminSupportQueue';
 const ADMIN_DETAIL_KEY = 'adminSupportTicketDetail';

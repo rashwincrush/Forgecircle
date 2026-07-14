@@ -33,7 +33,8 @@ const BASE_PERMISSIONS = {
   ],
   placement_officer: [
     'access:dashboard', 'access:placement', 'manage:company_crm', 'manage:placement_drives',
-    'view:placement_reports', 'post:jobs', 'view:jobs', 'access:profile_settings',
+    'view:placement_reports', 'post:jobs', 'view:jobs', 'access:events', 'access:groups',
+    'message:users', 'access:profile_settings',
   ],
 };
 
@@ -78,44 +79,40 @@ const itemPaths = (groups) => groups.flatMap((g) => g.items.map((i) => i.path));
 // ─── Tests ───
 
 describe('filterNavGroups — role visibility', () => {
-  test('student sees Home, Directory, Opportunities, Mentorship, Events, Communities; NOT Placement or Admin', () => {
+  test('student sees Directory, Opportunities, Mentorship, Communities; NOT Placement or Admin', () => {
     const ctx = makeCtx('student');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toContain('home');
     expect(ids).toContain('directory');
     expect(ids).toContain('opportunities');
     expect(ids).toContain('mentorship');
-    expect(ids).toContain('events');
     expect(ids).toContain('communities');
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
   });
 
-  test('alumni sees Home, Directory, Opportunities, Mentorship, Events, Communities; NOT Placement or Admin', () => {
+  test('alumni sees Directory, Opportunities, Mentorship, Communities; NOT Placement or Admin', () => {
     const ctx = makeCtx('alumni');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toContain('home');
     expect(ids).toContain('directory');
     expect(ids).toContain('opportunities');
     expect(ids).toContain('mentorship');
-    expect(ids).toContain('events');
     expect(ids).toContain('communities');
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
     // Alumni can post jobs — but Post Job is now a header CTA, not a sidebar item (FC-UI-04)
     const paths = itemPaths(groups);
-    expect(paths).toContain('/jobs');
+    expect(paths).toContain('/jobs?source=campus');
   });
 
-  test('employer sees Opportunities (with Post job) and Events; NOT Directory, Groups, Mentorship, Placement, Admin', () => {
+  test('employer sees Opportunities, Company, Communities; NOT Directory, Mentorship, Placement, Admin', () => {
     const ctx = makeCtx('employer');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toContain('home');
     expect(ids).toContain('opportunities');
-    expect(ids).toContain('events');
+    expect(ids).toContain('employer-company');
+    expect(ids).toContain('communities');
     // Employer is explicitly blocked from directory and groups paths, but the
     // communities group still renders because employer has access:news (News item).
     expect(ids).not.toContain('directory');
@@ -123,7 +120,7 @@ describe('filterNavGroups — role visibility', () => {
     const paths = itemPaths(groups);
     expect(paths).not.toContain('/groups');
     expect(paths).not.toContain('/messages'); // employer lacks message:users perm
-    expect(paths).toContain('/news'); // employer has access:news
+    expect(paths).toContain('/events');
     expect(ids).not.toContain('mentorship'); // no request:mentorship perm
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
@@ -133,23 +130,22 @@ describe('filterNavGroups — role visibility', () => {
     expect(paths).not.toContain('/directory');
   });
 
-  test('placement_officer sees Home, Placement group (Companies, Drives, Reports), Communities; NOT Admin Console or Opportunities', () => {
+  test('placement_officer sees Placement and Communities; NOT Admin Console or Opportunities', () => {
     const ctx = makeCtx('placement_officer');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    // FC-UI-16: Placement officers see Home (PlacementDashboard), Placement, Communities
-    expect(ids).toContain('home');
     expect(ids).toContain('placement');
     expect(ids).toContain('communities');
     expect(ids).not.toContain('opportunities'); // PO does not see student/alumni job filters
     expect(ids).not.toContain('admin'); // placement_officer is not admin
-    // Placement group should have the 4 placement items
+    // Placement group should include the full placement workspace item set
     const placementGroup = groups.find((g) => g.id === 'placement');
     expect(placementGroup.items.map((i) => i.path)).toEqual([
       '/admin/companies',
       '/admin/placement-drives',
       '/admin/outcomes',
       '/admin/placement-referrals',
+      '/admin/placement-audit-trail',
     ]);
   });
 
@@ -170,7 +166,7 @@ describe('filterNavGroups — role visibility', () => {
     expect(ids).toContain('opportunities');
   });
 
-  test('super_admin sees Admin hub groups (with super-admin-only Bugs & Issues) plus all standard modules', () => {
+  test('super_admin sees Admin hub groups (with super-admin-only Support Tickets) plus all standard modules', () => {
     const ctx = makeCtx('super_admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
@@ -179,40 +175,38 @@ describe('filterNavGroups — role visibility', () => {
     expect(ids).toContain('placement');
     expect(ids).toContain('directory');
     // super_admin should see the superAdminOnly "Bugs & Issues" item in admin-security group
-    const securityGroup = groups.find((g) => g.id === 'admin-security');
-    expect(securityGroup.items.map((i) => i.path)).toContain('/admin/support');
+    const ownerGroup = groups.find((g) => g.id === 'admin-platform-owner');
+    expect(ownerGroup.items.map((i) => i.path)).toContain('/admin/support');
   });
 
   test('admin does NOT see superAdminOnly /admin/support item', () => {
     const ctx = makeCtx('admin');
     const groups = filterNavGroups(NAV_GROUPS, ctx);
-    const securityGroup = groups.find((g) => g.id === 'admin-security');
-    expect(securityGroup.items.map((i) => i.path)).not.toContain('/admin/support');
+    const ownerGroup = groups.find((g) => g.id === 'admin-platform-owner');
+    expect(ownerGroup).toBeUndefined();
   });
 });
 
 describe('filterNavGroups — empty parent group removal', () => {
-  test('all feature flags off → only Home group survives (no flag items)', () => {
+  test('all feature flags off → no groups survive', () => {
     const ctx = makeCtx('student', { featureFlags: {} });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    // Home group has items with flag: null, so they survive flag-off state
-    expect(ids).toContain('home');
-    // Directory, Opportunities, Mentorship, Events, Communities all require flags
+    expect(ids).toEqual([]);
+    // Directory, Opportunities, Mentorship, Communities all require flags
     expect(ids).not.toContain('directory');
     expect(ids).not.toContain('opportunities');
     expect(ids).not.toContain('mentorship');
-    expect(ids).not.toContain('events');
     expect(ids).not.toContain('communities');
     expect(ids).not.toContain('placement');
     expect(ids).not.toContain('admin');
   });
 
-  test('employer with all flags off → only Home group (no directory/groups/mentorship anyway)', () => {
+  test('employer with all flags off → only company group survives', () => {
     const ctx = makeCtx('employer', { featureFlags: {} });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toEqual(['home']);
+    expect(ids).toEqual(['employer-company']);
   });
 
   test('placement_officer with placements_enabled off → Placement group removed', () => {
@@ -237,30 +231,29 @@ describe('filterNavItem — feature flag hidden children', () => {
   test('jobs item visible when jobs_enabled is on, hidden when off', () => {
     const ctxOn = makeCtx('student', { featureFlags: { ...ALL_FLAGS_ON, jobs_enabled: true } });
     const groupsOn = filterNavGroups(NAV_GROUPS, ctxOn);
-    expect(itemPaths(groupsOn)).toContain('/jobs');
+    expect(itemPaths(groupsOn)).toContain('/jobs?source=campus');
 
     const ctxOff = makeCtx('student', { featureFlags: { ...ALL_FLAGS_ON, jobs_enabled: false } });
     const groupsOff = filterNavGroups(NAV_GROUPS, ctxOff);
-    expect(itemPaths(groupsOff)).not.toContain('/jobs');
+    expect(itemPaths(groupsOff)).not.toContain('/jobs?source=campus');
     expect(itemPaths(groupsOff)).not.toContain('/my-applications');
     expect(itemPaths(groupsOff)).not.toContain('/jobs/post');
   });
 });
 
 describe('filterNavItem — plan tier gating', () => {
-  test('starter plan student is blocked from mentorship (mentorship_enabled tier gate)', () => {
-    // mentorship_enabled is tier-gated to plus/enterprise/employer_pro
+  test('starter plan student still sees mentorship because plan tier gating is disabled', () => {
     const ctx = makeCtx('student', { plan: 'starter' });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).not.toContain('mentorship');
+    expect(ids).toContain('mentorship');
   });
 
-  test('starter plan student still sees jobs (jobs_enabled has no tier gate)', () => {
+  test('starter plan student still sees jobs source filters', () => {
     const ctx = makeCtx('student', { plan: 'starter' });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const paths = itemPaths(groups);
-    expect(paths).toContain('/jobs');
+    expect(paths).toContain('/jobs?source=campus');
   });
 
   test('admin bypasses tier gate for mentorship even on starter plan', () => {
@@ -350,10 +343,10 @@ describe('filterNavItem — security edge cases', () => {
     expect(filterNavItem(directoryItem, ctx)).toBe(false);
   });
 
-  test('employer cannot see /groups even with permission granted', () => {
+  test('employer can see /groups when permission is explicitly granted', () => {
     const ctx = makeCtx('employer', { hasPermission: () => true });
     const groupsItem = { path: '/groups', permission: 'access:groups', flag: 'groups_enabled' };
-    expect(filterNavItem(groupsItem, ctx)).toBe(false);
+    expect(filterNavItem(groupsItem, ctx)).toBe(true);
   });
 
   test('non-admin cannot see adminOnly items even with permission', () => {

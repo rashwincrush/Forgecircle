@@ -80,8 +80,11 @@ describe('Groups ACL', () => {
   });
 
   describe('canCommentOnGroup', () => {
-    test('denies employers', () => {
-      expect(canCommentOnGroup({}, 'employer', true)).toBe(false);
+    test('allows employers when they are members', () => {
+      expect(canCommentOnGroup({}, 'employer', true)).toBe(true);
+    });
+    test('denies employers when they are not members', () => {
+      expect(canCommentOnGroup({}, 'employer', false)).toBe(false);
     });
     test('allows admin/super_admin even if not member', () => {
       expect(canCommentOnGroup({}, 'admin', false)).toBe(true);
@@ -107,10 +110,9 @@ describe('Groups ACL', () => {
       expect(result.allowed).toBe(false);
       expect(result.reason).toMatch(/Already a member/);
     });
-    test('denies employers', () => {
+    test('allows employers to join public approved groups', () => {
       const result = canJoinGroup({ is_approved: true }, 'employer', false);
-      expect(result.allowed).toBe(false);
-      expect(result.reason).toMatch(/Employers cannot join/);
+      expect(result.allowed).toBe(true);
     });
     test('denies archived groups', () => {
       const result = canJoinGroup({ is_archived: true }, 'alumni', false);

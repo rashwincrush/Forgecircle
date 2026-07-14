@@ -1,0 +1,40 @@
+{
+  "feature_key": "alumni_giving_enabled",
+  "module": "alumni_giving",
+  "display_name": "Alumni Giving",
+  "description": "Donations, campaigns, recurring contributions, leaderboards, and verification queue for alumni giving.",
+  "routes": [
+    "/alumni-giving",
+    "/alumni-giving/:itemId",
+    "/alumni-giving/my-contributions",
+    "/alumni-giving/recurring",
+    "/alumni-giving/leaderboard",
+    "/admin/alumni-giving",
+    "/admin/alumni-giving/verification"
+  ],
+  "sidebar": {
+    "group_id": "communities",
+    "label": "Contributions",
+    "icon": "HeartIcon",
+    "flag_key": "alumni_giving_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "super_admin", "permission": "access:all" }
+  ],
+  "dependencies": [
+    { "depends_on": "events_enabled", "type": "recommends", "notes": "Event-linked giving items require events module." },
+    { "depends_on": "groups_enabled", "type": "recommends", "notes": "Group campaign integration requires groups module." },
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Donation receipts and campaign notifications." }
+  ],
+  "backend_bindings": {
+    "tables": ["alumni_giving_items", "alumni_giving_item_links", "alumni_giving_contributions", "alumni_giving_audit_events", "alumni_giving_recurring_schedules", "institution_settings"],
+    "rpcs": ["create_alumni_giving_item", "submit_alumni_giving_contribution", "verify_alumni_giving_contribution", "confirm_alumni_giving_contribution", "get_alumni_giving_leaderboard", "create_recurring_schedule", "cancel_recurring_schedule", "export_alumni_giving_audit_events"],
+    "rls_verified": true
+  },
+  "flags": ["alumni_giving_enabled"],
+  "readiness_status": "ready"
+}

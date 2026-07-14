@@ -11,6 +11,8 @@ import forgeCircleTheme from './styles/muiForgeCircleTheme';
 import { useAuth, AuthProvider } from './contexts/AuthContext';
 import { MobileNavProvider } from './components/Layout/MobileNavContext';
 import { RoleplayProvider } from './contexts/RoleplayContext';
+import { ViewAsRoleProvider } from './contexts/ViewAsRoleContext';
+import ViewAsRoleBanner from './components/shared/ViewAsRoleBanner';
 import { useFeatureFlagChecker } from './hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
 import { getRoleHomePath } from './utils/roles';
@@ -389,12 +391,12 @@ function AppContent() {
             <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
             <Route path="/admin-dashboard" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
             <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
-            <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
+            <Route path="/placement-dashboard" element={<ProtectedRoute allowRoles={['placement_officer', 'admin', 'super_admin']} requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
             <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
             {/* Security settings and password management */}
             <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
-            <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student', 'admin', 'super_admin', 'placement_officer']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
+            <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
             {/* Allow password update page for logged-in users too (e.g., via header button) */}
             <Route path="/update-password" element={<UpdatePassword />} />
@@ -757,8 +759,10 @@ function App() {
             <RealtimeProvider>
               <NotificationProvider>
                 <RoleplayProvider>
+                  <ViewAsRoleProvider>
                   <ThemeProvider>
                     <AuthListener />
+                    <ViewAsRoleBanner />
                     <ErrorBoundary>
                       <AppContent />
                     </ErrorBoundary>
@@ -772,6 +776,7 @@ function App() {
                     <CookieConsentBanner />
                     <Toaster
                     position="top-right"
+                    ariaLive="polite"
                     toastOptions={{
                       duration: 4000,
                       style: {
@@ -794,6 +799,7 @@ function App() {
                     }}
                   />
                   </ThemeProvider>
+                  </ViewAsRoleProvider>
                 </RoleplayProvider>
               </NotificationProvider>
             </RealtimeProvider>

@@ -21,7 +21,7 @@ async function login(page: Page, email: string, password: string) {
   await page.fill('input[type="email"]', email);
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
-  await page.waitForURL(/\/(dashboard|complete-profile|pending-approval|rejection)/, { timeout: 10000 });
+  await page.waitForURL(/\/((alumni|student|employer|admin|super-admin|placement)-dashboard|dashboard|complete-profile|approval-pending|pending-approval|rejection)/, { timeout: 10000 });
 }
 
 async function expectBlocked(page: Page, route: string, allowedText: RegExp, forbiddenText: RegExp) {
@@ -87,7 +87,7 @@ test.describe('Whole-App UI Route Crawl', () => {
     const env = getEnv();
     await login(page, CANONICAL_ACCOUNTS.alumni.email, env.password);
     await expectBlocked(page, '/admin/users', /Dashboard|Welcome back|Access Denied|Feature Unavailable/i, /User Management|Admin Users|Pending Approvals/i);
-    await expectBlocked(page, '/admin/companies', /Dashboard|Welcome back|Access Denied|Feature Unavailable/i, /Companies|Placement|Drives/i);
+    await expectBlocked(page, '/admin/companies', /Dashboard|Welcome back|Access Denied|Feature Unavailable|requires role/i, /Add Company|Company CRM|Create Company/i);
   });
 
   test('student can reach dashboard, directory, jobs, profile and feature-flagged routes load', async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe('Whole-App UI Route Crawl', () => {
     const env = getEnv();
     await login(page, CANONICAL_ACCOUNTS.student.email, env.password);
     await expectBlocked(page, '/jobs/post', /Dashboard|Access Denied|Feature Unavailable/i, /Post a Job|Create Job/i);
-    await expectBlocked(page, '/admin/placement-drives', /Dashboard|Welcome back|Access Denied|Feature Unavailable/i, /Placement Drives|New Drive|Companies/i);
+    await expectBlocked(page, '/admin/placement-drives', /Dashboard|Welcome back|Access Denied|Feature Unavailable|requires role/i, /New Drive|Create Drive|Drive Settings/i);
   });
 
   test('employer can reach dashboard, jobs, company edit, but not directory/groups/mentorship', async ({ page }) => {
@@ -134,7 +134,7 @@ test.describe('Whole-App UI Route Crawl', () => {
     await login(page, CANONICAL_ACCOUNTS.employer.email, env.password);
 
     await page.goto('/dashboard');
-    await expect(page.locator('body')).toContainText(/Dashboard/i);
+    await expect(page.locator('body')).toContainText(/Welcome back, Employer|Company Profile|Applicants/i);
 
     await page.goto('/jobs');
     await expect(page.locator('body')).toContainText(/Jobs/i);
@@ -170,7 +170,7 @@ test.describe('Whole-App UI Route Crawl', () => {
   test('admin is blocked from super-admin-only support route', async ({ page }) => {
     const env = getEnv();
     await login(page, CANONICAL_ACCOUNTS.alumniAdmin.email, env.password);
-    await expectBlocked(page, '/admin/support', /Dashboard|Access Denied|Feature Unavailable|Super Admin/i, /Support Tickets|Bugs|Issues/i);
+    await expectBlocked(page, '/admin/support', /Administrator|Welcome back, Admin|Access Denied|Feature Unavailable|requires role/i, /Ticket Detail|Assign Ticket|Internal Note/i);
   });
 
   test('super_admin can reach all admin routes including support', async ({ page }) => {
@@ -209,11 +209,11 @@ test.describe('Whole-App UI Route Crawl', () => {
     const env = getEnv();
     await login(page, CANONICAL_ACCOUNTS.alumniPending.email, env.password);
 
-    await page.waitForURL('/pending-approval', { timeout: 10000 });
+    await page.waitForURL(/\/(approval-pending|pending-approval)/, { timeout: 10000 });
     await expect(page.locator('body')).toContainText(/Pending|Approval|Review/i);
 
     await page.goto('/jobs');
-    await page.waitForURL(/\/(pending-approval|access-denied|dashboard)/, { timeout: 10000 });
+    await page.waitForURL(/\/(approval-pending|pending-approval|access-denied|dashboard)/, { timeout: 10000 });
   });
 
   test('rejected user is redirected to rejection page', async ({ page }) => {

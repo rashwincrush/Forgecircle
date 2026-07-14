@@ -25,6 +25,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
 import { PERSONAS, SYSTEM_PANELS, UI_RECOVERY_SCREENS } from './personas.config';
 import TenantManagementPanel from './TenantManagementPanel';
+import ViewAsRoleSelector from '../shared/ViewAsRoleSelector';
 import { supabase } from '../../utils/supabase';
 import './founder-cockpit.css';
 
@@ -397,6 +398,11 @@ const FounderCockpit = () => {
       {/* ─── Tenant Management ────────────────────────────────────────── */}
       <div className="fc-section">
         <TenantManagementPanel />
+      </div>
+
+      {/* ─── View As Role ─────────────────────────────────────────────── */}
+      <div className="fc-section">
+        <ViewAsRoleSelector />
       </div>
 
       {/* ─── Two-column: Activity Feed + Email Outbox ───────────────── */}

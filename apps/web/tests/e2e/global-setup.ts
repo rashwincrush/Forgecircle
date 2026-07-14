@@ -22,7 +22,7 @@ export default async function globalSetup() {
 
   // Load root env (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) if not already present
   if (!process.env.SUPABASE_URL) {
-    const rootEnvPath = path.resolve(__dirname, '../../../.env.e2e.local');
+    const rootEnvPath = path.resolve(__dirname, '../../../../.env.e2e.local');
     dotenv.config({ path: rootEnvPath, override: false });
   }
 
@@ -42,8 +42,8 @@ export default async function globalSetup() {
     }),
   };
 
-  const mentorshipSeed = path.resolve(__dirname, '../../../scripts/seed-mentorship-e2e.js');
-  const canonicalSeed = path.resolve(__dirname, '../../../scripts/seed-local-canonical-accounts.js');
+  const mentorshipSeed = path.resolve(__dirname, '../../../../scripts/seed-mentorship-e2e.js');
+  const canonicalSeed = path.resolve(__dirname, '../../../../scripts/seed-local-canonical-accounts.js');
 
   try {
     console.log('[globalSetup] Running mentorship seed...');

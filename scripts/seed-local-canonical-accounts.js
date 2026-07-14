@@ -6,6 +6,7 @@
  */
 
 const { validateE2EOperation, exitWithStatus } = require('./lib/e2e-guards');
+const { createClient } = require('@supabase/supabase-js');
 
 const result = validateE2EOperation({
   scriptName: 'seed-local-canonical-accounts',
@@ -25,6 +26,9 @@ const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_
 const SERVICE_ROLE_KEY = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD;
+const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
 const ACCOUNTS = [
   {
@@ -188,30 +192,44 @@ async function dbQuery(table, action, options = {}) {
 }
 
 async function createAuthUser(email) {
-  const { ok, data, status } = await adminApi('/users', 'POST', {
+  const metadata = { run_id: result.runId, source: 'seed-local-canonical-accounts' };
+  const { data: createData, error: createError } = await adminClient.auth.admin.createUser({
     email,
     password: TEST_PASSWORD,
     email_confirm: true,
-    user_metadata: { run_id: result.runId, source: 'seed-local-canonical-accounts' },
+    user_metadata: metadata,
   });
-  if (ok && data?.id) return data.id;
-  if (status === 422) {
-    const { data: listData } = await adminApi('/users', 'GET');
-    const existing = listData?.users?.find((u) => u.email === email);
-    if (existing) {
-      // Keep the canonical account password in sync with the current env password
-      // so existing users from prior seeds remain usable by E2E tests.
-      const putResult = await adminApi(`/users/${existing.id}`, 'PUT', { password: TEST_PASSWORD, email_confirm: true });
-      if (!putResult.ok) {
-        console.error(`[seed-local-canonical-accounts] Failed to update password for ${email}: status=${putResult.status}`, JSON.stringify(putResult.data));
-      } else {
-        console.log(`[seed-local-canonical-accounts] Updated password for ${email}.`);
-      }
-      return existing.id;
-    }
+  if (!createError && createData?.user?.id) {
+    return createData.user.id;
   }
-  console.error(`Failed to create ${email}:`, data?.msg || data?.message || status);
-  return null;
+
+  const { data: listData, error: listError } = await adminClient.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
+  if (listError) {
+    console.error(`[seed-local-canonical-accounts] Failed to list users for ${email}:`, listError.message);
+    return null;
+  }
+
+  const existing = (listData?.users || []).find((user) => user.email === email);
+  if (!existing) {
+    console.error(`Failed to create ${email}:`, createError?.message || 'User not found after create failure');
+    return null;
+  }
+
+  const { error: updateError } = await adminClient.auth.admin.updateUserById(existing.id, {
+    password: TEST_PASSWORD,
+    email_confirm: true,
+    user_metadata: metadata,
+  });
+  if (updateError) {
+    console.error(`[seed-local-canonical-accounts] Failed to update password for ${email}:`, updateError.message);
+    return null;
+  }
+
+  console.log(`[seed-local-canonical-accounts] Updated password for ${email}.`);
+  return existing.id;
 }
 
 async function ensureProfile(userId, fields) {

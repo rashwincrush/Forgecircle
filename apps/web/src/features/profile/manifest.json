@@ -1,0 +1,38 @@
+{
+  "feature_key": "profiles_enabled",
+  "module": "profile",
+  "display_name": "Profile",
+  "description": "User profiles, resume settings, security settings, profile viewing, and onboarding completion. Accessed via header profile menu.",
+  "routes": [
+    "/profile",
+    "/profile/security",
+    "/profile/resume",
+    "/profile/:userId",
+    "/complete-profile",
+    "/directory/:id",
+    "/mentorship/mentor/:id"
+  ],
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:profile_settings" },
+    { "role": "student", "permission": "access:profile_settings" },
+    { "role": "employer", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:profile_settings" },
+    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "placement_officer", "permission": "access:profile_settings" },
+    { "role": "alumni", "permission": "view:alumni_directory" },
+    { "role": "student", "permission": "view:alumni_directory" },
+    { "role": "admin", "permission": "view:alumni_directory" },
+    { "role": "super_admin", "permission": "view:alumni_directory" }
+  ],
+  "dependencies": [
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "Profile viewing uses directory routes and permissions." },
+    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor profile pages use mentorship data." }
+  ],
+  "backend_bindings": {
+    "tables": ["profiles", "profile_achievements", "profile_degrees", "profile_views", "profile_approval_log", "resume_profiles", "mentor_profiles", "mentee_profiles"],
+    "rpcs": ["admin_update_profile_approval", "admin_list_profiles_for_approval", "get_directory_profile", "get_directory_profiles_secure", "can_employer_view_profile"],
+    "rls_verified": true
+  },
+  "flags": ["profiles_enabled"],
+  "readiness_status": "ready"
+}

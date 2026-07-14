@@ -7,8 +7,12 @@
    --sb-* variables = theme engine (controlled by useTheme hook)
    --fc-* variables = app-facing tokens (reference --sb-* so entire app cascades)
 
-   The useTheme hook sets --sb-accent, --sb-bg, etc. on :root.
-   All --fc-* tokens read from --sb-* so 50+ component files update automatically.
+   The useTheme hook toggles body classes (body.night, body.theme-accent-pX).
+   --sb-* and --app-* defaults live at :root; their overrides live at body scope.
+   --fc-* tokens that reference --sb or --app variables are defined at body
+   scope so var() substitution resolves the overridden values, not the :root
+   defaults. Static --fc-* tokens (radius, avatar colors, literal shadows)
+   stay at :root.
 
    LOCKED TEMPLATE:
    - Font: Plus Jakarta Sans (locked forever)
@@ -43,50 +47,21 @@
   --app-shadow-sidebar: 0 8px 32px rgba(15, 23, 42, 0.08);
   --app-shadow-main: 0 4px 24px rgba(15, 23, 42, 0.06);
 
-  /* ─── FC TOKENS (app-facing — reference --sb-* for dynamic theming) ─── */
-
-  /* Base Colors */
-  --fc-bg: var(--app-bg);
-  --fc-surface: var(--app-surface);
-  --fc-surface-soft: var(--app-card-bg);
-  --fc-border: var(--app-border);
+  /* Static tokens (no --sb or --app references — safe at :root) */
   --fc-border-soft: #f1f5f9;
   --fc-border-strong: #cbd5e1;
-  --fc-divider: var(--sb-divider);
-
-  /* Text Colors */
-  --fc-text-heading: var(--app-heading);
-  --fc-text-body: var(--app-body);
   --fc-text-muted: #64748b;
   --fc-text-light: #b8c7d9;
   --fc-text-on-primary: #ffffff;
-
-  /* Brand: Primary = User-Selected Accent (replaces hardcoded teal) */
-  --fc-primary: var(--sb-accent);
-  --fc-primary-hover: var(--sb-accent-hover);
-  --fc-primary-soft: var(--sb-accent-soft);
-  --fc-primary-text: var(--sb-accent);
-
-  /* Accent: Amber (kept for status pills — not user-selectable) */
   --fc-accent: #f59e0b;
   --fc-accent-soft: #fef3c7;
   --fc-accent-text: #92400e;
-
-  /* Status Colors */
   --fc-success: #16a34a;
   --fc-success-soft: #dcfce7;
   --fc-success-text: #166534;
   --fc-error: #dc2626;
   --fc-error-soft: #fee2e2;
   --fc-error-text: #991b1b;
-
-  /* Sidebar = Dynamic (light pearl or night navy) */
-  --fc-sidebar: var(--sb-bg);
-  --fc-sidebar-hover: var(--sb-bg-hover);
-  --fc-sidebar-text: var(--sb-text);
-  --fc-sidebar-text-active: var(--sb-text-active);
-
-  /* Supporting Accents (not affected by theme picker) */
   --fc-purple: #883ae2;
   --fc-purple-soft: #ede9fe;
   --fc-purple-text: #5b21b6;
@@ -111,13 +86,11 @@
   --fc-radius-avatar: 8px;
   --fc-radius-small: 8px;
 
-  /* Shadow System */
+  /* Shadow System (static values) */
   --fc-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
   --fc-shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.06);
   --fc-shadow-hover: 0 2px 8px rgba(15, 23, 42, 0.06);
   --fc-shadow-button: 0 2px 8px rgba(15, 23, 42, 0.12);
-  --fc-shadow-container: var(--app-shadow-main);
-  --fc-shadow-sidebar: var(--app-shadow-sidebar);
 
   /* Typography — Plus Jakarta Sans (locked) */
   --fc-font-family: var(--sb-font);
@@ -140,12 +113,47 @@
   --fc-avatar-green: #dcfce7;
   --fc-avatar-green-text: #166534;
 
-  /* Legacy Aliases (backward compatibility — now dynamic) */
-  --fc-accent-teal: var(--sb-accent);
-  --fc-accent-teal-dark: var(--sb-bg);
+  /* Legacy Aliases (static values only) */
   --fc-avatar-primary: #459b6e;
   --fc-avatar-purple-legacy: #883ae2;
   --fc-avatar-blue-legacy: #4165e1;
+}
+
+/* ─── FC DYNAMIC TOKENS (body scope — re-resolve when --sb or --app change) ─── */
+/* These reference --sb-* or --app-* variables that are overridden by body.night
+   and body.theme-accent-* classes. Defining them at body scope (not :root)
+   ensures var() substitution picks up the overridden values. */
+body {
+  /* Base Colors */
+  --fc-bg: var(--app-bg);
+  --fc-surface: var(--app-surface);
+  --fc-surface-soft: var(--app-card-bg);
+  --fc-border: var(--app-border);
+  --fc-divider: var(--sb-divider);
+
+  /* Text Colors */
+  --fc-text-heading: var(--app-heading);
+  --fc-text-body: var(--app-body);
+
+  /* Brand: Primary = User-Selected Accent (replaces hardcoded teal) */
+  --fc-primary: var(--sb-accent);
+  --fc-primary-hover: var(--sb-accent-hover);
+  --fc-primary-soft: var(--sb-accent-soft);
+  --fc-primary-text: var(--sb-accent);
+
+  /* Sidebar = Dynamic (light pearl or night navy) */
+  --fc-sidebar: var(--sb-bg);
+  --fc-sidebar-hover: var(--sb-bg-hover);
+  --fc-sidebar-text: var(--sb-text);
+  --fc-sidebar-text-active: var(--sb-text-active);
+
+  /* Shadow System (dynamic — reference --app-* shadows) */
+  --fc-shadow-container: var(--app-shadow-main);
+  --fc-shadow-sidebar: var(--app-shadow-sidebar);
+
+  /* Legacy Aliases (dynamic — reference --sb-*) */
+  --fc-accent-teal: var(--sb-accent);
+  --fc-accent-teal-dark: var(--sb-bg);
 }
 
 /* ==========================================================================
