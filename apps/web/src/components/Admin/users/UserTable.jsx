@@ -1,239 +1,262 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { createPortal } from 'react-dom';
-import Avatar from '../../common/Avatar';
-import { getAccountStatus, ACCOUNT_STATUS_META } from '../../../utils/accountStatus';
+import { getAccountStatus } from '../../../utils/accountStatus';
+import './admin-users-v3.css';
 import {
-  UsersIcon,
-  MapPinIcon,
-  EyeIcon,
   PencilIcon,
   CheckCircleIcon,
   XCircleIcon,
+  TrashIcon,
+  ArrowPathIcon,
   DocumentArrowDownIcon,
   DocumentArrowUpIcon,
-  TrashIcon,
   EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline';
 
-const ROLE_MAPPINGS = {
-  alumni: 'Alumni',
-  mentor: 'Mentor',
-  employer: 'Employer',
-  mentee_student: 'Mentee/Student',
-  student: 'Mentee/Student',
-  admin: 'Admin',
-  super_admin: 'Super Admin',
+const ROLE_LABELS = {
+  alumni: 'alumni',
+  mentor: 'mentor',
+  employer: 'employer',
+  mentee_student: 'mentee student',
+  student: 'student',
+  admin: 'admin',
+  super_admin: 'super admin',
+  placement: 'placement',
 };
 
-function getRoleBadge(role) {
-  switch (role) {
-    case 'admin':
-    case 'super_admin':
-      return 'bg-slate-100 text-slate-800';
-    case 'mentor':
-      return 'bg-blue-50 text-blue-700';
-    case 'employer':
-      return 'bg-amber-50 text-amber-700';
-    case 'mentee_student':
-    case 'student':
-      return 'bg-blue-50 text-blue-700';
-    case 'placement':
-      return 'bg-emerald-50 text-emerald-700';
-    default:
-      return 'bg-slate-100 text-slate-600';
-  }
+function getRoleBadgeClass(role) {
+  // Map to prototype role-badge classes
+  if (role === 'super_admin') return 'au-role-badge super_admin';
+  if (role === 'admin') return 'au-role-badge admin';
+  if (role === 'mentor') return 'au-role-badge mentor';
+  if (role === 'employer') return 'au-role-badge employer';
+  if (role === 'alumni') return 'au-role-badge alumni';
+  if (role === 'placement') return 'au-role-badge placement';
+  // students → blue (prototype: student = blue)
+  return 'au-role-badge student';
 }
 
 function getRoleLabel(role) {
-  return ROLE_MAPPINGS[role] || 'Unknown';
+  return ROLE_LABELS[role] || 'unknown';
 }
 
-function StatusBadge({ value }) {
-  if (!value) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-        Not set
-      </span>
-    );
+function getAvatarColorClass(role) {
+  switch (role) {
+    case 'admin':
+    case 'super_admin':
+      return 'teal';
+    case 'mentor':
+      return 'blue';
+    case 'employer':
+      return 'amber';
+    case 'alumni':
+      return 'purple';
+    case 'placement':
+      return 'green';
+    default:
+      return 'blue'; // students
   }
+}
 
-  const normalized = value.toLowerCase();
-  const styles =
-    normalized === 'approved'
-      ? { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' }
-      : normalized === 'pending'
-      ? { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' }
-      : normalized === 'rejected'
-      ? { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' }
-      : { bg: 'bg-slate-50', text: 'text-slate-700', dot: 'bg-slate-400' };
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return parts[0].slice(0, 2).toUpperCase();
+}
 
-  const label = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+// Map account status to prototype status-badge class
+function getStatusBadgeClass(statusCode) {
+  switch (statusCode) {
+    case 'approved':
+      return 'au-status-badge approved';
+    case 'pending':
+      return 'au-status-badge pending';
+    case 'rejected':
+      return 'au-status-badge rejected';
+    case 'deleted':
+      return 'au-status-badge deleted';
+    default:
+      return 'au-status-badge pending';
+  }
+}
 
+function getStatusLabel(statusCode) {
+  return statusCode || 'pending';
+}
+
+// Mentor status display
+function MentorStatus({ user, deriveMentorStatus }) {
+  const mentorStatus = deriveMentorStatus ? deriveMentorStatus(user) : user.mentor_status;
+  if (!mentorStatus) {
+    // Alumni with no mentor status → "Not set"; others → "—"
+    if (user.role === 'alumni') {
+      return <span className="au-mentor-status not_set">Not set</span>;
+    }
+    return <span className="au-mentor-status not_set">—</span>;
+  }
+  const normalized = mentorStatus.toLowerCase();
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full ${styles.bg} px-2.5 py-0.5 text-xs font-medium ${styles.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} />
-      {label}
+    <span className={`au-mentor-status ${normalized}`}>
+      {normalized}
     </span>
   );
 }
 
-function RowActionsMenu({
+// Inline row actions matching the prototype exactly
+function RowActions({
   user,
   status,
   onApprove,
   onReject,
+  onEditRole,
+  onToggleActive,
   onSoftDelete,
   onRestoreUser,
-  onMenteeAction,
-  onMentorAction,
-  currentUserId,
   onPurge,
   onDeleteAuth,
   canPurge,
   canHardDelete,
+  currentUserId,
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const buttonRef = useRef(null);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
+  const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
+  const isSelf = currentUserId && user.id === currentUserId;
+  const isDeleted = !!user.is_deleted;
+  const isActive = user.is_active !== false;
 
   useEffect(() => {
-    if (!isOpen || !buttonRef.current) return;
-
+    if (!showMore || !buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
-
-    const preferredTop = rect.bottom + 8; // open downward by default
-    const menuHeight = 320; // approximate max menu height in px
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-    let top = preferredTop;
-
-    // If there isn't enough space below, open above the button instead.
-    if (preferredTop + menuHeight > viewportHeight && rect.top - 8 > menuHeight) {
-      top = rect.top - 8 - menuHeight;
+    const viewportH = window.innerHeight;
+    const menuH = 280;
+    let top = rect.bottom + 8;
+    if (top + menuH > viewportH && rect.top - 8 > menuH) {
+      top = rect.top - 8 - menuH;
     }
+    const right = window.innerWidth - rect.right - 8;
+    setMenuPos({ top, right: Math.max(right, 8) });
+  }, [showMore]);
 
-    const right = (window.innerWidth || document.documentElement.clientWidth) - rect.right - 8;
+  // Pending → Approve + Reject buttons
+  if (status.code === 'pending') {
+    return (
+      <div className="au-row-actions">
+        <button
+          className="au-btn-row approve"
+          onClick={(e) => { e.stopPropagation(); onApprove(user); }}
+          title="Approve user"
+        >
+          <CheckCircleIcon />
+          Approve
+        </button>
+        <button
+          className="au-btn-row reject"
+          onClick={(e) => { e.stopPropagation(); onReject(user); }}
+          title="Reject user"
+        >
+          <XCircleIcon />
+        </button>
+      </div>
+    );
+  }
 
-    setMenuPosition({ top, right: Math.max(right, 8) });
-  }, [isOpen]);
-
-  if (!onApprove || !onReject || !onSoftDelete) return null;
-
-  return (
-    <div className="relative">
-      <button
-        title="User actions"
-        ref={buttonRef}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-lg text-gray-400 hover:text-ocean-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
-      >
-        <EllipsisVerticalIcon className="w-4 h-4" />
-      </button>
-      {isOpen &&
-        createPortal(
+  // Deleted → Restore button
+  if (isDeleted) {
+    return (
+      <div className="au-row-actions">
+        <button
+          className="au-btn-row au-btn-restore"
+          onClick={(e) => { e.stopPropagation(); onRestoreUser?.(user); }}
+          title="Restore user"
+        >
+          <ArrowPathIcon />
+          Restore
+        </button>
+        {(canPurge || canHardDelete) && (
+          <button
+            ref={buttonRef}
+            className="au-btn-row icon-only"
+            onClick={(e) => { e.stopPropagation(); setShowMore(!showMore); }}
+            title="More actions"
+          >
+            <EllipsisVerticalIcon />
+          </button>
+        )}
+        {showMore && createPortal(
           <>
+            <div className="fixed inset-0 z-40" onClick={() => setShowMore(false)} />
             <div
-              className="fixed inset-0 z-40"
-              onClick={() => setIsOpen(false)}
-            />
-            <div
-              className="fixed z-50 w-56 max-h-[320px] overflow-y-auto origin-top-right rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
-              style={{ top: menuPosition.top, right: menuPosition.right }}
+              className="fixed z-50 w-56 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5"
+              style={{
+                top: menuPos.top,
+                right: menuPos.right,
+                background: 'var(--fc-surface)',
+                border: '1px solid var(--fc-border)',
+                borderRadius: '12px',
+                padding: '4px',
+              }}
             >
-            <div className="py-1">
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100">
-                Account moderation
-              </div>
-              <button
-                onClick={() => {
-                  if (status.code === 'approved') return;
-                  onApprove(user);
-                  setIsOpen(false);
-                }}
-                disabled={status.code === 'approved'}
-                className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-700"
-              >
-                <CheckCircleIcon className="w-4 h-4 text-green-600" />
-                Approve user
-              </button>
-              <button
-                onClick={() => {
-                  if (status.code === 'rejected') return;
-                  onReject(user);
-                  setIsOpen(false);
-                }}
-                disabled={status.code === 'rejected'}
-                className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-700"
-              >
-                <XCircleIcon className="w-4 h-4 text-red-600" />
-                Reject user
-              </button>
-              {!user.is_deleted && user.id !== currentUserId && (
+              {canPurge && onPurge && (
                 <button
-                  title="Soft delete: close the account but keep all data. User becomes read-only and cannot perform new actions. Contact your administrator for more information."
-                  onClick={() => {
-                    onSoftDelete(user);
-                    setIsOpen(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-gray-50 text-gray-700"
+                  onClick={(e) => { e.stopPropagation(); onPurge(user); setShowMore(false); }}
+                  className="w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 hover:bg-red-50 text-red-700"
                 >
-                  <TrashIcon className="w-4 h-4 text-red-600" />
-                  Soft delete user
+                  <DocumentArrowDownIcon className="w-4 h-4" />
+                  Purge data
                 </button>
               )}
-              {user.is_deleted && user.id !== currentUserId && onRestoreUser && (
+              {canHardDelete && onDeleteAuth && (
                 <button
-                  title="Restore: re-enable a soft-deleted user."
-                  onClick={() => {
-                    onRestoreUser(user);
-                    setIsOpen(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-gray-50 text-gray-700"
+                  onClick={(e) => { e.stopPropagation(); onDeleteAuth(user); setShowMore(false); }}
+                  className="w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 hover:bg-red-50 text-red-800"
                 >
-                  <UsersIcon className="w-4 h-4 text-ocean-600" />
-                  Restore user
+                  <DocumentArrowUpIcon className="w-4 h-4" />
+                  Delete Auth user
                 </button>
               )}
-              {user.is_deleted && user.id !== currentUserId && (canPurge || canHardDelete) && (
-                <>
-                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b border-t border-gray-100 mt-1">
-                    Danger zone
-                  </div>
-                  {canPurge && onPurge && (
-                    <button
-                      title="Purge data: permanently remove this user's data from the app. This cannot be undone. Contact your administrator for more information."
-                      onClick={() => {
-                        onPurge(user);
-                        setIsOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-red-50 text-red-700"
-                    >
-                      <DocumentArrowDownIcon className="w-4 h-4" />
-                      Purge data
-                    </button>
-                  )}
-                  {canHardDelete && onDeleteAuth && (
-                    <button
-                      title="Delete Auth user: remove this user's login from the system. This cannot be undone. Contact your administrator for more information."
-                      onClick={() => {
-                        onDeleteAuth(user);
-                        setIsOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-red-50 text-red-800"
-                    >
-                      <DocumentArrowUpIcon className="w-4 h-4" />
-                      Delete Auth user
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
             </div>
           </>,
           document.body
         )}
+      </div>
+    );
+  }
+
+  // Normal → icon-only buttons (edit role, toggle active, soft delete) + more menu
+  return (
+    <div className="au-row-actions">
+      <button
+        className="au-btn-row icon-only"
+        onClick={(e) => { e.stopPropagation(); onEditRole(user); }}
+        title="Edit Role"
+      >
+        <PencilIcon />
+      </button>
+      <button
+        className="au-btn-row icon-only"
+        onClick={(e) => { e.stopPropagation(); onToggleActive(user); }}
+        title={isActive ? 'Deactivate user' : 'Activate user'}
+        disabled={isSelf}
+        style={isSelf ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+      >
+        {isActive ? (
+          <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+        ) : (
+          <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        )}
+      </button>
+      <button
+        className="au-btn-row icon-only"
+        onClick={(e) => { e.stopPropagation(); onSoftDelete(user); }}
+        title="Soft Delete"
+        disabled={isSelf}
+        style={isSelf ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+      >
+        <TrashIcon />
+      </button>
     </div>
   );
 }
@@ -278,180 +301,123 @@ export default function UserTable({
 
   if (loading && !rows.length) {
     return (
-      <div className="flex items-center justify-center py-12 text-sm text-gray-500">
-        Loading users...
+      <div className="au-table-card">
+        <div className="au-loading-row">Loading users…</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        Failed to load users. Please try again.
+      <div className="au-table-card">
+        <div className="au-empty-state">
+          <div className="au-empty-state-title">Failed to load users</div>
+          <div className="au-empty-state-text">Please try again or check your connection.</div>
+        </div>
       </div>
     );
   }
 
   if (!rows.length) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center text-sm text-gray-600">
-        <UsersIcon className="w-8 h-8 mx-auto mb-3 text-gray-400" />
-        <p>No users found for the current filters.</p>
+      <div className="au-table-card">
+        <div className="au-empty-state">
+          <svg className="au-empty-state-icon" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <div className="au-empty-state-title">No users found</div>
+          <div className="au-empty-state-text">Try adjusting your search or filters to find what you're looking for.</div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="au-table-card">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-100">
-          <thead className="bg-slate-50 border-b border-slate-200">
+        <table className="au-user-table">
+          <thead>
             <tr>
-              <th scope="col" className="relative py-3 pl-4 pr-3 text-left sm:pl-6 w-10">
-                <input
-                  type="checkbox"
-                  className="absolute left-4 top-1/2 -mt-2 h-[18px] w-[18px] rounded-[5px] border-slate-300 text-slate-900 focus:ring-slate-900/20"
-                  checked={rows.length > 0 && selectedIds.length === rows.length}
-                  onChange={onToggleSelectAll}
+              <th className="checkbox-col">
+                <div
+                  className={`au-checkbox ${rows.length > 0 && selectedIds.length === rows.length ? 'checked' : ''}`}
+                  onClick={onToggleSelectAll}
                 />
               </th>
-              <th scope="col" className="py-3 pl-2 pr-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em] sm:pl-3">
-                User
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                Role
-              </th>
-              <th scope="col" className="px-2 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                <span className="sr-only">Edit role</span>
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                Status
-              </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                Mentor
-              </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                Location
-              </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
-                Last Login
-              </th>
-              <th scope="col" className="relative py-3 pl-3 pr-4 sm:pr-6">
-                <span className="sr-only">Actions</span>
-              </th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Mentor</th>
+              <th>Joined</th>
+              <th className="actions-col">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody>
             {rows.map((user) => {
               const selected = selectedIds.includes(user.id);
               const status = getAccountStatus(user);
-              const statusMeta = ACCOUNT_STATUS_META[status.code] || ACCOUNT_STATUS_META.unknown;
+              const avatarColor = getAvatarColorClass(user.role);
+              const joinedDate = user.created_at
+                ? new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                : '—';
 
               return (
                 <tr
                   key={user.id}
-                  className={`transition-colors cursor-pointer hover:bg-slate-50 ${selected ? 'bg-slate-900/[0.04]' : ''}`}
+                  className={selected ? 'selected' : ''}
                   onClick={() => onView(user)}
                 >
-                  <td className="relative py-3.5 pl-4 pr-3 sm:pl-6 w-10" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      className="absolute left-4 top-1/2 -mt-2 h-[18px] w-[18px] rounded-[5px] border-slate-300 text-slate-900 focus:ring-slate-900/20"
-                      checked={selected}
-                      onChange={() => onToggleSelect(user.id)}
+                  <td className="checkbox-col" onClick={(e) => e.stopPropagation()}>
+                    <div
+                      className={`au-checkbox ${selected ? 'checked' : ''}`}
+                      onClick={() => onToggleSelect(user.id)}
                     />
                   </td>
-                  <td className="py-3.5 pl-2 pr-3 text-sm sm:pl-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 flex-shrink-0">
-                        <Avatar
-                          src={user.avatar_url ?? null}
-                          alt={user.full_name || 'User'}
-                          size={36}
-                          rounded="lg"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-slate-900 truncate">{user.full_name || 'N/A'}</div>
-                        <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                        {user.current_position && (
-                          <p className="text-[11px] text-slate-400 truncate">{user.current_position}</p>
+                  <td>
+                    <div className="au-user-cell">
+                      <div className={`au-user-avatar ${avatarColor}`}>
+                        {user.avatar_url ? (
+                          <img src={user.avatar_url} alt={user.full_name || 'User'} />
+                        ) : (
+                          getInitials(user.full_name)
                         )}
                       </div>
+                      <div className="au-user-info">
+                        <div className="au-user-name">{user.full_name || 'N/A'}</div>
+                        <div className="au-user-email">{user.email}</div>
+                      </div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        title="View details"
-                        onClick={() => onView(user)}
-                        className="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
-                      >
-                        <EyeIcon className="w-4 h-4" />
-                      </button>
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${getRoleBadge(
-                          user.role
-                        )}`}
-                      >
-                        {getRoleLabel(user.role)}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-2" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      title="Edit role"
-                      onClick={() => onEditRole(user)}
-                      className="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
-                    >
-                      <PencilIcon className="w-4 h-4" />
-                    </button>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass || 'bg-slate-400'}`} />
-                      {statusMeta.label}
+                  <td>
+                    <span className={getRoleBadgeClass(user.role)}>
+                      {getRoleLabel(user.role)}
                     </span>
                   </td>
-                  <td className="hidden md:table-cell py-3.5 px-4">
-                    <StatusBadge value={deriveMentorStatus ? deriveMentorStatus(user) : user.mentor_status} />
-                  </td>
-                  <td className="hidden md:table-cell py-3.5 px-4">
-                    <div className="flex items-center text-[13px] text-slate-600">
-                      <MapPinIcon className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                      {user.location || 'N/A'}
-                    </div>
-                  </td>
-                  <td className="hidden md:table-cell py-3.5 px-4">
-                    <span className="text-[13px] text-slate-600" title={user.last_sign_in_at || ''}>
-                      {user.last_sign_in_at
-                        ? new Date(user.last_sign_in_at).toLocaleString()
-                        : 'N/A'}
+                  <td>
+                    <span className={getStatusBadgeClass(status.code)}>
+                      {getStatusLabel(status.code)}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center space-x-2">
-                      <RowActionsMenu
-                        user={user}
-                        status={status}
-                        onApprove={onApprove}
-                        onReject={onReject}
-                        onToggleActive={onToggleActive}
-                        onSoftDelete={onSoftDelete}
-                        onRestoreUser={onRestoreUser}
-                        onMenteeAction={onMenteeAction}
-                        onMentorAction={onMentorAction}
-                        currentUserId={currentUserId}
-                        onPurge={onPurge}
-                        onDeleteAuth={onDeleteAuth}
-                        canPurge={canPurge}
-                        canHardDelete={canHardDelete}
-                      />
-                    </div>
+                  <td>
+                    <MentorStatus user={user} deriveMentorStatus={deriveMentorStatus} />
+                  </td>
+                  <td style={{ fontSize: '12px', color: 'var(--fc-text-muted)', whiteSpace: 'nowrap' }}>
+                    {joinedDate}
+                  </td>
+                  <td className="actions-col">
+                    <RowActions
+                      user={user}
+                      status={status}
+                      onApprove={onApprove}
+                      onReject={onReject}
+                      onEditRole={onEditRole}
+                      onToggleActive={onToggleActive}
+                      onSoftDelete={onSoftDelete}
+                      onRestoreUser={onRestoreUser}
+                      onPurge={onPurge}
+                      onDeleteAuth={onDeleteAuth}
+                      canPurge={canPurge}
+                      canHardDelete={canHardDelete}
+                      currentUserId={currentUserId}
+                    />
                   </td>
                 </tr>
               );
@@ -460,67 +426,43 @@ export default function UserTable({
         </table>
       </div>
 
-      {/* Pagination — prototype: surface-soft bg, border-top, page buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-[18px] py-3.5 bg-slate-50 border-t border-slate-200">
-        <p className="text-xs font-medium text-slate-500">
+      {/* Pagination */}
+      <div className="au-pagination">
+        <div className="au-pagination-info">
           {hasTotalCount && totalCount > 0 ? (
-            <>
-              Showing <span className="font-semibold text-slate-700">{pageStartIndex}</span>
-              {'–'}
-              <span className="font-semibold text-slate-700">{pageEndIndex}</span>
-              {' '}of <span className="font-semibold text-slate-700">{totalCount}</span> users
-            </>
+            <>Showing <strong>{pageStartIndex}</strong>–<strong>{pageEndIndex}</strong> of <strong>{totalCount}</strong></>
           ) : (
-            <>
-              Page <span className="font-semibold text-slate-700">{page}</span>
-              {totalPages && (
-                <>
-                  {' '} / <span className="font-semibold text-slate-700">{totalPages}</span>
-                </>
-              )}
-            </>
+            <>Page <strong>{page}</strong>{totalPages ? <> / <strong>{totalPages}</strong></> : null}</>
           )}
-        </p>
-        <div className="flex items-center gap-1.5">
+        </div>
+        <div className="au-pagination-controls">
           <button
+            className="au-page-btn"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition"
-            aria-label="Previous page"
           >
             ‹
           </button>
-          {totalPages && totalPages > 1 && (
+          <span className="au-page-btn active">{page}</span>
+          {totalPages && page < totalPages && (
             <>
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white text-sm font-semibold">
-                {page}
-              </span>
-              {page < totalPages && (
-                <button
-                  onClick={() => onPageChange(page + 1)}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 text-sm font-semibold transition"
-                >
+              {page + 1 <= totalPages && (
+                <button className="au-page-btn" onClick={() => onPageChange(page + 1)}>
                   {page + 1}
                 </button>
               )}
+              {page + 2 < totalPages && <span className="au-page-ellipsis">…</span>}
               {page + 1 < totalPages && (
-                <span className="text-slate-400 px-1">…</span>
-              )}
-              {page + 1 < totalPages && (
-                <button
-                  onClick={() => onPageChange(totalPages)}
-                  className="inline-flex items-center justify-center min-w-[32px] h-8 px-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 text-sm font-semibold transition"
-                >
+                <button className="au-page-btn" onClick={() => onPageChange(totalPages)}>
                   {totalPages}
                 </button>
               )}
             </>
           )}
           <button
+            className="au-page-btn"
             onClick={() => onPageChange(page + 1)}
             disabled={!canGoNext}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition"
-            aria-label="Next page"
           >
             ›
           </button>

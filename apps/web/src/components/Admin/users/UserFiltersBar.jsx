@@ -1,29 +1,30 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 const ROLE_OPTIONS = [
   { value: 'all', label: 'All Roles' },
   { value: 'alumni', label: 'Alumni' },
+  { value: 'student', label: 'Student' },
   { value: 'employer', label: 'Employer' },
   { value: 'admin', label: 'Admin & Super Admin' },
+  { value: 'placement', label: 'Placement Officer' },
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'all', label: 'All Statuses' },
-  { value: 'approved', label: 'Approved' },
+  { value: 'all', label: 'All Status' },
   { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'deleted', label: 'Deleted' },
 ];
 
 const MENTOR_STATUS_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'not_set', label: 'Not set' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
-  { value: 'suspended', label: 'Suspended' },
+  { value: 'all', label: 'Mentor: Any' },
+  { value: 'approved', label: 'Mentor: Approved' },
+  { value: 'pending', label: 'Mentor: Pending' },
+  { value: 'rejected', label: 'Mentor: Rejected' },
+  { value: 'not_set', label: 'Mentor: Not Set' },
 ];
 
 export default function UserFiltersBar({
@@ -45,16 +46,15 @@ export default function UserFiltersBar({
   };
 
   return (
-    <div className="flex items-center gap-3 flex-wrap w-full">
-      {/* Search — prototype: icon + input with 12px radius */}
-      <div className="flex-1 min-w-[240px] relative">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <MagnifyingGlassIcon className="w-[18px] h-[18px] text-slate-400" aria-hidden="true" />
-        </div>
+    <div className="au-filters-bar">
+      {/* Search */}
+      <div className="au-search-input">
+        <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
         <input
           id="admin-users-search"
           type="text"
-          className="block w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition"
           placeholder="Search by name, email, or role…"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -64,9 +64,9 @@ export default function UserFiltersBar({
             type="button"
             onClick={() => onSearchChange('')}
             aria-label="Clear search"
-            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+            className="au-search-clear"
           >
-            <XMarkIcon className="w-5 h-5" />
+            <XMarkIcon className="w-[18px] h-[18px]" />
           </button>
         )}
       </div>
@@ -74,9 +74,10 @@ export default function UserFiltersBar({
       {/* Role filter */}
       <select
         id="admin-users-role"
-        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        className="au-filter-select"
         value={filters.role}
         onChange={handleRoleChange}
+        aria-label="Filter by role"
       >
         {ROLE_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -88,9 +89,10 @@ export default function UserFiltersBar({
       {/* Status filter */}
       <select
         id="admin-users-status"
-        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        className="au-filter-select"
         value={filters.status}
         onChange={handleStatusChange}
+        aria-label="Filter by status"
       >
         {STATUS_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -102,13 +104,14 @@ export default function UserFiltersBar({
       {/* Mentor status filter */}
       <select
         id="admin-users-mentor-status"
-        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        className="au-filter-select"
         value={filters.mentorStatus || 'all'}
         onChange={handleMentorStatusChange}
+        aria-label="Filter by mentor status"
       >
         {MENTOR_STATUS_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            Mentor: {opt.label}
+            {opt.label}
           </option>
         ))}
       </select>

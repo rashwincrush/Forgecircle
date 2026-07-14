@@ -12,6 +12,7 @@ import EditUserModal from '../EditUserModal';
 import UserFiltersBar from './UserFiltersBar';
 import UserTable from './UserTable';
 import UserDetailDrawer from './UserDetailDrawer';
+import './admin-users-v3.css';
 import {
   CheckCircleIcon,
   XCircleIcon,
@@ -616,178 +617,151 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 lg:p-8" style={{ background: 'var(--fc-bg, #f0f4f8)' }}>
-      <div className="max-w-7xl mx-auto">
-        {/* ─── PAGE HEADER (prototype: no card, clean text + action) ─── */}
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight">
-              User Management
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 font-medium">
-              Oversee, manage, and moderate all users on the platform
-            </p>
+    <div className="min-h-screen au-page-bg" style={{ padding: '32px 40px', maxWidth: '1280px', margin: '0 auto' }}>
+        {/* ─── PAGE HEADER ─── */}
+        <div className="au-page-header">
+          <div className="au-page-header-text">
+            <h1>User Management</h1>
+            <p>Oversee, manage, and moderate all users on the platform</p>
           </div>
+          <div className="au-header-actions">
+            <button className="au-btn-secondary" onClick={() => toast.info('Invite user coming soon')}>
+              <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+              Invite User
+            </button>
+          </div>
+        </div>
+
+        {/* ─── STAT ROW ─── */}
+        <div className="au-stat-row">
           <button
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-900 transition-colors shadow-sm"
-            onClick={() => toast.info('Invite user coming soon')}
+            onClick={() => setFilters(prev => ({ ...prev, status: prev.status === 'pending' ? 'all' : 'pending' }))}
+            className={`au-stat-card ${filters.status === 'pending' ? 'active' : ''}`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-            Invite User
+            <div className="au-stat-card-top">
+              <div className="au-stat-icon amber">
+                <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+            </div>
+            <div className="au-stat-value">{counts.pending}</div>
+            <div className="au-stat-label">Pending Approval</div>
+            <div className="au-stat-change down">
+              <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" /></svg>
+              Needs review
+            </div>
+          </button>
+
+          <button
+            onClick={() => setFilters(prev => ({ ...prev, status: prev.status === 'approved' ? 'all' : 'approved' }))}
+            className={`au-stat-card ${filters.status === 'approved' ? 'active' : ''}`}
+          >
+            <div className="au-stat-card-top">
+              <div className="au-stat-icon green">
+                <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+            </div>
+            <div className="au-stat-value">{counts.approved}</div>
+            <div className="au-stat-label">Approved Users</div>
+            <div className="au-stat-change up">
+              <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+              Active
+            </div>
+          </button>
+
+          <button
+            onClick={() => setFilters(prev => ({ ...prev, status: prev.status === 'rejected' ? 'all' : 'rejected' }))}
+            className={`au-stat-card ${filters.status === 'rejected' ? 'active' : ''}`}
+          >
+            <div className="au-stat-card-top">
+              <div className="au-stat-icon red">
+                <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </div>
+            </div>
+            <div className="au-stat-value">{counts.rejected}</div>
+            <div className="au-stat-label">Rejected</div>
+            <div className="au-stat-change neutral">—</div>
+          </button>
+
+          <button
+            onClick={() => setFilters(prev => ({ ...prev, status: prev.status === 'deleted' ? 'all' : 'deleted' }))}
+            className={`au-stat-card ${filters.status === 'deleted' ? 'active' : ''}`}
+          >
+            <div className="au-stat-card-top">
+              <div className="au-stat-icon teal">
+                <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              </div>
+            </div>
+            <div className="au-stat-value">{counts.deleted}</div>
+            <div className="au-stat-label">Deleted</div>
+            <div className="au-stat-change neutral">Soft-deleted</div>
           </button>
         </div>
 
-        {/* ─── STAT ROW (prototype: 4 clickable cards with icons) ─── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <button
-            onClick={() => setFilters(prev => ({ ...prev, status: 'pending' }))}
-            className={`text-left bg-white border rounded-xl p-[18px] flex flex-col gap-1 transition-all hover:shadow-md hover:border-slate-400 ${
-              filters.status === 'pending' ? 'border-slate-900 ring-[3px] ring-slate-900/10' : 'border-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
-                <svg className="w-[18px] h-[18px] text-amber-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              </div>
-            </div>
-            <span className="text-[28px] font-extrabold text-slate-900 leading-none tracking-tight">
-              {counts.pending}
-            </span>
-            <span className="text-[13px] font-semibold text-slate-500">Pending Approval</span>
-            <span className="text-xs font-semibold text-amber-600 mt-0.5">Needs review</span>
-          </button>
+        {/* ─── FILTERS BAR ─── */}
+        <UserFiltersBar
+          search={search}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setPage(1);
+          }}
+          filters={filters}
+          onFiltersChange={(next) => {
+            setFilters(next);
+            setPage(1);
+          }}
+        />
 
-          <button
-            onClick={() => setFilters(prev => ({ ...prev, status: 'approved' }))}
-            className={`text-left bg-white border rounded-xl p-[18px] flex flex-col gap-1 transition-all hover:shadow-md hover:border-slate-400 ${
-              filters.status === 'approved' ? 'border-slate-900 ring-[3px] ring-slate-900/10' : 'border-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-                <svg className="w-[18px] h-[18px] text-emerald-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              </div>
-            </div>
-            <span className="text-[28px] font-extrabold text-slate-900 leading-none tracking-tight">
-              {counts.approved}
-            </span>
-            <span className="text-[13px] font-semibold text-slate-500">Approved Users</span>
-            <span className="text-xs font-semibold text-emerald-600 mt-0.5">Active</span>
-          </button>
-
-          <button
-            onClick={() => setFilters(prev => ({ ...prev, status: 'rejected' }))}
-            className={`text-left bg-white border rounded-xl p-[18px] flex flex-col gap-1 transition-all hover:shadow-md hover:border-slate-400 ${
-              filters.status === 'rejected' ? 'border-slate-900 ring-[3px] ring-slate-900/10' : 'border-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center">
-                <svg className="w-[18px] h-[18px] text-rose-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-              </div>
-            </div>
-            <span className="text-[28px] font-extrabold text-slate-900 leading-none tracking-tight">
-              {counts.rejected}
-            </span>
-            <span className="text-[13px] font-semibold text-slate-500">Rejected</span>
-            <span className="text-xs font-semibold text-slate-400 mt-0.5">—</span>
-          </button>
-
-          <button
-            onClick={() => setFilters(prev => ({ ...prev, status: 'deleted' }))}
-            className={`text-left bg-white border rounded-xl p-[18px] flex flex-col gap-1 transition-all hover:shadow-md hover:border-slate-400 ${
-              filters.status === 'deleted' ? 'border-slate-900 ring-[3px] ring-slate-900/10' : 'border-slate-200'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-                <svg className="w-[18px] h-[18px] text-slate-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-              </div>
-            </div>
-            <span className="text-[28px] font-extrabold text-slate-900 leading-none tracking-tight">
-              {counts.deleted}
-            </span>
-            <span className="text-[13px] font-semibold text-slate-500">Deleted</span>
-            <span className="text-xs font-semibold text-slate-400 mt-0.5">Soft-deleted</span>
-          </button>
-        </div>
-
-        {/* ─── FILTERS BAR (prototype: single-row card) ─── */}
-        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-4 flex items-center gap-3 flex-wrap">
-          <UserFiltersBar
-            search={search}
-            onSearchChange={(val) => {
-              setSearch(val);
-              setPage(1);
-            }}
-            filters={filters}
-            onFiltersChange={(next) => {
-              setFilters(next);
-              setPage(1);
-            }}
-          />
-        </div>
-
-        {/* ─── BULK ACTION BAR (prototype: primary-soft with solid buttons) ─── */}
+        {/* ─── BULK ACTION BAR ─── */}
         {selectedIds.length > 0 && (
-          <div className="bg-slate-900/[0.06] border border-slate-900 rounded-xl px-[18px] py-3 mb-4 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-sm font-semibold text-slate-700">
-              {selectedIds.length} user{selectedIds.length > 1 && 's'} selected
-            </p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                onClick={() => handleBulkAction('approve')}
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:brightness-90 transition"
-              >
-                <CheckCircleIcon className="w-3.5 h-3.5" /> Approve
+          <div className="au-bulk-bar">
+            <div className="au-bulk-bar-text">
+              {selectedIds.length} user{selectedIds.length > 1 ? 's' : ''} selected
+            </div>
+            <div className="au-bulk-bar-actions">
+              <button onClick={() => handleBulkAction('approve')} className="au-btn-bulk approve">
+                <CheckCircleIcon /> Approve All
               </button>
-              <button
-                onClick={() => handleBulkAction('reject')}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:brightness-90 transition"
-              >
-                <XCircleIcon className="w-3.5 h-3.5" /> Reject
+              <button onClick={() => handleBulkAction('reject')} className="au-btn-bulk reject">
+                <XCircleIcon /> Reject All
               </button>
-              <button
-                onClick={() => handleBulkAction('delete')}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:brightness-90 transition"
-              >
-                <TrashIcon className="w-3.5 h-3.5" /> Delete
+              <button onClick={() => handleBulkAction('delete')} className="au-btn-bulk delete">
+                <TrashIcon /> Soft Delete
+              </button>
+              <button onClick={() => setSelectedIds([])} className="au-btn-bulk ghost">
+                Clear
               </button>
             </div>
           </div>
         )}
 
-        {/* ─── USER TABLE (prototype: table-card with overflow hidden) ─── */}
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <UserTable
-            rows={filteredRows}
-            loading={loading}
-            error={isError ? error : null}
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalCount={totalCount}
-            selectedIds={selectedIds}
-            onToggleSelect={handleToggleSelect}
-            onToggleSelectAll={handleToggleSelectAll}
-            onView={(user) => setSelectedUser(user)}
-            onEditRole={handleOpenEditRole}
-            onApprove={handleApprove}
-            onReject={handleReject}
-            onToggleActive={handleToggleActive}
-            onSoftDelete={handleSoftDelete}
-            onRestoreUser={handleRestoreUser}
-            onPurge={handlePurge}
-            onDeleteAuth={handleDeleteAuth}
-            canPurge={canPurge}
-            canHardDelete={canHardDelete}
-            currentUserId={currentUser?.id}
-            onPageChange={setPage}
-            onMenteeAction={handleMenteeAction}
-            onMentorAction={handleMentorAction}
-            deriveMentorStatus={deriveMentorStatus}
-          />
-        </div>
-      </div>
+        {/* ─── USER TABLE ─── */}
+        <UserTable
+          rows={filteredRows}
+          loading={loading}
+          error={isError ? error : null}
+          page={page}
+          pageSize={PAGE_SIZE}
+          totalCount={totalCount}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onToggleSelectAll={handleToggleSelectAll}
+          onView={(user) => setSelectedUser(user)}
+          onEditRole={handleOpenEditRole}
+          onApprove={handleApprove}
+          onReject={handleReject}
+          onToggleActive={handleToggleActive}
+          onSoftDelete={handleSoftDelete}
+          onRestoreUser={handleRestoreUser}
+          onPurge={handlePurge}
+          onDeleteAuth={handleDeleteAuth}
+          canPurge={canPurge}
+          canHardDelete={canHardDelete}
+          currentUserId={currentUser?.id}
+          onPageChange={setPage}
+          onMenteeAction={handleMenteeAction}
+          onMentorAction={handleMentorAction}
+          deriveMentorStatus={deriveMentorStatus}
+        />
 
       {/* Confirmation dialogs for destructive actions */}
       <ConfirmationDialog
