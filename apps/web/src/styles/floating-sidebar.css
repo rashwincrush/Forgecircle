@@ -338,3 +338,26 @@ body.night {
   background-color: var(--fc-bg) !important;
   color: var(--fc-text-body) !important;
 }
+
+/* ==========================================================================
+   V3 DASHBOARD FULL-WIDTH LAYOUT
+   Removes the global left-sidebar spacing for V3 dashboard routes.
+   The V3DashboardShell renders its own grid (sidebar + header + main).
+   ========================================================================== */
+
+.app-v2-content-wrapper.dashboard-v3-full-width {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.dashboard-v3-main {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  height: auto !important;
+}
