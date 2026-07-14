@@ -29,7 +29,7 @@ import {
 export default function MentorshipHomePanel() {
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
-  const { user, getUserRole } = useAuth();
+  const { user, profile, getUserRole } = useAuth();
   const userRole = getUserRole();
   const isAdmin = userRole === 'admin' || userRole === 'super_admin';
 
@@ -38,7 +38,6 @@ export default function MentorshipHomePanel() {
     isMenteeApproved,
     hasMentorProfile,
     mentorStatus,
-    isDualRole,
   } = roleContext;
 
   const isApprovedMentor = hasMentorProfile && mentorStatus === 'approved';
@@ -258,33 +257,6 @@ export default function MentorshipHomePanel() {
     goTo,
   ]);
 
-  // Role-specific welcome message
-  const welcomeTitle = useMemo(() => {
-    if (isDualRole) return 'Mentor & Mentee Dashboard';
-    if (isApprovedMentor) return 'Mentor Dashboard';
-    if (isStudent) return 'Mentee Dashboard';
-    if (isPendingMentor) return 'Mentor Application';
-    return 'Mentorship Dashboard';
-  }, [isDualRole, isApprovedMentor, isStudent, isPendingMentor]);
-
-  const welcomeSubtitle = useMemo(() => {
-    if (isPendingMentor) {
-      return mentorStatus === 'pending'
-        ? 'Your mentor application is under review.'
-        : 'Your mentor application was not approved. You can resubmit from your profile.';
-    }
-    if (isStudent) {
-      return 'Find mentors, track your requests, and manage your mentorship journey.';
-    }
-    if (isApprovedMentor && !isMenteeApproved) {
-      return 'Guide mentees, review requests, and manage your mentorship sessions.';
-    }
-    if (isDualRole) {
-      return 'You participate as both a mentor and a mentee.';
-    }
-    return 'Connect with mentors, guide mentees, and grow your professional network.';
-  }, [isPendingMentor, mentorStatus, isStudent, isApprovedMentor, isMenteeApproved, isDualRole]);
-
   // Format date for session preview
   const formatSessionDate = (isoStr) => {
     if (!isoStr) return null;
@@ -296,27 +268,21 @@ export default function MentorshipHomePanel() {
     };
   };
 
+  // Time-based greeting
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }, []);
+
+  const userFirstName = useMemo(() => {
+    const name = user?.user_metadata?.full_name || profile?.full_name || '';
+    return name ? name.split(' ')[0] : '';
+  }, [user, profile]);
+
   return (
     <div className="space-y-6">
-      {/* Welcome card */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">{welcomeTitle}</h2>
-            <p className="text-sm text-slate-600 mt-1">{welcomeSubtitle}</p>
-          </div>
-          {(isMenteeApproved || isStudent) && (
-            <button
-              onClick={() => goTo('discover')}
-              className="inline-flex items-center gap-1.5 rounded-md bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors whitespace-nowrap"
-            >
-              <MagnifyingGlassIcon className="w-4 h-4" />
-              Find a mentor
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Pending mentor status banner */}
       {isPendingMentor && (
         <div
@@ -340,71 +306,91 @@ export default function MentorshipHomePanel() {
         </div>
       )}
 
-      {/* Metrics row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-          <span className="text-xs font-medium text-slate-500">Active relationships</span>
-          <strong className="block text-2xl font-bold text-slate-900 mt-1">
-            {metrics.totalActive}
-          </strong>
-          {metrics.totalActive > 0 && (
-            <small className="block text-xs text-slate-500 mt-0.5">
-              {metrics.activeAsMentor > 0 && `${metrics.activeAsMentor} as mentor`}
-              {metrics.activeAsMentor > 0 && metrics.activeAsMentee > 0 && ' · '}
-              {metrics.activeAsMentee > 0 && `${metrics.activeAsMentee} as mentee`}
-            </small>
-          )}
+      {/* Section heading with eyebrow + status pill (prototype pattern) */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">
+            {greeting}{userFirstName ? `, ${userFirstName}` : ''}
+          </p>
+          <h2 className="text-xl font-bold text-slate-900">Keep your momentum</h2>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-          <span className="text-xs font-medium text-slate-500">Upcoming sessions</span>
-          <strong className="block text-2xl font-bold text-slate-900 mt-1">
-            {metrics.upcomingCount}
-          </strong>
-          {upcomingSessions.length > 0 && upcomingSessions[0]?.scheduled_start_time && (
-            <small className="block text-xs text-slate-500 mt-0.5">
-              Next: {new Date(upcomingSessions[0].scheduled_start_time).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
-            </small>
-          )}
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-          <span className="text-xs font-medium text-slate-500">Open requests</span>
-          <strong className="block text-2xl font-bold text-slate-900 mt-1">
-            {metrics.openRequests}
-          </strong>
-          {metrics.openRequests > 0 && (
-            <small className="block text-xs text-slate-500 mt-0.5">
-              {metrics.sentRequests > 0 && `${metrics.sentRequests} sent`}
-              {metrics.sentRequests > 0 && metrics.receivedRequests > 0 && ' · '}
-              {metrics.receivedRequests > 0 && `${metrics.receivedRequests} received`}
-            </small>
-          )}
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-          <span className="text-xs font-medium text-slate-500">Goal progress</span>
-          <strong className="block text-2xl font-bold text-slate-900 mt-1">
-            {metrics.avgProgress}%
-          </strong>
-          {metrics.totalActive > 0 && (
-            <div className="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-ocean-500 rounded-full transition-all duration-300"
-                style={{ width: `${metrics.avgProgress}%` }}
-                aria-hidden="true"
-              />
-            </div>
-          )}
-        </div>
+        {isApprovedMentor && isMenteeApproved && (
+          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+            Profiles approved
+          </span>
+        )}
       </div>
 
-      {/* Upcoming sessions + Active relationships preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Upcoming sessions preview */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
+      {/* Home grid: welcome panel + upcoming sessions (prototype 2-col pattern) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-4">
+        {/* Welcome / next-best-action panel with accent border (prototype feature-panel) */}
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-5 border-t-4 border-t-ocean-500">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-ocean-600 mb-2">
+            Your next best action
+          </p>
+          {upcomingSessions.length > 0 ? (
+            <>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">
+                Prepare for your next session
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed max-w-prose">
+                {upcomingSessions[0]?.other?.full_name || 'Your mentor'} is waiting for your updated progress. Add it to your plan before your next check-in.
+              </p>
+              <button
+                onClick={() => goTo('sessions')}
+                className="mt-4 inline-flex items-center rounded-md bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors"
+              >
+                Open session plan
+              </button>
+              {metrics.avgProgress > 0 && (
+                <div className="mt-5">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+                    <span>Plan progress</span>
+                    <strong className="text-slate-700 font-semibold">
+                      {metrics.avgProgress}% complete
+                    </strong>
+                  </div>
+                  <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-teal-500 rounded-full transition-all duration-300"
+                      style={{ width: `${metrics.avgProgress}%` }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">
+                {isMenteeApproved || isStudent ? 'Find your first mentor' : 'Set up your mentor profile'}
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed max-w-prose">
+                {isMenteeApproved || isStudent
+                  ? 'Browse approved alumni mentors and send a focused request with your goals.'
+                  : 'Tell members what you can help with, how you prefer to work, and your available capacity.'}
+              </p>
+              <button
+                onClick={() => goTo(isMenteeApproved || isStudent ? 'discover' : 'profile', isMenteeApproved || isStudent ? {} : { mode: 'mentor' })}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors"
+              >
+                {isMenteeApproved || isStudent ? (
+                  <><MagnifyingGlassIcon className="w-4 h-4" /> Find a mentor</>
+                ) : (
+                  'Become a mentor'
+                )}
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Upcoming sessions preview panel (prototype event-item pattern) */}
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-slate-900">Upcoming</h3>
             <button
               onClick={() => goTo('sessions')}
-              className="text-sm font-medium text-ocean-600 hover:text-ocean-700"
+              className="text-sm font-semibold text-ocean-600 hover:text-ocean-700"
             >
               View all
             </button>
@@ -421,31 +407,31 @@ export default function MentorshipHomePanel() {
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div>
               {upcomingSessions.slice(0, 3).map((s) => {
                 const dateInfo = formatSessionDate(s.scheduled_start_time);
                 return (
                   <div
                     key={s.id}
-                    className="flex items-center gap-3 py-2 border-b border-slate-100 last:border-0"
+                    className="flex items-center gap-3 py-3 border-b border-slate-100 last:border-0"
                   >
                     {dateInfo && (
-                      <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-ocean-50 text-ocean-700 flex flex-col items-center justify-center">
-                        <strong className="text-sm font-bold leading-none">{dateInfo.day}</strong>
-                        <span className="text-[10px] font-medium leading-none mt-0.5">{dateInfo.month}</span>
+                      <div className="flex-shrink-0 w-11 h-12 rounded-md bg-ocean-50 text-ocean-700 flex flex-col items-center justify-center">
+                        <strong className="text-base font-bold leading-none">{dateInfo.day}</strong>
+                        <span className="text-[9px] font-bold leading-none mt-0.5">{dateInfo.month}</span>
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
                         {s.goals || s.message || 'Mentorship session'}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
                         {s.other?.full_name || 'Unknown'} · {dateInfo?.time}
                       </p>
                     </div>
                     <span
                       className={`flex-shrink-0 w-2 h-2 rounded-full ${
-                        s.isMentor ? 'bg-teal-400' : 'bg-ocean-400'
+                        s.isMentor ? 'bg-teal-500' : 'bg-ocean-500'
                       }`}
                       title={s.isMentor ? 'You are mentoring' : 'You are mentee'}
                     />
@@ -455,68 +441,154 @@ export default function MentorshipHomePanel() {
             </div>
           )}
         </div>
+      </div>
 
-        {/* Active relationships preview */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-slate-900">Active relationships</h3>
-            <button
-              onClick={() => goTo('my-mentorship')}
-              className="text-sm font-medium text-ocean-600 hover:text-ocean-700"
-            >
-              Manage
-            </button>
-          </div>
-          {relationships.length === 0 ? (
-            <div className="py-6 text-center">
-              <UserGroupIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">No active relationships yet.</p>
-              {(isMenteeApproved || isStudent) && (
-                <button
-                  onClick={() => goTo('discover')}
-                  className="mt-2 text-sm font-medium text-ocean-600 hover:text-ocean-700"
-                >
-                  Find a mentor →
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {relationships.slice(0, 3).map((rel) => (
-                <div
-                  key={rel.id}
-                  className="flex items-center gap-3 py-2 border-b border-slate-100 last:border-0"
-                >
-                  <img
-                    src={rel.other?.avatar_url || '/default-avatar.svg'}
-                    alt=""
-                    className="w-10 h-10 rounded-full object-cover flex-shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
-                      {rel.other?.full_name || 'Unknown'}
-                    </p>
-                    <p className="text-xs text-slate-500 truncate">
-                      <span className={`inline-flex items-center gap-1 ${rel.isMentor ? 'text-teal-600' : 'text-ocean-600'}`}>
-                        {rel.isMentor ? 'Mentee' : 'Mentor'}
-                      </span>
-                      {rel.goals && typeof rel.goals === 'string' && ` · ${rel.goals}`}
-                    </p>
-                  </div>
-                  {rel.progress_percentage != null && rel.progress_percentage > 0 && (
-                    <span className="flex-shrink-0 text-xs font-semibold text-slate-600">
-                      {rel.progress_percentage}%
-                    </span>
-                  )}
-                </div>
-              ))}
+      {/* Metrics row (prototype 4-col compact cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4">
+          <span className="block text-xs text-slate-500">Active relationships</span>
+          <strong className="block text-2xl font-bold text-slate-900 mt-1.5">
+            {metrics.totalActive}
+          </strong>
+          {metrics.totalActive > 0 && (
+            <small className="block text-xs text-slate-500 mt-1">
+              {metrics.activeAsMentor > 0 && `${metrics.activeAsMentor} as mentor`}
+              {metrics.activeAsMentor > 0 && metrics.activeAsMentee > 0 && ' · '}
+              {metrics.activeAsMentee > 0 && `${metrics.activeAsMentee} as mentee`}
+            </small>
+          )}
+        </div>
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4">
+          <span className="block text-xs text-slate-500">Upcoming sessions</span>
+          <strong className="block text-2xl font-bold text-slate-900 mt-1.5">
+            {metrics.upcomingCount}
+          </strong>
+          {upcomingSessions.length > 0 && upcomingSessions[0]?.scheduled_start_time && (
+            <small className="block text-xs text-slate-500 mt-1">
+              Next: {new Date(upcomingSessions[0].scheduled_start_time).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+            </small>
+          )}
+        </div>
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4">
+          <span className="block text-xs text-slate-500">Open requests</span>
+          <strong className="block text-2xl font-bold text-slate-900 mt-1.5">
+            {metrics.openRequests}
+          </strong>
+          {metrics.openRequests > 0 && (
+            <small className="block text-xs text-slate-500 mt-1">
+              {metrics.sentRequests > 0 && `${metrics.sentRequests} sent`}
+              {metrics.sentRequests > 0 && metrics.receivedRequests > 0 && ' · '}
+              {metrics.receivedRequests > 0 && `${metrics.receivedRequests} received`}
+            </small>
+          )}
+        </div>
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4">
+          <span className="block text-xs text-slate-500">Goal progress</span>
+          <strong className="block text-2xl font-bold text-slate-900 mt-1.5">
+            {metrics.avgProgress}%
+          </strong>
+          {metrics.totalActive > 0 && (
+            <div className="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-teal-500 rounded-full transition-all duration-300"
+                style={{ width: `${metrics.avgProgress}%` }}
+                aria-hidden="true"
+              />
             </div>
           )}
         </div>
       </div>
 
+      {/* Active relationships section heading (prototype pattern) */}
+      <div className="flex items-center justify-between pt-2">
+        <h2 className="text-lg font-bold text-slate-900">Active relationships</h2>
+        <button
+          onClick={() => goTo('my-mentorship')}
+          className="text-sm font-semibold text-ocean-600 hover:text-ocean-700"
+        >
+          Manage relationships
+        </button>
+      </div>
+
+      {/* Relationship cards grid (prototype card pattern with avatar + status pill + tags) */}
+      {relationships.length === 0 ? (
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-8 text-center">
+          <UserGroupIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm text-slate-500">No active relationships yet.</p>
+          {(isMenteeApproved || isStudent) && (
+            <button
+              onClick={() => goTo('discover')}
+              className="mt-2 text-sm font-medium text-ocean-600 hover:text-ocean-700"
+            >
+              Find a mentor →
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {relationships.slice(0, 4).map((rel) => (
+            <div
+              key={rel.id}
+              className="bg-white rounded-lg border border-slate-200 shadow-sm p-4"
+            >
+              {/* Top row: avatar + status pill */}
+              <div className="flex items-center justify-between mb-3">
+                <img
+                  src={rel.other?.avatar_url || '/default-avatar.svg'}
+                  alt=""
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold ${
+                    rel.isMentor
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-ocean-50 text-ocean-700'
+                  }`}
+                >
+                  {rel.isMentor ? 'Mentor' : 'Mentee'}
+                </span>
+              </div>
+              {/* Name + title */}
+              <h3 className="text-sm font-bold text-slate-900 truncate">
+                {rel.other?.full_name || 'Unknown'}
+              </h3>
+              <p className="text-xs text-slate-500 truncate mt-0.5">
+                {rel.other?.title || rel.other?.headline || (rel.isMentor ? 'Your mentee' : 'Your mentor')}
+              </p>
+              {/* Tags */}
+              {rel.goals && typeof rel.goals === 'string' && (
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {rel.goals.split(',').slice(0, 3).map((tag, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                    >
+                      {tag.trim()}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {/* Footer: next session + open button */}
+              <div className="flex items-center justify-between border-t border-slate-100 pt-3 mt-3">
+                <span className="text-xs text-slate-500">
+                  {rel.progress_percentage != null && rel.progress_percentage > 0
+                    ? `${rel.progress_percentage}% progress`
+                    : 'In progress'}
+                </span>
+                <button
+                  onClick={() => goTo('sessions')}
+                  className="text-xs font-semibold text-ocean-600 hover:text-ocean-700"
+                >
+                  Open plan →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Quick action cards */}
-      <div>
+      <div className="pt-2">
         <h3 className="text-base font-semibold text-slate-900 mb-3">Quick actions</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {cards.map((card) => {
@@ -525,18 +597,18 @@ export default function MentorshipHomePanel() {
               <button
                 key={card.key}
                 onClick={card.onClick}
-                className="text-left bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:shadow-md hover:border-slate-300 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:ring-offset-2"
+                className="text-left bg-white rounded-lg border border-slate-200 shadow-sm p-4 hover:shadow-md hover:border-slate-300 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:ring-offset-2"
               >
-                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-lg border ${card.accent}`}>
-                  <Icon className="w-5 h-5" />
+                <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border ${card.accent}`}>
+                  <Icon className="w-4.5 h-4.5" />
                 </div>
-                <h3 className="mt-3 text-base font-semibold text-slate-900">
+                <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
                   {card.title}
                 </h3>
-                <p className="mt-1 text-sm text-slate-600">{card.description}</p>
-                <div className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-ocean-600">
+                <p className="mt-1 text-xs text-slate-600">{card.description}</p>
+                <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-ocean-600">
                   Open
-                  <ArrowRightIcon className="w-4 h-4" />
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
                 </div>
               </button>
             );

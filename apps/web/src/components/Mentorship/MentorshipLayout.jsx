@@ -28,9 +28,12 @@ export default function MentorshipLayout() {
         <div className="px-4 py-6 space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-900">
-                Mentorship
-              </h1>
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1">Mentorship program</p>
+                <h1 className="text-2xl font-bold text-slate-900">
+                  Your mentorship workspace
+                </h1>
+              </div>
               <Link
                 to="/mentorship/info"
                 className="inline-flex items-center rounded-full bg-ocean-50 text-ocean-700 text-xs font-semibold px-2 py-1 border border-ocean-100 hover:bg-ocean-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
@@ -40,7 +43,7 @@ export default function MentorshipLayout() {
             </div>
           </div>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Connect with mentors, guide mentees, and grow your professional network.
+            Build meaningful career relationships with a clear path from first request to measurable progress.
           </p>
         </div>
       </div>

@@ -182,12 +182,21 @@ export default function FindMentorsPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-900">Find Mentors</h2>
-        <p className="text-sm text-slate-600 mt-1">
-          Browse alumni mentors and send mentorship requests
-        </p>
+      {/* Header — prototype eyebrow + section copy pattern */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Discover</p>
+          <h2 className="text-xl font-bold text-slate-900">Find the right mentor</h2>
+          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+            Search by the outcome you want, then send a focused request with your context.
+          </p>
+        </div>
+        <button
+          onClick={() => navigate('/mentorship?tab=profile&mode=mentee')}
+          className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+        >
+          Update mentee profile
+        </button>
       </div>
 
       {/* Request Counter - Progressive indicator */}
@@ -251,16 +260,19 @@ export default function FindMentorsPanel() {
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <input
-          type="search"
-          placeholder="Search expertise, role, or industry..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="flex-1 px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-400 focus:border-transparent"
-          aria-label="Search mentors"
-        />
+      {/* Filter Bar — prototype discover-toolbar pattern */}
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex-1 relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">⌕</span>
+          <input
+            type="search"
+            placeholder="Search expertise, role, or industry..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-md bg-white text-sm text-slate-700 focus:ring-2 focus:ring-ocean-400 focus:border-transparent"
+            aria-label="Search mentors"
+          />
+        </div>
         <select
           value={topicFilter}
           onChange={(e) => setTopicFilter(e.target.value)}
@@ -344,9 +356,9 @@ export default function FindMentorsPanel() {
         <EmptyState iconType="users" title="No mentors found" description="Try adjusting your search criteria to find available mentors." />
       )}
 
-      {/* Mentor Cards */}
+      {/* Mentor Cards — prototype 3-column grid with compact cards */}
       {!isLoading && !error && mentors.length > 0 && filteredMentors.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 page-enter">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 page-enter">
           {filteredMentors.map((mentor, index) => {
             const currentCount = mentor.current_mentees_count || 0;
             const maxCount = mentor.max_mentees || 0;
@@ -363,74 +375,53 @@ export default function FindMentorsPanel() {
             return (
               <div
                 key={mentor.id}
-                className="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-md transition-shadow"
+                className="bg-white rounded-lg border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow flex flex-col"
               >
-                {/* Mentor Info */}
-                <div className="flex items-start gap-4 mb-4">
+                {/* Mentor head — avatar + name/role (prototype pattern) */}
+                <div className="flex items-center gap-3 mb-3">
                   <img
                     src={mentor.avatar_url || '/default-avatar.svg'}
                     alt={mentor.full_name || 'Mentor avatar'}
-                    className="w-12 h-12 rounded-full object-cover"
+                    className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-semibold text-slate-900 truncate">
+                    <h3 className="text-sm font-bold text-slate-900 truncate">
                       {mentor.full_name}
                     </h3>
-                    <p className="text-sm text-slate-600 truncate">
-                      {mentor.title || 'Professional'}
+                    <p className="text-xs text-slate-500 truncate">
+                      {mentor.title || 'Professional'}{mentor.organization ? ` at ${mentor.organization}` : ''}
                     </p>
-                    {mentor.organization && (
-                      <p className="text-sm text-slate-500 truncate">
-                        {mentor.organization}
-                      </p>
-                    )}
-                    {/* Compact mentorship summary */}
-                    <p className="mt-1 text-xs text-slate-500 truncate">
-                      {[
-                        mentor.mentoring_experience_years != null
-                          ? `${mentor.mentoring_experience_years} yrs mentoring`
-                          : null,
-                        mentor.mentoring_capacity_hours_per_month != null
-                          ? `${mentor.mentoring_capacity_hours_per_month} hrs/mo`
-                          : null,
-                        mentor.max_mentees != null
-                          ? `Max ${mentor.max_mentees} mentees`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' • ') || 'Mentorship details not specified yet.'}
-                    </p>
-
-                    {/* Brief mentoring statement (what this mentor focuses on) */}
-                    {mentor.mentoring_statement && (
-                      <p className="mt-1 text-xs text-slate-600 overflow-hidden text-ellipsis">
-                        {mentor.mentoring_statement}
-                      </p>
-                    )}
-
-                    {/* Expertise tags */}
-                    {Array.isArray(mentor.expertise) && mentor.expertise.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {mentor.expertise.slice(0, 4).map((tag, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                        {mentor.expertise.length > 4 && (
-                          <span className="inline-flex items-center text-xs text-slate-500">
-                            +{mentor.expertise.length - 4} more
-                          </span>
-                        )}
-                      </div>
-                    )}
                   </div>
                 </div>
 
-                {/* Capacity Pill */}
-                <div className="mb-4">
+                {/* Mentoring statement (brief) */}
+                {mentor.mentoring_statement && (
+                  <p className="text-xs text-slate-600 line-clamp-2 mb-3">
+                    {mentor.mentoring_statement}
+                  </p>
+                )}
+
+                {/* Expertise tags (prototype tag-row pattern) */}
+                {Array.isArray(mentor.expertise) && mentor.expertise.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {mentor.expertise.slice(0, 3).map((tag, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {mentor.expertise.length > 3 && (
+                      <span className="inline-flex items-center text-[11px] text-slate-400">
+                        +{mentor.expertise.length - 3}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Capacity (prototype capacity text pattern) */}
+                <div className="mb-3">
                   <MentorCapacityPill
                     isAvailable={mentor.is_available_for_mentorship}
                     current={currentCount}
@@ -438,13 +429,13 @@ export default function FindMentorsPanel() {
                   />
                 </div>
 
-                {/* Actions */}
-                <div className="flex gap-2">
+                {/* Actions — push to bottom with flex */}
+                <div className="flex gap-2 mt-auto">
                   {isAccepted ? (
                     <button
                       onClick={() => handleOpenChat(activeRel?.id)}
                       disabled={!!activeRel?.id && loadingId === activeRel.id}
-                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-colors"
+                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-60 transition-colors"
                     >
                       {activeRel?.id && loadingId === activeRel.id ? 'Opening…' : 'Open Chat'}
                     </button>
@@ -452,7 +443,7 @@ export default function FindMentorsPanel() {
                     <button
                       onClick={() => handleCancelRequest(pendingRequest?.id)}
                       disabled={cancellingRequestId === pendingRequest?.id}
-                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
+                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors disabled:opacity-60"
                     >
                       {cancellingRequestId === pendingRequest?.id ? 'Cancelling…' : 'Cancel Request'}
                     </button>
@@ -470,16 +461,16 @@ export default function FindMentorsPanel() {
                             ? 'This mentor is at capacity'
                             : 'Request mentorship'
                       }
-                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                      className="flex-1 inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white bg-ocean-600 hover:bg-ocean-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
-                      {hasReachedRequestLimit ? 'Limit Reached' : 'Request Mentorship'}
+                      {hasReachedRequestLimit ? 'Limit Reached' : 'View & Request'}
                     </button>
                   )}
                   <button
                     onClick={() => navigate(`/mentorship/mentor/${mentor.id}`)}
-                    className="inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+                    className="inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors"
                   >
-                    View Profile
+                    Profile
                   </button>
                 </div>
               </div>

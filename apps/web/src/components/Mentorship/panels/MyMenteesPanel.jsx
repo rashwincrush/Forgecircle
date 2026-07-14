@@ -126,9 +126,10 @@ export default function MyMenteesPanel({ highlightRelationshipId }) {
       <div>
         <div className="flex items-center justify-between">
           <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">My mentorships</p>
             <h2 className="text-xl font-bold text-slate-900">My Mentees</h2>
-            <p className="text-sm text-slate-600 mt-1">
-              People you are mentoring
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+              Keep goals, notes, and communication in one shared space.
             </p>
           </div>
           {mentorInfo && (

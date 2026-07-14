@@ -146,8 +146,22 @@ export default function MentorshipSettingsPanel({ mode }) {
 
     return (
       <div className="space-y-6">
+        {/* Header — prototype eyebrow + section copy pattern */}
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Mentor registration</p>
+            <h2 className="text-xl font-bold text-slate-900">Set up your mentor profile</h2>
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+              Tell members what you can help with, how you prefer to work, and how much capacity you have.
+            </p>
+          </div>
+          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 whitespace-nowrap">
+            {mentorStatus === 'approved' ? 'Approved' : 'Draft'}
+          </span>
+        </div>
+
         <div className="bg-white rounded-lg border border-slate-200 p-6">
-          <h2 className="text-xl font-bold text-slate-900">Mentor availability</h2>
+          <h2 className="text-lg font-bold text-slate-900">Mentor availability</h2>
           <p className="text-sm text-slate-600 mt-1">
             Control whether you are visible in the mentor directory and can receive new mentorship requests.
           </p>
@@ -186,6 +200,19 @@ export default function MentorshipSettingsPanel({ mode }) {
   if (isMenteeMode) {
     return (
       <div className="space-y-6">
+        {/* Header — prototype eyebrow + section copy pattern */}
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Mentee registration</p>
+            <h2 className="text-xl font-bold text-slate-900">Build your mentee profile</h2>
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+              A specific goal helps mentors decide if they are the right fit.
+            </p>
+          </div>
+          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+            Approved
+          </span>
+        </div>
         <MenteeRegistrationForm />
       </div>
     );
@@ -197,9 +224,10 @@ export default function MentorshipSettingsPanel({ mode }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-900">Mentorship Profile</h2>
-        <p className="text-sm text-slate-600 mt-1">
-          Choose how you want to participate in the mentorship program
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Mentorship profile</p>
+        <h2 className="text-xl font-bold text-slate-900">Choose how you want to participate</h2>
+        <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+          Set up your mentor profile, mentee profile, or both. Your profiles are reviewed before they appear in discovery.
         </p>
       </div>
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { useMentorshipRoleContext } from '../../../hooks/useMentorshipRoleContext';
@@ -27,6 +27,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
   const roleContext = useMentorshipRoleContext();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [activeSub, setActiveSub] = useState(sub === 'received' ? 'received' : 'sent');
   const isSent = activeSub === 'sent';
   const highlightRef = useRef(null);
@@ -229,13 +230,13 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     );
   };
 
-  // Render a column header with count badge
+  // Render a column header with count badge — prototype panel-title pattern
   const renderColumnHeader = (title, count, subtitle) => (
-    <div className="flex items-center justify-between mb-3">
+    <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
       <div className="flex items-center gap-2">
         <h3 className="text-base font-semibold text-slate-900">{title}</h3>
         {count > 0 && (
-          <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">
+          <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-ocean-50 text-ocean-700 text-xs font-bold">
             {count}
           </span>
         )}
@@ -248,17 +249,26 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
   if (isDualRole) {
     return (
       <div className="space-y-6">
-        {/* Header */}
+      {/* Header — prototype eyebrow + section copy pattern */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Requests</p>
           <h2 className="text-xl font-bold text-slate-900">Manage mentorship requests</h2>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
             Review the context behind every request before accepting or declining.
           </p>
         </div>
+        <button
+          onClick={() => navigate('/mentorship?tab=discover')}
+          className="inline-flex items-center rounded-md bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors whitespace-nowrap"
+        >
+          Find a mentor
+        </button>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Received column */}
-          <div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Received column — prototype panel pattern */}
+          <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-5">
             {renderColumnHeader(
               'Received',
               receivedRequests?.length || 0,
@@ -267,8 +277,8 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
             {renderRequestList('received', receivedRequests, receivedLoading, receivedError, refetchReceived)}
           </div>
 
-          {/* Sent column */}
-          <div>
+          {/* Sent column — prototype panel pattern */}
+          <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-5">
             {renderColumnHeader(
               'Sent',
               sentRequests?.length || 0,
@@ -287,12 +297,13 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header — prototype eyebrow + section copy pattern */}
       <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">Requests</p>
         <h2 className="text-xl font-bold text-slate-900">
           {isSent ? 'Requests I Sent' : 'Requests I Received'}
         </h2>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-600 mt-1 max-w-2xl">
           {isSent
             ? MENTORSHIP_COPY.emptyStates.requests.sent.none.body
             : MENTORSHIP_COPY.emptyStates.requests.received.none.body}

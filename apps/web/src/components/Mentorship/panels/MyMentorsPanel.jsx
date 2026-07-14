@@ -108,11 +108,12 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
+      {/* Header — prototype eyebrow + section copy pattern */}
       <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ocean-600 mb-1.5">My mentorships</p>
         <h2 className="text-xl font-bold text-slate-900">My Mentors</h2>
-        <p className="text-sm text-slate-600 mt-1">
-          People who are mentoring you
+        <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+          Keep goals, notes, and communication in one shared space.
         </p>
       </div>
 
