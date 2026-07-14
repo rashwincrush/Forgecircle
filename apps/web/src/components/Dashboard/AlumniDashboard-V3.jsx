@@ -1,0 +1,322 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
+import { toast } from 'react-hot-toast';
+import {
+  UsersIcon,
+  AcademicCapIcon,
+  BriefcaseIcon,
+  ArrowUpIcon,
+  MinusIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  ExclamationCircleIcon,
+} from '@heroicons/react/24/outline';
+import './alumni-dashboard-v3.css';
+
+/**
+ * Alumni Dashboard — V3 Floating Template
+ *
+ * Matches the locked design direction from prototypes/sidebar-theme-picker-studio.html:
+ * - Floating 24px radius sidebar
+ * - Plus Jakarta Sans typography
+ * - Light/Night dynamic tokens via brand-tokens.css
+ * - User-selectable accent colors (Pure Black / Linear Blue / Corporate Navy)
+ *
+ * Data sources:
+ * - Stats: supabase.rpc('get_dashboard_summary_for_user')
+ * - Mentorship requests: useMentorshipSummary hook
+ */
+
+const formatRelativeTime = (dateString) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now - date) / 1000);
+  if (diffInSeconds < 60) return `${diffInSeconds}s ago`;
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `${diffInHours}h ago`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  return `${diffInDays}d ago`;
+};
+
+const statusBadge = (status) => {
+  const map = {
+    pending: { label: 'Pending', class: 'fc-status-pending' },
+    accepted: { label: 'Active', class: 'fc-status-success' },
+    active: { label: 'Active', class: 'fc-status-success' },
+    rejected: { label: 'Rejected', class: 'fc-status-error' },
+    cancelled: { label: 'Cancelled', class: 'fc-status-muted' },
+  };
+  return map[status] || { label: status || 'Unknown', class: 'fc-status-muted' };
+};
+
+export default function AlumniDashboardV3() {
+  const { user, profile } = useAuth();
+  const userName = profile?.full_name || user?.email || 'Alumni';
+
+
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState(null);
+
+  const {
+    loading: mentorshipLoading,
+    error: mentorshipError,
+    requests,
+    relationships,
+  } = useMentorshipSummary();
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchSummary() {
+      if (!user?.id) return;
+      setSummaryLoading(true);
+      setSummaryError(null);
+      try {
+        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', {
+          p_user_id: user.id,
+        });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), 8000)
+        );
+        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        if (!isMounted) return;
+        if (error) throw error;
+        setSummary(data || {});
+      } catch (err) {
+        if (!isMounted) return;
+        logger.error('AlumniDashboardV3 summary error:', err);
+        setSummaryError(err);
+        toast.error('Failed to load dashboard stats. Please try refreshing.');
+      } finally {
+        if (isMounted) setSummaryLoading(false);
+      }
+    }
+    fetchSummary();
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id]);
+
+  const counts = summary?.counts || {};
+  const totalAlumni = counts.total_alumni ?? 0;
+  const activeMentors = useMemo(
+    () => relationships.filter((r) => r.status === 'active').length,
+    [relationships]
+  );
+  const openJobs = counts.active_jobs ?? 0;
+
+  const upcomingEvents = summary?.upcoming_events_list || [];
+  const recommendedJobs = summary?.recommended_jobs_list || [];
+
+  const isLoading = summaryLoading || mentorshipLoading;
+  const hasError = summaryError || mentorshipError;
+
+  return (
+    <div>
+      <header className="v3-dashboard-page-header">
+        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Alumni'}`}</h1>
+        <p>Here's what's happening in your alumni network today.</p>
+      </header>
+      {hasError && !isLoading && (
+        <div className="fc-error-banner">
+          <ExclamationCircleIcon className="fc-error-icon" />
+          <span>Some dashboard data could not load. Please refresh the page.</span>
+        </div>
+      )}
+
+      <section className="fc-stat-grid">
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon teal">
+            <UsersIcon />
+          </div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Total Alumni</div>
+            <div className="fc-stat-value">
+              {isLoading ? '—' : totalAlumni.toLocaleString()}
+            </div>
+            <div className="fc-stat-change up">
+              <ArrowUpIcon /> Growing network
+            </div>
+          </div>
+        </div>
+
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon purple">
+            <AcademicCapIcon />
+          </div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Active Mentors</div>
+            <div className="fc-stat-value">
+              {isLoading ? '—' : activeMentors}
+            </div>
+            <div className="fc-stat-change up">
+              <ArrowUpIcon /> Mentorship live
+            </div>
+          </div>
+        </div>
+
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon amber">
+            <BriefcaseIcon />
+          </div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Open Jobs</div>
+            <div className="fc-stat-value">
+              {isLoading ? '—' : openJobs}
+            </div>
+            <div className="fc-stat-change neutral">
+              <MinusIcon /> Active postings
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="fc-dashboard-content">
+        <section className="fc-content-card">
+          <div className="fc-card-header">
+            <h2>Mentorship Requests</h2>
+            <a href="#mentorship" className="fc-card-link">View all →</a>
+          </div>
+
+          {isLoading ? (
+            <div className="fc-skeleton-list">
+              <div className="fc-skeleton-row" />
+              <div className="fc-skeleton-row" />
+              <div className="fc-skeleton-row" />
+            </div>
+          ) : requests.length === 0 ? (
+            <div className="fc-empty-state">
+              <CheckCircleIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">No pending requests</div>
+              <div className="fc-empty-text">
+                You have no outgoing mentorship requests right now.
+              </div>
+            </div>
+          ) : (
+            <div className="fc-request-list">
+              {requests.map((req) => {
+                const badge = statusBadge(req.status);
+                return (
+                  <div key={req.id} className="fc-request-row">
+                    <div className="fc-request-avatar">
+                      {req.status === 'pending' ? '?' : 'M'}
+                    </div>
+                    <div className="fc-request-info">
+                      <div className="fc-request-title">
+                        {req.status === 'pending'
+                          ? 'Request sent to mentor'
+                          : `Mentorship ${req.status}`}
+                      </div>
+                      <div className="fc-request-meta">
+                        Sent {formatRelativeTime(req.created_at)}
+                      </div>
+                    </div>
+                    <span className={`fc-status-pill ${badge.class}`}>
+                      {badge.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="fc-content-card">
+          <div className="fc-card-header">
+            <h2>Recommended Jobs</h2>
+            <a href="#jobs" className="fc-card-link">Browse all →</a>
+          </div>
+
+          {isLoading ? (
+            <div className="fc-skeleton-list">
+              <div className="fc-skeleton-row" />
+              <div className="fc-skeleton-row" />
+            </div>
+          ) : recommendedJobs.length === 0 ? (
+            <div className="fc-empty-state">
+              <BriefcaseIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">No job recommendations</div>
+              <div className="fc-empty-text">
+                New opportunities will appear here based on your profile.
+              </div>
+            </div>
+          ) : (
+            <div className="fc-job-list">
+              {recommendedJobs.slice(0, 3).map((job, idx) => (
+                <div key={idx} className="fc-job-row">
+                  <div className="fc-job-info">
+                    <div className="fc-job-title">{job.title || 'Open Position'}</div>
+                    <div className="fc-job-meta">
+                      {job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}
+                    </div>
+                  </div>
+                  <span className="fc-status-pill fc-status-success">Open</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="fc-content-card fc-full-width">
+          <div className="fc-card-header">
+            <h2>Upcoming Events</h2>
+            <a href="#events" className="fc-card-link">See calendar →</a>
+          </div>
+
+          {isLoading ? (
+            <div className="fc-skeleton-list">
+              <div className="fc-skeleton-row" />
+              <div className="fc-skeleton-row" />
+            </div>
+          ) : upcomingEvents.length === 0 ? (
+            <div className="fc-empty-state">
+              <ClockIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">No upcoming events</div>
+              <div className="fc-empty-text">
+                Check back soon for alumni meetups, webinars, and networking events.
+              </div>
+            </div>
+          ) : (
+            <div className="fc-event-list">
+              {upcomingEvents.slice(0, 3).map((event, idx) => (
+                <div key={idx} className="fc-event-row">
+                  <div className="fc-event-date">
+                    <div className="fc-event-month">
+                      {event.start_date
+                        ? new Date(event.start_date).toLocaleString('en-US', {
+                            month: 'short',
+                          })
+                        : 'TBD'}
+                    </div>
+                    <div className="fc-event-day">
+                      {event.start_date
+                        ? new Date(event.start_date).getDate()
+                        : '—'}
+                    </div>
+                  </div>
+                  <div className="fc-event-info">
+                    <div className="fc-event-title">{event.title || 'Alumni Event'}</div>
+                    <div className="fc-event-meta">
+                      {event.start_date
+                        ? new Date(event.start_date).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'long',
+                            day: 'numeric',
+                          })
+                        : 'Date TBD'}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

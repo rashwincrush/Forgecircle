@@ -1,0 +1,105 @@
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
+import { toast } from 'react-hot-toast';
+import {
+  BuildingOffice2Icon,
+  BriefcaseIcon,
+  UsersIcon,
+  ArrowUpIcon,
+  MinusIcon,
+  CheckCircleIcon,
+  ExclamationCircleIcon,
+} from '@heroicons/react/24/outline';
+import './alumni-dashboard-v3.css';
+
+export default function EmployerDashboardV3() {
+  const { user, profile } = useAuth();
+  const userName = profile?.full_name || user?.email || 'Employer';
+
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchSummary() {
+      if (!user?.id) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', { p_user_id: user.id });
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
+        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        if (!isMounted) return;
+        if (error) throw error;
+        setSummary(data || {});
+      } catch (err) {
+        if (!isMounted) return;
+        logger.error('EmployerDashboardV3 summary error:', err);
+        setError(err);
+        toast.error('Failed to load dashboard stats.');
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+    fetchSummary();
+    return () => { isMounted = false; };
+  }, [user?.id]);
+
+  const counts = summary?.counts || {};
+
+  return (
+    <div>
+      <header className="v3-dashboard-page-header">
+        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Employer'}`}</h1>
+        <p>Manage your company profile, jobs, and applicants.</p>
+      </header>
+      {error && !loading && (
+        <div className="fc-error-banner">
+          <ExclamationCircleIcon className="fc-error-icon" />
+          <span>Some dashboard data could not load. Please refresh.</span>
+        </div>
+      )}
+
+      <section className="fc-stat-grid">
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon teal"><BuildingOffice2Icon /></div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Company Profile</div>
+            <div className="fc-stat-value">{loading ? '—' : 'Live'}</div>
+            <div className="fc-stat-change up"><ArrowUpIcon /> Public</div>
+          </div>
+        </div>
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon purple"><BriefcaseIcon /></div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Active Postings</div>
+            <div className="fc-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="fc-stat-change neutral"><MinusIcon /> Open</div>
+          </div>
+        </div>
+        <div className="fc-stat-card">
+          <div className="fc-stat-icon amber"><UsersIcon /></div>
+          <div className="fc-stat-meta">
+            <div className="fc-stat-label">Applicants</div>
+            <div className="fc-stat-value">{loading ? '—' : (counts.job_applications ?? 0)}</div>
+            <div className="fc-stat-change up"><ArrowUpIcon /> Review</div>
+          </div>
+        </div>
+      </section>
+
+      <div className="fc-dashboard-content">
+        <section className="fc-content-card">
+          <div className="fc-card-header"><h2>Quick Actions</h2></div>
+          <div className="fc-empty-state">
+            <CheckCircleIcon className="fc-empty-icon" />
+            <div className="fc-empty-title">Post a job</div>
+            <div className="fc-empty-text">Reach alumni and students with new opportunities.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

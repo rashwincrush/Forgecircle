@@ -1,0 +1,414 @@
+/* ==========================================================================
+   AlumniDashboard-V3 Content Styles
+   Uses the locked V3 token system from brand-tokens.css.
+   Sidebar styles are now in ../Layout/v3-sidebar.css.
+   ========================================================================== */
+
+.fc-search-bar {
+  width: 280px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fc-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--fc-text-muted);
+  pointer-events: none;
+}
+
+.fc-search-bar input {
+  width: 100%;
+  padding: 10px 14px 10px 40px;
+  border: 1px solid var(--fc-border);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--fc-text-body);
+  background: var(--app-input-bg);
+  font-family: var(--sb-font);
+  transition: all 0.3s ease;
+}
+
+.fc-search-bar input:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+}
+
+.fc-search-bar input::placeholder {
+  color: var(--fc-text-light);
+}
+
+/* ─── ERROR BANNER ─── */
+.fc-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--fc-error-soft);
+  border: 1px solid var(--fc-error);
+  color: var(--fc-error-text);
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fc-error-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ─── STAT GRID ─── */
+.fc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.fc-stat-card {
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: all 0.15s ease;
+}
+
+.fc-stat-card:hover {
+  box-shadow: var(--fc-shadow-hover);
+  border-color: var(--fc-border-strong);
+}
+
+.fc-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fc-stat-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fc-stat-icon.teal {
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
+}
+
+.fc-stat-icon.purple {
+  background: var(--fc-purple-soft);
+  color: var(--fc-purple-text);
+}
+
+.fc-stat-icon.amber {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-text);
+}
+
+.fc-stat-label {
+  font-size: 12px;
+  color: var(--fc-text-muted);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.fc-stat-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  letter-spacing: -1px;
+  line-height: 1.1;
+  transition: color 0.3s ease;
+}
+
+.fc-stat-change {
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.fc-stat-change svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fc-stat-change.up {
+  color: var(--fc-success);
+}
+
+.fc-stat-change.down {
+  color: var(--fc-error);
+}
+
+.fc-stat-change.neutral {
+  color: var(--fc-text-muted);
+}
+
+/* ─── DASHBOARD CONTENT ─── */
+.fc-dashboard-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.fc-content-card {
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.3s ease;
+}
+
+.fc-content-card.fc-full-width {
+  grid-column: 1 / -1;
+}
+
+.fc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.fc-card-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  transition: color 0.3s ease;
+}
+
+.fc-card-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-primary-text);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.fc-card-link:hover {
+  color: var(--fc-primary-hover);
+}
+
+/* ─── LISTS ─── */
+.fc-request-list,
+.fc-job-list,
+.fc-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.fc-request-row,
+.fc-job-row,
+.fc-event-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--fc-border-soft);
+  transition: border-color 0.3s ease;
+}
+
+.fc-request-row:last-child,
+.fc-job-row:last-child,
+.fc-event-row:last-child {
+  border-bottom: none;
+}
+
+.fc-request-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+.fc-request-info,
+.fc-job-info,
+.fc-event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-request-title,
+.fc-job-title,
+.fc-event-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.3s ease;
+}
+
+.fc-request-meta,
+.fc-job-meta,
+.fc-event-meta {
+  font-size: 12px;
+  color: var(--fc-text-muted);
+  margin-top: 2px;
+}
+
+/* ─── STATUS PILLS ─── */
+.fc-status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: capitalize;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fc-status-success {
+  background: var(--fc-success-soft);
+  color: var(--fc-success-text);
+}
+
+.fc-status-pending {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-text);
+}
+
+.fc-status-error {
+  background: var(--fc-error-soft);
+  color: var(--fc-error-text);
+}
+
+.fc-status-muted {
+  background: var(--fc-surface-soft);
+  color: var(--fc-text-muted);
+  border: 1px solid var(--fc-border);
+}
+
+/* ─── EVENT DATE BOX ─── */
+.fc-event-date {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--fc-primary-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+.fc-event-month {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--fc-primary-text);
+  transition: color 0.3s ease;
+}
+
+.fc-event-day {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  line-height: 1;
+  transition: color 0.3s ease;
+}
+
+/* ─── EMPTY STATE ─── */
+.fc-empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-empty-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--fc-text-light);
+  margin-bottom: 4px;
+}
+
+.fc-empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  transition: color 0.3s ease;
+}
+
+.fc-empty-text {
+  font-size: 13px;
+  color: var(--fc-text-muted);
+  max-width: 280px;
+}
+
+/* ─── SKELETON ─── */
+.fc-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fc-skeleton-row {
+  height: 60px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--fc-surface-soft) 0%,
+    var(--fc-border-soft) 50%,
+    var(--fc-surface-soft) 100%
+  );
+  background-size: 200% 100%;
+  animation: fc-shimmer 1.5s infinite;
+}
+
+@keyframes fc-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .fc-stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .fc-dashboard-content {
+    grid-template-columns: 1fr;
+  }
+  .fc-content-card.fc-full-width {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .fc-search-bar {
+    width: 100%;
+  }
+}
