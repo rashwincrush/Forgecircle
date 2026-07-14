@@ -11162,6 +11162,7 @@ export type Database = {
           group_id: string | null
           has_cost: boolean
           id: string
+          allow_waitlist: boolean | null
           is_approved: boolean | null
           is_featured: boolean | null
           is_public: boolean | null
@@ -11225,6 +11226,7 @@ export type Database = {
           group_id?: string | null
           has_cost?: boolean
           id?: string
+          allow_waitlist?: boolean | null
           is_approved?: boolean | null
           is_featured?: boolean | null
           is_public?: boolean | null
@@ -11288,6 +11290,7 @@ export type Database = {
           group_id?: string | null
           has_cost?: boolean
           id?: string
+          allow_waitlist?: boolean | null
           is_approved?: boolean | null
           is_featured?: boolean | null
           is_public?: boolean | null

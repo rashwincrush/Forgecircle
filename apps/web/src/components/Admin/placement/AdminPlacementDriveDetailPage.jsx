@@ -27,6 +27,7 @@ import {
   fetchPlacementDriveSummary,
   fetchDriveJobs,
   unlinkJobFromDrive,
+  notifyStudentsDrivePublished,
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -155,6 +156,14 @@ export default function AdminPlacementDriveDetailPage() {
       showError(`Failed to update status: ${error.message}`);
     } else {
       showSuccess(`Drive status updated to ${status}`);
+      // P2 fix: Notify eligible students when drive is published (fire-and-forget)
+      if (status === 'open' && drive?.title) {
+        notifyStudentsDrivePublished({ driveId: id, driveTitle: drive.title })
+          .then((res) => {
+            if (res?.notified > 0) showSuccess(`Notified ${res.notified} eligible students.`);
+          })
+          .catch(() => { /* non-critical */ });
+      }
       loadAll();
     }
   };

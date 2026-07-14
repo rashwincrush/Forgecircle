@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk } from '../../services/adminMentorship';
+import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk, notifyMentorApprovalDecision } from '../../services/adminMentorship';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 
@@ -406,6 +406,8 @@ const AdminMentorApprovals = () => {
       await adminUpdateMentorStatus(userId, decision, reason);
       toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
       setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
+      // P3 fix: Notify mentor of approval/rejection decision (fire-and-forget)
+      notifyMentorApprovalDecision({ mentorUserId: userId, decision, reason }).catch(() => { /* non-critical */ });
     } catch (e) {
       const friendlyMessage = e?.message || 'Unknown error';
       logger.error('Mentor approval error:', e);
@@ -456,6 +458,10 @@ const AdminMentorApprovals = () => {
       if (failed.length > 0) {
         toast.error(`${failed.length} failed: ${failed.map((f) => f.message).join(', ')}`);
       }
+      // P3 fix: Notify each approved mentor (fire-and-forget)
+      Array.from(selectedIds).forEach((uid) => {
+        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'approved' }).catch(() => {});
+      });
       setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
       setSelectedIds(new Set());
     } catch (e) {
@@ -478,6 +484,10 @@ const AdminMentorApprovals = () => {
       if (failed.length > 0) {
         toast.error(`${failed.length} failed: ${failed.map((f) => f.message).join(', ')}`);
       }
+      // P3 fix: Notify each rejected mentor (fire-and-forget)
+      Array.from(selectedIds).forEach((uid) => {
+        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'rejected', reason }).catch(() => {});
+      });
       setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
       setSelectedIds(new Set());
     } catch (e) {

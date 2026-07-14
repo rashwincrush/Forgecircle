@@ -317,17 +317,23 @@ const CreateEvent = () => {
           });
           logger.log('Event payment settings created');
 
-          // P0D: Bridge event payment to Alumni Giving hub (non-blocking)
+          // P0D: Bridge event payment to Alumni Giving hub
+          // EVP-006: Surface bridge errors to user instead of silent failure
           try {
             await ensureAlumniGivingItemForEventPayment(row.id);
             logger.log('Event payment bridged to Alumni Giving hub');
           } catch (bridgeError) {
             logger.warn('Alumni Giving bridge failed for event:', bridgeError);
+            toast('Event created, but the Contributions hub bridge failed. You may need to manually link this event in Contributions.', { icon: '⚠️' });
           }
         } catch (paymentSettingsError) {
+          // EVP-005: Surface payment settings errors instead of silent skip
           logger.warn('Event payment settings creation failed:', paymentSettingsError);
-          // Non-blocking: event is already created
+          toast.error('Event created, but payment settings could not be saved. Attendees won\'t see payment instructions. Edit the event to retry.');
         }
+      } else if (row?.id && !eventPaymentsEnabled && formData.priceType === 'paid') {
+        // EVP-005: Warn when event is marked paid but payments feature is disabled
+        toast('Event created as paid, but the payments feature is currently disabled. Payment settings were not created.', { icon: '⚠️' });
       }
 
       // Upload event image if provided (non-blocking - event is already created)

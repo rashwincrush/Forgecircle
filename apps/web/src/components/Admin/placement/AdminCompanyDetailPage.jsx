@@ -32,6 +32,7 @@ import {
   fetchJobsForCompany,
   fetchTeamMembersForCompany,
   updateCompanyCrm,
+  fetchPlacementAuditTrail,
 } from '../../../api/placementApi';
 import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
@@ -185,13 +186,36 @@ export default function AdminCompanyDetailPage() {
   const loadActivity = useCallback(async () => {
     setActivityLoading(true);
     try {
-      const { data } = await supabase
+      // Fetch company-specific audit events from activity_events (logged by trigger)
+      const { data: auditData } = await fetchPlacementAuditTrail('company', id, 20);
+      // Also fetch from user_activity_logs for any older entries
+      const { data: legacyData } = await supabase
         .from('user_activity_logs')
         .select('action, meta, route, created_at, user_id')
         .or(`meta->>company_id.eq.${id},meta->>entity_id.eq.${id}`)
         .order('created_at', { ascending: false })
         .limit(20);
-      setActivity(data || []);
+
+      // Merge: map audit events to a common shape, then combine with legacy
+      const auditRows = (auditData || []).map(e => ({
+        action: e.action_code,
+        meta: { ...e.new_values, ...e.metadata, old_values: e.old_values },
+        route: null,
+        created_at: e.created_at,
+        user_id: e.actor_id,
+        actor_name: e.actor?.full_name || e.actor?.email || 'System',
+        action_label: e.action_label,
+      }));
+      const legacyRows = (legacyData || []).map(e => ({
+        ...e,
+        actor_name: null,
+        action_label: null,
+      }));
+      // Combine and sort by created_at desc
+      const combined = [...auditRows, ...legacyRows]
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 20);
+      setActivity(combined);
     } catch {
       setActivity([]);
     } finally {

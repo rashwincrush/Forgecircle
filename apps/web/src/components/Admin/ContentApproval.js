@@ -13,7 +13,7 @@ import {
   CalendarIcon, ArrowPathIcon, ExclamationTriangleIcon, TrashIcon,
   ListBulletIcon, Squares2X2Icon
 } from '@heroicons/react/24/outline';
-import { deleteGroupRpc } from '../../api/groups';
+import { deleteGroupRpc, notifyGroupCreatorDecision } from '../../api/groups';
 import { ConfirmationDialog } from '../shared/ConfirmationDialog';
 
 const ContentApproval = () => {
@@ -169,6 +169,10 @@ const ContentApproval = () => {
       } else if (content_type === 'group') {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
         if (e) throw e;
+        // P3 fix: Notify group creator of approval (fire-and-forget)
+        if (item.created_by) {
+          notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: true }).catch(() => {});
+        }
       } else if (content_type === 'event') {
         const { error: e } = await supabase.rpc('admin_approve_event', { p_event_id: id });
         if (e) throw e;
@@ -190,6 +194,10 @@ const ContentApproval = () => {
       } else if (content_type === 'group') {
         const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
         if (e) throw e;
+        // P3 fix: Notify group creator of rejection (fire-and-forget)
+        if (item.created_by) {
+          notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: false, reason }).catch(() => {});
+        }
       } else if (content_type === 'event') {
         const { error: e } = await supabase.rpc('admin_reject_event', { p_event_id: id, p_reason: reason || null });
         if (e) throw e;

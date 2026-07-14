@@ -395,27 +395,6 @@ export const confirmJobApplicationToApplicant = async (data) => {
 };
 
 /**
- * Notify applicant of application status change
- * @param {Object} data - Status update data
- */
-export const notifyApplicantStatusChange = async (data) => {
-  try {
-    const result = await sendTemplatedEmail('jobs_application_status_changed', data.applicant_email, {
-      applicant_name: data.applicant_name,
-      job_title: data.job_title,
-      company_name: data.company_name,
-      application_status: data.status,
-      status_message: data.message || '',
-      application_url: `${window.location.origin}/my-applications`
-    });
-    return { success: !result.error, ...result };
-  } catch (err) {
-    logger.error('Status change notification failed:', err);
-    return { success: false, error: err.message };
-  }
-};
-
-/**
  * Confirm job posting to employer
  * @param {Object} data - Job data
  */

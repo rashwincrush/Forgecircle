@@ -7,6 +7,7 @@ import {
   useAdminAddTicketMessage,
 } from '../../../hooks/useSupportAdmin';
 import { uploadSupportAttachment, validateSupportAttachment } from '../../../api/supportAttachments';
+import { notifyTicketCreatorReply, notifyTicketCreatorStatusChange } from '../../../api/support';
 import useSignedImage from '../../../hooks/useSignedImage';
 import { escapeHtml } from '../../../utils/escapeHtml';
 import dayjs from 'dayjs';
@@ -174,6 +175,15 @@ export default function AdminSupportTicketDetail() {
       setStatusSuccess(`Status updated to ${STATUS_LABELS[newStatus] || newStatus}.`);
       setNewStatus('');
       setStatusReason('');
+      // P2 fix: Notify ticket creator of status change (fire-and-forget)
+      if (ticket?.user_id) {
+        notifyTicketCreatorStatusChange({
+          recipientId: ticket.user_id,
+          ticketId,
+          ticketSubject: ticket?.subject || 'Support Ticket',
+          newStatus,
+        }).catch(() => { /* non-critical */ });
+      }
     } catch (err) {
       setStatusError(err?.message || 'Failed to update status.');
     }
@@ -222,6 +232,14 @@ export default function AdminSupportTicketDetail() {
       setReplySuccess('Public reply sent.');
       setReplyBody('');
       setReplyAttachment(null);
+      // P2 fix: Notify ticket creator of admin reply (fire-and-forget)
+      if (ticket?.user_id) {
+        notifyTicketCreatorReply({
+          recipientId: ticket.user_id,
+          ticketId,
+          ticketSubject: ticket?.subject || 'Support Ticket',
+        }).catch(() => { /* non-critical */ });
+      }
     } catch (err) {
       setReplyError(err?.message || 'Failed to send reply.');
     }

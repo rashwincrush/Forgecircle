@@ -24,22 +24,15 @@ import {
 import {
   Globe,
   MapPin,
-  Calendar,
-  Users,
   Briefcase,
-  Mail,
-  Phone,
   Linkedin,
-  Twitter,
-  Facebook,
-  Instagram
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 
 const PublicCompanyProfile = () => {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [company, setCompany] = useState(null);
   const [jobPostings, setJobPostings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,9 +63,10 @@ const PublicCompanyProfile = () => {
         return;
       }
 
-      // Only allow public profiles to be viewed unless the viewer is the owner or an admin
-      if (!companyData.public_profile &&
-          (!user || (user.id !== companyData.user_id && !user.is_admin))) {
+      // Only allow public, non-deleted profiles to be viewed unless the viewer is the owner or an admin
+      if (companyData.is_deleted ||
+          (!companyData.is_public &&
+           (!user || (user.id !== companyData.created_by && !isAdmin)))) {
         setError('This company profile is private');
         setLoading(false);
         return;
@@ -80,10 +74,10 @@ const PublicCompanyProfile = () => {
 
       setCompany(companyData);
 
-      // Fetch job postings for this company
+      // Fetch jobs for this company
       const { data: jobData, error: jobError } = await supabase
-        .from('job_postings')
-        .select('*')
+        .from('jobs')
+        .select('id, title, location, job_type, skills, status, logo_url')
         .eq('company_id', id)
         .eq('status', 'active')
         .order('created_at', { ascending: false });
@@ -97,21 +91,6 @@ const PublicCompanyProfile = () => {
       logger.error('Error fetching company data:', err);
       setError('Failed to load company profile');
       setLoading(false);
-    }
-  };
-
-  const getSocialIcon = (platform) => {
-    switch (platform.toLowerCase()) {
-      case 'linkedin':
-        return <Linkedin size={18} />;
-      case 'twitter':
-        return <Twitter size={18} />;
-      case 'facebook':
-        return <Facebook size={18} />;
-      case 'instagram':
-        return <Instagram size={18} />;
-      default:
-        return <Globe size={18} />;
     }
   };
 
@@ -167,7 +146,7 @@ const PublicCompanyProfile = () => {
           </Avatar>
 
           {/* Edit Button (if owner) */}
-          {user && (user.id === company.user_id || user.is_admin) && (
+          {user && (user.id === company.created_by || isAdmin) && (
             <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
               <Button
                 component={Link}
@@ -188,7 +167,7 @@ const PublicCompanyProfile = () => {
                 <Typography variant="h4" sx={{ fontWeight: 'bold', mr: 2 }}>
                   {company.name}
                 </Typography>
-                {company.verified && (
+                {company.verification_status === 'verified' && (
                   <Chip
                     label="Verified"
                     color="primary"
@@ -215,20 +194,17 @@ const PublicCompanyProfile = () => {
                     size="small"
                   />
                 )}
-                {company.size && (
+                {company.linkedin_url && (
                   <Chip
-                    icon={<Users size={16} />}
-                    label={company.size}
+                    icon={<Linkedin size={16} />}
+                    label="LinkedIn"
                     variant="outlined"
                     size="small"
-                  />
-                )}
-                {company.founded_year && (
-                  <Chip
-                    icon={<Calendar size={16} />}
-                    label={`Founded ${company.founded_year}`}
-                    variant="outlined"
-                    size="small"
+                    component="a"
+                    href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    clickable
                   />
                 )}
               </Box>
@@ -237,7 +213,7 @@ const PublicCompanyProfile = () => {
                 About
               </Typography>
               <Typography variant="body1" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
-                {company.description || 'No company description available.'}
+                {company.notes || `${company.name} is a ${company.industry || 'company'} based in ${company.location || 'an undisclosed location'}.`}
               </Typography>
 
               <Divider sx={{ my: 3 }} />
@@ -306,35 +282,20 @@ const PublicCompanyProfile = () => {
                       />
                     </ListItem>
                   )}
-                  {company.contact_email && (
+                  {company.linkedin_url && (
                     <ListItem disablePadding sx={{ py: 1 }}>
                       <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Mail size={18} />
+                        <Linkedin size={18} />
                       </ListItemIcon>
                       <ListItemText
                         primary={
                           <a
-                            href={`mailto:${company.contact_email}`}
+                            href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             style={{ color: 'inherit', textDecoration: 'none' }}
                           >
-                            {company.contact_email}
-                          </a>
-                        }
-                      />
-                    </ListItem>
-                  )}
-                  {company.contact_phone && (
-                    <ListItem disablePadding sx={{ py: 1 }}>
-                      <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Phone size={18} />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <a
-                            href={`tel:${company.contact_phone}`}
-                            style={{ color: 'inherit', textDecoration: 'none' }}
-                          >
-                            {company.contact_phone}
+                            LinkedIn
                           </a>
                         }
                       />
@@ -342,36 +303,6 @@ const PublicCompanyProfile = () => {
                   )}
                 </List>
               </Paper>
-
-              {/* Social Media Links */}
-              {company.social_links && Object.keys(company.social_links).length > 0 && (
-                <Paper variant="outlined" sx={{ p: 2 }}>
-                  <Typography variant="h6" gutterBottom>
-                    Connect With Us
-                  </Typography>
-                  <List dense disablePadding>
-                    {Object.entries(company.social_links).map(([platform, url]) => (
-                      <ListItem disablePadding key={platform} sx={{ py: 1 }}>
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                          {getSocialIcon(platform)}
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={
-                            <a
-                              href={url.startsWith('http') ? url : `https://${url}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ color: 'inherit', textDecoration: 'none' }}
-                            >
-                              {platform.charAt(0).toUpperCase() + platform.slice(1)}
-                            </a>
-                          }
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Paper>
-              )}
 
               {/* Call to Action */}
               <Box sx={{ mt: 3, textAlign: 'center' }}>

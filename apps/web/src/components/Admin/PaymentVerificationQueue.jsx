@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
-import { CheckIcon, XMarkIcon, ArrowPathIcon, ClipboardDocumentCheckIcon } from '@heroicons/react/24/outline';
+import { CheckIcon, XMarkIcon, ArrowPathIcon, ClipboardDocumentCheckIcon, ClockIcon } from '@heroicons/react/24/outline';
 import {
   useEventPaymentsForAdmin,
   useVerifyEventPayment,
@@ -73,6 +73,24 @@ const PaymentVerificationQueue = () => {
             return;
           }
           toast.success('Payment confirmed.');
+        } else if (decision === 'verify_and_confirm') {
+          // EVP-002: Combined verify + confirm in one action
+          const verifyResult = await verifyMutation.mutateAsync({
+            paymentId,
+            decision: 'verify',
+            notes: adminNotes.trim() || null,
+          });
+          if (verifyResult === null) {
+            toast.error('You cannot verify your own payment.');
+            setActionLoading(false);
+            return;
+          }
+          const confirmResult = await confirmMutation.mutateAsync(paymentId);
+          if (confirmResult === null) {
+            toast.success('Payment verified. Confirmation skipped (self-confirm not allowed).');
+          } else {
+            toast.success('Payment verified & confirmed.');
+          }
         } else {
           const result = await verifyMutation.mutateAsync({
             paymentId,
@@ -98,6 +116,36 @@ const PaymentVerificationQueue = () => {
     },
     [verifyMutation, confirmMutation, adminNotes, refetchPayments]
   );
+
+  // EVP-008: Identify stale payments (pending/submitted for > 7 days)
+  const stalePayments = (payments || []).filter((p) => {
+    if (!['pending_payment', 'payment_submitted'].includes(p.status)) return false;
+    if (!p.created_at) return false;
+    const ageDays = (Date.now() - new Date(p.created_at).getTime()) / (1000 * 60 * 60 * 24);
+    return ageDays > 7;
+  });
+
+  const handleCancelStale = useCallback(async () => {
+    if (stalePayments.length === 0) return;
+    if (!window.confirm(`Cancel ${stalePayments.length} stale payment(s) older than 7 days?`)) return;
+    setActionLoading(true);
+    try {
+      for (const p of stalePayments) {
+        await verifyMutation.mutateAsync({
+          paymentId: p.id,
+          decision: 'cancel',
+          notes: 'Auto-cancelled: payment stale for > 7 days',
+        });
+      }
+      toast.success(`${stalePayments.length} stale payment(s) cancelled.`);
+      await refetchPayments();
+    } catch (err) {
+      logger.error('Cancel stale payments failed:', err);
+      toast.error(err?.message || 'Failed to cancel stale payments.');
+    } finally {
+      setActionLoading(false);
+    }
+  }, [stalePayments, verifyMutation, refetchPayments]);
 
   if (!canAccess) {
     return (
@@ -138,6 +186,24 @@ const PaymentVerificationQueue = () => {
           </button>
         </div>
       </div>
+
+      {/* EVP-008: Stale payments warning */}
+      {stalePayments.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <ClockIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-amber-800 flex-1">
+            <p className="font-medium mb-1">{stalePayments.length} stale payment(s) detected</p>
+            <p>These payments have been pending for more than 7 days. Consider cancelling them to keep the queue clean.</p>
+            <button
+              onClick={handleCancelStale}
+              disabled={actionLoading}
+              className="mt-2 inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-100 rounded hover:bg-amber-200 disabled:opacity-50"
+            >
+              {actionLoading ? 'Cancelling...' : `Cancel ${stalePayments.length} Stale Payment(s)`}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Event Selector */}
       <div className="mb-6">
@@ -212,7 +278,7 @@ const PaymentVerificationQueue = () => {
                         {payment.proof_reference || '—'}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700">
-                        {payment.currency === 'INR' ? '₹' : payment.currency} {payment.amount}
+                        {payment.currency === 'INR' ? '₹' : payment.currency + ' '}{payment.amount}
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${statusClass}`}>
@@ -232,6 +298,13 @@ const PaymentVerificationQueue = () => {
                                 title="Verify payment"
                               >
                                 <CheckIcon className="w-3.5 h-3.5 mr-1" /> Verify
+                              </button>
+                              <button
+                                onClick={() => setSelectedPayment({ ...payment, decision: 'verify_and_confirm' })}
+                                className="inline-flex items-center px-2 py-1 text-xs font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+                                title="Verify and confirm in one step"
+                              >
+                                <ClipboardDocumentCheckIcon className="w-3.5 h-3.5 mr-1" /> Verify & Confirm
                               </button>
                               <button
                                 onClick={() => setSelectedPayment({ ...payment, decision: 'reject' })}
@@ -278,6 +351,8 @@ const PaymentVerificationQueue = () => {
             <h3 className="text-lg font-bold text-gray-900 mb-2">
               {selectedPayment.decision === 'verify'
                 ? 'Verify Payment'
+                : selectedPayment.decision === 'verify_and_confirm'
+                ? 'Verify & Confirm Payment'
                 : selectedPayment.decision === 'reject'
                 ? 'Reject Payment'
                 : 'Cancel Payment'}
@@ -287,7 +362,7 @@ const PaymentVerificationQueue = () => {
               <br />
               Reference: <strong>{selectedPayment.proof_reference || '—'}</strong>
               <br />
-              Amount: <strong>{selectedPayment.currency === 'INR' ? '₹' : selectedPayment.currency} {selectedPayment.amount}</strong>
+              Amount: <strong>{selectedPayment.currency === 'INR' ? '₹' : selectedPayment.currency + ' '}{selectedPayment.amount}</strong>
             </p>
             <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
             <textarea

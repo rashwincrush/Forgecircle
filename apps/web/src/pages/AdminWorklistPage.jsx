@@ -3,6 +3,10 @@ import { supabase } from '../utils/supabase';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import { adminUpdateProfileApproval } from '../api/admin';
+import { sendAccountApprovedEmail } from '../utils/emailService';
+import { notifyGroupCreatorDecision } from '../api/groups';
+import logger from '../utils/logger';
 import {
   UsersIcon,
   BriefcaseIcon,
@@ -203,6 +207,7 @@ export default function AdminWorklistPage() {
             subtitle: 'Group awaiting approval',
             created_at: g.created_at,
             category: 'group_approval',
+            created_by: g.created_by,
           });
         }
       });
@@ -265,12 +270,30 @@ export default function AdminWorklistPage() {
       });
 
       const promises = [];
-      if (byCategory.profile_approval?.length) {
+      // P1 fix: Profile approvals must go through centralized RPC + send email notification.
+      // Direct table updates bypass audit trail and don't notify the user.
+      const selectedPendingItems = pendingItems.filter((item) => selectedItems.has(item.id));
+      const profileItems = selectedPendingItems.filter((item) => item.category === 'profile_approval');
+      for (const item of profileItems) {
         promises.push(
-          supabase
-            .from('profiles')
-            .update({ approval_status: 'approved', is_approved: true, updated_at: new Date().toISOString() })
-            .in('id', byCategory.profile_approval)
+          adminUpdateProfileApproval({ profileId: item.id, decision: 'approve', notes: null })
+            .then(async () => {
+              // Extract email from subtitle: "Role: <role> | Email: <email>"
+              const emailMatch = item.subtitle?.match(/Email:\s*(.+)/);
+              const email = emailMatch ? emailMatch[1].trim() : null;
+              if (email) {
+                try {
+                  await sendAccountApprovedEmail({
+                    email,
+                    first_name: item.title,
+                    full_name: item.title,
+                  });
+                } catch (emailErr) {
+                  // Non-critical: don't fail the batch if email fails
+                  logger.warn('Failed to send approval email:', emailErr);
+                }
+              }
+            })
         );
       }
       if (byCategory.job_approval?.length) {
@@ -304,6 +327,13 @@ export default function AdminWorklistPage() {
             .update({ is_approved: true, approval_status: 'approved', updated_at: new Date().toISOString() })
             .in('id', byCategory.group_approval)
         );
+        // P3 fix: Notify each group creator of approval (fire-and-forget)
+        const groupItems = selectedPendingItems.filter((item) => item.category === 'group_approval');
+        for (const item of groupItems) {
+          if (item.created_by) {
+            notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.title, approved: true }).catch(() => {});
+          }
+        }
       }
 
       await Promise.all(promises);

@@ -37,7 +37,7 @@ function logAndReturn(result, context) {
 // Companies CRM
 // ---------------------------------------------------------------------------
 
-const COMPANY_COLUMNS = 'id, name, industry, location, website, description, verification_status, is_deleted, created_at, updated_at';
+const COMPANY_COLUMNS = 'id, name, industry, location, website, linkedin_url, logo_url, verification_status, relationship_status, placement_owner_id, notes, is_public, is_deleted, created_by, created_at, updated_at';
 
 export async function fetchCompaniesForCrm() {
   const { data, error } = await supabase
@@ -825,6 +825,40 @@ export async function notifyInterviewRescheduled(applicantId, driveTitle, newTim
     return { error };
   } catch (e) {
     return { error: e };
+  }
+}
+
+/**
+ * P2 fix: Notify eligible students when a placement drive is published (status -> 'open').
+ * Fetches eligible students via RPC, then inserts a notification for each.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {{ driveId: string, driveTitle: string }} params
+ * @returns {Promise<{ error: any | null, notified: number }>}
+ */
+export async function notifyStudentsDrivePublished({ driveId, driveTitle }) {
+  try {
+    const { data: eligibleStudents, error: eligErr } = await supabase.rpc('get_eligible_students_for_drive', {
+      p_drive_id: driveId,
+      p_job_id: null,
+    });
+    if (eligErr || !eligibleStudents || eligibleStudents.length === 0) {
+      return { error: eligErr || null, notified: 0 };
+    }
+
+    const inserts = eligibleStudents.map((s) => ({
+      recipient_id: s.applicant_id || s.user_id || s.id,
+      type: 'placement_drive_published',
+      title: 'New Placement Drive Open',
+      message: `Placement drive "${driveTitle}" is now open for applications. Check your placement dashboard for details.`,
+      metadata: { drive_id: driveId, drive_title: driveTitle, entity_type: 'placement_drive' },
+    })).filter((n) => n.recipient_id);
+
+    if (inserts.length === 0) return { error: null, notified: 0 };
+
+    const { error } = await supabase.from('notifications').insert(inserts);
+    return { error, notified: inserts.length };
+  } catch (e) {
+    return { error: e, notified: 0 };
   }
 }
 

@@ -373,15 +373,19 @@ const EditEvent = () => {
           });
           logger.log('Event payment settings updated');
 
-          // P0D: Bridge event payment to Alumni Giving hub (non-blocking)
+          // P0D: Bridge event payment to Alumni Giving hub
+          // EVP-006: Surface bridge errors to user instead of silent failure
           try {
             await ensureAlumniGivingItemForEventPayment(id);
             logger.log('Event payment bridged to Alumni Giving hub');
           } catch (bridgeError) {
             logger.warn('Alumni Giving bridge failed for event:', bridgeError);
+            toast('Event updated, but the Contributions hub bridge failed. You may need to manually link this event in Contributions.', { icon: '⚠️' });
           }
         } catch (paymentSettingsError) {
+          // EVP-005: Surface payment settings errors instead of silent skip
           logger.warn('Event payment settings update failed:', paymentSettingsError);
+          toast.error('Event updated, but payment settings could not be saved. Attendees won\'t see updated payment instructions.');
         }
       }
 

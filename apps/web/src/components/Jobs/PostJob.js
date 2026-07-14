@@ -963,6 +963,25 @@ const PostJob = () => {
     isSubmittingRef.current = true;
     if (!isApprovedEmployer && !isAdmin && !isJobLeadContributor) { toast.error(t('postJob.errors.notApproved')); return; }
 
+    // P3 fix: Company profile guard — employers must have a company before posting
+    let employerCompanyId = null;
+    if (userRole === 'employer') {
+      try {
+        const { data: cid, error: cerr } = await supabase.rpc('ensure_employer_company');
+        if (cerr || !cid) {
+          toast.error('Please set up your company profile before posting a job.');
+          navigate('/company');
+          isSubmittingRef.current = false;
+          return;
+        }
+        employerCompanyId = cid;
+      } catch {
+        toast.error('Unable to verify company profile. Please try again.');
+        isSubmittingRef.current = false;
+        return;
+      }
+    }
+
     // P15: Offline check before network operations
     if (!checkOnline()) return;
 
@@ -1058,6 +1077,7 @@ const PostJob = () => {
       const insertPayload = {
         title: cleanData.title.trim(),
         company_name: companyNameTrim || null,
+        company_id: employerCompanyId || null,
         application_url: cleanData.application_url.trim(),
         // Constraint requires application_deadline when using external URL
         deadline: isoDate,
@@ -1144,6 +1164,23 @@ const PostJob = () => {
     }
     // Only proceed on explicit Publish button click
     if (!isApprovedEmployer && !isAdmin && !isJobLeadContributor) { toast.error('Your employer profile is not yet approved. Please contact the administrator.'); return; }
+
+    // P3 fix: Company profile guard — employers must have a company before posting
+    let formEmployerCompanyId = null;
+    if (userRole === 'employer') {
+      try {
+        const { data: cid, error: cerr } = await supabase.rpc('ensure_employer_company');
+        if (cerr || !cid) {
+          toast.error('Please set up your company profile before posting a job.');
+          navigate('/company');
+          return;
+        }
+        formEmployerCompanyId = cid;
+      } catch {
+        toast.error('Unable to verify company profile. Please try again.');
+        return;
+      }
+    }
 
     // Finding 24/45: idempotency guard — prevent duplicate submissions
     if (isSubmitting || isSubmittingRef.current) return;
@@ -1306,6 +1343,7 @@ const PostJob = () => {
       // Enforce publish-ready status to trigger DB constraints (status='active')
       const insertPayload = {
         ...payload,
+        company_id: formEmployerCompanyId || null,
         status: 'active',
         is_approved: isAdmin,
         is_active: jobOrigin === 'employer_posted',

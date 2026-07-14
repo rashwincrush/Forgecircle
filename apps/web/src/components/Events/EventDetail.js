@@ -28,6 +28,63 @@ import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { captureException } from '../../utils/sentry';
 import { trapFocus } from '../../utils/a11y';
 
+// EVP-009: Multi-currency symbol map
+const CURRENCY_SYMBOLS = {
+  INR: '₹',
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  AED: 'د.إ',
+  SGD: 'S$',
+  AUD: 'A$',
+  CAD: 'C$',
+  JPY: '¥',
+};
+
+function formatCurrency(amount, currency) {
+  const symbol = CURRENCY_SYMBOLS[currency] || (currency ? `${currency} ` : '');
+  return `${symbol}${amount ?? 0}`;
+}
+
+// EVP-007: Generate a downloadable receipt as an HTML file
+function generatePaymentReceiptHTML(event, paymentInfo, myPaymentRecord, paymentStatus) {
+  const dateStr = new Date().toLocaleString();
+  const receiptId = myPaymentRecord?.id?.slice(0, 8) || 'N/A';
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Payment Receipt - ${event?.title || 'Event'}</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; color: #333; }
+  h1 { font-size: 20px; border-bottom: 2px solid #111b2e; padding-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; }
+  .label { color: #666; font-size: 13px; }
+  .value { font-weight: 600; font-size: 13px; text-align: right; }
+  .footer { margin-top: 30px; font-size: 11px; color: #999; text-align: center; }
+</style></head><body>
+  <h1>Payment Receipt</h1>
+  <div class="row"><span class="label">Receipt ID</span><span class="value">#${receiptId}</span></div>
+  <div class="row"><span class="label">Event</span><span class="value">${event?.title || 'N/A'}</span></div>
+  <div class="row"><span class="label">Amount</span><span class="value">${formatCurrency(paymentInfo?.amount, paymentInfo?.currency)}</span></div>
+  <div class="row"><span class="label">Status</span><span class="value">${paymentStatus}</span></div>
+  <div class="row"><span class="label">Reference</span><span class="value">${myPaymentRecord?.proof_reference || 'N/A'}</span></div>
+  <div class="row"><span class="label">Submitted</span><span class="value">${myPaymentRecord?.created_at ? new Date(myPaymentRecord.created_at).toLocaleString() : 'N/A'}</span></div>
+  <div class="row"><span class="label">Verified</span><span class="value">${myPaymentRecord?.verified_at ? new Date(myPaymentRecord.verified_at).toLocaleString() : 'N/A'}</span></div>
+  <div class="footer">Generated on ${dateStr} — ForgeCircle</div>
+</body></html>`;
+}
+
+function downloadReceipt(event, paymentInfo, myPaymentRecord, paymentStatus) {
+  const html = generatePaymentReceiptHTML(event, paymentInfo, myPaymentRecord, paymentStatus);
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `receipt-${event?.title?.replace(/[^a-z0-9]/gi, '-').toLowerCase() || 'event'}-${(myPaymentRecord?.id || 'unknown').slice(0, 8)}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 const EventDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -109,6 +166,9 @@ const EventDetail = () => {
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentNotes, setPaymentNotes] = useState('');
   const [paymentSubmitting, setPaymentSubmitting] = useState(false);
+  // EVP-010: Proof file upload state
+  const [proofFile, setProofFile] = useState(null);
+  const [proofUploading, setProofUploading] = useState(false);
 
   // Payment data
   const { data: paymentInfo } = useEventPaymentInfo(id);
@@ -347,9 +407,13 @@ const EventDetail = () => {
   }, [id, refetchRsvp]);
 
   // Update RSVP banner based on attendance and event status
+  // EVP-001: For paid events, only show "confirmed" banner when payment is confirmed/admin_verified.
+  // Unpaid attendees see "Payment Required" banner instead.
+  const paymentConfirmed = ['confirmed', 'admin_verified'].includes(paymentStatus);
+  const isPaidAndUnpaid = isPaidEvent && !paymentConfirmed;
   useEffect(() => {
-    setRsvpBanner(iAmAttendee && !eventStarted);
-  }, [iAmAttendee, eventStarted]);
+    setRsvpBanner(iAmAttendee && !eventStarted && !isPaidAndUnpaid);
+  }, [iAmAttendee, eventStarted, isPaidAndUnpaid]);
 
   // Check capacity when event or attendee list changes
   useEffect(() => {
@@ -586,15 +650,43 @@ const EventDetail = () => {
     }
     setPaymentSubmitting(true);
     try {
+      // EVP-010: Upload proof file to storage if provided
+      let proofUploadUrl = null;
+      if (proofFile) {
+        setProofUploading(true);
+        try {
+          const { data: authData } = await supabase.auth.getUser();
+          const authUserId = authData?.user?.id;
+          if (!authUserId) throw new Error('Could not resolve user identity for upload.');
+          const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'bin';
+          const objectPath = `${authUserId}/${id}-proof-${Date.now()}.${ext}`;
+          const { error: upErr } = await supabase.storage
+            .from('event-images')
+            .upload(objectPath, proofFile, {
+              upsert: false,
+              contentType: proofFile.type || 'application/octet-stream',
+              cacheControl: '31536000',
+            });
+          if (upErr) throw upErr;
+          const { data: pub } = supabase.storage.from('event-images').getPublicUrl(objectPath);
+          proofUploadUrl = pub?.publicUrl || null;
+        } catch (uploadErr) {
+          logger.warn('Proof file upload failed, continuing with text reference only:', uploadErr);
+          toast('Could not upload proof file. Submitting reference only.', { icon: '⚠️' });
+        } finally {
+          setProofUploading(false);
+        }
+      }
       await submitPaymentMutation.mutateAsync({
         eventId: id,
         proofReference: paymentReference.trim(),
         proofNotes: paymentNotes.trim() || null,
-        proofUploadUrl: null,
+        proofUploadUrl,
       });
       toast.success('Payment proof submitted. Awaiting admin verification.');
       setPaymentReference('');
       setPaymentNotes('');
+      setProofFile(null);
       await refetchMyPayment();
     } catch (err) {
       logger.error('Error submitting payment:', err);
@@ -1036,6 +1128,12 @@ const EventDetail = () => {
                     Your attendance is confirmed!
                     </div>
                   )}
+                  {iAmAttendee && !iAmWaitlisted && isPaidAndUnpaid && !eventEnded && (
+                    <div className="mb-3 rounded-md border p-3 bg-amber-50 text-amber-800 text-center">
+                      <p className="font-semibold">Payment Required to Confirm Your Spot</p>
+                      <p className="text-sm mt-1">You're registered, but your spot is not confirmed until payment is verified. Complete payment below.</p>
+                    </div>
+                  )}
                   {eventEnded ? (
                     <div className="text-center text-gray-500">Event ended</div>
                   ) : iAmWaitlisted && !eventStarted ? (
@@ -1155,7 +1253,7 @@ const EventDetail = () => {
                           <div className="text-center">
                             <p className="text-sm text-gray-600">Amount to pay:</p>
                             <p className="text-xl font-bold text-gray-900">
-                              {paymentInfo.currency === 'INR' ? '₹' : paymentInfo.currency} {paymentInfo.amount}
+                              {formatCurrency(paymentInfo.amount, paymentInfo.currency)}
                             </p>
                           </div>
                         )}
@@ -1187,6 +1285,22 @@ const EventDetail = () => {
                               disabled={paymentSubmitting}
                             />
                           </div>
+                          {/* EVP-010: Proof file upload */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Payment Screenshot (optional)
+                            </label>
+                            <input
+                              type="file"
+                              accept="image/*,.pdf"
+                              onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                              className="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-ocean-50 file:text-ocean-700 hover:file:bg-ocean-100"
+                              disabled={paymentSubmitting || proofUploading}
+                            />
+                            {proofFile && (
+                              <p className="text-xs text-gray-500 mt-1">Selected: {proofFile.name}</p>
+                            )}
+                          </div>
                           <button
                             type="submit"
                             disabled={paymentSubmitting}
@@ -1213,9 +1327,18 @@ const EventDetail = () => {
                     {/* Confirmed / verified state */}
                     {['admin_verified', 'confirmed'].includes(paymentStatus) && (
                       <div className="bg-white p-3 rounded border text-sm space-y-1">
-                        <p className="font-medium text-gray-900">Payment Receipt</p>
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium text-gray-900">Payment Receipt</p>
+                          <button
+                            type="button"
+                            onClick={() => downloadReceipt(event, paymentInfo, myPaymentRecord, paymentStatus)}
+                            className="text-xs text-ocean-600 hover:text-ocean-700 font-medium hover:underline"
+                          >
+                            Download Receipt
+                          </button>
+                        </div>
                         <p><span className="text-gray-500">Event:</span> {event.title}</p>
-                        <p><span className="text-gray-500">Amount:</span> {paymentInfo?.currency === 'INR' ? '₹' : paymentInfo?.currency} {paymentInfo?.amount}</p>
+                        <p><span className="text-gray-500">Amount:</span> {formatCurrency(paymentInfo?.amount, paymentInfo?.currency)}</p>
                         <p><span className="text-gray-500">Status:</span> {paymentStatusLabels[paymentStatus]}</p>
                         {myPaymentRecord?.proof_reference && (
                           <p><span className="text-gray-500">Reference:</span> {myPaymentRecord.proof_reference}</p>

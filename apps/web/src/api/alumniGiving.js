@@ -176,6 +176,35 @@ export async function submitAlumniGivingContribution({
   return data;
 }
 
+/**
+ * P2 fix: Notify admins that a new contribution needs verification.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {{ givingItemId: string, itemTitle: string, amount: number, contributorName?: string }} params
+ * @returns {Promise<{ error: any | null }>}
+ */
+export async function notifyAdminsAlumniGivingContribution({ givingItemId, itemTitle, amount, contributorName }) {
+  try {
+    const { data: adminIds, error: adminErr } = await supabase.rpc('get_admin_recipient_ids');
+    if (adminErr || !adminIds || adminIds.length === 0) return { error: adminErr || 'no admins' };
+
+    const formattedAmount = Number(amount).toLocaleString('en-IN');
+    const displayName = contributorName || 'A contributor';
+
+    const inserts = adminIds.map((adminId) => ({
+      recipient_id: adminId,
+      type: 'alumni_giving_contribution',
+      title: 'Alumni Giving Contribution Submitted',
+      message: `${displayName} submitted a contribution of ₹${formattedAmount} to "${itemTitle}". Verification required.`,
+      metadata: { giving_item_id: givingItemId, item_title: itemTitle, amount, entity_type: 'alumni_giving' },
+    }));
+
+    const { error } = await supabase.from('notifications').insert(inserts);
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
 export async function verifyAlumniGivingContribution({ contributionId, decision, notes }) {
   const { data, error } = await supabase.rpc('verify_alumni_giving_contribution', {
     p_contribution_id: contributionId,

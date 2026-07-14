@@ -306,3 +306,47 @@ export async function adminAddSupportTicketMessage({ ticketId, body, isInternal 
 
   return data;
 }
+
+// ============================================================================
+// P2 fix: Notify ticket creator on admin response or status change
+// Fire-and-forget — must not crash the parent admin workflow.
+// ============================================================================
+
+export async function notifyTicketCreatorReply({ recipientId, ticketId, ticketSubject }) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: recipientId,
+      type: 'support_ticket_reply',
+      title: 'Support Ticket Update',
+      message: `Admin replied to your ticket "${ticketSubject}". View the conversation in Help & Support.`,
+      metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, entity_type: 'support_ticket' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
+export async function notifyTicketCreatorStatusChange({ recipientId, ticketId, ticketSubject, newStatus }) {
+  try {
+    const statusLabels = {
+      open: 'Open',
+      in_progress: 'In Progress',
+      waiting_user: 'Waiting on You',
+      resolved: 'Resolved',
+      closed: 'Closed',
+      spam: 'Spam',
+    };
+    const label = statusLabels[newStatus] || newStatus;
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: recipientId,
+      type: 'support_ticket_status',
+      title: 'Support Ticket Status Updated',
+      message: `Your ticket "${ticketSubject}" status changed to: ${label}.`,
+      metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, new_status: newStatus, entity_type: 'support_ticket' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}

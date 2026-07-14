@@ -1,6 +1,16 @@
 // Payment Foundation API — Event Payments
 // Branch: feature/payment-foundation-manual-mock
 // Scope: manual/mock mode only. No provider SDKs, no real money processing.
+//
+// EVP-004 — Refund Process Documentation:
+// The verify_event_payment('refund') RPC only changes the payment record status
+// to 'refunded'. It does NOT move money. In manual/mock mode, refunds require:
+//   1. Admin marks payment as 'refunded' via this API (status change only)
+//   2. Admin manually processes the actual refund via the original payment channel
+//      (bank transfer, UPI reversal, payment gateway dashboard, etc.)
+//   3. Admin records the external refund reference in verification_notes
+// When a real payment provider (Stripe/Razorpay) is integrated, this RPC should
+// be extended to call the provider's refund API before updating the status.
 
 import { supabase } from '../utils/supabase';
 

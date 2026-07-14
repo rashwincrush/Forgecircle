@@ -13,6 +13,7 @@ import {
   contributionStatusColors,
   itemPurposeTypeLabels,
 } from '../hooks/useAlumniGiving';
+import { notifyAdminsAlumniGivingContribution } from '../api/alumniGiving';
 import { toast } from 'react-hot-toast';
 import { captureException } from '../utils/sentry';
 import {
@@ -97,6 +98,14 @@ export default function AlumniGivingItemDetailPage() {
         contributorNote: contributorNote.trim() || null,
         isAnonymous,
       });
+
+      // P2 fix: Notify admins that a contribution needs verification (fire-and-forget)
+      notifyAdminsAlumniGivingContribution({
+        givingItemId: itemId,
+        itemTitle: item?.title || 'Alumni Giving',
+        amount: parseFloat(amount),
+        contributorName: isAnonymous ? 'An anonymous contributor' : (profile?.full_name || user?.email),
+      }).catch(() => { /* non-critical */ });
 
       // Create recurring schedule if requested
       if (setupRecurring && recurringEnabled) {

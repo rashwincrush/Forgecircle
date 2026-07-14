@@ -398,3 +398,26 @@ export async function deleteGroupRpc(groupId) {
   const { error } = await supabase.rpc('delete_group_secure', { p_group_id: groupId });
   if (error) throw error;
 }
+
+/**
+ * P3 fix: Notify group creator when their group is approved or rejected.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {{ creatorId: string, groupName: string, approved: boolean, reason?: string }} params
+ * @returns {Promise<{ error: any | null }>}
+ */
+export async function notifyGroupCreatorDecision({ creatorId, groupName, approved, reason }) {
+  try {
+    const { error } = await supabase.from('notifications').insert({
+      recipient_id: creatorId,
+      type: approved ? 'group_approved' : 'group_rejected',
+      title: approved ? 'Group Approved' : 'Group Rejected',
+      message: approved
+        ? `Your group "${groupName}" has been approved and is now visible to members.`
+        : `Your group "${groupName}" was not approved.${reason ? ` Reason: ${reason}` : ''}`,
+      metadata: { group_name: groupName, approved, reason: reason || null, entity_type: 'group' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}

@@ -21,6 +21,7 @@ const ACTION_LABELS = {
   placement_drive_auto_closed: 'Drive Auto-Closed',
   placement_drive_job_deactivated: 'Job Deactivated',
   placement_eligibility_changed: 'Eligibility Changed',
+  company_status_update: 'Company Status Changed',
 };
 
 const fmtDateTime = (iso) => {
