@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Security from '../Security';
 
 jest.mock('../../../contexts/AuthContext', () => ({
@@ -51,12 +52,12 @@ jest.mock('../../../components/Profile/SecurityQuestionForm', () => () => (
 
 describe('Security.jsx', () => {
   test('renders security settings page', () => {
-    render(<Security />);
-    expect(screen.getByText('Security Settings')).toBeInTheDocument();
+    render(<MemoryRouter><Security /></MemoryRouter>);
+    expect(screen.getByText('Security & Privacy')).toBeInTheDocument();
   });
 
   test('renders password section with user data', () => {
-    render(<Security />);
+    render(<MemoryRouter><Security /></MemoryRouter>);
     expect(screen.getByText('Password')).toBeInTheDocument();
     expect(screen.getByTestId('security-password-form')).toBeInTheDocument();
     expect(screen.getByTestId('password-user-email')).toHaveTextContent('test@example.com');
@@ -64,13 +65,13 @@ describe('Security.jsx', () => {
   });
 
   test('renders security question section', () => {
-    render(<Security />);
-    expect(screen.getByText('Security Question')).toBeInTheDocument();
+    render(<MemoryRouter><Security /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Security Question' })).toBeInTheDocument();
     expect(screen.getByTestId('security-question-form')).toBeInTheDocument();
   });
 
   test('renders GDPR data export section', () => {
-    render(<Security />);
+    render(<MemoryRouter><Security /></MemoryRouter>);
     expect(screen.getByText(/export my data/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /request data export/i })).toBeInTheDocument();
   });

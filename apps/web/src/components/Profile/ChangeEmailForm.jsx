@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import PropTypes from 'prop-types';
+import { supabase } from '../../utils/supabase';
+import { profileAnalytics } from '../../utils/profileAnalytics';
+
+export default function ChangeEmailForm({ currentEmail }) {
+  const [newEmail, setNewEmail] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    const trimmed = (newEmail || '').trim();
+    if (!trimmed || trimmed === currentEmail) {
+      setError('Please enter a different email address.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ email: trimmed });
+      if (updateError) throw updateError;
+
+      setSuccess('Confirmation emails sent. Please check both your old and new email to confirm the change.');
+      setNewEmail('');
+      profileAnalytics.emailChanged();
+    } catch (err) {
+      setError(err.message || 'Failed to update email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="new-email" className="block text-sm font-medium text-[var(--fc-text-body)] mb-1.5">
+          New Email Address
+        </label>
+        <input
+          id="new-email"
+          type="email"
+          value={newEmail}
+          onChange={(e) => setNewEmail(e.target.value)}
+          placeholder={currentEmail}
+          disabled={loading}
+          className="w-full rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-4 py-3 text-sm text-[var(--fc-text-heading)] placeholder-[var(--fc-text-light)] shadow-sm focus:border-[var(--fc-primary)] focus:outline-none focus:ring-4 focus:ring-[rgba(65,101,225,0.12)] min-h-[44px]"
+        />
+      </div>
+
+      {error && (
+        <p className="text-sm text-red-600" role="alert">{error}</p>
+      )}
+
+      {success && (
+        <p className="text-sm text-green-600" role="status">{success}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="fc-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {loading ? 'Sending…' : 'Change Email'}
+      </button>
+    </form>
+  );
+}
+
+ChangeEmailForm.propTypes = {
+  currentEmail: PropTypes.string.isRequired,
+};

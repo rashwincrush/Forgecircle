@@ -117,7 +117,7 @@ jest.mock('../../../utils/supabase', () => ({
   },
 }));
 
-jest.mock('../../../services/socialLinks.js', () => ({
+jest.mock('../../../services/socialLinks', () => ({
   loadProfileSocialLinks: jest.fn(() => Promise.resolve({})),
   saveProfileSocialLinks: jest.fn(() => Promise.resolve()),
 }));
