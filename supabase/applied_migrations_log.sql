@@ -499,4 +499,67 @@ $$;
 
 -- ============================================================================
 
+-- 2026-07-14: evp008_payment_expiry
+-- Migration: 20260714_200000_evp008_payment_expiry.sql
+-- Status: APPLIED + VERIFIED
+-- Purpose: Add expire_stale_event_payments() RPC for auto-cancelling stale pending payments (>7 days).
+--          SECURITY DEFINER, service_role only. pg_cron schedule attempted but pg_cron not installed (gracefully skipped).
+-- Verification: SELECT proname, prosecdef FROM pg_proc WHERE proname = 'expire_stale_event_payments';
+--               Result: expire_stale_event_payments | true (SECURITY DEFINER confirmed)
+CREATE OR REPLACE FUNCTION public.expire_stale_event_payments(
+  p_max_age_days integer DEFAULT 7
+)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $func$
+DECLARE
+  v_expired_count integer := 0;
+  v_record RECORD;
+BEGIN
+  FOR v_record IN
+    SELECT id, event_id, user_id, status, created_at
+    FROM public.event_payment_records
+    WHERE status IN ('pending_payment', 'payment_submitted')
+      AND created_at < now() - (p_max_age_days || ' days')::interval
+  LOOP
+    UPDATE public.event_payment_records
+    SET status = 'cancelled',
+        verification_notes = 'Auto-expired: payment pending for > ' || p_max_age_days || ' days',
+        updated_at = now()
+    WHERE id = v_record.id;
+
+    INSERT INTO public.activity_events (
+      actor_id, actor_role, category, action_code, action_label,
+      entity_type, entity_id, old_values, new_values, source, metadata
+    ) VALUES (
+      NULL, 'system', 'permission',
+      'event_payment_auto_expired', 'Event payment auto-expired (stale)',
+      'rsvp', v_record.id,
+      jsonb_build_object('status', v_record.status),
+      jsonb_build_object('status', 'cancelled'),
+      'cron',
+      jsonb_build_object('payment_id', v_record.id, 'event_id', v_record.event_id,
+                         'user_id', v_record.user_id, 'age_days', p_max_age_days)
+    );
+
+    v_expired_count := v_expired_count + 1;
+  END LOOP;
+
+  RETURN v_expired_count;
+END;
+$func$;
+
+GRANT EXECUTE ON FUNCTION public.expire_stale_event_payments(integer) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.expire_stale_event_payments(integer) FROM anon, authenticated, PUBLIC;
+
+COMMENT ON FUNCTION public.expire_stale_event_payments(integer) IS
+'Auto-cancels event payment records pending for more than N days. Service-role only. Called by pg_cron.';
+
+-- pg_cron schedule (skipped — pg_cron extension not installed on this project)
+-- To enable later: CREATE EXTENSION IF NOT EXISTS pg_cron; then call cron.schedule() manually.
+
+-- ============================================================================
+
 
