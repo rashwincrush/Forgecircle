@@ -23,7 +23,7 @@
   "dependencies": [],
   "backend_bindings": {
     "tables": ["profiles", "profile_bookmarks", "profile_connections"],
-    "rpcs": ["search_alumni", "get_profile_by_id"],
+    "rpcs": ["search_alumni", "get_profile_by_id", "toggle_profile_bookmark", "get_profile_bookmarks", "is_profile_bookmarked"],
     "rls_verified": true
   },
   "flags": ["directory_enabled"],

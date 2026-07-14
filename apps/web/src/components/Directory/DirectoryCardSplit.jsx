@@ -1,7 +1,7 @@
 import React, { useMemo, memo, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import { CheckBadgeIcon, ChevronRightIcon, MapPinIcon, StarIcon } from '@heroicons/react/24/outline';
+import { CheckBadgeIcon, ChevronRightIcon, MapPinIcon, StarIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import ConnectionCTA from '../shared/ConnectionCTA';
 import { DegreeChip, DeptChip, CompanyChip, PositionChip } from '../shared/Chips';
 import { Button } from '../shared/Buttons';
@@ -11,6 +11,8 @@ import Avatar from '../common/Avatar';
 import { formatBatchLabel } from '../../utils/batchYear';
 import { useAcademicsCatalog } from '../../hooks/useAcademicsCatalog';
 import { supabase } from '../../utils/supabase';
+import { logDirectoryAction, logProfileView } from '../../services/directoryApi';
+import useBookmark from '../../hooks/useBookmark';
 
 /**
  * Converts a name to Title Case (non-admin users never see ALL CAPS)
@@ -30,6 +32,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
   const { groups } = useAcademicsCatalog();
   const [eduFromView, setEduFromView] = useState(null);
   const rel = useMemo(() => profile?.rel || { status: null, pending_side: null }, [profile?.rel]);
+  const { bookmarked, toggling, toggle: toggleBookmark } = useBookmark(profile?.id, meId);
 
   // Load education from v_profile_degrees_education if not provided on the profile row
   useEffect(() => {
@@ -97,7 +100,17 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
   const batch = profile.graduation_year ?? profile.expected_graduation_year ?? profile.batch_year ?? profile.batch ?? null;
 
   const message = () => navigate(`/messages?peer=${profile.id}`);
-  const viewProfile = () => navigate(`/directory/${profile.id}`);
+  const viewProfile = () => {
+    logProfileView(profile.id, 'directory_card');
+    logDirectoryAction('profile_view', profile.id);
+    navigate(`/directory/${profile.id}`);
+  };
+  const handleBookmark = async () => {
+    const result = await toggleBookmark();
+    if (result?.success) {
+      logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+    }
+  };
 
   // Compute display name robustly
   const displayName = useMemo(() => {
@@ -272,7 +285,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
 
           {/* Name and identity */}
           <div className="flex-1 min-w-0">
-            {/* Name row with verified badge + mentor badge */}
+            {/* Name row with verified badge + mentor badge + bookmark */}
             <div className="flex items-start gap-1.5 mb-1">
               <h3 data-testid="directory-card-name" className="text-base font-bold truncate flex-1 leading-tight" style={{ color: 'var(--fc-text-heading)' }} title={displayName}>
                 {displayName}
@@ -285,6 +298,22 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
                   <StarIcon className="h-3 w-3" aria-hidden="true" />
                   Mentor
                 </span>
+              )}
+              {/* Bookmark button */}
+              {meId && profile.id !== meId && (
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  disabled={toggling}
+                  className="shrink-0 p-1 rounded-md transition-all hover:bg-slate-100 disabled:opacity-50"
+                  style={{ color: bookmarked ? 'var(--fc-primary)' : 'var(--fc-text-light)' }}
+                  aria-label={bookmarked ? `Remove bookmark for ${displayName}` : `Bookmark ${displayName}`}
+                  aria-pressed={bookmarked}
+                  data-testid="bookmark-button"
+                  title={bookmarked ? 'Bookmarked' : 'Save profile'}
+                >
+                  <BookmarkIcon className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+                </button>
               )}
             </div>
 

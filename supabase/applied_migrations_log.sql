@@ -563,3 +563,24 @@ COMMENT ON FUNCTION public.expire_stale_event_payments(integer) IS
 -- ============================================================================
 
 
+
+-- ============================================================================
+-- MIGRATION LOG — 2026-07-15
+-- ============================================================================
+
+-- Migration: fc_p0_directory_views_strip_contact_columns
+-- Applied: 2026-07-15 via Supabase MCP apply_migration
+-- Verification: 0 contact columns in all 3 views (verified via execute_sql)
+--   directory_profiles_base: 60 cols, 0 contact, 18 rows (was 45)
+--   directory_profiles_public: 60 cols, 0 contact, 18 rows
+--   alumni_directory_public: 40 cols, 0 contact, 18 rows
+-- Fixes: P0 (RISK-FC-018), P1 (RISK-FC-020), P3 (is_hidden filter)
+-- Archived: supabase/migrations_legacy_archived/20260715_000001_fc_p0_directory_views_strip_contact_columns.sql
+
+-- Migration: fc_p2_profile_bookmarks_table_and_rpcs
+-- Applied: 2026-07-15 via Supabase MCP apply_migration
+-- Verification: table exists, 3 RLS policies, 3 RPCs, 18 seed rows
+--   profile_bookmarks: 18 rows, 5 unique users, 6 unique bookmarked profiles
+-- Fixes: 8.9 MISSING (profile bookmarks feature)
+-- Archived: supabase/migrations_legacy_archived/20260715_000002_fc_p2_profile_bookmarks_table_and_rpcs.sql
+

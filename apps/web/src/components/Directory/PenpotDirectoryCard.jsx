@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import { CheckBadgeIcon } from '@heroicons/react/24/outline';
+import { CheckBadgeIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import Avatar from '../common/Avatar';
 import {
   idempotentConnect,
@@ -10,6 +10,8 @@ import {
   declinePending,
 } from '../../utils/connections';
 import { useAuth } from '../../contexts/AuthContext';
+import { logDirectoryAction, logProfileView } from '../../services/directoryApi';
+import useBookmark from '../../hooks/useBookmark';
 
 function toTitleCase(str) {
   if (!str) return str;
@@ -50,6 +52,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
   const navigate = useNavigate();
   const { isFullyApproved, approvalStatus } = useAuth();
   const [busy, setBusy] = React.useState(false);
+  const { bookmarked, toggling, toggle: toggleBookmark } = useBookmark(profile?.id, meId);
 
   const rel = useMemo(() => profile?.rel || { status: null, pending_side: null }, [profile?.rel]);
   const rawStatus = rel?.status ?? null;
@@ -157,7 +160,17 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
     await declinePending(meId, profile.id);
   });
   const handleMessage = () => navigate(`/messages?peer=${profile.id}`);
-  const handleViewProfile = () => navigate(`/directory/${profile.id}`);
+  const handleViewProfile = () => {
+    logProfileView(profile.id, 'penpot_card');
+    logDirectoryAction('profile_view', profile.id);
+    navigate(`/directory/${profile.id}`);
+  };
+  const handleBookmark = async () => {
+    const result = await toggleBookmark();
+    if (result?.success) {
+      logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+    }
+  };
 
   // Actions based on state
   let actions = null;
@@ -315,7 +328,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
               {initials}
             </div>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate text-base font-bold tracking-tight" style={{ color: 'var(--fc-text-heading)' }} title={displayName}>
                 {displayName}
@@ -330,6 +343,22 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
                   <CheckBadgeIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   Verified
                 </span>
+              )}
+              {/* Bookmark button */}
+              {meId && profile.id !== meId && (
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  disabled={toggling}
+                  className="ml-auto shrink-0 p-1 rounded-md transition-all hover:bg-slate-100 disabled:opacity-50"
+                  style={{ color: bookmarked ? 'var(--fc-primary)' : 'var(--fc-text-light)' }}
+                  aria-label={bookmarked ? `Remove bookmark for ${displayName}` : `Bookmark ${displayName}`}
+                  aria-pressed={bookmarked}
+                  data-testid="bookmark-button"
+                  title={bookmarked ? 'Bookmarked' : 'Save profile'}
+                >
+                  <BookmarkIcon className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+                </button>
               )}
             </div>
             {(position || company) && (

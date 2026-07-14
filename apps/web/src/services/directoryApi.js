@@ -107,6 +107,8 @@ export async function fetchDirectoryAdvanced({
  * Fetch a single profile's public details.
  */
 export async function fetchProfile(profileId) {
+  // P0 fix: directory_profiles_public no longer exposes email/phone/phone_number.
+  // select('*') is safe — contact details must go through fetchProfileContact() RPC.
   const { data, error } = await withRetry(
     () => withTimeout(
       supabase.from('directory_profiles_public').select('*').eq('id', profileId).maybeSingle(),
@@ -194,6 +196,7 @@ export async function fetchDirectoryPlanFeatures() {
 
 // Legacy exports (deprecated, kept for backward compatibility)
 export async function fetchPublicDirectory({ search = '', limit = 20, offset = 0 } = {}) {
+  // P0 fix: alumni_directory_public no longer exposes email. select('*') is PII-safe.
   let query = supabase
     .from('alumni_directory_public')
     .select('*', { count: 'exact' })
@@ -219,4 +222,58 @@ export async function fetchMentorContact(mentorId) {
   const { data, error } = await supabase.rpc('get_mentor_contact', { mentor_uuid: mentorId });
   if (error) throw error;
   return data || {};
+}
+
+// ============================================================================
+// Bookmarks — Save Profiles (8.9)
+// ============================================================================
+
+/**
+ * Toggle a profile bookmark (add if absent, remove if present).
+ * @param {string} profileId - The profile to bookmark/unbookmark
+ * @param {string|null} notes - Optional notes for the bookmark
+ * @returns {Promise<{success: boolean, action: string, bookmarked: boolean}>}
+ */
+export async function toggleProfileBookmark(profileId, notes = null) {
+  const { data, error } = await withRetry(
+    () => withTimeout(
+      supabase.rpc('toggle_profile_bookmark', { p_profile_id: profileId, p_notes: notes }),
+      15000
+    ),
+    { maxRetries: 2, delayMs: 800 }
+  );
+  if (error) throw error;
+  return data || { success: false, action: 'noop', bookmarked: false };
+}
+
+/**
+ * Fetch the current user's bookmarked profiles.
+ * @param {number} limit
+ * @param {number} offset
+ * @returns {Promise<Array>} Array of bookmark objects with profile info
+ */
+export async function fetchProfileBookmarks(limit = 50, offset = 0) {
+  const { data, error } = await withRetry(
+    () => withTimeout(
+      supabase.rpc('get_profile_bookmarks', { p_limit: limit, p_offset: offset }),
+      15000
+    ),
+    { maxRetries: 2, delayMs: 800 }
+  );
+  if (error) throw error;
+  return data?.bookmarks || [];
+}
+
+/**
+ * Check if the current user has bookmarked a specific profile.
+ * @param {string} profileId
+ * @returns {Promise<boolean>}
+ */
+export async function isProfileBookmarked(profileId) {
+  const { data, error } = await withTimeout(
+    supabase.rpc('is_profile_bookmarked', { p_profile_id: profileId }),
+    10000
+  );
+  if (error) throw error;
+  return Boolean(data);
 }

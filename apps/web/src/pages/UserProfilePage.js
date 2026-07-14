@@ -42,8 +42,11 @@ const UserProfilePage = () => {
     setLoading(true);
     setError(null);
     try {
+      // Admin profile page: fetch from profiles directly (admin RLS allows full
+      // row incl. email). directory_profiles_public no longer exposes contact
+      // columns (P0 fix), so we use the base table for admin email access.
       const { data, error: rpcError } = await supabase
-        .from('directory_profiles_public')
+        .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();

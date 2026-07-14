@@ -6,6 +6,7 @@ import {
   CheckBadgeIcon,
   ShareIcon,
   CalendarDaysIcon,
+  BookmarkIcon,
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import ConnectionCTA from '../shared/ConnectionCTA';
@@ -28,6 +29,8 @@ import ProfileTabNav from './ProfileTabNav';
 import ExperienceTimeline from './ExperienceTimeline';
 import EducationTimeline from './EducationTimeline';
 import AchievementsGrid from './AchievementsGrid';
+import { logDirectoryAction, logProfileView } from '../../services/directoryApi';
+import useBookmark from '../../hooks/useBookmark';
 import SocialLinksCard from './SocialLinksCard';
 import LanguagesInterestsCard from './LanguagesInterestsCard';
 import ShareProfileModal from './ShareProfileModal';
@@ -113,6 +116,12 @@ const AlumniProfile = () => {
         const data = row;
 
         logger.log('Fetched alumni profile for id:', data?.id);
+
+        // Audit logging (8.7): log profile view + directory action
+        if (data?.id) {
+          logProfileView(data.id, 'alumni_profile_page');
+          logDirectoryAction('profile_view', data.id);
+        }
 
         // Experience data comes from the directory view as work_experience (with
         // a possible legacy fallback to experience). Normalize it once so the
@@ -539,7 +548,7 @@ const AlumniProfile = () => {
                 ))}
               </div>
             )}
-            {/* Sticky Action Bar: Connect/Message + Share */}
+            {/* Sticky Action Bar: Connect/Message + Bookmark + Share */}
             {currentUser && currentUser.id !== alumnus.id && (
               <div className="flex items-center gap-3 w-full max-w-md pt-1">
                 <div className="flex-1">
@@ -552,6 +561,7 @@ const AlumniProfile = () => {
                     profileName={alumnus.name}
                   />
                 </div>
+                <BookmarkToggleButton profileId={alumnus.id} currentUserId={currentUser?.id} displayName={alumnus.name} />
                 <button
                   type="button"
                   onClick={() => setIsShareOpen(true)}
@@ -765,5 +775,37 @@ const AlumniProfile = () => {
   </React.Fragment>
 );
 };
+
+// Bookmark toggle button for the profile page action bar
+function BookmarkToggleButton({ profileId, currentUserId, displayName }) {
+  const { bookmarked, toggling, toggle } = useBookmark(profileId, currentUserId);
+  const handleBookmark = async () => {
+    const result = await toggle();
+    if (result?.success) {
+      logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profileId);
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleBookmark}
+      disabled={toggling}
+      className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold min-h-[44px] transition-all active:scale-[0.98] disabled:opacity-50"
+      style={{
+        background: bookmarked ? 'var(--fc-primary-soft)' : 'var(--fc-surface)',
+        color: bookmarked ? 'var(--fc-primary)' : 'var(--fc-text-heading)',
+        border: '1px solid var(--fc-border)',
+        borderRadius: 'var(--fc-radius-button)',
+      }}
+      aria-label={bookmarked ? `Remove bookmark for ${displayName}` : `Bookmark ${displayName}`}
+      aria-pressed={bookmarked}
+      data-testid="profile-bookmark-button"
+      title={bookmarked ? 'Bookmarked' : 'Save profile'}
+    >
+      <BookmarkIcon className="w-4 h-4" fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+      <span className="hidden sm:inline">{bookmarked ? 'Saved' : 'Save'}</span>
+    </button>
+  );
+}
 
 export default AlumniProfile;

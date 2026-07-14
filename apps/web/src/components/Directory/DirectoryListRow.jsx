@@ -1,12 +1,14 @@
 import React, { memo, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import { CheckBadgeIcon, ChevronRightIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { CheckBadgeIcon, ChevronRightIcon, MapPinIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import ConnectionCTA from '../shared/ConnectionCTA';
 import { DegreeChip, DeptChip, CompanyChip, PositionChip } from '../shared/Chips';
 import { Button } from '../shared/Buttons';
 import Avatar from '../common/Avatar';
 import { formatBatchLabel } from '../../utils/batchYear';
+import { logDirectoryAction, logProfileView } from '../../services/directoryApi';
+import useBookmark from '../../hooks/useBookmark';
 
 function toTitleCase(str) {
   if (!str) return str;
@@ -21,6 +23,7 @@ function toTitleCase(str) {
 function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChanged }) {
   const navigate = useNavigate();
   const rel = useMemo(() => profile?.rel || { status: null, pending_side: null }, [profile?.rel]);
+  const { bookmarked, toggling, toggle: toggleBookmark } = useBookmark(profile?.id, meId);
 
   const displayName = useMemo(() => {
     const fn = (profile.full_name || '').trim();
@@ -56,7 +59,17 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
   const isMentor = Boolean(profile.is_mentor);
 
   const message = () => navigate(`/messages?peer=${profile.id}`);
-  const viewProfile = () => navigate(`/directory/${profile.id}`);
+  const viewProfile = () => {
+    logProfileView(profile.id, 'directory_list');
+    logDirectoryAction('profile_view', profile.id);
+    navigate(`/directory/${profile.id}`);
+  };
+  const handleBookmark = async () => {
+    const result = await toggleBookmark();
+    if (result?.success) {
+      logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+    }
+  };
 
   return (
     <div
@@ -100,6 +113,22 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
             <span className="text-xs font-medium" style={{ color: 'var(--fc-text-muted)' }} title={formatBatchLabel(batch)}>
               {formatBatchLabel(batch)}
             </span>
+          )}
+          {/* Bookmark button */}
+          {meId && profile.id !== meId && (
+            <button
+              type="button"
+              onClick={handleBookmark}
+              disabled={toggling}
+              className="ml-auto shrink-0 p-1 rounded-md transition-all hover:bg-slate-100 disabled:opacity-50"
+              style={{ color: bookmarked ? 'var(--fc-primary)' : 'var(--fc-text-light)' }}
+              aria-label={bookmarked ? `Remove bookmark for ${displayName}` : `Bookmark ${displayName}`}
+              aria-pressed={bookmarked}
+              data-testid="bookmark-button"
+              title={bookmarked ? 'Bookmarked' : 'Save profile'}
+            >
+              <BookmarkIcon className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+            </button>
           )}
         </div>
 
