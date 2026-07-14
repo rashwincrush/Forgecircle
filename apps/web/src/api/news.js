@@ -288,6 +288,78 @@ export async function changeNewsStatus(id, newStatus) {
   }
   const { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
   if (error) throw error;
+
+  // TS-NEWS-10: When an article is published, send push notifications to all
+  // eligible users. Fire-and-forget — must not crash the status change.
+  if (newStatus === 'published') {
+    notifyNewsPublished(id).catch((e) => {
+      // eslint-disable-next-line no-console
+      console.warn('notifyNewsPublished: non-fatal failure', e?.message || e);
+    });
+  }
+}
+
+/**
+ * TS-NEWS-10 — Notify all eligible users when a news article is published.
+ * Fetches the article (for slug/title) and all approved, non-deleted users,
+ * then inserts a 'news_published' notification for each via the notify_user RPC.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} articleId — UUID of the published news article
+ * @returns {Promise<{ error: any | null, notified: number }>}
+ */
+export async function notifyNewsPublished(articleId) {
+  try {
+    // Fetch the article to get its title and slug for the notification link
+    const { data: article, error: artErr } = await supabase
+      .from(NEWS_TABLE)
+      .select('id, title, slug')
+      .eq('id', articleId)
+      .maybeSingle();
+    if (artErr || !article) {
+      return { error: artErr || null, notified: 0 };
+    }
+
+    // Fetch all eligible users (approved and not deleted)
+    const { data: users, error: usersErr } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('is_approved', true)
+      .eq('is_deleted', false);
+    if (usersErr || !users || users.length === 0) {
+      return { error: usersErr || null, notified: 0 };
+    }
+
+    const recipientIds = users.map((u) => u.id).filter(Boolean);
+    if (recipientIds.length === 0) return { error: null, notified: 0 };
+
+    const title = 'New Article Published';
+    const message = `A new article "${article.title}" has been published. Read it on the News feed.`;
+    const link = `/news/${article.slug}`;
+    const metadata = {
+      entity_type: 'news',
+      entity_id: article.id,
+      article_title: article.title,
+      article_slug: article.slug,
+    };
+
+    // Use notify_user RPC for each recipient (SECURITY DEFINER bypasses RLS)
+    const results = await Promise.all(
+      recipientIds.map((rid) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: rid,
+          p_type: 'news_published',
+          p_title: title,
+          p_message: message,
+          p_link: link,
+          p_metadata: metadata,
+        })
+      )
+    );
+    const firstError = results.find((r) => r.error)?.error || null;
+    return { error: firstError, notified: recipientIds.length };
+  } catch (e) {
+    return { error: e, notified: 0 };
+  }
 }
 
 export async function toggleNewsFeatured(id, current) {
@@ -316,6 +388,55 @@ export async function fetchGroupAnnouncements(groupId) {
   return data || [];
 }
 
+/**
+ * TS-GRP-12 — Notify group members about a new announcement.
+ * Fetches the group name and active member IDs, then sends a 'group'
+ * notification to each via the notify_user RPC. Capped at 50 recipients
+ * for performance with large groups.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} groupId
+ */
+async function notifyGroupMembersAnnouncement(groupId) {
+  try {
+    // Fetch the group name for the notification message
+    const { data: group, error: groupErr } = await supabase
+      .from('groups')
+      .select('name')
+      .eq('id', groupId)
+      .maybeSingle();
+    if (groupErr || !group) return;
+    const groupName = group.name;
+
+    // Cap at 50 members to avoid performance issues with large groups
+    const { data: members, error: membersErr } = await supabase
+      .from('group_members')
+      .select('user_id')
+      .eq('group_id', groupId)
+      .eq('status', 'active')
+      .limit(50);
+    if (membersErr || !members || members.length === 0) return;
+
+    const memberIds = members.map((m) => m.user_id).filter(Boolean);
+    if (!memberIds.length) return;
+
+    await Promise.all(
+      memberIds.map((memberId) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: memberId,
+          p_type: 'group',
+          p_title: 'New Group Announcement',
+          p_message: `New announcement in "${groupName}".`,
+          p_link: `/groups/${groupId}`,
+          p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+        })
+      )
+    );
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.warn('notifyGroupMembersAnnouncement: non-fatal failure', e?.message || e);
+  }
+}
+
 export async function createGroupAnnouncement({ title, excerpt, content, groupId, categoryId, status, imageFile, userId }) {
   await requireAdmin();
   const slug = buildSlug(title);
@@ -338,6 +459,14 @@ export async function createGroupAnnouncement({ title, excerpt, content, groupId
     await supabase.from(NEWS_TABLE)
       .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
       .eq('id', inserted.id);
+  }
+
+  // TS-GRP-12: Fire-and-forget notification to group members about the new announcement
+  if (inserted && (inserted.status || status) === 'published') {
+    notifyGroupMembersAnnouncement(groupId).catch((e) => {
+      // eslint-disable-next-line no-console
+      console.warn('notifyGroupMembersAnnouncement: non-fatal failure', e?.message || e);
+    });
   }
 
   return inserted;

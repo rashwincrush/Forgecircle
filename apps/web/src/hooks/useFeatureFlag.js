@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
 import { useCanAccessFeature } from './useFeatureAccess';
+import { useFeatureDependencies } from './useFeatureDependencies';
 import logger from '../utils/logger';
 import { isAdminLike as isAdminLikeHelper } from '../utils/roles';
 
@@ -27,6 +28,7 @@ export function useFeatureFlag(flagName) {
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
   const { profile } = useAuth();
   const { isEnabled: accessEnabled, isLoading: accessLoading } = useCanAccessFeature(flagName);
+  const { missingRequires, isLoading: depsLoading } = useFeatureDependencies(flagName);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function useFeatureFlag(flagName) {
   const isAdminLike = isAdminLikeHelper(role);
 
   const requiredTiers = TIER_GATES[flagName];
-  const isLoading = flagsLoading || entLoading || accessLoading;
+  const isLoading = flagsLoading || entLoading || accessLoading || depsLoading;
   const error = flagsError || entError;
 
   return useMemo(() => {
@@ -50,6 +52,16 @@ export function useFeatureFlag(flagName) {
     // We use its result when available, but still respect legacy tier gates for
     // backward compat until tier gates are fully migrated to role permissions.
     if (!accessLoading && accessEnabled === false) {
+      return false;
+    }
+
+    // TS-SEC-08: Runtime feature dependency checking.
+    // If any `requires` dependency is not enabled, the feature is not ready.
+    if (missingRequires.length > 0) {
+      logger.metric('feature_flag_dep_denied', 1, {
+        flag: flagName,
+        missing_requires: missingRequires.join(','),
+      });
       return false;
     }
 
@@ -93,6 +105,7 @@ export function useFeatureFlag(flagName) {
     plan,
     accessLoading,
     accessEnabled,
+    missingRequires,
   ]);
 }
 

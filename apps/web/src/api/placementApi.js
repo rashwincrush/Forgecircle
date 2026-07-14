@@ -616,7 +616,7 @@ export async function withdrawPlacementApplication(applicationId) {
     .rpc('withdraw_application', {
       p_application_id: applicationId,
     });
-  return { data, error };
+  return logAndReturn({ data, error }, 'withdrawPlacementApplication');
 }
 
 // ---------------------------------------------------------------------------

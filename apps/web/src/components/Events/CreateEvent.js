@@ -588,27 +588,33 @@ const CreateEvent = () => {
               {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
             </div>
 
-            <TimePicker
-              label="Start Time"
-              name="startTime"
-              value={formData.startTime}
-              onChange={handleInputChange}
-              required
-              error={!!errors.startTime}
-              testId="event-start-time-input"
-            />
-            {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="event-start-time-input">Start Time</label>
+              <input
+                type="time"
+                id="event-start-time-input"
+                name="startTime"
+                value={formData.startTime || ''}
+                onChange={handleInputChange}
+                required
+                className={`w-full rounded-md border px-3 py-2 text-sm ${errors.startTime ? 'border-red-500' : 'border-gray-300'}`}
+              />
+              {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
+            </div>
 
-            <TimePicker
-              label="End Time"
-              name="endTime"
-              value={formData.endTime}
-              onChange={handleInputChange}
-              required
-              error={!!errors.endTime}
-              testId="event-end-time-input"
-            />
-            {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="event-end-time-input">End Time</label>
+              <input
+                type="time"
+                id="event-end-time-input"
+                name="endTime"
+                value={formData.endTime || ''}
+                onChange={handleInputChange}
+                required
+                className={`w-full rounded-md border px-3 py-2 text-sm ${errors.endTime ? 'border-red-500' : 'border-gray-300'}`}
+              />
+              {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
+            </div>
 
             <div>
               <label htmlFor="registrationDeadline" className="block text-sm font-medium text-gray-700 mb-2">

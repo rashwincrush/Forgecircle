@@ -182,6 +182,11 @@ export async function createPost(groupId, content, userId) {
 
   const { error } = await supabase.from('group_posts').insert({ group_id: groupId, user_id: userId, content: sanitizeText(content), status: 'approved' });
   if (error) throw error;
+
+  // TS-GRP-12: Notify all group members except the poster (capped at 50)
+  notifyGroupMembersNewPost(groupId, userId).catch((e) => {
+    logger.warn('[createPost] notifyGroupMembersNewPost: non-fatal failure', e?.message || e);
+  });
 }
 export async function updatePost(postId, content) {
   await guardEmployers();
@@ -218,6 +223,14 @@ export const joinGroup = withErrorHandler(async (groupId) => {
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[joinGroup] retrying...', err?.message) }
   );
   if (error) throw error;
+
+  // TS-GRP-12: If the join resulted in a pending request, notify group admins
+  if (data === 'pending') {
+    notifyGroupAdminsJoinRequest(groupId).catch((e) => {
+      logger.warn('[joinGroup] notifyGroupAdminsJoinRequest: non-fatal failure', e?.message || e);
+    });
+  }
+
   return data; // expected to be 'active' or 'pending'
 });
 
@@ -251,6 +264,11 @@ export async function approveGroupMember(groupId, userId) {
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[approveGroupMember] retrying...', err?.message) }
   );
   if (error) throw error;
+
+  // TS-GRP-12: Notify the approved user
+  notifyUserJoinApproved(userId, groupId).catch((e) => {
+    logger.warn('[approveGroupMember] notifyUserJoinApproved: non-fatal failure', e?.message || e);
+  });
 }
 
 export async function rejectGroupMember(groupId, userId) {
@@ -260,6 +278,11 @@ export async function rejectGroupMember(groupId, userId) {
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupMember] retrying...', err?.message) }
   );
   if (error) throw error;
+
+  // TS-GRP-12: Notify the rejected user
+  notifyUserJoinRejected(userId, groupId).catch((e) => {
+    logger.warn('[rejectGroupMember] notifyUserJoinRejected: non-fatal failure', e?.message || e);
+  });
 }
 
 export async function setMemberRoleRpc(groupId, userId, role) {
@@ -664,5 +687,223 @@ export async function notifyGroupCreatorDecision({ creatorId, groupName, approve
     return { error };
   } catch (e) {
     return { error: e };
+  }
+}
+
+// ─── TS-GRP-12: Group Activity Notifications ─────────────────────────────────
+//
+// Fire-and-forget notification helpers for group activity events. Each helper
+// queries the data it needs (group name, admin/member IDs) and sends
+// notifications via the notify_user RPC. All helpers are wrapped in try/catch
+// and never throw — a notification failure must never block the parent
+// operation.
+
+/**
+ * TS-GRP-12 — Fetch a group's name by ID. Returns null on error.
+ * @param {string} groupId
+ * @returns {Promise<string | null>}
+ */
+async function fetchGroupName(groupId) {
+  try {
+    const { data, error } = await supabase
+      .from('groups')
+      .select('name')
+      .eq('id', groupId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data.name;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * TS-GRP-12 — Fetch active admin user IDs for a group.
+ * @param {string} groupId
+ * @returns {Promise<string[]>}
+ */
+async function fetchGroupAdminIds(groupId) {
+  try {
+    const { data, error } = await supabase
+      .from('group_members')
+      .select('user_id')
+      .eq('group_id', groupId)
+      .eq('role', 'admin')
+      .eq('status', 'active');
+    if (error || !data) return [];
+    return data.map((m) => m.user_id).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * TS-GRP-12 — Fetch active member user IDs for a group, optionally excluding
+ * a user. Capped at `cap` recipients (default 50) for performance with large
+ * groups — notifying thousands of members synchronously would be too slow.
+ * @param {string} groupId
+ * @param {string} [excludeUserId] - user ID to exclude (e.g. the poster)
+ * @param {number} [cap=50] - max number of member IDs to return
+ * @returns {Promise<string[]>}
+ */
+async function fetchGroupMemberIds(groupId, excludeUserId, cap = 50) {
+  try {
+    const { data, error } = await supabase
+      .from('group_members')
+      .select('user_id')
+      .eq('group_id', groupId)
+      .eq('status', 'active')
+      .limit(cap);
+    if (error || !data) return [];
+    let ids = data.map((m) => m.user_id).filter(Boolean);
+    if (excludeUserId) {
+      ids = ids.filter((id) => id !== excludeUserId);
+    }
+    return ids;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * TS-GRP-12 — Notify all group admins that a user has requested to join.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} groupId
+ */
+async function notifyGroupAdminsJoinRequest(groupId) {
+  try {
+    const groupName = await fetchGroupName(groupId);
+    if (!groupName) return;
+
+    const adminIds = await fetchGroupAdminIds(groupId);
+    if (!adminIds.length) return;
+
+    await Promise.all(
+      adminIds.map((adminId) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: adminId,
+          p_type: 'group_join_request',
+          p_title: 'New Join Request',
+          p_message: `A new member has requested to join "${groupName}".`,
+          p_link: `/groups/${groupId}`,
+          p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+        })
+      )
+    );
+  } catch (e) {
+    logger.warn('notifyGroupAdminsJoinRequest: non-fatal failure', e?.message || e);
+  }
+}
+
+/**
+ * TS-GRP-12 — Notify a user that their join request was approved.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} userId
+ * @param {string} groupId
+ */
+async function notifyUserJoinApproved(userId, groupId) {
+  try {
+    const groupName = await fetchGroupName(groupId);
+    if (!groupName) return;
+
+    await supabase.rpc('notify_user', {
+      p_recipient_id: userId,
+      p_type: 'group_join_approved',
+      p_title: 'Join Request Approved',
+      p_message: `Your request to join "${groupName}" has been approved.`,
+      p_link: `/groups/${groupId}`,
+      p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+    });
+  } catch (e) {
+    logger.warn('notifyUserJoinApproved: non-fatal failure', e?.message || e);
+  }
+}
+
+/**
+ * TS-GRP-12 — Notify a user that their join request was rejected.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} userId
+ * @param {string} groupId
+ */
+async function notifyUserJoinRejected(userId, groupId) {
+  try {
+    const groupName = await fetchGroupName(groupId);
+    if (!groupName) return;
+
+    await supabase.rpc('notify_user', {
+      p_recipient_id: userId,
+      p_type: 'group_join_rejected',
+      p_title: 'Join Request Not Approved',
+      p_message: `Your request to join "${groupName}" was not approved.`,
+      p_link: `/groups/${groupId}`,
+      p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+    });
+  } catch (e) {
+    logger.warn('notifyUserJoinRejected: non-fatal failure', e?.message || e);
+  }
+}
+
+/**
+ * TS-GRP-12 — Notify group members (except the poster) about a new post.
+ * Capped at 50 recipients for performance with large groups.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} groupId
+ * @param {string} posterId - user ID of the poster (excluded from notifications)
+ */
+async function notifyGroupMembersNewPost(groupId, posterId) {
+  try {
+    const groupName = await fetchGroupName(groupId);
+    if (!groupName) return;
+
+    // Cap at 50 members to avoid performance issues with large groups
+    const memberIds = await fetchGroupMemberIds(groupId, posterId, 50);
+    if (!memberIds.length) return;
+
+    await Promise.all(
+      memberIds.map((memberId) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: memberId,
+          p_type: 'group',
+          p_title: 'New Group Post',
+          p_message: `New post in "${groupName}".`,
+          p_link: `/groups/${groupId}`,
+          p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+        })
+      )
+    );
+  } catch (e) {
+    logger.warn('notifyGroupMembersNewPost: non-fatal failure', e?.message || e);
+  }
+}
+
+/**
+ * TS-GRP-12 — Notify group members about a new announcement.
+ * Capped at 50 recipients for performance with large groups.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {string} groupId
+ */
+export async function notifyGroupMembersAnnouncement(groupId) {
+  try {
+    const groupName = await fetchGroupName(groupId);
+    if (!groupName) return;
+
+    // Cap at 50 members to avoid performance issues with large groups
+    const memberIds = await fetchGroupMemberIds(groupId, null, 50);
+    if (!memberIds.length) return;
+
+    await Promise.all(
+      memberIds.map((memberId) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: memberId,
+          p_type: 'group',
+          p_title: 'New Group Announcement',
+          p_message: `New announcement in "${groupName}".`,
+          p_link: `/groups/${groupId}`,
+          p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
+        })
+      )
+    );
+  } catch (e) {
+    logger.warn('notifyGroupMembersAnnouncement: non-fatal failure', e?.message || e);
   }
 }

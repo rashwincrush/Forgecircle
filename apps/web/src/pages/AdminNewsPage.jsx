@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
-import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import TiptapEditor from '../components/ui/TiptapEditor';
 import {

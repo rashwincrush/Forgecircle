@@ -15,6 +15,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
+import { useFeatureDependencies } from './useFeatureDependencies';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -22,6 +23,8 @@ export function useCanAccessFeature(featureKey, action = 'view') {
   const { user } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const { data: entitledFeatures } = useEntitledFeatures();
+  const { missingRequires, isLoading: depsLoading } =
+    useFeatureDependencies(featureKey);
 
   const [rpcResult, setRpcResult] = useState({
     data: null,
@@ -82,22 +85,35 @@ export function useCanAccessFeature(featureKey, action = 'view') {
   }, [featureKey, entitledFeatures, featureFlags]);
 
   // If RPC returned a definitive answer, use it. Otherwise fail-open to legacy.
+  // TS-SEC-08: After RPC returns true, also check `requires` dependencies.
+  // If any required dependency is not enabled, the feature is not ready.
   const isEnabled = useMemo(() => {
     if (rpcResult.isLoading || rpcResult.error) {
+      // During loading or on RPC error, still gate on deps if they're loaded
+      if (!depsLoading && missingRequires.length > 0) {
+        return false;
+      }
       return legacyEnabled;
     }
     if (typeof rpcResult.data === 'boolean') {
+      if (rpcResult.data === true && missingRequires.length > 0) {
+        return false;
+      }
       return rpcResult.data;
     }
+    if (!depsLoading && missingRequires.length > 0) {
+      return false;
+    }
     return legacyEnabled;
-  }, [rpcResult, legacyEnabled]);
+  }, [rpcResult, legacyEnabled, missingRequires, depsLoading]);
 
   return {
     isEnabled,
-    isLoading: rpcResult.isLoading,
+    isLoading: rpcResult.isLoading || depsLoading,
     error: rpcResult.error,
     rpcResult: rpcResult.data,
     legacyEnabled,
+    missingDependencies: missingRequires,
   };
 }
 

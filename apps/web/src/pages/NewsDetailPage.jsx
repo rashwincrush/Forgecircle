@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import DOMPurify from 'dompurify';
 import { useAuth } from '../contexts/AuthContext';
 import { Skeleton } from '../components/ui/skeleton';
-import ShimmerImage from '../components/ui/ShimmerImage';
+import ShimmerImage from '../components/common/ShimmerImage';
 import TiptapEditor from '../components/ui/TiptapEditor';
 import {
   ArrowLeft, Calendar, Eye, Share2, MessageCircle, Send, Trash2, Edit2,

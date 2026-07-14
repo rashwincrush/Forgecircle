@@ -103,9 +103,22 @@ export async function adminGetProfileApprovalAudit({ profileId, limit = 50, offs
  *   total_alumni, verified_alumni, active_mentorships, jobs_posted,
  *   events_published, verified_donation_total, donor_count,
  *   mentor_sessions_completed
+ *
+ * TS-OUT-11: When { startDate, endDate } are provided, calls the filtered
+ * RPC to scope counts to the given date range. When omitted, calls the
+ * original all-time RPC (backward compatible).
+ *
+ * @param {{ startDate?: string | null, endDate?: string | null }} [params]
  * @returns {Promise<{ data: object | null, error: object | null }>}
  */
-export async function fetchOutcomeLeadershipSummary() {
+export async function fetchOutcomeLeadershipSummary({ startDate, endDate } = {}) {
+	if (startDate && endDate) {
+		const { data, error } = await supabase.rpc(
+			'get_outcome_leadership_summary_filtered',
+			{ p_start_date: startDate, p_end_date: endDate },
+		);
+		return { data: data || null, error };
+	}
 	const { data, error } = await supabase.rpc('get_outcome_leadership_summary');
 	return { data: data || null, error };
 }

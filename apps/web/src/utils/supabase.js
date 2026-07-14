@@ -905,32 +905,44 @@ export const createConversation = createThread;
 // Legacy alias - now points to createThread
 export const createOrGetDmThread = createThread;
 
-// LEGACY messaging helpers below operate on the old 'messages' / 'conversations' tables.
-// Kept only for deprecated messaging UI; do not use for new DM features.
-export const fetchMessages = async (conversationId) => {
+// LEGACY messaging helpers below.
+// TS-MSG-06 FIX: These previously referenced the old 'messages' / 'conversations'
+// tables, but the messaging module's canonical tables are 'dm_messages' /
+// 'dm_threads' (see features/messaging/manifest.json backend_bindings).
+// Updated to query the correct schema tables so message history reads and
+// unread counts reflect actual DM data. Kept only for deprecated messaging UI;
+// do not use for new DM features — prefer api/dm.js helpers instead.
+export const fetchMessages = async (threadId) => {
   const { data, error } = await supabase
-    .from('messages')
-    .select('*')
-    .eq('conversation_id', conversationId)
+    .from('dm_messages')
+    .select('id, thread_id, sender_id, body, created_at, read_at, metadata')
+    .eq('thread_id', threadId)
+    .is('deleted_at', null)
     .order('created_at', { ascending: true });
 
   return { data, error };
 };
 
 export const sendMessage = async (messageData) => {
-  // Send the message
+  // Insert into the canonical dm_messages table (thread_id + body)
+  const payload = {
+    thread_id: messageData.thread_id || messageData.conversation_id,
+    sender_id: messageData.sender_id,
+    body: messageData.body || messageData.content,
+    ...(messageData.metadata && { metadata: messageData.metadata }),
+  };
   const { data, error } = await supabase
-    .from('messages')
-    .insert([messageData])
+    .from('dm_messages')
+    .insert([payload])
     .select()
     .single();
 
-  if (!error && messageData.conversation_id) {
-    // Update conversation's last_message_at timestamp
+  if (!error && payload.thread_id) {
+    // Update dm_threads' last_message_at timestamp
     await supabase
-      .from('conversations')
+      .from('dm_threads')
       .update({ last_message_at: new Date().toISOString() })
-      .eq('id', messageData.conversation_id);
+      .eq('id', payload.thread_id);
   }
 
   return { data, error };
@@ -938,21 +950,22 @@ export const sendMessage = async (messageData) => {
 
 export const markMessageAsRead = async (messageId) => {
   const { data, error } = await supabase
-    .from('messages')
+    .from('dm_messages')
     .update({ read_at: new Date().toISOString() })
     .eq('id', messageId)
     .select();
   return { data, error };
 };
 
-export const markConversationMessagesAsRead = async (conversationId, userId) => {
-  // Mark all messages in a conversation as read by the specified user
+export const markConversationMessagesAsRead = async (threadId, userId) => {
+  // Mark all messages in a DM thread as read by the specified user
   const { data, error } = await supabase
-    .from('messages')
+    .from('dm_messages')
     .update({ read_at: new Date().toISOString() })
-    .eq('conversation_id', conversationId)
+    .eq('thread_id', threadId)
     .neq('sender_id', userId) // Only mark messages sent by the other user
     .is('read_at', null) // Only mark unread messages
+    .is('deleted_at', null)
     .select();
 
   return { data, error };
@@ -960,10 +973,11 @@ export const markConversationMessagesAsRead = async (conversationId, userId) => 
 
 export const getUnreadMessageCount = async (userId) => {
   const { count, error } = await supabase
-    .from('messages')
+    .from('dm_messages')
     .select('*', { count: 'exact', head: true })
     .neq('sender_id', userId)
-    .is('read_at', null);
+    .is('read_at', null)
+    .is('deleted_at', null);
 
   return { count: count || 0, error };
 };

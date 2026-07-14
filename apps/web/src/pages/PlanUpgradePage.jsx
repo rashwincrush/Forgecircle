@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, ArrowRight, Loader2, ShieldCheck, Send, Ticket } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';

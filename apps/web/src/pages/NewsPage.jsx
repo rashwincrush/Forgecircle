@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Skeleton } from '../components/ui/skeleton';
 import {
   Newspaper,
@@ -20,7 +20,7 @@ import {
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 import { fetchPublishedNews, fetchNewsCategories } from '../api/news';
-import ShimmerImage from '../components/ui/ShimmerImage';
+import ShimmerImage from '../components/common/ShimmerImage';
 import {
   getCategoryStyle,
   estimateReadingTime,

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Badge } from '../../../../components/ui/badge';
 
 const statusConfig = {
   // Drive statuses
@@ -55,13 +54,24 @@ const statusConfig = {
   default: { variant: 'secondary', label: 'Unknown' },
 };
 
+const variantClasses = {
+  default: 'bg-slate-100 text-slate-700 border-slate-200',
+  secondary: 'bg-slate-100 text-slate-600 border-slate-200',
+  success: 'bg-green-100 text-green-700 border-green-200',
+  warning: 'bg-amber-100 text-amber-700 border-amber-200',
+  destructive: 'bg-red-100 text-red-700 border-red-200',
+};
+
 export default function StatusBadge({ status, className, fallback = '—' }) {
   const normalized = typeof status === 'string' ? status.toLowerCase() : 'default';
   const config = statusConfig[normalized] || { ...statusConfig.default, label: status || fallback };
+  const variantClass = variantClasses[config.variant] || variantClasses.default;
 
   return (
-    <Badge variant={config.variant} className={className}>
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${variantClass} ${className || ''}`}
+    >
       {config.label}
-    </Badge>
+    </span>
   );
 }

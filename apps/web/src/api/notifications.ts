@@ -72,6 +72,8 @@ export const CANONICAL_NOTIFICATION_TYPES = [
   // Content moderation
   'content_approved',
   'content_rejected',
+  // News
+  'news_published',
   // Profile / misc
   'resume',
   'alert',

@@ -3,6 +3,7 @@ import { getFeatureCatalog } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { mockFeatureCatalog } from './previewMockData';
 import FeatureFlagToggle from './FeatureFlagToggle';
+import PermissionMatrixViewer from './PermissionMatrixViewer';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
 import logger from '../../utils/logger';
@@ -14,6 +15,7 @@ import {
   ArrowPathIcon,
   PowerIcon,
   ListBulletIcon,
+  LockClosedIcon,
 } from '@heroicons/react/24/outline';
 
 // ─── Readiness badge colors ──────────────────────────────────────────────────
@@ -195,7 +197,7 @@ const FeatureCoverageConsole = ({ preview = false }) => {
   const [error, setError] = useState(null);
   const [filterModule, setFilterModule] = useState('all');
   const [filterReadiness, setFilterReadiness] = useState('all');
-  const [activeTab, setActiveTab] = useState('coverage'); // 'coverage' | 'flags'
+  const [activeTab, setActiveTab] = useState('coverage'); // 'coverage' | 'flags' | 'permissions'
 
   const fetchFeatures = useCallback(async () => {
     if (!isSuperAdmin) return;
@@ -309,12 +311,30 @@ const FeatureCoverageConsole = ({ preview = false }) => {
             <PowerIcon className="h-4 w-4 mr-1.5" />
             Flag Toggles
           </button>
+          {isSuperAdmin && (
+            <button
+              onClick={() => setActiveTab('permissions')}
+              className={`inline-flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === 'permissions'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <LockClosedIcon className="h-4 w-4 mr-1.5" />
+              Permission Matrix
+            </button>
+          )}
         </div>
       </div>
 
       {/* Flag Toggles tab */}
       {activeTab === 'flags' && (
         <FeatureFlagToggle preview={preview} />
+      )}
+
+      {/* Permission Matrix tab */}
+      {activeTab === 'permissions' && isSuperAdmin && (
+        <PermissionMatrixViewer />
       )}
 
       {/* Coverage Registry tab */}
@@ -441,8 +461,6 @@ const FeatureCoverageConsole = ({ preview = false }) => {
           </div>
         </div>
       )}
-      </>
-      )}
 
       {/* Footer note */}
       <div className="text-xs text-gray-400 text-center">
@@ -451,6 +469,8 @@ const FeatureCoverageConsole = ({ preview = false }) => {
         via
         <code className="mx-1">pnpm features:sync</code>.
       </div>
+        </div>
+      )}
     </div>
   );
 };

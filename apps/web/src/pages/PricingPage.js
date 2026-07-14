@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, Star, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
