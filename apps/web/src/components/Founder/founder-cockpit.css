@@ -85,7 +85,7 @@
 }
 
 .roleplay-banner-exit {
-  background: #ef4444;
+  background: var(--fc-error);
   color: var(--fc-text-on-primary);
   border: none;
   border-radius: 8px;
@@ -99,7 +99,7 @@
 }
 
 .roleplay-banner-exit:hover:not(:disabled) {
-  background: #dc2626;
+  background: var(--fc-error);
 }
 
 .roleplay-banner-exit:disabled {
@@ -161,12 +161,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #fef2f2;
+  background: var(--fc-error-soft);
   border: 1px solid #fecaca;
   border-radius: 8px;
   padding: 12px 16px;
   margin-bottom: 16px;
-  color: #dc2626;
+  color: var(--fc-error);
   font-size: 13px;
 }
 
@@ -179,7 +179,7 @@
 }
 
 .fc-gate svg {
-  color: #ef4444;
+  color: var(--fc-error);
   margin-bottom: 16px;
 }
 
@@ -287,7 +287,7 @@
 .fc-persona-active-badge {
   font-size: 9px;
   font-weight: 700;
-  background: #10b981;
+  background: var(--fc-success);
   color: var(--fc-text-on-primary);
   padding: 2px 6px;
   border-radius: 4px;
@@ -313,7 +313,7 @@
   margin-top: 12px;
   width: 100%;
   padding: 10px;
-  background: #ef4444;
+  background: var(--fc-error);
   color: var(--fc-text-on-primary);
   border: none;
   border-radius: 8px;
@@ -324,7 +324,7 @@
 }
 
 .fc-exit-roleplay-btn:hover:not(:disabled) {
-  background: #dc2626;
+  background: var(--fc-error);
 }
 
 .fc-exit-roleplay-btn:disabled {
@@ -352,7 +352,7 @@
   padding: 12px;
   border: 1px solid var(--fc-border);
   border-radius: 8px;
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
   cursor: pointer;
   text-align: left;
   transition: all 0.15s;
@@ -388,8 +388,8 @@
   padding: 1px 5px;
   font-size: 9px;
   font-weight: 700;
-  color: #6366f1;
-  background: #eef2ff;
+  color: var(--fc-blue);
+  background: var(--fc-blue-soft);
   border-radius: 3px;
   vertical-align: middle;
 }
@@ -440,7 +440,7 @@
   gap: 8px;
   padding: 6px 10px;
   border-left: 3px solid var(--fc-border-strong);
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
   border-radius: 4px;
   font-size: 11px;
 }
@@ -462,7 +462,7 @@
 }
 
 .fc-activity-message {
-  color: #374151;
+  color: var(--fc-text-body);
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -500,7 +500,7 @@
 }
 
 .fc-email-item-header:hover {
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
 }
 
 .fc-email-item-to {
@@ -525,15 +525,15 @@
   background: var(--fc-border);
   padding: 1px 6px;
   border-radius: 3px;
-  color: #4b5563;
+  color: var(--fc-text-muted);
 }
 
 .fc-email-item-status.fc-status-ok {
-  color: #10b981;
+  color: var(--fc-success);
 }
 
 .fc-email-item-status.fc-status-fail {
-  color: #ef4444;
+  color: var(--fc-error);
 }
 
 .fc-email-item-time {
@@ -547,7 +547,7 @@
   max-height: 300px;
   overflow-y: auto;
   font-size: 12px;
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
 }
 
 /* ─── Notification Channels ──────────────────────────────────────────── */
@@ -606,11 +606,11 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  background: #fff7ed;
+  background: var(--fc-lavender-bg);
   border: 1px solid #fed7aa;
   border-radius: 8px;
   font-size: 11px;
-  color: #9a3412;
+  color: var(--fc-error-text);
 }
 
 .fc-refresh-btn {
@@ -626,8 +626,8 @@
 }
 
 .fc-refresh-btn:hover:not(:disabled) {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--fc-surface-soft);
+  color: var(--fc-text-body);
 }
 
 .fc-clear-btn {
@@ -642,7 +642,7 @@
 }
 
 .fc-clear-btn:hover {
-  background: #f3f4f6;
+  background: var(--fc-surface-soft);
 }
 
 .fc-spin {
@@ -700,7 +700,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-tenant-card-header:hover {
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
 }
 
 .fc-tenant-card-info {
@@ -726,7 +726,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 .fc-tenant-inactive {
   font-size: 9px;
   font-weight: 700;
-  background: #ef4444;
+  background: var(--fc-error);
   color: var(--fc-text-on-primary);
   padding: 1px 6px;
   border-radius: 3px;
@@ -744,7 +744,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 
 .fc-tenant-slug {
   font-family: monospace;
-  background: #f3f4f6;
+  background: var(--fc-surface-soft);
   padding: 1px 6px;
   border-radius: 3px;
 }
@@ -768,14 +768,14 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-tenant-btn {
-  background: #f3f4f6;
+  background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
   border-radius: 8px;
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  color: #374151;
+  color: var(--fc-text-body);
   transition: all 0.15s;
   font-family: inherit;
 }
@@ -790,20 +790,20 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-tenant-btn-primary {
-  background: #3b82f6;
+  background: var(--fc-blue);
   color: var(--fc-text-on-primary);
-  border-color: #3b82f6;
+  border-color: var(--fc-blue);
 }
 
 .fc-tenant-btn-primary:hover:not(:disabled) {
-  background: #2563eb;
+  background: var(--fc-blue);
 }
 
 /* ─── Tenant Detail (expanded) ───────────────────────────────────────── */
 .fc-tenant-card-detail {
   border-top: 1px solid var(--fc-border);
   padding: 16px;
-  background: #f9fafb;
+  background: var(--fc-surface-soft);
 }
 
 .fc-tenant-section {
@@ -825,7 +825,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #4b5563;
+  color: var(--fc-text-muted);
 }
 
 .fc-tenant-members {
@@ -887,7 +887,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-tenant-entitlement-status {
-  color: #10b981;
+  color: var(--fc-success);
   font-size: 10px;
   font-weight: 600;
 }
@@ -990,7 +990,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   gap: 4px;
   font-size: 13px;
   font-weight: 500;
-  color: #374151;
+  color: var(--fc-text-body);
 }
 
 .fc-form-checkbox {
@@ -1000,7 +1000,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-required {
-  color: #ef4444;
+  color: var(--fc-error);
 }
 
 .fc-form-input {
@@ -1014,11 +1014,11 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 }
 
 .fc-form-input:focus {
-  border-color: #3b82f6;
+  border-color: var(--fc-blue);
 }
 
 .fc-form-input:disabled {
-  background: #f3f4f6;
+  background: var(--fc-surface-soft);
   color: var(--fc-text-muted);
 }
 
@@ -1042,7 +1042,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 
 .fc-user-found {
   padding: 12px;
-  background: #ecfdf5;
+  background: var(--fc-success-soft);
   border: 1px solid #a7f3d0;
   border-radius: 8px;
 }
