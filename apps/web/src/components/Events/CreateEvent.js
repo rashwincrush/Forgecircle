@@ -11,7 +11,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
-import TimePicker from '../../components/common/TimePicker';
 import { supabase, ensureValidSession } from '../../utils/supabase';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { getFriendlyErrorMessage } from '../../utils/errors';

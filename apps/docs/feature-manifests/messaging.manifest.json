@@ -1,0 +1,28 @@
+{
+  "feature_key": "messaging_enabled",
+  "module": "messaging",
+  "display_name": "Messaging",
+  "description": "Direct messages and group chat with realtime updates, attachments, and content moderation.",
+  "routes": [
+    "/messages"
+  ],
+  "roles_permissions": [
+    { "role": "alumni", "permission": "message:users" },
+    { "role": "student", "permission": "message:users" },
+    { "role": "employer", "permission": "message:users" },
+    { "role": "admin", "permission": "message:users" },
+    { "role": "super_admin", "permission": "message:users" },
+    { "role": "placement_officer", "permission": "message:users" }
+  ],
+  "dependencies": [
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "User lookup and profile discovery for starting conversations." },
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Message notifications improve engagement and response times." }
+  ],
+  "backend_bindings": {
+    "tables": ["dm_threads", "dm_messages", "dm_participants", "connections", "profiles"],
+    "rpcs": ["ensure_dm_thread_with", "send_dm_message", "dm_mark_thread_read", "dm_export_user_data", "are_users_connected"],
+    "rls_verified": true
+  },
+  "flags": ["messaging_enabled", "content_reports_enabled"],
+  "readiness_status": "ready"
+}

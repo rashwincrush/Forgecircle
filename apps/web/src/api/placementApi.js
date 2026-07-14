@@ -599,7 +599,7 @@ export async function respondToPlacementOffer(offerId, response, notes = null) {
       p_response: response,
       p_notes: notes,
     });
-  return { data, error };
+  return logAndReturn({ data, error }, 'respondToPlacementOffer');
 }
 
 export async function withdrawPlacementOffer(offerId) {
@@ -830,7 +830,8 @@ export async function notifyInterviewRescheduled(applicantId, driveTitle, newTim
 
 /**
  * P2 fix: Notify eligible students when a placement drive is published (status -> 'open').
- * Fetches eligible students via RPC, then inserts a notification for each.
+ * Fetches eligible students via RPC, then notifies each via notify_user RPC
+ * (SECURITY DEFINER, bypasses RLS — direct inserts are blocked when recipient_id ≠ auth.uid()).
  * Fire-and-forget — must not crash the parent workflow.
  * @param {{ driveId: string, driveTitle: string }} params
  * @returns {Promise<{ error: any | null, notified: number }>}
@@ -845,18 +846,30 @@ export async function notifyStudentsDrivePublished({ driveId, driveTitle }) {
       return { error: eligErr || null, notified: 0 };
     }
 
-    const inserts = eligibleStudents.map((s) => ({
-      recipient_id: s.applicant_id || s.user_id || s.id,
-      type: 'placement_drive_published',
-      title: 'New Placement Drive Open',
-      message: `Placement drive "${driveTitle}" is now open for applications. Check your placement dashboard for details.`,
-      metadata: { drive_id: driveId, drive_title: driveTitle, entity_type: 'placement_drive' },
-    })).filter((n) => n.recipient_id);
+    const recipientIds = eligibleStudents
+      .map((s) => s.profile_id)
+      .filter(Boolean);
 
-    if (inserts.length === 0) return { error: null, notified: 0 };
+    if (recipientIds.length === 0) return { error: null, notified: 0 };
 
-    const { error } = await supabase.from('notifications').insert(inserts);
-    return { error, notified: inserts.length };
+    const title = 'New Placement Drive Open';
+    const message = `Placement drive "${driveTitle}" is now open for applications. Check your placement dashboard for details.`;
+    const metadata = { drive_id: driveId, drive_title: driveTitle, entity_type: 'placement_drive' };
+
+    // Use notify_user RPC for each student (SECURITY DEFINER bypasses RLS)
+    const results = await Promise.all(
+      recipientIds.map((rid) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: rid,
+          p_type: 'placement_drive_published',
+          p_title: title,
+          p_message: message,
+          p_metadata: metadata,
+        })
+      )
+    );
+    const firstError = results.find((r) => r.error)?.error || null;
+    return { error: firstError, notified: recipientIds.length };
   } catch (e) {
     return { error: e, notified: 0 };
   }
@@ -1006,7 +1019,7 @@ export async function submitEligibilityAppeal(driveId, jobId, reason) {
       p_extra_metadata: { drive_id: driveId, job_id: jobId, reason, entity_type: 'appeal' },
       p_include_placement_officer: true,
     });
-  return { data, error };
+  return logAndReturn({ data, error }, 'submitEligibilityAppeal');
 }
 
 // E2: Set co-owner on a job (for employer co-ownership)

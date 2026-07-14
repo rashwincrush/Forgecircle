@@ -1,21 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Chip,
-  Button,
-  IconButton,
-  Tooltip
-} from '@mui/material';
-import {
-  CalendarToday as CalendarIcon,
-  LocationOn as LocationIcon,
-  People as PeopleIcon,
-  Edit as EditIcon
-} from '@mui/icons-material';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { parseISO, format } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
@@ -142,36 +126,27 @@ const EventCard = ({
     onNavigateToDetail(event.id);
   };
 
+  const statusChipClasses = {
+    success: 'bg-green-100 text-green-800',
+    info: 'bg-ocean-100 text-ocean-800',
+    default: 'bg-slate-200 text-slate-700',
+    primary: 'bg-ocean-600 text-white',
+  };
+
+  const approvalChipClasses = {
+    success: 'bg-green-100 text-green-800',
+    warning: 'bg-amber-500 text-white',
+    error: 'bg-red-100 text-red-800',
+  };
+
   return (
-    <Card
-      component="article"
+    <article
       aria-label={`Event: ${event.title}`}
-      elevation={1}
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        borderRadius: 2,
-        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-        cursor: 'pointer',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: 4,
-        },
-      }}
       onClick={handleCardClick}
+      className="rounded-lg border border-slate-200 bg-white flex flex-col overflow-hidden h-full cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg"
     >
       {/* Image cover with 16:9 aspect ratio and overlayed status chips */}
-      <Box
-        sx={{
-          position: 'relative',
-          width: '100%',
-          aspectRatio: '16 / 9',
-          overflow: 'hidden',
-          borderRadius: '8px 8px 0 0',
-        }}
-      >
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', borderRadius: '8px 8px 0 0' }}>
         <ImageWithFallback
           src={event.featured_image_url}
           alt={event.title}
@@ -182,167 +157,124 @@ const EventCard = ({
         />
 
         {/* Bottom gradient overlay with status / format / approval */}
-        <Box
-          sx={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: { xs: '40%', md: '35%' },
+        <div
+          className="absolute left-0 right-0 bottom-0 flex items-end px-3 pb-3"
+          style={{
+            height: '40%',
             background: 'linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0))',
-            display: 'flex',
-            alignItems: 'flex-end',
-            px: 1.5,
-            pb: 1.25,
           }}
         >
-          <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Chip
-              label={statusLabel}
-              color={statusColor}
-              size="small"
-              sx={{ fontWeight: 500, fontSize: '0.75rem' }}
-            />
-            <Chip
-              label={formatLabel}
-              variant="outlined"
-              size="small"
-              sx={{
-                fontWeight: 400,
-                fontSize: '0.75rem',
-                borderColor: 'rgba(255,255,255,0.7)',
-                color: 'rgba(255,255,255,0.85)'
-              }}
-            />
+          <div className="flex gap-1.5 flex-wrap items-center">
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusChipClasses[statusColor]}`}
+            >
+              {statusLabel}
+            </span>
+            <span
+              className="rounded-full px-2 py-0.5 text-xs font-normal border border-white/70 text-white/85"
+            >
+              {formatLabel}
+            </span>
             {isAdmin && approvalProps && (
-              <Chip
-                label={approvalProps.label}
-                color={approvalProps.color}
-                size="small"
-                sx={{
-                  fontWeight: 500,
-                  fontSize: '0.75rem',
-                  bgcolor: approvalProps.label === 'Draft' ? 'warning.dark' : undefined,
-                  color: approvalProps.label === 'Draft' ? 'white' : undefined,
-                }}
-              />
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${approvalChipClasses[approvalProps.color]}`}
+              >
+                {approvalProps.label}
+              </span>
             )}
-          </Box>
-        </Box>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      <CardContent
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          px: { xs: 2, md: 2.5 },
-          pt: { xs: 1.75, md: 2 },
-          pb: { xs: 2, md: 2.5 },
-          gap: 1.25,
-        }}
-      >
+      <div className="p-4 flex flex-col flex-grow gap-1.25">
         {/* Header Row: Title */}
-        <Box>
-          <Typography
-            variant="h6"
-            component="h3"
+        <div>
+          <h3
             title={event.title}
-            sx={{
-              fontWeight: 600,
+            className="font-semibold text-slate-900 leading-snug overflow-hidden"
+            style={{
               fontSize: '1.15rem',
-              lineHeight: 1.3,
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
               textOverflow: 'ellipsis',
             }}
           >
             {event.title}
-          </Typography>
-        </Box>
+          </h3>
+        </div>
 
         {/* Meta Row: Date & Time */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
-          <CalendarIcon sx={{ fontSize: '1rem' }} />
-          <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500 }}>
+        <div className="flex items-center gap-1.5 text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+          </svg>
+          <p className="text-sm font-medium">
             {dateStr} • {dayStr} • {timeStr} IST
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {/* Meta Row: Location */}
-        <Tooltip title={locationFull} arrow placement="top">
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
-            <LocationIcon sx={{ fontSize: '1rem' }} />
-            <Typography
-              variant="body2"
-              sx={{
-                fontSize: '0.875rem',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {locationShort}
-            </Typography>
-          </Box>
-        </Tooltip>
+        <div title={locationFull} className="flex items-center gap-1.5 text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+          </svg>
+          <p className="text-sm overflow-hidden text-ellipsis whitespace-nowrap">
+            {locationShort}
+          </p>
+        </div>
 
         {/* Spacer */}
-        <Box sx={{ flexGrow: 1 }} />
+        <div className="flex-grow" />
 
         {/* Footer Row: Attendees + CTA */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.disabled' }}>
-            <PeopleIcon sx={{ fontSize: '0.875rem' }} />
-            <Typography variant="caption" sx={{ fontSize: '0.75rem' }}>
+        <div className="flex justify-between items-center mt-1">
+          <div className="flex items-center gap-0.5 text-slate-400">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.243m15.482 0a9.376 9.376 0 0 0-2.625.372 9.337 9.337 0 0 1-4.121-.952 4.125 4.125 0 0 1 7.533-2.243M4.5 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM15 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0Z" />
+            </svg>
+            <p className="text-xs">
               {attendeesCount || 0} attending
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            </p>
+          </div>
+          <div className="flex gap-2 items-center">
             {/* Show "Give Feedback" button for past events the user attended */}
             {statusLabel.toLowerCase() === 'past' && event.user_rsvp_status && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="secondary"
+              <button
                 aria-label={`Give feedback for ${event.title}`}
-                sx={{ textTransform: 'none', fontWeight: 500, minHeight: 32 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   navigate(`/events/${event.id}/feedback`);
                 }}
+                className="rounded-lg border border-slate-300 text-slate-700 font-medium px-3 py-1.5 text-sm hover:bg-slate-50"
               >
                 Feedback
-              </Button>
+              </button>
             )}
             {isAdmin && (
-              <Tooltip title={`Edit event: ${event.title}`} arrow>
-                <IconButton
-                  size="small"
-                  aria-label={`Edit event ${event.title}`}
-                  sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'action.hover' } }}
-                  onClick={handleEditClick}
-                >
-                  <EditIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
+              <button
+                title={`Edit event: ${event.title}`}
+                aria-label={`Edit event ${event.title}`}
+                onClick={handleEditClick}
+                className="rounded-full p-1.5 text-slate-500 hover:text-ocean-600 hover:bg-slate-100"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                </svg>
+              </button>
             )}
-            <Button
-              size="small"
-              variant="contained"
-              color="primary"
+            <button
               aria-label={`View details for ${event.title}`}
-              sx={{ textTransform: 'none', fontWeight: 500, px: 2, minHeight: 32 }}
               onClick={handleViewDetailsClick}
+              className="rounded-lg bg-ocean-600 text-white font-medium px-3 py-1.5 text-sm hover:bg-ocean-700"
             >
               View details
-            </Button>
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
   );
 };
 

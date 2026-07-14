@@ -242,6 +242,7 @@ export async function updateNewsArticle(id, { title, excerpt, content, categoryI
 }
 
 export async function updateNewsImage(id, imageFile, userId, oldImagePath) {
+  await requireAdmin();
   const uploadResult = await uploadNewsImage(imageFile, id, userId);
   const { error } = await supabase.from(NEWS_TABLE)
     .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
@@ -316,6 +317,7 @@ export async function fetchGroupAnnouncements(groupId) {
 }
 
 export async function createGroupAnnouncement({ title, excerpt, content, groupId, categoryId, status, imageFile, userId }) {
+  await requireAdmin();
   const slug = buildSlug(title);
   const insert = sanitizeNewsInput({
     title: title.trim(),
@@ -342,6 +344,7 @@ export async function createGroupAnnouncement({ title, excerpt, content, groupId
 }
 
 export async function updateGroupAnnouncement(id, { title, excerpt, content, featured, status, categoryId }) {
+  await requireAdmin();
   const updates = sanitizeNewsInput({
     title: title?.trim(),
     excerpt: excerpt?.trim() || null,
@@ -508,7 +511,40 @@ export async function deleteNewsComment(id) {
 
 // ─── Analytics ───────────────────────────────────────────────────────────────
 
+/**
+ * Log news analytics access to the admin_analytics_audit_log table.
+ * Called before/after each analytics RPC so that news analytics views are
+ * auditable. Failures are swallowed so they never break the analytics call.
+ * @param {string} rpcName - the RPC function name being accessed
+ * @param {object} [extra] - optional extra metadata to include
+ */
+export async function logNewsAnalyticsAccess(rpcName, extra = {}) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from('admin_analytics_audit_log').insert({
+      admin_id: user.id,
+      function_name: rpcName,
+      parameters: {
+        action: 'news_analytics_view',
+        rpc: rpcName,
+        timestamp: new Date().toISOString(),
+        ...extra,
+      },
+    });
+    if (error && !/permission|rls|denied/i.test(error.message)) {
+      // eslint-disable-next-line no-console
+      console.warn('logNewsAnalyticsAccess: non-fatal insert error', error.message);
+    }
+  } catch (e) {
+    // Audit logging must never break the analytics call itself
+    // eslint-disable-next-line no-console
+    console.warn('logNewsAnalyticsAccess: failed', e?.message || e);
+  }
+}
+
 export async function fetchNewsViewsOverTime(days = 30) {
+  await logNewsAnalyticsAccess('get_news_views_over_time', { p_days: days });
   const { data, error } = await supabase.rpc('get_news_views_over_time', { p_days: days });
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
@@ -516,6 +552,7 @@ export async function fetchNewsViewsOverTime(days = 30) {
 }
 
 export async function fetchPopularNews(limit = 10, days = 30) {
+  await logNewsAnalyticsAccess('get_popular_news', { p_limit: limit, p_days: days });
   const { data, error } = await supabase.rpc('get_popular_news', { p_limit: limit, p_days: days });
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
@@ -523,6 +560,7 @@ export async function fetchPopularNews(limit = 10, days = 30) {
 }
 
 export async function fetchNewsCategoryStats() {
+  await logNewsAnalyticsAccess('get_news_category_stats');
   const { data, error } = await supabase.rpc('get_news_category_stats');
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
@@ -530,6 +568,7 @@ export async function fetchNewsCategoryStats() {
 }
 
 export async function fetchNewsAdminStats() {
+  await logNewsAnalyticsAccess('get_news_admin_stats');
   const { data, error } = await supabase.rpc('get_news_admin_stats');
   if (error && /function.*does not exist|procedure.*does not exist/i.test(error.message)) {
     return [];
@@ -539,6 +578,7 @@ export async function fetchNewsAdminStats() {
 }
 
 export async function exportNewsAnalytics({ format = 'json', days = 30 } = {}) {
+  await logNewsAnalyticsAccess('export_news_analytics', { p_format: format, p_days: days });
   const { data, error } = await supabase.rpc('export_news_analytics', {
     p_format: format,
     p_days: days,

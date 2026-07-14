@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getFeatureCatalog } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { mockFeatureCatalog } from './previewMockData';
+import FeatureFlagToggle from './FeatureFlagToggle';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
 import logger from '../../utils/logger';
@@ -11,6 +12,8 @@ import {
   ExclamationTriangleIcon,
   CircleStackIcon,
   ArrowPathIcon,
+  PowerIcon,
+  ListBulletIcon,
 } from '@heroicons/react/24/outline';
 
 // ─── Readiness badge colors ──────────────────────────────────────────────────
@@ -192,6 +195,7 @@ const FeatureCoverageConsole = ({ preview = false }) => {
   const [error, setError] = useState(null);
   const [filterModule, setFilterModule] = useState('all');
   const [filterReadiness, setFilterReadiness] = useState('all');
+  const [activeTab, setActiveTab] = useState('coverage'); // 'coverage' | 'flags'
 
   const fetchFeatures = useCallback(async () => {
     if (!isSuperAdmin) return;
@@ -267,7 +271,7 @@ const FeatureCoverageConsole = ({ preview = false }) => {
             <div>
               <h2 className="text-3xl font-bold text-gray-800">Feature Coverage Console</h2>
               <p className="text-md text-gray-600 mt-1">
-                Registry of all product features, synced from manifest files. Read-only.
+                Registry of all product features and feature flag controls.
               </p>
             </div>
           </div>
@@ -280,7 +284,42 @@ const FeatureCoverageConsole = ({ preview = false }) => {
             Refresh
           </button>
         </div>
+
+        {/* Tab switcher */}
+        <div className="flex gap-2 mt-4 border-b border-gray-200">
+          <button
+            onClick={() => setActiveTab('coverage')}
+            className={`inline-flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'coverage'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <ListBulletIcon className="h-4 w-4 mr-1.5" />
+            Coverage Registry
+          </button>
+          <button
+            onClick={() => setActiveTab('flags')}
+            className={`inline-flex items-center px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'flags'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <PowerIcon className="h-4 w-4 mr-1.5" />
+            Flag Toggles
+          </button>
+        </div>
       </div>
+
+      {/* Flag Toggles tab */}
+      {activeTab === 'flags' && (
+        <FeatureFlagToggle preview={preview} />
+      )}
+
+      {/* Coverage Registry tab */}
+      {activeTab === 'coverage' && (
+        <div className="space-y-6">
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -402,10 +441,12 @@ const FeatureCoverageConsole = ({ preview = false }) => {
           </div>
         </div>
       )}
+      </>
+      )}
 
       {/* Footer note */}
       <div className="text-xs text-gray-400 text-center">
-        Feature Coverage Console — Phase 1 (read-only). Features are synced from
+        Feature Coverage Console — Phase 1. Features are synced from
         <code className="mx-1">src/features/*/manifest.json</code>
         via
         <code className="mx-1">pnpm features:sync</code>.

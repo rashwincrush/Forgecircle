@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils/supabase';
 import { upsertMyProfileFillOnly } from '../services/profile';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
-import { isRole } from '../constants/roles';
+import { isRole } from '../utils/roles';
 import { isAdminLike, isPlacementStaff } from '../utils/roles';
 import logger from '../utils/logger';
 import { initPushNotifications, unregisterPushNotifications } from '../utils/pushNotificationManager';

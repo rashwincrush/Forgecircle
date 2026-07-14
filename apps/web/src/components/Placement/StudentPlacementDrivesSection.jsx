@@ -224,11 +224,11 @@ export default function StudentPlacementDrivesSection() {
                     </div>
                     <button
                       onClick={() => handleApply(drive.id, job.id)}
-                      disabled={applied[job.id] || isNotEligible}
+                      disabled={applied[job.id] || isNotEligible || isTimedOut || isError || isUnknown || isLoading || drive.status !== 'open'}
                       data-testid={`apply-drive-job-${job.id}`}
                       className="px-3 py-1 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 w-full sm:w-auto"
                     >
-                      {applied[job.id] ? 'Applied' : 'Apply'}
+                      {applied[job.id] ? 'Applied' : isLoading ? 'Checking...' : drive.status !== 'open' ? 'Closed' : 'Apply'}
                     </button>
                   </div>
                 ))}

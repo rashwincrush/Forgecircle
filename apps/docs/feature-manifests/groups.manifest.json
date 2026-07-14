@@ -1,0 +1,38 @@
+{
+  "feature_key": "groups_enabled",
+  "module": "groups",
+  "display_name": "Groups",
+  "description": "Group creation, membership, posts, comments, polls, documents, reactions, and moderation.",
+  "routes": [
+    "/groups",
+    "/groups/:id/manage",
+    "/admin/groups"
+  ],
+  "sidebar": {
+    "group_id": "communities",
+    "label": "Groups",
+    "icon": "UserGroupIcon",
+    "flag_key": "groups_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:groups" },
+    { "role": "student", "permission": "access:groups" },
+    { "role": "employer", "permission": "access:groups" },
+    { "role": "admin", "permission": "access:groups" },
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:groups" },
+    { "role": "super_admin", "permission": "access:all" },
+    { "role": "placement_officer", "permission": "access:groups" }
+  ],
+  "dependencies": [
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Group activity notifications for posts, comments, and membership." },
+    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Group campaign integration via group_campaigns table." }
+  ],
+  "backend_bindings": {
+    "tables": ["groups", "group_members", "group_posts", "group_comments", "group_post_reactions", "group_post_reports", "group_invitations", "group_audit_log", "group_polls", "group_poll_options", "group_poll_votes", "group_resources", "group_documents", "group_campaigns"],
+    "rpcs": ["create_group_and_add_admin", "list_groups_for_current_user", "join_group", "leave_group", "invite_member_by_email", "approve_group_member", "reject_group_member", "set_member_role", "remove_member", "approve_group", "reject_group", "archive_group", "delete_group_secure"],
+    "rls_verified": true
+  },
+  "flags": ["groups_enabled"],
+  "readiness_status": "ready"
+}

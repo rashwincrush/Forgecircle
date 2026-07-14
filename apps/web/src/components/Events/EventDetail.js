@@ -24,6 +24,7 @@ import {
 } from '../../hooks/usePayments';
 import { useFeatureFlagChecker } from '../../hooks/useFeatureFlag';
 import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
+import EventGroupsLinker from './EventGroupsLinker';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { captureException } from '../../utils/sentry';
 import { trapFocus } from '../../utils/a11y';
@@ -1560,6 +1561,11 @@ const EventDetail = () => {
                       </Link>
                     )}
                   </div>
+                </div>
+
+                {/* TS-EVT-08: Event Groups Linker */}
+                <div className="mt-6">
+                  <EventGroupsLinker eventId={id} />
                 </div>
               </div>
             )}

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
-import { isAdminLike, getRoleHomePath } from '../../lib/roles';
+import { isAdminLike, getRoleHomePath } from '../../utils/roles';
 import { BASE_PERMISSIONS } from '../../contexts/AuthContext';
 
 // Backward compatible props: supports requiredPermission, isSuperAdminOnly

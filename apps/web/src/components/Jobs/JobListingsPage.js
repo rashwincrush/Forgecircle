@@ -18,7 +18,6 @@ import {
   XMarkIcon,
   AcademicCapIcon,
 } from '@heroicons/react/24/outline';
-import { CircularProgress } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, getOpportunitySource, getOpportunitySourceBadge, computeJobApplyState } from '../../utils/jobs';
@@ -1554,7 +1553,7 @@ const JobListingsPage = () => {
   }, []);
 
   if (authLoading) {
-    return (<div className="flex justify-center items-center h-screen"><CircularProgress /></div>);
+    return (<div className="flex justify-center items-center h-screen"><div className="h-10 w-10 rounded-full border-4 border-ocean-200 border-t-ocean-600 animate-spin" /></div>);
   }
 
   // UX: only show the skeleton grid when we truly have no jobs yet.

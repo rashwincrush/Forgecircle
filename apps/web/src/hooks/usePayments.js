@@ -15,12 +15,12 @@ import {
 } from '../api/payments';
 
 /**
- * Dev bypass mock feature flags.
- * When window.ALUMNI_AUTH.devBypass is true (Vite dev mode), these flags
- * are returned instead of querying Supabase so the sidebar and all
- * feature-gated UI renders for local development and visual auditing.
+ * Dev bypass: when window.ALUMNI_AUTH.devBypass is true (Vite dev mode only),
+ * return all flags enabled so sidebar + feature-gated UI renders without Supabase.
+ * This is a runtime check — it requires explicit dev bypass activation and
+ * never triggers in production builds.
  */
-const DEV_MOCK_FEATURE_FLAGS = {
+const DEV_BYPASS_FLAGS = {
   directory_enabled: true,
   jobs_enabled: true,
   placements_enabled: true,
@@ -144,7 +144,7 @@ export function useFeatureFlags() {
     queryFn: async () => {
       // Dev bypass: return all flags enabled so sidebar + feature-gated UI renders
       if (typeof window !== 'undefined' && window.ALUMNI_AUTH?.devBypass) {
-        return DEV_MOCK_FEATURE_FLAGS;
+        return DEV_BYPASS_FLAGS;
       }
       const { data, error } = await supabase.rpc('get_feature_flags');
       // Silently return empty flags on auth errors so the gate can fail-closed
@@ -192,7 +192,7 @@ export function useEntitledFeatures() {
     queryFn: async () => {
       // Dev bypass: return all features enabled so sidebar + feature-gated UI renders
       if (typeof window !== 'undefined' && window.ALUMNI_AUTH?.devBypass) {
-        return DEV_MOCK_FEATURE_FLAGS;
+        return DEV_BYPASS_FLAGS;
       }
       const { data, error } = await supabase.rpc('get_entitled_features');
       if (error) {

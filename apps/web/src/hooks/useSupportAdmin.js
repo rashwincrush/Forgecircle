@@ -10,11 +10,6 @@ import {
   adminAssignSupportTicket,
   adminAddSupportTicketMessage,
 } from '../api/support';
-// Mock data is dev-only — static import is safe (tree-shaken in prod by Vite),
-// but usage is gated behind NODE_ENV so mock data never leaks to production
-import { getMockSupportTickets, getMockSupportTicketDetail } from '../api/supportMockData';
-
-const isDev = process.env.NODE_ENV === 'development';
 
 const ADMIN_QUEUE_KEY = 'adminSupportQueue';
 const ADMIN_DETAIL_KEY = 'adminSupportTicketDetail';
@@ -37,11 +32,6 @@ export function useAdminSupportTickets({
   return useQuery({
     queryKey: [ADMIN_QUEUE_KEY, { status, module, severity, assigned_to, search, limit, offset }],
     queryFn: async () => {
-      // Dev-only mock data for local demo/development
-      if (isDev && getMockSupportTickets) {
-        return getMockSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
-      }
-      // Production: call the real API — no mock fallback
       return await adminListSupportTickets({ status, module, severity, assigned_to, search, limit, offset });
     },
     staleTime: 1000 * 60, // 1 minute
@@ -57,11 +47,6 @@ export function useAdminSupportTicketDetail(ticketId) {
   return useQuery({
     queryKey: [ADMIN_DETAIL_KEY, ticketId],
     queryFn: async () => {
-      // Dev-only mock data for local demo/development
-      if (isDev && getMockSupportTicketDetail) {
-        return getMockSupportTicketDetail(ticketId);
-      }
-      // Production: call the real API — no mock fallback
       return await getSupportTicketDetail(ticketId);
     },
     enabled: !!ticketId,

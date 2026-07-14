@@ -8,6 +8,27 @@ import { withRetry } from '../utils/withRetry';
 const WARN_RETRY_OPTS = { maxRetries: 2, delayMs: 800, timeoutMs: 15000 };
 
 /**
+ * Client-side role guard for admin-only warning/block operations.
+ * RLS remains the source of truth, but this prevents non-admins from
+ * accidentally calling admin-only operations and gives a clear error.
+ */
+async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = prof?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
+    const err = new Error('Admin access required for this operation.');
+    err.code = 'ADMIN_REQUIRED';
+    throw err;
+  }
+}
+
+/**
  * Admin/Group Admin: Issue a 7-day warning to a user.
  * This suspends their messaging and group posting access for 7 days.
  *
@@ -19,6 +40,7 @@ const WARN_RETRY_OPTS = { maxRetries: 2, delayMs: 800, timeoutMs: 15000 };
  * @returns {Promise<Object>} { success, warning_id, warned_until, warning_count, escalated }
  */
 export async function adminWarnUser({ targetUserId, reason, reportId = null, groupId = null }) {
+  await requireAdmin();
   if (!targetUserId) throw new Error('targetUserId required');
   if (!reason || !reason.trim()) throw new Error('reason required');
   if (reason.length > 500) throw new Error('Reason must be 500 characters or fewer');
@@ -50,6 +72,7 @@ export async function adminWarnUser({ targetUserId, reason, reportId = null, gro
  * @returns {Promise<Object>} block result
  */
 export async function adminBlockUser({ targetUserId, reason, reportId = null }) {
+  await requireAdmin();
   if (!targetUserId) throw new Error('targetUserId required');
   if (!reason || !reason.trim()) throw new Error('reason required');
 

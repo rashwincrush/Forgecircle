@@ -18,7 +18,6 @@ import { useFeatureFlags, useEntitledFeatures } from './hooks/usePayments';
 import { getRoleHomePath } from './utils/roles';
 import RoleplayBanner from './components/Founder/RoleplayBanner';
 import { NotificationProvider } from './components/common/NotificationCenter';
-import ThemePickerWidget from './components/common/ThemePickerWidget';
 import { ThemeProvider } from './hooks/useTheme';
 import SupportWidget from './components/support/SupportWidget';
 import V3DashboardShell from './components/Layout/V3DashboardShell';
@@ -93,6 +92,7 @@ const PostJob = lazy(() => import('./components/Jobs/PostJob'));
 const PostJobSelection = lazy(() => import('./components/Jobs/PostJobSelection'));
 const PostJobWithLink = lazy(() => import('./components/Jobs/PostJobWithLink'));
 const JobAlerts = lazy(() => import('./components/Jobs/JobAlerts'));
+const SavedJobsPage = lazy(() => import('./components/Jobs/SavedJobsPage'));
 const Messages = lazy(() => import('./components/Messages/Messages'));
 // REMOVED: JobApplication - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 // REMOVED: ApplicationTracking - was routed as employer-only but component redirected employers away; consolidated to /jobs/applicants (CandidatePipeline)
@@ -374,7 +374,7 @@ function AppContent() {
             <Route path="/onboarding" element={<ProtectedRoute skipOnboardingCheck><OnboardingWizard /></ProtectedRoute>} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/privacy-center" element={<PrivacyCenter />} />
+            <Route path="/privacy-center" element={<ProtectedRoute requiredPermission="access:profile_settings"><PrivacyCenter /></ProtectedRoute>} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/contact" element={<ContactUs />} />
             {/* Employer billing placeholder */}
@@ -428,6 +428,7 @@ function AppContent() {
               <>
                 <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/saved" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><SavedJobsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
@@ -770,7 +771,6 @@ function App() {
                       className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)] flex items-end gap-2"
                       aria-label="Floating actions"
                     >
-                      <ThemePickerWidget />
                       <SupportWidgetGate />
                     </div>
                     <CookieConsentBanner />

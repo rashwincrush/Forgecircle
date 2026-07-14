@@ -178,6 +178,8 @@ export async function submitAlumniGivingContribution({
 
 /**
  * P2 fix: Notify admins that a new contribution needs verification.
+ * Uses notify_user RPC (SECURITY DEFINER) to bypass RLS — direct inserts
+ * are blocked by notifications_insert_via_function policy when recipient_id ≠ auth.uid().
  * Fire-and-forget — must not crash the parent workflow.
  * @param {{ givingItemId: string, itemTitle: string, amount: number, contributorName?: string }} params
  * @returns {Promise<{ error: any | null }>}
@@ -189,17 +191,24 @@ export async function notifyAdminsAlumniGivingContribution({ givingItemId, itemT
 
     const formattedAmount = Number(amount).toLocaleString('en-IN');
     const displayName = contributorName || 'A contributor';
+    const title = 'Alumni Giving Contribution Submitted';
+    const message = `${displayName} submitted a contribution of ₹${formattedAmount} to "${itemTitle}". Verification required.`;
+    const metadata = { giving_item_id: givingItemId, item_title: itemTitle, amount, entity_type: 'alumni_giving' };
 
-    const inserts = adminIds.map((adminId) => ({
-      recipient_id: adminId,
-      type: 'alumni_giving_contribution',
-      title: 'Alumni Giving Contribution Submitted',
-      message: `${displayName} submitted a contribution of ₹${formattedAmount} to "${itemTitle}". Verification required.`,
-      metadata: { giving_item_id: givingItemId, item_title: itemTitle, amount, entity_type: 'alumni_giving' },
-    }));
-
-    const { error } = await supabase.from('notifications').insert(inserts);
-    return { error };
+    // Use notify_user RPC for each admin (SECURITY DEFINER bypasses RLS)
+    const results = await Promise.all(
+      adminIds.map((adminId) =>
+        supabase.rpc('notify_user', {
+          p_recipient_id: adminId,
+          p_type: 'alumni_giving_contribution',
+          p_title: title,
+          p_message: message,
+          p_metadata: metadata,
+        })
+      )
+    );
+    const firstError = results.find((r) => r.error)?.error || null;
+    return { error: firstError };
   } catch (e) {
     return { error: e };
   }

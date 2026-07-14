@@ -5,6 +5,27 @@ import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
 /**
+ * Client-side role guard for admin-only email template operations.
+ * RLS remains the source of truth, but this prevents non-admins from
+ * accidentally calling admin-only operations and gives a clear error.
+ */
+async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = prof?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
+    const err = new Error('Admin access required for this operation.');
+    err.code = 'ADMIN_REQUIRED';
+    throw err;
+  }
+}
+
+/**
  * Fetch all email templates with optional category filter.
  */
 export async function getEmailTemplates({ category, status } = {}) {
@@ -35,6 +56,7 @@ export async function getEmailTemplateById(id) {
  * Create a new email template.
  */
 export async function createEmailTemplate(payload) {
+  await requireAdmin();
   const { data, error } = await supabase.from('email_templates').insert(payload).select().single();
   if (error) {
     logger.error('createEmailTemplate error:', error);
@@ -47,6 +69,7 @@ export async function createEmailTemplate(payload) {
  * Update an existing email template.
  */
 export async function updateEmailTemplate(id, payload) {
+  await requireAdmin();
   const { data, error } = await supabase.from('email_templates').update(payload).eq('id', id).select().single();
   if (error) {
     logger.error('updateEmailTemplate error:', error);
@@ -59,6 +82,7 @@ export async function updateEmailTemplate(id, payload) {
  * Delete an email template by ID.
  */
 export async function deleteEmailTemplate(id) {
+  await requireAdmin();
   const { error } = await supabase.from('email_templates').delete().eq('id', id);
   if (error) {
     logger.error('deleteEmailTemplate error:', error);
@@ -87,6 +111,7 @@ export async function getEmailTemplateVersions(templateId) {
  * Rollback a template to a previous version.
  */
 export async function rollbackEmailTemplateVersion(templateId, versionId) {
+  await requireAdmin();
   const { data, error } = await supabase.rpc('rollback_email_template_version', {
     p_template_id: templateId,
     p_version_id: versionId,
@@ -102,6 +127,7 @@ export async function rollbackEmailTemplateVersion(templateId, versionId) {
  * Send a test email using a template.
  */
 export async function testSendEmailTemplate(templateId, recipientEmail) {
+  await requireAdmin();
   const { data, error } = await supabase.functions.invoke('send-templated-email', {
     body: { template_id: templateId, to_email: recipientEmail, is_test: true },
   });

@@ -9,7 +9,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
-import TimePicker from '../../components/common/TimePicker';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
@@ -671,25 +670,33 @@ const EditEvent = () => {
               {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
             </div>
 
-            <TimePicker
-              label="Start Time"
-              name="startTime"
-              value={formData.startTime}
-              onChange={handleInputChange}
-              required
-              error={!!errors.startTime}
-            />
-            {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="event-edit-start-time">Start Time</label>
+              <input
+                type="time"
+                id="event-edit-start-time"
+                name="startTime"
+                value={formData.startTime || ''}
+                onChange={handleInputChange}
+                required
+                className={`w-full rounded-md border px-3 py-2 text-sm ${errors.startTime ? 'border-red-500' : 'border-gray-300'}`}
+              />
+              {errors.startTime && <p className="text-red-500 text-sm mt-1">{errors.startTime}</p>}
+            </div>
 
-            <TimePicker
-              label="End Time"
-              name="endTime"
-              value={formData.endTime}
-              onChange={handleInputChange}
-              required
-              error={!!errors.endTime}
-            />
-            {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="event-edit-end-time">End Time</label>
+              <input
+                type="time"
+                id="event-edit-end-time"
+                name="endTime"
+                value={formData.endTime || ''}
+                onChange={handleInputChange}
+                required
+                className={`w-full rounded-md border px-3 py-2 text-sm ${errors.endTime ? 'border-red-500' : 'border-gray-300'}`}
+              />
+              {errors.endTime && <p className="text-red-500 text-sm mt-1">{errors.endTime}</p>}
+            </div>
 
             <div>
               <label htmlFor="registrationDeadline" className="block text-sm font-medium text-gray-700 mb-2">

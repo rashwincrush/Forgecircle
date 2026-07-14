@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { logActivity } from '../../utils/activityLogger';
 import ConversationList from './ConversationList';
 import ChatWindow from './ChatWindow';
+import CreateGroupChat from './CreateGroupChat';
 // eslint-disable-next-line no-unused-vars
 import { createThread } from '../../utils/supabase';
 import { ensureDmThreadWith, fetchMyThreads, findMyThreadById, findMyThreadByOtherUserId } from '../../api/dm';
@@ -12,6 +13,7 @@ import useConnectionsPanel from '../../hooks/useConnectionsPanel';
 import ConnectionsPanel from './ConnectionsPanel';
 import { useLocation } from 'react-router-dom';
 import { debounce } from '../../utils/debounce';
+import { Users } from 'lucide-react';
 
 const MessagingSystem = () => {
   const { showInfo, showSuccess, showError } = useNotification();
@@ -30,6 +32,7 @@ const MessagingSystem = () => {
   const lastFetchAtRef = useRef(0);
   const convErrNotifiedRef = useRef(false);
   const initRef = useRef(false);
+  const [showGroupChat, setShowGroupChat] = useState(false);
 
   // Always call hooks at the top level (badge for pending received requests)
   const { counts } = useConnectionsPanel(currentUser?.id);
@@ -300,10 +303,6 @@ const MessagingSystem = () => {
   };
 
   const handleCreateConversation = async (targetUserId) => {
-    if (!currentUser) {
-      showError('You must be logged in to start a conversation.');
-      return;
-    }
 
     try {
       showInfo('Creating conversation...');
@@ -343,6 +342,14 @@ const MessagingSystem = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGroupChatCreated = async ({ conversationId, name }) => {
+    // Refresh threads so the new group conversation appears in the list
+    await fetchUserThreads();
+    setSelectedThread({ thread_id: conversationId, is_group: true, group_name: name, other_user_name: name });
+    setShowGroupChat(false);
+    logActivity({ action: 'group_chat_created', meta: { conversationId, name }, route: '/messages' });
   };
 
   if (error) {
@@ -387,7 +394,7 @@ const MessagingSystem = () => {
                 </>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 className={`px-3 py-1 rounded-full border ${activeTab==='chats' ? 'bg-ocean-50 border-ocean-300 text-ocean-700' : 'bg-white border-gray-300 text-gray-700'}`}
                 onClick={() => setTab('chats')}
@@ -400,9 +407,27 @@ const MessagingSystem = () => {
               >
                 Connections {counts?.received > 0 ? `(${counts.received})` : ''}
               </button>
+              {activeTab === 'chats' && (
+                <button
+                  onClick={() => setShowGroupChat(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border bg-white border-ocean-300 text-ocean-700 hover:bg-ocean-50 transition-colors"
+                  title="Create a group conversation"
+                >
+                  <Users className="w-4 h-4" />
+                  New Group Chat
+                </button>
+              )}
             </div>
           </div>
         </div>
+
+        {/* Create Group Chat Modal */}
+        <CreateGroupChat
+          open={showGroupChat}
+          onClose={() => setShowGroupChat(false)}
+          onCreated={handleGroupChatCreated}
+          currentUser={currentUser}
+        />
 
         {/* Content */}
         {activeTab === 'connections' ? (

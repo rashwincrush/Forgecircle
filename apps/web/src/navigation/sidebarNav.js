@@ -131,6 +131,8 @@ export const NAV_GROUPS = [
       { path: '/jobs?source=employer', label: 'Employer Jobs', icon: BuildingOffice2Icon, permission: 'view:jobs', testId: 'nav-jobs-employer', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Alumni / Referrals (alumni-shared leads only)
       { path: '/jobs?source=alumni', label: 'Alumni / Referrals', icon: UserPlusIcon, permission: 'view:jobs', testId: 'nav-jobs-alumni', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Saved Jobs (bookmarked jobs)
+      { path: '/jobs/saved', label: 'Saved Jobs', icon: HeartIcon, permission: 'view:jobs', testId: 'nav-jobs-saved', flag: 'jobs_enabled', employerHidden: true },
       // Employers: manage postings (single entry point, body has tabs for Drafts/Offers/Applicants)
       { path: '/jobs/manage', label: 'My Job Postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
     ],

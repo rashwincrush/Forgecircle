@@ -231,6 +231,19 @@
   border-bottom: none;
 }
 
+/* P1-2: Clickable rows for dashboard job/event links */
+.fc-clickable-row {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.fc-clickable-row:hover {
+  background-color: var(--fc-surface-hover, #f5f7fa);
+  border-radius: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
 .fc-request-avatar {
   width: 40px;
   height: 40px;

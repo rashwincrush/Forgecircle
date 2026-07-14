@@ -1,0 +1,46 @@
+{
+  "feature_key": "events_enabled",
+  "module": "events",
+  "display_name": "Events",
+  "description": "Event creation, RSVP, attendance tracking, feedback, payments, and moderation for alumni events.",
+  "routes": [
+    "/events",
+    "/events/my-registrations",
+    "/events/hosted",
+    "/events/create",
+    "/events/edit/:id",
+    "/events/:id/feedback",
+    "/admin/events/moderation",
+    "/admin/events/:id/feedback"
+  ],
+  "sidebar": {
+    "group_id": "communities",
+    "label": "Events",
+    "icon": "CalendarIcon",
+    "flag_key": "events_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:events" },
+    { "role": "student", "permission": "access:events" },
+    { "role": "employer", "permission": "access:events" },
+    { "role": "employer", "permission": "events:create" },
+    { "role": "admin", "permission": "access:events" },
+    { "role": "admin", "permission": "events:create" },
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:events" },
+    { "role": "super_admin", "permission": "events:create" },
+    { "role": "super_admin", "permission": "access:all" },
+    { "role": "placement_officer", "permission": "access:events" }
+  ],
+  "dependencies": [
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Event reminders, updates, and feedback notifications." },
+    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Event-linked giving items (event payments)." }
+  ],
+  "backend_bindings": {
+    "tables": ["events", "event_attendees", "event_rsvps", "event_feedback", "event_groups", "event_payment_settings", "event_payment_records"],
+    "rpcs": ["create_event_safe", "update_event_safe", "delete_event_safe", "get_event_attendance_counts", "admin_approve_event", "admin_reject_event", "admin_get_event_feedback_csv", "admin_delete_event", "confirm_event_payment", "can_submit_event_feedback"],
+    "rls_verified": true
+  },
+  "flags": ["events_enabled", "event_payments_enabled", "event_feedback_enabled"],
+  "readiness_status": "ready"
+}

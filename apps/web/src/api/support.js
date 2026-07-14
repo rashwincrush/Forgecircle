@@ -314,12 +314,13 @@ export async function adminAddSupportTicketMessage({ ticketId, body, isInternal 
 
 export async function notifyTicketCreatorReply({ recipientId, ticketId, ticketSubject }) {
   try {
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: recipientId,
-      type: 'support_ticket_reply',
-      title: 'Support Ticket Update',
-      message: `Admin replied to your ticket "${ticketSubject}". View the conversation in Help & Support.`,
-      metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, entity_type: 'support_ticket' },
+    // Use notify_user RPC (SECURITY DEFINER) to bypass RLS
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: recipientId,
+      p_type: 'support_ticket_reply',
+      p_title: 'Support Ticket Update',
+      p_message: `Admin replied to your ticket "${ticketSubject}". View the conversation in Help & Support.`,
+      p_metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, entity_type: 'support_ticket' },
     });
     return { error };
   } catch (e) {
@@ -338,12 +339,13 @@ export async function notifyTicketCreatorStatusChange({ recipientId, ticketId, t
       spam: 'Spam',
     };
     const label = statusLabels[newStatus] || newStatus;
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: recipientId,
-      type: 'support_ticket_status',
-      title: 'Support Ticket Status Updated',
-      message: `Your ticket "${ticketSubject}" status changed to: ${label}.`,
-      metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, new_status: newStatus, entity_type: 'support_ticket' },
+    // Use notify_user RPC (SECURITY DEFINER) to bypass RLS
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: recipientId,
+      p_type: 'support_ticket_status',
+      p_title: 'Support Ticket Status Updated',
+      p_message: `Your ticket "${ticketSubject}" status changed to: ${label}.`,
+      p_metadata: { ticket_id: ticketId, ticket_subject: ticketSubject, new_status: newStatus, entity_type: 'support_ticket' },
     });
     return { error };
   } catch (e) {

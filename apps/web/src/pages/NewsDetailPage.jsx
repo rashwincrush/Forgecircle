@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import DOMPurify from 'dompurify';
@@ -8,7 +8,7 @@ import ShimmerImage from '../components/ui/ShimmerImage';
 import TiptapEditor from '../components/ui/TiptapEditor';
 import {
   ArrowLeft, Calendar, Eye, Share2, MessageCircle, Send, Trash2, Edit2,
-  Clock, Sparkles, TrendingUp, Newspaper,
+  Clock, Sparkles, TrendingUp, Newspaper, CornerDownRight,
 } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import {
@@ -49,6 +49,8 @@ export default function NewsDetailPage() {
   const [commentLoading, setCommentLoading] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editText, setEditText] = useState('');
+  const [replyingTo, setReplyingTo] = useState(null); // { id, name }
+  const [replyText, setReplyText] = useState('');
 
   // Scroll progress
   useEffect(() => {
@@ -183,6 +185,183 @@ export default function NewsDetailPage() {
     } finally {
       setCommentLoading(false);
     }
+  };
+
+  const handlePostReply = async (parentId) => {
+    if (!replyText.trim() || !article?.id || !user?.id) return;
+    if (replyText.trim().length > MAX_COMMENT_LENGTH) {
+      toast.error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
+      return;
+    }
+    setCommentLoading(true);
+    try {
+      const newComment = await createNewsComment({
+        newsId: article.id,
+        userId: user.id,
+        content: replyText,
+        parentId,
+      });
+      setComments((prev) => [...prev, newComment]);
+      setReplyText('');
+      setReplyingTo(null);
+      toast.success('Reply posted');
+    } catch (err) {
+      toast.error(err.message || 'Failed to post reply');
+    } finally {
+      setCommentLoading(false);
+    }
+  };
+
+  // Build a nested comment tree from the flat comments list (which includes parent_id).
+  // Replies are limited to MAX_NESTING_DEPTH levels of indentation.
+  const MAX_NESTING_DEPTH = 3;
+
+  const byIdRef = useRef(new Map());
+  useEffect(() => {
+    byIdRef.current = new Map(comments.map((c) => [c.id, c]));
+  }, [comments]);
+
+  const commentTree = useMemo(() => {
+    const byId = new Map();
+    comments.forEach((c) => byId.set(c.id, { ...c, replies: [] }));
+    byIdRef.current = byId;
+    const roots = [];
+    byId.forEach((c) => {
+      if (c.parent_id && byId.has(c.parent_id)) {
+        byId.get(c.parent_id).replies.push(c);
+      } else {
+        roots.push(c);
+      }
+    });
+    return roots;
+  }, [comments]);
+
+  // Recursive renderer for a single comment + its nested replies.
+  // `depth` controls indentation (ml-4 per level), capped at MAX_NESTING_DEPTH.
+  const renderComment = (comment, depth = 0) => {
+    const canReply = depth < MAX_NESTING_DEPTH - 1;
+    const isReplying = replyingTo?.id === comment.id;
+    return (
+      <div key={comment.id} className={depth > 0 ? `ml-4 md:ml-8 border-l border-gray-100 pl-4` : ''}>
+        <div className="flex gap-4">
+          <img
+            src={comment.user?.avatar_url || '/default-avatar.svg'}
+            alt={comment.user?.full_name || 'User'}
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-sm font-bold text-gray-900">{comment.user?.full_name || 'Anonymous'}</span>
+              <span className="text-xs text-gray-400">
+                {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
+                {comment.updated_at !== comment.created_at && ' (edited)'}
+              </span>
+            </div>
+
+            {editingCommentId === comment.id ? (
+              <div className="space-y-2 bg-gray-50 rounded-xl p-4">
+                <TiptapEditor value={editText} onChange={setEditText} placeholder="Edit your comment..." />
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleEditComment(comment.id)}
+                    className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-xs font-medium hover:bg-ocean-700"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => { setEditingCommentId(null); setEditText(''); }}
+                    className="px-4 py-2 border border-gray-200 rounded-lg text-xs hover:bg-white"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className="text-sm text-gray-700 prose prose-sm max-w-none bg-gray-50 rounded-xl p-4"
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote'], ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'], ALLOW_DATA_ATTR: false }) }}
+              />
+            )}
+
+            {/* Action row: Reply (all users), Edit/Delete (owner only) */}
+            {editingCommentId !== comment.id && (
+              <div className="flex items-center gap-4 mt-2 ml-1">
+                {user?.id && canReply && (
+                  <button
+                    onClick={() => {
+                      setReplyingTo({ id: comment.id, name: comment.user?.full_name || 'comment' });
+                      setReplyText('');
+                      setEditingCommentId(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ocean-600 transition-colors font-medium"
+                  >
+                    <CornerDownRight className="w-3 h-3" /> Reply
+                  </button>
+                )}
+                {user?.id === comment.user?.id && (
+                  <>
+                    <button
+                      onClick={() => { setEditingCommentId(comment.id); setEditText(comment.content); setReplyingTo(null); }}
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ocean-600 transition-colors font-medium"
+                    >
+                      <Edit2 className="w-3 h-3" /> Edit
+                    </button>
+                    <button
+                      onClick={() => handleDeleteComment(comment.id)}
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-red-600 transition-colors font-medium"
+                    >
+                      <Trash2 className="w-3 h-3" /> Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Inline reply form */}
+            {isReplying && user?.id && (
+              <div className="mt-3 bg-white rounded-xl border border-gray-100 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <CornerDownRight className="w-3.5 h-3.5 text-gray-400" />
+                  <span className="text-xs text-gray-500">
+                    Replying to <span className="font-medium text-gray-700">{replyingTo?.name}</span>
+                  </span>
+                  <button
+                    onClick={() => { setReplyingTo(null); setReplyText(''); }}
+                    className="ml-auto text-xs text-gray-400 hover:text-gray-700"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <TiptapEditor value={replyText} onChange={setReplyText} placeholder="Write a reply…" className="mb-2" />
+                <div className="flex items-center justify-between">
+                  <span className={cn(
+                    'text-xs font-medium',
+                    replyText.length > MAX_COMMENT_LENGTH ? 'text-red-500' : 'text-gray-400'
+                  )}>
+                    {replyText.length} / {MAX_COMMENT_LENGTH}
+                  </span>
+                  <button
+                    onClick={() => handlePostReply(comment.id)}
+                    disabled={commentLoading || !replyText.trim() || replyText.length > MAX_COMMENT_LENGTH}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white rounded-lg text-xs font-medium hover:bg-ocean-700 disabled:opacity-50 transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    {commentLoading ? 'Posting...' : 'Post Reply'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Nested replies */}
+            {comment.replies && comment.replies.length > 0 && (
+              <div className="mt-4 space-y-6">
+                {comment.replies.map((reply) => renderComment(reply, depth + 1))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const handleEditComment = async (commentId) => {
@@ -487,7 +666,7 @@ export default function NewsDetailPage() {
                 </div>
               )}
 
-              {/* Comments list */}
+              {/* Comments list (threaded, up to 3 levels deep) */}
               <div className="space-y-8">
                 {comments.length === 0 ? (
                   <div className="text-center py-14 bg-gray-50/50 rounded-2xl border border-gray-100">
@@ -498,66 +677,7 @@ export default function NewsDetailPage() {
                     <p className="text-gray-400 text-sm">Be the first to share your thoughts on this article.</p>
                   </div>
                 ) : (
-                  comments.map((comment) => (
-                    <div key={comment.id} className="flex gap-4">
-                      <img
-                        src={comment.user?.avatar_url || '/default-avatar.svg'}
-                        alt={comment.user?.full_name || 'User'}
-                        className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-bold text-gray-900">{comment.user?.full_name || 'Anonymous'}</span>
-                          <span className="text-xs text-gray-400">
-                            {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
-                            {comment.updated_at !== comment.created_at && ' (edited)'}
-                          </span>
-                        </div>
-
-                        {editingCommentId === comment.id ? (
-                          <div className="space-y-2 bg-gray-50 rounded-xl p-4">
-                            <TiptapEditor value={editText} onChange={setEditText} placeholder="Edit your comment..." />
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => handleEditComment(comment.id)}
-                                className="px-4 py-2 bg-ocean-600 text-white rounded-lg text-xs font-medium hover:bg-ocean-700"
-                              >
-                                Save
-                              </button>
-                              <button
-                                onClick={() => { setEditingCommentId(null); setEditText(''); }}
-                                className="px-4 py-2 border border-gray-200 rounded-lg text-xs hover:bg-white"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div
-                            className="text-sm text-gray-700 prose prose-sm max-w-none bg-gray-50 rounded-xl p-4"
-                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote'], ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'], ALLOW_DATA_ATTR: false }) }}
-                          />
-                        )}
-
-                        {user?.id === comment.user?.id && editingCommentId !== comment.id && (
-                          <div className="flex items-center gap-4 mt-2 ml-1">
-                            <button
-                              onClick={() => { setEditingCommentId(comment.id); setEditText(comment.content); }}
-                              className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-ocean-600 transition-colors font-medium"
-                            >
-                              <Edit2 className="w-3 h-3" /> Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteComment(comment.id)}
-                              className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-red-600 transition-colors font-medium"
-                            >
-                              <Trash2 className="w-3 h-3" /> Delete
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))
+                  commentTree.map((comment) => renderComment(comment, 0))
                 )}
               </div>
             </section>

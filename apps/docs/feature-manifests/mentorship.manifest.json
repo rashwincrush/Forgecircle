@@ -1,0 +1,35 @@
+{
+  "feature_key": "mentorship_enabled",
+  "module": "mentorship",
+  "display_name": "Mentorship Program",
+  "description": "1:1 mentor matching, mentorship requests, session scheduling, and mentorship plans.",
+  "routes": [
+    "/mentorship",
+    "/mentorship?view=requests",
+    "/mentorship?view=sessions"
+  ],
+  "sidebar": {
+    "group_id": "mentorship",
+    "label": "Mentorship",
+    "icon": "AcademicCapIcon",
+    "flag_key": "mentorship_enabled"
+  },
+  "roles_permissions": [
+    { "role": "alumni", "permission": "request:mentorship" },
+    { "role": "student", "permission": "request:mentorship" },
+    { "role": "admin", "permission": "manage:mentorship" },
+    { "role": "super_admin", "permission": "manage:mentorship" }
+  ],
+  "dependencies": [
+    { "depends_on": "directory_enabled", "type": "requires", "notes": "Mentorship needs to look up alumni profiles for mentor matching." },
+    { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Mentor-mentee communication is smoother with messaging enabled." },
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Mentorship request/session notifications improve engagement." }
+  ],
+  "backend_bindings": {
+    "tables": ["mentorship_relationships", "mentorship_sessions", "mentorship_plans"],
+    "rpcs": ["request_mentor", "accept_mentorship", "schedule_session"],
+    "rls_verified": true
+  },
+  "flags": ["mentorship_enabled", "mentor_match_ai_enabled"],
+  "readiness_status": "ready"
+}

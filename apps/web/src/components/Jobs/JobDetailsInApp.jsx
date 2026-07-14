@@ -13,6 +13,7 @@ import { handleBlockedUserError } from '../../utils/blockedUserError';
 import { hasApplied as hasAppliedHelper } from '../../utils/jobApplications';
 import ImageWithFallback from '../common/ImageWithFallback';
 import FitScoreCard from './FitScoreCard';
+import AlumniReferralPanel from './AlumniReferralPanel';
 import AIErrorBoundary from '../common/AIErrorBoundary';
 import { UsersIcon, ClipboardDocumentListIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
@@ -58,6 +59,30 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
     }
     return () => { mounted = false; };
   }, [user?.id, job?.id]);
+
+  // P3-7: Re-check applied state when ApplyDialog opens to catch cross-tab applications.
+  // Also refresh after a successful application via onSuccess callback.
+  const refreshAppliedState = useCallback(async () => {
+    if (user?.id && job?.id) {
+      const v = await hasAppliedHelper(job.id);
+      setApplied(Boolean(v));
+    }
+  }, [user?.id, job?.id]);
+
+  const handleApplyOpen = useCallback(async () => {
+    if (isBlocked) {
+      toast.error('Your account is restricted and cannot perform this action');
+      return;
+    }
+    // Re-check applied state before opening dialog
+    await refreshAppliedState();
+    setApplyOpen(true);
+  }, [isBlocked, refreshAppliedState]);
+
+  const handleApplySuccess = useCallback(() => {
+    setApplied(true);
+    setApplyOpen(false);
+  }, []);
 
   // Unified display helpers for logo/name (enforce 23-char max for display)
   const resolvedCompanyName = useMemo(() => {
@@ -229,13 +254,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
                   </button>
                 ) : canApplyInApp ? (
                   <button
-                    onClick={() => {
-                      if (isBlocked) {
-                        toast.error('Your account is restricted and cannot perform this action');
-                        return;
-                      }
-                      setApplyOpen(true);
-                    }}
+                    onClick={handleApplyOpen}
                     disabled={isBlocked}
                     className={`px-3 py-2 rounded-lg text-sm ${isBlocked ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-ocean-600 text-white hover:bg-ocean-700'}`}
                   >
@@ -511,9 +530,14 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
             </div>
           )}
 
+          {/* TS-JOB-11: Alumni Referral Panel (alumni users only) */}
+          <AIErrorBoundary>
+            <AlumniReferralPanel jobId={job.id} jobTitle={job.title} companyName={resolvedCompanyName} />
+          </AIErrorBoundary>
+
           {/* Apply Dialog */}
           {!isOwner && !coalesceAppUrl(job) && (
-            <ApplyDialog open={applyOpen} onClose={() => setApplyOpen(false)} jobId={job.id} deadline={coalescedDeadline} onSuccess={() => setApplied(true)} />
+            <ApplyDialog open={applyOpen} onClose={() => setApplyOpen(false)} jobId={job.id} deadline={coalescedDeadline} onSuccess={handleApplySuccess} />
           )}
           {(!canApplyInApp && !applied && !isEmployer && disabledReason) && (
             <p className="mt-2 text-xs text-gray-500 text-right max-w-xs ml-auto">

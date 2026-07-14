@@ -1,17 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Box,
-  Card,
-  CardActionArea,
-  CardContent,
-  Chip,
-  IconButton,
-  Skeleton,
-  Typography
-} from '@mui/material';
 import ImageWithFallback from '../common/ImageWithFallback';
-import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { parseISO, format } from 'date-fns';
 
 function statusFromDates(startISO, endISO) {
@@ -23,6 +12,15 @@ function statusFromDates(startISO, endISO) {
   return 'Ongoing';
 }
 
+const statusChipClass = (status) => {
+  switch (status) {
+    case 'Ongoing': return 'bg-green-100 text-green-700';
+    case 'Upcoming': return 'bg-blue-100 text-blue-700';
+    case 'Closed': return 'bg-slate-100 text-slate-500';
+    default: return 'bg-ocean-100 text-ocean-700';
+  }
+};
+
 export default function PriorityStrip({ events = [], loading = false }) {
   const trackRef = useRef(null);
   const hasEvents = (events || []).length > 0;
@@ -30,37 +28,34 @@ export default function PriorityStrip({ events = [], loading = false }) {
   const content = useMemo(() => {
     if (loading) {
       return (
-        <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 1 }}>
+        <div className="flex gap-4 overflow-x-auto pb-1">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} sx={{ minWidth: 240, borderRadius: 2 }}>
-              <Skeleton variant="rectangular" height={120} />
-              <Box sx={{ p: 2 }}>
-                <Skeleton width="60%" />
-                <Skeleton width="40%" />
-              </Box>
-            </Card>
+            <div key={i} className="min-w-[240px] rounded-2xl overflow-hidden border border-slate-200 bg-white">
+              <div className="h-[120px] bg-slate-200 animate-pulse" />
+              <div className="p-4 space-y-2">
+                <div className="h-4 w-3/5 bg-slate-200 rounded animate-pulse" />
+                <div className="h-3 w-2/5 bg-slate-200 rounded animate-pulse" />
+              </div>
+            </div>
           ))}
-        </Box>
+        </div>
       );
     }
     if (!hasEvents) return null;
 
     return (
-      <Box sx={{ position: 'relative' }}>
-        <Box
+      <div className="relative">
+        <div
           ref={trackRef}
-          sx={{
-            display: 'flex',
-            gap: 2,
-            overflowX: 'auto',
-            scrollBehavior: 'smooth',
-            pb: 1,
-          }}
+          className="flex gap-4 overflow-x-auto scroll-smooth pb-1"
         >
           {events.slice(0, 8).map(ev => (
-            <Card key={ev.id} sx={{ minWidth: { xs: 200, sm: 240, md: 260 }, borderRadius: 2, flex: '0 0 auto' }}>
-              <CardActionArea component={Link} to={`/events/${ev.id}`}>
-                <Box sx={{ height: { xs: 120, sm: 140 } }}>
+            <div
+              key={ev.id}
+              className="min-w-[200px] sm:min-w-[240px] md:min-w-[260px] flex-none rounded-2xl overflow-hidden border border-slate-200 bg-white hover:shadow-md transition-shadow"
+            >
+              <Link to={`/events/${ev.id}`} className="block">
+                <div className="h-[120px] sm:h-[140px]">
                   <ImageWithFallback
                     src={ev.featured_image_url}
                     alt={ev.title}
@@ -68,33 +63,45 @@ export default function PriorityStrip({ events = [], loading = false }) {
                     placeholderSrc="/event-placeholder.svg"
                     emptyMessage="Event image to be uploaded"
                   />
-                </Box>
-                <CardContent>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Chip label="Priority" size="small" color="warning" />
-                    <Chip label={statusFromDates(ev.start_date, ev.end_date)} size="small" />
-                  </Box>
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                </div>
+                <div className="p-4">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                      Priority
+                    </span>
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusChipClass(statusFromDates(ev.start_date, ev.end_date))}`}>
+                      {statusFromDates(ev.start_date, ev.end_date)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mb-1">
                     {format(parseISO(ev.start_date), 'MMM d, yyyy')}
-                  </Typography>
-                  <Typography variant="h6" noWrap title={ev.title}>
+                  </p>
+                  <p className="text-sm font-semibold text-slate-900 truncate" title={ev.title}>
                     {ev.title}
-                  </Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
+                  </p>
+                </div>
+              </Link>
+            </div>
           ))}
-        </Box>
+        </div>
         {/* Desktop scroll arrows */}
-        <Box sx={{ display: { xs: 'none', md: 'flex' }, position: 'absolute', inset: 0, pointerEvents: 'none', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton size="small" sx={{ pointerEvents: 'auto', bgcolor: 'background.paper', ml: -1, '&:hover': { bgcolor: 'background.paper' } }} onClick={() => { if (trackRef.current) trackRef.current.scrollLeft -= 280; }}>
-            <ChevronLeft />
-          </IconButton>
-          <IconButton size="small" sx={{ pointerEvents: 'auto', bgcolor: 'background.paper', mr: -1, '&:hover': { bgcolor: 'background.paper' } }} onClick={() => { if (trackRef.current) trackRef.current.scrollLeft += 280; }}>
-            <ChevronRight />
-          </IconButton>
-        </Box>
-      </Box>
+        <div className="hidden md:flex absolute inset-0 pointer-events-none items-center justify-between">
+          <button
+            className="pointer-events-auto -ml-1 rounded-full bg-white p-1.5 shadow-md hover:bg-slate-50"
+            onClick={() => { if (trackRef.current) trackRef.current.scrollLeft -= 280; }}
+            aria-label="Scroll left"
+          >
+            <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button
+            className="pointer-events-auto -mr-1 rounded-full bg-white p-1.5 shadow-md hover:bg-slate-50"
+            onClick={() => { if (trackRef.current) trackRef.current.scrollLeft += 280; }}
+            aria-label="Scroll right"
+          >
+            <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, loading]); // intentionally omitting hasEvents — derived from events
@@ -102,11 +109,11 @@ export default function PriorityStrip({ events = [], loading = false }) {
   if (!loading && !hasEvents) return null;
 
   return (
-    <Box sx={{ mb: 3 }}>
-      <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
+    <div className="mb-6">
+      <p className="block mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
         Priority
-      </Typography>
+      </p>
       {content}
-    </Box>
+    </div>
   );
 }

@@ -39,6 +39,8 @@ export async function adminUpdateMentorStatusBulk(userIds, status, reason) {
 
 /**
  * P3 fix: Notify mentor of approval or rejection.
+ * Uses notify_user RPC (SECURITY DEFINER) to bypass RLS — direct inserts
+ * are blocked by notifications_insert_via_function policy when recipient_id ≠ auth.uid().
  * Fire-and-forget — must not crash the parent workflow.
  * @param {{ mentorUserId: string, decision: string, reason?: string }} params
  * @returns {Promise<{ error: any | null }>}
@@ -46,14 +48,14 @@ export async function adminUpdateMentorStatusBulk(userIds, status, reason) {
 export async function notifyMentorApprovalDecision({ mentorUserId, decision, reason }) {
   try {
     const isApproved = decision === 'approved';
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: mentorUserId,
-      type: isApproved ? 'mentor_approved' : 'mentor_rejected',
-      title: isApproved ? 'Mentor Profile Approved' : 'Mentor Profile Rejected',
-      message: isApproved
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: mentorUserId,
+      p_type: isApproved ? 'mentor_approved' : 'mentor_rejected',
+      p_title: isApproved ? 'Mentor Profile Approved' : 'Mentor Profile Rejected',
+      p_message: isApproved
         ? 'Your mentor profile has been approved. You can now accept mentorship requests from students and alumni.'
         : `Your mentor profile was not approved.${reason ? ` Reason: ${reason}` : ''} You can update your profile and reapply.`,
-      metadata: { decision, reason: reason || null, entity_type: 'mentorship' },
+      p_metadata: { decision, reason: reason || null, entity_type: 'mentorship' },
     });
     return { error };
   } catch (e) {

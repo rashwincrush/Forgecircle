@@ -241,3 +241,56 @@ export async function getRetentionPolicies() {
   if (error) throw checkError(error);
   return data || [];
 }
+
+// ============================================================================
+// Privacy Settings (Profile Visibility / Contact Visibility)
+// ============================================================================
+
+export async function getMyPrivacySettings() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('is_private, show_email, show_phone, show_contact_info, searchable_in_directory, profile_visibility')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (error) throw checkError(error);
+  return data || {};
+}
+
+export async function updateMyPrivacySettings(settings) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const allowedFields = {};
+  const permitted = ['is_private', 'show_email', 'show_phone', 'show_contact_info', 'searchable_in_directory', 'profile_visibility'];
+  for (const key of permitted) {
+    if (key in settings) allowedFields[key] = settings[key];
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(allowedFields)
+    .eq('id', user.id)
+    .select('is_private, show_email, show_phone, show_contact_info, searchable_in_directory, profile_visibility')
+    .maybeSingle();
+  if (error) throw checkError(error);
+  return data;
+}
+
+// ============================================================================
+// Granular Consent Management (Data Processing Categories)
+// ============================================================================
+
+export async function getMyConsentPreferences() {
+  const { data, error } = await supabase.rpc('get_my_consent_preferences');
+  if (error) throw checkError(error);
+  return data || [];
+}
+
+export async function updateMyConsentPreference(consentType, granted) {
+  const { data, error } = await supabase.rpc('update_my_consent_preference', {
+    p_consent_type: consentType,
+    p_granted: granted,
+  });
+  if (error) throw checkError(error);
+  return data;
+}

@@ -19,7 +19,7 @@ import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
 import { isAdminLike as isAdminLikeHelper, isPlacementStaff as isPlacementStaffHelper } from '../utils/roles';
-import { getRoleHomePath } from '../lib/roles';
+import { getRoleHomePath } from '../utils/roles';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 

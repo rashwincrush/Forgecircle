@@ -1,0 +1,62 @@
+{
+  "feature_key": "admin_console_enabled",
+  "module": "admin_console",
+  "display_name": "Admin Console",
+  "description": "Admin hub for user management, approvals, analytics, content moderation, data tools, settings, email templates, and platform governance.",
+  "routes": [
+    "/admin/worklist",
+    "/admin/analytics",
+    "/admin/users",
+    "/admin/activity-logs",
+    "/admin/settings",
+    "/admin/invites",
+    "/admin/csv",
+    "/admin/data-tools",
+    "/admin/mentor-approvals",
+    "/admin/verify",
+    "/admin/groups",
+    "/admin/email-templates",
+    "/admin/email-templates/new",
+    "/admin/email-templates/:id",
+    "/admin/payments",
+    "/admin/campaigns",
+    "/admin/reports",
+    "/admin/insights",
+    "/admin/support",
+    "/admin/support/:ticketId",
+    "/admin/super-admin",
+    "/admin/feature-coverage",
+    "/admin/breach"
+  ],
+  "sidebar": {
+    "group_id": "admin_people",
+    "label": "People",
+    "icon": "UsersIcon",
+    "flag_key": "admin_console_enabled"
+  },
+  "roles_permissions": [
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "manage:settings" }
+  ],
+  "dependencies": [
+    { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Notification analytics dashboard." },
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "User directory lookup and profile management." },
+    { "depends_on": "jobs_enabled", "type": "recommends", "notes": "Job moderation and approval queue." },
+    { "depends_on": "events_enabled", "type": "recommends", "notes": "Event moderation and feedback reports." },
+    { "depends_on": "groups_enabled", "type": "recommends", "notes": "Group management and post moderation." },
+    { "depends_on": "news_enabled", "type": "recommends", "notes": "News article moderation." },
+    { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Message moderation and abuse reporting." },
+    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Contribution verification queue." },
+    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor approval queue." },
+    { "depends_on": "placements_enabled", "type": "recommends", "notes": "Placement drive management and reports." },
+    { "depends_on": "outcome_evidence_center_enabled", "type": "recommends", "notes": "Leadership summary and outcome analytics." }
+  ],
+  "backend_bindings": {
+    "tables": ["admin_actions", "admin_analytics_audit_log", "admin_deletion_audit_log", "admin_impersonation_sessions", "admin_narratives", "profiles", "user_invitations", "email_templates", "email_template_versions", "reports"],
+    "rpcs": ["admin_update_profile_approval", "admin_list_profiles_for_approval", "admin_count_profiles_for_approval", "admin_list_users_with_last_login", "admin_toggle_active", "admin_soft_delete_user", "admin_purge_user_data", "admin_create_invitation", "admin_list_invitations", "admin_warn_user", "admin_block_user", "admin_list_reports", "admin_resolve_report", "get_activity_logs"],
+    "rls_verified": true
+  },
+  "flags": ["admin_console_enabled", "content_reports_enabled"],
+  "readiness_status": "ready"
+}

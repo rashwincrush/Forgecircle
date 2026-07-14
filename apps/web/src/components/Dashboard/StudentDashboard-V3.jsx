@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -94,7 +95,10 @@ export default function StudentDashboardV3() {
 
       <div className="fc-dashboard-content">
         <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Recommended Jobs</h2></div>
+          <div className="fc-card-header">
+            <h2>Recommended Jobs</h2>
+            <Link to="/jobs" className="fc-card-link">View all →</Link>
+          </div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
           ) : recommendedJobs.length === 0 ? (
@@ -106,20 +110,23 @@ export default function StudentDashboardV3() {
           ) : (
             <div className="fc-job-list">
               {recommendedJobs.slice(0, 3).map((job, idx) => (
-                <div key={idx} className="fc-job-row">
+                <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="fc-job-row fc-clickable-row">
                   <div className="fc-job-info">
                     <div className="fc-job-title">{job.title || 'Open Position'}</div>
                     <div className="fc-job-meta">{job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
                   </div>
                   <span className="fc-status-pill fc-status-success">Open</span>
-                </div>
+                </Link>
               ))}
             </div>
           )}
         </section>
 
         <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Upcoming Events</h2></div>
+          <div className="fc-card-header">
+            <h2>Campus Events</h2>
+            <Link to="/events" className="fc-card-link">View all →</Link>
+          </div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
           ) : upcomingEvents.length === 0 ? (
@@ -131,7 +138,7 @@ export default function StudentDashboardV3() {
           ) : (
             <div className="fc-event-list">
               {upcomingEvents.slice(0, 3).map((event, idx) => (
-                <div key={idx} className="fc-event-row">
+                <Link key={event.id || idx} to={event.id ? `/events/${event.id}` : '/events'} className="fc-event-row fc-clickable-row">
                   <div className="fc-event-date">
                     <div className="fc-event-month">{event.start_date ? new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) : 'TBD'}</div>
                     <div className="fc-event-day">{event.start_date ? new Date(event.start_date).getDate() : '—'}</div>
@@ -140,7 +147,7 @@ export default function StudentDashboardV3() {
                     <div className="fc-event-title">{event.title || 'Campus Event'}</div>
                     <div className="fc-event-meta">{event.start_date ? new Date(event.start_date).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' }) : 'Date TBD'}</div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

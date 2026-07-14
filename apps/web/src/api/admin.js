@@ -3,6 +3,7 @@
 import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
 import { withErrorHandler } from './apiHelpers';
+import logger from '../utils/logger';
 
 const ADMIN_RETRY_OPTS = { maxRetries: 3, delayMs: 800, timeoutMs: 15000 };
 
@@ -211,4 +212,67 @@ export async function validateInvitationToken(token) {
 	});
 	if (error) throw error;
 	return data;
+}
+
+// ─── Feature Flag Management ──────────────────────────────────────────────────
+
+/**
+ * Fetch all feature flags from the feature_flags table.
+ * All authenticated users can read (RLS policy feature_flags_read_all_authenticated).
+ * @returns {Promise<Array<{ key: string, enabled: boolean }>>}
+ */
+export async function getFeatureFlags() {
+	const { data, error } = await supabase
+		.from('feature_flags')
+		.select('key, enabled')
+		.order('key', { ascending: true });
+	if (error) throw error;
+	return data || [];
+}
+
+/**
+ * Toggle a feature flag on or off.
+ * Admin/super_admin only (RLS policy feature_flags_write_admin_only).
+ * @param {string} flagKey
+ * @param {boolean} enabled
+ * @returns {Promise<{ key: string, enabled: boolean }>}
+ */
+export async function toggleFeatureFlag(flagKey, enabled) {
+	const { data, error } = await withRetry(
+		async () => {
+			const { data, error } = await supabase
+				.from('feature_flags')
+				.update({ enabled })
+				.eq('key', flagKey)
+				.select('key, enabled')
+				.single();
+			if (error) throw error;
+			return data;
+		},
+		ADMIN_RETRY_OPTS
+	);
+	if (error) throw error;
+	logger.info(`[toggleFeatureFlag] ${flagKey} → ${enabled ? 'enabled' : 'disabled'}`);
+	return data;
+}
+
+/**
+ * Get features that depend on the given flag key.
+ * Queries feature_dependencies where depends_on_feature_key = flagKey,
+ * returning the features that would be affected if this flag is toggled.
+ * @param {string} flagKey
+ * @returns {Promise<Array<{ feature_key: string, dependency_type: string, notes: string }>>}
+ */
+export async function getFeatureFlagDependencies(flagKey) {
+	const { data, error } = await supabase
+		.from('feature_dependencies')
+		.select(`
+			feature_key,
+			dependency_type,
+			notes,
+			feature_catalog!feature_dependencies_feature_key_fkey ( display_name, module )
+		`)
+		.eq('depends_on_feature_key', flagKey);
+	if (error) throw error;
+	return data || [];
 }

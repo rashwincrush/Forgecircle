@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { Box, TextField, Button, Alert } from '@mui/material';
 import { supabase } from '../../utils/supabase';
 import { validatePassword } from '../../utils/passwordPolicy';
 import { log } from '../../utils/log';
@@ -60,38 +59,78 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ maxWidth: 420 }}>
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
       {!isOAuthOnly && (
-        <TextField
-          type="password" label="Current password" fullWidth margin="normal"
-          value={current} onChange={e => setCurrent(e.target.value)}
-          inputProps={{ 'data-testid': 'security-current-password', 'aria-label': 'Current password' }}
-          required
-        />
+        <div>
+          <label htmlFor="security-current-password" className="block text-sm font-medium text-slate-700 mb-1">
+            Current password
+          </label>
+          <input
+            id="security-current-password"
+            type="password"
+            value={current}
+            onChange={e => setCurrent(e.target.value)}
+            data-testid="security-current-password"
+            aria-label="Current password"
+            required
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+          />
+        </div>
       )}
-      <TextField
-        type="password" label={isOAuthOnly ? 'New password' : 'New password'} fullWidth margin="normal"
-        value={next} onChange={e => setNext(e.target.value)}
-        inputProps={{ 'data-testid': 'security-new-password', 'aria-label': 'New password' }}
-        required
-      />
-      <TextField
-        type="password" label="Confirm new password" fullWidth margin="normal"
-        value={confirm} onChange={e => setConfirm(e.target.value)}
-        inputProps={{ 'data-testid': 'security-confirm-password', 'aria-label': 'Confirm new password' }}
-        required
-      />
-      {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
-      {ok && <Alert severity="success" sx={{ mt: 1 }}>{ok}</Alert>}
+      <div>
+        <label htmlFor="security-new-password" className="block text-sm font-medium text-slate-700 mb-1">
+          New password
+        </label>
+        <input
+          id="security-new-password"
+          type="password"
+          value={next}
+          onChange={e => setNext(e.target.value)}
+          data-testid="security-new-password"
+          aria-label="New password"
+          required
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+        />
+      </div>
+      <div>
+        <label htmlFor="security-confirm-password" className="block text-sm font-medium text-slate-700 mb-1">
+          Confirm new password
+        </label>
+        <input
+          id="security-confirm-password"
+          type="password"
+          value={confirm}
+          onChange={e => setConfirm(e.target.value)}
+          data-testid="security-confirm-password"
+          aria-label="Confirm new password"
+          required
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+        />
+      </div>
+      {error && (
+        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700" role="alert">
+          {error}
+        </div>
+      )}
+      {ok && (
+        <div className="rounded-lg bg-green-50 border border-green-200 p-3 text-sm text-green-700" role="alert">
+          {ok}
+        </div>
+      )}
       {!isOAuthOnly && (
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 mb-4" role="note">
+        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800" role="note">
           ⚠️ For security, you'll be signed out after changing your password. You'll need to log in again with your new password.
         </div>
       )}
-      <Button type="submit" variant="contained" sx={{ mt: 2 }} disabled={loading} data-testid="security-password-submit">
+      <button
+        type="submit"
+        disabled={loading}
+        data-testid="security-password-submit"
+        className="rounded-lg bg-ocean-600 px-4 py-2 text-sm font-medium text-white hover:bg-ocean-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      >
         {isOAuthOnly ? 'Set Password' : 'Change Password'}
-      </Button>
-    </Box>
+      </button>
+    </form>
   );
 }
 

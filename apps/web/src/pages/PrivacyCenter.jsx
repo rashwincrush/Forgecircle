@@ -6,6 +6,7 @@ import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import {
   Shield, Download, Trash2, FileText, AlertCircle, CheckCircle,
   Clock, ExternalLink, ChevronRight, Cookie, Lock, UserCheck,
+  Eye, EyeOff, Mail, Phone, Search, Settings,
 } from 'lucide-react';
 import {
   submitDataSubjectRequest,
@@ -16,6 +17,10 @@ import {
   getMyCookieConsentHistory,
   getSubProcessors,
   getRetentionPolicies,
+  getMyPrivacySettings,
+  updateMyPrivacySettings,
+  getMyConsentPreferences,
+  updateMyConsentPreference,
 } from '../api/privacy';
 
 const REQUEST_TYPES = [
@@ -50,22 +55,29 @@ export default function PrivacyCenter() {
   const [requestType, setRequestType] = useState('access');
   const [requestDetails, setRequestDetails] = useState('');
   const [exportLoading, setExportLoading] = useState(false);
+  const [privacySettings, setPrivacySettings] = useState({});
+  const [consentPreferences, setConsentPreferences] = useState([]);
+  const [settingsLoading, setSettingsLoading] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [reqs, delReqs, consent, subs, retention] = await Promise.allSettled([
+      const [reqs, delReqs, consent, subs, retention, privSettings, consentPrefs] = await Promise.allSettled([
         getMyDataSubjectRequests(),
         getMyDeletionRequests(),
         getMyCookieConsentHistory(),
         getSubProcessors(),
         getRetentionPolicies(),
+        getMyPrivacySettings(),
+        getMyConsentPreferences(),
       ]);
       if (reqs.status === 'fulfilled') setRequests(reqs.value);
       if (delReqs.status === 'fulfilled') setDeletionRequests(delReqs.value);
       if (consent.status === 'fulfilled') setConsentHistory(consent.value);
       if (subs.status === 'fulfilled') setSubProcessors(subs.value);
       if (retention.status === 'fulfilled') setRetentionPolicies(retention.value);
+      if (privSettings.status === 'fulfilled') setPrivacySettings(privSettings.value);
+      if (consentPrefs.status === 'fulfilled') setConsentPreferences(consentPrefs.value);
     } catch (err) {
       toast.error('Failed to load privacy data');
     } finally {
@@ -146,13 +158,42 @@ export default function PrivacyCenter() {
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Shield },
+    { id: 'privacy_settings', label: 'Privacy Settings', icon: Settings },
     { id: 'requests', label: 'My Requests', icon: FileText },
     { id: 'export', label: 'Data Export', icon: Download },
     { id: 'deletion', label: 'Account Deletion', icon: Trash2 },
-    { id: 'consent', label: 'Cookie Consent', icon: Cookie },
+    { id: 'consent', label: 'Consent Management', icon: Cookie },
     { id: 'processors', label: 'Sub-Processors', icon: Lock },
     { id: 'retention', label: 'Retention', icon: Clock },
   ];
+
+  const handlePrivacySettingToggle = async (field, value) => {
+    setSettingsLoading(true);
+    try {
+      const updated = await updateMyPrivacySettings({ [field]: value });
+      setPrivacySettings(updated);
+      toast.success('Privacy setting updated');
+    } catch (err) {
+      toast.error(err.message || 'Failed to update privacy setting');
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  const handleConsentToggle = async (consentType, granted) => {
+    setSettingsLoading(true);
+    try {
+      await updateMyConsentPreference(consentType, granted);
+      setConsentPreferences((prev) =>
+        prev.map((c) => ( c.consent_type === consentType ? { ...c, granted } : c ))
+      );
+      toast.success(`Consent ${granted ? 'granted' : 'withdrawn'} for ${consentType}`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to update consent preference');
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
@@ -223,6 +264,141 @@ export default function PrivacyCenter() {
               <p className="text-sm text-blue-800">
                 <strong>DPDP Act Notice:</strong> Grievance requests are processed within 90 days.
                 You may nominate a contact person for grievance redressal in your data subject requests.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Privacy Settings */}
+        {activeTab === 'privacy_settings' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 mb-1">Privacy Settings</h2>
+              <p className="text-sm text-gray-600 mb-4">
+                Control who can see your profile and contact information across the platform.
+              </p>
+            </div>
+
+            {/* Profile Visibility */}
+            <div className="rounded-xl border border-gray-200 p-4 space-y-4">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Eye className="w-4 h-4 text-ocean-600" /> Profile Visibility
+              </h3>
+              <div className="space-y-3">
+                <label className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    {privacySettings.is_private ? <EyeOff className="w-4 h-4 text-gray-400" /> : <Eye className="w-4 h-4 text-ocean-600" />}
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Public Profile</p>
+                      <p className="text-xs text-gray-500">Allow other alumni to view your profile in the directory</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={!privacySettings.is_private}
+                    onChange={(e) => handlePrivacySettingToggle('is_private', !e.target.checked)}
+                    disabled={settingsLoading}
+                    className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <Search className="w-4 h-4 text-gray-400" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Searchable in Directory</p>
+                      <p className="text-xs text-gray-500">Allow your profile to appear in directory search results</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.searchable_in_directory !== false}
+                    onChange={(e) => handlePrivacySettingToggle('searchable_in_directory', e.target.checked)}
+                    disabled={settingsLoading}
+                    className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                  />
+                </label>
+
+                <div className="p-3 rounded-lg">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Profile Visibility Level</label>
+                  <select
+                    value={privacySettings.profile_visibility || 'all_alumni'}
+                    onChange={(e) => handlePrivacySettingToggle('profile_visibility', e.target.value)}
+                    disabled={settingsLoading}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500"
+                  >
+                    <option value="all_alumni">All Alumni (visible to all approved alumni)</option>
+                    <option value="connections_only">Connections Only (visible only to your connections)</option>
+                    <option value="same_batch">Same Batch Only (visible only to your batchmates)</option>
+                    <option value="private">Private (hidden from everyone except admins)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact Visibility */}
+            <div className="rounded-xl border border-gray-200 p-4 space-y-4">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Mail className="w-4 h-4 text-ocean-600" /> Contact Information Visibility
+              </h3>
+              <div className="space-y-3">
+                <label className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-gray-400" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Show Email Address</p>
+                      <p className="text-xs text-gray-500">Allow other users to see your email</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.show_email !== false}
+                    onChange={(e) => handlePrivacySettingToggle('show_email', e.target.checked)}
+                    disabled={settingsLoading}
+                    className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-gray-400" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Show Phone Number</p>
+                      <p className="text-xs text-gray-500">Allow other users to see your phone number</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.show_phone !== false}
+                    onChange={(e) => handlePrivacySettingToggle('show_phone', e.target.checked)}
+                    disabled={settingsLoading}
+                    className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <UserCheck className="w-4 h-4 text-gray-400" />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Show Contact Info Card</p>
+                      <p className="text-xs text-gray-500">Display the contact info card on your public profile</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.show_contact_info !== false}
+                    onChange={(e) => handlePrivacySettingToggle('show_contact_info', e.target.checked)}
+                    disabled={settingsLoading}
+                    className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-blue-50 border border-blue-100 p-4">
+              <p className="text-sm text-blue-800">
+                <strong>Note:</strong> These settings control your visibility across the entire platform including
+                directory, groups, events, and mentorship. Admins can always see your full profile for moderation purposes.
               </p>
             </div>
           </div>
@@ -366,32 +542,118 @@ export default function PrivacyCenter() {
           </div>
         )}
 
-        {/* Cookie Consent */}
+        {/* Consent Management */}
         {activeTab === 'consent' && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-gray-900">Cookie Consent History</h2>
-            <p className="text-sm text-gray-600">
-              A record of your cookie consent decisions, retained for 2 years per DPDP Section 8(2).
-            </p>
-            {consentHistory.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-8">No cookie consent records yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {consentHistory.map((ch) => (
-                  <div key={ch.id} className="p-3 rounded-xl border border-gray-100">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="text-sm font-medium text-gray-900">
-                        {ch.categories_accepted?.length > 1 ? 'Accepted All' : 'Essential Only'}
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 mb-1">Consent Management</h2>
+              <p className="text-sm text-gray-600">
+                Manage your consent for data processing activities and view your cookie consent history.
+              </p>
+            </div>
+
+            {/* Granular Data Processing Consent */}
+            <div className="rounded-xl border border-gray-200 p-4 space-y-4">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <UserCheck className="w-4 h-4 text-ocean-600" /> Data Processing Consent
+              </h3>
+              <p className="text-xs text-gray-500">
+                Control which types of data processing you consent to. Essential processing cannot be withdrawn
+                as it is required for the platform to function.
+              </p>
+              {consentPreferences.length === 0 ? (
+                <div className="space-y-3">
+                  {[
+                    { type: 'essential', label: 'Essential Processing', desc: 'Account, authentication, security — cannot be withdrawn', locked: true, granted: true },
+                    { type: 'profile_display', label: 'Profile Display', desc: 'Show your profile to other alumni in directory and groups', locked: false, granted: true },
+                    { type: 'marketing_emails', label: 'Marketing Emails', desc: 'Receive promotional emails about events and features', locked: false, granted: false },
+                    { type: 'analytics_tracking', label: 'Analytics Tracking', desc: 'Anonymous usage analytics to improve the platform', locked: false, granted: true },
+                    { type: 'third_party_sharing', label: 'Third-Party Sharing', desc: 'Share your data with trusted sub-processors for specific services', locked: false, granted: false },
+                    { type: 'alumni_outreach', label: 'Alumni Outreach', desc: 'Allow the institution to contact you for alumni activities', locked: false, granted: true },
+                  ].map((c) => (
+                    <label key={c.type} className={`flex items-center justify-between p-3 rounded-lg ${c.locked ? 'bg-gray-50' : 'hover:bg-gray-50'} cursor-pointer`}>
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{c.label}</p>
+                          <p className="text-xs text-gray-500">{c.desc}</p>
+                        </div>
+                      </div>
+                      {c.locked ? (
+                        <span className="text-xs text-gray-400 px-2 py-1 bg-gray-100 rounded-full">Required</span>
+                      ) : (
+                        <input
+                          type="checkbox"
+                          checked={c.granted}
+                          onChange={(e) => handleConsentToggle(c.type, e.target.checked)}
+                          disabled={settingsLoading}
+                          className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                        />
+                      )}
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {consentPreferences.map((c) => (
+                    <label key={c.consent_type} className={`flex items-center justify-between p-3 rounded-lg ${c.consent_type === 'essential' ? 'bg-gray-50' : 'hover:bg-gray-50'} cursor-pointer`}>
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 capitalize">{c.consent_type.replace(/_/g, ' ')}</p>
+                          <p className="text-xs text-gray-500">{c.description || 'Data processing consent'}</p>
+                        </div>
+                      </div>
+                      {c.consent_type === 'essential' ? (
+                        <span className="text-xs text-gray-400 px-2 py-1 bg-gray-100 rounded-full">Required</span>
+                      ) : (
+                        <input
+                          type="checkbox"
+                          checked={c.granted}
+                          onChange={(e) => handleConsentToggle(c.consent_type, e.target.checked)}
+                          disabled={settingsLoading}
+                          className="w-5 h-5 rounded text-ocean-600 focus:ring-ocean-500"
+                        />
+                      )}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Cookie Consent History */}
+            <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Cookie className="w-4 h-4 text-ocean-600" /> Cookie Consent History
+              </h3>
+              <p className="text-xs text-gray-500">
+                A record of your cookie consent decisions, retained for 2 years per DPDP Section 8(2).
+              </p>
+              {consentHistory.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-6">No cookie consent records yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {consentHistory.map((ch) => (
+                    <div key={ch.id} className="p-3 rounded-xl border border-gray-100">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-sm font-medium text-gray-900">
+                          {ch.categories_accepted?.length > 1 ? 'Accepted All' : 'Essential Only'}
+                        </p>
+                        <span className="text-xs text-gray-500">{new Date(ch.created_at).toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        Version: {ch.consent_version} | Source: {ch.source_page}
                       </p>
-                      <span className="text-xs text-gray-500">{new Date(ch.created_at).toLocaleString()}</span>
+                      {ch.categories_accepted?.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {ch.categories_accepted.map((cat) => (
+                            <span key={cat} className="px-2 py-0.5 text-xs bg-ocean-50 text-ocean-700 rounded-full">{cat}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-xs text-gray-500">
-                      Version: {ch.consent_version} | Source: {ch.source_page}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

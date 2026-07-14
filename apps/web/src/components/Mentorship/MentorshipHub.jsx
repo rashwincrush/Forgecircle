@@ -183,7 +183,12 @@ export default function MentorshipHub() {
 
   // Redirect unauthorized tabs to the default allowed tab
   // FC-UI-11: Legacy tab name redirects for backward compatibility
+  // P2-5: Skip redirect when profile is not yet loaded to prevent incorrect
+  // fallback tab assignment on first render.
   useEffect(() => {
+    // Don't redirect while profile is loading — tab guard needs sync profile fields
+    if (!profile) return;
+
     // Legacy tab name → new tab name mapping
     const LEGACY_TAB_MAP = {
       plans: 'sessions',
@@ -222,7 +227,7 @@ export default function MentorshipHub() {
       next.set('tab', defaultTab);
       setSearchParams(next, { replace: true });
     }
-  }, [tabParam, allowedTabs, defaultTab, searchParams, setSearchParams]);
+  }, [tabParam, allowedTabs, defaultTab, searchParams, setSearchParams, profile]);
 
   // Render appropriate panel
   // FC-UI-11: New tab keys (home, discover, my-mentorship, requests, sessions, profile, admin)

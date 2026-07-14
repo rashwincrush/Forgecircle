@@ -5,6 +5,41 @@ import logger from '../utils/logger';
 import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
 import { withErrorHandler } from './apiHelpers';
 
+/**
+ * Client-side role guard for site-admin-only group operations.
+ * RLS remains the source of truth, but this prevents non-admins from
+ * accidentally calling admin-only operations and gives a clear error.
+ */
+async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = prof?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
+    const err = new Error('Admin access required for this operation.');
+    err.code = 'ADMIN_REQUIRED';
+    throw err;
+  }
+  return role;
+}
+
+/**
+ * Client-side role guard for super_admin-only group operations.
+ * Permanent group deletion is super_admin-only at the RLS level.
+ */
+async function requireSuperAdmin() {
+  const role = await requireAdmin();
+  if (role !== 'super_admin') {
+    const err = new Error('Super admin access required for this operation.');
+    err.code = 'SUPER_ADMIN_REQUIRED';
+    throw err;
+  }
+}
+
 // Create (pending) via SECURITY DEFINER RPC
 export const createGroup = withErrorHandler(async ({ name, description = '', isPrivate = false, tags = [], category = null }) => {
   await guardEmployers();
@@ -256,6 +291,7 @@ export async function leaveGroupRpc(groupId) {
 
 // Lifecycle RPC helpers matching TS API
 export async function approveGroupRpc(groupId) {
+  await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
     () => supabase.rpc('approve_group', { p_group_id: groupId }),
@@ -265,6 +301,7 @@ export async function approveGroupRpc(groupId) {
 }
 
 export async function rejectGroupRpc(groupId, reason) {
+  await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
     () => supabase.rpc('reject_group', {
@@ -277,6 +314,7 @@ export async function rejectGroupRpc(groupId, reason) {
 }
 
 export async function archiveGroupRpc(groupId) {
+  await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
     () => supabase.rpc('archive_group', { p_group_id: groupId, p_archived: true }),
@@ -286,6 +324,7 @@ export async function archiveGroupRpc(groupId) {
 }
 
 export async function unarchiveGroupRpc(groupId) {
+  await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
     () => supabase.rpc('archive_group', { p_group_id: groupId, p_archived: false }),
@@ -394,27 +433,233 @@ export async function cancelGroupInvite(inviteId) {
 
 // Delete a group permanently (super_admin only).
 export async function deleteGroupRpc(groupId) {
+  await requireSuperAdmin();
   await guardEmployers();
   const { error } = await supabase.rpc('delete_group_secure', { p_group_id: groupId });
   if (error) throw error;
 }
 
+// ─── Moderation: Reports + Audit Log ──────────────────────────────────────────
+
+/**
+ * Fetch reported content (posts) for a group with optional status filter.
+ * Joins group_post_reports → group_posts → profiles to surface reason,
+ * reporter, author, and post content.
+ * @param {string} groupId
+ * @param {string} [status] — 'open' | 'resolved' | 'removed' | 'approved' | 'archived'
+ * @returns {Promise<Array>} Array of report rows
+ */
+export async function getGroupReports(groupId, status) {
+  let query = supabase
+    .from('group_post_reports')
+    .select(`
+      id,
+      post_id,
+      reporter_id,
+      reason,
+      status,
+      created_at,
+      group_posts!inner ( id, group_id, content, user_id, status, profiles!group_posts_user_id_fkey ( id, first_name, last_name, full_name ) ),
+      profiles!group_post_reports_reporter_id_fkey ( id, first_name, last_name, full_name )
+    `)
+    .eq('group_posts.group_id', groupId)
+    .order('created_at', { ascending: false });
+
+  if (status && status !== 'all') {
+    query = query.eq('status', status);
+  }
+
+  const { data, error } = await withRetry(
+    () => query,
+    { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[getGroupReports] retrying...', err?.message) }
+  );
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Resolve a group post report by updating its status and recording an audit
+ * log entry. Group admins / site admins only (RLS enforces).
+ * @param {string} reportId
+ * @param {string} action — 'remove' | 'approve' | 'warn' | 'archive'
+ * @param {string} [notes]
+ * @returns {Promise<{ reportId: string, action: string }>}
+ */
+export async function resolveGroupReport(reportId, action, notes) {
+  await guardEmployers();
+
+  // Map UI action to report status
+  const statusMap = {
+    remove: 'removed',
+    approve: 'approved',
+    warn: 'resolved',
+    archive: 'archived',
+  };
+  const newStatus = statusMap[action] || 'resolved';
+
+  // 1. Update the report status
+  const { data: report, error: updateErr } = await supabase
+    .from('group_post_reports')
+    .update({ status: newStatus })
+    .eq('id', reportId)
+    .select('id, post_id, reporter_id')
+    .single();
+  if (updateErr) throw updateErr;
+
+  // 2. If removing, soft-delete the post (set status to 'removed')
+  if (action === 'remove' && report?.post_id) {
+    const { error: postErr } = await supabase
+      .from('group_posts')
+      .update({ status: 'removed' })
+      .eq('id', report.post_id);
+    if (postErr) logger.warn('[resolveGroupReport] failed to update post status', postErr?.message);
+  }
+
+  // 3. Record audit log entry (group_audit_log is service-role insert, but we
+  //    attempt via RPC-friendly direct insert; RLS allows admin reads, inserts
+  //    are service_role only so this may silently fail for client — that's OK,
+  //    the report status update is the authoritative action).
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    const actorId = userData?.user?.id;
+    if (actorId && report?.post_id) {
+      // Fetch group_id for the post
+      const { data: postData } = await supabase
+        .from('group_posts')
+        .select('group_id')
+        .eq('id', report.post_id)
+        .single();
+      if (postData?.group_id) {
+        await supabase.rpc('log_group_audit_event', {
+          p_group_id: postData.group_id,
+          p_actor_id: actorId,
+          p_action: `report_${action}`,
+          p_details: { report_id: reportId, post_id: report.post_id, notes: notes || null },
+        });
+      }
+    }
+  } catch (auditErr) {
+    // Audit log is best-effort — don't fail the resolution
+    logger.warn('[resolveGroupReport] audit log failed (non-fatal)', auditErr?.message);
+  }
+
+  return { reportId, action };
+}
+
+/**
+ * Fetch the moderation audit log for a group.
+ * Reads from group_audit_log (admin-readable via RLS).
+ * @param {string} groupId
+ * @returns {Promise<Array>} Array of audit log entries
+ */
+export async function getGroupModerationLog(groupId) {
+  const { data, error } = await supabase
+    .from('group_audit_log')
+    .select(`
+      id,
+      group_id,
+      actor_id,
+      action,
+      details,
+      created_at,
+      profiles!group_audit_log_actor_id_fkey ( id, first_name, last_name, full_name )
+    `)
+    .eq('group_id', groupId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data || [];
+}
+
+// ─── Rate Limit Settings ──────────────────────────────────────────────────────
+
+/**
+ * Fetch rate-limit usage counters for members of a group.
+ * Reads from group_rate_limits joined with group_members to show per-user
+ * action counts within the current window.
+ * @param {string} groupId
+ * @returns {Promise<Array>} Array of { user_id, action_type, window_start, count, profile }
+ */
+export async function getGroupRateLimits(groupId) {
+  // Get member user IDs for this group
+  const { data: members, error: memberErr } = await supabase
+    .from('group_members')
+    .select('user_id, profiles ( id, first_name, last_name, full_name )')
+    .eq('group_id', groupId)
+    .eq('status', 'active');
+  if (memberErr) throw memberErr;
+
+  const userIds = (members || []).map((m) => m.user_id);
+  if (!userIds.length) return [];
+
+  // Fetch rate limit counters for these users
+  const { data: limits, error: limitsErr } = await supabase
+    .from('group_rate_limits')
+    .select('id, user_id, action_type, window_start, count')
+    .in('user_id', userIds)
+    .order('window_start', { ascending: false });
+  if (limitsErr) throw limitsErr;
+
+  // Attach profile info
+  const profileMap = new Map();
+  (members || []).forEach((m) => {
+    if (m.profiles) profileMap.set(m.user_id, m.profiles);
+  });
+
+  return (limits || []).map((row) => ({
+    ...row,
+    profile: profileMap.get(row.user_id) || null,
+  }));
+}
+
+/**
+ * Update group rate-limit settings.
+ * NOTE: The group_rate_limits table is a per-user counter table enforced by
+ * increment_group_rate_limit() RPC with hardcoded max values. There is no
+ * per-group settings table yet. This function stores the desired limits in
+ * the group's metadata so admins can document intended limits; actual
+ * enforcement requires a backend RPC update (tracked separately).
+ * @param {string} groupId
+ * @param {{ maxPostsPerHour?: number, maxCommentsPerHour?: number, maxReportsPerDay?: number }} settings
+ * @returns {Promise<{ success: boolean }>}
+ */
+export async function updateGroupRateLimits(groupId, settings) {
+  await guardEmployers();
+  const { error } = await supabase
+    .from('groups')
+    .update({
+      // Store as JSONB metadata if a column exists; otherwise this is a no-op
+      // that surfaces a clear error to the UI.
+      rate_limit_settings: {
+        max_posts_per_hour: settings.maxPostsPerHour ?? null,
+        max_comments_per_hour: settings.maxCommentsPerHour ?? null,
+        max_reports_per_day: settings.maxReportsPerDay ?? null,
+        updated_at: new Date().toISOString(),
+      },
+    })
+    .eq('id', groupId);
+  if (error) throw error;
+  return { success: true };
+}
+
 /**
  * P3 fix: Notify group creator when their group is approved or rejected.
+ * Uses notify_user RPC (SECURITY DEFINER) to bypass RLS — direct inserts
+ * are blocked by notifications_insert_via_function policy when recipient_id ≠ auth.uid().
  * Fire-and-forget — must not crash the parent workflow.
  * @param {{ creatorId: string, groupName: string, approved: boolean, reason?: string }} params
  * @returns {Promise<{ error: any | null }>}
  */
 export async function notifyGroupCreatorDecision({ creatorId, groupName, approved, reason }) {
   try {
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: creatorId,
-      type: approved ? 'group_approved' : 'group_rejected',
-      title: approved ? 'Group Approved' : 'Group Rejected',
-      message: approved
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: creatorId,
+      p_type: approved ? 'group_approved' : 'group_rejected',
+      p_title: approved ? 'Group Approved' : 'Group Rejected',
+      p_message: approved
         ? `Your group "${groupName}" has been approved and is now visible to members.`
         : `Your group "${groupName}" was not approved.${reason ? ` Reason: ${reason}` : ''}`,
-      metadata: { group_name: groupName, approved, reason: reason || null, entity_type: 'group' },
+      p_metadata: { group_name: groupName, approved, reason: reason || null, entity_type: 'group' },
     });
     return { error };
   } catch (e) {

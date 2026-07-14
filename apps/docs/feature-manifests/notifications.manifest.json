@@ -1,0 +1,29 @@
+{
+  "feature_key": "notifications_enabled",
+  "module": "notifications",
+  "display_name": "Notifications",
+  "description": "In-app and push notifications for system events, connections, jobs, mentorship, groups, and more. Accessed via header bell icon and profile menu.",
+  "routes": [
+    "/notifications",
+    "/settings/notifications",
+    "/admin/notifications"
+  ],
+  "roles_permissions": [
+    { "role": "alumni", "permission": "access:profile_settings" },
+    { "role": "student", "permission": "access:profile_settings" },
+    { "role": "employer", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:profile_settings" },
+    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "placement_officer", "permission": "access:profile_settings" },
+    { "role": "admin", "permission": "access:all" },
+    { "role": "super_admin", "permission": "access:all" }
+  ],
+  "dependencies": [],
+  "backend_bindings": {
+    "tables": ["notifications", "notification_preferences", "admin_notifications", "profiles"],
+    "rpcs": ["get_notifications_paginated", "mark_notification_read", "mark_notification_unread", "mark_all_notifications_read", "get_unread_notification_count", "get_admin_unread_count"],
+    "rls_verified": true
+  },
+  "flags": ["notifications_enabled", "smart_digest_enabled"],
+  "readiness_status": "ready"
+}

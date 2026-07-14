@@ -1,32 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
-import {
-  Box,
-  Container,
-  Typography,
-  Paper,
-  Grid,
-  Chip,
-  Divider,
-  Button,
-  Avatar,
-  CircularProgress,
-  Alert,
-  Card,
-  CardContent,
-
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText
-} from '@mui/material';
-import {
-  Globe,
-  MapPin,
-  Briefcase,
-  Linkedin,
-} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 
@@ -96,242 +70,199 @@ const PublicCompanyProfile = () => {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-        <CircularProgress />
-      </Box>
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <div className="h-10 w-10 rounded-full border-4 border-ocean-200 border-t-ocean-600 animate-spin" />
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">{error}</Alert>
-        <Box sx={{ mt: 2 }}>
-          <Button component={Link} to="/companies" variant="outlined">
+      <div className="max-w-4xl mx-auto py-8 px-4">
+        <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+          {error}
+        </div>
+        <div className="mt-4">
+          <Link to="/companies" className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Back to Companies
-          </Button>
-        </Box>
-      </Container>
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Paper elevation={2} sx={{ overflow: 'hidden', mb: 4, borderRadius: 2 }}>
-        {/* Cover and Logo Section */}
-        <Box
-          sx={{
-            height: { xs: 140, sm: 180, md: 200 },
-            bgcolor: 'primary.main',
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'flex-end'
-          }}
-        >
+    <div className="max-w-4xl mx-auto py-8 px-4">
+      {/* Cover and Logo Section */}
+      <div className="rounded-2xl overflow-hidden mb-6 bg-white shadow-sm">
+        <div className="h-36 sm:h-44 md:h-52 bg-ocean-600 relative flex items-end">
           {/* Company Logo */}
-          <Avatar
-            src={company.logo_url}
-            alt={company.name}
-            sx={{
-              width: { xs: 72, sm: 100, md: 120 },
-              height: { xs: 72, sm: 100, md: 120 },
-              border: '4px solid white',
-              position: 'absolute',
-              bottom: { xs: -30, sm: -36, md: -40 },
-              left: { xs: 16, sm: 24, md: 40 },
-              bgcolor: 'white'
-            }}
-          >
-            {company.name.charAt(0)}
-          </Avatar>
+          <div className="absolute bottom-[-30px] sm:bottom-[-36px] md:bottom-[-40px] left-4 sm:left-6 md:left-10">
+            {company.logo_url ? (
+              <img
+                src={company.logo_url}
+                alt={company.name}
+                className="w-18 h-18 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white object-cover"
+              />
+            ) : (
+              <div className="w-18 h-18 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white flex items-center justify-center text-2xl font-bold text-ocean-600">
+                {company.name.charAt(0)}
+              </div>
+            )}
+          </div>
 
           {/* Edit Button (if owner) */}
           {user && (user.id === company.created_by || isAdmin) && (
-            <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
-              <Button
-                component={Link}
+            <div className="absolute top-4 right-4">
+              <Link
                 to="/company/edit"
-                variant="contained"
-                color="secondary"
+                className="inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-ocean-700 hover:bg-slate-50"
               >
                 Edit Profile
-              </Button>
-            </Box>
+              </Link>
+            </div>
           )}
-        </Box>
+        </div>
 
-        <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, pt: { xs: 6, sm: 8 } }}>
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={8}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                <Typography variant="h4" sx={{ fontWeight: 'bold', mr: 2 }}>
+        <div className="p-4 sm:p-6 md:p-8 pt-12 sm:pt-14">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="md:col-span-2">
+              {/* Title + Verified badge */}
+              <div className="flex items-center gap-2 mb-3">
+                <h1 className="text-2xl font-bold text-slate-900">
                   {company.name}
-                </Typography>
+                </h1>
                 {company.verification_status === 'verified' && (
-                  <Chip
-                    label="Verified"
-                    color="primary"
-                    size="small"
-                    sx={{ fontWeight: 'bold' }}
-                  />
+                  <span className="inline-flex items-center rounded-full bg-ocean-100 px-2.5 py-0.5 text-xs font-semibold text-ocean-700">
+                    Verified
+                  </span>
                 )}
-              </Box>
+              </div>
 
-              <Box sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+              {/* Info chips */}
+              <div className="flex flex-wrap gap-2 mb-6">
                 {company.industry && (
-                  <Chip
-                    icon={<Briefcase size={16} />}
-                    label={company.industry}
-                    variant="outlined"
-                    size="small"
-                  />
+                  <span className="inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600">
+                    {company.industry}
+                  </span>
                 )}
                 {company.location && (
-                  <Chip
-                    icon={<MapPin size={16} />}
-                    label={company.location}
-                    variant="outlined"
-                    size="small"
-                  />
+                  <span className="inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600">
+                    {company.location}
+                  </span>
                 )}
                 {company.linkedin_url && (
-                  <Chip
-                    icon={<Linkedin size={16} />}
-                    label="LinkedIn"
-                    variant="outlined"
-                    size="small"
-                    component="a"
+                  <a
                     href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    clickable
-                  />
+                    className="inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:border-ocean-400 hover:text-ocean-600"
+                  >
+                    LinkedIn
+                  </a>
                 )}
-              </Box>
+              </div>
 
-              <Typography variant="h6" gutterBottom sx={{ mt: 3, mb: 1 }}>
-                About
-              </Typography>
-              <Typography variant="body1" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
+              {/* About */}
+              <h2 className="text-lg font-semibold text-slate-900 mb-2">About</h2>
+              <p className="text-sm text-slate-600 whitespace-pre-line mb-6">
                 {company.notes || `${company.name} is a ${company.industry || 'company'} based in ${company.location || 'an undisclosed location'}.`}
-              </Typography>
+              </p>
 
-              <Divider sx={{ my: 3 }} />
+              <hr className="my-6 border-slate-200" />
 
-              <Typography variant="h6" gutterBottom>
-                Current Openings
-              </Typography>
+              {/* Current Openings */}
+              <h2 className="text-lg font-semibold text-slate-900 mb-4">Current Openings</h2>
 
               {jobPostings.length > 0 ? (
-                <Grid container spacing={2}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {jobPostings.map(job => (
-                    <Grid item xs={12} sm={6} key={job.id}>
-                      <Card variant="outlined">
-                        <CardContent>
-                          <Typography variant="h6" component={Link} to={`/jobs/${job.id}`} sx={{ textDecoration: 'none', color: 'primary.main' }}>
-                            {job.title}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                            {job.location} • {job.job_type}
-                          </Typography>
-                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
-                            {job.skills && job.skills.slice(0, 3).map((skill, index) => (
-                              <Chip key={index} label={skill} size="small" />
-                            ))}
-                            {job.skills && job.skills.length > 3 && (
-                              <Typography variant="body2" color="text.secondary">
-                                +{job.skills.length - 3} more
-                              </Typography>
-                            )}
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
+                    <div key={job.id} className="rounded-lg border border-slate-200 p-4 hover:border-ocean-300 transition-colors">
+                      <Link to={`/jobs/${job.id}`} className="text-base font-semibold text-ocean-600 hover:text-ocean-700 no-underline">
+                        {job.title}
+                      </Link>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {job.location} • {job.job_type}
+                      </p>
+                      {job.skills && job.skills.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {job.skills.slice(0, 3).map((skill, index) => (
+                            <span key={index} className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                              {skill}
+                            </span>
+                          ))}
+                          {job.skills.length > 3 && (
+                            <span className="text-xs text-slate-400">
+                              +{job.skills.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   ))}
-                </Grid>
+                </div>
               ) : (
-                <Alert severity="info">
+                <div className="rounded-lg bg-ocean-50 border border-ocean-200 p-4 text-sm text-ocean-700">
                   No open positions at the moment. Check back later!
-                </Alert>
+                </div>
               )}
-            </Grid>
+            </div>
 
             {/* Sidebar */}
-            <Grid item xs={12} md={4}>
-              <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-                <Typography variant="h6" gutterBottom>
-                  Company Information
-                </Typography>
-                <List dense disablePadding>
+            <div className="md:col-span-1">
+              <div className="rounded-lg border border-slate-200 p-4 mb-6">
+                <h3 className="text-base font-semibold text-slate-900 mb-3">Company Information</h3>
+                <ul className="space-y-2">
                   {company.website && (
-                    <ListItem disablePadding sx={{ py: 1 }}>
-                      <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Globe size={18} />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <a
-                            href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: 'inherit', textDecoration: 'none' }}
-                          >
-                            {company.website}
-                          </a>
-                        }
-                      />
-                    </ListItem>
+                    <li>
+                      <a
+                        href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-slate-600 hover:text-ocean-600 no-underline"
+                      >
+                        {company.website}
+                      </a>
+                    </li>
                   )}
                   {company.linkedin_url && (
-                    <ListItem disablePadding sx={{ py: 1 }}>
-                      <ListItemIcon sx={{ minWidth: 36 }}>
-                        <Linkedin size={18} />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <a
-                            href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: 'inherit', textDecoration: 'none' }}
-                          >
-                            LinkedIn
-                          </a>
-                        }
-                      />
-                    </ListItem>
+                    <li>
+                      <a
+                        href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-slate-600 hover:text-ocean-600 no-underline"
+                      >
+                        LinkedIn
+                      </a>
+                    </li>
                   )}
-                </List>
-              </Paper>
+                </ul>
+              </div>
 
               {/* Call to Action */}
-              <Box sx={{ mt: 3, textAlign: 'center' }}>
+              <div className="mt-6 text-center">
                 {jobPostings.length > 0 ? (
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    component={Link}
+                  <Link
                     to={`/jobs?company=${company.id}`}
+                    className="inline-flex w-full justify-center rounded-lg bg-ocean-600 px-4 py-2 text-sm font-medium text-white hover:bg-ocean-700"
                   >
                     View All {jobPostings.length} Jobs
-                  </Button>
+                  </Link>
                 ) : (
-                  <Button
-                    variant="outlined"
-                    component={Link}
+                  <Link
                     to="/companies"
-                    fullWidth
+                    className="inline-flex w-full justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Explore Other Companies
-                  </Button>
+                  </Link>
                 )}
-              </Box>
-            </Grid>
-          </Grid>
-        </Box>
-      </Paper>
-    </Container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

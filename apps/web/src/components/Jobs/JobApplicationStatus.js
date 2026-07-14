@@ -151,7 +151,15 @@ const JobApplicationStatus = () => {
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-6">My Job Applications</h1>
       {applications.length === 0 ? (
-        <p>You have not applied to any jobs yet.</p>
+        <div className="text-center py-16">
+          <p className="text-gray-500 mb-4">You have not applied to any jobs yet.</p>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700"
+          >
+            Browse Jobs
+          </Link>
+        </div>
       ) : (
         <div className="bg-white shadow-md rounded-lg overflow-hidden">
           <ul className="divide-y divide-gray-200">

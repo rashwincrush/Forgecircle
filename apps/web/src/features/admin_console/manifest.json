@@ -41,11 +41,16 @@
   ],
   "dependencies": [
     { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Notification analytics dashboard." },
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "User directory lookup and profile management." },
+    { "depends_on": "jobs_enabled", "type": "recommends", "notes": "Job moderation and approval queue." },
     { "depends_on": "events_enabled", "type": "recommends", "notes": "Event moderation and feedback reports." },
     { "depends_on": "groups_enabled", "type": "recommends", "notes": "Group management and post moderation." },
     { "depends_on": "news_enabled", "type": "recommends", "notes": "News article moderation." },
+    { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Message moderation and abuse reporting." },
     { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Contribution verification queue." },
-    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor approval queue." }
+    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor approval queue." },
+    { "depends_on": "placements_enabled", "type": "recommends", "notes": "Placement drive management and reports." },
+    { "depends_on": "outcome_evidence_center_enabled", "type": "recommends", "notes": "Leadership summary and outcome analytics." }
   ],
   "backend_bindings": {
     "tables": ["admin_actions", "admin_analytics_audit_log", "admin_deletion_audit_log", "admin_impersonation_sessions", "admin_narratives", "profiles", "user_invitations", "email_templates", "email_template_versions", "reports"],

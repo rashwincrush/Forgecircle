@@ -15,6 +15,27 @@
 import { supabase } from '../utils/supabase';
 
 /**
+ * Client-side role guard for admin-only payment operations.
+ * RLS remains the source of truth, but this prevents non-admins from
+ * accidentally calling admin-only operations and gives a clear error.
+ */
+async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = prof?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
+    const err = new Error('Admin access required for this operation.');
+    err.code = 'ADMIN_REQUIRED';
+    throw err;
+  }
+}
+
+/**
  * Get payment settings for an event (eligible users only).
  * Uses get_event_payment_info RPC which bypasses restrictive RLS.
  * @param {string} eventId
@@ -63,6 +84,7 @@ export async function getMyEventPaymentRecords(eventId, userId) {
  * @param {string} eventId
  */
 export async function getEventPaymentsForAdmin(eventId) {
+  await requireAdmin();
   const { data, error } = await supabase
     .from('event_payment_records')
     .select(`
@@ -80,6 +102,7 @@ export async function getEventPaymentsForAdmin(eventId) {
  * @param {{ paymentId: string, decision: 'verify' | 'reject' | 'cancel' | 'refund', notes?: string }} params
  */
 export async function verifyEventPayment({ paymentId, decision, notes }) {
+  await requireAdmin();
   const { data, error } = await supabase.rpc('verify_event_payment', {
     p_payment_id: paymentId,
     p_decision: decision,
@@ -94,6 +117,7 @@ export async function verifyEventPayment({ paymentId, decision, notes }) {
  * @param {string} paymentId
  */
 export async function confirmEventPayment(paymentId) {
+  await requireAdmin();
   const { data, error } = await supabase.rpc('confirm_event_payment', {
     p_payment_id: paymentId,
   });
@@ -130,6 +154,7 @@ export async function upsertEventPaymentSettings({
   isRefundable = false,
   refundPolicy,
 }) {
+  await requireAdmin();
   const { data, error } = await supabase
     .from('event_payment_settings')
     .upsert({

@@ -5,7 +5,7 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
-import { getRoleHomePath } from '../../lib/roles';
+import { getRoleHomePath } from '../../utils/roles';
 import AuthLayout from './AuthLayout';
 import './authV2.css';
 

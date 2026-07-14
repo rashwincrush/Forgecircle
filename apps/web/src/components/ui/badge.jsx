@@ -1,38 +1,19 @@
-import * as React from "react"
-import { cva } from "class-variance-authority";
+import React from 'react';
 
-import { cn } from "../../lib/utils"
+// Stub: Badge was removed. Minimal placeholder.
+export const Badge = ({ children, variant = 'default', className = '', ...rest }) => {
+  const variants = {
+    default: 'bg-gray-100 text-gray-800',
+    success: 'bg-green-100 text-green-800',
+    warning: 'bg-amber-100 text-amber-800',
+    error: 'bg-red-100 text-red-800',
+    info: 'bg-blue-100 text-blue-800',
+  };
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${variants[variant] || variants.default} ${className}`} {...rest}>
+      {children}
+    </span>
+  );
+};
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default:
-          "border-transparent bg-ocean-100 text-ocean-700 hover:bg-ocean-200",
-        secondary:
-          "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
-        destructive:
-          "border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20",
-        success:
-          "border-transparent bg-green-100 text-green-700 hover:bg-green-200",
-        warning:
-          "border-transparent bg-yellow-100 text-yellow-700 hover:bg-yellow-200",
-        outline: "border-ocean-300 text-ocean-700 hover:bg-ocean-50",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
-
-function Badge({
-  className,
-  variant,
-  ...props
-}) {
-  return (<div className={cn(badgeVariants({ variant }), className)} {...props} />);
-}
-
-export { Badge, badgeVariants }
+export default Badge;

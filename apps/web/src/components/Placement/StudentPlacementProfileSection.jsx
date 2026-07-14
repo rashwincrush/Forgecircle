@@ -44,8 +44,10 @@ export default function StudentPlacementProfileSection() {
   const lastProfileIdRef = useRef(null);
   // CC-06: Form autosave
   const AUTOSAVE_KEY = 'placement_profile_autosave';
-  const [autosaveStatus, setAutosaveStatus] = useState(''); // '', 'saving', 'saved', 'restored'
+  const [autosaveStatus, setAutosaveStatus] = useState(''); // '', 'saving', 'saved', 'restored', 'conflict'
   const autosaveTimerRef = useRef(null);
+  // P3-8: Track server-side updated_at for cross-device conflict detection
+  const serverUpdatedAtRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -72,6 +74,8 @@ export default function StudentPlacementProfileSection() {
           github_url: data.github_url || '',
           portfolio_url: data.portfolio_url || '',
         });
+        // P3-8: Track server-side updated_at for cross-device conflict detection
+        serverUpdatedAtRef.current = data.updated_at || null;
       }
       // Check for active applications (applied/in_review/shortlisted/interview_*)
       const { data: apps, error: appsError } = await fetchMyPlacementApplications(profile.id);
@@ -117,6 +121,8 @@ export default function StudentPlacementProfileSection() {
   };
 
   // CC-06: Restore autosaved data on mount
+  // P3-8: Added cross-device conflict detection — if server data is newer than
+  // the autosave, show a conflict warning instead of silently overwriting.
   useEffect(() => {
     if (!profile?.id || !isEditing) return;
     try {
@@ -126,9 +132,19 @@ export default function StudentPlacementProfileSection() {
         const savedTime = parsed.timestamp || 0;
         // Only restore if saved within last 30 minutes
         if (Date.now() - savedTime < 30 * 60 * 1000) {
-          setFormData(parsed.data);
-          setAutosaveStatus('restored');
-          setTimeout(() => setAutosaveStatus(''), 3000);
+          // P3-8: Check for cross-device conflict
+          const serverUpdated = serverUpdatedAtRef.current
+            ? new Date(serverUpdatedAtRef.current).getTime()
+            : 0;
+          if (serverUpdated && savedTime < serverUpdated) {
+            // Server data is newer than autosave — another device likely saved
+            setAutosaveStatus('conflict');
+            // Don't overwrite — keep server data, but warn the user
+          } else {
+            setFormData(parsed.data);
+            setAutosaveStatus('restored');
+            setTimeout(() => setAutosaveStatus(''), 3000);
+          }
         }
       }
     } catch (e) {
@@ -410,6 +426,11 @@ export default function StudentPlacementProfileSection() {
               {autosaveStatus === 'saving' && 'Auto-saving...'}
               {autosaveStatus === 'saved' && 'Auto-saved'}
               {autosaveStatus === 'restored' && 'Restored from auto-save'}
+              {autosaveStatus === 'conflict' && (
+                <span className="text-amber-600 font-medium">
+                  ⚠ Auto-save from another device is outdated. Server data shown is newer.
+                </span>
+              )}
             </div>
             <div className="flex space-x-3">
               <button

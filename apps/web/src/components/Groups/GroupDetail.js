@@ -45,6 +45,7 @@ import {
   HeartHandshake,
   Megaphone,
   Flag,
+  Gauge,
 } from 'lucide-react';
 import ShareButtons from '../common/ShareButtons';
 import ImageWithFallback from '../common/ImageWithFallback';
@@ -55,6 +56,8 @@ import GroupPollsTab from './GroupPollsTab';
 import GroupResourcesTab from './GroupResourcesTab';
 import GroupCampaignsTab from './GroupCampaignsTab';
 import GroupAnnouncementsTab from './GroupAnnouncementsTab';
+import GroupModerationPanel from './GroupModerationPanel';
+import GroupRateLimitSettings from './GroupRateLimitSettings';
 import { joinGroupRpc, withdrawJoinRequest, leaveGroupRpc, deleteGroupRpc, updateGroupAvatarRpc, listPendingMembers, approveGroupMember, rejectGroupMember } from '../../api/groups';
 import { ROLE_LABELS } from '../../utils/roles';
 import { canPostToGroup, canJoinGroup } from '../../utils/acl';
@@ -1549,6 +1552,8 @@ const GroupDetail = () => {
               { key: 'polls', label: 'Polls', icon: <BarChart3 className="w-5 h-5" /> },
               { key: 'resources', label: 'Resources', icon: <Link2 className="w-5 h-5" /> },
               { key: 'campaigns', label: 'Campaigns', icon: <HeartHandshake className="w-5 h-5" /> },
+              ...(isAdmin || isModerator ? [{ key: 'moderation', label: 'Moderation', icon: <Shield className="w-5 h-5" /> }] : []),
+              ...(isAdmin ? [{ key: 'rateLimits', label: 'Rate Limits', icon: <Gauge className="w-5 h-5" /> }] : []),
             ]}
           />
         </div>
@@ -1632,6 +1637,30 @@ const GroupDetail = () => {
             >
               <HeartHandshake className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Campaigns
             </button>
+            {(isAdmin || isModerator) && (
+              <button
+                id="tab-moderation"
+                onClick={() => setActiveTab('moderation')}
+                className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'moderation' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+                role="tab"
+                aria-selected={activeTab === 'moderation'}
+                aria-controls="tabpanel-moderation"
+              >
+                <Shield className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Moderation
+              </button>
+            )}
+            {isAdmin && (
+              <button
+                id="tab-rateLimits"
+                onClick={() => setActiveTab('rateLimits')}
+                className={`flex-shrink-0 whitespace-nowrap py-4 px-4 border-b-2 font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 min-h-[48px] ${activeTab === 'rateLimits' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
+                role="tab"
+                aria-selected={activeTab === 'rateLimits'}
+                aria-controls="tabpanel-rateLimits"
+              >
+                <Gauge className="inline-block w-5 h-5 mr-2" aria-hidden="true" />Rate Limits
+              </button>
+            )}
           </nav>
         </div>
 
@@ -2061,6 +2090,23 @@ const GroupDetail = () => {
                 isAdmin={isAdmin}
                 isModerator={isModerator}
                 onCountChange={setAnnouncementsCount}
+              />
+            </div>
+          )}
+          {activeTab === 'moderation' && (isAdmin || isModerator) && (
+            <div id="tabpanel-moderation" role="tabpanel" aria-labelledby="tab-moderation">
+              <GroupModerationPanel
+                groupId={id}
+                isAdmin={isAdmin}
+                isModerator={isModerator}
+              />
+            </div>
+          )}
+          {activeTab === 'rateLimits' && isAdmin && (
+            <div id="tabpanel-rateLimits" role="tabpanel" aria-labelledby="tab-rateLimits">
+              <GroupRateLimitSettings
+                groupId={id}
+                isAdmin={isAdmin}
               />
             </div>
           )}

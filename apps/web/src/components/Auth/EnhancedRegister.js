@@ -9,7 +9,7 @@ import { sendWelcomeEmail } from '../../utils/emailService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
-import { isRole } from '../../constants/roles';
+import { isRole } from '../../utils/roles';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
 import { validatePassword } from '../../utils/passwordPolicy';
 import AuthLayout from './AuthLayout';

@@ -144,6 +144,155 @@ export async function exportDmData(userId = null) {
   return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 20000 });
 }
 
+// ─── Group Conversations ─────────────────────────────────────────────────────
+//
+// These functions operate on the `conversations` + `conversation_participants`
+// tables (separate from the 1:1 `dm_threads`/`dm_participants` flow). A group
+// conversation is created with `is_group = true` and a `group_name`, then each
+// selected user is added as a participant. The current user is always included
+// as a participant automatically.
+
+/**
+ * Search directory users for the group-chat participant picker.
+ * Uses the secure directory RPC so role/privacy filtering is enforced server-side.
+ * @param {string} query - free-text search (name, company, etc.)
+ * @param {number} limit - max results (default 20)
+ * @returns {Promise<Array>} profile rows
+ */
+export async function searchDirectoryUsers(query, limit = 20) {
+  const trimmed = (query || '').trim();
+  const p_search = trimmed.length ? trimmed : null;
+  const { data, error } = await supabase.rpc('get_directory_profiles_secure', {
+    p_search,
+    p_limit: limit,
+    p_offset: 0,
+    p_sort_field: 'name',
+    p_sort_dir: 'asc',
+  });
+  if (error) {
+    // Fallback to legacy 3-arg signature if the 5-arg RPC is unavailable
+    if (!/function.*does not exist|Could not find/i.test(error.message)) throw error;
+    const fallback = await supabase.rpc('get_directory_profiles_secure', {
+      p_search,
+      p_limit: limit,
+      p_offset: 0,
+    });
+    if (fallback.error) throw fallback.error;
+    return fallback.data || [];
+  }
+  return data || [];
+}
+
+/**
+ * Create a group conversation with a name and multiple participants.
+ * The current authenticated user is always added as a participant.
+ * @param {string} name - group chat name
+ * @param {string[]} participantIds - array of user UUIDs (excluding current user)
+ * @returns {Promise<{ conversationId: string, name: string }>}
+ */
+export async function createGroupConversation(name, participantIds) {
+  if (!name || !name.trim()) throw new Error('Group name is required');
+  if (!Array.isArray(participantIds) || participantIds.length === 0) {
+    throw new Error('At least one participant is required');
+  }
+
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr) throw userErr;
+  const me = userData?.user?.id;
+  if (!me) throw new Error('Not authenticated');
+
+  const trimmedName = name.trim();
+  const allParticipants = Array.from(new Set([me, ...participantIds.filter((id) => isUuid(id) && id !== me)]));
+
+  // Insert the group conversation row. Try with group_name first; fall back to
+  // a minimal insert if the column is not present in this environment.
+  let convId = null;
+  const tryInsert = async (payload) => {
+    const { data, error } = await supabase
+      .from('conversations')
+      .insert(payload)
+      .select('id')
+      .single();
+    if (error) throw error;
+    return data?.id;
+  };
+
+  try {
+    convId = await tryInsert({ is_group: true, group_name: trimmedName });
+  } catch (e) {
+    if (/column.*does not exist|column.*is not known|Could not find.*column|schema cache/i.test(e?.message || '')) {
+      convId = await tryInsert({ is_group: true });
+    } else {
+      throw e;
+    }
+  }
+
+  if (!isUuid(convId)) throw new Error('Failed to create group conversation');
+
+  // Add all participants to conversation_participants
+  const rows = allParticipants.map((userId) => ({ conversation_id: convId, user_id: userId }));
+  const { error: partErr } = await supabase.from('conversation_participants').insert(rows);
+  if (partErr) {
+    // Best-effort cleanup if participant insert fails
+    await supabase.from('conversations').delete().eq('id', convId).catch(() => {});
+    throw partErr;
+  }
+
+  return { conversationId: convId, name: trimmedName };
+}
+
+/**
+ * Add additional participants to an existing conversation.
+ * @param {string} conversationId - conversation UUID
+ * @param {string[]} participantIds - user UUIDs to add
+ */
+export async function addParticipantsToConversation(conversationId, participantIds) {
+  if (!isUuid(conversationId)) throw new Error('conversationId required');
+  if (!Array.isArray(participantIds) || participantIds.length === 0) {
+    throw new Error('participantIds required');
+  }
+  const rows = participantIds.filter((id) => isUuid(id)).map((userId) => ({
+    conversation_id: conversationId,
+    user_id: userId,
+  }));
+  if (rows.length === 0) throw new Error('No valid participant IDs');
+  const { error } = await supabase.from('conversation_participants').insert(rows);
+  if (error) throw error;
+}
+
+/**
+ * Remove a single participant from a conversation.
+ * @param {string} conversationId - conversation UUID
+ * @param {string} participantId - user UUID to remove
+ */
+export async function removeParticipantFromConversation(conversationId, participantId) {
+  if (!isUuid(conversationId) || !isUuid(participantId)) {
+    throw new Error('conversationId and participantId required');
+  }
+  const { error } = await supabase
+    .from('conversation_participants')
+    .delete()
+    .eq('conversation_id', conversationId)
+    .eq('user_id', participantId);
+  if (error) throw error;
+}
+
+/**
+ * Fetch the participant list for a conversation.
+ * @param {string} conversationId - conversation UUID
+ * @returns {Promise<Array>} participant profile rows
+ */
+export async function fetchConversationParticipants(conversationId) {
+  if (!isUuid(conversationId)) throw new Error('conversationId required');
+  const { data, error } = await supabase
+    .from('conversation_participants')
+    .select('user_id, joined_at, user:user_id(id, full_name, avatar_url)')
+    .eq('conversation_id', conversationId)
+    .order('joined_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function fetchThreadMessages(threadId, options = {}) {
   if (!threadId) throw new Error('threadId required');
   const { since, before, limit = 100 } = options || {};

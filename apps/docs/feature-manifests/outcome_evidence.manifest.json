@@ -1,0 +1,34 @@
+{
+  "feature_key": "outcome_evidence_center_enabled",
+  "module": "outcome_evidence",
+  "display_name": "Outcome Evidence Center",
+  "description": "Read-only analytics dashboard for institutional outcome tracking — leadership summary and placement outcomes with drill-downs.",
+  "routes": [
+    "/admin/outcomes"
+  ],
+  "sidebar": {
+    "group_id": "placement",
+    "label": "Outcome Evidence",
+    "icon": "ChartBarIcon",
+    "flag_key": "outcome_evidence_center_enabled"
+  },
+  "roles_permissions": [
+    { "role": "admin", "permission": "view:placement_reports" },
+    { "role": "super_admin", "permission": "view:placement_reports" },
+    { "role": "placement_officer", "permission": "view:placement_reports" }
+  ],
+  "dependencies": [
+    { "depends_on": "placements_enabled", "type": "requires", "notes": "Outcome Evidence Center is a sub-module of Placement." },
+    { "depends_on": "jobs_enabled", "type": "recommends", "notes": "Jobs posted metric and placement funnel data." },
+    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Active mentorships and mentor sessions completed metrics." },
+    { "depends_on": "events_enabled", "type": "recommends", "notes": "Events published metric." },
+    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Verified donation total and donor count metrics." }
+  ],
+  "backend_bindings": {
+    "tables": ["profiles", "mentorship_relationships", "mentorship_sessions", "jobs", "events", "alumni_giving_contributions", "placement_drives", "job_applications"],
+    "rpcs": ["get_outcome_leadership_summary", "get_placement_outcome_summary"],
+    "rls_verified": true
+  },
+  "flags": ["outcome_evidence_center_enabled", "placements_enabled"],
+  "readiness_status": "ready"
+}

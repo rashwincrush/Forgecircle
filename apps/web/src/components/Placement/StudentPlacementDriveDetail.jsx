@@ -125,6 +125,7 @@ export default function StudentPlacementDriveDetail() {
   const isTimedOut = eligibility?.timedOut === true;
   const isError = eligibility?.error === true;
   const isLoadingElig = !eligibility;
+  const isDriveClosed = drive?.status !== 'open';
   const reasons = Array.isArray(eligibility?.reasons)
     ? eligibility.reasons.join(', ')
     : eligibility?.reasons || '';
@@ -219,15 +220,15 @@ export default function StudentPlacementDriveDetail() {
                   ) : (
                     <button
                       onClick={() => handleApply(job.id)}
-                      disabled={!isEligible}
+                      disabled={!isEligible || isDriveClosed}
                       className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                        isEligible
+                        (isEligible && !isDriveClosed)
                           ? 'bg-ocean-600 text-white hover:bg-ocean-700'
                           : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                       }`}
                       data-testid={`apply-${job.id}`}
                     >
-                      Apply
+                      {isDriveClosed ? 'Closed' : 'Apply'}
                     </button>
                   )}
                 </div>

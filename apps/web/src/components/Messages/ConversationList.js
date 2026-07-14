@@ -1,15 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { formatDistanceToNow } from 'date-fns';
+import { Users } from 'lucide-react';
 import { useProfileById } from '../../hooks/useProfileById';
 import { getDisplayName } from '../../utils/displayName';
 import Avatar from '../common/Avatar';
 import { useAvatars } from '../../hooks/useAvatar';
 
 const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
-  const { profile, isLoading } = useProfileById(thread.other_user_id);
-  const name = getDisplayName(profile, null);
-  const resolvedAvatar = avatarUrl ?? profile?.avatar_url ?? null;
+  const isGroup = !!thread.is_group;
+  const groupName = thread.group_name || 'Group Chat';
+  const participantCount = thread.participant_count || 0;
+
+  // For 1:1 threads, resolve the peer profile
+  const { profile, isLoading } = useProfileById(isGroup ? null : thread.other_user_id);
+  const name = isGroup ? groupName : getDisplayName(profile, null);
+  const resolvedAvatar = isGroup ? null : (avatarUrl ?? profile?.avatar_url ?? null);
 
   // Green dot = connected & can send DMs (driven by backend connections.status = 'accepted')
   const isConnected = !!thread.can_send;
@@ -22,7 +28,11 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
     >
       <div className="flex items-center">
         <div className="relative">
-          {isLoading ? (
+          {isGroup ? (
+            <div className="w-12 h-12 rounded-full bg-ocean-100 flex items-center justify-center">
+              <Users className="w-6 h-6 text-ocean-600" />
+            </div>
+          ) : isLoading ? (
             <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
               <div className="spinner spinner-sm" aria-hidden="true" />
             </div>
@@ -35,7 +45,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
             />
           )}
 
-          {isConnected && (
+          {isConnected && !isGroup && (
             <span
               className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
               title="Connected – you can send messages"
@@ -49,6 +59,15 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
             <div className="flex-1">
               <h4 className="font-medium flex items-center gap-1.5">
                 <span className="truncate">{(name || '').replace(/\s*\(\d+\)\s*$/, '').trim()}</span>
+                {isGroup && (
+                  <span
+                    className="flex-shrink-0 inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-ocean-100 text-ocean-700"
+                    title={`${participantCount} participants`}
+                  >
+                    <Users className="w-3 h-3" />
+                    {participantCount > 0 ? participantCount : ''}
+                  </span>
+                )}
                 {thread.context_type === 'mentorship' && (
                   <span
                     title="Mentorship conversation"
@@ -60,7 +79,11 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
                   <span className="flex-shrink-0 inline-block w-2 h-2 bg-ocean-500 rounded-full"></span>
                 )}
               </h4>
-              {thread.other_user_role === 'employer' ? (
+              {isGroup ? (
+                <p className="text-xs text-gray-500 truncate">
+                  {participantCount > 0 ? `${participantCount} participants` : 'Group conversation'}
+                </p>
+              ) : thread.other_user_role === 'employer' ? (
                 <p className="text-xs text-gray-500 truncate">
                   {thread.other_user_company || 'Company'}
                 </p>
@@ -74,7 +97,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
                   {thread.last_message_excerpt}
                 </p>
               )}
-              {!isConnected && thread.last_message_at && (
+              {!isConnected && !isGroup && thread.last_message_at && (
                 <p className="text-xs text-amber-600 mt-0.5">
                   Connection required to continue messaging
                 </p>
@@ -103,8 +126,14 @@ const ConversationList = ({
 
   // Filter conversations based on search query and sort by latest activity (newest first)
   const filteredThreads = useMemo(() => {
+    const q = searchQuery.toLowerCase();
     const base = Array.isArray(threads)
-      ? threads.filter(t => (t.other_user_name || '').toLowerCase().includes(searchQuery.toLowerCase()))
+      ? threads.filter((t) => {
+          if (t.is_group) {
+            return (t.group_name || 'Group Chat').toLowerCase().includes(q);
+          }
+          return (t.other_user_name || '').toLowerCase().includes(q);
+        })
       : [];
 
     const getTimestamp = (t) =>

@@ -1,26 +1,49 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Typography,
-  Chip,
-  Button,
-  IconButton,
-  Tooltip
-} from '@mui/material';
-import {
-  CalendarToday as CalendarIcon,
-  LocationOn as LocationIcon,
-  People as PeopleIcon,
-  Edit as EditIcon
-} from '@mui/icons-material';
 import ImageWithFallback from '../common/ImageWithFallback';
 import { parseISO, format } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
 import { computeEventTimelineFlags } from '../../utils/eventsStatus';
+
+const CalendarIcon = ({ className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+  </svg>
+);
+
+const LocationIcon = ({ className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+  </svg>
+);
+
+const PeopleIcon = ({ className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.309m-2.625.372a9.337 9.337 0 0 1-4.121-.952 4.125 4.125 0 0 1 7.533-2.309M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.115-.074a9.337 9.337 0 0 1 4.121-.952m0 0a9.337 9.337 0 0 1 4.121.952M12 6.375a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+  </svg>
+);
+
+const EditIcon = ({ className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+  </svg>
+);
+
+const statusChipClasses = {
+  success: 'bg-green-100 text-green-800',
+  info: 'bg-ocean-100 text-ocean-800',
+  default: 'bg-slate-100 text-slate-700',
+  primary: 'bg-ocean-600 text-white',
+  warning: 'bg-amber-100 text-amber-800',
+  error: 'bg-red-100 text-red-800',
+};
+
+const approvalChipClasses = {
+  success: 'bg-green-100 text-green-800',
+  warning: 'bg-amber-100 text-amber-800',
+  error: 'bg-red-100 text-red-800',
+};
 
 /**
  * EventRow Component - List view representation of an event
@@ -139,29 +162,13 @@ const EventRow = ({
   };
 
   return (
-    <ListItem
-      alignItems="center"
-      sx={{
-        py: 1.5,
-        px: 2,
-        cursor: 'pointer',
-        '&:hover': { bgcolor: 'action.hover' }
-      }}
+    <div
+      className="flex items-center py-3 px-4 hover:bg-slate-50 cursor-pointer"
       onClick={handleRowClick}
     >
       {/* Thumbnail */}
-      <ListItemAvatar>
-        <Box
-          sx={{
-            width: 64,
-            height: 64,
-            borderRadius: 1.5,
-            overflow: 'hidden',
-            mr: 2,
-            flexShrink: 0,
-            bgcolor: 'grey.100'
-          }}
-        >
+      <div className="flex-none">
+        <div className="w-16 h-16 rounded-lg overflow-hidden mr-2 bg-slate-100">
           <ImageWithFallback
             src={event.featured_image_url}
             alt={event.title}
@@ -170,116 +177,97 @@ const EventRow = ({
             emptyMessage=""
             style={{ objectFit: 'cover', width: '100%', height: '100%' }}
           />
-        </Box>
-      </ListItemAvatar>
+        </div>
+      </div>
 
       {/* Middle: Event details */}
-      <ListItemText
-        primary={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-            <Typography variant="subtitle1" component="span" title={event.title} sx={{ fontWeight: 600, lineHeight: 1.3 }}>
-              {event.title}
-            </Typography>
-          </Box>
-        }
-        secondary={
-          <React.Fragment>
-            {/* Status chips */}
-            <Box sx={{ display: 'flex', gap: 0.75, mb: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-              <Chip
-                label={statusLabel}
-                color={statusColor}
-                size="small"
-                sx={{ fontSize: '0.7rem', fontWeight: 500, height: 22 }}
-              />
-              <Chip
-                label={formatLabel}
-                variant="outlined"
-                size="small"
-                sx={{ fontSize: '0.7rem', borderColor: 'grey.300', color: 'text.secondary', height: 22 }}
-              />
-              {approvalProps && (
-                <Chip
-                  label={approvalProps.label}
-                  color={approvalProps.color}
-                  size="small"
-                  sx={{
-                    fontSize: '0.7rem',
-                    fontWeight: 500,
-                    height: 22,
-                    bgcolor: approvalProps.label === 'Draft' ? 'warning.dark' : undefined,
-                    color: approvalProps.label === 'Draft' ? 'white' : undefined,
-                  }}
-                />
-              )}
-            </Box>
+      <div className="flex-1">
+        <div className="flex items-center gap-1 mb-0.5">
+          <span title={event.title} className="font-semibold leading-snug">
+            {event.title}
+          </span>
+        </div>
 
-            {/* Meta row: date + location + attendees */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <CalendarIcon fontSize="small" sx={{ color: 'text.secondary', fontSize: 14 }} />
-                <Typography component="span" variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                  {format(startDateIST, 'EEE, MMM d')} • {format(startDateIST, 'h:mm a')}
-                </Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <LocationIcon fontSize="small" sx={{ color: 'text.secondary', fontSize: 14 }} />
-                <Typography component="span" variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-                  {locationShort}
-                </Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <PeopleIcon fontSize="small" sx={{ color: 'text.disabled', fontSize: 14 }} />
-                <Typography variant="caption" color="text.disabled" sx={{ fontSize: '0.75rem' }}>
-                  {attendeesCount || 0}
-                </Typography>
-              </Box>
-            </Box>
-          </React.Fragment>
-        }
-      />
+        {/* Status chips */}
+        <div className="flex gap-1 mb-1 flex-wrap items-center">
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium h-[22px] flex items-center ${statusChipClasses[statusColor]}`}>
+            {statusLabel}
+          </span>
+          <span className="rounded-full px-2 py-0.5 text-xs border border-slate-300 text-slate-600 h-[22px] flex items-center">
+            {formatLabel}
+          </span>
+          {approvalProps && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-medium h-[22px] flex items-center ${
+                approvalProps.label === 'Draft'
+                  ? 'bg-amber-700 text-white'
+                  : approvalChipClasses[approvalProps.color]
+              }`}
+            >
+              {approvalProps.label}
+            </span>
+          )}
+        </div>
+
+        {/* Meta row: date + location + attendees */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-1">
+            <CalendarIcon className="w-3.5 h-3.5 text-slate-600" />
+            <span className="text-slate-600 text-[0.8rem]">
+              {format(startDateIST, 'EEE, MMM d')} • {format(startDateIST, 'h:mm a')}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <LocationIcon className="w-3.5 h-3.5 text-slate-600" />
+            <span className="text-slate-600 text-[0.8rem]">
+              {locationShort}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <PeopleIcon className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-slate-400 text-[0.75rem]">
+              {attendeesCount || 0}
+            </span>
+          </div>
+        </div>
+      </div>
 
       {/* Right: Actions */}
-      <Box sx={{ display: 'flex', alignItems: 'center', ml: 1.5, gap: 0.5, flexShrink: 0 }}>
+      <div className="flex items-center ml-1.5 gap-1 flex-none">
         {isAdmin && (
-          <Tooltip title={`Edit event: ${event.title}`} arrow>
-            <IconButton
-              size="small"
-              aria-label={`Edit event ${event.title}`}
-              sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
-              onClick={handleEditClick}
-            >
-              <EditIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <button
+            type="button"
+            aria-label={`Edit event ${event.title}`}
+            title={`Edit event: ${event.title}`}
+            className="rounded-full p-1.5 text-slate-600 hover:text-ocean-600"
+            onClick={handleEditClick}
+          >
+            <EditIcon className="w-4 h-4" />
+          </button>
         )}
         {statusLabel.toLowerCase() === 'past' && event.user_rsvp_status && (
-          <Button
-            variant="outlined"
-            size="small"
-            color="secondary"
+          <button
+            type="button"
             aria-label={`Give feedback for ${event.title}`}
-            sx={{ textTransform: 'none', fontWeight: 500, minHeight: 28, px: 1.5 }}
+            className="rounded-lg border border-slate-300 text-slate-700 font-medium px-1.5 min-h-[28px] text-sm"
             onClick={(e) => {
               e.stopPropagation();
               navigate(`/events/${event.id}/feedback`);
             }}
           >
             Feedback
-          </Button>
+          </button>
         )}
-        <Button
-          variant="contained"
-          size="small"
-          color="primary"
+        <button
+          type="button"
           aria-label={`View details for ${event.title}`}
-          sx={{ textTransform: 'none', fontWeight: 500, minHeight: 28, px: 1.5 }}
+          className="rounded-lg bg-ocean-600 text-white font-medium px-1.5 min-h-[28px] text-sm hover:bg-ocean-700"
           onClick={handleViewDetailsClick}
         >
           View details
-        </Button>
-      </Box>
-    </ListItem>
+        </button>
+      </div>
+    </div>
   );
 };
 

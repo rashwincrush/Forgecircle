@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
-import { getRoleHomePath } from '../../lib/roles';
+import { getRoleHomePath } from '../../utils/roles';
 import { useAuth } from '../../contexts/AuthContext';
 import '../Auth/authV2.css';
 
