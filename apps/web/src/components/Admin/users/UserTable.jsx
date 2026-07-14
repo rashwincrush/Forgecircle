@@ -30,16 +30,18 @@ function getRoleBadge(role) {
   switch (role) {
     case 'admin':
     case 'super_admin':
-      return 'bg-purple-100 text-purple-800';
+      return 'bg-slate-100 text-slate-800';
     case 'mentor':
-      return 'bg-ocean-100 text-ocean-800';
+      return 'bg-blue-50 text-blue-700';
     case 'employer':
-      return 'bg-indigo-100 text-indigo-800';
+      return 'bg-amber-50 text-amber-700';
     case 'mentee_student':
     case 'student':
-      return 'bg-green-100 text-green-800';
+      return 'bg-blue-50 text-blue-700';
+    case 'placement':
+      return 'bg-emerald-50 text-emerald-700';
     default:
-      return 'bg-gray-100 text-gray-800';
+      return 'bg-slate-100 text-slate-600';
   }
 }
 
@@ -50,7 +52,8 @@ function getRoleLabel(role) {
 function StatusBadge({ value }) {
   if (!value) {
     return (
-      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
         Not set
       </span>
     );
@@ -59,17 +62,18 @@ function StatusBadge({ value }) {
   const normalized = value.toLowerCase();
   const styles =
     normalized === 'approved'
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      ? { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' }
       : normalized === 'pending'
-      ? 'bg-amber-50 text-amber-700 border-amber-200'
+      ? { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' }
       : normalized === 'rejected'
-      ? 'bg-rose-50 text-rose-700 border-rose-200'
-      : 'bg-slate-50 text-slate-700 border-slate-200'; // suspended/other
+      ? { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' }
+      : { bg: 'bg-slate-50', text: 'text-slate-700', dot: 'bg-slate-400' };
 
   const label = normalized.charAt(0).toUpperCase() + normalized.slice(1);
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${styles}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full ${styles.bg} px-2.5 py-0.5 text-xs font-medium ${styles.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} />
       {label}
     </span>
   );
@@ -299,91 +303,95 @@ export default function UserTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-slate-100">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th scope="col" className="relative py-3.5 pl-4 pr-3 text-left sm:pl-6">
+              <th scope="col" className="relative py-3 pl-4 pr-3 text-left sm:pl-6 w-10">
                 <input
                   type="checkbox"
-                  className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-ocean-600 focus:ring-ocean-500"
+                  className="absolute left-4 top-1/2 -mt-2 h-[18px] w-[18px] rounded-[5px] border-slate-300 text-slate-900 focus:ring-slate-900/20"
                   checked={rows.length > 0 && selectedIds.length === rows.length}
                   onChange={onToggleSelectAll}
                 />
               </th>
-              <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+              <th scope="col" className="py-3 pl-2 pr-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em] sm:pl-3">
                 User
               </th>
-              <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
                 Role
               </th>
-              <th scope="col" className="px-2 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="px-2 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
                 <span className="sr-only">Edit role</span>
               </th>
-              <th scope="col" className="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
                 Status
               </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
-                Mentor Status
+              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
+                Mentor
               </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
                 Location
               </th>
-              <th scope="col" className="hidden md:table-cell px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+              <th scope="col" className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-bold text-slate-500 uppercase tracking-[0.08em]">
                 Last Login
               </th>
-              <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
+              <th scope="col" className="relative py-3 pl-3 pr-4 sm:pr-6">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((user) => {
               const selected = selectedIds.includes(user.id);
               const status = getAccountStatus(user);
               const statusMeta = ACCOUNT_STATUS_META[status.code] || ACCOUNT_STATUS_META.unknown;
 
               return (
-                <tr key={user.id} className={selected ? 'bg-ocean-50' : ''}>
-                  <td className="relative py-4 pl-4 pr-3 sm:pl-6">
+                <tr
+                  key={user.id}
+                  className={`transition-colors cursor-pointer hover:bg-slate-50 ${selected ? 'bg-slate-900/[0.04]' : ''}`}
+                  onClick={() => onView(user)}
+                >
+                  <td className="relative py-3.5 pl-4 pr-3 sm:pl-6 w-10" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
-                      className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-ocean-600 focus:ring-ocean-500"
+                      className="absolute left-4 top-1/2 -mt-2 h-[18px] w-[18px] rounded-[5px] border-slate-300 text-slate-900 focus:ring-slate-900/20"
                       checked={selected}
                       onChange={() => onToggleSelect(user.id)}
                     />
                   </td>
-                  <td className="py-4 pl-4 pr-3 text-sm sm:pl-6">
-                    <div className="flex items-center">
-                      <div className="h-10 w-10 flex-shrink-0 flex items-center justify-center">
+                  <td className="py-3.5 pl-2 pr-3 text-sm sm:pl-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 flex-shrink-0">
                         <Avatar
                           src={user.avatar_url ?? null}
                           alt={user.full_name || 'User'}
-                          size={40}
-                          rounded="full"
+                          size={36}
+                          rounded="lg"
                         />
                       </div>
-                      <div className="ml-4">
-                        <div className="font-medium text-gray-900">{user.full_name || 'N/A'}</div>
-                        <p className="text-sm text-gray-600">{user.email}</p>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-slate-900 truncate">{user.full_name || 'N/A'}</div>
+                        <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
                         {user.current_position && (
-                          <p className="text-xs text-gray-500">{user.current_position}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{user.current_position}</p>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         title="View details"
                         onClick={() => onView(user)}
-                        className="inline-flex items-center justify-center w-7 h-7 rounded-full text-gray-400 hover:text-ocean-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
                       >
                         <EyeIcon className="w-4 h-4" />
                       </button>
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadge(
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${getRoleBadge(
                           user.role
                         )}`}
                       >
@@ -391,40 +399,41 @@ export default function UserTable({
                       </span>
                     </div>
                   </td>
-                  <td className="py-4 px-2">
+                  <td className="py-3.5 px-2" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       title="Edit role"
                       onClick={() => onEditRole(user)}
-                      className="inline-flex items-center justify-center w-7 h-7 rounded-full text-gray-400 hover:text-ocean-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
                     >
                       <PencilIcon className="w-4 h-4" />
                     </button>
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="py-3.5 px-4">
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${statusMeta.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
                     >
+                      <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass || 'bg-slate-400'}`} />
                       {statusMeta.label}
                     </span>
                   </td>
-                  <td className="hidden md:table-cell py-4 px-4">
+                  <td className="hidden md:table-cell py-3.5 px-4">
                     <StatusBadge value={deriveMentorStatus ? deriveMentorStatus(user) : user.mentor_status} />
                   </td>
-                  <td className="hidden md:table-cell py-4 px-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPinIcon className="w-4 h-4 mr-1" />
+                  <td className="hidden md:table-cell py-3.5 px-4">
+                    <div className="flex items-center text-[13px] text-slate-600">
+                      <MapPinIcon className="w-3.5 h-3.5 mr-1 text-slate-400" />
                       {user.location || 'N/A'}
                     </div>
                   </td>
-                  <td className="hidden md:table-cell py-4 px-4">
-                    <span className="text-sm text-gray-600" title={user.last_sign_in_at || ''}>
+                  <td className="hidden md:table-cell py-3.5 px-4">
+                    <span className="text-[13px] text-slate-600" title={user.last_sign_in_at || ''}>
                       {user.last_sign_in_at
                         ? new Date(user.last_sign_in_at).toLocaleString()
                         : 'N/A'}
                     </span>
                   </td>
-                  <td className="py-4 px-4">
+                  <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center space-x-2">
                       <RowActionsMenu
                         user={user}
@@ -451,46 +460,69 @@ export default function UserTable({
         </table>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-2">
-        <p className="text-sm text-gray-600">
+      {/* Pagination — prototype: surface-soft bg, border-top, page buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-[18px] py-3.5 bg-slate-50 border-t border-slate-200">
+        <p className="text-xs font-medium text-slate-500">
           {hasTotalCount && totalCount > 0 ? (
             <>
-              Showing <span className="font-medium">{pageStartIndex}</span>
+              Showing <span className="font-semibold text-slate-700">{pageStartIndex}</span>
               {'–'}
-              <span className="font-medium">{pageEndIndex}</span>
-              {' '}of <span className="font-medium">{totalCount}</span> users
-              {' '}• Page <span className="font-medium">{page}</span>
-              {totalPages && (
-                <>
-                  {' '} / <span className="font-medium">{totalPages}</span>
-                </>
-              )}
+              <span className="font-semibold text-slate-700">{pageEndIndex}</span>
+              {' '}of <span className="font-semibold text-slate-700">{totalCount}</span> users
             </>
           ) : (
             <>
-              Page <span className="font-medium">{page}</span>
+              Page <span className="font-semibold text-slate-700">{page}</span>
               {totalPages && (
                 <>
-                  {' '} / <span className="font-medium">{totalPages}</span>
+                  {' '} / <span className="font-semibold text-slate-700">{totalPages}</span>
                 </>
               )}
             </>
           )}
         </p>
-        <div className="flex space-x-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition"
+            aria-label="Previous page"
           >
-            Previous
+            ‹
           </button>
+          {totalPages && totalPages > 1 && (
+            <>
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white text-sm font-semibold">
+                {page}
+              </span>
+              {page < totalPages && (
+                <button
+                  onClick={() => onPageChange(page + 1)}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 text-sm font-semibold transition"
+                >
+                  {page + 1}
+                </button>
+              )}
+              {page + 1 < totalPages && (
+                <span className="text-slate-400 px-1">…</span>
+              )}
+              {page + 1 < totalPages && (
+                <button
+                  onClick={() => onPageChange(totalPages)}
+                  className="inline-flex items-center justify-center min-w-[32px] h-8 px-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 text-sm font-semibold transition"
+                >
+                  {totalPages}
+                </button>
+              )}
+            </>
+          )}
           <button
             onClick={() => onPageChange(page + 1)}
             disabled={!canGoNext}
-            className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition"
+            aria-label="Next page"
           >
-            Next
+            ›
           </button>
         </div>
       </div>

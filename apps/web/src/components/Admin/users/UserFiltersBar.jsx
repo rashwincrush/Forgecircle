@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { MagnifyingGlassIcon, FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const ROLE_OPTIONS = [
   { value: 'all', label: 'All Roles' },
@@ -45,92 +45,73 @@ export default function UserFiltersBar({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4 md:mb-6">
-      <div className="md:col-span-2">
-        <label htmlFor="admin-users-search" className="sr-only">
-          Search
-        </label>
-        <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
-          </div>
-          <input
-            id="admin-users-search"
-            type="text"
-            className="block w-full rounded-lg border-gray-300 pl-10 pr-10 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
-            placeholder="Search by name or email..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Clear search"
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-            >
-              <XMarkIcon className="h-5 w-5" />
-            </button>
-          )}
+    <div className="flex items-center gap-3 flex-wrap w-full">
+      {/* Search — prototype: icon + input with 12px radius */}
+      <div className="flex-1 min-w-[240px] relative">
+        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+          <MagnifyingGlassIcon className="w-[18px] h-[18px] text-slate-400" aria-hidden="true" />
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="admin-users-role" className="sr-only">
-          Filter by Role
-        </label>
-        <div className="flex items-center gap-2">
-          <FunnelIcon className="h-5 w-5 text-gray-400" />
-          <select
-            id="admin-users-role"
-            className="block w-full rounded-lg border-gray-300 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
-            value={filters.role}
-            onChange={handleRoleChange}
+        <input
+          id="admin-users-search"
+          type="text"
+          className="block w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition"
+          placeholder="Search by name, email, or role…"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
           >
-            {ROLE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
-      <div>
-        <label htmlFor="admin-users-status" className="sr-only">
-          Filter by Status
-        </label>
-        <select
-          id="admin-users-status"
-          className="block w-full rounded-lg border-gray-300 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
-          value={filters.status}
-          onChange={handleStatusChange}
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Role filter */}
+      <select
+        id="admin-users-role"
+        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        value={filters.role}
+        onChange={handleRoleChange}
+      >
+        {ROLE_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
 
-      <div>
-        <label htmlFor="admin-users-mentor-status" className="sr-only">
-          Mentor Status
-        </label>
-        <select
-          id="admin-users-mentor-status"
-          className="block w-full rounded-lg border-gray-300 focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
-          value={filters.mentorStatus || 'all'}
-          onChange={handleMentorStatusChange}
-        >
-          {MENTOR_STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              Mentor: {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Status filter */}
+      <select
+        id="admin-users-status"
+        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        value={filters.status}
+        onChange={handleStatusChange}
+      >
+        {STATUS_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+
+      {/* Mentor status filter */}
+      <select
+        id="admin-users-mentor-status"
+        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] font-medium text-slate-900 focus:border-slate-900 focus:ring-[3px] focus:ring-slate-900/10 focus:outline-none transition cursor-pointer"
+        value={filters.mentorStatus || 'all'}
+        onChange={handleMentorStatusChange}
+      >
+        {MENTOR_STATUS_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            Mentor: {opt.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
