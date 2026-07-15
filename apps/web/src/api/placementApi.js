@@ -84,13 +84,11 @@ export async function updateCompanyCrm(id, updates) {
 }
 
 export async function fetchAdminProfiles() {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, email, full_name, role')
-    .in('role', ['admin', 'super_admin', 'placement_officer'])
-    .eq('approval_status', 'approved')
-    .eq('is_deleted', false)
-    .order('full_name', { ascending: true });
+  // P0 CLS fix: use SECURITY DEFINER RPC (email column is sensitive under CLS)
+  const { data: rpcData, error } = await supabase
+    .rpc('list_admin_and_po_profiles');
+  const data = Array.isArray(rpcData) ? rpcData : [];
+  return logAndReturn({ data, error }, 'fetchAdminProfiles');
   return { data: data || [], error };
 }
 
@@ -332,7 +330,8 @@ export async function fetchPlacementDriveSummary(driveId) {
 // Student Placement Profile
 // ---------------------------------------------------------------------------
 
-const STUDENT_PLACEMENT_COLUMNS = 'id, profile_id, cgpa, batch, department, degree, status, skills, resume_url, portfolio_url, linkedin_url, github_url, placement_profile_complete, created_at, updated_at';
+// FC-021 P0 FIX: Updated to match actual student_placement_profiles schema after adding PLM-05 columns
+const STUDENT_PLACEMENT_COLUMNS = 'id, profile_id, cgpa, backlog_status, certifications, skills, projects, internship_experience, linkedin_url, github_url, portfolio_url, placement_profile_complete, created_at, updated_at';
 
 export async function fetchStudentPlacementProfile(profileId) {
   const invalid = validateId(profileId, 'profile id');
@@ -370,7 +369,7 @@ export async function updatePlacementProfileComplete(profileId, complete) {
 // Phase 2 — Eligibility Rules
 // ---------------------------------------------------------------------------
 
-const ELIGIBILITY_RULE_COLUMNS = 'id, placement_drive_id, job_id, rule_type, criteria, min_cgpa, min_percentage, allowed_departments, allowed_batches, is_active, created_at, updated_at';
+const ELIGIBILITY_RULE_COLUMNS = 'id, placement_drive_id, job_id, rule_name, rule_json, min_cgpa, max_backlogs, eligible_departments, eligible_batches, manual_override_allowed, is_active, created_by, updated_by, created_at, updated_at';
 
 export async function fetchEligibilityRules(driveId, jobId = null) {
   const invalid = validateId(driveId, 'drive id');
@@ -423,6 +422,28 @@ export async function fetchEligibleStudentsForDrive(driveId, jobId = null) {
       p_job_id: jobId,
     });
   return { data: data || [], error };
+}
+
+// Fetch the history of manual eligibility overrides applied to a drive's
+// applications (Phase 2 — Eligibility Overrides).
+// Joins through job_applications to filter by drive_id since the overrides
+// table only stores application_id, not placement_drive_id directly.
+export async function fetchEligibilityOverrideHistory(driveId) {
+  const invalid = validateId(driveId, 'drive id');
+  if (invalid) return { data: [], error: invalid.error };
+  const { data, error } = await supabase
+    .from('placement_eligibility_overrides')
+    .select(`
+      id, eligible, reason, created_at,
+      application:application_id (id, placement_drive_id, applicant_id, applicant:applicant_id (id, full_name, email))
+    `)
+    .order('created_at', { ascending: false });
+  if (error) return logAndReturn({ data: [], error }, 'fetchEligibilityOverrideHistory');
+  // Filter client-side by drive_id through the application join
+  const filtered = (data || []).filter(
+    (row) => row.application?.placement_drive_id === driveId
+  );
+  return logAndReturn({ data: filtered, error: null }, 'fetchEligibilityOverrideHistory');
 }
 
 // ---------------------------------------------------------------------------
@@ -770,12 +791,14 @@ export async function notifyPlacementStatusChange(applicationId, applicantId, ne
     };
     const message = messages[newStatus];
     if (!message) return { error: null };
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: applicantId,
-      type: 'application_status',
-      title: 'Placement Update',
-      message,
-      metadata: { application_id: applicationId, status: newStatus, entity_type: 'application' },
+    // Use notify_user RPC (SECURITY DEFINER, bypasses RLS — direct inserts are
+    // blocked by notifications_insert_via_function policy when recipient_id ≠ auth.uid()).
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: applicantId,
+      p_type: 'application_status',
+      p_title: 'Placement Update',
+      p_message: message,
+      p_metadata: { application_id: applicationId, status: newStatus, entity_type: 'application' },
     });
     return { error };
   } catch (e) {
@@ -785,12 +808,13 @@ export async function notifyPlacementStatusChange(applicationId, applicantId, ne
 
 export async function notifyInterviewScheduled(applicantId, driveTitle, scheduledAt, round) {
   try {
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: applicantId,
-      type: 'interview_scheduled',
-      title: 'Interview Scheduled',
-      message: `Your interview (Round ${round}) for ${driveTitle} is scheduled for ${new Date(scheduledAt).toLocaleString()}.`,
-      metadata: { drive_title: driveTitle, scheduled_at: scheduledAt, round, entity_type: 'application' },
+    // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: applicantId,
+      p_type: 'interview_scheduled',
+      p_title: 'Interview Scheduled',
+      p_message: `Your interview (Round ${round}) for ${driveTitle} is scheduled for ${new Date(scheduledAt).toLocaleString()}.`,
+      p_metadata: { drive_title: driveTitle, scheduled_at: scheduledAt, round, entity_type: 'application' },
     });
     return { error };
   } catch (e) {
@@ -800,12 +824,13 @@ export async function notifyInterviewScheduled(applicantId, driveTitle, schedule
 
 export async function notifyOfferCreated(applicantId, driveTitle, role, ctc) {
   try {
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: applicantId,
-      type: 'offer_letter_received',
-      title: 'Placement Offer Received',
-      message: `You have received a placement offer for ${role} at ${driveTitle}${ctc ? ` (CTC: ₹${Number(ctc).toLocaleString('en-IN')})` : ''}. Please review and respond.`,
-      metadata: { drive_title: driveTitle, role, ctc, entity_type: 'application' },
+    // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: applicantId,
+      p_type: 'offer_letter_received',
+      p_title: 'Placement Offer Received',
+      p_message: `You have received a placement offer for ${role} at ${driveTitle}${ctc ? ` (CTC: ₹${Number(ctc).toLocaleString('en-IN')})` : ''}. Please review and respond.`,
+      p_metadata: { drive_title: driveTitle, role, ctc, entity_type: 'application' },
     });
     return { error };
   } catch (e) {
@@ -815,12 +840,13 @@ export async function notifyOfferCreated(applicantId, driveTitle, role, ctc) {
 
 export async function notifyInterviewRescheduled(applicantId, driveTitle, newTime, round) {
   try {
-    const { error } = await supabase.from('notifications').insert({
-      recipient_id: applicantId,
-      type: 'interview_scheduled',
-      title: 'Interview Rescheduled',
-      message: `Your interview (Round ${round}) for ${driveTitle} has been rescheduled to ${new Date(newTime).toLocaleString()}.`,
-      metadata: { drive_title: driveTitle, new_time: newTime, round, entity_type: 'application' },
+    // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: applicantId,
+      p_type: 'interview_scheduled',
+      p_title: 'Interview Rescheduled',
+      p_message: `Your interview (Round ${round}) for ${driveTitle} has been rescheduled to ${new Date(newTime).toLocaleString()}.`,
+      p_metadata: { drive_title: driveTitle, new_time: newTime, round, entity_type: 'application' },
     });
     return { error };
   } catch (e) {
@@ -920,6 +946,20 @@ export async function fetchPlacementAuditTrail(entityType = null, entityId = nul
 
   const { data, error } = await query;
   return { data: data || [], error };
+}
+
+// Fetch legacy user_activity_logs entries related to a given company/entity id.
+// Used to surface older activity that predates the activity_events audit trail.
+export async function fetchUserActivityLogs(companyId, limit = 20) {
+  const invalid = validateId(companyId, 'company id');
+  if (invalid) return { data: [], error: invalid.error };
+  const { data, error } = await supabase
+    .from('user_activity_logs')
+    .select('action, meta, route, created_at, user_id')
+    .or(`meta->>company_id.eq.${companyId},meta->>entity_id.eq.${companyId}`)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  return logAndReturn({ data: data || [], error }, 'fetchUserActivityLogs');
 }
 
 // A5: Bulk eligibility override
@@ -1073,14 +1113,15 @@ export async function referStudentToDrive(driveJobId, studentId, alumniProfileId
 
   if (error) return { data: null, error };
 
-  // Notify the student
+  // Notify the student via notify_user RPC (SECURITY DEFINER, bypasses RLS).
   try {
-    await supabase.from('notifications').insert({
-      recipient_id: studentId,
-      type: 'referral_received',
-      title: 'Alumni Referral',
-      message: 'An alumni has referred you to a placement drive job. Check the placement drives page to apply.',
-      metadata: { job_id: driveJobId, alumni_id: alumniProfileId, referral_id: data.id, entity_type: 'referral' },
+    await supabase.rpc('notify_user', {
+      p_recipient_id: studentId,
+      p_type: 'referral_received',
+      p_title: 'Alumni Referral',
+      p_message: 'An alumni has referred you to a placement drive job. Check the placement drives page to apply.',
+      p_link: '/placement-drives',
+      p_metadata: { job_id: driveJobId, alumni_id: alumniProfileId, referral_id: data.id, entity_type: 'referral' },
     });
   } catch (e) {
     // Notification is best-effort

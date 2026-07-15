@@ -926,3 +926,88 @@ CREATE POLICY "alumni_referrals_owner_insert"
 -- P2: Force RLS so even the table owner (postgres) is subject to policies
 ALTER TABLE public.alumni_referrals FORCE ROW LEVEL SECURITY;
 
+-- ============================================================================
+-- FC-021: Student Placement Profile Hardening (P0 + P1 + P2)
+-- Date: 2026-07-19
+-- Applied via: Supabase MCP apply_migration (2 calls — DDL + RPC replacement)
+-- Verification:
+--   P0: 6 new columns confirmed on student_placement_profiles:
+--       skills (jsonb), projects (text), internship_experience (text),
+--       linkedin_url (text), github_url (text), portfolio_url (text)
+--   P1: student_placement_profiles_officer_select policy created (FOR SELECT)
+--   P1: profiles_select_placement_officer policy created (FOR SELECT)
+--   P1: get_eligible_students_for_drive RPC now returns NULL::text AS email
+--   P2: relforcerowsecurity=true on student_placement_profiles
+-- ============================================================================
+
+-- P0: Add missing columns to student_placement_profiles
+ALTER TABLE public.student_placement_profiles
+  ADD COLUMN IF NOT EXISTS skills jsonb DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS projects text,
+  ADD COLUMN IF NOT EXISTS internship_experience text,
+  ADD COLUMN IF NOT EXISTS linkedin_url text,
+  ADD COLUMN IF NOT EXISTS github_url text,
+  ADD COLUMN IF NOT EXISTS portfolio_url text;
+
+-- P1: Add placement officer SELECT policy on student_placement_profiles
+CREATE POLICY "student_placement_profiles_officer_select"
+  ON public.student_placement_profiles
+  FOR SELECT
+  TO authenticated
+  USING (
+    public.fc_is_placement_officer()
+    AND COALESCE(
+      (SELECT p.approval_status FROM public.profiles p WHERE p.id = auth.uid()),
+      'pending'
+    ) = 'approved'
+  );
+
+-- P1: Add placement officer SELECT policy on profiles table
+CREATE POLICY "profiles_select_placement_officer"
+  ON public.profiles
+  FOR SELECT
+  TO authenticated
+  USING (
+    public.fc_is_placement_officer()
+    AND COALESCE(
+      (SELECT p.approval_status FROM public.profiles p WHERE p.id = auth.uid()),
+      'pending'
+    ) = 'approved'
+    AND profiles.role IN ('student', 'alumni')
+    AND COALESCE(profiles.is_deleted, false) = false
+    AND profiles.approval_status = 'approved'
+  );
+
+-- P1: Recreate get_eligible_students_for_drive RPC — email replaced with NULL (DPDP PII fix)
+-- (Full function definition — see archived migration file for complete SQL)
+
+-- P2: Force RLS on student_placement_profiles
+ALTER TABLE public.student_placement_profiles FORCE ROW LEVEL SECURITY;
+
+
+-- ============================================================================
+-- FC-020: Placement eligibility override check (P2-1)
+-- Date: 2026-07-19
+-- Applied via: Supabase MCP apply_migration
+-- Migration: 20260719_223000_fc020_p2p1_eligibility_override_check.sql
+-- Verification: manual_eligibility_override has_override_check=true (confirmed)
+-- Scope: Updated manual_eligibility_override() to check manual_override_allowed
+--   flag on active rules for the drive before allowing an override.
+--   If ANY active rule has manual_override_allowed=false, the override is blocked.
+-- Council: FounderCEO + FounderCTO + ProductManager + ProgramManager + DatabaseRLS
+--          + DataIntegrityInvariantOS + QAEngineer + BackendEngineer
+-- ============================================================================
+
+-- P2-1: manual_eligibility_override now checks manual_override_allowed on rules
+-- (Full SQL in migrations/20260719_223000_fc020_p2p1_eligibility_override_check.sql)
+-- Key change: Added v_override_blocked check before allowing override:
+--   SELECT EXISTS (
+--     SELECT 1 FROM placement_eligibility_rules r
+--     WHERE r.is_active = true
+--       AND r.placement_drive_id = v_drive_id
+--       AND COALESCE(r.manual_override_allowed, false) = false
+--       AND (r.job_id IS NULL OR r.job_id = v_job_id)
+--   ) INTO v_override_blocked;
+--   IF v_override_blocked THEN
+--     RAISE EXCEPTION 'Manual override not allowed for this drive...';
+--   END IF;

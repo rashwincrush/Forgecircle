@@ -13,8 +13,8 @@ import {
   updateEligibilityRule,
   deleteEligibilityRule,
   fetchEligibleStudentsForDrive,
+  fetchEligibilityOverrideHistory,
 } from '../../../api/placementApi';
-import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
 import { Button } from '../../../components/ui/button';
 import {
@@ -203,14 +203,7 @@ export default function AdminDriveEligibilityPage({ embedded = false }) {
     setOverrideHistoryLoading(true);
     setOverrideHistory(null);
     try {
-      const { data, error } = await supabase
-        .from('placement_eligibility_overrides')
-        .select(`
-          id, eligible, reason, created_at,
-          application:application_id (id, applicant_id, applicant:applicant_id (id, full_name, email))
-        `)
-        .eq('placement_drive_id', id)
-        .order('created_at', { ascending: false });
+      const { data, error } = await fetchEligibilityOverrideHistory(id);
 
       if (error) {
         showError(`Failed to load override history: ${error.message}`);
@@ -444,7 +437,7 @@ export default function AdminDriveEligibilityPage({ embedded = false }) {
                             <tr key={student.profile_id}>
                               <td className="px-3 py-2 text-sm text-gray-900">
                                 <div className="font-medium">{student.full_name || '—'}</div>
-                                <div className="text-xs text-gray-500">{student.email}</div>
+                                <div className="text-xs text-gray-500">{student.department || '—'}{student.batch ? ` · ${student.batch}` : ''}</div>
                               </td>
                               <td className="px-3 py-2 text-sm text-gray-500">{student.department || '—'}</td>
                               <td className="px-3 py-2 text-sm text-gray-500">{student.batch || '—'}</td>
