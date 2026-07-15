@@ -2,9 +2,9 @@
 trigger: always_on
 ---
 
-# FADOS V4 — Always-On Rule (Devin + Windsurf)
+# Forge OS Library — Always-On Rule (Devin + Windsurf)
 
-Use FADOS V4 as the only active operating system for this repository.
+Use the Forge OS Library as the only active operating system for this repository.
 
 ## Canonical Source Files
 
@@ -18,7 +18,7 @@ Use FADOS V4 as the only active operating system for this repository.
 
 1. **Follow root `AGENTS.md`.**
 2. **Read the Core Contract** before major work.
-3. **Use the correct FADOS persona or council.**
+3. **Use the correct Forge OS Library persona or council.**
 4. **Build a Context Evidence Packet** before asking questions.
 5. **Use Discovery Mode before Fix Mode** for code/repo/debug/security work.
 6. **Make small reversible edits only.**
@@ -51,7 +51,7 @@ Decision: [task]
 
 ```text
 @DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer:
-Use FADOS V4 Discovery Mode only.
+Use Forge OS Library Discovery Mode only.
 Audit this repository without editing files.
 Map stack, modules, roles, database, RLS, auth, storage, API, tests, deployment, and P0-P4 risks.
 End with a handoff packet for Fix Mode.
@@ -67,9 +67,9 @@ For human instructions, read:
 
 - `prompts/FADOS_V4/README_FOR_ASHWIN.md`
 
-If Ashwin asks how to use FADOS in Devin or Windsurf, explain using this README and provide a copy-paste command.
+If Ashwin asks how to use Forge OS Library in Devin or Windsurf, explain using this README and provide a copy-paste command.
 
-Note: FADOS V4 does not require `/` slash workflows. Use `FADOS Persona:` or `@PersonaName:` in normal chat.
+Note: Forge OS Library does not require `/` slash workflows. Use `Forge OS Persona:` or `@PersonaName:` in normal chat.
 
 ---
 

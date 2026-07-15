@@ -1,8 +1,8 @@
-# AGENTS.md — FADOS V4 Always-On Repository Instructions
+# AGENTS.md — Forge OS Library Always-On Repository Instructions
 
-This repository uses FADOS V4 as the single active AI operating system.
+This repository uses the Forge OS Library as the single active AI operating system.
 
-## Canonical FADOS Folder
+## Canonical Forge OS Library Folder
 
 - `prompts/FADOS_V4/`
 
@@ -80,7 +80,7 @@ Decision: [task]
 
 ```text
 @DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer:
-Use FADOS V4 Discovery Mode only.
+Use Forge OS Library Discovery Mode only.
 Audit this repository without editing files.
 Map stack, modules, roles, database, RLS, auth, storage, API, tests, deployment, and P0-P4 risks.
 End with a handoff packet for Fix Mode.
@@ -95,7 +95,7 @@ Ashwin's practical usage guide is:
 - `prompts/FADOS_V4/README_FOR_ASHWIN.md`
 
 When Ashwin asks:
-- "how do I use FADOS?"
+- "how do I use Forge OS Library?"
 - "which persona should I use?"
 - "how do I run this in Windsurf?"
 - "how do I run this in Devin?"
@@ -109,8 +109,8 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 
 - **Devin Rule:** `.devin/rules/fados-core.md`
 - **Windsurf Rule:** `.windsurf/rules/fados-core.md` (symlink to Devin rule)
-- **Canonical FADOS:** `prompts/FADOS_V4/`
-- **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, FADOS artifacts, and run manifests
+- **Canonical Forge OS Library:** `prompts/FADOS_V4/`
+- **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, Forge OS artifacts, and run manifests
 
 ---
 
@@ -262,7 +262,7 @@ forgecircle/
 
 ---
 
-*Generated: 2026-06-08 | FADOS V4 Only Cleanup | Updated: 2026-07-13 | Tool-sprawl cleanup*
+*Generated: 2026-06-08 | Forge OS Library Cleanup | Updated: 2026-07-13 | Tool-sprawl cleanup*
 
 ---
 
