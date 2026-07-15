@@ -1011,3 +1011,42 @@ ALTER TABLE public.student_placement_profiles FORCE ROW LEVEL SECURITY;
 --   IF v_override_blocked THEN
 --     RAISE EXCEPTION 'Manual override not allowed for this drive...';
 --   END IF;
+
+-- ============================================================================
+-- FC-023 P0: Eligibility Override Enforcement + Stale Data Awareness
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   check_student_eligibility has_override_check=true (confirmed via prosrc)
+--   check_student_eligibility_for_profile has_override_check=true (confirmed)
+--   trg_log_placement_profile_update trigger exists (confirmed via pg_get_triggerdef)
+--   log_placement_profile_update function exists, anon=false (confirmed)
+--   All 8 placement functions: anon_can_execute=false (confirmed)
+-- Scope:
+--   P0-1: Both check_student_eligibility and check_student_eligibility_for_profile
+--         now check placement_eligibility_overrides table FIRST before evaluating
+--         rules. If an override exists, it takes precedence.
+--   P0-2: Added trg_log_placement_profile_update trigger on student_placement_profiles
+--         that logs activity event when cgpa or backlog_status changes.
+-- Archived: supabase/migrations_legacy_archived/20260715_233000_fc023_p0_eligibility_override_enforcement.sql
+-- Council: BackendEngineer + DataIntegrityInvariantOS + DebugDeep + QAEngineer
+-- ============================================================================
+
+-- ============================================================================
+-- FC-024 P0+P1: Duplicate Prevention + Placement Officer RLS on job_applications
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   idx_job_applications_placement_unique exists (confirmed via pg_indexes)
+--     Definition: CREATE UNIQUE INDEX ... ON job_applications (job_id, applicant_id)
+--     WHERE placement_drive_id IS NOT NULL AND placement_status <> 'withdrawn'
+--   ja_select_placement_officer policy exists with fc_tenant_visible scoping (confirmed)
+--   ja_update_placement_officer policy exists with USING + WITH CHECK (confirmed)
+-- Scope:
+--   P0: Partial UNIQUE index prevents duplicate placement applications at DB level.
+--       Withdrawn applications excluded to allow re-application.
+--   P1: placement_officer can now SELECT and UPDATE job_applications for drives
+--       in their tenant (fc_tenant_visible scoping on both drive and application).
+-- Archived: supabase/migrations_legacy_archived/20260715_234000_fc024_p0p1_dup_prevention_officer_rls.sql
+-- Council: BackendEngineer + DatabaseRLS + DataIntegrityInvariantOS + E2EProofArchitect
+-- ============================================================================
