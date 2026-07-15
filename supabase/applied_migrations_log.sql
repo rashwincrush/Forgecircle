@@ -816,3 +816,44 @@ CREATE TRIGGER trg_job_rate_limit
   FOR EACH ROW
   EXECUTE FUNCTION public.enforce_job_posting_rate_limit();
 
+-- ============================================================================
+-- FC-017: Job Application Lifecycle Hardening (P1 + P2)
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   P1-1: job_applications_update_applicant policy dropped (confirmed: 0 rows)
+--   P1-2: withdraw_application now uses recipient_id (confirmed in function def)
+--   P1-3: ja_insert_applicant_v2 + block_application_inserts_from_blocked_users
+--         + block_deleted_on_job_applications_ins all dropped (confirmed: 0 rows)
+--   P2-1: set_application_status now calls is_valid_status_transition (confirmed)
+-- ============================================================================
+
+-- P1-1: Drop leaky job_applications_update_applicant RLS policy
+DROP POLICY IF EXISTS "job_applications_update_applicant" ON public.job_applications;
+
+-- P1-2: Fix withdraw_application notification column mismatch
+-- (full function replacement — see archived migration file for complete SQL)
+
+-- P1-3: Revoke direct INSERT grant on job_applications from authenticated
+DROP POLICY IF EXISTS "ja_insert_applicant_v2" ON public.job_applications;
+DROP POLICY IF EXISTS "block_application_inserts_from_blocked_users" ON public.job_applications;
+DROP POLICY IF EXISTS "block_deleted_on_job_applications_ins" ON public.job_applications;
+
+-- P2-1: Add state-transition guard to set_application_status RPC
+-- (full function replacement — see archived migration file for complete SQL)
+
+-- ============================================================================
+-- FC-018 P1: Bulk status notifications + audit trail for candidate management
+-- Date: 2026-07-15
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   bulk_set_application_status now includes:
+--     - INSERT INTO notifications (applicant notification per successful update)
+--     - INSERT INTO activity_logs (audit trail per successful update)
+--     - INSERT INTO job_application_audit (dedicated audit table per update)
+--     - is_valid_status_transition guard per application
+--   Confirmed via execute_sql: function definition matches expected SQL
+-- ============================================================================
+
+-- (full function replacement — see archived migration file for complete SQL)
+
