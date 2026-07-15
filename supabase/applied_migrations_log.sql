@@ -1050,3 +1050,34 @@ ALTER TABLE public.student_placement_profiles FORCE ROW LEVEL SECURITY;
 -- Archived: supabase/migrations_legacy_archived/20260715_234000_fc024_p0p1_dup_prevention_officer_rls.sql
 -- Council: BackendEngineer + DatabaseRLS + DataIntegrityInvariantOS + E2EProofArchitect
 -- ============================================================================
+
+-- ============================================================================
+-- FC-029 P0+P1: Mentorship Request Expiry + Strengthened State Machine
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   expires_at column exists on mentorship_requests (confirmed via information_schema)
+--     Default: (now() + '7 days'::interval)
+--     Backfill: all existing rows have expires_at set
+--   on_mentorship_request_status() trigger strengthened (confirmed via pg_get_functiondef)
+--     Now blocks ALL invalid transitions, only allows:
+--       pending → accepted/rejected/cancelled_by_user/cancelled_by_system
+--       accepted → cancelled_by_user/cancelled_by_system
+--     Blocks: accepted→rejected, rejected→*, cancelled→* (all terminal states locked)
+--   expire_stale_mentorship_requests() function exists (confirmed via pg_proc)
+--     Updates expired pending requests to cancelled_by_system
+--     Logs bulk expiry to audit_log
+--     anon access revoked
+--   mentorship_request_create() updated to set expires_at = now() + 7 days
+--   mentorship_request_respond_v2() updated with:
+--     FOR UPDATE lock on SELECT (race condition protection)
+--     Expired request detection (auto-marks as cancelled_by_system before raising)
+--   0 currently expired requests (backfill applied cleanly)
+-- Scope:
+--   P0: Automatic expiry mechanism for pending mentorship requests (7-day TTL)
+--       Column + backfill + create RPC update + respond RPC guard + cleanup function
+--   P1: State machine trigger strengthened to block ALL invalid transitions
+--       (previously only blocked revert to pending; now enforces full transition matrix)
+-- Archived: supabase/migrations_legacy_archived/20260720_001000_fc029_p0p1_expiry_state_machine.sql
+-- Council: BackendAPICouncil + QAEvidenceCouncil + DataIntegrityInvariantOS + E2EProofArchitect
+-- ============================================================================
