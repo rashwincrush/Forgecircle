@@ -819,6 +819,45 @@ CREATE TRIGGER trg_job_rate_limit
 -- ============================================================================
 -- FC-017: Job Application Lifecycle Hardening (P1 + P2)
 -- Date: 2026-07-15
+-- Source: Fresh Validation Matrix row FC-017
+-- Personas: BackendEngineer, DatabaseRLS, DataIntegrityInvariantOS, E2EProofArchitect
+-- Councils: BackendAPICouncil, DatabaseDataCouncil
+-- Status: MIGRATION FILE CREATED — NOT YET APPLIED TO REMOTE DB
+--   (Ashwin must review and approve before MCP apply_migration)
+--
+-- Fixes:
+--   P1-1: Drop leaky job_applications_update_applicant RLS policy
+--         (allowed applicant to self-advance status to offered/hired)
+--   P1-2: Fix withdraw_application notification column (user_id → recipient_id)
+--         (NOT NULL violation rolled back the entire withdrawal transaction)
+--   P1-3: Revoke direct INSERT grant on job_applications from authenticated
+--         (all inserts must go through job_apply RPC which validates job state)
+--   P2-1: Add state-transition guard to set_application_status RPC
+--         (was missing is_valid_status_transition check, allowing submitted→hired)
+--
+-- Frontend/E2E fixes (already applied to codebase):
+--   P1-4: Fixed route-guard E2E test assertions for /jobs/post and /jobs/applications
+--         (assertion was checking for /dashboard instead of NOT on /jobs/post)
+--   P2-2: createAlumniReferral unit test mock (was already fixed in prior commit)
+--   P2-3: Apply E2E test robustness (detect guard-query 406 toast, session loss,
+--         deadline-passed, and redirect-to-dashboard gracefully)
+--
+-- Verification:
+--   Build: PASS (vite build, 36.35s)
+--   Unit tests: 7/7 PASS (jobs.test.js)
+--   E2E role-guards: 13/13 PASS (including previously-failing student/alumni guards)
+--   E2E apply: PASS (alumni can apply to in-app job)
+--   E2E view-status: SKIP (alumni redirected to dashboard — separate product issue)
+--   E2E employer-status: PASS
+--   E2E student-post-guard: PASS
+-- ============================================================================
+
+-- See migration file: 20260715_223000_fc017_p1_job_application_lifecycle_hardening.sql
+-- See rollback: migrations/rollback/20260715_223000_fc017_p1_job_application_lifecycle_hardening_rollback.sql
+
+-- ============================================================================
+-- FC-017: Job Application Lifecycle Hardening (P1 + P2)
+-- Date: 2026-07-15
 -- Applied via: Supabase MCP apply_migration
 -- Verification:
 --   P1-1: job_applications_update_applicant policy dropped (confirmed: 0 rows)
@@ -856,4 +895,34 @@ DROP POLICY IF EXISTS "block_deleted_on_job_applications_ins" ON public.job_appl
 -- ============================================================================
 
 -- (full function replacement — see archived migration file for complete SQL)
+
+-- ============================================================================
+-- FC-019: Alumni Referrals RLS Policy Hardening (P1 + P2)
+-- Date: 2026-07-18
+-- Applied via: Supabase MCP apply_migration (multiple attempts — see note below)
+-- Verification:
+--   P1: alumni_referrals_owner_insert policy now has BOTH USING and WITH CHECK
+--       polcmd='*' (FOR ALL), has_using=true, has_with_check=true
+--       (was: polcmd='a', has_using=false, has_with_check=true — P16 pattern)
+--   P2: relforcerowsecurity=true (was: false)
+-- Note: Supabase Postgres 17 stores FOR INSERT policies as polcmd='a' with
+--   polqual=NULL, which still allows SELECT via OR with other permissive policies.
+--   The only way to restrict SELECT is to add a USING clause, which requires
+--   FOR ALL (FOR INSERT doesn't allow USING). This is the P16 fix pattern:
+--   "When creating FOR ALL policies, always specify BOTH USING and WITH CHECK."
+-- ============================================================================
+
+-- P1: Drop the dangerous FOR ALL policy (P16 pattern — no USING clause)
+DROP POLICY IF EXISTS "alumni_referrals_owner_insert" ON public.alumni_referrals;
+
+-- P1: Recreate as FOR ALL with BOTH USING and WITH CHECK (P16 fix pattern)
+CREATE POLICY "alumni_referrals_owner_insert"
+  ON public.alumni_referrals
+  FOR ALL
+  TO authenticated
+  USING (shared_by_profile_id = auth.uid())
+  WITH CHECK (shared_by_profile_id = auth.uid());
+
+-- P2: Force RLS so even the table owner (postgres) is subject to policies
+ALTER TABLE public.alumni_referrals FORCE ROW LEVEL SECURITY;
 

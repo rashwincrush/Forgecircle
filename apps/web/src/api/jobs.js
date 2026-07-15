@@ -100,14 +100,30 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
   const alumniProfileId = userData?.user?.id;
   if (!alumniProfileId) throw new Error('You must be logged in to refer students');
 
-  // Look up student profile IDs by email
+  // P0 CLS fix: email is sensitive under CLS — use SECURITY DEFINER RPC
   const { data: profiles, error: profileErr } = await supabase
-    .from('profiles')
-    .select('id, email, full_name')
-    .in('email', emails);
+    .rpc('lookup_profiles_by_email', { p_emails: emails });
   if (profileErr) throw profileErr;
   if (!profiles || profiles.length === 0) {
     throw new Error('No matching student profiles found for those emails');
+  }
+
+  // FC-019 P1: Duplicate prevention — check existing referrals for (job_id, shared_by_profile_id, applicant_id)
+  // Skip students who have already been referred to this job by this alumni
+  const profileIds = profiles.map((p) => p.id);
+  const { data: existingReferrals, error: existingErr } = await supabase
+    .from('alumni_referrals')
+    .select('applicant_id')
+    .eq('job_id', jobId)
+    .eq('shared_by_profile_id', alumniProfileId)
+    .in('applicant_id', profileIds);
+  if (existingErr) throw existingErr;
+  const existingApplicantIds = new Set((existingReferrals || []).map((r) => r.applicant_id));
+  const newProfiles = profiles.filter((p) => !existingApplicantIds.has(p.id));
+  const skippedCount = profiles.length - newProfiles.length;
+
+  if (newProfiles.length === 0) {
+    return { referredCount: 0, skippedCount, message: 'All students have already been referred to this job.' };
   }
 
   // Fetch the job for notification context
@@ -117,8 +133,8 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
     .eq('id', jobId)
     .single();
 
-  // Insert alumni_referrals rows for each matched student
-  const referralInserts = profiles.map((p) => ({
+  // Insert alumni_referrals rows for each NEW matched student (duplicates skipped)
+  const referralInserts = newProfiles.map((p) => ({
     job_id: jobId,
     shared_by_profile_id: alumniProfileId,
     applicant_id: p.id,
@@ -127,22 +143,32 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
   const { error: referralErr } = await supabase.from('alumni_referrals').insert(referralInserts);
   if (referralErr) throw referralErr;
 
-  // Send notifications to each student
-  const jobLink = `${window.location.origin}/jobs/${jobId}`;
+  // Send notifications to each NEW student via notify_user RPC (SECURITY DEFINER,
+  // bypasses RLS — direct inserts are blocked by notifications_insert_via_function
+  // policy when recipient_id ≠ auth.uid()). Fire-and-forget per student.
+  const jobLink = `/jobs/${jobId}`;
   const jobTitle = jobRow?.title || 'a job';
   const company = jobRow?.company_name ? ` at ${jobRow.company_name}` : '';
   const noteText = note ? ` Note: ${note}` : '';
-  const notifInserts = profiles.map((p) => ({
-    recipient_id: p.id,
-    type: 'alumni_referral',
-    title: 'New Job Referral',
-    message: `An alumni has referred you to "${jobTitle}"${company}. View it here: ${jobLink}.${noteText}`,
-    metadata: { entity_type: 'alumni_referral', job_id: jobId, shared_by: alumniProfileId },
-  }));
-  const { error: notifErr } = await supabase.from('notifications').insert(notifInserts);
+  const notifMessage = `An alumni has referred you to "${jobTitle}"${company}.${noteText}`;
+  const notifMetadata = { entity_type: 'alumni_referral', job_id: jobId, shared_by: alumniProfileId };
+
+  const notifResults = await Promise.all(
+    newProfiles.map((p) =>
+      supabase.rpc('notify_user', {
+        p_recipient_id: p.id,
+        p_type: 'alumni_referral',
+        p_title: 'New Job Referral',
+        p_message: notifMessage,
+        p_link: jobLink,
+        p_metadata: notifMetadata,
+      })
+    )
+  );
+  const notifErr = notifResults.find((r) => r.error)?.error || null;
   if (notifErr) throw notifErr;
 
-  return { referredCount: profiles.length };
+  return { referredCount: newProfiles.length, skippedCount };
 });
 
 /**

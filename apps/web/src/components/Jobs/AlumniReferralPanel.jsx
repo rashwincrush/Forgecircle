@@ -97,7 +97,15 @@ export default function AlumniReferralPanel({ jobId, jobTitle, companyName }) {
     try {
       const { data, error } = await createAlumniReferral(jobId, emailList, note.trim());
       if (error) throw error;
-      toast.success(`Referral sent to ${data?.referredCount || emailList.length} student${(data?.referredCount || emailList.length) !== 1 ? 's' : ''}.`);
+      const referred = data?.referredCount || 0;
+      const skipped = data?.skippedCount || 0;
+      if (referred > 0 && skipped > 0) {
+        toast.success(`Referral sent to ${referred} student${referred !== 1 ? 's' : ''}. ${skipped} already referred.`);
+      } else if (referred > 0) {
+        toast.success(`Referral sent to ${referred} student${referred !== 1 ? 's' : ''}.`);
+      } else if (skipped > 0) {
+        toast.error(`All ${skipped} student${skipped !== 1 ? 's' : ''} already referred to this job.`);
+      }
       setShowForm(false);
       setEmails('');
       setNote('');

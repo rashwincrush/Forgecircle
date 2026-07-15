@@ -54,8 +54,22 @@ describe('createAlumniReferral — notify_user RPC path', () => {
       select: jest.fn(() => ({ eq: jest.fn(() => ({ single: jest.fn().mockResolvedValue(jobResult) })) })),
     };
 
-    // alumni_referrals insert: from('alumni_referrals').insert(...) → promise
-    const referralFrom = { insert: jest.fn().mockResolvedValue({ error: null }) };
+    // alumni_referrals: from('alumni_referrals').select(...).eq(...).eq(...).in(...) → promise
+    // AND from('alumni_referrals').insert(...) → promise
+    // FC-019 P1: duplicate prevention query returns empty (no existing referrals)
+    const referralSelectChain = {
+      select: jest.fn(() => ({
+        eq: jest.fn(() => ({
+          eq: jest.fn(() => ({
+            in: jest.fn().mockResolvedValue({ data: [], error: null }),
+          })),
+        })),
+      })),
+    };
+    const referralFrom = {
+      select: referralSelectChain.select,
+      insert: jest.fn().mockResolvedValue({ error: null }),
+    };
 
     supabase.from.mockImplementation((table) => {
       if (table === 'jobs') return jobsFrom;
@@ -80,7 +94,7 @@ describe('createAlumniReferral — notify_user RPC path', () => {
 
     const result = await createAlumniReferral('job-1', ['s1@test.com', 's2@test.com'], 'Good luck!');
 
-    expect(result.data).toEqual({ referredCount: 2 });
+    expect(result.data).toEqual({ referredCount: 2, skippedCount: 0 });
     expect(result.error).toBeNull();
 
     // Verify lookup_profiles_by_email RPC was called (not from('profiles').select().in())
@@ -122,7 +136,20 @@ describe('createAlumniReferral — notify_user RPC path', () => {
     const jobsFrom = {
       select: jest.fn(() => ({ eq: jest.fn(() => ({ single: jest.fn().mockResolvedValue(jobResult) })) })),
     };
-    const referralFrom = { insert: jest.fn().mockResolvedValue({ error: null }) };
+    // FC-019 P1: duplicate prevention query returns empty (no existing referrals)
+    const referralSelectChain = {
+      select: jest.fn(() => ({
+        eq: jest.fn(() => ({
+          eq: jest.fn(() => ({
+            in: jest.fn().mockResolvedValue({ data: [], error: null }),
+          })),
+        })),
+      })),
+    };
+    const referralFrom = {
+      select: referralSelectChain.select,
+      insert: jest.fn().mockResolvedValue({ error: null }),
+    };
 
     supabase.from.mockImplementation((table) => {
       if (table === 'jobs') return jobsFrom;

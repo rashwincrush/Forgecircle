@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { fetchMySharedLeadsWithStatus, fetchMyReferralImpact } from '../../api/placementApi';
+import { createAlumniReferral } from '../../api/jobs';
 
 const STATUS_BADGE = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -38,6 +39,9 @@ export default function AlumniReferralSummarySection() {
   const [shareMsg, setShareMsg] = useState(null); // { type: 'success' | 'error', text }
 
   // AL6: Share a job lead with multiple students by email
+  // FC-019 P0 FIX: Use createAlumniReferral API (lookup_profiles_by_email + notify_user RPCs)
+  // instead of direct profiles.select().in('email') + notifications.insert() (CLS violation + RLS-blocked)
+  // Also creates alumni_referrals records for attribution tracking (was missing before)
   const handleBulkShare = async () => {
     setShareMsg(null);
     const emails = shareEmails
@@ -50,31 +54,12 @@ export default function AlumniReferralSummarySection() {
     }
     setSharing(true);
     try {
-      // Look up student profile IDs by email
-      const { data: profiles, error: profileErr } = await supabase
-        .from('profiles')
-        .select('id')
-        .in('email', emails);
-      if (profileErr) throw profileErr;
-      if (!profiles || profiles.length === 0) {
-        setShareMsg({ type: 'error', text: 'No matching student profiles found for those emails.' });
-        setSharing(false);
-        return;
-      }
-      // Insert a notification for each matched student
-      const jobLink = `${window.location.origin}/jobs/${shareLead.id}`;
-      const inserts = profiles.map((p) => ({
-        recipient_id: p.id,
-        type: 'alumni_referral',
-        title: 'New Job Referral',
-        message: `An alumni has shared a job lead with you: "${shareLead.title}"${shareLead.company_name ? ` at ${shareLead.company_name}` : ''}. View it here: ${jobLink}`,
-        metadata: { entity_type: 'alumni_referral', job_id: shareLead.id, shared_by: user?.id },
-      }));
-      const { error: notifErr } = await supabase.from('notifications').insert(inserts);
-      if (notifErr) throw notifErr;
+      const { data, error } = await createAlumniReferral(shareLead.id, emails, '');
+      if (error) throw error;
+      const count = data?.referredCount || 0;
       setShareMsg({
         type: 'success',
-        text: `Shared with ${profiles.length} student${profiles.length === 1 ? '' : 's'} successfully.`,
+        text: `Shared with ${count} student${count === 1 ? '' : 's'} successfully.`,
       });
       setShareEmails('');
     } catch (err) {
