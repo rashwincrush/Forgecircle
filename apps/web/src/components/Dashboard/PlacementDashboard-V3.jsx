@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -92,11 +93,31 @@ export default function PlacementDashboardV3() {
       <div className="fc-dashboard-content">
         <section className="fc-content-card">
           <div className="fc-card-header"><h2>Placement Pipeline</h2></div>
-          <div className="fc-empty-state">
-            <RocketLaunchIcon className="fc-empty-icon" />
-            <div className="fc-empty-title">No active drives</div>
-            <div className="fc-empty-text">Create a drive to start the placement cycle.</div>
-          </div>
+          {loading ? (
+            <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
+          ) : (counts.active_drives ?? 0) > 0 ? (
+            <div className="fc-job-list">
+              <Link to="/admin/placement-drives" className="fc-job-row fc-clickable-row">
+                <div className="fc-job-info">
+                  <div className="fc-job-title">{counts.active_drives} active drive{counts.active_drives === 1 ? '' : 's'}</div>
+                  <div className="fc-job-meta">View and manage placement drives in progress</div>
+                </div>
+                <span className="fc-status-pill fc-status-success">Active</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="fc-empty-state">
+              <RocketLaunchIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">No active drives</div>
+              <div className="fc-empty-text">Create a drive to start the placement cycle.</div>
+              <Link
+                to="/admin/placement-drives/new"
+                className="mt-4 inline-flex items-center rounded-lg bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors"
+              >
+                Create a Drive
+              </Link>
+            </div>
+          )}
         </section>
       </div>
     </div>

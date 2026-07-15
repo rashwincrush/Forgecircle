@@ -84,10 +84,9 @@ serve(async (req) => {
 
     const userId = userData.user.id;
 
-    // Call secure RPC to set role (enforced by trigger and backend function)
-    const { error: rpcErr } = await supabaseAdmin.rpc("admin_set_user_role", {
-      user_id: userId,
-      role,
+    // Call secure RPC to set role (self-service, only allowed during onboarding)
+    const { error: rpcErr } = await supabaseAdmin.rpc("set_own_role", {
+      p_new_role: role,
     });
 
     if (rpcErr) {

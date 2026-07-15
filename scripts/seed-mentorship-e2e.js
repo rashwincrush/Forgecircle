@@ -12,6 +12,11 @@
 
 const { createClient } = require('@supabase/supabase-js');
 
+// Polyfill WebSocket for Node 20 (Supabase realtime-js requires native WebSocket, only in Node 22+)
+if (typeof global.WebSocket === 'undefined') {
+  try { global.WebSocket = require('ws'); } catch (_) {}
+}
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 

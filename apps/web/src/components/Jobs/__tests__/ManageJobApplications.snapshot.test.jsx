@@ -22,6 +22,12 @@ jest.mock('../../../hooks/usePayments', () => ({
   useEntitledFeatures: () => ({ data: {}, isLoading: false, error: null }),
 }));
 
+// Component imports useFeatureFlag from this module (not usePayments directly).
+// Mock it to avoid the real hook chain requiring providers/context.
+jest.mock('../../../hooks/useFeatureFlag', () => ({
+  useFeatureFlag: () => false,
+}));
+
 jest.mock('../../../utils/supabase', () => ({
   supabase: {
     from: jest.fn(() => ({

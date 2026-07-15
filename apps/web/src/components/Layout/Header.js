@@ -172,7 +172,7 @@ const Header = ({ user }) => {
     setShowUserMenu(false);
     try {
       await signOut();
-      navigate('/login');
+      navigate('/logged-out');
     } catch (err) {
       toast.error('Failed to sign out. Please try again.');
       setIsLoggingOut(false);

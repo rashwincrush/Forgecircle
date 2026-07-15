@@ -5,10 +5,11 @@ import DirectoryGrid from './DirectoryGrid';
 import DirectoryMetricCards from './DirectoryMetricCards';
 import DirectoryFilterPanel from './DirectoryFilterPanel';
 import { useConnectionsRealtime } from '../../hooks/useConnectionsRealtime';
-import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon, UsersIcon, LinkIcon, ShareIcon, UserPlusIcon } from '@heroicons/react/24/outline';
+import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon, UsersIcon, LinkIcon, ShareIcon, UserPlusIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import useDirectorySecure from '../../hooks/useDirectorySecure';
 import useRoleCounts from '../../hooks/useRoleCounts';
+import useBookmarks from '../../hooks/useBookmarks';
 import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import ConnectionsPanel from '../Messages/ConnectionsPanel';
@@ -22,8 +23,8 @@ export default function DirectoryPage() {
   const [relMap, setRelMap] = useState(new Map());
   const [counts, setCounts] = useState({ received: 0, sent: 0, connected: 0 });
   const [activeFilter] = useState('alumni');
-  // FC-UI-14: Directory / My Connections view switcher
-  const [directoryView, setDirectoryView] = useState('directory'); // 'directory' | 'connections'
+  // FC-UI-14: Directory / My Connections / Favorites view switcher
+  const [directoryView, setDirectoryView] = useState('directory'); // 'directory' | 'connections' | 'favorites'
   // Search & pagination
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -99,6 +100,9 @@ export default function DirectoryPage() {
   const { isAdmin, getUserRole } = useAuth();
   const role = getUserRole ? getUserRole() : 'alumni';
 
+  // FC-013: Favorites tab — fetch bookmarked profiles
+  const { bookmarks, loading: bookmarksLoading, error: bookmarksError, reload: reloadBookmarks } = useBookmarks(!!me);
+
   // Role-based counts for Alumni / Students / Employers
   const { displayCounts: roleCounts } = useRoleCounts();
 
@@ -115,6 +119,7 @@ export default function DirectoryPage() {
     totalCount,
     loading: dirLoading,
     error: dirError,
+    refresh: refreshDirectory,
   } = useDirectorySecure({
     search: debouncedSearch,
     page: currentPage,
@@ -333,6 +338,26 @@ export default function DirectoryPage() {
     }
   }, [activeFilter, itemsPerPage, maxRoleCount, isAdmin]);
 
+  // FC-011 Fix: When client-side filters are active, fetch all rows (bounded)
+  // so filters apply to the full dataset, not just the current page.
+  const hasActiveClientFilters =
+    filters.mentorsOnly ||
+    filters.connectionState ||
+    (filters.batchYears && filters.batchYears.length > 0) ||
+    (filters.locations && filters.locations.length > 0) ||
+    (filters.departments && filters.departments.length > 0) ||
+    (filters.degrees && filters.degrees.length > 0);
+
+  useEffect(() => {
+    const FILTER_SAFE_CAP = 500;
+    if (hasActiveClientFilters && itemsPerPage < FILTER_SAFE_CAP) {
+      setItemsPerPage(FILTER_SAFE_CAP);
+    } else if (!hasActiveClientFilters && activeFilter === 'alumni' && itemsPerPage !== 24) {
+      setItemsPerPage(24);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasActiveClientFilters]);
+
   // Handler for the filter panel: update a single filter key
   const handleFilterUpdate = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -510,17 +535,8 @@ export default function DirectoryPage() {
 
   // The secure RPC already applies pagination and sorting via page/pageSize/sortBy;
   // we only apply client-side filters (batch/department/degree/title/location).
-  // Company sort is client-side only (backend RPC doesn't support it).
-  const pageItems = useMemo(() => {
-    if (sortBy === 'company,asc') {
-      return [...filtered].sort((a, b) => {
-        const aCompany = (a.company_name || a.current_company || a.company || '').toLowerCase();
-        const bCompany = (b.company_name || b.current_company || b.company || '').toLowerCase();
-        return aCompany.localeCompare(bCompany);
-      });
-    }
-    return filtered;
-  }, [filtered, sortBy]);
+  // Company sort is now server-side (FC-010 fix: RPC supports p_sort_field='company').
+  const pageItems = useMemo(() => filtered, [filtered]);
   const hasNextPage = base.length >= itemsPerPage;
   const totalPages = totalCount
     ? Math.max(1, Math.ceil(totalCount / itemsPerPage))
@@ -633,6 +649,25 @@ export default function DirectoryPage() {
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setDirectoryView('favorites')}
+              role="tab"
+              aria-selected={directoryView === 'favorites'}
+              data-testid="favorites-view-tab"
+              style={directoryView === 'favorites'
+                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
+            >
+              <BookmarkIcon className="h-4 w-4" aria-hidden="true" />
+              Favorites
+              {bookmarks.length > 0 && (
+                <span style={{ background: directoryView === 'favorites' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: '#FFFFFF' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                  {bookmarks.length}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* ====== My Connections view (FC-UI-14: reuse existing ConnectionsPanel) ====== */}
@@ -641,6 +676,62 @@ export default function DirectoryPage() {
               <div className="p-4 sm:p-6">
                 <ConnectionsPanel currentUserId={me?.id} />
               </div>
+            </div>
+          )}
+
+          {/* ====== Favorites view (FC-013: bookmarked profiles) ====== */}
+          {directoryView === 'favorites' && (
+            <div className="space-y-4">
+              {bookmarksError && (
+                <ErrorState
+                  title="Couldn't load favorites"
+                  message={bookmarksError}
+                  onRetry={reloadBookmarks}
+                />
+              )}
+              {!bookmarksError && bookmarksLoading && (
+                <DirectoryGrid items={[]} meId={me?.id} loading={true} viewMode={viewMode} />
+              )}
+              {!bookmarksError && !bookmarksLoading && bookmarks.length === 0 && (
+                <div
+                  data-testid="favorites-empty-state"
+                  className="p-12 sm:p-16 text-center shadow-sm"
+                  style={{ background: 'var(--fc-surface)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)' }}
+                >
+                  <div className="mx-auto max-w-md">
+                    <div className="mx-auto h-16 w-16 rounded-full flex items-center justify-center mb-4" style={{ background: 'var(--fc-gray-pill)' }}>
+                      <BookmarkIcon className="h-8 w-8" style={{ color: 'var(--fc-text-light)' }} aria-hidden="true" />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>No favorites yet</h3>
+                    <p className="text-sm mb-4" style={{ color: 'var(--fc-text-muted)' }}>
+                      Browse the directory and tap the bookmark icon on any profile to save it here for quick access.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDirectoryView('directory')}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
+                      style={{
+                        background: 'var(--fc-primary)',
+                        color: '#FFFFFF',
+                        borderRadius: 'var(--fc-radius-button)',
+                        boxShadow: 'var(--fc-shadow-button)',
+                      }}
+                      data-testid="favorites-empty-browse-cta"
+                    >
+                      <UsersIcon className="h-4 w-4" aria-hidden="true" />
+                      Browse Directory
+                    </button>
+                  </div>
+                </div>
+              )}
+              {!bookmarksError && !bookmarksLoading && bookmarks.length > 0 && (
+                <DirectoryGrid
+                  items={bookmarks.map((b) => ({ ...b, id: b.profile_id }))}
+                  meId={me?.id}
+                  onChanged={reloadBookmarks}
+                  viewMode={viewMode}
+                />
+              )}
             </div>
           )}
 
@@ -881,7 +972,7 @@ export default function DirectoryPage() {
                     title="Unable to load directory"
                     description="We encountered an error while loading the alumni directory. Please try again."
                     error={dirError}
-                    onRetry={() => window.location.reload()}
+                    onRetry={refreshDirectory}
                   />
                 </div>
               )}

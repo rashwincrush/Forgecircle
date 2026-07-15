@@ -2150,7 +2150,7 @@
   border-left: 3px solid transparent;
   border-radius: 5px;
   background: transparent;
-  color: var(--fc-sidebar-text, #cbd5e1);
+  color: var(--fc-sidebar-text, #64748b);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;

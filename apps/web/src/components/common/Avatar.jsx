@@ -141,7 +141,7 @@ const Avatar = ({
       {(!src || imageState === 'error') && (
         <div
           style={{
-            backgroundColor: 'var(--fc-green, #459B6E)',
+            backgroundColor: 'var(--fc-primary, #0f172a)',
             color: '#FFFFFF',
             fontWeight: '700',
             boxShadow: 'var(--fc-shadow-card, 0 2px 8px rgba(15, 23, 42, 0.06))',

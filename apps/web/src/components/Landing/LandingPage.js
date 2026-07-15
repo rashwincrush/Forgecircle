@@ -614,7 +614,7 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center text-gray-400">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center text-gray-600">
             <button
               onClick={scrollToFeatures}
               className="p-2 rounded-full hover:bg-gray-100 focus-ring"
@@ -832,7 +832,7 @@ const LandingPage = () => {
                   )}
                   <div className="relative z-10 p-8 rounded-2xl bg-gray-50 border border-gray-100 h-full">
                     <div className="flex items-center justify-between mb-6">
-                      <span className="text-4xl font-bold text-gray-200">{step.num}</span>
+                      <span className="text-4xl font-bold text-gray-500">{step.num}</span>
                       <span className="px-3 py-1 text-xs font-semibold text-gray-600 bg-white rounded-full border border-gray-200">
                         {step.duration}
                       </span>

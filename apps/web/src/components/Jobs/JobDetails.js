@@ -27,8 +27,18 @@ const convertToArray = (data) => {
   return [];
 };
 
+// P3 fix (FE-008): UUID validation helper to guard against invalid route params
+const isValidUUID = (id) => {
+  if (!id) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+};
+
 const JobDetails = () => {
   const { id } = useParams();
+  // P3 fix (FE-008): Validate UUID before using in queries
+  if (!isValidUUID(id)) {
+    logger.warn('JobDetails: invalid or missing job id param', { id });
+  }
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

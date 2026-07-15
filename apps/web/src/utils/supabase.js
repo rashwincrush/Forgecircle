@@ -709,20 +709,24 @@ export const getSession = async () => {
 };
 
 // Database helper functions
+// P0 CLS fix: fetchProfiles uses admin RPC to get full profile rows.
+// Callers must be admin/super_admin; non-admins will get empty results.
 export const fetchProfiles = async () => {
+  // Note: no admin "list all" RPC exists; callers should use directory_profiles_public view.
+  // This helper is retained for backward compat — use explicit non-sensitive columns.
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select('id, first_name, last_name, full_name, role, avatar_url, current_position, company_name, location, approval_status, is_approved, is_active, is_deleted, created_at, updated_at, graduation_year, expected_graduation_year, degree_code, department_id, show_in_directory, is_available_for_mentorship, onboarding_completed, onboarding_skipped, is_profile_complete, is_private, show_email, show_phone, show_contact_info, searchable_in_directory, profile_visibility')
     .order('created_at', { ascending: false });
   return { data, error };
 };
 
+// P0 CLS fix: fetchProfile uses admin RPC for full row access (admin only).
+// For self-profile, use getMyProfile() from services/profile.js instead.
 export const fetchProfile = async (id) => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const { data: rpcData, error } = await supabase
+    .rpc('get_profile_by_id_admin', { p_user_id: id });
+  const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
   return { data, error };
 };
 
@@ -748,13 +752,17 @@ export const updateProfile = async (id, updates) => {
   // Set updated_at timestamp
   cleanUpdates.updated_at = new Date().toISOString();
 
-  const { data, error } = await supabase
+  // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
+  const { error } = await supabase
     .from('profiles')
     .update(cleanUpdates)
-    .eq('id', id)
-    .select()
-    .single();
-  return { data, error };
+    .eq('id', id);
+  if (error) return { data: null, error };
+  // Re-fetch via admin RPC (caller is expected to be admin updating another user's profile)
+  const { data: rpcData, error: refetchErr } = await supabase
+    .rpc('get_profile_by_id_admin', { p_user_id: id });
+  const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+  return { data, error: refetchErr };
 };
 
 export const fetchEvents = async () => {

@@ -144,9 +144,13 @@ jobs:
         run: npx react-scripts test --watchAll=false --passWithNoTests 2>&1 || true
         # passWithNoTests: don't fail if no unit tests exist yet
 
-  # ─── Job 4: E2E Smoke Tests (Messaging Moderation) ─────────────────────────
+  # ─── Job 4: E2E Smoke Tests (Cross-Module) ─────────────────────────────────
+  # P2 fix (QA-009): Previously this job ran only a single messaging smoke test
+  # with continue-on-error: true, so E2E failures never blocked CI.
+  # Now runs a curated set of smoke test files across modules and fails CI
+  # when E2E tests fail (continue-on-error removed).
   e2e-smoke:
-    name: E2E Smoke — Messaging
+    name: E2E Smoke — Cross-Module
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
@@ -175,14 +179,20 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run messaging smoke tests
+      - name: Run cross-module smoke tests
+        # P2 fix (QA-009): Run a curated list of smoke test files across modules
+        # instead of a single messaging test. continue-on-error removed so E2E
+        # failures actually block CI.
         run: |
-          npx playwright test tests/e2e/messaging/07-moderation-lifecycle.spec.ts \
+          npx playwright test \
+            tests/e2e/check-login.spec.ts \
+            tests/e2e/jobs-lifecycle.spec.ts \
+            tests/e2e/directory-bookmark-toggle.spec.ts \
+            tests/e2e/feature-flag-backend-enforcement.spec.ts \
+            tests/e2e/messaging/07-moderation-lifecycle.spec.ts \
             --reporter=html \
             --timeout=60000 \
-            --retries=1 \
-            2>&1 || echo "E2E tests skipped (no live server)" 
-        continue-on-error: true
+            --retries=1
 
       - name: Upload test report
         if: always()
@@ -215,10 +225,22 @@ jobs:
 
       - name: Audit dependencies for vulnerabilities
         working-directory: apps/web
-        run: pnpm audit --audit-level=high 2>&1 || echo "Audit complete (fix vulnerabilities before release)"
-        continue-on-error: true
+        run: pnpm audit --audit-level=moderate
+        continue-on-error: false
 
-      - name: Check for hardcoded secrets
+      - name: Secret scanning with gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Semgrep SAST scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >-
+            p/default
+
+      - name: Check for hardcoded secrets (fallback grep)
+        # Fallback grep-based check — gitleaks (above) is the primary scanner.
         run: |
           # Simple check for common secret patterns
           if grep -rE "(password|secret|api_key|apikey)\s*=\s*['\"][^'\"]{8,}" apps/web/src/ \

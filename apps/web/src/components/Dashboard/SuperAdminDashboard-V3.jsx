@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import {
   UsersIcon,
   KeyIcon,
@@ -93,11 +94,25 @@ export default function SuperAdminDashboardV3() {
       <div className="fc-dashboard-content">
         <section className="fc-content-card">
           <div className="fc-card-header"><h2>Platform Health</h2></div>
-          <div className="fc-empty-state">
-            <ShieldCheckIcon className="fc-empty-icon" />
-            <div className="fc-empty-title">All systems operational</div>
-            <div className="fc-empty-text">No critical alerts right now.</div>
-          </div>
+          {loading ? (
+            <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
+          ) : (counts.security_alerts ?? 0) > 0 ? (
+            <div className="fc-job-list">
+              <Link to="/admin/activity-logs" className="fc-job-row fc-clickable-row">
+                <div className="fc-job-info">
+                  <div className="fc-job-title">{counts.security_alerts} active security alert{counts.security_alerts === 1 ? '' : 's'}</div>
+                  <div className="fc-job-meta">Review and resolve security alerts</div>
+                </div>
+                <span className="fc-status-pill fc-status-error">Alert</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="fc-empty-state">
+              <ShieldCheckIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">All systems operational</div>
+              <div className="fc-empty-text">No critical alerts right now.</div>
+            </div>
+          )}
         </section>
       </div>
     </div>

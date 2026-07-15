@@ -35,6 +35,11 @@ exports[`JobCard snapshot matches for active quick-link job 1`] = `
       >
         Live
       </span>
+      <span
+        className="text-xs font-medium px-2 py-0.5 rounded-full border bg-gray-50 text-gray-600 border-gray-200"
+      >
+        Source pending verification
+      </span>
     </div>
   </div>
   <div

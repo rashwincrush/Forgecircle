@@ -93,13 +93,8 @@ export default function AdminCompaniesPage() {
       const [companiesRes, ownersRes, placementOfficersRes] = await Promise.all([
         fetchCompaniesForCrm(),
         fetchAdminProfiles(),
-        supabase
-          .from('profiles')
-          .select('id, email, full_name, role')
-          .eq('role', 'placement_officer')
-          .eq('approval_status', 'approved')
-          .eq('is_deleted', false)
-          .order('full_name', { ascending: true }),
+        // P0 CLS fix: use same admin RPC (email is sensitive under CLS)
+        supabase.rpc('list_admin_and_po_profiles'),
       ]);
       if (companiesRes.error) {
         showError('Failed to load companies');

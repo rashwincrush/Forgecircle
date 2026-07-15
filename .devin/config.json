@@ -1,3 +1,24 @@
 {
-  "mcpServers": {}
+  "mcpServers": {},
+  "permissions": {
+    "allow": [
+      "mcp__ForgeCircle__*",
+      "mcp__notion__*"
+    ],
+    "deny": [
+      "mcp__ForgeEvents MCP__*",
+      "mcp__ForgeScope__*",
+      "mcp__ForgeBuilder__*",
+      "mcp__ForgeQA__*",
+      "mcp__Forge RCEngine__*",
+      "mcp__leadops__*",
+      "mcp__FoundersOS__*",
+      "mcp__penpot__*",
+      "mcp__vercel__*",
+      "mcp__netlify__*",
+      "mcp__n8n-mcp__*",
+      "mcp__figma__*",
+      "mcp__devin__*"
+    ]
+  }
 }

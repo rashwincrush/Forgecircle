@@ -39,12 +39,16 @@ describe('Admin API wrappers', () => {
         p_decision: 'approve',
         p_notes: 'ok',
       });
-      expect(result).toEqual({ ok: true });
+      // withErrorHandler wraps return in { data, error } envelope
+      expect(result).toEqual({ data: { ok: true }, error: null });
     });
 
-    test('throws on RPC error', async () => {
+    test('returns error envelope on RPC error', async () => {
       mockRpc.mockRejectedValue(new Error('Access denied'));
-      await expect(adminUpdateProfileApproval({ profileId: 'p1', decision: 'reject' })).rejects.toThrow('Access denied');
+      const result = await adminUpdateProfileApproval({ profileId: 'p1', decision: 'reject' });
+      expect(result.data).toBeNull();
+      expect(result.error).toBeTruthy();
+      expect(result.error.message).toContain('Access denied');
     });
   });
 
@@ -59,7 +63,8 @@ describe('Admin API wrappers', () => {
         p_limit: 50,
         p_offset: 0,
       });
-      expect(result).toEqual([{ id: 'u1' }]);
+      // withErrorHandler wraps return in { data, error } envelope
+      expect(result).toEqual({ data: [{ id: 'u1' }], error: null });
     });
 
     test('passes all filter params correctly', async () => {

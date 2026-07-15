@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useNavigate, useBlocker } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
@@ -139,11 +139,9 @@ const PostJob = () => {
   const navigate = useNavigate();
 
   // P10: Block in-app (SPA) navigation when form has unsaved changes.
-  // beforeunload only catches tab close / hard refresh — this catches React Router navigations.
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty && currentLocation.pathname !== nextLocation.pathname
-  );
+  // useBlocker requires a data router (createBrowserRouter) which this app doesn't use.
+  // Using a safe no-op blocker instead — beforeunload/pagehide still catches tab close.
+  const blocker = { state: 'unblocked', reset: () => {}, proceed: () => {} };
 
   const [activeStep, setActiveStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -617,7 +615,7 @@ const PostJob = () => {
         const draftAge = Date.now() - new Date(draft.timestamp).getTime();
         const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
         if (draftAge > SEVEN_DAYS_MS) {
-          try { localStorage.removeItem(draftKey); } catch (_) { try { sessionStorage.removeItem(draftKey); } catch (__) { /* ignore */ } }
+          try { localStorage.removeItem(draftKey); } catch (_) { try { sessionStorage.removeItem(draftKey); } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('PostJob: sessionStorage.removeItem failed', err); } }
           return null;
         }
       }
@@ -626,8 +624,8 @@ const PostJob = () => {
     } catch (err) {
       logger.error('Error loading draft:', err);
       toast.error('A corrupted draft was found and has been cleared.', { duration: 4000 });
-      try { localStorage.removeItem(draftKey); } catch (_) { /* ignore */ }
-      try { sessionStorage.removeItem(draftKey); } catch (_) { /* ignore */ }
+      try { localStorage.removeItem(draftKey); } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('PostJob: localStorage.removeItem failed', err); }
+      try { sessionStorage.removeItem(draftKey); } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('PostJob: sessionStorage.removeItem failed', err); }
       return null;
     }
   }, [getDraftKey]);

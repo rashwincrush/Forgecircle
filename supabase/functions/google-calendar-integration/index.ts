@@ -219,6 +219,43 @@ serve(async (req) => {
       );
     }
 
+    // FC-SEC-P1: Verify the caller is authorized to create a calendar event for
+    // this mentorship session. The caller must be the mentor for the request or an admin.
+    // This prevents any authenticated user from creating calendar events for sessions they
+    // are not a party to.
+    const supabaseAdmin = createClient(
+      SUPABASE_URL!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { data: mentorshipRow, error: mentorshipError } = await supabaseAdmin
+      .from("mentorship_requests")
+      .select("mentor_id, mentee_id")
+      .eq("id", mentorship_request_id)
+      .single();
+
+    if (mentorshipError || !mentorshipRow) {
+      return new Response(
+        JSON.stringify({ error: "Mentorship request not found" }),
+        { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders(req) } }
+      );
+    }
+
+    const { data: callerProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    const isCallerAdmin = callerProfile?.role === "admin" || callerProfile?.role === "super_admin";
+    const isCallerMentor = mentorshipRow.mentor_id === user.id;
+
+    if (!isCallerMentor && !isCallerAdmin) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden: only the mentor can create calendar events for this session" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders(req) } }
+      );
+    }
+
     // Get Google access token
     const accessToken = await getGoogleAccessToken(user.id);
     

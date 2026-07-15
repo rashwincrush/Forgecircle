@@ -9,8 +9,7 @@
     "/profile/resume",
     "/profile/:userId",
     "/complete-profile",
-    "/directory/:id",
-    "/mentorship/mentor/:id"
+    "/directory/:id"
   ],
   "roles_permissions": [
     { "role": "alumni", "permission": "access:profile_settings" },
@@ -26,7 +25,7 @@
   ],
   "dependencies": [
     { "depends_on": "directory_enabled", "type": "recommends", "notes": "Profile viewing uses directory routes and permissions." },
-    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor profile pages use mentorship data." }
+    { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor profile route (/mentorship/mentor/:id) is owned by mentorship feature and gated by mentorship_enabled. Profile feature renders the component but does not own the route." }
   ],
   "backend_bindings": {
     "tables": ["profiles", "profile_achievements", "profile_degrees", "profile_views", "profile_approval_log", "resume_profiles", "mentor_profiles", "mentee_profiles"],

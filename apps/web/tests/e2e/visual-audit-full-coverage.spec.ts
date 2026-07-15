@@ -5,11 +5,13 @@
  */
 
 import { test } from '@playwright/test';
+import * as path from 'path';
+import * as fs from 'fs';
 import { CANONICAL_PASSWORD, CANONICAL_ACCOUNTS } from './_canonical-accounts';
 
 const BASE_URL = process.env.PRODUCTION_E2E_BASE_URL || 'http://localhost:3000';
 const TEST_PASSWORD = process.env.CANONICAL_TEST_PASSWORD || CANONICAL_PASSWORD;
-const OUT_DIR = '/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/docs/audits/screenshots/visual-audit';
+const OUT_DIR = path.resolve(__dirname, '../../../docs/audits/screenshots/visual-audit');
 
 async function loginAs(page: any, email: string, password: string = TEST_PASSWORD) {
   await page.goto(`${BASE_URL}/login?test-mode`);
@@ -26,6 +28,8 @@ async function loginAs(page: any, email: string, password: string = TEST_PASSWOR
 
 async function safeScreenshot(page: any, path: string) {
   try {
+    const dir = path.substring(0, path.lastIndexOf('/'));
+    if (dir) fs.mkdirSync(dir, { recursive: true });
     await page.waitForLoadState('networkidle', { timeout: 10000 });
     // Wait a moment for any animations/fade-ins
     await page.waitForTimeout(500);

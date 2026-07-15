@@ -23,13 +23,14 @@ function isEmpty(value) {
 export async function getMyProfile() {
   return withRetry(async () => {
     const userId = await getAuthUserId();
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    // P0 CLS fix: use SECURITY DEFINER RPC to bypass column-level security
+    // for self-profile (select('*') fails because CLS revoked SELECT on sensitive columns)
+    const { data: rpcData, error } = await supabase
+      .rpc('get_my_profile_full');
     if (error) throw error;
-    return data;
+    const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+    if (!row) throw new Error('Profile not found');
+    return row;
   });
 }
 
@@ -39,23 +40,23 @@ export async function upsertMyProfileFillOnly(seed) {
     const userId = await getAuthUserId();
     const seedClean = filterUserEditableProfileFields(seed);
 
-    // Try to fetch existing row
-    const { data: existing, error: fetchErr } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+    // P0 CLS fix: fetch existing row via SECURITY DEFINER RPC
+    const { data: rpcData, error: fetchErr } = await supabase
+      .rpc('get_my_profile_full');
     if (fetchErr) throw fetchErr;
+    const existing = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
     if (!existing) {
       const payload = { id: userId, ...seedClean };
-      const { data, error } = await supabase
+      const { error: insertErr } = await supabase
         .from('profiles')
-        .insert([payload])
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
+        .insert([payload]);
+      if (insertErr) throw insertErr;
+      // Re-fetch via RPC to get full row including sensitive columns
+      const { data: refetched, error: refetchErr } = await supabase
+        .rpc('get_my_profile_full');
+      if (refetchErr) throw refetchErr;
+      return Array.isArray(refetched) ? refetched[0] : refetched;
     }
 
     // Compute fill-only updates for existing row
@@ -69,14 +70,16 @@ export async function upsertMyProfileFillOnly(seed) {
     if (Object.keys(updates).length === 0) return existing;
 
     updates.updated_at = new Date().toISOString();
-    const { data, error } = await supabase
+    const { error: updateErr } = await supabase
       .from('profiles')
       .update(updates)
-      .eq('id', userId)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+      .eq('id', userId);
+    if (updateErr) throw updateErr;
+    // Re-fetch via RPC to get full row including sensitive columns
+    const { data: refetched, error: refetchErr } = await supabase
+      .rpc('get_my_profile_full');
+    if (refetchErr) throw refetchErr;
+    return Array.isArray(refetched) ? refetched[0] : refetched;
   });
 }
 
@@ -84,13 +87,16 @@ export async function updateMyProfile(patch) {
   return withRetry(async () => {
     const userId = await getAuthUserId();
     const updates = filterUserEditableProfileFields({ ...patch, updated_at: new Date().toISOString() });
-    const { data, error } = await supabase
+    // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns),
+    // then re-fetch via SECURITY DEFINER RPC
+    const { error } = await supabase
       .from('profiles')
       .update(updates)
-      .eq('id', userId)
-      .select()
-      .single();
+      .eq('id', userId);
     if (error) throw error;
-    return data;
+    const { data: rpcData, error: refetchErr } = await supabase
+      .rpc('get_my_profile_full');
+    if (refetchErr) throw refetchErr;
+    return Array.isArray(rpcData) ? rpcData[0] : rpcData;
   });
 }

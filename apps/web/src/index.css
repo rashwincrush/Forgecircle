@@ -870,3 +870,153 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
       monospace;
 }
+
+/* Monochrome action system: green/emerald button treatments are temporarily
+   mapped to ForgeCircle ink without changing semantic status chips elsewhere. */
+button[class*="bg-green-"],
+button[class*="bg-emerald-"],
+a[class*="bg-green-"],
+a[class*="bg-emerald-"] {
+  background-color: #0f172a !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+button[class*="hover:bg-green-"]:hover,
+button[class*="hover:bg-emerald-"]:hover,
+a[class*="hover:bg-green-"]:hover,
+a[class*="hover:bg-emerald-"]:hover {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+button[class*="text-green-"]:not([class*="bg-green-"]):not([class*="bg-emerald-"]),
+button[class*="text-emerald-"]:not([class*="bg-green-"]):not([class*="bg-emerald-"]),
+a[class*="text-green-"]:not([class*="bg-green-"]):not([class*="bg-emerald-"]),
+a[class*="text-emerald-"]:not([class*="bg-green-"]):not([class*="bg-emerald-"]) {
+  color: #0f172a !important;
+}
+
+button[class*="border-green-"],
+button[class*="border-emerald-"],
+a[class*="border-green-"],
+a[class*="border-emerald-"] {
+  border-color: #0f172a !important;
+}
+
+button[class*="focus:ring-green-"]:focus-visible,
+button[class*="focus:ring-emerald-"]:focus-visible,
+a[class*="focus:ring-green-"]:focus-visible,
+a[class*="focus:ring-emerald-"]:focus-visible {
+  --tw-ring-color: #0f172a !important;
+}
+
+/* Theme bridge for legacy utility classes. Pages written before the V3 token
+   system use Tailwind's fixed white/gray utilities; remap those surfaces and
+   text colors when night mode is active so every route follows the picker. */
+body.night .bg-white { background-color: var(--fc-surface) !important; }
+body.night .bg-gray-50,
+body.night .bg-slate-50 { background-color: var(--fc-surface-soft) !important; }
+body.night .bg-gray-100,
+body.night .bg-slate-100 { background-color: var(--fc-border-soft) !important; }
+body.night .bg-gray-200,
+body.night .bg-slate-200 { background-color: var(--fc-border-strong) !important; }
+
+body.night .text-gray-900,
+body.night .text-slate-900 { color: var(--fc-text-heading) !important; }
+body.night .text-gray-800,
+body.night .text-slate-800,
+body.night .text-gray-700,
+body.night .text-slate-700 { color: var(--fc-text-heading) !important; }
+body.night .text-gray-600,
+body.night .text-slate-600,
+body.night .text-gray-500,
+body.night .text-slate-500 { color: var(--fc-text-body) !important; }
+body.night .text-gray-400,
+body.night .text-slate-400,
+body.night .text-gray-300,
+body.night .text-slate-300 { color: var(--fc-text-muted) !important; }
+
+body.night .border-gray-100,
+body.night .border-gray-200,
+body.night .border-gray-300,
+body.night .border-slate-100,
+body.night .border-slate-200,
+body.night .border-slate-300 { border-color: var(--fc-border) !important; }
+
+body.night input,
+body.night select,
+body.night textarea { background-color: var(--app-input-bg); color: var(--fc-text-heading); }
+
+body.night .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+body.night .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--fc-border) !important;
+}
+
+/* Monochrome content layer. Semantic copy remains intact, while legacy
+   chromatic utility classes render as ink/neutral surfaces across every page. */
+[class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-teal-"],
+[class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-purple-"],
+[class*="bg-violet-"], [class*="bg-red-"], [class*="bg-rose-"],
+[class*="bg-amber-"], [class*="bg-yellow-"], [class*="bg-orange-"],
+[class*="bg-cyan-"] {
+  background-image: none !important;
+  background-color: #f1f5f9 !important;
+}
+
+[class*="bg-green-5"], [class*="bg-green-6"], [class*="bg-green-7"], [class*="bg-green-8"],
+[class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="bg-emerald-8"],
+[class*="bg-teal-5"], [class*="bg-teal-6"], [class*="bg-teal-7"], [class*="bg-teal-8"],
+[class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-blue-7"], [class*="bg-blue-8"],
+[class*="bg-indigo-5"], [class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-indigo-8"],
+[class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-purple-7"], [class*="bg-purple-8"],
+[class*="bg-violet-5"], [class*="bg-violet-6"], [class*="bg-violet-7"], [class*="bg-violet-8"],
+[class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-red-7"], [class*="bg-red-8"],
+[class*="bg-rose-5"], [class*="bg-rose-6"], [class*="bg-rose-7"], [class*="bg-rose-8"],
+[class*="bg-amber-5"], [class*="bg-amber-6"], [class*="bg-amber-7"], [class*="bg-amber-8"],
+[class*="bg-yellow-5"], [class*="bg-yellow-6"], [class*="bg-yellow-7"], [class*="bg-yellow-8"],
+[class*="bg-orange-5"], [class*="bg-orange-6"], [class*="bg-orange-7"], [class*="bg-orange-8"],
+[class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"], [class*="bg-cyan-8"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+[class*="text-green-"], [class*="text-emerald-"], [class*="text-teal-"],
+[class*="text-blue-"], [class*="text-indigo-"], [class*="text-purple-"],
+[class*="text-violet-"], [class*="text-red-"], [class*="text-rose-"],
+[class*="text-amber-"], [class*="text-yellow-"], [class*="text-orange-"],
+[class*="text-cyan-"] { color: #334155 !important; }
+
+[class*="border-green-"], [class*="border-emerald-"], [class*="border-teal-"],
+[class*="border-blue-"], [class*="border-indigo-"], [class*="border-purple-"],
+[class*="border-violet-"], [class*="border-red-"], [class*="border-rose-"],
+[class*="border-amber-"], [class*="border-yellow-"], [class*="border-orange-"],
+[class*="border-cyan-"] { border-color: #cbd5e1 !important; }
+
+body.night [class*="bg-green-"], body.night [class*="bg-emerald-"],
+body.night [class*="bg-teal-"], body.night [class*="bg-blue-"],
+body.night [class*="bg-indigo-"], body.night [class*="bg-purple-"],
+body.night [class*="bg-violet-"], body.night [class*="bg-red-"],
+body.night [class*="bg-rose-"], body.night [class*="bg-amber-"],
+body.night [class*="bg-yellow-"], body.night [class*="bg-orange-"],
+body.night [class*="bg-cyan-"] { background-color: var(--fc-surface-soft) !important; }
+
+body.night [class*="bg-green-5"], body.night [class*="bg-green-6"], body.night [class*="bg-green-7"],
+body.night [class*="bg-emerald-5"], body.night [class*="bg-emerald-6"], body.night [class*="bg-emerald-7"],
+body.night [class*="bg-blue-5"], body.night [class*="bg-blue-6"], body.night [class*="bg-blue-7"],
+body.night [class*="bg-indigo-5"], body.night [class*="bg-indigo-6"], body.night [class*="bg-indigo-7"],
+body.night [class*="bg-purple-5"], body.night [class*="bg-purple-6"], body.night [class*="bg-purple-7"],
+body.night [class*="bg-red-5"], body.night [class*="bg-red-6"], body.night [class*="bg-red-7"],
+body.night [class*="bg-amber-5"], body.night [class*="bg-amber-6"], body.night [class*="bg-amber-7"],
+body.night [class*="bg-yellow-5"], body.night [class*="bg-yellow-6"], body.night [class*="bg-yellow-7"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+body.night [class*="text-green-"], body.night [class*="text-emerald-"],
+body.night [class*="text-teal-"], body.night [class*="text-blue-"],
+body.night [class*="text-indigo-"], body.night [class*="text-purple-"],
+body.night [class*="text-violet-"], body.night [class*="text-red-"],
+body.night [class*="text-rose-"], body.night [class*="text-amber-"],
+body.night [class*="text-yellow-"], body.night [class*="text-orange-"],
+body.night [class*="text-cyan-"] { color: var(--fc-text-body) !important; }

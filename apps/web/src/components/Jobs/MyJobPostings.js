@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { isAdminLike } from '../../utils/roles';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
@@ -25,27 +26,35 @@ const MyJobPostings = () => {
   }, [location.pathname]);
 
   // Page title and description based on filter
-  const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : 'My Job Postings';
+  const adminView = isAdminLike(currentUser?.role);
+  const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : adminView ? 'All Job Postings' : 'My Job Postings';
   const pageDescription = statusFilter === 'offer'
     ? 'Jobs with active offers extended to candidates.'
     : statusFilter === 'draft'
     ? 'Jobs you saved as drafts and haven\'t published yet.'
+    : adminView
+    ? 'Manage all job postings in the system.'
     : 'Manage the jobs you have posted.';
 
   const fetchMyJobs = useCallback(async () => {
     if (!currentUser?.id) return;
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const adminView = isAdminLike(currentUser?.role);
+      let query = supabase
         .from('jobs')
         .select('*, company:companies(name)')
-        .or(`posted_by.eq.${currentUser.id},created_by.eq.${currentUser.id},user_id.eq.${currentUser.id}`)
         .order('created_at', { ascending: false });
+      // Admin-like roles see all jobs; others see only their own
+      if (!adminView) {
+        query = query.or(`posted_by.eq.${currentUser.id},created_by.eq.${currentUser.id},user_id.eq.${currentUser.id}`);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       const annotated = (data || []).map(job => ({
         ...job,
         __auth_user_id: currentUser.id,
-        is_owner: true,
+        is_owner: adminView || job.posted_by === currentUser.id || job.created_by === currentUser.id || job.user_id === currentUser.id,
       }));
       setJobs(annotated);
     } catch (err) {

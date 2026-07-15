@@ -5,7 +5,7 @@
   "description": "Alumni people search, bookmarks, connections, and profile viewing.",
   "routes": [
     "/directory",
-    "/directory?view=bookmarks",
+    "/directory?view=favorites",
     "/directory?view=connections"
   ],
   "sidebar": {

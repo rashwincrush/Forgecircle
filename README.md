@@ -2,13 +2,13 @@
 
 An alumni networking, job matching, and mentorship platform built with React, Supabase, and PostgreSQL.
 
-**Overall Completion:** 82% (Production-Ready Core: 95%, Advanced Features: 55%)
+**Overall Completion:** 82% (Core Platform: In active development — P0/P1 issues resolved, P2/P3 hardening in progress, Advanced Features: 55%)
 
 ## Overview
 
 ForgeCircle Alumni Standalone is a comprehensive platform designed to connect students, alumni, employers, and mentors within educational institutions. It provides tools for job searching, mentorship programs, community groups, events, and professional networking.
 
-**Current Status:** Core platform features are production-ready. Offer letter candidate UI, analytics real-data wiring, GDPR/DPDP Privacy Center, and mentorship advanced features (session history, goals, notes) are implemented. Remaining gaps: email provider configuration, Google OAuth, AI (Groq) key, custom report builder, multi-tenant architecture.
+**Current Status:** Core platform features are functional and undergoing hardening. Offer letter candidate UI, analytics real-data wiring, GDPR/DPDP Privacy Center, and mentorship advanced features (session history, goals, notes) are implemented. Remaining gaps: email provider configuration, Google OAuth, AI (Groq) key, custom report builder, multi-tenant architecture.
 
 ## FADOS V4 — Persona-Based AI Execution System
 

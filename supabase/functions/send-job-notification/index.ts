@@ -73,6 +73,39 @@ export default async function handler(req) {
       );
     }
 
+    // FC-SEC-P1: Verify the caller is authorized to send this notification.
+    // The caller must be the job owner, the applicant, or an admin.
+    // This prevents any authenticated user from triggering emails to arbitrary recipients.
+    const { data: jobRow } = await serviceSupabase
+      .from('jobs')
+      .select('created_by, posted_by, user_id')
+      .eq('id', jobId)
+      .single();
+
+    const { data: callerProfile } = await serviceSupabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+    const isCallerAdmin = callerProfile?.role === 'admin' || callerProfile?.role === 'super_admin';
+    const isCallerJobOwner = jobRow && (
+      jobRow.created_by === user.id ||
+      jobRow.posted_by === user.id ||
+      jobRow.user_id === user.id
+    );
+    const isCallerApplicant = applicantId && applicantId === user.id;
+
+    // For application_submitted: the applicant sends it (to employer)
+    // For application_confirmation: the applicant sends it (to themselves)
+    // For status_changed/job_approved/job_rejected: the employer/admin sends it (to applicant)
+    const isAuthorized = isCallerAdmin || isCallerJobOwner || isCallerApplicant;
+    if (!isAuthorized) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: you are not authorized to send this notification' }),
+        { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
     if (!resendApiKey) {
       return new Response(

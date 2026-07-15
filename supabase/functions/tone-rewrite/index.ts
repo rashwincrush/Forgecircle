@@ -12,23 +12,49 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
   try {
-    const { text, tone, userId, context } = await req.json();
+    // AUTHENTICATION: Require Bearer token
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Authentication required' }), {
+        status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { text, tone, context } = await req.json();
     if (!text?.trim()) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing text to rewrite' }), {
         status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+
+    // Anon client for JWT verification
+    const supabaseAnon = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!);
+
+    // Service-role client for server-side operations (rate limiting, LLM proxy)
+    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+    // Verify the user's session from the JWT instead of trusting a userId from the body
+    const { data: { user }, error: authError } = await supabaseAnon.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+
+    if (authError || !user) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Invalid or expired session' }), {
+        status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Use the authenticated user's id for rate limiting and LLM tracking
+    const userId = user.id;
 
     // Rate limit: max 20 calls/minute per user
-    if (userId) {
-      const limit = await checkRateLimit('tone-rewrite', userId, 20);
-      if (!limit.allowed) {
-        return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
-          status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
-        });
-      }
+    const limit = await checkRateLimit('tone-rewrite', userId, 20);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {
+        status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
     }
 
     const messages: LLMMessage[] = [

@@ -16,7 +16,7 @@ import { NAV_GROUPS } from '../../../navigation/sidebarNav';
 // ─── Real permission sets (mirrors AuthContext.BASE_PERMISSIONS) ───
 const BASE_PERMISSIONS = {
   alumni: [
-    'access:dashboard', 'view:jobs', 'apply:jobs', 'post:jobs', 'view:job_applications',
+    'access:dashboard', 'view:jobs', 'apply:jobs', 'view:job_applications',
     'access:events', 'view:alumni_directory', 'request:mentorship', 'become:mentor',
     'access:groups', 'access:news', 'message:users', 'access:profile_settings',
     'manage:mentor_profile', 'manage:mentee_requests', 'chat:mentees', 'manage:mentoring_slots',
@@ -33,7 +33,7 @@ const BASE_PERMISSIONS = {
   ],
   placement_officer: [
     'access:dashboard', 'access:placement', 'manage:company_crm', 'manage:placement_drives',
-    'view:placement_reports', 'post:jobs', 'view:jobs', 'access:events', 'access:groups',
+    'view:placement_reports', 'view:jobs', 'access:events', 'access:groups',
     'message:users', 'access:profile_settings',
   ],
 };
@@ -188,11 +188,12 @@ describe('filterNavGroups — role visibility', () => {
 });
 
 describe('filterNavGroups — empty parent group removal', () => {
-  test('all feature flags off → no groups survive', () => {
+  test('all feature flags off → only home group survives (home has no flag)', () => {
     const ctx = makeCtx('student', { featureFlags: {} });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toEqual([]);
+    // Home group always survives — it has flag: null (Dashboard, Profile, Settings)
+    expect(ids).toEqual(['home']);
     // Directory, Opportunities, Mentorship, Communities all require flags
     expect(ids).not.toContain('directory');
     expect(ids).not.toContain('opportunities');
@@ -202,11 +203,12 @@ describe('filterNavGroups — empty parent group removal', () => {
     expect(ids).not.toContain('admin');
   });
 
-  test('employer with all flags off → only company group survives', () => {
+  test('employer with all flags off → home + company group survive', () => {
     const ctx = makeCtx('employer', { featureFlags: {} });
     const groups = filterNavGroups(NAV_GROUPS, ctx);
     const ids = groupIds(groups);
-    expect(ids).toEqual(['employer-company']);
+    // Home group always survives (flag: null), employer-company has no flag requirement
+    expect(ids).toEqual(['home', 'employer-company']);
   });
 
   test('placement_officer with placements_enabled off → Placement group removed', () => {

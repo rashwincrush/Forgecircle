@@ -1,9 +1,16 @@
 /**
  * @fileoverview Unit tests for useFeatureFlag and useFeatureFlagChecker
- * Covers: hydration safety, loading/error states, tier gating, admin bypass,
- *        fail-closed behavior, and all TIER_GATES entries.
+ * Covers: hydration safety, loading/error states, fail-closed behavior,
+ *        admin bypass, entitlement resolution, and feature dependency checking.
+ *
+ * NOTE: Tier gates (TIER_GATES) were REMOVED on 2026-07-08. All features are now
+ * available to all plans. The DB feature_flags table + can_access_feature RPC +
+ * feature_role_permissions are the single source of truth. These tests reflect
+ * that reality — with TIER_GATES={}, all enabled flags are accessible regardless
+ * of plan.
+ *
  * Personas: @QAEngineer + @SecurityAudit + @PricingArchitect
- * Date: 2026-06-16
+ * Date: 2026-06-16 (updated 2026-07-16 for tier-gate removal)
  */
 
 import { renderHook, waitFor } from '@testing-library/react';
@@ -25,6 +32,13 @@ jest.mock('../useFeatureAccess', () => ({
   useCanAccessFeature: jest.fn(),
 }));
 
+// Mock useFeatureDependencies to avoid React Query setup
+const { useFeatureDependencies } = require('../useFeatureDependencies');
+jest.mock('../useFeatureDependencies', () => ({
+  useFeatureDependencies: jest.fn(),
+  useAllFeatureDependencies: jest.fn(),
+}));
+
 describe('useFeatureFlag', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -32,6 +46,13 @@ describe('useFeatureFlag', () => {
     useEntitledFeatures.mockReturnValue({ data: {}, isLoading: false, error: null });
     // Phase 6: default access check returns true so legacy tests still pass
     useCanAccessFeature.mockReturnValue({ isEnabled: true, isLoading: false, error: null, rpcResult: true, legacyEnabled: true });
+    // Feature dependencies: no missing requires by default
+    useFeatureDependencies.mockReturnValue({
+      missingRequires: [],
+      missingRecommends: [],
+      isReady: true,
+      isLoading: false,
+    });
   });
 
   // ─── Core safety tests ───
@@ -84,17 +105,17 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  // ─── Tier gating tests ───
+  // ─── Tier gates removed: all plans access all features ───
 
-  it('blocks tier-gated feature for starter user', async () => {
+  it('allows mentorship for starter user (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
 
     const { result } = renderHook(() => useFeatureFlag('mentorship_enabled'));
-    await waitFor(() => expect(result.current).toBe(false));
+    await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('allows tier-gated feature for plus user', async () => {
+  it('allows mentorship for plus user (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'plus', role: 'alumni' } });
 
@@ -102,7 +123,7 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('allows tier-gated feature for enterprise user', async () => {
+  it('allows mentorship for enterprise user (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'enterprise', role: 'alumni' } });
 
@@ -110,7 +131,7 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('allows tier-gated feature for employer_pro user', async () => {
+  it('allows mentorship for employer_pro user (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'employer_pro', role: 'employer' } });
 
@@ -118,9 +139,9 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  // ─── Admin bypass tests ───
+  // ─── Admin bypass tests (admins still bypass everything) ───
 
-  it('allows admin to bypass tier gate even on starter plan', async () => {
+  it('allows admin to access features on starter plan', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'admin' } });
 
@@ -128,7 +149,7 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('allows super_admin to bypass tier gate even on starter plan', async () => {
+  it('allows super_admin to access features on starter plan', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'super_admin' } });
 
@@ -138,12 +159,12 @@ describe('useFeatureFlag', () => {
 
   // ─── Fallback plan tests ───
 
-  it('falls back to starter when plan is missing', async () => {
+  it('falls back to starter when plan is missing (still allows with no tier gate)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { role: 'alumni' } }); // no plan field
 
     const { result } = renderHook(() => useFeatureFlag('mentorship_enabled'));
-    await waitFor(() => expect(result.current).toBe(false));
+    await waitFor(() => expect(result.current).toBe(true));
   });
 
   it('falls back to empty role when role is missing', async () => {
@@ -154,14 +175,14 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  // ─── Specific flag coverage ───
+  // ─── Specific flag coverage (tier gates removed) ───
 
-  it('blocks viewProfileAsPreview for starter (Plus/Enterprise gated)', async () => {
+  it('allows viewProfileAsPreview for starter (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { viewProfileAsPreview: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
 
     const { result } = renderHook(() => useFeatureFlag('viewProfileAsPreview'));
-    await waitFor(() => expect(result.current).toBe(false));
+    await waitFor(() => expect(result.current).toBe(true));
   });
 
   it('allows viewProfileAsPreview for plus user', async () => {
@@ -172,15 +193,15 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('blocks enterprise-only AI feature for plus user', async () => {
+  it('allows AI feature for plus user (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { ai_features_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'plus', role: 'alumni' } });
 
     const { result } = renderHook(() => useFeatureFlag('ai_features_enabled'));
-    await waitFor(() => expect(result.current).toBe(false));
+    await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it('allows enterprise-only AI feature for enterprise user', async () => {
+  it('allows AI feature for enterprise user', async () => {
     useFeatureFlags.mockReturnValue({ data: { ai_features_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'enterprise', role: 'alumni' } });
 
@@ -188,59 +209,50 @@ describe('useFeatureFlag', () => {
     await waitFor(() => expect(result.current).toBe(true));
   });
 
-  // ─── TIER_GATES completeness sanity check ───
+  // ─── Phase 6: can_access_feature RPC enforcement ───
 
-  it('has TIER_GATES for every known tier-gated flag', () => {
-    const knownGatedFlags = [
-      'alumni_giving_enabled',
-      'alumni_giving_mock_mode_enabled',
-      'alumni_giving_analytics_export_enabled',
-      'alumni_giving_audit_siem_export_enabled',
-      'alumni_giving_recurring_enabled',
-      'alumni_giving_white_label_enabled',
-      'directory_advanced_filters_enabled',
-      'directory_profile_analytics_enabled',
-      'mentorship_enabled',
-      'mentor_match_ai_enabled',
-      'dm_attachments_enabled',
-      'message_search_enabled',
-      'read_receipts_enabled',
-      'event_payments_enabled',
-      'events_early_access_enabled',
-      'event_waitlist_enabled',
-      'event_feedback_enabled',
-      'group_management_enabled',
-      'group_campaigns_enabled',
-      'alumni_only_groups_enabled',
-      'job_alerts_enabled',
-      'priority_job_alerts_enabled',
-      'offer_letters_enabled',
-      'employer_jobs_enabled',
-      'ai_features_enabled',
-      'profile_genie_enabled',
-      'career_fit_enabled',
-      'smart_digest_enabled',
-      'admin_console_enabled',
-      'analytics_enabled',
-      'sso_provider_enabled',
-      'custom_branding_enabled',
-      'api_access_enabled',
-      'bulk_operations_enabled',
-      'data_export_enabled',
-      'audit_siem_export_enabled',
-      'white_label_enabled',
-      'saml_sso_enabled',
-      'scim_provisioning_enabled',
-      'advanced_analytics_enabled',
-      'news_push_notifications_enabled',
-      'viewProfileAsPreview',
-    ];
+  it('returns false when can_access_feature RPC returns false', async () => {
+    useFeatureFlags.mockReturnValue({ data: { jobs_enabled: true }, isLoading: false, error: null });
+    useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
+    useCanAccessFeature.mockReturnValue({ isEnabled: false, isLoading: false, error: null, rpcResult: false, legacyEnabled: true });
 
-    knownGatedFlags.forEach((flag) => {
-      expect(TIER_GATES[flag]).toBeDefined();
-      expect(Array.isArray(TIER_GATES[flag])).toBe(true);
-      expect(TIER_GATES[flag].length).toBeGreaterThan(0);
-    });
+    const { result } = renderHook(() => useFeatureFlag('jobs_enabled'));
+    await waitFor(() => expect(result.current).toBe(false));
+  });
+
+  it('returns true when can_access_feature RPC returns true', async () => {
+    useFeatureFlags.mockReturnValue({ data: { jobs_enabled: true }, isLoading: false, error: null });
+    useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
+    useCanAccessFeature.mockReturnValue({ isEnabled: true, isLoading: false, error: null, rpcResult: true, legacyEnabled: true });
+
+    const { result } = renderHook(() => useFeatureFlag('jobs_enabled'));
+    await waitFor(() => expect(result.current).toBe(true));
+  });
+
+  // ─── Entitlement resolution tests ───
+
+  it('entitlements override global flags (entitlement false blocks feature)', async () => {
+    useFeatureFlags.mockReturnValue({ data: { jobs_enabled: true }, isLoading: false, error: null });
+    useEntitledFeatures.mockReturnValue({ data: { jobs_enabled: false }, isLoading: false, error: null });
+    useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
+
+    const { result } = renderHook(() => useFeatureFlag('jobs_enabled'));
+    await waitFor(() => expect(result.current).toBe(false));
+  });
+
+  it('entitlements override global flags (entitlement true allows feature)', async () => {
+    useFeatureFlags.mockReturnValue({ data: { jobs_enabled: false }, isLoading: false, error: null });
+    useEntitledFeatures.mockReturnValue({ data: { jobs_enabled: true }, isLoading: false, error: null });
+    useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
+
+    const { result } = renderHook(() => useFeatureFlag('jobs_enabled'));
+    await waitFor(() => expect(result.current).toBe(true));
+  });
+
+  // ─── TIER_GATES is empty (tier gates removed) ───
+
+  it('TIER_GATES is an empty object (tier gates removed)', () => {
+    expect(Object.keys(TIER_GATES)).toHaveLength(0);
   });
 });
 
@@ -283,15 +295,15 @@ describe('useFeatureFlagChecker', () => {
     expect(result.current('jobs_enabled')).toBe(false);
   });
 
-  it('blocks tier-gated flag for starter', async () => {
+  it('allows mentorship for starter (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
 
     const { result } = renderHook(() => useFeatureFlagChecker());
-    await waitFor(() => expect(result.current('mentorship_enabled')).toBe(false));
+    await waitFor(() => expect(result.current('mentorship_enabled')).toBe(true));
   });
 
-  it('allows tier-gated flag for plus', async () => {
+  it('allows mentorship for plus (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { mentorship_enabled: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'plus', role: 'alumni' } });
 
@@ -307,12 +319,12 @@ describe('useFeatureFlagChecker', () => {
     await waitFor(() => expect(result.current('mentorship_enabled')).toBe(true));
   });
 
-  it('blocks viewProfileAsPreview for starter in checker', async () => {
+  it('allows viewProfileAsPreview for starter in checker (tier gates removed)', async () => {
     useFeatureFlags.mockReturnValue({ data: { viewProfileAsPreview: true }, isLoading: false, error: null });
     useAuth.mockReturnValue({ profile: { plan: 'starter', role: 'alumni' } });
 
     const { result } = renderHook(() => useFeatureFlagChecker());
-    await waitFor(() => expect(result.current('viewProfileAsPreview')).toBe(false));
+    await waitFor(() => expect(result.current('viewProfileAsPreview')).toBe(true));
   });
 
   it('allows viewProfileAsPreview for plus in checker', async () => {
@@ -329,5 +341,13 @@ describe('useFeatureFlagChecker', () => {
 
     const { result } = renderHook(() => useFeatureFlagChecker());
     await waitFor(() => expect(result.current('nonexistent_flag')).toBe(false));
+  });
+
+  it('returns false for explicitly false flag', async () => {
+    useFeatureFlags.mockReturnValue({ data: { ai_features_enabled: false }, isLoading: false, error: null });
+    useAuth.mockReturnValue({ profile: { plan: 'enterprise', role: 'alumni' } });
+
+    const { result } = renderHook(() => useFeatureFlagChecker());
+    await waitFor(() => expect(result.current('ai_features_enabled')).toBe(false));
   });
 });

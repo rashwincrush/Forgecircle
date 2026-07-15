@@ -5,7 +5,18 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { AcademicCapIcon, MagnifyingGlassIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import {
+  AcademicCapIcon,
+  ArchiveBoxIcon,
+  ArrowPathIcon,
+  BuildingOffice2Icon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ClipboardDocumentListIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  RocketLaunchIcon,
+} from '@heroicons/react/24/outline';
 import { fetchPlacementDrives, archivePlacementDrive, unarchivePlacementDrive } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import StatusBadge from './shared/StatusBadge';
@@ -108,32 +119,64 @@ export default function AdminPlacementDrivesPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
   const pageData = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const driveCounts = useMemo(() => drives.reduce((counts, drive) => {
+    if (!drive.is_deleted) counts[drive.status] = (counts[drive.status] || 0) + 1;
+    return counts;
+  }, { open: 0, draft: 0, closed: 0, cancelled: 0 }), [drives]);
 
   const resetPage = () => setPage(0);
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Placement Drives</h1>
-        <div className="flex gap-3 items-center">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-5 py-6 shadow-sm sm:px-7 sm:py-7">
+        <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[var(--fc-primary-soft)] opacity-70" />
+        <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <div>
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--fc-primary-text)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--fc-primary-soft)]">
+                <RocketLaunchIcon className="h-4 w-4" />
+              </span>
+              Placement operations
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--fc-text-heading)]">Placement drives</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--fc-text-body)]">Coordinate campus hiring from one calm, up-to-date workspace.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <GlobalSearch />
           <Link
             to="/admin/placement-drives/new"
-            className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--fc-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-4 focus:ring-[var(--fc-primary-soft)]"
           >
-            Create Drive
+            <PlusIcon className="h-4 w-4" />
+            New drive
           </Link>
         </div>
       </div>
+      </section>
+
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Placement drive summary">
+        {[
+          { label: 'Open now', value: driveCounts.open, icon: RocketLaunchIcon, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
+          { label: 'In draft', value: driveCounts.draft, icon: ClipboardDocumentListIcon, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
+          { label: 'Closed', value: driveCounts.closed, icon: ArchiveBoxIcon, tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+          { label: 'Companies', value: new Set(drives.filter((d) => !d.is_deleted && d.companies?.name).map((d) => d.companies.name)).size, icon: BuildingOffice2Icon, tone: 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)] ring-[var(--fc-primary-soft)]' },
+        ].map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-4 shadow-sm">
+            <div className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl ring-1 ${tone}`}><Icon className="h-4 w-4" /></div>
+            <p className="text-2xl font-bold tracking-tight text-[var(--fc-text-heading)]">{value}</p>
+            <p className="mt-1 text-xs font-medium text-[var(--fc-text-muted)]">{label}</p>
+          </div>
+        ))}
+      </section>
 
       {/* Recently Viewed Drives */}
       {recentDrives.length > 0 && (
-        <div className="mb-4 bg-white rounded-lg shadow p-4" data-testid="recent-drives-section">
+        <div className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-4 shadow-sm" data-testid="recent-drives-section">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-gray-700">Recently Viewed</h2>
+            <h2 className="text-sm font-semibold text-[var(--fc-text-heading)]">Recently viewed</h2>
             <button
               onClick={clearRecentDrives}
-              className="text-xs text-gray-500 hover:text-gray-700 underline"
+              className="text-xs font-medium text-[var(--fc-text-muted)] underline-offset-4 hover:text-[var(--fc-text-heading)] hover:underline"
               data-testid="clear-recent-drives"
             >
               Clear
@@ -144,7 +187,7 @@ export default function AdminPlacementDrivesPage() {
               <Link
                 key={rd.id}
                 to={`/admin/placement-drives/${rd.id}`}
-                className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
+                className="inline-flex items-center rounded-full bg-[var(--fc-surface-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--fc-text-body)] transition hover:bg-[var(--fc-primary-soft)] hover:text-[var(--fc-primary-text)]"
                 data-testid={`recent-drive-${rd.id}`}
               >
                 {rd.title}
@@ -155,22 +198,23 @@ export default function AdminPlacementDrivesPage() {
       )}
 
       {/* Search & Filter */}
-      <div className="mb-4 flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <section className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-3 shadow-sm">
+        <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="relative min-w-0 flex-1">
           <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
           <input
             type="text"
             placeholder="Search by drive title or company..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); resetPage(); }}
-            className="w-full pl-10 pr-4 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+            className="min-h-[46px] w-full rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface)] py-2 pl-10 pr-4 text-sm text-[var(--fc-text-heading)] placeholder:text-[var(--fc-text-light)] outline-none transition focus:border-[var(--fc-primary)] focus:ring-4 focus:ring-[var(--fc-primary-soft)]"
             aria-label="Search placement drives"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); resetPage(); }}
-          className="px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm focus:border-ocean-500 focus:ring-1 focus:ring-ocean-500 outline-none"
+          className="min-h-[46px] rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-3 py-2 text-sm text-[var(--fc-text-body)] outline-none transition focus:border-[var(--fc-primary)] focus:ring-4 focus:ring-[var(--fc-primary-soft)]"
           aria-label="Filter by status"
         >
           <option value="all">All Statuses</option>
@@ -179,7 +223,7 @@ export default function AdminPlacementDrivesPage() {
           <option value="closed">Closed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <label className="inline-flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm text-gray-700 bg-white cursor-pointer select-none">
+        <label className="inline-flex min-h-[46px] cursor-pointer select-none items-center gap-2 rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-3 py-2 text-sm font-medium text-[var(--fc-text-body)] transition hover:bg-[var(--fc-surface-soft)]">
           <input
             type="checkbox"
             checked={showArchived}
@@ -189,7 +233,8 @@ export default function AdminPlacementDrivesPage() {
           />
           Show Archived
         </label>
-      </div>
+        </div>
+      </section>
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -197,30 +242,34 @@ export default function AdminPlacementDrivesPage() {
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] shadow-sm">
+            <div className="flex flex-col gap-1 border-b border-[var(--fc-border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div><h2 className="font-semibold text-[var(--fc-text-heading)]">All drives</h2><p className="mt-0.5 text-xs text-[var(--fc-text-muted)]">{filtered.length} matching {filtered.length === 1 ? 'drive' : 'drives'}</p></div>
+              {(search || statusFilter !== 'open' || showArchived) && <button onClick={() => { setSearch(''); setStatusFilter('open'); setShowArchived(false); resetPage(); }} className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[var(--fc-primary-text)] hover:underline sm:self-auto"><ArrowPathIcon className="h-3.5 w-3.5" />Reset filters</button>}
+            </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+                <thead className="bg-[var(--fc-surface-soft)]">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Drive</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Academic Year</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Season</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    <th scope="col" className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Drive</th>
+                    <th scope="col" className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Company</th>
+                    <th scope="col" className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Cycle</th>
+                    <th scope="col" className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Type</th>
+                    <th scope="col" className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Status</th>
+                    <th scope="col" className="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--fc-text-muted)]">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {pageData.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center">
+                      <td colSpan={6} className="px-6 py-14 text-center">
                         {filtered.length === 0 ? (
                           <div>
-                            <p className="text-gray-500 mb-4">No placement drives found.</p>
+                            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]"><RocketLaunchIcon className="h-5 w-5" /></div>
+                            <p className="mb-4 text-sm text-[var(--fc-text-muted)]">No placement drives found.</p>
                             <Link
                               to="/admin/placement-drives/new"
-                              className="inline-flex items-center px-4 py-2 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700"
+                              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--fc-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--fc-primary-hover)]"
                             >
                               Create your first drive
                             </Link>
@@ -234,12 +283,12 @@ export default function AdminPlacementDrivesPage() {
                   {pageData.map((drive) => {
                     const isArchived = !!drive.is_deleted;
                     return (
-                    <tr key={drive.id} className={isArchived ? 'bg-gray-50 opacity-60' : ''}>
+                    <tr key={drive.id} className={`${isArchived ? 'bg-slate-50 opacity-70' : 'hover:bg-[var(--fc-primary-soft)]/30'} transition-colors`}>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <AcademicCapIcon className="h-5 w-5 text-gray-400 mr-2" />
+                          <span className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]"><AcademicCapIcon className="h-4 w-4" /></span>
                           <div>
-                            <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--fc-text-heading)]">
                               {drive.title}
                               {isArchived && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-600" data-testid={`archived-badge-${drive.id}`}>
@@ -248,23 +297,23 @@ export default function AdminPlacementDrivesPage() {
                               )}
                             </div>
                             {drive.created_by && (
-                              <div className="text-xs text-gray-400 mt-0.5">Created by: {drive.created_by}</div>
+                              <div className="mt-0.5 text-xs text-[var(--fc-text-muted)]">Created by {drive.created_by}</div>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.companies?.name || '—'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.academic_year || '—'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{drive.season || '—'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{drive.drive_type || '—'}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-[var(--fc-text-body)]">{drive.companies?.name || '—'}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--fc-text-muted)]"><span>{drive.academic_year || '—'}</span><span className="mx-1.5 text-[var(--fc-text-light)]">·</span><span className="capitalize">{drive.season || '—'}</span></td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm capitalize text-[var(--fc-text-muted)]">{drive.drive_type || '—'}</td>
                       <td className="px-6 py-4 whitespace-nowrap"><StatusBadge status={drive.status} /></td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <Link to={`/admin/placement-drives/${drive.id}`} className="text-ocean-600 hover:text-ocean-900 mr-4">View</Link>
-                        <Link to={`/admin/placement-drives/${drive.id}/edit`} className="text-ocean-600 hover:text-ocean-900 mr-4">Edit</Link>
-                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-ocean-600 hover:text-ocean-900 mr-4">Link Jobs</Link>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex justify-end gap-3">
+                        <Link to={`/admin/placement-drives/${drive.id}`} className="text-[var(--fc-primary-text)] hover:underline">View</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}/edit`} className="text-[var(--fc-primary-text)] hover:underline">Edit</Link>
+                        <Link to={`/admin/placement-drives/${drive.id}/link-jobs`} className="text-[var(--fc-primary-text)] hover:underline">Link Jobs</Link>
                         <Link
                           to={`/admin/placement-drives/new?clone=${drive.id}`}
-                          className="text-gray-600 hover:text-gray-900 mr-4"
+                          className="text-[var(--fc-text-muted)] hover:text-[var(--fc-text-heading)] hover:underline"
                           data-testid={`clone-drive-${drive.id}`}
                         >
                           Clone
@@ -273,7 +322,7 @@ export default function AdminPlacementDrivesPage() {
                           <button
                             onClick={() => handleUnarchive(drive.id)}
                             disabled={archivingId === drive.id}
-                            className="text-ocean-600 hover:text-ocean-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-[var(--fc-primary-text)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                             data-testid={`unarchive-drive-${drive.id}`}
                           >
                             {archivingId === drive.id ? '…' : 'Unarchive'}
@@ -282,13 +331,13 @@ export default function AdminPlacementDrivesPage() {
                           <button
                             onClick={() => handleArchive(drive.id)}
                             disabled={archivingId === drive.id}
-                            className="text-gray-600 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-[var(--fc-text-muted)] hover:text-[var(--fc-text-heading)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                             data-testid={`archive-drive-${drive.id}`}
                           >
                             {archivingId === drive.id ? '…' : 'Archive'}
                           </button>
                         )}
-                      </td>
+                        </div></td>
                     </tr>
                     );
                   })}
@@ -299,27 +348,27 @@ export default function AdminPlacementDrivesPage() {
 
           {/* Pagination */}
           {filtered.length > 0 && (
-            <div className="mt-4 flex items-center justify-between">
-              <p className="text-sm text-gray-500">
+            <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-[var(--fc-text-muted)]">
                 Showing {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
               </p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setPage(p => Math.max(0, p - 1))}
                   disabled={currentPage === 0}
-                  className="inline-flex items-center px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-3 py-2 text-sm font-semibold text-[var(--fc-text-body)] hover:bg-[var(--fc-surface-soft)] disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label="Previous page"
                 >
                   <ChevronLeftIcon className="h-4 w-4 mr-1" />
                   Prev
                 </button>
-                <span className="text-sm text-gray-500 px-2">
+                <span className="px-2 text-sm text-[var(--fc-text-muted)]">
                   Page {currentPage + 1} of {totalPages}
                 </span>
                 <button
                   onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                   disabled={currentPage >= totalPages - 1}
-                  className="inline-flex items-center px-3 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface)] px-3 py-2 text-sm font-semibold text-[var(--fc-text-body)] hover:bg-[var(--fc-surface-soft)] disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label="Next page"
                 >
                   Next

@@ -169,6 +169,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
     const result = await toggleBookmark();
     if (result?.success) {
       logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+      onChanged?.();
     }
   };
 

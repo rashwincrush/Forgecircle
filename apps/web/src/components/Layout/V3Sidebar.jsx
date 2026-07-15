@@ -1,12 +1,16 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   MagnifyingGlassIcon,
   ArrowRightOnRectangleIcon,
   ShieldCheckIcon,
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSidebarNavigation } from '../../hooks/useSidebarNavigation';
+import { useMobileNav } from './MobileNavContext';
+import { SIDEBAR_COLLAPSE_KEY } from '../../navigation/sidebarNav';
 import './v3-sidebar.css';
 
 /**
@@ -20,12 +24,131 @@ import './v3-sidebar.css';
  *   2. Module search
  *   3. Navigation scroll region
  *   4. Divider
- *   5. Logout
+ *   5. Collapse toggle + Logout
+ *
+ * Features:
+ *   - Collapse/expand to icon rail (persisted via localStorage)
+ *   - Mobile drawer mode (controlled by MobileNavContext)
  */
 export default function V3Sidebar() {
   const { signOut } = useAuth();
   const { visibleGroups, activeGroupId, isActive, role } = useSidebarNavigation();
   const [search, setSearch] = useState('');
+  const { open: isMobileOpen, setOpen: setMobileOpen } = useMobileNav();
+  const location = useLocation();
+  const asideRef = useRef(null);
+
+  // Collapse state — persisted to localStorage
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, setMobileOpen]);
+
+  const toggleCollapsed = () => {
+    setCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  // ─── FC-007 P2 fix: Focus trap when mobile drawer is open ───
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const aside = asideRef.current;
+    if (!aside) return;
+
+    // Focus the first focusable element when drawer opens
+    const focusables = aside.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusables.length > 0) {
+      setTimeout(() => focusables[0].focus(), 50);
+    }
+
+    const handleTabKey = (e) => {
+      if (e.key !== 'Tab') return;
+      const focusableEls = aside.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusableEls.length) return;
+      const firstEl = focusableEls[0];
+      const lastEl = focusableEls[focusableEls.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+
+    const handleEscapeKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleTabKey);
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => {
+      document.removeEventListener('keydown', handleTabKey);
+      document.removeEventListener('keydown', handleEscapeKey);
+    };
+  }, [isMobileOpen, setMobileOpen]);
+
+  // ─── FC-007 P3 fix: Keyboard arrow navigation within sidebar ───
+  const handleSidebarKeyDown = useCallback((e) => {
+    const aside = asideRef.current;
+    if (!aside) return;
+    // Get all focusable elements — hidden elements are not rendered (React conditional),
+    // so we don't need offsetParent filtering (which JSDOM doesn't support anyway)
+    const focusableEls = Array.from(
+      aside.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')
+    );
+    if (focusableEls.length === 0) return;
+    const currentIndex = focusableEls.indexOf(document.activeElement);
+    if (currentIndex === -1) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const nextIndex = (currentIndex + 1) % focusableEls.length;
+      focusableEls[nextIndex].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prevIndex = (currentIndex - 1 + focusableEls.length) % focusableEls.length;
+      focusableEls[prevIndex].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusableEls[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusableEls[focusableEls.length - 1].focus();
+    }
+  }, []);
+
+  // ─── FC-007 P3 fix: Keyboard shortcut to toggle collapse (Ctrl+B) ───
+  useEffect(() => {
+    const handleCtrlB = (e) => {
+      // Only fire when not typing in an input/textarea
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+        e.preventDefault();
+        toggleCollapsed();
+      }
+    };
+    document.addEventListener('keydown', handleCtrlB);
+    return () => document.removeEventListener('keydown', handleCtrlB);
+  }, []);
 
   const subtitle = useMemo(() => {
     if (role === 'super_admin') return 'Institution Admin';
@@ -43,10 +166,8 @@ export default function V3Sidebar() {
       .map((group) => {
         const groupMatches = (group.label || '').toLowerCase().includes(q);
         if (groupMatches) {
-          // Group label matches — show all items in this group
           return { ...group };
         }
-        // Filter items by label or path
         return {
           ...group,
           items: group.items.filter(
@@ -68,89 +189,149 @@ export default function V3Sidebar() {
   };
 
   return (
-    <aside className="v3-sidebar" aria-label="Sidebar">
-      {/* 1. Branding */}
-      <div className="v3-sidebar-header">
-        <div className="v3-brand-mark">FC</div>
-        <div className="v3-brand-text">
-          <div className="v3-brand-name">ForgeCircle</div>
-          <div className="v3-brand-subtitle">{subtitle}</div>
-        </div>
-      </div>
-
-      {/* 2. Module search */}
-      <div className="v3-sidebar-search">
-        <MagnifyingGlassIcon className="v3-search-icon" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search modules..."
-          aria-label="Search modules"
-          className="v3-search-input"
+    <>
+      {/* Mobile overlay */}
+      {isMobileOpen && (
+        <div
+          className="v3-sidebar-overlay"
+          data-testid="sidebar-mobile-overlay"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
-      </div>
+      )}
 
-      {/* 3. Navigation scroll region */}
-      <nav className="v3-sidebar-nav" aria-label="Main navigation">
-        {filteredGroups.map((group) => {
-          const GroupIcon = group.icon;
-          const isGroupActive = group.id === activeGroupId;
-          const count = group.items.length;
+      <aside
+        ref={asideRef}
+        onKeyDown={handleSidebarKeyDown}
+        className={`v3-sidebar ${collapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}
+        aria-label="Sidebar"
+        aria-expanded={!collapsed}
+      >
+        {/* 1. Branding */}
+        <div className="v3-sidebar-header">
+          <div className="v3-brand-mark">FC</div>
+          <div className="v3-brand-text">
+            <div className="v3-brand-name">ForgeCircle</div>
+            <div className="v3-brand-subtitle">{subtitle}</div>
+          </div>
+        </div>
 
-          return (
-            <div key={group.id} className="v3-nav-section">
-              <div
-                className={`v3-nav-section-header ${isGroupActive ? 'active' : ''}`}
-              >
-                <div className="v3-section-title-row">
-                  <GroupIcon className="v3-section-icon" />
-                  <span className="v3-section-label">{group.label}</span>
-                  {group.superAdminOnly && (
-                    <ShieldCheckIcon className="v3-section-shield" aria-label="Super Admin only" />
-                  )}
+        {/* 2. Module search (hidden when collapsed) */}
+        {!collapsed && (
+          <div className="v3-sidebar-search">
+            <MagnifyingGlassIcon className="v3-search-icon" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search modules..."
+              aria-label="Search modules"
+              className="v3-search-input"
+            />
+          </div>
+        )}
+
+        {/* 3. Navigation scroll region */}
+        <nav className="v3-sidebar-nav" aria-label="Main navigation">
+          {filteredGroups.map((group) => {
+            const GroupIcon = group.icon;
+            const isGroupActive = group.id === activeGroupId;
+            const count = group.items.length;
+
+            return (
+              <div key={group.id} className="v3-nav-section">
+                <div
+                  className={`v3-nav-section-header ${isGroupActive ? 'active' : ''}`}
+                  title={collapsed ? group.label : undefined}
+                >
+                  <div className="v3-section-title-row">
+                    <GroupIcon className="v3-section-icon" />
+                    {!collapsed && <span className="v3-section-label">{group.label}</span>}
+                    {group.superAdminOnly && !collapsed && (
+                      <ShieldCheckIcon className="v3-section-shield" aria-label="Super Admin only" />
+                    )}
+                  </div>
+                  {!collapsed && <span className="v3-section-count">{count}</span>}
                 </div>
-                <span className="v3-section-count">{count}</span>
-              </div>
 
-              <div className="v3-nav-items">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.path);
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      data-testid={item.testId}
-                      aria-current={active ? 'page' : undefined}
-                      className={`v3-nav-item ${active ? 'active' : ''} ${item.danger ? 'danger' : ''}`}
-                    >
-                      <Icon className="v3-nav-item-icon" />
-                      <span>{item.label}</span>
-                      {item.superAdminOnly && (
-                        <ShieldCheckIcon className="v3-item-shield" aria-label="Super Admin only" />
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </nav>
+                {!collapsed && (
+                  <div className="v3-nav-items">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.path);
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          data-testid={item.testId}
+                          aria-current={active ? 'page' : undefined}
+                          className={`v3-nav-item ${active ? 'active' : ''} ${item.danger ? 'danger' : ''}`}
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          <Icon className="v3-nav-item-icon" />
+                          <span>{item.label}</span>
+                          {item.superAdminOnly && (
+                            <ShieldCheckIcon className="v3-item-shield" aria-label="Super Admin only" />
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
 
-      {/* 4. Divider + 5. Logout */}
-      <div className="v3-sidebar-footer">
-        <button
-          type="button"
-          onClick={handleLogout}
-          data-testid="desktop-logout-button"
-          className="v3-logout-btn"
-        >
-          <ArrowRightOnRectangleIcon className="v3-nav-item-icon" />
-          <span>Logout</span>
-        </button>
-      </div>
-    </aside>
+                {/* Collapsed: render icon-only links */}
+                {collapsed && (
+                  <div className="v3-nav-items-collapsed">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.path);
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          data-testid={item.testId}
+                          aria-current={active ? 'page' : undefined}
+                          title={item.label}
+                          className={`v3-nav-item-icon-only ${active ? 'active' : ''} ${item.danger ? 'danger' : ''}`}
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          <Icon className="v3-nav-item-icon" />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* 4. Divider + 5. Collapse toggle + Logout */}
+        <div className="v3-sidebar-footer">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            data-testid="sidebar-collapse-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="v3-collapse-btn"
+          >
+            {collapsed
+              ? <ChevronDoubleRightIcon className="v3-nav-item-icon" />
+              : <ChevronDoubleLeftIcon className="v3-nav-item-icon" />}
+            {!collapsed && <span>Collapse</span>}
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            data-testid="desktop-logout-button"
+            title={collapsed ? 'Logout' : undefined}
+            className="v3-logout-btn"
+          >
+            <ArrowRightOnRectangleIcon className="v3-nav-item-icon" />
+            {!collapsed && <span>Logout</span>}
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

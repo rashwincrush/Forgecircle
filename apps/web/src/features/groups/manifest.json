@@ -5,8 +5,7 @@
   "description": "Group creation, membership, posts, comments, polls, documents, reactions, and moderation.",
   "routes": [
     "/groups",
-    "/groups/:id/manage",
-    "/admin/groups"
+    "/groups/:id/manage"
   ],
   "sidebar": {
     "group_id": "communities",
@@ -26,7 +25,8 @@
   ],
   "dependencies": [
     { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Group activity notifications for posts, comments, and membership." },
-    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Group campaign integration via group_campaigns table." }
+    { "depends_on": "alumni_giving_enabled", "type": "recommends", "notes": "Group campaign integration via group_campaigns table." },
+    { "depends_on": "admin_console_enabled", "type": "recommends", "notes": "Group moderation admin route (/admin/groups) is owned by admin_console and gated by admin_console_enabled." }
   ],
   "backend_bindings": {
     "tables": ["groups", "group_members", "group_posts", "group_comments", "group_post_reactions", "group_post_reports", "group_invitations", "group_audit_log", "group_polls", "group_poll_options", "group_poll_votes", "group_resources", "group_documents", "group_campaigns"],

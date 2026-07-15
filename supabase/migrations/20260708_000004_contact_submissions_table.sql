@@ -43,6 +43,9 @@ CREATE TRIGGER trg_contact_submissions_updated_at
 ALTER TABLE public.contact_submissions ENABLE ROW LEVEL SECURITY;
 
 -- Anonymous users can insert (contact form is public)
+-- P3 note (DB-004): Intentional anon INSERT for public contact form.
+-- Rate limiting is handled at the edge function layer.
+-- If abuse occurs, consider adding a CHECK constraint on email format or adding CAPTCHA verification.
 DROP POLICY IF EXISTS "contact_submissions_insert_anon" ON public.contact_submissions;
 CREATE POLICY "contact_submissions_insert_anon"
   ON public.contact_submissions FOR INSERT

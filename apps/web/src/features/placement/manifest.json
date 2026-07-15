@@ -9,7 +9,6 @@
     "/placement/drives/:id",
     "/placement/profile",
     "/placement/status",
-    "/placement-dashboard",
     "/admin/companies",
     "/admin/companies/new",
     "/admin/companies/:id",

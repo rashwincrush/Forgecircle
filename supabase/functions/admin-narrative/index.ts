@@ -3,6 +3,22 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
+// FC-SEC-P0: Verify the caller's JWT and confirm they are the admin they claim to be.
+// Prevents unauthenticated users from passing an arbitrary adminId to access platform stats + PII.
+async function verifyCallerIsAdmin(req: Request, supabaseUrl: string, serviceRoleKey: string) {
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { authorized: false, status: 401, error: 'Authentication required' };
+  }
+  const token = authHeader.replace('Bearer ', '');
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
+    return { authorized: false, status: 401, error: 'Invalid or expired session' };
+  }
+  return { authorized: true, user, supabase };
+}
+
 async function callGroq(prompt: string, model: string, temperature = 0.3, maxTokens = 1200): Promise<any> {
   const apiKey = Deno.env.get('GROQ_API_KEY');
   if (!apiKey) {
@@ -34,7 +50,25 @@ serve(async (req) => {
       });
     }
 
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    // FC-SEC-P0: Verify the caller's JWT — prevent unauthenticated access to admin stats + PII
+    const authResult = await verifyCallerIsAdmin(req, supabaseUrl, serviceRoleKey);
+    if (!authResult.authorized) {
+      return new Response(JSON.stringify({ fallback: true, message: authResult.error }), {
+        status: authResult.status, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    // FC-SEC-P0: The caller must be the admin they claim to be (prevent adminId spoofing)
+    if (authResult.user!.id !== adminId) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: caller does not match adminId' }), {
+        status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabase = authResult.supabase!;
 
     // Verify admin role
     const { data: profile, error: profileError } = await supabase

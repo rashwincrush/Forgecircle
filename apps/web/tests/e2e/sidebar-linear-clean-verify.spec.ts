@@ -12,7 +12,7 @@ async function loginAs(page: any, email: string, password: string = TEST_PASSWOR
   await page.locator('button[type="submit"]').first().click();
   try {
     await page.waitForURL((url: URL) => !url.pathname.includes('login'), { timeout: 15000 });
-  } catch {}
+  } catch { /* ignore navigation timeout */ }
 }
 
 const OUT_DIR = '/Users/ashwin/Desktop/AI Projects/Alumni-Standalone-CLEAN-RESCUE/docs/audits/screenshots/sidebar-linear-clean';
@@ -39,18 +39,19 @@ test.describe('Linear Clean Sidebar Design Verification', () => {
     await page.screenshot({ path: `${OUT_DIR}/01-alumni-expanded.png`, fullPage: true });
   });
 
-  test.skip('admin expanded sidebar — with admin items in primary nav', async ({ page }) => {
+  test('admin expanded sidebar — with admin items in primary nav', async ({ page }) => {
     await loginAs(page, CANONICAL_ACCOUNTS.alumniAdmin.email);
     await page.goto(`${BASE_URL}/admin/settings`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(600);
 
     // Admin items visible in PRIMARY nav (scrollable area)
+    // nav-admin-settings is adminOnly (visible to admin role)
     await expect(page.locator('aside a[data-testid="nav-admin-settings"]')).toBeVisible();
-    await expect(page.locator('aside a[data-testid="nav-admin-support"]')).toBeVisible();
+    // nav-admin-support is superAdminOnly — admin should NOT see it
+    await expect(page.locator('aside a[data-testid="nav-admin-support"]')).not.toBeVisible();
 
-    // Bottom still only has Profile + Logout
-    await expect(page.locator('aside a[data-testid="nav-profile"]')).toBeVisible();
+    // Logout is in the sidebar footer
     await expect(page.locator('aside button[data-testid="desktop-logout-button"]')).toBeVisible();
 
     await page.screenshot({ path: `${OUT_DIR}/02-admin-expanded.png`, fullPage: true });
@@ -74,7 +75,7 @@ test.describe('Linear Clean Sidebar Design Verification', () => {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);
 
-    const activeItem = page.locator('aside a[data-testid="nav-dashboard"]');
+    const activeItem = page.locator('aside a[data-testid="nav-home"]');
     const bg = await activeItem.evaluate(el => getComputedStyle(el).backgroundImage);
     expect(bg).toBe('none'); // no gradient
 

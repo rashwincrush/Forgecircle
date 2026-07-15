@@ -27,12 +27,25 @@ jest.mock('../../utils/supabase', () => ({
   },
 }));
 
+// Mock useFeatureDependencies to avoid React Query setup
+const { useFeatureDependencies } = require('../useFeatureDependencies');
+jest.mock('../useFeatureDependencies', () => ({
+  useFeatureDependencies: jest.fn(),
+  useAllFeatureDependencies: jest.fn(),
+}));
+
 describe('useCanAccessFeature', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useFeatureFlags.mockReturnValue({ data: {}, isLoading: false, error: null });
     useEntitledFeatures.mockReturnValue({ data: {}, isLoading: false, error: null });
     useAuth.mockReturnValue({ user: { id: 'user-123' } });
+    useFeatureDependencies.mockReturnValue({
+      missingRequires: [],
+      missingRecommends: [],
+      isReady: true,
+      isLoading: false,
+    });
   });
 
   it('returns false while RPC is loading', () => {

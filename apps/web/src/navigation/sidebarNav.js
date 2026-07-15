@@ -159,7 +159,7 @@ export const NAV_GROUPS = [
     items: [
       { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
-      { path: '/admin/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'placements_enabled', placementOnly: true },
+      { path: '/admin/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'outcome_evidence_center_enabled', placementOnly: true },
       { path: '/admin/placement-referrals', label: 'Referral Impact', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-audit-trail', label: 'Audit Trail', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-placement-audit-trail', flag: 'placements_enabled', placementOnly: true },
     ],
@@ -236,7 +236,7 @@ export const NAV_GROUPS = [
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:all', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
       { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'access:all', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
     ],

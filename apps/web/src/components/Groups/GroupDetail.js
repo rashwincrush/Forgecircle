@@ -82,8 +82,18 @@ async function getMyMembership(supabaseClient, groupId) {
   return data;
 }
 
+// P3 fix (FE-008): UUID validation helper to guard against invalid route params
+const isValidUUID = (id) => {
+  if (!id) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+};
+
 const GroupDetail = () => {
   const { id } = useParams();
+  // P3 fix (FE-008): Validate UUID before using in queries
+  if (!isValidUUID(id)) {
+    logger.warn('GroupDetail: invalid or missing group id param', { id });
+  }
   const { user, profile, userRole } = useAuth();
   const { isApproved: isUserApproved } = useApproval();
   const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
@@ -1133,7 +1143,7 @@ const GroupDetail = () => {
   // Header CTA state: join/leave/manage/invite-only
   const headerIsApproved = group.is_approved === true;
   const headerIsPrivate = group.is_private === true;
-  const headerShowManage = (isAdmin || isModerator) && !group.is_archived;
+  const headerShowManage = (isAdmin || isModerator) && !group.is_archived && ['alumni', 'admin', 'super_admin'].includes(userRole);
   // FC-UI-12R: Employers can now join/request groups
   const headerShowJoin = !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
   const headerShowLeave = !group.is_archived && isMember && !isAdmin;
@@ -1398,7 +1408,7 @@ const GroupDetail = () => {
                       disabled={uploadingAvatar}
                     >
                       {uploadingAvatar ? (
-                        <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin" aria-label="Uploading"></div>
+                        <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin" role="status" aria-label="Uploading"></div>
                       ) : (
                         <Camera size={16} aria-hidden="true" />
                       )}

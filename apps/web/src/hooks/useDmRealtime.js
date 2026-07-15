@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../utils/supabase';
+import logger from '../utils/logger';
 
 export function useDmRealtime(threadId, onMessage) {
   const stableCb = useRef(null);
@@ -20,7 +21,12 @@ export function useDmRealtime(threadId, onMessage) {
     const ch = supabase.channel(topic);
     ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: `thread_id=eq.${threadId}` }, makeHandler('INSERT'));
     ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages', filter: `thread_id=eq.${threadId}` }, makeHandler('UPDATE'));
-    ch.subscribe();
+    ch.subscribe((status, err) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        // eslint-disable-next-line no-console
+        logger.warn('DM realtime subscription error:', status, err);
+      }
+    });
 
     // Cleanup: unsubscribe only (do not remove channel) to avoid handshake teardown noise
     return () => {

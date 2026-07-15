@@ -17,10 +17,11 @@ import {
   CalendarIcon,
   XMarkIcon,
   AcademicCapIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, getOpportunitySource, getOpportunitySourceBadge, computeJobApplyState } from '../../utils/jobs';
+import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, getOpportunitySourceBadge, computeJobApplyState } from '../../utils/jobs';
 import { toggleJobVisibility } from '../../services/jobService';
 import { sanitizeJobDescription } from '../../utils/sanitize';
 import { mapJobError } from '../../utils/jobErrors';
@@ -164,9 +165,9 @@ const StatusBadge = ({ job, isAdmin, isEmployer }) => {
   const { label, tone } = getJobStatusMeta(job, { isAdmin, isEmployer });
 
   const toneClasses = {
-    success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200',
-    danger: 'bg-rose-50 text-rose-700 border-rose-200',
+    success: 'bg-slate-900 text-white border-slate-900',
+    warning: 'bg-slate-100 text-slate-800 border-slate-300',
+    danger: 'bg-slate-800 text-white border-slate-800',
     muted: 'bg-slate-50 text-slate-600 border-slate-200',
   }[tone] || 'bg-slate-50 text-slate-600 border-slate-200';
 
@@ -252,9 +253,9 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 
   if (!job) return null;
   return (
-    <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-md transition-[box-shadow,border-color] duration-200 border border-gray-200/80 hover:border-ocean-200 h-full flex flex-col min-h-[520px] ring-1 ring-transparent hover:ring-ocean-50">
+    <div className="group relative flex h-full min-h-[520px] flex-col rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ring-transparent transition-[box-shadow,border-color] duration-200 hover:border-slate-400 hover:shadow-md hover:ring-slate-100">
       {/* subtle top accent */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-gradient-to-r from-ocean-500/0 via-ocean-500/30 to-ocean-500/0" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-slate-900" />
       <div className="flex items-start justify-between mb-3 px-5 pt-5 pb-3 min-h-[120px]">
           <div className="flex items-center flex-1 gap-3 min-w-0">
             <div className="w-12 h-12 rounded-full border border-gray-200 bg-white shadow-sm flex items-center justify-center overflow-hidden shrink-0">
@@ -266,7 +267,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                   loading="lazy"
                 />
               ) : (
-                <span className="text-xs font-bold text-ocean-600 uppercase tracking-wide">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
                   {(getJobCompanyName(job) || '??').slice(0, 2)}
                 </span>
               )}
@@ -277,15 +278,15 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             </div>
           <div className="flex items-center gap-2 flex-wrap mt-1">
             {showCompanyName && (
-              <Link to={`/companies/${job.company_id}`} className="text-ocean-600 font-medium hover:underline text-xs truncate">
+              <Link to={`/companies/${job.company_id}`} className="text-xs font-medium text-slate-700 hover:underline truncate">
                 {companyNameRaw}
               </Link>
             )}
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] flex-shrink-0 border ${quick ? 'bg-ocean-50 text-ocean-700 border-ocean-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+            <span className="inline-flex shrink-0 items-center rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700">
               {quick ? 'Quick link' : 'In-app'}
             </span>
             {job?.placement_drive_id && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200 flex-shrink-0 truncate max-w-[160px]" title={job.placement_drive_title || 'Placement Drive'}>
+              <span className="inline-flex max-w-[160px] shrink-0 items-center truncate rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800" title={job.placement_drive_title || 'Placement Drive'}>
                 {job.placement_drive_title ? `Drive: ${job.placement_drive_title}` : 'Placement Drive'}
               </span>
             )}
@@ -294,13 +295,13 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               const badge = getOpportunitySourceBadge(job);
               if (!badge || job?.placement_drive_id) return null;
               return (
-                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border flex-shrink-0 ${badge.className}`}>
+                <span className="inline-flex shrink-0 items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800">
                   {badge.label}
                 </span>
               );
             })()}
             {showMatchExplanation && matchKeywords.length > 0 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800">
                 🎓{' '}
                 <span className="truncate max-w-[140px]" title={`Matched keywords: ${matchKeywords.join(', ')}`}>
                   {matchKeywords.slice(0, 3).join(', ')}{matchKeywords.length > 3 ? '…' : ''}
@@ -312,7 +313,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             <div className="mt-1 text-xs text-gray-600">
               Shared by{' '}
               {sharerId ? (
-                <Link to={buildProfilePath(sharerId)} className="font-medium text-ocean-600 hover:underline">
+                <Link to={buildProfilePath(sharerId)} className="font-medium text-slate-900 hover:underline">
                   {sharerName}
                 </Link>
               ) : (
@@ -329,7 +330,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             isEmployer={userRole === 'employer'}
           />
           <div className="flex items-center gap-1 relative z-10">
-            <button onClick={() => shareJob(job)} className="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2" aria-label="Share job">
+            <button onClick={() => shareJob(job)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2" aria-label="Share job">
               <ShareIcon className="w-4 h-4 text-gray-500" />
             </button>
 
@@ -431,7 +432,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                     key={idx}
                     type="button"
                     onClick={() => onSkillClick && onSkillClick(skill)}
-                    className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-100 hover:bg-ocean-100 hover:border-ocean-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ocean-500"
+                    className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-900"
                   >
                     {skill}
                   </button>
@@ -452,7 +453,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
           {isAlumniShared && sharerId && user?.id && user.id !== sharerId && !isBlocked && (
             <button
               onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
-              className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-slate-900 px-4 text-sm text-slate-900 transition-[colors,opacity,transform,shadow] duration-200 ease-out hover:bg-slate-900 hover:text-white focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               Message Alumni
             </button>
@@ -466,18 +467,18 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 }
                 navigate(`/messages?peer=${employerId}&job=${job.id}`);
               }}
-              className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-slate-900 px-4 text-sm text-slate-900 transition-[colors,opacity,transform,shadow] duration-200 ease-out hover:bg-slate-900 hover:text-white focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               Ask employer
             </button>
           )}
-          <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg btn-ocean-outline text-sm">View details</Link>
+          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-800 transition hover:border-slate-900 hover:bg-slate-100">View details</Link>
           {quick || isAlumniShared ? (
             (canApplyExternally || !!href) ? (
               <button
                 onClick={() => { const url = href; if (!url) return; window.open(url, '_blank', 'noopener'); }}
                 aria-label="Apply externally"
-                className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
               >
                 Apply Externally
               </button>
@@ -485,17 +486,17 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-gray-200 text-gray-600 text-sm hover:bg-gray-50">View Instructions</Link>
             )
           ) : (userRole === 'employer' && isOwner) ? (
-            <Link to={`/jobs/${job.id}/manage`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80">
+            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
               Manage applications
               {(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
-                <span className="ml-2 px-2 py-0.5 text-xs bg-white text-ocean-700 rounded-full">{count}</span>
+                <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs text-slate-900">{count}</span>
               ) : null; })()}
             </Link>
           ) : (userRole === 'employer' && !isOwner) ? (
             !isClosed ? (
               <button
                 type="button"
-                className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                 aria-label="Accepting applications"
                 aria-disabled="true"
               >
@@ -516,7 +517,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
           ) : canApplyInApp ? (
             <button
               onClick={() => setApplyOpen(true)}
-              className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               Apply now
             </button>
@@ -553,7 +554,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               <button
                 type="button"
                 onClick={() => setVisibilityDialog({ open: false, mode: null })}
-                className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
               >
                 Cancel
               </button>
@@ -568,7 +569,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                     await resumeJob();
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
               >
                 {visibilityDialog.mode === 'pause' ? 'Pause listing' : 'Resume listing'}
               </button>
@@ -653,7 +654,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
       <div className="flex-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Link to={`/jobs/${job.id}`} className="text-lg font-bold text-gray-900 hover:text-ocean-600 transition-colors duration-200 line-clamp-1" title={job.title}>
+            <Link to={`/jobs/${job.id}`} className="line-clamp-1 text-lg font-bold text-gray-900 transition-colors duration-200 hover:text-slate-600" title={job.title}>
               {job.title}
             </Link>
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-slate-50 text-slate-600 border border-slate-200">
@@ -668,7 +669,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
         </div>
         <div className="flex items-center gap-1 mb-2">
           {(() => { const cn = (getJobCompanyName(job) || '').trim(); return (cn && cn !== (job.title || '').trim()) ? (
-            <Link to={`/companies/${job.company_id}`} className="text-ocean-600 font-medium hover:underline">{cn}</Link>
+            <Link to={`/companies/${job.company_id}`} className="font-medium text-slate-800 hover:underline">{cn}</Link>
           ) : null; })()}
         </div>
         <p className="text-gray-600 text-sm mt-2 mb-2 line-clamp-2">{(() => { const d = (job.description || '').trim(); return d ? `${d.slice(0, 160)}...` : 'No description provided.'; })()}</p>
@@ -689,7 +690,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
             </span>
           )}
           {showMatchExplanation && matchKeywords.length > 0 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-700 border border-ocean-200" title={`Matched keywords: ${matchKeywords.join(', ')}`}>
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800" title={`Matched keywords: ${matchKeywords.join(', ')}`}>
               🎓 {matchKeywords.slice(0, 2).join(', ')}{matchKeywords.length > 2 ? '…' : ''}
             </span>
           )}
@@ -731,7 +732,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
                     key={idx}
                     type="button"
                     onClick={() => onSkillClick && onSkillClick(skill)}
-                    className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-ocean-50 text-ocean-800 border border-ocean-100 hover:bg-ocean-100 hover:border-ocean-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ocean-500"
+                    className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-900"
                   >
                     {skill}
                   </button>
@@ -776,19 +777,19 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
               Ask employer
             </button>
           )}
-          <Link to={`/jobs/${job.id}`} className="btn-ocean-outline px-4 py-2 rounded-lg text-sm">View details</Link>
+          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:border-slate-900 hover:bg-slate-100">View details</Link>
           {(isOwner || ['admin', 'super_admin'].includes(userRole)) ? (
-            <Link to={`/jobs/${job.id}/manage`} className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80">
+            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
               Manage applications
               {(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
-                <span className="ml-2 px-2 py-0.5 text-xs bg-white text-ocean-700 rounded-full">{count}</span>
+                <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs text-slate-900">{count}</span>
               ) : null; })()}
             </Link>
           ) : (userRole === 'employer' && !isOwner) ? (
             !isClosed ? (
               <button
                 type="button"
-                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                 aria-label="Accepting applications"
                 aria-disabled="true"
               >
@@ -807,7 +808,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
           ) : quick ? (
             canApplyExternally ? (
               <button
-                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                 onClick={() => { const url = coalesceAppUrl(job); if (!url) return; window.open(url, '_blank', 'noopener'); }}
                 aria-label="Apply on employer site"
               >
@@ -820,7 +821,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
             <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-gray-200 text-gray-400 text-sm cursor-not-allowed">Application submitted</button>
           ) : canApplyInApp ? (
             <button
-              className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gradient-to-b from-ocean-500 to-ocean-600 text-white text-sm hover:from-ocean-600 hover:to-ocean-700 transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-900 px-4 text-sm text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
               onClick={() => setApplyOpen(true)}
             >
               Apply now
@@ -880,9 +881,8 @@ const JobListingsPage = () => {
   const rawSourceQS = searchParams.get('source') || 'all';
   const canonicalSource = rawSourceQS === 'quick' ? 'quick_link' : rawSourceQS === 'internal' ? 'in_app' : rawSourceQS;
   // FC-UI-10: Support opportunity source filters (campus/employer/alumni) alongside legacy source_type filters
-  const [sourceFilter] = useState(
-    ['quick_link', 'in_app', 'campus', 'employer', 'alumni'].includes(canonicalSource) ? canonicalSource : 'all'
-  );
+  // FC-014 P2: Derived from searchParams (not useState) so sidebar navigation updates the filter reactively
+  const sourceFilter = ['quick_link', 'in_app', 'campus', 'employer', 'alumni'].includes(canonicalSource) ? canonicalSource : 'all';
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState(() => {
     const statusParam = (searchParams.get('status') || '').toLowerCase();
@@ -1130,6 +1130,7 @@ const JobListingsPage = () => {
           p_salary_max: salaryMax,
           p_posted_since_days: postedSince,
           p_match_my_education: true,
+          p_source_filter: ['campus', 'employer', 'alumni'].includes(sourceFilter) ? sourceFilter : null,
         }));
         // The RPC returns either array or {items,total_count}; normalize
         if (!error && Array.isArray(data)) {
@@ -1148,6 +1149,7 @@ const JobListingsPage = () => {
           p_salary_min: salaryMin,
           p_salary_max: salaryMax,
           p_posted_since_days: postedSince,
+          p_source_filter: ['campus', 'employer', 'alumni'].includes(sourceFilter) ? sourceFilter : null,
         }));
       }
       // Fallback ONLY if RPC errors; allow empty results to reflect strict filters (e.g., Pending/Rejected)
@@ -1276,8 +1278,8 @@ const JobListingsPage = () => {
       if (sourceFilter !== 'all') {
         // FC-UI-10: Opportunity source filters (campus/employer/alumni)
         if (sourceFilter === 'campus' || sourceFilter === 'employer' || sourceFilter === 'alumni') {
-          const oppSource = getOpportunitySource(j);
-          if (oppSource !== sourceFilter) return false;
+          // FC-014 P1: Already filtered server-side via p_source_filter RPC param — skip client-side filter
+          // (RPC returns only jobs matching the source, so no additional filtering needed)
         } else {
           // Legacy source_type filters (quick_link/in_app)
           const st = getSourceType(j);
@@ -1460,6 +1462,29 @@ const JobListingsPage = () => {
       default: return null;
     }
   }, [sourceFilter]);
+  const sourcePresentation = useMemo(() => {
+    if (sourceFilter === 'alumni') {
+      return {
+        Icon: UserGroupIcon,
+        eyebrow: 'Alumni network',
+        badge: 'Community-shared opportunities',
+        accent: 'bg-slate-900',
+        panel: 'border-slate-200 bg-white',
+        icon: 'bg-white/15 text-white ring-1 ring-white/25',
+        muted: 'text-slate-300',
+      };
+    }
+
+    return {
+      Icon: BriefcaseIcon,
+      eyebrow: sourceFilter === 'campus' ? 'Placement opportunities' : sourceFilter === 'employer' ? 'Verified employers' : 'Opportunity search',
+      badge: null,
+      accent: 'bg-slate-900',
+      panel: 'border-slate-200 bg-white',
+      icon: 'bg-white/15 text-white ring-1 ring-white/25',
+      muted: 'text-slate-300',
+    };
+  }, [sourceFilter]);
 
   /* ---------- FIXED: Optimistic toggle that doesn’t rely on feed flags ---------- */
   const handleBookmark = async (jobId) => {
@@ -1488,7 +1513,13 @@ const JobListingsPage = () => {
       logger.error('Error bookmarking job:', e);
       // Revert optimistic change
       setBookmarkedJobs(prev => (wasBookmarked ? Array.from(new Set([...prev, jobId])) : prev.filter(id => id !== jobId)));
-      notification.showError(`Failed to update bookmark: ${e.message}`);
+      // Check for RPC-level bookmark cap error (P0003) or bookmark limit message
+      const errMsg = e?.message || String(e);
+      if (errMsg.includes('Bookmark limit reached') || errMsg.includes('bookmark up to')) {
+        toast.error('You can only bookmark up to 3 jobs.');
+      } else {
+        notification.showError(`Failed to update bookmark: ${errMsg}`);
+      }
     }
   };
 
@@ -1553,7 +1584,7 @@ const JobListingsPage = () => {
   }, []);
 
   if (authLoading) {
-    return (<div className="flex justify-center items-center h-screen"><div className="h-10 w-10 rounded-full border-4 border-ocean-200 border-t-ocean-600 animate-spin" /></div>);
+    return (<div className="flex h-screen items-center justify-center"><div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" /></div>);
   }
 
   // UX: only show the skeleton grid when we truly have no jobs yet.
@@ -1562,25 +1593,42 @@ const JobListingsPage = () => {
   const showSkeleton = loading && jobs.length === 0;
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 bg-gray-50 min-h-screen">
+    <div className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-        <div>
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold text-gray-900">{sourceHeading}</h1>
+      <section className={`mb-6 overflow-hidden rounded-3xl border ${sourcePresentation.panel} shadow-sm`}>
+        <div className={`${sourcePresentation.accent} px-5 py-6 sm:px-7`}>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${sourcePresentation.icon}`}>
+                <sourcePresentation.Icon className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <div className={`text-sm font-semibold ${sourcePresentation.muted}`}>{sourcePresentation.eyebrow}</div>
+                <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">{sourceHeading}</h1>
+                {sourceSubheading && <p className={`mt-2 text-sm ${sourcePresentation.muted}`}>{sourceSubheading}</p>}
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="rounded-full bg-white/15 px-3 py-1 font-medium text-white ring-1 ring-inset ring-white/20">
+                    {totalJobs} {totalJobs === 1 ? 'opportunity' : 'opportunities'}
+                  </span>
+                  {sourcePresentation.badge && (
+                    <span className="rounded-full bg-white/10 px-3 py-1 font-medium text-white ring-1 ring-inset ring-white/15">
+                      {sourcePresentation.badge}
+                    </span>
+                  )}
+                </div>
+                {matchMyEducation && ['alumni','student'].includes(userRole) && (
+                  <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-white">
+                    <AcademicCapIcon className="h-4 w-4" aria-hidden="true" />
+                    Matching your education and experience
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="text-sm font-medium text-white/90">Showing {jobs.length} on this page</div>
           </div>
-          {sourceSubheading && (
-            <p className="text-sm text-gray-500 mt-1">{sourceSubheading}</p>
-          )}
-          <p className="text-gray-600 mt-1">Showing {jobs.length} of {totalJobs} jobs</p>
-          {matchMyEducation && ['alumni','student'].includes(userRole) && (
-            <p className="text-xs text-ocean-700 font-medium mt-1 flex items-center gap-1">
-              🎓 Showing jobs matched to your education (description & responsibilities)
-            </p>
-          )}
         </div>
-        <div className="flex items-center space-x-2 md:space-x-4 mt-4 md:mt-0 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2 bg-white/90 px-5 py-3 sm:px-7">
           {['alumni','student'].includes(userRole) && (
             <Link to="/my-applications" className="btn-secondary-outline text-sm">
               <DocumentTextIcon className="w-4 h-4 mr-2" />
@@ -1611,10 +1659,10 @@ const JobListingsPage = () => {
             </div>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Search + Filters */}
-      <div className="bg-white p-4 rounded-lg shadow-sm mb-6">
+      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-grow">
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -1623,7 +1671,7 @@ const JobListingsPage = () => {
               placeholder="Search by title, location, or company..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-10 py-2 border border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+              className="min-h-11 w-full rounded-xl border border-slate-300 py-2 pl-10 pr-10 text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900"
               aria-label="Search jobs"
             />
             {searchTerm && (
@@ -1637,7 +1685,7 @@ const JobListingsPage = () => {
               </button>
             )}
           </div>
-          <button onClick={toggleFilters} aria-label="Toggle filters" aria-expanded={filtersOpen} aria-controls="job-filters" className="btn-ocean-outline px-4 py-2 rounded-lg text-sm w-full md:w-auto flex items-center justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2">
+          <button onClick={toggleFilters} aria-label="Toggle filters" aria-expanded={filtersOpen} aria-controls="job-filters" className="min-h-11 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition hover:border-slate-900 hover:bg-slate-100 md:w-auto">
             <FunnelIcon className="w-4 h-4 mr-2" />
             {filtersOpen ? 'Hide Filters' : 'Filters'}
           </button>
@@ -1651,7 +1699,7 @@ const JobListingsPage = () => {
             key={key}
             value={filters[key]}
             onChange={(e) => handleFilterChange(key, e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-2 focus:ring-slate-900"
             aria-label={`Filter by ${key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}`}
           >
             {options.map(option => (<option key={option.value} value={option.value}>{option.label}</option>))}
@@ -1661,7 +1709,7 @@ const JobListingsPage = () => {
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-2 focus:ring-slate-900"
             aria-label="Status filter"
           >
             {statusFilterOptions.map((opt) => (
@@ -1680,19 +1728,19 @@ const JobListingsPage = () => {
             setSortBy('created_at,desc');
             setCurrentPage(1);
           }}
-          className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-ocean-600 text-ocean-600 hover:bg-ocean-600 hover:text-white text-sm transition-[colors,opacity,transform,shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-slate-900 px-4 text-sm text-slate-900 transition hover:bg-slate-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           aria-label="Reset filters"
         >
           Reset Filters
         </button>
         {/* Match My Education toggle - only for alumni/students */}
         {['alumni', 'student'].includes(userRole) && (
-          <label className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm cursor-pointer hover:bg-ocean-50 transition-colors">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm transition-colors hover:bg-slate-100">
             <input
               type="checkbox"
               checked={matchMyEducation}
               onChange={(e) => { setMatchMyEducation(e.target.checked); setCurrentPage(1); }}
-              className="h-4 w-4 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500"
+              className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
               aria-label="Match my education"
             />
             <span className="text-gray-700">Match my education</span>
@@ -1701,29 +1749,29 @@ const JobListingsPage = () => {
         {['admin', 'super_admin', 'employer'].includes(userRole) && (
           <div className="col-span-full mt-1 text-xs text-gray-500">
             <span className="font-semibold">Status legend:</span>{' '}
-            <span className="font-medium text-emerald-700">Live</span> – visible to students & alumni, accepting applications;{' '}
-            <span className="font-medium text-amber-700">Pending approval</span> – waiting for admin review;{' '}
+            <span className="font-medium text-slate-900">Live</span> – visible to students & alumni, accepting applications;{' '}
+            <span className="font-medium text-slate-900">Pending approval</span> – waiting for admin review;{' '}
             <span className="font-medium text-slate-700">Paused</span> – hidden from students, you can resume anytime;{' '}
-            <span className="font-medium text-rose-700">Rejected</span> – not visible, contact admin to re‑submit.
+            <span className="font-medium text-slate-900">Rejected</span> – not visible, contact admin to re‑submit.
           </div>
         )}
       </div>
       )}
 
       {/* View + Sort */}
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center mb-4">
         <div className="flex items-center space-x-1 bg-gray-200 p-1 rounded-lg">
-          <button onClick={() => setViewMode('grid')} aria-label="Grid view" className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'grid' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('grid')} aria-label="Grid view" className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'grid' ? 'bg-white shadow text-slate-900' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2`}>
             <Squares2X2Icon className="w-5 h-5" />
           </button>
-          <button onClick={() => setViewMode('list')} aria-label="List view" className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${viewMode === 'list' ? 'bg-white shadow' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('list')} aria-label="List view" className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'list' ? 'bg-white shadow text-slate-900' : 'text-gray-600'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2`}>
             <ListBulletIcon className="w-5 h-5" />
           </button>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
             aria-label="Refresh job listings"
-            className={`inline-flex items-center justify-center w-[44px] h-[44px] p-0 rounded-lg text-sm ${isRefreshing ? 'opacity-50 cursor-not-allowed' : 'text-gray-600 hover:bg-white hover:shadow'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2`}
+            className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${isRefreshing ? 'cursor-not-allowed opacity-50' : 'text-gray-600 hover:bg-white hover:shadow'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2`}
             title="Refresh job listings"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}>
@@ -1731,7 +1779,7 @@ const JobListingsPage = () => {
             </svg>
           </button>
         </div>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500" aria-label="Sort jobs">
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:ring-2 focus:ring-slate-900" aria-label="Sort jobs">
           <option value="created_at,desc">Sort by Newest</option>
           <option value="created_at,asc">Sort by Oldest</option>
           <option value="deadline,asc">Deadline (Soonest)</option>
@@ -1814,8 +1862,8 @@ const JobListingsPage = () => {
         </div>
       ) : (
         <div className="text-center py-12 glass-card rounded-lg">
-          <div className="w-16 h-16 bg-ocean-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <MagnifyingGlassIcon className="w-8 h-8 text-ocean-600" />
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+            <MagnifyingGlassIcon className="h-8 w-8 text-slate-700" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Jobs Found</h3>
           <p className="text-gray-600 mb-6">
@@ -1832,17 +1880,17 @@ const JobListingsPage = () => {
                 setCurrentPage(1);
                 notification.showInfo('All filters cleared');
               }}
-              className="btn-ocean-outline px-4 py-2 rounded-lg text-sm"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:border-slate-900 hover:bg-slate-100"
             >
               Clear all filters
             </button>
-            <Link to="/jobs/alerts" className="btn-ocean px-4 py-2 rounded-lg text-sm flex items-center">
+            <Link to="/jobs/alerts" className="flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm text-white hover:bg-black">
               <BellIcon className="w-4 h-4 mr-2" />
               Create Job Alert
             </Link>
             {/* FC-UI-10: Campus placement fallback — link to placement drives */}
             {sourceFilter === 'campus' && ['student', 'alumni'].includes(userRole) && (
-              <Link to="/placement/drives" className="btn-ocean px-4 py-2 rounded-lg text-sm flex items-center">
+              <Link to="/placement/drives" className="flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm text-white hover:bg-black">
                 <AcademicCapIcon className="w-4 h-4 mr-2" />
                 Browse Placement Drives
               </Link>
@@ -1858,12 +1906,12 @@ const JobListingsPage = () => {
             onClick={() => paginate(currentPage - 1)}
             disabled={currentPage === 1}
             aria-label="Go to previous page"
-            className="inline-flex items-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-ocean-300 text-ocean-700 hover:bg-ocean-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors duration-200"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg border-2 border-slate-300 px-4 py-2 text-slate-800 transition-colors hover:border-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             Previous
           </button>
 
-          <span aria-current="page" className="min-h-[44px] px-4 py-2 rounded-lg bg-ocean-600 text-white font-medium flex items-center">
+          <span aria-current="page" className="flex min-h-[44px] items-center rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
             Page {currentPage} of {totalPages}
           </span>
 
@@ -1871,7 +1919,7 @@ const JobListingsPage = () => {
             onClick={() => paginate(currentPage + 1)}
             disabled={currentPage === totalPages}
             aria-label="Go to next page"
-            className="inline-flex items-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-ocean-300 text-ocean-700 hover:bg-ocean-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 transition-colors duration-200"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg border-2 border-slate-300 px-4 py-2 text-slate-800 transition-colors hover:border-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             Next
           </button>

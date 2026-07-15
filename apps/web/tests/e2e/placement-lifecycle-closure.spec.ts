@@ -56,9 +56,8 @@ test.describe('Placement lifecycle closure', () => {
     await page.locator('select[name="verification_status"]').first().selectOption('verified');
     await page.locator('[data-testid="company-create-submit"]').first().click();
 
-    // After creation, detail page loads
-    await expect(page.locator('h1:has-text("Company CRM Detail")').first()).toBeVisible({ timeout: 10000 });
-    await expect(page.locator(`text=${COMPANY_NAME}`).first()).toBeVisible({ timeout: 10000 });
+    // After creation, detail page loads — AdminPageHeader renders company name as h1
+    await expect(page.locator(`h1:has-text("${COMPANY_NAME}")`).first()).toBeVisible({ timeout: 10000 });
 
     // Create drive
     await page.goto(`${BASE_URL}/admin/placement-drives/new`);
@@ -72,11 +71,10 @@ test.describe('Placement lifecycle closure', () => {
     await page.locator('select[name="company_id"]').first().selectOption({ label: COMPANY_NAME });
     await page.locator('button[type="submit"]').first().click();
 
-    // Drive detail page
+    // Drive detail page — AdminPageHeader renders drive title as h1
     await page.waitForURL(new RegExp(`/admin/placement-drives/${UUID_PATTERN}`), { timeout: 10000 });
     await expect(page.locator('text=Loading feature...').first()).not.toBeVisible();
-    await expect(page.locator('h1:has-text("Placement Drive Detail")').first()).toBeVisible({ timeout: 10000 });
-    await expect(page.locator(`text=${DRIVE_TITLE}`).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(`h1:has-text("${DRIVE_TITLE}")`).first()).toBeVisible({ timeout: 10000 });
 
     // Create drive job
     await page.locator('[data-testid="drive-create-job"]').first().click();
@@ -86,7 +84,7 @@ test.describe('Placement lifecycle closure', () => {
     await page.locator('[data-testid="placement-job-create-submit"]').first().click();
 
     // Back on drive detail
-    await expect(page.locator('h1:has-text("Placement Drive Detail")').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(`h1:has-text("${DRIVE_TITLE}")`).first()).toBeVisible({ timeout: 10000 });
     await expect(page.locator(`text=${JOB_TITLE}`).first()).toBeVisible({ timeout: 10000 });
 
     // Add eligibility rule

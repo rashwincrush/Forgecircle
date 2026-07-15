@@ -223,10 +223,17 @@ test.describe('Job Portal Role Guards & Data Privacy', () => {
     if (!reachable) { test.skip(true, 'Server unreachable'); return; }
     await login(page, STUDENT_EMAIL, STUDENT_PASSWORD);
     await page.goto(`${BASE_URL}/jobs/post`);
-    await page.waitForLoadState('networkidle');
+    // Wait for React Router client-side redirect to complete.
+    // ProtectedRoute redirects blocked roles to their role-specific home path
+    // (e.g. /student-dashboard), /access-denied, /login, /onboarding, or /approval-pending.
+    // The security assertion is: student must NOT remain on /jobs/post.
+    await page.waitForURL((url: URL) => !url.pathname.includes('/jobs/post'), { timeout: 15000 })
+      .catch(() => {/* if timeout, URL stayed on /jobs/post — will fail below */});
+    await page.waitForTimeout(1000); // buffer for any secondary redirect chain
     const url = page.url();
-    const blocked = url.includes('/dashboard') || url.includes('/login') || url.includes('/access-denied');
-    expect(blocked).toBe(true);
+    const stillOnPostPage = url.includes('/jobs/post');
+    // The student must have been redirected away from /jobs/post
+    expect(stillOnPostPage).toBe(false);
     await logout(page);
   });
 
@@ -236,10 +243,20 @@ test.describe('Job Portal Role Guards & Data Privacy', () => {
     if (!reachable) { test.skip(true, 'Server unreachable'); return; }
     await login(page, ALUMNI_EMAIL, ALUMNI_PASSWORD);
     await page.goto(`${BASE_URL}/jobs/applications`);
-    await page.waitForLoadState('networkidle');
+    // /jobs/applications is a <Navigate to="/jobs/applicants" replace />,
+    // then /jobs/applicants has allowRoles=['employer','admin','super_admin'],
+    // so alumni gets redirected to /alumni-dashboard.
+    // The security assertion is: alumni must NOT end up on /jobs/applicants
+    // (the actual employer-only page).
+    await page.waitForURL((url: URL) => !url.pathname.includes('/jobs/applications'), { timeout: 15000 })
+      .catch(() => {/* if timeout, URL stayed — will fail below */});
+    await page.waitForURL((url: URL) => !url.pathname.includes('/jobs/applicants'), { timeout: 15000 })
+      .catch(() => {/* if timeout, URL stayed on /jobs/applicants — will fail below */});
+    await page.waitForTimeout(1000); // buffer for final redirect
     const url = page.url();
-    const blocked = url.includes('/dashboard') || url.includes('/login') || url.includes('/access-denied');
-    expect(blocked).toBe(true);
+    const stillOnEmployerPage = url.includes('/jobs/applicants');
+    // The alumni must not have access to the employer-only applicants page
+    expect(stillOnEmployerPage).toBe(false);
     await logout(page);
   });
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -49,6 +50,8 @@ export default function EmployerDashboardV3() {
   }, [user?.id]);
 
   const counts = summary?.counts || {};
+  const roleData = summary?.role_data || {};
+  const hasCompanyProfile = roleData.has_company_profile === true;
 
   return (
     <div>
@@ -68,8 +71,10 @@ export default function EmployerDashboardV3() {
           <div className="fc-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="fc-stat-meta">
             <div className="fc-stat-label">Company Profile</div>
-            <div className="fc-stat-value">{loading ? '—' : 'Live'}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Public</div>
+            <div className="fc-stat-value">{loading ? '—' : (hasCompanyProfile ? 'Live' : 'Not Set Up')}</div>
+            <div className={`fc-stat-change ${hasCompanyProfile ? 'up' : 'neutral'}`}>
+              {hasCompanyProfile ? <><ArrowUpIcon /> Public</> : <><MinusIcon /> Set up needed</>}
+            </div>
           </div>
         </div>
         <div className="fc-stat-card">
@@ -97,6 +102,12 @@ export default function EmployerDashboardV3() {
             <CheckCircleIcon className="fc-empty-icon" />
             <div className="fc-empty-title">Post a job</div>
             <div className="fc-empty-text">Reach alumni and students with new opportunities.</div>
+            <Link
+              to="/jobs/post"
+              className="mt-4 inline-flex items-center rounded-lg bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors"
+            >
+              Post a Job
+            </Link>
           </div>
         </section>
       </div>

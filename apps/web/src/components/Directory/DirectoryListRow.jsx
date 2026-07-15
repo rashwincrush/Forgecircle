@@ -68,6 +68,7 @@ function DirectoryListRow({ meId, profile, avatarUrl, currentTab = 'all', onChan
     const result = await toggleBookmark();
     if (result?.success) {
       logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+      onChanged?.();
     }
   };
 

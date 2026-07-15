@@ -9,6 +9,22 @@ import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactObject } from "../_shared/pii.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
+// FC-SEC-P1: Verify the caller's JWT and confirm they are the user they claim to be.
+// Prevents unauthenticated users from accessing other users' profile PII.
+async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) {
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { authorized: false, status: 401, error: 'Authentication required' };
+  }
+  const token = authHeader.replace('Bearer ', '');
+  const supabase = createClient(supabaseUrl, anonKey);
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
+    return { authorized: false, status: 401, error: 'Invalid or expired session' };
+  }
+  return { authorized: true, user };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
@@ -20,7 +36,23 @@ serve(async (req) => {
       });
     }
 
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+
+    // FC-SEC-P1: Verify the caller is authenticated and matches the requested userId
+    const authResult = await verifyCaller(req, supabaseUrl, anonKey);
+    if (!authResult.authorized) {
+      return new Response(JSON.stringify({ fallback: true, message: authResult.error }), {
+        status: authResult.status, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    if (authResult.user!.id !== userId) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: you can only check job fit for yourself' }), {
+        status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
     // Rate limit: max 10 calls/minute per user
     const limit = await checkRateLimit('check-job-fit', userId, 10);

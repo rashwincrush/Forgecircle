@@ -109,6 +109,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
     const result = await toggleBookmark();
     if (result?.success) {
       logDirectoryAction(result.action === 'added' ? 'bookmark_add' : 'bookmark_remove', profile.id);
+      onChanged?.();
     }
   };
 

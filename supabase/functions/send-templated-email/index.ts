@@ -59,6 +59,29 @@ export default async function handler(req: Request) {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+    // FC-SEC-P1: Verify the caller is an admin — only admins can send templated emails
+    // to arbitrary recipients. Prevents any authenticated user from sending phishing/spam.
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired session' }),
+        { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+    const { data: callerProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+    if (!callerProfile || (callerProfile.role !== 'admin' && callerProfile.role !== 'super_admin')) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: only administrators can send templated emails' }),
+        { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
     // 4. Fetch template from DB
     const { data: template, error: templateErr } = await supabase
       .from('email_templates')

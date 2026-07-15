@@ -22,7 +22,10 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
-  reporter: 'line',
+  reporter: [
+    ['line'],
+    ['./tests/e2e/_skip-threshold-reporter.ts', { threshold: 0.8 }],
+  ],
   globalSetup: require.resolve('./tests/e2e/global-setup.ts'),
   webServer: !process.env.PRODUCTION_E2E_BASE_URL
     ? {

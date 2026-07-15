@@ -35,7 +35,7 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
 
       const { data, error } = await supabase
         .from('mentors')
-        .select('status, max_mentees, current_mentees')
+        .select('status, max_mentees, current_mentees_count')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -130,7 +130,7 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
       menteeRequestsSentCount: summary?.sentCount,
       menteeRequestsReceivedCount: summary?.receivedCount,
       mentorCapacity: mentorProfile?.max_mentees,
-      mentorCurrentMentees: mentorProfile?.current_mentees || summary?.activeMentees,
+      mentorCurrentMentees: mentorProfile?.current_mentees_count || summary?.activeMentees,
     };
   }, [profile, approvalStatus, mentorProfile, summary]);
 }

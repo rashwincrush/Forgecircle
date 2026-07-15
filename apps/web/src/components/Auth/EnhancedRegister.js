@@ -215,6 +215,8 @@ const EnhancedRegister = () => {
       setCurrentStep(targetStep);
     } catch (e) {
       logger.warn('Failed to restore onboarding state:', e);
+      // Clear corrupted state and fall back to defaults
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
     }
   }, []);
 
@@ -783,9 +785,56 @@ const EnhancedRegister = () => {
 
       // ── SESSION PRESENT (mailer_autoconfirm = true / email confirmation OFF) ──
       if (hydratedUser?.id) {
-        // Trigger already created the full profile from raw_user_meta_data.
-        // Do a lightweight refresh to ensure frontend cache is warm.
+        // The on_auth_user_created trigger should have created the profile row
+        // from raw_user_meta_data. Do a lightweight refresh to warm the cache.
         await refreshProfile(userId).catch(() => undefined);
+
+        // Fallback: if the trigger didn't create a profile (e.g., trigger was
+        // missing or errored), upsert a minimal profile row from the client.
+        // RLS allows a user to insert their own profile row.
+        try {
+          const { data: existingProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('id', userId)
+            .maybeSingle();
+
+          if (!existingProfile) {
+            logger.warn('[Register] Profile row missing after signup — upserting from client as fallback');
+            const yearFields = getProfileYearWriteFields(selectedRole, formData.graduationYear || formData.expectedGraduationYear);
+            const { error: upsertErr } = await supabase
+              .from('profiles')
+              .upsert({
+                id: userId,
+                email: formData.email.trim().toLowerCase(),
+                first_name: formData.firstName.trim(),
+                last_name: formData.lastName.trim(),
+                phone: normalizePhoneForDb(formData.phone),
+                role: selectedRole,
+                ...yearFields,
+                degree_code: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.degree_code || null) : null,
+                department_id: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.department_id || null) : null,
+                company_name: formData.companyName?.trim() || null,
+                current_job_title: formData.jobTitle?.trim() || null,
+                location: formData.currentLocation?.trim() || null,
+                ...(selectedRole === 'student' ? { student_id: formData.studentId?.trim() || null } : {}),
+                ...(selectedRole === 'employer' ? {
+                  industry: formData.industry?.trim() || null,
+                  company_size: formData.companySize || null,
+                  company_website: formData.companyWebsite?.trim() || null,
+                } : {}),
+              }, { onConflict: 'id' });
+
+            if (upsertErr) {
+              logger.warn('[Register] Client profile upsert fallback failed:', upsertErr);
+            } else {
+              logger.log('[Register] Client profile upsert fallback succeeded');
+              await refreshProfile(userId).catch(() => undefined);
+            }
+          }
+        } catch (profileCheckErr) {
+          logger.warn('[Register] Profile existence check failed:', profileCheckErr);
+        }
 
         // Send welcome email (non-fatal)
         try {
@@ -840,9 +889,10 @@ const EnhancedRegister = () => {
       }
 
       // ── NO SESSION (mailer_autoconfirm = false / email confirmation ON) ──
-      // The auth trigger (handle_new_user) has already created the full profile
+      // The on_auth_user_created trigger should have created the profile row
       // from raw_user_meta_data. No frontend upsert is attempted because there
-      // is no active session and RLS would block it.
+      // is no active session and RLS would block it. If the trigger fails here,
+      // the user will need to contact support or re-register.
       toast.success('Account created. Please check your email to verify your account.');
       navigate('/verify-email', {
         replace: true,

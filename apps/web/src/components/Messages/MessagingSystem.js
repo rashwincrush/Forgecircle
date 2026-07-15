@@ -65,7 +65,7 @@ const MessagingSystem = () => {
       if (peerInit) {
         setSelectedThread({ other_user_id: peerInit });
       }
-    } catch (_) { /* ignore */ }
+    } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('MessagingSystem: peer param parsing failed', err); }
 
     const fetchCurrentUser = async () => {
       try {
@@ -76,13 +76,11 @@ const MessagingSystem = () => {
           // Try to fetch profile (non-fatal if fails)
           let profile = null;
           try {
-            const { data: p, error: perr } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', user.id)
-              .single();
+            // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
+            const { data: rpcData, error: perr } = await supabase
+              .rpc('get_my_profile_full');
             if (perr) throw perr;
-            profile = p;
+            profile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
           } catch (perr) {
             logger.warn('MessagingSystem: profile fetch failed', perr);
             profile = null;
@@ -215,6 +213,9 @@ const MessagingSystem = () => {
     (async () => {
       try {
         const params = new URLSearchParams(location.search || window.location.search);
+        // P3 note (FE-009): Legacy URL param names (threadId, conversationId, thread)
+        // are supported for backward compatibility. These should be consolidated to a
+        // single canonical param name (e.g., 'threadId') in a future route cleanup.
         const threadIdParam = params.get('threadId');
         const conversationIdParam = params.get('conversationId');
         const thread = threadIdParam || conversationIdParam || params.get('thread');
@@ -242,7 +243,7 @@ const MessagingSystem = () => {
               params2.delete('peer');
               const newUrl = `${window.location.pathname}?${params2.toString()}`;
               window.history.replaceState({}, '', newUrl);
-            } catch (_) { /* ignore */ }
+            } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('MessagingSystem: URL update failed', err); }
             return;
           }
         }
@@ -259,13 +260,13 @@ const MessagingSystem = () => {
               params2.delete('peer');
               const newUrl = `${window.location.pathname}?${params2.toString()}`;
               window.history.replaceState({}, '', newUrl);
-            } catch (_) { /* ignore */ }
+            } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('MessagingSystem: URL update failed', err); }
             return;
           }
           await handleCreateConversation(peer);
           setSelectedThread((cur) => cur || { other_user_id: peer });
         }
-      } catch (_) { /* no-op */ }
+      } catch (err) { /* P3 fix (FE-007): log instead of swallow */ logger.warn('MessagingSystem: thread/peer param processing failed', err); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, currentUser]);

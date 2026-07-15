@@ -1081,3 +1081,113 @@ ALTER TABLE public.student_placement_profiles FORCE ROW LEVEL SECURITY;
 -- Archived: supabase/migrations_legacy_archived/20260720_001000_fc029_p0p1_expiry_state_machine.sql
 -- Council: BackendAPICouncil + QAEvidenceCouncil + DataIntegrityInvariantOS + E2EProofArchitect
 -- ============================================================================
+
+-- ============================================================================
+-- FC-031 / FC-032 / FC-033 P0 Batch Fix
+-- Date: 2026-07-20
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   P0-1 (FC-031): notify_event_reminders_24h(uuid) now exists in live DB
+--     - Sends 24h reminder notifications to event attendees
+--     - Marks reminder_1day_sent_at to prevent duplicates
+--     - Filters: not waitlisted, not cancelled/no_show, reminder not yet sent
+--   P0-2 (FC-032): is_member_of_group() now filters by status = 'active'
+--     - Confirmed: function body contains "AND m.status = 'active'"
+--     - All dependent functions (can_read_group, can_post_group, can_view_group,
+--       can_comment_group) inherit the fix automatically
+--     - Private group leakage for left/removed members is now closed
+--   P0-3 (FC-033): send_dm_message() now has server-side rate limiting
+--     - Max 20 messages per 5 minutes per user (ERCODE 42901)
+--     - Both overloads updated (4-arg and 2-arg delegation)
+--     - Client-side 10/min guard remains as UX layer
+-- Council: BackendAPICouncil + TechnicalAuditCouncil + QAEvidenceCouncil
+-- ============================================================================
+
+-- ============================================================================
+-- FC-039 / FC-040 P0 Batch Fix
+-- Date: 2026-07-20
+-- Applied via: Supabase MCP apply_migration
+-- Verification:
+--   P0-1 (FC-039): csv_files storage bucket created (private, 10MB limit)
+--     - Storage policies: admin-only upload/read/delete via is_admin(auth.uid())
+--     - MIME types: text/csv, application/vnd.ms-excel, xlsx
+--   P0-2 (FC-039): anon privileges revoked on csv_import_history
+--     - anon had ALL (DELETE, INSERT, SELECT, UPDATE, TRUNCATE, REFERENCES, TRIGGER)
+--     - Now: 0 privileges for anon, SELECT/INSERT/UPDATE/DELETE for authenticated
+--   P0-3 (FC-040): Immutability triggers added to 4 core audit tables
+--     - activity_events_immutable, activity_log_immutable,
+--       admin_actions_immutable, profile_approval_audit_immutable
+--     - prevent_audit_modification() raises exception on UPDATE/DELETE
+--     - service_role can still bypass (SECURITY DEFINER runs as owner)
+--   Disproven P0s:
+--     - FC-038: execute_approved_export is NOT a placeholder (real implementation)
+--     - FC-040: start_impersonation DOES log to activity_logs
+--   Downgraded P0s:
+--     - FC-037: View-as is frontend-only, RLS enforces real permissions (P1)
+--     - FC-039: No import processing RPCs is a feature gap (P1)
+-- Council: TechnicalAuditCouncil + SecurityComplianceCouncil + QAEvidenceCouncil
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-16: fc_sec_p2_revoke_dangerous_function_access
+-- ============================================================================
+-- Migration: 20260716_010000_fc_sec_p2_revoke_dangerous_function_access
+-- Applied via: Supabase MCP apply_migration
+-- Verified via: execute_sql (all function privileges confirmed)
+-- Purpose: FC-SEC-P2 security hardening
+--   - P2-9: Revoke authenticated EXECUTE on drop_all_policies + purge_old_logs
+--           (now service_role only)
+--   - P2-1: Revoke anon EXECUTE on enforce_job_posting_rate_limit (trigger fn)
+--   - P2-3: Revoke anon EXECUTE on normalize_experience_level + normalize_job_type
+--   - NOTE: fc_tenant_visible left anon-executable by design (used by anon policies)
+-- Verification:
+--   drop_all_policies: anon=false, auth=false, svc=true ✅
+--   purge_old_logs: anon=false, auth=false, svc=true ✅
+--   enforce_job_posting_rate_limit: anon=false, auth=true, svc=true ✅
+--   normalize_experience_level: anon=false, auth=true, svc=true ✅
+--   normalize_job_type: anon=false, auth=true, svc=true ✅
+-- ============================================================================
+
+-- Applied SQL:
+REVOKE EXECUTE ON FUNCTION public.drop_all_policies(text) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION public.drop_all_policies(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.drop_all_policies(text) TO service_role;
+
+REVOKE EXECUTE ON FUNCTION public.purge_old_logs(integer) FROM authenticated;
+REVOKE EXECUTE ON FUNCTION public.purge_old_logs(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.purge_old_logs(integer) TO service_role;
+
+REVOKE EXECUTE ON FUNCTION public.normalize_experience_level(text) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.normalize_experience_level(text) FROM PUBLIC;
+
+REVOKE EXECUTE ON FUNCTION public.normalize_job_type(text) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.normalize_job_type(text) FROM PUBLIC;
+
+REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM anon;
+REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
+
+-- ============================================================================
+-- 2026-07-16: FADOS Fix Mode — 4 migrations applied via Supabase MCP
+-- ============================================================================
+
+-- Migration: fc012_get_my_profile_full_rpc
+-- Applied: 2026-07-16 via apply_migration MCP
+-- Verification: Function exists as SECURITY DEFINER, returns SETOF profiles
+-- Purpose: Track get_my_profile_full RPC in migration history (FC-012 audit gap)
+
+-- Migration: fc_rls_profiles_recursion_fix
+-- Applied: 2026-07-16 via apply_migration MCP
+-- Verification: app_role_of() is SECURITY DEFINER, profiles_select_public policy uses hardened helper
+-- Purpose: Prevent profiles RLS policy from recursively querying profiles via app_role_of()
+
+-- Migration: p0_server_side_rate_limits
+-- Applied: 2026-07-16 via apply_migration MCP
+-- Verification: job_apply and send_dm_message (4-arg) both SECURITY DEFINER with check_rate_limit() calls
+-- Purpose: P0-1 + P1-7 — Server-side rate limiting (5/min job_apply, 10/min send_dm) to prevent client-side bypass
+
+-- Migration: p1_db_level_duplicate_prevention
+-- Applied: 2026-07-16 via apply_migration MCP
+-- Verification: Both unique indexes confirmed via pg_indexes query
+--   - uq_alumni_referrals_job_referrer_applicant ON alumni_referrals(job_id, shared_by_profile_id, applicant_id) WHERE applicant_id IS NOT NULL
+--   - uq_job_applications_drive_applicant_active ON job_applications(placement_drive_id, applicant_id) WHERE placement_drive_id IS NOT NULL AND placement_status <> 'withdrawn'
+-- Purpose: P1-2 + P1-4 — DB-level race condition prevention for alumni referrals and placement drive applications

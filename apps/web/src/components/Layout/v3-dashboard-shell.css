@@ -2,6 +2,29 @@
    V3DashboardShell — Grid layout with curved intersection
    ========================================================================== */
 
+/* Skip-to-content link (FC-007 P2 fix) — visually hidden until focused */
+.v3-skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: var(--fc-layer-skip-link, 100);
+  padding: 8px 16px;
+  background: var(--fc-primary, #0d9488);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.v3-skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--fc-primary, #0d9488);
+  outline-offset: 2px;
+}
+
 .v3-dashboard-shell {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -11,6 +34,12 @@
   font-family: var(--fc-font-family);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* When sidebar is collapsed, shrink the grid column */
+.v3-dashboard-shell:has(.v3-sidebar.collapsed) {
+  grid-template-columns: 64px 1fr;
 }
 
 /* ─── Right column: header + main stacked vertically ─── */

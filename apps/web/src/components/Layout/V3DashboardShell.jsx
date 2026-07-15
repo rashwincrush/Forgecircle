@@ -24,8 +24,27 @@ import './v3-dashboard-shell.css';
 export default function V3DashboardShell({ children }) {
   const headerUser = null; // Header resolves user from AuthContext internally
 
+  const handleSkip = (e) => {
+    e.preventDefault();
+    const main = document.getElementById('main-content');
+    if (main) {
+      main.focus();
+      main.scrollIntoView();
+    }
+  };
+
   return (
     <div className="v3-dashboard-shell">
+      {/* Skip-to-content link for keyboard users (FC-007 P2 fix) */}
+      <a
+        href="#main-content"
+        onClick={handleSkip}
+        className="v3-skip-link"
+        aria-label="Skip to main content"
+      >
+        Skip to main content
+      </a>
+
       {/* Left column: sidebar spanning full height */}
       <V3Sidebar />
 

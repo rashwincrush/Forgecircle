@@ -4,12 +4,13 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchLinkableJobs, linkJobsToDrive } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminPlacementDriveLinkJobsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { showSuccess, showError, showInfo } = useNotification();
   const [jobs, setJobs] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -50,6 +51,7 @@ export default function AdminPlacementDriveLinkJobsPage() {
     } else {
       showSuccess(`Linked ${data?.length || selected.length} jobs`);
       setSelected([]);
+      navigate(`/admin/placement-drives/${id}`);
     }
   };
 

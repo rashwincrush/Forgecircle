@@ -5,6 +5,7 @@
   "description": "Job board, applications, alerts, employer job posting, and offer letters.",
   "routes": [
     "/jobs",
+    "/jobs/saved",
     "/jobs/alerts",
     "/jobs/post",
     "/jobs/post/select",
@@ -29,7 +30,6 @@
   "roles_permissions": [
     { "role": "alumni", "permission": "view:jobs" },
     { "role": "alumni", "permission": "apply:jobs" },
-    { "role": "alumni", "permission": "post:jobs" },
     { "role": "student", "permission": "view:jobs" },
     { "role": "student", "permission": "apply:jobs" },
     { "role": "employer", "permission": "view:jobs" },

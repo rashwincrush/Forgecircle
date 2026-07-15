@@ -8,6 +8,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { fetchPlacementAuditTrail } from '../../../api/placementApi';
+import { useNotification } from '../../../hooks/useNotification';
 
 const ACTION_LABELS = {
   placement_pipeline_status_update: 'Status Update',
@@ -40,16 +41,22 @@ export default function AdminPlacementAuditTrailPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
+  const { showError } = useNotification();
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const { data } = await fetchPlacementAuditTrail(null, null, 100);
-      setEvents(data);
+      const { data, error } = await fetchPlacementAuditTrail(null, null, 100);
+      if (error) {
+        showError(`Failed to load audit trail: ${error.message}`);
+        setEvents([]);
+      } else {
+        setEvents(data || []);
+      }
       setLoading(false);
     };
     load();
-  }, []);
+  }, [showError]);
 
   const filtered = filter === 'all'
     ? events

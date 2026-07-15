@@ -33,8 +33,8 @@ import {
   fetchTeamMembersForCompany,
   updateCompanyCrm,
   fetchPlacementAuditTrail,
+  fetchUserActivityLogs,
 } from '../../../api/placementApi';
-import { supabase } from '../../../utils/supabase';
 import { useNotification } from '../../../hooks/useNotification';
 import { Button } from '../../../components/ui/button';
 import {
@@ -189,12 +189,7 @@ export default function AdminCompanyDetailPage() {
       // Fetch company-specific audit events from activity_events (logged by trigger)
       const { data: auditData } = await fetchPlacementAuditTrail('company', id, 20);
       // Also fetch from user_activity_logs for any older entries
-      const { data: legacyData } = await supabase
-        .from('user_activity_logs')
-        .select('action, meta, route, created_at, user_id')
-        .or(`meta->>company_id.eq.${id},meta->>entity_id.eq.${id}`)
-        .order('created_at', { ascending: false })
-        .limit(20);
+      const { data: legacyData } = await fetchUserActivityLogs(id, 20);
 
       // Merge: map audit events to a common shape, then combine with legacy
       const auditRows = (auditData || []).map(e => ({

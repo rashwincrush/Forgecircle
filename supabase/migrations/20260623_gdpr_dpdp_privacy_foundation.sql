@@ -322,6 +322,11 @@ CREATE POLICY cookie_consent_logs_select_own_or_super_admin
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR public.is_super_admin(auth.uid()));
 
+-- P3 note (DB-005): Intentional anon INSERT for public cookie consent logging.
+-- Cookie consent must be recordable before login, so anon INSERT is required.
+-- Rate limiting is handled at the edge function layer.
+-- If abuse occurs, consider adding a CHECK constraint on consent_version format
+-- or validating that user_id is NULL for anon inserts (authenticated users log their own id).
 DROP POLICY IF EXISTS cookie_consent_logs_insert ON public.cookie_consent_logs;
 CREATE POLICY cookie_consent_logs_insert
   ON public.cookie_consent_logs

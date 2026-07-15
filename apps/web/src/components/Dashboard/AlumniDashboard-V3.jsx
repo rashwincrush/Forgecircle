@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
 import { supabase } from '../../utils/supabase';
@@ -180,7 +181,7 @@ export default function AlumniDashboardV3() {
         <section className="fc-content-card">
           <div className="fc-card-header">
             <h2>Mentorship Requests</h2>
-            <a href="#mentorship" className="fc-card-link">View all →</a>
+            <Link to="/mentorship" className="fc-card-link">View all →</Link>
           </div>
 
           {isLoading ? (
@@ -229,7 +230,7 @@ export default function AlumniDashboardV3() {
         <section className="fc-content-card">
           <div className="fc-card-header">
             <h2>Recommended Jobs</h2>
-            <a href="#jobs" className="fc-card-link">Browse all →</a>
+            <Link to="/jobs" className="fc-card-link">Browse all →</Link>
           </div>
 
           {isLoading ? (
@@ -265,7 +266,7 @@ export default function AlumniDashboardV3() {
         <section className="fc-content-card fc-full-width">
           <div className="fc-card-header">
             <h2>Upcoming Events</h2>
-            <a href="#events" className="fc-card-link">See calendar →</a>
+            <Link to="/events" className="fc-card-link">See calendar →</Link>
           </div>
 
           {isLoading ? (

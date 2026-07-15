@@ -4,8 +4,6 @@
   "display_name": "Support",
   "description": "Help center, support tickets, knowledge base articles, and admin support queue with search analytics.",
   "routes": [
-    "/support",
-    "/support/:ticketId",
     "/admin/support",
     "/admin/support/:ticketId"
   ],
@@ -25,7 +23,8 @@
     { "role": "super_admin", "permission": "access:all" }
   ],
   "dependencies": [
-    { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Support ticket communication is smoother with messaging enabled for follow-up conversations." }
+    { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Support ticket communication is smoother with messaging enabled for follow-up conversations." },
+    { "depends_on": "admin_console_enabled", "type": "recommends", "notes": "Support queue routes use AdminGate wrapper but are independently gated by support_assistant_enabled." }
   ],
   "backend_bindings": {
     "tables": ["support_tickets", "support_ticket_messages", "support_ticket_status_history", "support_articles", "support_search_logs", "support_article_feedback"],

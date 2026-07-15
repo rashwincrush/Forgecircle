@@ -39,9 +39,9 @@ export default function useDirectorySecure({ search = '', page = 1, pageSize = 2
     const p_offset = (effectivePage - 1) * effectivePageSize;
 
     // Derive sort fields for the backend RPC from sortBy.
-    // UI uses values like 'full_name,asc' or 'graduation_year,desc'.
+    // UI uses values like 'full_name,asc', 'graduation_year,desc', or 'company,asc'.
     const [field, dir] = (effectiveSort || 'full_name,asc').split(',');
-    const p_sort_field = field === 'graduation_year' ? 'graduation_year' : 'name';
+    const p_sort_field = field === 'graduation_year' ? 'graduation_year' : field === 'company' ? 'company' : 'name';
     const p_sort_dir = (dir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
 
     try {

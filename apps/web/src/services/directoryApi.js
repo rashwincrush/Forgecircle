@@ -58,52 +58,6 @@ export async function fetchDirectorySecure({
 }
 
 /**
- * Advanced directory search with extra filters (skills, industry, etc.)
- */
-export async function fetchDirectoryAdvanced({
-  search = '',
-  graduationYear = null,
-  department = null,
-  degreeProgram = null,
-  currentJobTitle = null,
-  companyName = null,
-  location = null,
-  skills = null,
-  industry = null,
-  page = 1,
-  pageSize = 24,
-  sortBy = 'full_name,asc',
-} = {}) {
-  const [field, dir] = (sortBy || 'full_name,asc').split(',');
-  const p_sort_field = field === 'graduation_year' ? 'graduation_year' : 'name';
-  const p_sort_dir = (dir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
-
-  const { data, error } = await withRetry(
-    () => withTimeout(
-      supabase.rpc('get_directory_profiles_advanced', {
-        p_search: (search || '').trim() || null,
-        p_graduation_year: graduationYear,
-        p_department: department,
-        p_degree_program: degreeProgram,
-        p_current_job_title: currentJobTitle,
-        p_company_name: companyName,
-        p_location: location,
-        p_skills: skills,
-        p_industry: industry,
-        p_limit: pageSize,
-        p_offset: (page - 1) * pageSize,
-        p_sort_field,
-        p_sort_dir,
-      }),
-      25000
-    ),
-    { maxRetries: 3, delayMs: 800 }
-  );
-  if (error) throw error;
-  return { data, error: null };
-}
-
-/**
  * Fetch a single profile's public details.
  */
 export async function fetchProfile(profileId) {
@@ -192,30 +146,6 @@ export async function fetchDirectoryPlanFeatures() {
   );
   if (error) throw error;
   return { data, error: null };
-}
-
-// Legacy exports (deprecated, kept for backward compatibility)
-export async function fetchPublicDirectory({ search = '', limit = 20, offset = 0 } = {}) {
-  // P0 fix: alumni_directory_public no longer exposes email. select('*') is PII-safe.
-  let query = supabase
-    .from('alumni_directory_public')
-    .select('*', { count: 'exact' })
-    .range(offset, offset + limit - 1);
-
-  if (search) {
-    query = query.or([
-      `full_name.ilike.%${search}%`,
-      `degree_program.ilike.%${search}%`,
-      `company_name.ilike.%${search}%`,
-      `location_city.ilike.%${search}%`,
-      `location_country.ilike.%${search}%`,
-      `current_job_title.ilike.%${search}%`,
-    ].join(','));
-  }
-
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return { data, count };
 }
 
 export async function fetchMentorContact(mentorId) {

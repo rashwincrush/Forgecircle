@@ -181,8 +181,24 @@ test.describe('Directory Role Guards & Data Privacy', () => {
       return;
     }
     await login(page, ALUMNI_TWO_EMAIL, ALUMNI_TWO_PASSWORD);
-    await page.goto(`${BASE_URL}/directory`);
+    // If redirected to onboarding, click "Complete Later" to skip
+    await page.waitForTimeout(3000);
+    if (page.url().includes('/onboarding')) {
+      const skipBtn = page.locator('button:has-text("Complete Later")');
+      if ((await skipBtn.count()) > 0) {
+        await skipBtn.click();
+        await page.waitForTimeout(2000);
+      }
+    }
+    // Now navigate to directory — use client-side nav if sidebar is available
+    const dirLink = page.locator('nav a[href="/directory"]');
+    if ((await dirLink.count()) > 0) {
+      await dirLink.click();
+    } else {
+      await page.goto(`${BASE_URL}/directory`);
+    }
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
     expect(page.url()).toContain('/directory');
     // Body should contain at least one other profile name (alumniOne or student)
     const bodyText = await page.locator('body').innerText();

@@ -63615,7 +63615,7 @@ GRANT ALL ON FUNCTION "public"."admin_get_event_volunteers"("p_event_id" "uuid")
 -- Name: TABLE "profile_approval_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_approval_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_approval_audit" TO "anon";
 GRANT ALL ON TABLE "public"."profile_approval_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_approval_audit" TO "service_role";
 
@@ -63642,7 +63642,7 @@ GRANT ALL ON FUNCTION "public"."admin_get_validation_runs"("p_limit" integer) TO
 -- Name: TABLE "profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."profiles" TO "anon";
 GRANT ALL ON TABLE "public"."profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."profiles" TO "service_role";
 
@@ -64673,7 +64673,7 @@ GRANT ALL ON FUNCTION "public"."companies_set_created_by"() TO "service_role";
 -- Name: TABLE "alumni_giving_contributions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alumni_giving_contributions" TO "anon";
+GRANT SELECT ON TABLE "public"."alumni_giving_contributions" TO "anon";
 GRANT ALL ON TABLE "public"."alumni_giving_contributions" TO "authenticated";
 GRANT ALL ON TABLE "public"."alumni_giving_contributions" TO "service_role";
 
@@ -64691,7 +64691,7 @@ GRANT ALL ON FUNCTION "public"."confirm_alumni_giving_contribution"("p_contribut
 -- Name: TABLE "campaign_contributions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."campaign_contributions" TO "anon";
+GRANT SELECT ON TABLE "public"."campaign_contributions" TO "anon";
 GRANT ALL ON TABLE "public"."campaign_contributions" TO "authenticated";
 GRANT ALL ON TABLE "public"."campaign_contributions" TO "service_role";
 
@@ -64709,7 +64709,7 @@ GRANT ALL ON FUNCTION "public"."confirm_campaign_contribution"("p_contribution_i
 -- Name: TABLE "event_payment_records"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_payment_records" TO "anon";
+GRANT SELECT ON TABLE "public"."event_payment_records" TO "anon";
 GRANT ALL ON TABLE "public"."event_payment_records" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_payment_records" TO "service_role";
 
@@ -64790,7 +64790,7 @@ GRANT ALL ON FUNCTION "public"."count_super_admins"() TO "service_role";
 -- Name: TABLE "alumni_giving_items"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alumni_giving_items" TO "anon";
+GRANT SELECT ON TABLE "public"."alumni_giving_items" TO "anon";
 GRANT ALL ON TABLE "public"."alumni_giving_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."alumni_giving_items" TO "service_role";
 
@@ -65214,7 +65214,7 @@ GRANT ALL ON FUNCTION "public"."deny_employer_directory"() TO "service_role";
 -- Name: TABLE "jobs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."jobs" TO "anon";
+GRANT SELECT ON TABLE "public"."jobs" TO "anon";
 GRANT ALL ON TABLE "public"."jobs" TO "authenticated";
 GRANT ALL ON TABLE "public"."jobs" TO "service_role";
 
@@ -65823,7 +65823,7 @@ GRANT ALL ON FUNCTION "public"."get_admin_dashboard_metrics"("p_admin_id" "uuid"
 -- Name: TABLE "admin_profile_metrics"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_profile_metrics" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_profile_metrics" TO "anon";
 GRANT ALL ON TABLE "public"."admin_profile_metrics" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_profile_metrics" TO "service_role";
 
@@ -65940,7 +65940,7 @@ GRANT ALL ON FUNCTION "public"."get_alumni_giving_items_for_entity"("p_link_type
 -- Name: TABLE "degrees"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."degrees" TO "anon";
+GRANT SELECT ON TABLE "public"."degrees" TO "anon";
 GRANT ALL ON TABLE "public"."degrees" TO "authenticated";
 GRANT ALL ON TABLE "public"."degrees" TO "service_role";
 
@@ -65949,7 +65949,7 @@ GRANT ALL ON TABLE "public"."degrees" TO "service_role";
 -- Name: TABLE "departments"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."departments" TO "anon";
+GRANT SELECT ON TABLE "public"."departments" TO "anon";
 GRANT ALL ON TABLE "public"."departments" TO "authenticated";
 GRANT ALL ON TABLE "public"."departments" TO "service_role";
 
@@ -65958,7 +65958,7 @@ GRANT ALL ON TABLE "public"."departments" TO "service_role";
 -- Name: TABLE "directory_profiles_base"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."directory_profiles_base" TO "anon";
+GRANT SELECT ON TABLE "public"."directory_profiles_base" TO "anon";
 GRANT ALL ON TABLE "public"."directory_profiles_base" TO "authenticated";
 GRANT ALL ON TABLE "public"."directory_profiles_base" TO "service_role";
 
@@ -65967,7 +65967,7 @@ GRANT ALL ON TABLE "public"."directory_profiles_base" TO "service_role";
 -- Name: TABLE "directory_profiles_public"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."directory_profiles_public" TO "anon";
+GRANT SELECT ON TABLE "public"."directory_profiles_public" TO "anon";
 GRANT ALL ON TABLE "public"."directory_profiles_public" TO "authenticated";
 GRANT ALL ON TABLE "public"."directory_profiles_public" TO "service_role";
 
@@ -66289,7 +66289,7 @@ GRANT ALL ON FUNCTION "public"."get_email_template"("p_template_key" "text") TO 
 -- Name: TABLE "email_templates"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_templates" TO "anon";
+GRANT SELECT ON TABLE "public"."email_templates" TO "anon";
 GRANT ALL ON TABLE "public"."email_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_templates" TO "service_role";
 
@@ -66361,7 +66361,7 @@ GRANT ALL ON FUNCTION "public"."get_event_feedback_summary"("p_event_id" "uuid")
 -- Name: TABLE "event_payment_settings"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_payment_settings" TO "anon";
+GRANT SELECT ON TABLE "public"."event_payment_settings" TO "anon";
 GRANT ALL ON TABLE "public"."event_payment_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_payment_settings" TO "service_role";
 
@@ -66595,7 +66595,7 @@ GRANT ALL ON FUNCTION "public"."get_mentor_contact"("mentor_uuid" "uuid") TO "se
 -- Name: TABLE "mentors"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentors" TO "anon";
+GRANT SELECT ON TABLE "public"."mentors" TO "anon";
 GRANT ALL ON TABLE "public"."mentors" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentors" TO "service_role";
 
@@ -66604,7 +66604,7 @@ GRANT ALL ON TABLE "public"."mentors" TO "service_role";
 -- Name: TABLE "mentorship_relationships"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_relationships" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_relationships" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_relationships" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_relationships" TO "service_role";
 
@@ -66613,7 +66613,7 @@ GRANT ALL ON TABLE "public"."mentorship_relationships" TO "service_role";
 -- Name: TABLE "v_mentors_public"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_mentors_public" TO "anon";
+GRANT SELECT ON TABLE "public"."v_mentors_public" TO "anon";
 GRANT ALL ON TABLE "public"."v_mentors_public" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_mentors_public" TO "service_role";
 
@@ -66882,7 +66882,7 @@ GRANT ALL ON FUNCTION "public"."is_bell_worthy"("p_role" "text", "p_type" "text"
 -- Name: TABLE "notification_preferences"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_preferences" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_preferences" TO "anon";
 GRANT ALL ON TABLE "public"."notification_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_preferences" TO "service_role";
 
@@ -66891,7 +66891,7 @@ GRANT ALL ON TABLE "public"."notification_preferences" TO "service_role";
 -- Name: TABLE "notifications"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notifications" TO "anon";
+GRANT SELECT ON TABLE "public"."notifications" TO "anon";
 GRANT ALL ON TABLE "public"."notifications" TO "authenticated";
 GRANT ALL ON TABLE "public"."notifications" TO "service_role";
 
@@ -66900,7 +66900,7 @@ GRANT ALL ON TABLE "public"."notifications" TO "service_role";
 -- Name: TABLE "bell_notifications"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."bell_notifications" TO "anon";
+GRANT SELECT ON TABLE "public"."bell_notifications" TO "anon";
 GRANT ALL ON TABLE "public"."bell_notifications" TO "authenticated";
 GRANT ALL ON TABLE "public"."bell_notifications" TO "service_role";
 
@@ -69457,7 +69457,7 @@ GRANT ALL ON FUNCTION "public"."request_account_deletion"("p_reason" "text") TO 
 -- Name: TABLE "connections"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."connections" TO "anon";
+GRANT SELECT ON TABLE "public"."connections" TO "anon";
 GRANT ALL ON TABLE "public"."connections" TO "authenticated";
 GRANT ALL ON TABLE "public"."connections" TO "service_role";
 
@@ -69565,7 +69565,7 @@ GRANT ALL ON FUNCTION "public"."respond_to_placement_offer"("p_offer_id" "uuid",
 -- Name: TABLE "group_campaigns"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_campaigns" TO "anon";
+GRANT SELECT ON TABLE "public"."group_campaigns" TO "anon";
 GRANT ALL ON TABLE "public"."group_campaigns" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_campaigns" TO "service_role";
 
@@ -69727,7 +69727,7 @@ GRANT ALL ON FUNCTION "public"."schedule_mentorship_video_session"("p_mentorship
 -- Name: TABLE "events"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."events" TO "anon";
+GRANT SELECT ON TABLE "public"."events" TO "anon";
 GRANT ALL ON TABLE "public"."events" TO "authenticated";
 GRANT ALL ON TABLE "public"."events" TO "service_role";
 
@@ -69835,7 +69835,7 @@ GRANT ALL ON FUNCTION "public"."send_dm_message"("p_thread_id" "uuid", "p_conten
 -- Name: TABLE "dm_messages"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."dm_messages" TO "anon";
+GRANT SELECT ON TABLE "public"."dm_messages" TO "anon";
 GRANT ALL ON TABLE "public"."dm_messages" TO "authenticated";
 GRANT ALL ON TABLE "public"."dm_messages" TO "service_role";
 
@@ -70771,7 +70771,7 @@ GRANT ALL ON FUNCTION "public"."update_group_avatar"("p_group_id" "uuid", "p_url
 -- Name: TABLE "job_alerts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_alerts" TO "anon";
+GRANT SELECT ON TABLE "public"."job_alerts" TO "anon";
 GRANT ALL ON TABLE "public"."job_alerts" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_alerts" TO "service_role";
 
@@ -71139,7 +71139,7 @@ GRANT ALL ON FUNCTION "public"."withdraw_placement_offer"("p_offer_id" "uuid") T
 -- Name: TABLE "account_deletion_requests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."account_deletion_requests" TO "anon";
+GRANT SELECT ON TABLE "public"."account_deletion_requests" TO "anon";
 GRANT ALL ON TABLE "public"."account_deletion_requests" TO "authenticated";
 GRANT ALL ON TABLE "public"."account_deletion_requests" TO "service_role";
 
@@ -71148,7 +71148,7 @@ GRANT ALL ON TABLE "public"."account_deletion_requests" TO "service_role";
 -- Name: TABLE "achievements"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."achievements" TO "anon";
+GRANT SELECT ON TABLE "public"."achievements" TO "anon";
 GRANT ALL ON TABLE "public"."achievements" TO "authenticated";
 GRANT ALL ON TABLE "public"."achievements" TO "service_role";
 
@@ -71165,7 +71165,7 @@ GRANT ALL ON TABLE "public"."activity_events" TO "service_role";
 -- Name: TABLE "activity_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."activity_log" TO "anon";
+GRANT SELECT ON TABLE "public"."activity_log" TO "anon";
 GRANT ALL ON TABLE "public"."activity_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."activity_log" TO "service_role";
 
@@ -71174,7 +71174,7 @@ GRANT ALL ON TABLE "public"."activity_log" TO "service_role";
 -- Name: TABLE "activity_logs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."activity_logs" TO "anon";
+GRANT SELECT ON TABLE "public"."activity_logs" TO "anon";
 GRANT ALL ON TABLE "public"."activity_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."activity_logs" TO "service_role";
 
@@ -71183,7 +71183,7 @@ GRANT ALL ON TABLE "public"."activity_logs" TO "service_role";
 -- Name: TABLE "admin_actions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_actions" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_actions" TO "anon";
 GRANT ALL ON TABLE "public"."admin_actions" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_actions" TO "service_role";
 
@@ -71192,7 +71192,7 @@ GRANT ALL ON TABLE "public"."admin_actions" TO "service_role";
 -- Name: TABLE "admin_analytics_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_analytics_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_analytics_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."admin_analytics_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_analytics_audit_log" TO "service_role";
 
@@ -71201,7 +71201,7 @@ GRANT ALL ON TABLE "public"."admin_analytics_audit_log" TO "service_role";
 -- Name: TABLE "admin_bell_notifications"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_bell_notifications" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_bell_notifications" TO "anon";
 GRANT ALL ON TABLE "public"."admin_bell_notifications" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_bell_notifications" TO "service_role";
 
@@ -71210,7 +71210,7 @@ GRANT ALL ON TABLE "public"."admin_bell_notifications" TO "service_role";
 -- Name: TABLE "admin_deletion_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_deletion_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_deletion_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."admin_deletion_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_deletion_audit_log" TO "service_role";
 
@@ -71219,7 +71219,7 @@ GRANT ALL ON TABLE "public"."admin_deletion_audit_log" TO "service_role";
 -- Name: TABLE "admin_impersonation_sessions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_impersonation_sessions" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_impersonation_sessions" TO "anon";
 GRANT ALL ON TABLE "public"."admin_impersonation_sessions" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_impersonation_sessions" TO "service_role";
 
@@ -71228,7 +71228,7 @@ GRANT ALL ON TABLE "public"."admin_impersonation_sessions" TO "service_role";
 -- Name: TABLE "admin_invalid_degree_programs_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_invalid_degree_programs_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_invalid_degree_programs_audit" TO "anon";
 GRANT ALL ON TABLE "public"."admin_invalid_degree_programs_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_invalid_degree_programs_audit" TO "service_role";
 
@@ -71237,7 +71237,7 @@ GRANT ALL ON TABLE "public"."admin_invalid_degree_programs_audit" TO "service_ro
 -- Name: TABLE "admin_narratives"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_narratives" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_narratives" TO "anon";
 GRANT ALL ON TABLE "public"."admin_narratives" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_narratives" TO "service_role";
 
@@ -71246,7 +71246,7 @@ GRANT ALL ON TABLE "public"."admin_narratives" TO "service_role";
 -- Name: TABLE "admin_notifications"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_notifications" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_notifications" TO "anon";
 GRANT ALL ON TABLE "public"."admin_notifications" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_notifications" TO "service_role";
 
@@ -71255,7 +71255,7 @@ GRANT ALL ON TABLE "public"."admin_notifications" TO "service_role";
 -- Name: TABLE "admin_profiles_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_profiles_view" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_profiles_view" TO "anon";
 GRANT ALL ON TABLE "public"."admin_profiles_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_profiles_view" TO "service_role";
 
@@ -71264,7 +71264,7 @@ GRANT ALL ON TABLE "public"."admin_profiles_view" TO "service_role";
 -- Name: TABLE "admin_user_logins"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."admin_user_logins" TO "anon";
+GRANT SELECT ON TABLE "public"."admin_user_logins" TO "anon";
 GRANT ALL ON TABLE "public"."admin_user_logins" TO "authenticated";
 GRANT ALL ON TABLE "public"."admin_user_logins" TO "service_role";
 
@@ -71273,7 +71273,7 @@ GRANT ALL ON TABLE "public"."admin_user_logins" TO "service_role";
 -- Name: TABLE "ai_usage_logs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."ai_usage_logs" TO "anon";
+GRANT SELECT ON TABLE "public"."ai_usage_logs" TO "anon";
 GRANT ALL ON TABLE "public"."ai_usage_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_usage_logs" TO "service_role";
 
@@ -71282,7 +71282,7 @@ GRANT ALL ON TABLE "public"."ai_usage_logs" TO "service_role";
 -- Name: TABLE "alert_transition_suggestions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alert_transition_suggestions" TO "anon";
+GRANT SELECT ON TABLE "public"."alert_transition_suggestions" TO "anon";
 GRANT ALL ON TABLE "public"."alert_transition_suggestions" TO "authenticated";
 GRANT ALL ON TABLE "public"."alert_transition_suggestions" TO "service_role";
 
@@ -71291,7 +71291,7 @@ GRANT ALL ON TABLE "public"."alert_transition_suggestions" TO "service_role";
 -- Name: TABLE "alumni_directory_public"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alumni_directory_public" TO "anon";
+GRANT SELECT ON TABLE "public"."alumni_directory_public" TO "anon";
 GRANT ALL ON TABLE "public"."alumni_directory_public" TO "authenticated";
 GRANT ALL ON TABLE "public"."alumni_directory_public" TO "service_role";
 
@@ -71300,7 +71300,7 @@ GRANT ALL ON TABLE "public"."alumni_directory_public" TO "service_role";
 -- Name: TABLE "alumni_giving_audit_events"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alumni_giving_audit_events" TO "anon";
+GRANT SELECT ON TABLE "public"."alumni_giving_audit_events" TO "anon";
 GRANT ALL ON TABLE "public"."alumni_giving_audit_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."alumni_giving_audit_events" TO "service_role";
 
@@ -71309,7 +71309,7 @@ GRANT ALL ON TABLE "public"."alumni_giving_audit_events" TO "service_role";
 -- Name: TABLE "alumni_giving_item_links"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."alumni_giving_item_links" TO "anon";
+GRANT SELECT ON TABLE "public"."alumni_giving_item_links" TO "anon";
 GRANT ALL ON TABLE "public"."alumni_giving_item_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."alumni_giving_item_links" TO "service_role";
 
@@ -71326,7 +71326,7 @@ GRANT ALL ON TABLE "public"."alumni_referrals" TO "service_role";
 -- Name: TABLE "api_versions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."api_versions" TO "anon";
+GRANT SELECT ON TABLE "public"."api_versions" TO "anon";
 GRANT ALL ON TABLE "public"."api_versions" TO "authenticated";
 GRANT ALL ON TABLE "public"."api_versions" TO "service_role";
 
@@ -71344,7 +71344,7 @@ GRANT ALL ON SEQUENCE "public"."api_versions_id_seq" TO "service_role";
 -- Name: TABLE "application_insights"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."application_insights" TO "anon";
+GRANT SELECT ON TABLE "public"."application_insights" TO "anon";
 GRANT ALL ON TABLE "public"."application_insights" TO "authenticated";
 GRANT ALL ON TABLE "public"."application_insights" TO "service_role";
 
@@ -71353,7 +71353,7 @@ GRANT ALL ON TABLE "public"."application_insights" TO "service_role";
 -- Name: TABLE "auth_config"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."auth_config" TO "anon";
+GRANT SELECT ON TABLE "public"."auth_config" TO "anon";
 GRANT ALL ON TABLE "public"."auth_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."auth_config" TO "service_role";
 
@@ -71362,7 +71362,7 @@ GRANT ALL ON TABLE "public"."auth_config" TO "service_role";
 -- Name: TABLE "auth_deletion_queue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."auth_deletion_queue" TO "anon";
+GRANT SELECT ON TABLE "public"."auth_deletion_queue" TO "anon";
 GRANT ALL ON TABLE "public"."auth_deletion_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."auth_deletion_queue" TO "service_role";
 
@@ -71371,7 +71371,7 @@ GRANT ALL ON TABLE "public"."auth_deletion_queue" TO "service_role";
 -- Name: TABLE "avatar_oauth_backup"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."avatar_oauth_backup" TO "anon";
+GRANT SELECT ON TABLE "public"."avatar_oauth_backup" TO "anon";
 GRANT ALL ON TABLE "public"."avatar_oauth_backup" TO "authenticated";
 GRANT ALL ON TABLE "public"."avatar_oauth_backup" TO "service_role";
 
@@ -71380,7 +71380,7 @@ GRANT ALL ON TABLE "public"."avatar_oauth_backup" TO "service_role";
 -- Name: TABLE "avatar_upload_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."avatar_upload_log" TO "anon";
+GRANT SELECT ON TABLE "public"."avatar_upload_log" TO "anon";
 GRANT ALL ON TABLE "public"."avatar_upload_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."avatar_upload_log" TO "service_role";
 
@@ -71389,7 +71389,7 @@ GRANT ALL ON TABLE "public"."avatar_upload_log" TO "service_role";
 -- Name: TABLE "event_attendees"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_attendees" TO "anon";
+GRANT SELECT ON TABLE "public"."event_attendees" TO "anon";
 GRANT ALL ON TABLE "public"."event_attendees" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_attendees" TO "service_role";
 
@@ -71398,7 +71398,7 @@ GRANT ALL ON TABLE "public"."event_attendees" TO "service_role";
 -- Name: TABLE "event_attendance_counts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_attendance_counts" TO "anon";
+GRANT SELECT ON TABLE "public"."event_attendance_counts" TO "anon";
 GRANT ALL ON TABLE "public"."event_attendance_counts" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_attendance_counts" TO "service_role";
 
@@ -71407,7 +71407,7 @@ GRANT ALL ON TABLE "public"."event_attendance_counts" TO "service_role";
 -- Name: TABLE "basic_event_metrics"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."basic_event_metrics" TO "anon";
+GRANT SELECT ON TABLE "public"."basic_event_metrics" TO "anon";
 GRANT ALL ON TABLE "public"."basic_event_metrics" TO "authenticated";
 GRANT ALL ON TABLE "public"."basic_event_metrics" TO "service_role";
 
@@ -71416,7 +71416,7 @@ GRANT ALL ON TABLE "public"."basic_event_metrics" TO "service_role";
 -- Name: TABLE "blocked_user_actions_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."blocked_user_actions_log" TO "anon";
+GRANT SELECT ON TABLE "public"."blocked_user_actions_log" TO "anon";
 GRANT ALL ON TABLE "public"."blocked_user_actions_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."blocked_user_actions_log" TO "service_role";
 
@@ -71425,7 +71425,7 @@ GRANT ALL ON TABLE "public"."blocked_user_actions_log" TO "service_role";
 -- Name: TABLE "calendar_consent_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."calendar_consent_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."calendar_consent_audit" TO "anon";
 GRANT ALL ON TABLE "public"."calendar_consent_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."calendar_consent_audit" TO "service_role";
 
@@ -71434,7 +71434,7 @@ GRANT ALL ON TABLE "public"."calendar_consent_audit" TO "service_role";
 -- Name: TABLE "clarification_requests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."clarification_requests" TO "anon";
+GRANT SELECT ON TABLE "public"."clarification_requests" TO "anon";
 GRANT ALL ON TABLE "public"."clarification_requests" TO "authenticated";
 GRANT ALL ON TABLE "public"."clarification_requests" TO "service_role";
 
@@ -71443,7 +71443,7 @@ GRANT ALL ON TABLE "public"."clarification_requests" TO "service_role";
 -- Name: TABLE "companies"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."companies" TO "anon";
+GRANT SELECT ON TABLE "public"."companies" TO "anon";
 GRANT ALL ON TABLE "public"."companies" TO "authenticated";
 GRANT ALL ON TABLE "public"."companies" TO "service_role";
 
@@ -71452,7 +71452,7 @@ GRANT ALL ON TABLE "public"."companies" TO "service_role";
 -- Name: TABLE "company_team_members"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."company_team_members" TO "anon";
+GRANT SELECT ON TABLE "public"."company_team_members" TO "anon";
 GRANT ALL ON TABLE "public"."company_team_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."company_team_members" TO "service_role";
 
@@ -71461,7 +71461,7 @@ GRANT ALL ON TABLE "public"."company_team_members" TO "service_role";
 -- Name: TABLE "content_approvals"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."content_approvals" TO "anon";
+GRANT SELECT ON TABLE "public"."content_approvals" TO "anon";
 GRANT ALL ON TABLE "public"."content_approvals" TO "authenticated";
 GRANT ALL ON TABLE "public"."content_approvals" TO "service_role";
 
@@ -71479,7 +71479,7 @@ GRANT ALL ON SEQUENCE "public"."content_approvals_id_seq" TO "service_role";
 -- Name: TABLE "content_moderation"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."content_moderation" TO "anon";
+GRANT SELECT ON TABLE "public"."content_moderation" TO "anon";
 GRANT ALL ON TABLE "public"."content_moderation" TO "authenticated";
 GRANT ALL ON TABLE "public"."content_moderation" TO "service_role";
 
@@ -71488,7 +71488,7 @@ GRANT ALL ON TABLE "public"."content_moderation" TO "service_role";
 -- Name: TABLE "conversation_members"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."conversation_members" TO "anon";
+GRANT SELECT ON TABLE "public"."conversation_members" TO "anon";
 GRANT ALL ON TABLE "public"."conversation_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversation_members" TO "service_role";
 
@@ -71497,7 +71497,7 @@ GRANT ALL ON TABLE "public"."conversation_members" TO "service_role";
 -- Name: TABLE "conversation_participants"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."conversation_participants" TO "anon";
+GRANT SELECT ON TABLE "public"."conversation_participants" TO "anon";
 GRANT ALL ON TABLE "public"."conversation_participants" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversation_participants" TO "service_role";
 
@@ -71506,7 +71506,7 @@ GRANT ALL ON TABLE "public"."conversation_participants" TO "service_role";
 -- Name: TABLE "conversations"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."conversations" TO "anon";
+GRANT SELECT ON TABLE "public"."conversations" TO "anon";
 GRANT ALL ON TABLE "public"."conversations" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversations" TO "service_role";
 
@@ -71515,7 +71515,7 @@ GRANT ALL ON TABLE "public"."conversations" TO "service_role";
 -- Name: TABLE "cron_execution_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."cron_execution_log" TO "anon";
+GRANT SELECT ON TABLE "public"."cron_execution_log" TO "anon";
 GRANT ALL ON TABLE "public"."cron_execution_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."cron_execution_log" TO "service_role";
 
@@ -71524,7 +71524,7 @@ GRANT ALL ON TABLE "public"."cron_execution_log" TO "service_role";
 -- Name: TABLE "csv_import_history"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."csv_import_history" TO "anon";
+GRANT SELECT ON TABLE "public"."csv_import_history" TO "anon";
 GRANT ALL ON TABLE "public"."csv_import_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."csv_import_history" TO "service_role";
 
@@ -71533,7 +71533,7 @@ GRANT ALL ON TABLE "public"."csv_import_history" TO "service_role";
 -- Name: TABLE "dashboard_preferences"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."dashboard_preferences" TO "anon";
+GRANT SELECT ON TABLE "public"."dashboard_preferences" TO "anon";
 GRANT ALL ON TABLE "public"."dashboard_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."dashboard_preferences" TO "service_role";
 
@@ -71542,7 +71542,7 @@ GRANT ALL ON TABLE "public"."dashboard_preferences" TO "service_role";
 -- Name: TABLE "dashboard_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."dashboard_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."dashboard_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."dashboard_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."dashboard_rate_limits" TO "service_role";
 
@@ -71551,7 +71551,7 @@ GRANT ALL ON TABLE "public"."dashboard_rate_limits" TO "service_role";
 -- Name: TABLE "data_validation_runs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."data_validation_runs" TO "anon";
+GRANT SELECT ON TABLE "public"."data_validation_runs" TO "anon";
 GRANT ALL ON TABLE "public"."data_validation_runs" TO "authenticated";
 GRANT ALL ON TABLE "public"."data_validation_runs" TO "service_role";
 
@@ -71560,7 +71560,7 @@ GRANT ALL ON TABLE "public"."data_validation_runs" TO "service_role";
 -- Name: TABLE "degree_programs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."degree_programs" TO "anon";
+GRANT SELECT ON TABLE "public"."degree_programs" TO "anon";
 GRANT ALL ON TABLE "public"."degree_programs" TO "authenticated";
 GRANT ALL ON TABLE "public"."degree_programs" TO "service_role";
 
@@ -71569,7 +71569,7 @@ GRANT ALL ON TABLE "public"."degree_programs" TO "service_role";
 -- Name: TABLE "deletion_queue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."deletion_queue" TO "anon";
+GRANT SELECT ON TABLE "public"."deletion_queue" TO "anon";
 GRANT ALL ON TABLE "public"."deletion_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."deletion_queue" TO "service_role";
 
@@ -71578,7 +71578,7 @@ GRANT ALL ON TABLE "public"."deletion_queue" TO "service_role";
 -- Name: TABLE "event_feedback"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_feedback" TO "anon";
+GRANT SELECT ON TABLE "public"."event_feedback" TO "anon";
 GRANT ALL ON TABLE "public"."event_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_feedback" TO "service_role";
 
@@ -71587,7 +71587,7 @@ GRANT ALL ON TABLE "public"."event_feedback" TO "service_role";
 -- Name: TABLE "detailed_event_feedback"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."detailed_event_feedback" TO "anon";
+GRANT SELECT ON TABLE "public"."detailed_event_feedback" TO "anon";
 GRANT ALL ON TABLE "public"."detailed_event_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."detailed_event_feedback" TO "service_role";
 
@@ -71596,7 +71596,7 @@ GRANT ALL ON TABLE "public"."detailed_event_feedback" TO "service_role";
 -- Name: TABLE "directory_audit_logs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."directory_audit_logs" TO "anon";
+GRANT SELECT ON TABLE "public"."directory_audit_logs" TO "anon";
 GRANT ALL ON TABLE "public"."directory_audit_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."directory_audit_logs" TO "service_role";
 
@@ -71605,7 +71605,7 @@ GRANT ALL ON TABLE "public"."directory_audit_logs" TO "service_role";
 -- Name: TABLE "directory_profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."directory_profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."directory_profiles" TO "anon";
 GRANT ALL ON TABLE "public"."directory_profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."directory_profiles" TO "service_role";
 
@@ -71614,7 +71614,7 @@ GRANT ALL ON TABLE "public"."directory_profiles" TO "service_role";
 -- Name: TABLE "directory_profiles_extended"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."directory_profiles_extended" TO "anon";
+GRANT SELECT ON TABLE "public"."directory_profiles_extended" TO "anon";
 GRANT ALL ON TABLE "public"."directory_profiles_extended" TO "authenticated";
 GRANT ALL ON TABLE "public"."directory_profiles_extended" TO "service_role";
 
@@ -71623,7 +71623,7 @@ GRANT ALL ON TABLE "public"."directory_profiles_extended" TO "service_role";
 -- Name: TABLE "dm_participants"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."dm_participants" TO "anon";
+GRANT SELECT ON TABLE "public"."dm_participants" TO "anon";
 GRANT ALL ON TABLE "public"."dm_participants" TO "authenticated";
 GRANT ALL ON TABLE "public"."dm_participants" TO "service_role";
 
@@ -71632,7 +71632,7 @@ GRANT ALL ON TABLE "public"."dm_participants" TO "service_role";
 -- Name: TABLE "dm_threads"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."dm_threads" TO "anon";
+GRANT SELECT ON TABLE "public"."dm_threads" TO "anon";
 GRANT ALL ON TABLE "public"."dm_threads" TO "authenticated";
 GRANT ALL ON TABLE "public"."dm_threads" TO "service_role";
 
@@ -71641,7 +71641,7 @@ GRANT ALL ON TABLE "public"."dm_threads" TO "service_role";
 -- Name: TABLE "education_history"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."education_history" TO "anon";
+GRANT SELECT ON TABLE "public"."education_history" TO "anon";
 GRANT ALL ON TABLE "public"."education_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."education_history" TO "service_role";
 
@@ -71650,7 +71650,7 @@ GRANT ALL ON TABLE "public"."education_history" TO "service_role";
 -- Name: TABLE "email_action_tokens"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_action_tokens" TO "anon";
+GRANT SELECT ON TABLE "public"."email_action_tokens" TO "anon";
 GRANT ALL ON TABLE "public"."email_action_tokens" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_action_tokens" TO "service_role";
 
@@ -71659,7 +71659,7 @@ GRANT ALL ON TABLE "public"."email_action_tokens" TO "service_role";
 -- Name: TABLE "email_consent_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_consent_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."email_consent_audit" TO "anon";
 GRANT ALL ON TABLE "public"."email_consent_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_consent_audit" TO "service_role";
 
@@ -71668,7 +71668,7 @@ GRANT ALL ON TABLE "public"."email_consent_audit" TO "service_role";
 -- Name: TABLE "email_logs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_logs" TO "anon";
+GRANT SELECT ON TABLE "public"."email_logs" TO "anon";
 GRANT ALL ON TABLE "public"."email_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_logs" TO "service_role";
 
@@ -71677,7 +71677,7 @@ GRANT ALL ON TABLE "public"."email_logs" TO "service_role";
 -- Name: TABLE "email_preferences"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_preferences" TO "anon";
+GRANT SELECT ON TABLE "public"."email_preferences" TO "anon";
 GRANT ALL ON TABLE "public"."email_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_preferences" TO "service_role";
 
@@ -71686,7 +71686,7 @@ GRANT ALL ON TABLE "public"."email_preferences" TO "service_role";
 -- Name: TABLE "email_queue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_queue" TO "anon";
+GRANT SELECT ON TABLE "public"."email_queue" TO "anon";
 GRANT ALL ON TABLE "public"."email_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_queue" TO "service_role";
 
@@ -71695,7 +71695,7 @@ GRANT ALL ON TABLE "public"."email_queue" TO "service_role";
 -- Name: TABLE "email_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."email_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."email_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_rate_limits" TO "service_role";
 
@@ -71704,7 +71704,7 @@ GRANT ALL ON TABLE "public"."email_rate_limits" TO "service_role";
 -- Name: TABLE "email_suppression"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_suppression" TO "anon";
+GRANT SELECT ON TABLE "public"."email_suppression" TO "anon";
 GRANT ALL ON TABLE "public"."email_suppression" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_suppression" TO "service_role";
 
@@ -71713,7 +71713,7 @@ GRANT ALL ON TABLE "public"."email_suppression" TO "service_role";
 -- Name: TABLE "email_template_versions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_template_versions" TO "anon";
+GRANT SELECT ON TABLE "public"."email_template_versions" TO "anon";
 GRANT ALL ON TABLE "public"."email_template_versions" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_template_versions" TO "service_role";
 
@@ -71722,7 +71722,7 @@ GRANT ALL ON TABLE "public"."email_template_versions" TO "service_role";
 -- Name: TABLE "email_webhook_events"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."email_webhook_events" TO "anon";
+GRANT SELECT ON TABLE "public"."email_webhook_events" TO "anon";
 GRANT ALL ON TABLE "public"."email_webhook_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."email_webhook_events" TO "service_role";
 
@@ -71731,7 +71731,7 @@ GRANT ALL ON TABLE "public"."email_webhook_events" TO "service_role";
 -- Name: TABLE "environment_marker"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."environment_marker" TO "anon";
+GRANT SELECT ON TABLE "public"."environment_marker" TO "anon";
 GRANT ALL ON TABLE "public"."environment_marker" TO "authenticated";
 GRANT ALL ON TABLE "public"."environment_marker" TO "service_role";
 
@@ -71740,7 +71740,7 @@ GRANT ALL ON TABLE "public"."environment_marker" TO "service_role";
 -- Name: TABLE "event_attendees_with_profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_attendees_with_profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."event_attendees_with_profiles" TO "anon";
 GRANT ALL ON TABLE "public"."event_attendees_with_profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_attendees_with_profiles" TO "service_role";
 
@@ -71749,7 +71749,7 @@ GRANT ALL ON TABLE "public"."event_attendees_with_profiles" TO "service_role";
 -- Name: TABLE "event_groups"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_groups" TO "anon";
+GRANT SELECT ON TABLE "public"."event_groups" TO "anon";
 GRANT ALL ON TABLE "public"."event_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_groups" TO "service_role";
 
@@ -71758,7 +71758,7 @@ GRANT ALL ON TABLE "public"."event_groups" TO "service_role";
 -- Name: TABLE "event_rsvps"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_rsvps" TO "anon";
+GRANT SELECT ON TABLE "public"."event_rsvps" TO "anon";
 GRANT ALL ON TABLE "public"."event_rsvps" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_rsvps" TO "service_role";
 
@@ -71767,7 +71767,7 @@ GRANT ALL ON TABLE "public"."event_rsvps" TO "service_role";
 -- Name: TABLE "event_stats"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."event_stats" TO "anon";
+GRANT SELECT ON TABLE "public"."event_stats" TO "anon";
 GRANT ALL ON TABLE "public"."event_stats" TO "authenticated";
 GRANT ALL ON TABLE "public"."event_stats" TO "service_role";
 
@@ -71776,7 +71776,7 @@ GRANT ALL ON TABLE "public"."event_stats" TO "service_role";
 -- Name: TABLE "events_count_by_status"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."events_count_by_status" TO "anon";
+GRANT SELECT ON TABLE "public"."events_count_by_status" TO "anon";
 GRANT ALL ON TABLE "public"."events_count_by_status" TO "authenticated";
 GRANT ALL ON TABLE "public"."events_count_by_status" TO "service_role";
 
@@ -71785,7 +71785,7 @@ GRANT ALL ON TABLE "public"."events_count_by_status" TO "service_role";
 -- Name: TABLE "events_moderation_queue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."events_moderation_queue" TO "anon";
+GRANT SELECT ON TABLE "public"."events_moderation_queue" TO "anon";
 GRANT ALL ON TABLE "public"."events_moderation_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."events_moderation_queue" TO "service_role";
 
@@ -71794,7 +71794,7 @@ GRANT ALL ON TABLE "public"."events_moderation_queue" TO "service_role";
 -- Name: TABLE "feature_flags"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."feature_flags" TO "anon";
+GRANT SELECT ON TABLE "public"."feature_flags" TO "anon";
 GRANT ALL ON TABLE "public"."feature_flags" TO "authenticated";
 GRANT ALL ON TABLE "public"."feature_flags" TO "service_role";
 
@@ -71803,7 +71803,7 @@ GRANT ALL ON TABLE "public"."feature_flags" TO "service_role";
 -- Name: TABLE "group_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."group_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."group_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_audit_log" TO "service_role";
 
@@ -71812,7 +71812,7 @@ GRANT ALL ON TABLE "public"."group_audit_log" TO "service_role";
 -- Name: TABLE "group_comments"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_comments" TO "anon";
+GRANT SELECT ON TABLE "public"."group_comments" TO "anon";
 GRANT ALL ON TABLE "public"."group_comments" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_comments" TO "service_role";
 
@@ -71821,7 +71821,7 @@ GRANT ALL ON TABLE "public"."group_comments" TO "service_role";
 -- Name: TABLE "group_document_pins"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_document_pins" TO "anon";
+GRANT SELECT ON TABLE "public"."group_document_pins" TO "anon";
 GRANT ALL ON TABLE "public"."group_document_pins" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_document_pins" TO "service_role";
 
@@ -71830,7 +71830,7 @@ GRANT ALL ON TABLE "public"."group_document_pins" TO "service_role";
 -- Name: TABLE "group_documents"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_documents" TO "anon";
+GRANT SELECT ON TABLE "public"."group_documents" TO "anon";
 GRANT ALL ON TABLE "public"."group_documents" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_documents" TO "service_role";
 
@@ -71839,7 +71839,7 @@ GRANT ALL ON TABLE "public"."group_documents" TO "service_role";
 -- Name: TABLE "group_invitations"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_invitations" TO "anon";
+GRANT SELECT ON TABLE "public"."group_invitations" TO "anon";
 GRANT ALL ON TABLE "public"."group_invitations" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_invitations" TO "service_role";
 
@@ -71848,7 +71848,7 @@ GRANT ALL ON TABLE "public"."group_invitations" TO "service_role";
 -- Name: TABLE "group_members"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_members" TO "anon";
+GRANT SELECT ON TABLE "public"."group_members" TO "anon";
 GRANT ALL ON TABLE "public"."group_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_members" TO "service_role";
 
@@ -71857,7 +71857,7 @@ GRANT ALL ON TABLE "public"."group_members" TO "service_role";
 -- Name: TABLE "group_membership_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_membership_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."group_membership_audit" TO "anon";
 GRANT ALL ON TABLE "public"."group_membership_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_membership_audit" TO "service_role";
 
@@ -71866,7 +71866,7 @@ GRANT ALL ON TABLE "public"."group_membership_audit" TO "service_role";
 -- Name: TABLE "group_memberships"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_memberships" TO "anon";
+GRANT SELECT ON TABLE "public"."group_memberships" TO "anon";
 GRANT ALL ON TABLE "public"."group_memberships" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_memberships" TO "service_role";
 
@@ -71875,7 +71875,7 @@ GRANT ALL ON TABLE "public"."group_memberships" TO "service_role";
 -- Name: TABLE "groups"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."groups" TO "anon";
+GRANT SELECT ON TABLE "public"."groups" TO "anon";
 GRANT ALL ON TABLE "public"."groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."groups" TO "service_role";
 
@@ -71884,7 +71884,7 @@ GRANT ALL ON TABLE "public"."groups" TO "service_role";
 -- Name: TABLE "group_moderation_state"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_moderation_state" TO "anon";
+GRANT SELECT ON TABLE "public"."group_moderation_state" TO "anon";
 GRANT ALL ON TABLE "public"."group_moderation_state" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_moderation_state" TO "service_role";
 
@@ -71893,7 +71893,7 @@ GRANT ALL ON TABLE "public"."group_moderation_state" TO "service_role";
 -- Name: TABLE "group_poll_options"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_poll_options" TO "anon";
+GRANT SELECT ON TABLE "public"."group_poll_options" TO "anon";
 GRANT ALL ON TABLE "public"."group_poll_options" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_poll_options" TO "service_role";
 
@@ -71902,7 +71902,7 @@ GRANT ALL ON TABLE "public"."group_poll_options" TO "service_role";
 -- Name: TABLE "group_poll_votes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_poll_votes" TO "anon";
+GRANT SELECT ON TABLE "public"."group_poll_votes" TO "anon";
 GRANT ALL ON TABLE "public"."group_poll_votes" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_poll_votes" TO "service_role";
 
@@ -71911,7 +71911,7 @@ GRANT ALL ON TABLE "public"."group_poll_votes" TO "service_role";
 -- Name: TABLE "group_polls"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_polls" TO "anon";
+GRANT SELECT ON TABLE "public"."group_polls" TO "anon";
 GRANT ALL ON TABLE "public"."group_polls" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_polls" TO "service_role";
 
@@ -71920,7 +71920,7 @@ GRANT ALL ON TABLE "public"."group_polls" TO "service_role";
 -- Name: TABLE "group_post_reactions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_post_reactions" TO "anon";
+GRANT SELECT ON TABLE "public"."group_post_reactions" TO "anon";
 GRANT ALL ON TABLE "public"."group_post_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_post_reactions" TO "service_role";
 
@@ -71929,7 +71929,7 @@ GRANT ALL ON TABLE "public"."group_post_reactions" TO "service_role";
 -- Name: TABLE "group_post_reports"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_post_reports" TO "anon";
+GRANT SELECT ON TABLE "public"."group_post_reports" TO "anon";
 GRANT ALL ON TABLE "public"."group_post_reports" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_post_reports" TO "service_role";
 
@@ -71938,7 +71938,7 @@ GRANT ALL ON TABLE "public"."group_post_reports" TO "service_role";
 -- Name: TABLE "group_posts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_posts" TO "anon";
+GRANT SELECT ON TABLE "public"."group_posts" TO "anon";
 GRANT ALL ON TABLE "public"."group_posts" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_posts" TO "service_role";
 
@@ -71947,7 +71947,7 @@ GRANT ALL ON TABLE "public"."group_posts" TO "service_role";
 -- Name: TABLE "group_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."group_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."group_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_rate_limits" TO "service_role";
 
@@ -71956,7 +71956,7 @@ GRANT ALL ON TABLE "public"."group_rate_limits" TO "service_role";
 -- Name: TABLE "group_resources"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."group_resources" TO "anon";
+GRANT SELECT ON TABLE "public"."group_resources" TO "anon";
 GRANT ALL ON TABLE "public"."group_resources" TO "authenticated";
 GRANT ALL ON TABLE "public"."group_resources" TO "service_role";
 
@@ -71965,7 +71965,7 @@ GRANT ALL ON TABLE "public"."group_resources" TO "service_role";
 -- Name: TABLE "ip_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."ip_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."ip_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."ip_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."ip_rate_limits" TO "service_role";
 
@@ -71974,7 +71974,7 @@ GRANT ALL ON TABLE "public"."ip_rate_limits" TO "service_role";
 -- Name: TABLE "job_alert_matches"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_alert_matches" TO "anon";
+GRANT SELECT ON TABLE "public"."job_alert_matches" TO "anon";
 GRANT ALL ON TABLE "public"."job_alert_matches" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_alert_matches" TO "service_role";
 
@@ -71983,7 +71983,7 @@ GRANT ALL ON TABLE "public"."job_alert_matches" TO "service_role";
 -- Name: TABLE "job_application_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_application_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."job_application_audit" TO "anon";
 GRANT ALL ON TABLE "public"."job_application_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_application_audit" TO "service_role";
 
@@ -71992,7 +71992,7 @@ GRANT ALL ON TABLE "public"."job_application_audit" TO "service_role";
 -- Name: TABLE "job_bookmarks"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_bookmarks" TO "anon";
+GRANT SELECT ON TABLE "public"."job_bookmarks" TO "anon";
 GRANT ALL ON TABLE "public"."job_bookmarks" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_bookmarks" TO "service_role";
 
@@ -72001,7 +72001,7 @@ GRANT ALL ON TABLE "public"."job_bookmarks" TO "service_role";
 -- Name: TABLE "job_offer_responses"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_offer_responses" TO "anon";
+GRANT SELECT ON TABLE "public"."job_offer_responses" TO "anon";
 GRANT ALL ON TABLE "public"."job_offer_responses" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_offer_responses" TO "service_role";
 
@@ -72010,7 +72010,7 @@ GRANT ALL ON TABLE "public"."job_offer_responses" TO "service_role";
 -- Name: TABLE "job_portal_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_portal_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."job_portal_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."job_portal_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_portal_audit_log" TO "service_role";
 
@@ -72019,7 +72019,7 @@ GRANT ALL ON TABLE "public"."job_portal_audit_log" TO "service_role";
 -- Name: TABLE "job_portal_config"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_portal_config" TO "anon";
+GRANT SELECT ON TABLE "public"."job_portal_config" TO "anon";
 GRANT ALL ON TABLE "public"."job_portal_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_portal_config" TO "service_role";
 
@@ -72028,7 +72028,7 @@ GRANT ALL ON TABLE "public"."job_portal_config" TO "service_role";
 -- Name: TABLE "job_postings"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."job_postings" TO "anon";
+GRANT SELECT ON TABLE "public"."job_postings" TO "anon";
 GRANT ALL ON TABLE "public"."job_postings" TO "authenticated";
 GRANT ALL ON TABLE "public"."job_postings" TO "service_role";
 
@@ -72037,7 +72037,7 @@ GRANT ALL ON TABLE "public"."job_postings" TO "service_role";
 -- Name: TABLE "mentee_profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentee_profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."mentee_profiles" TO "anon";
 GRANT ALL ON TABLE "public"."mentee_profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentee_profiles" TO "service_role";
 
@@ -72046,7 +72046,7 @@ GRANT ALL ON TABLE "public"."mentee_profiles" TO "service_role";
 -- Name: TABLE "mentees"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentees" TO "anon";
+GRANT SELECT ON TABLE "public"."mentees" TO "anon";
 GRANT ALL ON TABLE "public"."mentees" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentees" TO "service_role";
 
@@ -72055,7 +72055,7 @@ GRANT ALL ON TABLE "public"."mentees" TO "service_role";
 -- Name: TABLE "mentor_availability"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentor_availability" TO "anon";
+GRANT SELECT ON TABLE "public"."mentor_availability" TO "anon";
 GRANT ALL ON TABLE "public"."mentor_availability" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentor_availability" TO "service_role";
 
@@ -72064,7 +72064,7 @@ GRANT ALL ON TABLE "public"."mentor_availability" TO "service_role";
 -- Name: TABLE "mentor_calendar_auth"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentor_calendar_auth" TO "anon";
+GRANT SELECT ON TABLE "public"."mentor_calendar_auth" TO "anon";
 GRANT ALL ON TABLE "public"."mentor_calendar_auth" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentor_calendar_auth" TO "service_role";
 
@@ -72073,7 +72073,7 @@ GRANT ALL ON TABLE "public"."mentor_calendar_auth" TO "service_role";
 -- Name: TABLE "mentor_profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentor_profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."mentor_profiles" TO "anon";
 GRANT ALL ON TABLE "public"."mentor_profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentor_profiles" TO "service_role";
 
@@ -72082,7 +72082,7 @@ GRANT ALL ON TABLE "public"."mentor_profiles" TO "service_role";
 -- Name: TABLE "mentors_directory"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentors_directory" TO "anon";
+GRANT SELECT ON TABLE "public"."mentors_directory" TO "anon";
 GRANT ALL ON TABLE "public"."mentors_directory" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentors_directory" TO "service_role";
 
@@ -72091,7 +72091,7 @@ GRANT ALL ON TABLE "public"."mentors_directory" TO "service_role";
 -- Name: TABLE "mentorship_appointments"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_appointments" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_appointments" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_appointments" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_appointments" TO "service_role";
 
@@ -72100,7 +72100,7 @@ GRANT ALL ON TABLE "public"."mentorship_appointments" TO "service_role";
 -- Name: TABLE "mentorship_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_audit_log" TO "service_role";
 
@@ -72109,7 +72109,7 @@ GRANT ALL ON TABLE "public"."mentorship_audit_log" TO "service_role";
 -- Name: TABLE "mentorship_feedback"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_feedback" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_feedback" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_feedback" TO "service_role";
 
@@ -72118,7 +72118,7 @@ GRANT ALL ON TABLE "public"."mentorship_feedback" TO "service_role";
 -- Name: TABLE "mentorship_goals"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_goals" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_goals" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_goals" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_goals" TO "service_role";
 
@@ -72127,7 +72127,7 @@ GRANT ALL ON TABLE "public"."mentorship_goals" TO "service_role";
 -- Name: TABLE "mentorship_messages"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_messages" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_messages" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_messages" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_messages" TO "service_role";
 
@@ -72136,7 +72136,7 @@ GRANT ALL ON TABLE "public"."mentorship_messages" TO "service_role";
 -- Name: TABLE "mentorship_plans"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_plans" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_plans" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_plans" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_plans" TO "service_role";
 
@@ -72145,7 +72145,7 @@ GRANT ALL ON TABLE "public"."mentorship_plans" TO "service_role";
 -- Name: TABLE "mentorship_programs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_programs" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_programs" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_programs" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_programs" TO "service_role";
 
@@ -72154,7 +72154,7 @@ GRANT ALL ON TABLE "public"."mentorship_programs" TO "service_role";
 -- Name: TABLE "mentorship_progress"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_progress" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_progress" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_progress" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_progress" TO "service_role";
 
@@ -72163,7 +72163,7 @@ GRANT ALL ON TABLE "public"."mentorship_progress" TO "service_role";
 -- Name: TABLE "mentorship_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_rate_limits" TO "service_role";
 
@@ -72172,7 +72172,7 @@ GRANT ALL ON TABLE "public"."mentorship_rate_limits" TO "service_role";
 -- Name: TABLE "mentorship_requests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_requests" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_requests" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_requests" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_requests" TO "service_role";
 
@@ -72181,7 +72181,7 @@ GRANT ALL ON TABLE "public"."mentorship_requests" TO "service_role";
 -- Name: TABLE "mentorship_schedule_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_schedule_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_schedule_audit" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_schedule_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_schedule_audit" TO "service_role";
 
@@ -72190,7 +72190,7 @@ GRANT ALL ON TABLE "public"."mentorship_schedule_audit" TO "service_role";
 -- Name: TABLE "mentorship_session_feedback"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_session_feedback" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_session_feedback" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_session_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_session_feedback" TO "service_role";
 
@@ -72199,7 +72199,7 @@ GRANT ALL ON TABLE "public"."mentorship_session_feedback" TO "service_role";
 -- Name: TABLE "mentorship_sessions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_sessions" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_sessions" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_sessions" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_sessions" TO "service_role";
 
@@ -72208,7 +72208,7 @@ GRANT ALL ON TABLE "public"."mentorship_sessions" TO "service_role";
 -- Name: TABLE "mentorship_stats"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorship_stats" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorship_stats" TO "anon";
 GRANT ALL ON TABLE "public"."mentorship_stats" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorship_stats" TO "service_role";
 
@@ -72217,7 +72217,7 @@ GRANT ALL ON TABLE "public"."mentorship_stats" TO "service_role";
 -- Name: TABLE "mentorships"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."mentorships" TO "anon";
+GRANT SELECT ON TABLE "public"."mentorships" TO "anon";
 GRANT ALL ON TABLE "public"."mentorships" TO "authenticated";
 GRANT ALL ON TABLE "public"."mentorships" TO "service_role";
 
@@ -72226,7 +72226,7 @@ GRANT ALL ON TABLE "public"."mentorships" TO "service_role";
 -- Name: TABLE "messages"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."messages" TO "anon";
+GRANT SELECT ON TABLE "public"."messages" TO "anon";
 GRANT ALL ON TABLE "public"."messages" TO "authenticated";
 GRANT ALL ON TABLE "public"."messages" TO "service_role";
 
@@ -72235,7 +72235,7 @@ GRANT ALL ON TABLE "public"."messages" TO "service_role";
 -- Name: TABLE "networking_group_members"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."networking_group_members" TO "anon";
+GRANT SELECT ON TABLE "public"."networking_group_members" TO "anon";
 GRANT ALL ON TABLE "public"."networking_group_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."networking_group_members" TO "service_role";
 
@@ -72244,7 +72244,7 @@ GRANT ALL ON TABLE "public"."networking_group_members" TO "service_role";
 -- Name: TABLE "networking_groups"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."networking_groups" TO "anon";
+GRANT SELECT ON TABLE "public"."networking_groups" TO "anon";
 GRANT ALL ON TABLE "public"."networking_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."networking_groups" TO "service_role";
 
@@ -72253,7 +72253,7 @@ GRANT ALL ON TABLE "public"."networking_groups" TO "service_role";
 -- Name: TABLE "news"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news" TO "anon";
+GRANT SELECT ON TABLE "public"."news" TO "anon";
 GRANT ALL ON TABLE "public"."news" TO "authenticated";
 GRANT ALL ON TABLE "public"."news" TO "service_role";
 
@@ -72262,7 +72262,7 @@ GRANT ALL ON TABLE "public"."news" TO "service_role";
 -- Name: TABLE "news_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."news_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."news_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."news_audit_log" TO "service_role";
 
@@ -72271,7 +72271,7 @@ GRANT ALL ON TABLE "public"."news_audit_log" TO "service_role";
 -- Name: TABLE "news_categories"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news_categories" TO "anon";
+GRANT SELECT ON TABLE "public"."news_categories" TO "anon";
 GRANT ALL ON TABLE "public"."news_categories" TO "authenticated";
 GRANT ALL ON TABLE "public"."news_categories" TO "service_role";
 
@@ -72280,7 +72280,7 @@ GRANT ALL ON TABLE "public"."news_categories" TO "service_role";
 -- Name: TABLE "news_comment_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news_comment_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."news_comment_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."news_comment_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."news_comment_audit_log" TO "service_role";
 
@@ -72289,7 +72289,7 @@ GRANT ALL ON TABLE "public"."news_comment_audit_log" TO "service_role";
 -- Name: TABLE "news_comments"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news_comments" TO "anon";
+GRANT SELECT ON TABLE "public"."news_comments" TO "anon";
 GRANT ALL ON TABLE "public"."news_comments" TO "authenticated";
 GRANT ALL ON TABLE "public"."news_comments" TO "service_role";
 
@@ -72298,7 +72298,7 @@ GRANT ALL ON TABLE "public"."news_comments" TO "service_role";
 -- Name: TABLE "news_views"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."news_views" TO "anon";
+GRANT SELECT ON TABLE "public"."news_views" TO "anon";
 GRANT ALL ON TABLE "public"."news_views" TO "authenticated";
 GRANT ALL ON TABLE "public"."news_views" TO "service_role";
 
@@ -72307,7 +72307,7 @@ GRANT ALL ON TABLE "public"."news_views" TO "service_role";
 -- Name: TABLE "notification_audit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_audit" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_audit" TO "anon";
 GRANT ALL ON TABLE "public"."notification_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_audit" TO "service_role";
 
@@ -72316,7 +72316,7 @@ GRANT ALL ON TABLE "public"."notification_audit" TO "service_role";
 -- Name: TABLE "notification_audit_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_audit_log" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_audit_log" TO "anon";
 GRANT ALL ON TABLE "public"."notification_audit_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_audit_log" TO "service_role";
 
@@ -72325,7 +72325,7 @@ GRANT ALL ON TABLE "public"."notification_audit_log" TO "service_role";
 -- Name: TABLE "notification_delivery_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_delivery_log" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_delivery_log" TO "anon";
 GRANT ALL ON TABLE "public"."notification_delivery_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_delivery_log" TO "service_role";
 
@@ -72334,7 +72334,7 @@ GRANT ALL ON TABLE "public"."notification_delivery_log" TO "service_role";
 -- Name: TABLE "notification_digest_queue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_digest_queue" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_digest_queue" TO "anon";
 GRANT ALL ON TABLE "public"."notification_digest_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_digest_queue" TO "service_role";
 
@@ -72343,7 +72343,7 @@ GRANT ALL ON TABLE "public"."notification_digest_queue" TO "service_role";
 -- Name: TABLE "notification_digests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_digests" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_digests" TO "anon";
 GRANT ALL ON TABLE "public"."notification_digests" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_digests" TO "service_role";
 
@@ -72352,7 +72352,7 @@ GRANT ALL ON TABLE "public"."notification_digests" TO "service_role";
 -- Name: TABLE "notification_events"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_events" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_events" TO "anon";
 GRANT ALL ON TABLE "public"."notification_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_events" TO "service_role";
 
@@ -72361,7 +72361,7 @@ GRANT ALL ON TABLE "public"."notification_events" TO "service_role";
 -- Name: TABLE "notification_provider_configs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_provider_configs" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_provider_configs" TO "anon";
 GRANT ALL ON TABLE "public"."notification_provider_configs" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_provider_configs" TO "service_role";
 
@@ -72370,7 +72370,7 @@ GRANT ALL ON TABLE "public"."notification_provider_configs" TO "service_role";
 -- Name: TABLE "notification_stats"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."notification_stats" TO "anon";
+GRANT SELECT ON TABLE "public"."notification_stats" TO "anon";
 GRANT ALL ON TABLE "public"."notification_stats" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_stats" TO "service_role";
 
@@ -72387,7 +72387,7 @@ GRANT ALL ON TABLE "public"."offer_letters" TO "service_role";
 -- Name: TABLE "password_reset_tokens"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."password_reset_tokens" TO "anon";
+GRANT SELECT ON TABLE "public"."password_reset_tokens" TO "anon";
 GRANT ALL ON TABLE "public"."password_reset_tokens" TO "authenticated";
 GRANT ALL ON TABLE "public"."password_reset_tokens" TO "service_role";
 
@@ -72396,7 +72396,7 @@ GRANT ALL ON TABLE "public"."password_reset_tokens" TO "service_role";
 -- Name: TABLE "payment_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."payment_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."payment_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."payment_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."payment_rate_limits" TO "service_role";
 
@@ -72405,7 +72405,7 @@ GRANT ALL ON TABLE "public"."payment_rate_limits" TO "service_role";
 -- Name: TABLE "payment_settings"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."payment_settings" TO "anon";
+GRANT SELECT ON TABLE "public"."payment_settings" TO "anon";
 GRANT ALL ON TABLE "public"."payment_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."payment_settings" TO "service_role";
 
@@ -72414,7 +72414,7 @@ GRANT ALL ON TABLE "public"."payment_settings" TO "service_role";
 -- Name: TABLE "permissions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."permissions" TO "anon";
+GRANT SELECT ON TABLE "public"."permissions" TO "anon";
 GRANT ALL ON TABLE "public"."permissions" TO "authenticated";
 GRANT ALL ON TABLE "public"."permissions" TO "service_role";
 
@@ -72447,7 +72447,7 @@ GRANT ALL ON TABLE "public"."placement_eligibility_rules" TO "service_role";
 -- Name: TABLE "profile_about_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_about_view" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_about_view" TO "anon";
 GRANT ALL ON TABLE "public"."profile_about_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_about_view" TO "service_role";
 
@@ -72456,7 +72456,7 @@ GRANT ALL ON TABLE "public"."profile_about_view" TO "service_role";
 -- Name: TABLE "profile_achievements"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_achievements" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_achievements" TO "anon";
 GRANT ALL ON TABLE "public"."profile_achievements" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_achievements" TO "service_role";
 
@@ -72465,7 +72465,7 @@ GRANT ALL ON TABLE "public"."profile_achievements" TO "service_role";
 -- Name: TABLE "profile_achievements_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_achievements_view" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_achievements_view" TO "anon";
 GRANT ALL ON TABLE "public"."profile_achievements_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_achievements_view" TO "service_role";
 
@@ -72474,7 +72474,7 @@ GRANT ALL ON TABLE "public"."profile_achievements_view" TO "service_role";
 -- Name: TABLE "profile_approval_log"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_approval_log" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_approval_log" TO "anon";
 GRANT ALL ON TABLE "public"."profile_approval_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_approval_log" TO "service_role";
 
@@ -72492,7 +72492,7 @@ GRANT ALL ON SEQUENCE "public"."profile_approval_log_id_seq" TO "service_role";
 -- Name: TABLE "profile_degrees"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_degrees" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_degrees" TO "anon";
 GRANT ALL ON TABLE "public"."profile_degrees" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_degrees" TO "service_role";
 
@@ -72501,7 +72501,7 @@ GRANT ALL ON TABLE "public"."profile_degrees" TO "service_role";
 -- Name: TABLE "profile_education_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_education_view" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_education_view" TO "anon";
 GRANT ALL ON TABLE "public"."profile_education_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_education_view" TO "service_role";
 
@@ -72510,7 +72510,7 @@ GRANT ALL ON TABLE "public"."profile_education_view" TO "service_role";
 -- Name: TABLE "profile_experience_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_experience_view" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_experience_view" TO "anon";
 GRANT ALL ON TABLE "public"."profile_experience_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_experience_view" TO "service_role";
 
@@ -72519,7 +72519,7 @@ GRANT ALL ON TABLE "public"."profile_experience_view" TO "service_role";
 -- Name: TABLE "profile_social_links"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_social_links" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_social_links" TO "anon";
 GRANT ALL ON TABLE "public"."profile_social_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_social_links" TO "service_role";
 
@@ -72528,7 +72528,7 @@ GRANT ALL ON TABLE "public"."profile_social_links" TO "service_role";
 -- Name: TABLE "profile_views"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."profile_views" TO "anon";
+GRANT SELECT ON TABLE "public"."profile_views" TO "anon";
 GRANT ALL ON TABLE "public"."profile_views" TO "authenticated";
 GRANT ALL ON TABLE "public"."profile_views" TO "service_role";
 
@@ -72537,7 +72537,7 @@ GRANT ALL ON TABLE "public"."profile_views" TO "service_role";
 -- Name: TABLE "programs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."programs" TO "anon";
+GRANT SELECT ON TABLE "public"."programs" TO "anon";
 GRANT ALL ON TABLE "public"."programs" TO "authenticated";
 GRANT ALL ON TABLE "public"."programs" TO "service_role";
 
@@ -72546,7 +72546,7 @@ GRANT ALL ON TABLE "public"."programs" TO "service_role";
 -- Name: TABLE "public_profiles_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."public_profiles_view" TO "anon";
+GRANT SELECT ON TABLE "public"."public_profiles_view" TO "anon";
 GRANT ALL ON TABLE "public"."public_profiles_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."public_profiles_view" TO "service_role";
 
@@ -72555,7 +72555,7 @@ GRANT ALL ON TABLE "public"."public_profiles_view" TO "service_role";
 -- Name: TABLE "public_profiles_view_old"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."public_profiles_view_old" TO "anon";
+GRANT SELECT ON TABLE "public"."public_profiles_view_old" TO "anon";
 GRANT ALL ON TABLE "public"."public_profiles_view_old" TO "authenticated";
 GRANT ALL ON TABLE "public"."public_profiles_view_old" TO "service_role";
 
@@ -72564,7 +72564,7 @@ GRANT ALL ON TABLE "public"."public_profiles_view_old" TO "service_role";
 -- Name: TABLE "public_profiles_view_v2"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."public_profiles_view_v2" TO "anon";
+GRANT SELECT ON TABLE "public"."public_profiles_view_v2" TO "anon";
 GRANT ALL ON TABLE "public"."public_profiles_view_v2" TO "authenticated";
 GRANT ALL ON TABLE "public"."public_profiles_view_v2" TO "service_role";
 
@@ -72573,7 +72573,7 @@ GRANT ALL ON TABLE "public"."public_profiles_view_v2" TO "service_role";
 -- Name: TABLE "push_mock_outbox"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."push_mock_outbox" TO "anon";
+GRANT SELECT ON TABLE "public"."push_mock_outbox" TO "anon";
 GRANT ALL ON TABLE "public"."push_mock_outbox" TO "authenticated";
 GRANT ALL ON TABLE "public"."push_mock_outbox" TO "service_role";
 
@@ -72582,7 +72582,7 @@ GRANT ALL ON TABLE "public"."push_mock_outbox" TO "service_role";
 -- Name: TABLE "push_tokens"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."push_tokens" TO "anon";
+GRANT SELECT ON TABLE "public"."push_tokens" TO "anon";
 GRANT ALL ON TABLE "public"."push_tokens" TO "authenticated";
 GRANT ALL ON TABLE "public"."push_tokens" TO "service_role";
 
@@ -72591,7 +72591,7 @@ GRANT ALL ON TABLE "public"."push_tokens" TO "service_role";
 -- Name: TABLE "rate_limit_buckets"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."rate_limit_buckets" TO "anon";
+GRANT SELECT ON TABLE "public"."rate_limit_buckets" TO "anon";
 GRANT ALL ON TABLE "public"."rate_limit_buckets" TO "authenticated";
 GRANT ALL ON TABLE "public"."rate_limit_buckets" TO "service_role";
 
@@ -72607,7 +72607,7 @@ GRANT ALL ON TABLE "public"."registration_rate_limits" TO "service_role";
 -- Name: TABLE "reported_messages"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."reported_messages" TO "anon";
+GRANT SELECT ON TABLE "public"."reported_messages" TO "anon";
 GRANT ALL ON TABLE "public"."reported_messages" TO "authenticated";
 GRANT ALL ON TABLE "public"."reported_messages" TO "service_role";
 
@@ -72616,7 +72616,7 @@ GRANT ALL ON TABLE "public"."reported_messages" TO "service_role";
 -- Name: TABLE "resources"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."resources" TO "anon";
+GRANT SELECT ON TABLE "public"."resources" TO "anon";
 GRANT ALL ON TABLE "public"."resources" TO "authenticated";
 GRANT ALL ON TABLE "public"."resources" TO "service_role";
 
@@ -72625,7 +72625,7 @@ GRANT ALL ON TABLE "public"."resources" TO "service_role";
 -- Name: TABLE "resume_profiles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."resume_profiles" TO "anon";
+GRANT SELECT ON TABLE "public"."resume_profiles" TO "anon";
 GRANT ALL ON TABLE "public"."resume_profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."resume_profiles" TO "service_role";
 
@@ -72634,7 +72634,7 @@ GRANT ALL ON TABLE "public"."resume_profiles" TO "service_role";
 -- Name: TABLE "role_permissions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."role_permissions" TO "anon";
+GRANT SELECT ON TABLE "public"."role_permissions" TO "anon";
 GRANT ALL ON TABLE "public"."role_permissions" TO "authenticated";
 GRANT ALL ON TABLE "public"."role_permissions" TO "service_role";
 
@@ -72643,7 +72643,7 @@ GRANT ALL ON TABLE "public"."role_permissions" TO "service_role";
 -- Name: TABLE "roles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."roles" TO "anon";
+GRANT SELECT ON TABLE "public"."roles" TO "anon";
 GRANT ALL ON TABLE "public"."roles" TO "authenticated";
 GRANT ALL ON TABLE "public"."roles" TO "service_role";
 
@@ -72652,7 +72652,7 @@ GRANT ALL ON TABLE "public"."roles" TO "service_role";
 -- Name: TABLE "security_question_attempts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."security_question_attempts" TO "anon";
+GRANT SELECT ON TABLE "public"."security_question_attempts" TO "anon";
 GRANT ALL ON TABLE "public"."security_question_attempts" TO "authenticated";
 GRANT ALL ON TABLE "public"."security_question_attempts" TO "service_role";
 
@@ -72661,7 +72661,7 @@ GRANT ALL ON TABLE "public"."security_question_attempts" TO "service_role";
 -- Name: TABLE "security_questions"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."security_questions" TO "anon";
+GRANT SELECT ON TABLE "public"."security_questions" TO "anon";
 GRANT ALL ON TABLE "public"."security_questions" TO "authenticated";
 GRANT ALL ON TABLE "public"."security_questions" TO "service_role";
 
@@ -72670,7 +72670,7 @@ GRANT ALL ON TABLE "public"."security_questions" TO "service_role";
 -- Name: TABLE "sessions_history"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."sessions_history" TO "anon";
+GRANT SELECT ON TABLE "public"."sessions_history" TO "anon";
 GRANT ALL ON TABLE "public"."sessions_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."sessions_history" TO "service_role";
 
@@ -72679,7 +72679,7 @@ GRANT ALL ON TABLE "public"."sessions_history" TO "service_role";
 -- Name: TABLE "smtp_settings"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."smtp_settings" TO "anon";
+GRANT SELECT ON TABLE "public"."smtp_settings" TO "anon";
 GRANT ALL ON TABLE "public"."smtp_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."smtp_settings" TO "service_role";
 
@@ -72688,7 +72688,7 @@ GRANT ALL ON TABLE "public"."smtp_settings" TO "service_role";
 -- Name: TABLE "social_links"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."social_links" TO "anon";
+GRANT SELECT ON TABLE "public"."social_links" TO "anon";
 GRANT ALL ON TABLE "public"."social_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."social_links" TO "service_role";
 
@@ -72706,7 +72706,7 @@ GRANT ALL ON SEQUENCE "public"."social_links_id_seq" TO "service_role";
 -- Name: TABLE "sso_provider_configs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."sso_provider_configs" TO "anon";
+GRANT SELECT ON TABLE "public"."sso_provider_configs" TO "anon";
 GRANT ALL ON TABLE "public"."sso_provider_configs" TO "authenticated";
 GRANT ALL ON TABLE "public"."sso_provider_configs" TO "service_role";
 
@@ -72756,7 +72756,7 @@ GRANT SELECT ON TABLE "public"."support_ticket_status_history" TO "authenticated
 -- Name: TABLE "system_alerts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."system_alerts" TO "anon";
+GRANT SELECT ON TABLE "public"."system_alerts" TO "anon";
 GRANT ALL ON TABLE "public"."system_alerts" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_alerts" TO "service_role";
 
@@ -72765,7 +72765,7 @@ GRANT ALL ON TABLE "public"."system_alerts" TO "service_role";
 -- Name: TABLE "system_analytics"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."system_analytics" TO "anon";
+GRANT SELECT ON TABLE "public"."system_analytics" TO "anon";
 GRANT ALL ON TABLE "public"."system_analytics" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_analytics" TO "service_role";
 
@@ -72774,7 +72774,7 @@ GRANT ALL ON TABLE "public"."system_analytics" TO "service_role";
 -- Name: TABLE "telegram_verification_tokens"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."telegram_verification_tokens" TO "anon";
+GRANT SELECT ON TABLE "public"."telegram_verification_tokens" TO "anon";
 GRANT ALL ON TABLE "public"."telegram_verification_tokens" TO "authenticated";
 GRANT ALL ON TABLE "public"."telegram_verification_tokens" TO "service_role";
 
@@ -72783,7 +72783,7 @@ GRANT ALL ON TABLE "public"."telegram_verification_tokens" TO "service_role";
 -- Name: TABLE "template_approvals"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."template_approvals" TO "anon";
+GRANT SELECT ON TABLE "public"."template_approvals" TO "anon";
 GRANT ALL ON TABLE "public"."template_approvals" TO "authenticated";
 GRANT ALL ON TABLE "public"."template_approvals" TO "service_role";
 
@@ -72792,7 +72792,7 @@ GRANT ALL ON TABLE "public"."template_approvals" TO "service_role";
 -- Name: TABLE "tenant_feature_flags"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."tenant_feature_flags" TO "anon";
+GRANT SELECT ON TABLE "public"."tenant_feature_flags" TO "anon";
 GRANT ALL ON TABLE "public"."tenant_feature_flags" TO "authenticated";
 GRANT ALL ON TABLE "public"."tenant_feature_flags" TO "service_role";
 
@@ -72801,7 +72801,7 @@ GRANT ALL ON TABLE "public"."tenant_feature_flags" TO "service_role";
 -- Name: TABLE "tenant_memberships"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."tenant_memberships" TO "anon";
+GRANT SELECT ON TABLE "public"."tenant_memberships" TO "anon";
 GRANT ALL ON TABLE "public"."tenant_memberships" TO "authenticated";
 GRANT ALL ON TABLE "public"."tenant_memberships" TO "service_role";
 
@@ -72810,7 +72810,7 @@ GRANT ALL ON TABLE "public"."tenant_memberships" TO "service_role";
 -- Name: TABLE "tenants"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."tenants" TO "anon";
+GRANT SELECT ON TABLE "public"."tenants" TO "anon";
 GRANT ALL ON TABLE "public"."tenants" TO "authenticated";
 GRANT ALL ON TABLE "public"."tenants" TO "service_role";
 
@@ -72819,7 +72819,7 @@ GRANT ALL ON TABLE "public"."tenants" TO "service_role";
 -- Name: TABLE "user_activity_logs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_activity_logs" TO "anon";
+GRANT SELECT ON TABLE "public"."user_activity_logs" TO "anon";
 GRANT ALL ON TABLE "public"."user_activity_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_activity_logs" TO "service_role";
 
@@ -72828,7 +72828,7 @@ GRANT ALL ON TABLE "public"."user_activity_logs" TO "service_role";
 -- Name: TABLE "user_data_deletion_requests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_data_deletion_requests" TO "anon";
+GRANT SELECT ON TABLE "public"."user_data_deletion_requests" TO "anon";
 GRANT ALL ON TABLE "public"."user_data_deletion_requests" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_data_deletion_requests" TO "service_role";
 
@@ -72837,7 +72837,7 @@ GRANT ALL ON TABLE "public"."user_data_deletion_requests" TO "service_role";
 -- Name: TABLE "user_data_exports"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_data_exports" TO "anon";
+GRANT SELECT ON TABLE "public"."user_data_exports" TO "anon";
 GRANT ALL ON TABLE "public"."user_data_exports" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_data_exports" TO "service_role";
 
@@ -72846,7 +72846,7 @@ GRANT ALL ON TABLE "public"."user_data_exports" TO "service_role";
 -- Name: TABLE "user_jobs_with_bookmark"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_jobs_with_bookmark" TO "anon";
+GRANT SELECT ON TABLE "public"."user_jobs_with_bookmark" TO "anon";
 GRANT ALL ON TABLE "public"."user_jobs_with_bookmark" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_jobs_with_bookmark" TO "service_role";
 
@@ -72855,7 +72855,7 @@ GRANT ALL ON TABLE "public"."user_jobs_with_bookmark" TO "service_role";
 -- Name: TABLE "user_rate_limits"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_rate_limits" TO "anon";
+GRANT SELECT ON TABLE "public"."user_rate_limits" TO "anon";
 GRANT ALL ON TABLE "public"."user_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_rate_limits" TO "service_role";
 
@@ -72864,7 +72864,7 @@ GRANT ALL ON TABLE "public"."user_rate_limits" TO "service_role";
 -- Name: TABLE "user_resumes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_resumes" TO "anon";
+GRANT SELECT ON TABLE "public"."user_resumes" TO "anon";
 GRANT ALL ON TABLE "public"."user_resumes" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_resumes" TO "service_role";
 
@@ -72873,7 +72873,7 @@ GRANT ALL ON TABLE "public"."user_resumes" TO "service_role";
 -- Name: TABLE "user_roles"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."user_roles" TO "anon";
+GRANT SELECT ON TABLE "public"."user_roles" TO "anon";
 GRANT ALL ON TABLE "public"."user_roles" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_roles" TO "service_role";
 
@@ -72882,7 +72882,7 @@ GRANT ALL ON TABLE "public"."user_roles" TO "service_role";
 -- Name: TABLE "v_activity_log_admin"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_activity_log_admin" TO "anon";
+GRANT SELECT ON TABLE "public"."v_activity_log_admin" TO "anon";
 GRANT ALL ON TABLE "public"."v_activity_log_admin" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_activity_log_admin" TO "service_role";
 
@@ -72898,7 +72898,7 @@ GRANT ALL ON TABLE "public"."v_audit_export" TO "service_role";
 -- Name: TABLE "v_can_view_post_for_current_user"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_can_view_post_for_current_user" TO "anon";
+GRANT SELECT ON TABLE "public"."v_can_view_post_for_current_user" TO "anon";
 GRANT ALL ON TABLE "public"."v_can_view_post_for_current_user" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_can_view_post_for_current_user" TO "service_role";
 
@@ -72907,7 +72907,7 @@ GRANT ALL ON TABLE "public"."v_can_view_post_for_current_user" TO "service_role"
 -- Name: TABLE "v_degree_department_groups"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_degree_department_groups" TO "anon";
+GRANT SELECT ON TABLE "public"."v_degree_department_groups" TO "anon";
 GRANT ALL ON TABLE "public"."v_degree_department_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_degree_department_groups" TO "service_role";
 
@@ -72916,7 +72916,7 @@ GRANT ALL ON TABLE "public"."v_degree_department_groups" TO "service_role";
 -- Name: TABLE "v_degrees"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_degrees" TO "anon";
+GRANT SELECT ON TABLE "public"."v_degrees" TO "anon";
 GRANT ALL ON TABLE "public"."v_degrees" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_degrees" TO "service_role";
 
@@ -72925,7 +72925,7 @@ GRANT ALL ON TABLE "public"."v_degrees" TO "service_role";
 -- Name: TABLE "v_departments"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_departments" TO "anon";
+GRANT SELECT ON TABLE "public"."v_departments" TO "anon";
 GRANT ALL ON TABLE "public"."v_departments" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_departments" TO "service_role";
 
@@ -72934,7 +72934,7 @@ GRANT ALL ON TABLE "public"."v_departments" TO "service_role";
 -- Name: TABLE "v_directory_card_view"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_directory_card_view" TO "anon";
+GRANT SELECT ON TABLE "public"."v_directory_card_view" TO "anon";
 GRANT ALL ON TABLE "public"."v_directory_card_view" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_directory_card_view" TO "service_role";
 
@@ -72943,7 +72943,7 @@ GRANT ALL ON TABLE "public"."v_directory_card_view" TO "service_role";
 -- Name: TABLE "v_directory_connection_states"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_directory_connection_states" TO "anon";
+GRANT SELECT ON TABLE "public"."v_directory_connection_states" TO "anon";
 GRANT ALL ON TABLE "public"."v_directory_connection_states" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_directory_connection_states" TO "service_role";
 
@@ -72952,7 +72952,7 @@ GRANT ALL ON TABLE "public"."v_directory_connection_states" TO "service_role";
 -- Name: TABLE "v_event_feedback_detailed"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_event_feedback_detailed" TO "anon";
+GRANT SELECT ON TABLE "public"."v_event_feedback_detailed" TO "anon";
 GRANT ALL ON TABLE "public"."v_event_feedback_detailed" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_event_feedback_detailed" TO "service_role";
 
@@ -72961,7 +72961,7 @@ GRANT ALL ON TABLE "public"."v_event_feedback_detailed" TO "service_role";
 -- Name: TABLE "v_event_organizer"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_event_organizer" TO "anon";
+GRANT SELECT ON TABLE "public"."v_event_organizer" TO "anon";
 GRANT ALL ON TABLE "public"."v_event_organizer" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_event_organizer" TO "service_role";
 
@@ -72970,7 +72970,7 @@ GRANT ALL ON TABLE "public"."v_event_organizer" TO "service_role";
 -- Name: TABLE "v_events_with_end_at"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_events_with_end_at" TO "anon";
+GRANT SELECT ON TABLE "public"."v_events_with_end_at" TO "anon";
 GRANT ALL ON TABLE "public"."v_events_with_end_at" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_events_with_end_at" TO "service_role";
 
@@ -72979,7 +72979,7 @@ GRANT ALL ON TABLE "public"."v_events_with_end_at" TO "service_role";
 -- Name: TABLE "v_groups_for_list"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_groups_for_list" TO "anon";
+GRANT SELECT ON TABLE "public"."v_groups_for_list" TO "anon";
 GRANT ALL ON TABLE "public"."v_groups_for_list" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_groups_for_list" TO "service_role";
 
@@ -72988,7 +72988,7 @@ GRANT ALL ON TABLE "public"."v_groups_for_list" TO "service_role";
 -- Name: TABLE "v_job_error_codes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_job_error_codes" TO "anon";
+GRANT SELECT ON TABLE "public"."v_job_error_codes" TO "anon";
 GRANT ALL ON TABLE "public"."v_job_error_codes" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_job_error_codes" TO "service_role";
 
@@ -72997,7 +72997,7 @@ GRANT ALL ON TABLE "public"."v_job_error_codes" TO "service_role";
 -- Name: TABLE "v_jobs_feed"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_feed" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_feed" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_feed" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_feed" TO "service_role";
 
@@ -73006,7 +73006,7 @@ GRANT ALL ON TABLE "public"."v_jobs_feed" TO "service_role";
 -- Name: TABLE "v_jobs_feed_all"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_feed_all" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_feed_all" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_feed_all" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_feed_all" TO "service_role";
 
@@ -73015,7 +73015,7 @@ GRANT ALL ON TABLE "public"."v_jobs_feed_all" TO "service_role";
 -- Name: TABLE "v_jobs_feed_inr"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_feed_inr" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_feed_inr" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_feed_inr" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_feed_inr" TO "service_role";
 
@@ -73024,7 +73024,7 @@ GRANT ALL ON TABLE "public"."v_jobs_feed_inr" TO "service_role";
 -- Name: TABLE "v_jobs_public"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_public" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_public" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_public" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_public" TO "service_role";
 
@@ -73033,7 +73033,7 @@ GRANT ALL ON TABLE "public"."v_jobs_public" TO "service_role";
 -- Name: TABLE "v_jobs_public_left"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_public_left" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_public_left" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_public_left" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_public_left" TO "service_role";
 
@@ -73042,7 +73042,7 @@ GRANT ALL ON TABLE "public"."v_jobs_public_left" TO "service_role";
 -- Name: TABLE "v_jobs_public_with_qualification"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_jobs_public_with_qualification" TO "anon";
+GRANT SELECT ON TABLE "public"."v_jobs_public_with_qualification" TO "anon";
 GRANT ALL ON TABLE "public"."v_jobs_public_with_qualification" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_jobs_public_with_qualification" TO "service_role";
 
@@ -73051,7 +73051,7 @@ GRANT ALL ON TABLE "public"."v_jobs_public_with_qualification" TO "service_role"
 -- Name: TABLE "v_my_applications"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_applications" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_applications" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_applications" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_applications" TO "service_role";
 
@@ -73060,7 +73060,7 @@ GRANT ALL ON TABLE "public"."v_my_applications" TO "service_role";
 -- Name: TABLE "v_my_dm_threads"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_dm_threads" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_dm_threads" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_dm_threads" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_dm_threads" TO "service_role";
 
@@ -73069,7 +73069,7 @@ GRANT ALL ON TABLE "public"."v_my_dm_threads" TO "service_role";
 -- Name: TABLE "v_my_event_rsvp"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_event_rsvp" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_event_rsvp" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_event_rsvp" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_event_rsvp" TO "service_role";
 
@@ -73078,7 +73078,7 @@ GRANT ALL ON TABLE "public"."v_my_event_rsvp" TO "service_role";
 -- Name: TABLE "v_my_groups"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_groups" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_groups" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_groups" TO "service_role";
 
@@ -73087,7 +73087,7 @@ GRANT ALL ON TABLE "public"."v_my_groups" TO "service_role";
 -- Name: TABLE "v_my_mentorship_dashboard"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_mentorship_dashboard" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_mentorship_dashboard" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_mentorship_dashboard" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_mentorship_dashboard" TO "service_role";
 
@@ -73096,7 +73096,7 @@ GRANT ALL ON TABLE "public"."v_my_mentorship_dashboard" TO "service_role";
 -- Name: TABLE "v_my_mentorship_relationships"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_mentorship_relationships" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_mentorship_relationships" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_mentorship_relationships" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_mentorship_relationships" TO "service_role";
 
@@ -73105,7 +73105,7 @@ GRANT ALL ON TABLE "public"."v_my_mentorship_relationships" TO "service_role";
 -- Name: TABLE "v_my_mentorship_requests"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_my_mentorship_requests" TO "anon";
+GRANT SELECT ON TABLE "public"."v_my_mentorship_requests" TO "anon";
 GRANT ALL ON TABLE "public"."v_my_mentorship_requests" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_my_mentorship_requests" TO "service_role";
 
@@ -73114,7 +73114,7 @@ GRANT ALL ON TABLE "public"."v_my_mentorship_requests" TO "service_role";
 -- Name: TABLE "v_notification_prefs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_notification_prefs" TO "anon";
+GRANT SELECT ON TABLE "public"."v_notification_prefs" TO "anon";
 GRANT ALL ON TABLE "public"."v_notification_prefs" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_notification_prefs" TO "service_role";
 
@@ -73123,7 +73123,7 @@ GRANT ALL ON TABLE "public"."v_notification_prefs" TO "service_role";
 -- Name: TABLE "v_profile_degrees_education"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_profile_degrees_education" TO "anon";
+GRANT SELECT ON TABLE "public"."v_profile_degrees_education" TO "anon";
 GRANT ALL ON TABLE "public"."v_profile_degrees_education" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_profile_degrees_education" TO "service_role";
 
@@ -73132,7 +73132,7 @@ GRANT ALL ON TABLE "public"."v_profile_degrees_education" TO "service_role";
 -- Name: TABLE "v_profile_degrees_summary"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_profile_degrees_summary" TO "anon";
+GRANT SELECT ON TABLE "public"."v_profile_degrees_summary" TO "anon";
 GRANT ALL ON TABLE "public"."v_profile_degrees_summary" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_profile_degrees_summary" TO "service_role";
 
@@ -73141,7 +73141,7 @@ GRANT ALL ON TABLE "public"."v_profile_degrees_summary" TO "service_role";
 -- Name: TABLE "v_profiles_directory_card"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_profiles_directory_card" TO "anon";
+GRANT SELECT ON TABLE "public"."v_profiles_directory_card" TO "anon";
 GRANT ALL ON TABLE "public"."v_profiles_directory_card" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_profiles_directory_card" TO "service_role";
 
@@ -73150,7 +73150,7 @@ GRANT ALL ON TABLE "public"."v_profiles_directory_card" TO "service_role";
 -- Name: TABLE "v_programs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_programs" TO "anon";
+GRANT SELECT ON TABLE "public"."v_programs" TO "anon";
 GRANT ALL ON TABLE "public"."v_programs" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_programs" TO "service_role";
 
@@ -73159,7 +73159,7 @@ GRANT ALL ON TABLE "public"."v_programs" TO "service_role";
 -- Name: TABLE "v_recent_activities"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."v_recent_activities" TO "anon";
+GRANT SELECT ON TABLE "public"."v_recent_activities" TO "anon";
 GRANT ALL ON TABLE "public"."v_recent_activities" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_recent_activities" TO "service_role";
 
@@ -73168,7 +73168,7 @@ GRANT ALL ON TABLE "public"."v_recent_activities" TO "service_role";
 -- Name: TABLE "vw_job_alerts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."vw_job_alerts" TO "anon";
+GRANT SELECT ON TABLE "public"."vw_job_alerts" TO "anon";
 GRANT ALL ON TABLE "public"."vw_job_alerts" TO "authenticated";
 GRANT ALL ON TABLE "public"."vw_job_alerts" TO "service_role";
 
@@ -73177,7 +73177,7 @@ GRANT ALL ON TABLE "public"."vw_job_alerts" TO "service_role";
 -- Name: TABLE "whatsapp_mock_outbox"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE "public"."whatsapp_mock_outbox" TO "anon";
+GRANT SELECT ON TABLE "public"."whatsapp_mock_outbox" TO "anon";
 GRANT ALL ON TABLE "public"."whatsapp_mock_outbox" TO "authenticated";
 GRANT ALL ON TABLE "public"."whatsapp_mock_outbox" TO "service_role";
 

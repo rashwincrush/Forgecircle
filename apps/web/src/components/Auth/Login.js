@@ -54,7 +54,11 @@ const Login = () => {
         logger.log('Login successful, redirecting...');
         // Use route navigation instead of full page reload.
         // ProtectedRoute will handle approval/onboarding gating.
-        const homePath = getRoleHomePath(profile?.role || data.user?.user_metadata?.role);
+        // Prefer profile role (from DB) over user_metadata (stale from signup).
+        // If profile isn't loaded yet, fall back to user_metadata — the
+        // ProtectedRoute will re-redirect once profile loads if needed.
+        const role = profile?.role || data.user?.user_metadata?.role || 'alumni';
+        const homePath = getRoleHomePath(role);
         navigate(homePath, { replace: true });
         return;
       }

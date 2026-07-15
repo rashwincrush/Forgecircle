@@ -13,6 +13,15 @@
  */
 
 import { test, expect } from '@playwright/test';
+
+// Polyfill WebSocket for Node <22 (required by @supabase/realtime-js at import time)
+// This must be set BEFORE importing @supabase/supabase-js.
+if (typeof (globalThis as any).WebSocket === 'undefined') {
+  try {
+    (globalThis as any).WebSocket = require('ws');
+  } catch { /* ws not available — realtime will fail but REST still works */ }
+}
+
 import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
@@ -93,6 +102,7 @@ test.beforeAll(async () => {
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
+    realtime: { enabled: false }, // Disable realtime — test only needs REST (Node <22 WebSocket compat)
   });
 
   const vNow = new Date().toISOString();
@@ -120,6 +130,7 @@ test.beforeAll(async () => {
       bio: 'Full-stack engineer with 5+ years building scalable e-commerce platforms.',
       phone: '+91-98765-43201', linkedin_url: 'https://linkedin.com/in/priyasharma-dummy',
       avatar_url: 'https://ui-avatars.com/api/?name=Priya+Sharma&background=0D8ABC&color=fff',
+      degree_program: 'BTECH',
       created_at: v3dAgo, updated_at: v3dAgo, is_deleted: false, is_hidden: false,
     },
     {
@@ -131,6 +142,7 @@ test.beforeAll(async () => {
       bio: 'Growth PM with 6 years of experience driving user acquisition and retention.',
       phone: '+91-98765-43202', linkedin_url: 'https://linkedin.com/in/arjunmehta-dummy',
       avatar_url: 'https://ui-avatars.com/api/?name=Arjun+Mehta&background=2E8B57&color=fff',
+      degree_program: 'BTECH',
       created_at: v5dAgo, updated_at: v5dAgo, is_deleted: false, is_hidden: false,
     },
     {
@@ -142,6 +154,7 @@ test.beforeAll(async () => {
       bio: 'Design systems specialist focused on scaling consistency across multi-product organisations.',
       phone: '+91-98765-43203', linkedin_url: 'https://linkedin.com/in/ananyaiyer-dummy',
       avatar_url: 'https://ui-avatars.com/api/?name=Ananya+Iyer&background=8B008B&color=fff',
+      degree_program: 'BTECH',
       created_at: v7dAgo, updated_at: v7dAgo, is_deleted: false, is_hidden: false,
     },
     {
@@ -153,6 +166,7 @@ test.beforeAll(async () => {
       bio: 'Staff engineer with 8 years of experience building high-throughput distributed systems.',
       phone: '+91-98765-43204', linkedin_url: 'https://linkedin.com/in/rohanverma-dummy',
       avatar_url: 'https://ui-avatars.com/api/?name=Rohan+Verma&background=FF6B35&color=fff',
+      degree_program: 'BTECH',
       created_at: v10dAgo, updated_at: v10dAgo, is_deleted: false, is_hidden: false,
     },
     {
@@ -164,6 +178,7 @@ test.beforeAll(async () => {
       bio: 'Customer success manager with 4 years of experience managing enterprise SaaS accounts.',
       phone: '+91-98765-43205', linkedin_url: 'https://linkedin.com/in/kavyanair-dummy',
       avatar_url: 'https://ui-avatars.com/api/?name=Kavya+Nair&background=008080&color=fff',
+      degree_program: 'MBA',
       created_at: v2dAgo, updated_at: v2dAgo, is_deleted: false, is_hidden: false,
     },
   ];

@@ -8,6 +8,11 @@
 const { validateE2EOperation, exitWithStatus } = require('./lib/e2e-guards');
 const { createClient } = require('@supabase/supabase-js');
 
+// Polyfill WebSocket for Node 20 (Supabase realtime-js requires native WebSocket, only in Node 22+)
+if (typeof global.WebSocket === 'undefined') {
+  try { global.WebSocket = require('ws'); } catch (_) {}
+}
+
 const result = validateE2EOperation({
   scriptName: 'seed-local-canonical-accounts',
   argv: process.argv,

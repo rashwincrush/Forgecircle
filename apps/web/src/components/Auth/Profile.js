@@ -24,6 +24,7 @@ import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/socialLinks';
 import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
+import { isAdminLike } from '../../utils/roles';
 
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
@@ -208,6 +209,7 @@ const Profile = () => {
   // Define isEmployer constant
   const isEmployer = getUserRole() === 'employer';
   const isStudent = getUserRole() === 'student';
+  const isAdminLikeRole = isAdminLike(getUserRole());
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
 
@@ -500,11 +502,11 @@ const Profile = () => {
 
           // Load Telegram connection status
           try {
-            const { data: profileTelegram } = await supabase
-              .from('profiles')
-              .select('telegram_chat_id,telegram_username,telegram_connected_at')
-              .eq('id', user.id)
-              .maybeSingle();
+            // P0 CLS fix: telegram_chat_id and telegram_username are sensitive columns.
+            // Use SECURITY DEFINER RPC for self-profile access.
+            const { data: rpcData } = await supabase
+              .rpc('get_my_profile_full');
+            const profileTelegram = Array.isArray(rpcData) ? rpcData[0] : rpcData;
             if (profileTelegram) {
               setTelegram({
                 connected: !!profileTelegram.telegram_chat_id,
@@ -575,6 +577,9 @@ const Profile = () => {
     const hasUnsaved = () => {
       try {
         const hasInitial = !!initialFormRef.current;
+        // P3 note (FE-010): JSON.stringify comparison is used for simplicity but is fragile.
+        // Key ordering differences or undefined vs null mismatches can cause false positives.
+        // A proper deep-equal utility (e.g., lodash.isEqual) should be used in a future refactor.
         return isEditing && hasInitial && JSON.stringify(formData) !== JSON.stringify(initialFormRef.current);
       } catch {
         return false;
@@ -695,7 +700,7 @@ const Profile = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
-    if (!isEmployer && catalogLoading) {
+    if (!isEmployer && !isAdminLikeRole && catalogLoading) {
       toast.error('Degree data is still loading. Please wait and try again.');
       return;
     }
@@ -741,35 +746,34 @@ const Profile = () => {
 
       // ---- Phone uniqueness pre-check (avoid 409) ----
       if (phoneNorm) {
-        const { data: existing, error: phoneErr } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('phone', phoneNorm)
-          .neq('id', user.id)
-          .maybeSingle();
+        // P0 CLS fix: phone is sensitive under CLS — use SECURITY DEFINER RPC
+        const { data: phoneTaken, error: phoneErr } = await supabase
+          .rpc('check_phone_taken', { p_phone: phoneNorm, p_exclude_user_id: user.id });
 
         if (phoneErr) {
           toast.error('Could not validate phone uniqueness. Please try again.');
           setIsSubmitting(false);
           return;
         }
-        if (existing) {
+        if (phoneTaken) {
           toast.error('This phone number is already registered to another account.');
           setIsSubmitting(false);
           return;
         }
       }
 
-      // Degree and Department validation via DB catalogs
-      const degreeCode = isEmployer ? null : (formData.degree_code ? String(formData.degree_code) : null);
+      // Degree and Department validation via DB catalogs (skip for employer and admin-like roles)
+      const degreeCode = (isEmployer || isAdminLikeRole) ? null : (formData.degree_code ? String(formData.degree_code) : null);
 
-      // Batch/Graduation year validation using centralized helper
+      // Batch/Graduation year validation using centralized helper (skip for admin-like roles)
       const role = getUserRole();
-      const yearValidation = validateBatchYear(formData.batchYear, role);
-      if (!yearValidation.isValid) {
-        toast.error(yearValidation.error);
-        setIsSubmitting(false);
-        return;
+      if (!isAdminLikeRole) {
+        const yearValidation = validateBatchYear(formData.batchYear, role);
+        if (!yearValidation.isValid) {
+          toast.error(yearValidation.error);
+          setIsSubmitting(false);
+          return;
+        }
       }
 
       // Required field checks
@@ -777,7 +781,7 @@ const Profile = () => {
       if (!formData.location || !String(formData.location).trim()) missing.push('Location');
       if (!isStudent && (!formData.company || !String(formData.company).trim())) missing.push('Company');
       if (!isStudent && (!formData.position || !String(formData.position).trim())) missing.push('Position');
-      if (!isEmployer) {
+      if (!isEmployer && !isAdminLikeRole) {
         if (!isValidDegree(formData.degree_code)) missing.push('Degree');
         if (!isValidDepartmentFor(formData.degree_code, formData.department_id)) missing.push('Department');
       }
@@ -795,11 +799,10 @@ const Profile = () => {
         });
       }
 
-      const { data: currentProfile, error: fetchError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
+      // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
+      const { data: rpcData, error: fetchError } = await supabase
+        .rpc('get_my_profile_full');
+      const currentProfile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (fetchError && fetchError.code !== 'PGRST116') {
         logger.error('Error fetching current profile:', fetchError);
@@ -821,7 +824,7 @@ const Profile = () => {
         headline: formData.headline,
         experience: formData.experience,
         degree_code: degreeCode,
-        department_id: isEmployer ? null : (formData.department_id || null),
+        department_id: (isEmployer || isAdminLikeRole) ? null : (formData.department_id || null),
         ...yearFields, // Apply graduation_year and/or expected_graduation_year based on role
         student_id: formData.student_id,
         date_of_birth: formData.date_of_birth,
@@ -920,20 +923,23 @@ const Profile = () => {
     const safeProfileUpdates = filterUserEditableProfileFields(profileUpdates);
 
     logger.log('Updating profile in database with:', JSON.stringify(safeProfileUpdates));
-    // Removed Promise.race to ensure the update completes
-    const { data, error } = await supabase
+    // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
+    const { error } = await supabase
       .from('profiles')
       .update(safeProfileUpdates)
-      .eq('id', user.id)
-      .select()
-      .single();
+      .eq('id', user.id);
 
     if (error) {
       logger.error('Database update error:', error);
       throw new Error(`Database error: ${error.message}`);
     }
 
-    if (!data) {
+    // Re-fetch via RPC to get full updated row including sensitive columns
+    const { data: refetchedData, error: refetchErr } = await supabase
+      .rpc('get_my_profile_full');
+    const data = Array.isArray(refetchedData) ? refetchedData[0] : refetchedData;
+
+    if (refetchErr || !data) {
       throw new Error('No data returned from database update');
     }
 
@@ -1150,6 +1156,29 @@ const Profile = () => {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Profile Settings</h1>
+      {/* Profile completion percentage — P3: visual indicator for users */}
+      {(() => {
+        const fields = ['first_name', 'last_name', 'headline', 'avatar_url', 'bio', 'phone', 'current_job_title', 'company_name'];
+        const filled = fields.filter(f => {
+          const val = formData[f] || profile?.[f];
+          return val && String(val).trim() !== '';
+        }).length;
+        const pct = Math.round((filled / fields.length) * 100);
+        return (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-sm font-medium text-gray-700">Profile Completion</span>
+              <span className="text-sm font-bold text-gray-900">{pct}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-ocean-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })()}
       {/* APR-04: Alumni status request button for graduated students */}
       <div className="mb-6">
         <RequestAlumniStatusButton />
@@ -1390,7 +1419,8 @@ const Profile = () => {
             <div className="mt-6">
               <h3 className="text-sm font-semibold text-gray-900 mb-3">Primary Degree</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Unified Batch/Graduation Year field */}
+                {/* Unified Batch/Graduation Year field — hidden for admin-like roles */}
+                {!isAdminLikeRole && (
                 <div className="space-y-2">
                   <label htmlFor="batchYear" className="block text-sm font-medium text-gray-700">
                     {getBatchYearLabel(getUserRole())}
@@ -1415,8 +1445,9 @@ const Profile = () => {
                     required={getUserRole() === 'alumni' || getUserRole() === 'student'}
                   />
                 </div>
+                )}
 
-                {!isEmployer && (
+                {!isEmployer && !isAdminLikeRole && (
                   <DegreeSelect
                     value={formData.degree_code || ''}
                     onChange={(v) => setFormData(prev => ({ ...prev, degree_code: v, department_id: '' }))}
@@ -1424,7 +1455,7 @@ const Profile = () => {
                   />
                 )}
 
-                {!isEmployer && (
+                {!isEmployer && !isAdminLikeRole && (
                   <DepartmentSelect
                     degreeCode={formData.degree_code || ''}
                     value={formData.department_id || ''}
@@ -1434,6 +1465,7 @@ const Profile = () => {
                   />
                 )}
 
+                {!isAdminLikeRole && (
                 <div className="space-y-2">
                   <label htmlFor="student_id" className="block text-sm font-medium text-gray-700">Student ID</label>
                   <input
@@ -1446,6 +1478,7 @@ const Profile = () => {
                     placeholder="For verification, if applicable"
                   />
                 </div>
+                )}
               </div>
             </div>
 

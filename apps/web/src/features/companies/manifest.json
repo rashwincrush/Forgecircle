@@ -1,0 +1,35 @@
+{
+  "feature_key": "companies_enabled",
+  "module": "companies",
+  "display_name": "Companies",
+  "description": "Public company profiles, employer company management, and admin company CRM for placement.",
+  "routes": [
+    "/companies/:id",
+    "/company",
+    "/company/edit",
+    "/company/team"
+  ],
+  "sidebar": {
+    "group_id": "employer_tools",
+    "label": "Company Profile",
+    "icon": "BuildingOffice2Icon",
+    "flag_key": "companies_enabled"
+  },
+  "roles_permissions": [
+    { "role": "employer", "permission": "manage:company_profile" },
+    { "role": "admin", "permission": "manage:company_crm" },
+    { "role": "super_admin", "permission": "manage:company_crm" },
+    { "role": "placement_officer", "permission": "manage:company_crm" }
+  ],
+  "dependencies": [
+    { "depends_on": "directory_enabled", "type": "recommends", "notes": "Company pages link to alumni profiles for hiring team display." },
+    { "depends_on": "placements_enabled", "type": "recommends", "notes": "Admin company CRM routes (/admin/companies*) are owned by the placement feature and gated by placements_enabled." }
+  ],
+  "backend_bindings": {
+    "tables": ["companies"],
+    "rpcs": ["ensure_employer_company"],
+    "rls_verified": true
+  },
+  "flags": ["companies_enabled"],
+  "readiness_status": "ready"
+}

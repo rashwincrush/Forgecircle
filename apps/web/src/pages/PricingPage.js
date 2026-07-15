@@ -1,8 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, Star, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useAuth } from '../contexts/AuthContext';
+import { isAdminLike } from '../utils/roles';
 
 const TIERS = [
   {
@@ -58,6 +60,10 @@ const TIERS = [
 ];
 
 export default function PricingPage() {
+  const { getUserRole } = useAuth();
+  if (isAdminLike(getUserRole?.())) {
+    return <Navigate to="/dashboard" replace />;
+  }
   return (
     <div className="max-w-6xl mx-auto">
       <Breadcrumbs items={[{ label: 'Pricing' }]} />

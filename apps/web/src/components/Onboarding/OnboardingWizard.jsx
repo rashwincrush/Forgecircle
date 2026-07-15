@@ -94,7 +94,8 @@ export default function OnboardingWizard() {
         setCurrentStep(savedStep);
       }
     } catch (e) {
-      // Ignore localStorage errors
+      // Clear corrupted draft and fall back to defaults
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
     }
   }, []);
 
@@ -133,18 +134,35 @@ export default function OnboardingWizard() {
     setFormData(prev => ({ ...prev, ...data }));
 
     // Step 1 sends selectedRole + roleConfirmed.
-    // If the user picked a different role than their DB role, update the profile
-    // and reconfigure the wizard step count for the new role.
+    // If the user picked a different role than their DB role, call the set-role
+    // Edge Function which uses the set_own_role SECURITY DEFINER RPC.
+    // Direct profiles.role update is blocked by block_direct_role_updates trigger.
     if (data?.roleConfirmed && data?.selectedRole && data.selectedRole !== userRole) {
       try {
-        await supabase
-          .from('profiles')
-          .update({ role: data.selectedRole })
-          .eq('id', userId);
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (accessToken) {
+          const resp = await fetch(
+            `${import.meta.env.VITE_SUPABASE_URL || ''}/functions/v1/set-role`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({ role: data.selectedRole }),
+            }
+          );
+          if (!resp.ok) {
+            const errBody = await resp.json().catch(() => ({}));
+            throw new Error(errBody.error || `set-role failed: ${resp.status}`);
+          }
+        }
         setUserRole(data.selectedRole);
         setTotalSteps(STEPS_BY_ROLE[data.selectedRole] || 5);
       } catch (err) {
         logger.warn('Role update during onboarding step 1 failed:', err);
+        // Don't block onboarding — continue with the existing DB role
       }
     }
 

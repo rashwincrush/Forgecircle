@@ -25,7 +25,7 @@ import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 
 export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
   const navigate = useNavigate();
   const isEnabled = useFeatureFlagChecker();
   const campaignsEnabled = isEnabled('group_campaigns_enabled');
@@ -334,23 +334,36 @@ export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
                   )}
                 </div>
 
-                {isActive && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const hubItem = hubEnabled ? campaignHubMap[campaign.id] : null;
-                      if (hubItem) {
-                        navigate(`/alumni-giving/${hubItem.id}`);
-                      } else {
+                {isActive && (() => {
+                  const hubItem = hubEnabled ? campaignHubMap[campaign.id] : null;
+                  if (hubItem) {
+                    if (!['alumni', 'admin', 'super_admin'].includes(userRole)) return null;
+                    return (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/alumni-giving/${hubItem.id}`);
+                        }}
+                        className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                      >
+                        <HeartHandshake className="w-4 h-4" />
+                        Contribute via Contributions
+                      </button>
+                    );
+                  }
+                  return (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
                         navigate(`/groups/${groupId}/campaigns/${campaign.id}`);
-                      }
-                    }}
-                    className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-                  >
-                    <HeartHandshake className="w-4 h-4" />
-                    {hubEnabled && campaignHubMap[campaign.id] ? 'Contribute via Contributions' : 'Contribute'}
-                  </button>
-                )}
+                      }}
+                      className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                    >
+                      <HeartHandshake className="w-4 h-4" />
+                      Contribute
+                    </button>
+                  );
+                })()}
               </div>
             );
           })}

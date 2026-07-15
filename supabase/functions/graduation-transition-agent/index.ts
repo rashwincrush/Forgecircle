@@ -52,8 +52,21 @@ interface GroqResult {
 Deno.serve(async (req: Request) => {
   // Only allow POST requests
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), { 
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
       status: 405,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // FC-SEC-P1: Only callable by Supabase cron or with CRON_SECRET.
+  // This function mass-converts students to alumni — must not be publicly callable.
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const reqSecret = req.headers.get('x-cron-secret') || '';
+  const isSupabaseCron = req.headers.get('x-supabase-cron') === '1';
+
+  if (!isSupabaseCron && (!cronSecret || reqSecret !== cronSecret)) {
+    return new Response(JSON.stringify({ error: 'Forbidden: cron-only endpoint' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }

@@ -5,8 +5,17 @@
   "description": "1:1 mentor matching, mentorship requests, session scheduling, and mentorship plans.",
   "routes": [
     "/mentorship",
-    "/mentorship?view=requests",
-    "/mentorship?view=sessions"
+    "/mentorship/info",
+    "/mentorship/find",
+    "/mentorship/my-requests",
+    "/mentorship/requests-to-me",
+    "/mentorship/requests",
+    "/mentorship/me",
+    "/mentorship/my-mentorships",
+    "/mentorship/become-mentor",
+    "/mentorship/become-mentee",
+    "/mentorship/mentor/:id",
+    "/mentorship/mentor-settings"
   ],
   "sidebar": {
     "group_id": "mentorship",

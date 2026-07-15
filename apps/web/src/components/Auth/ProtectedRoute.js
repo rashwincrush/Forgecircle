@@ -94,12 +94,12 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
   // Admin, super_admin, and placement_officer bypass onboarding checks
   // In preview mode, skip onboarding checks
   //
-  // NOTE: is_profile_complete is a GENERATED DB column that requires ALL of:
-  //   email, first_name, last_name, graduation_year, degree_program,
-  //   current_job_title, company_name, avatar_url
-  // This formula is alumni-centric — employers and students won't satisfy it
-  // (employers don't have graduation_year/degree_program). We use a role-aware
-  // client-side check to avoid permanent redirect loops for non-alumni roles.
+  // NOTE: is_profile_complete is a GENERATED DB column with a role-aware formula:
+  //   alumni: email + first_name + last_name + graduation_year + degree_program
+  //   student: email + first_name + last_name + expected_graduation_year + degree_program
+  //   employer: email + first_name + last_name + company_name
+  //   admin/super_admin/placement_officer: email + first_name + last_name
+  // The client-side role-aware check below is a secondary safety net.
   if (!isPreviewMode && !skipOnboardingCheck && !isAdminLikeUser) {
     const dbFlag = profile?.is_profile_complete;
     const skipped = profile?.onboarding_skipped;

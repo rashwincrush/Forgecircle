@@ -4,6 +4,7 @@ import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import {
   UsersIcon,
   BriefcaseIcon,
@@ -98,11 +99,25 @@ export default function AdminDashboardV3() {
       <div className="fc-dashboard-content">
         <section className="fc-content-card">
           <div className="fc-card-header"><h2>Admin Worklist</h2></div>
-          <div className="fc-empty-state">
-            <DocumentCheckIcon className="fc-empty-icon" />
-            <div className="fc-empty-title">No pending items</div>
-            <div className="fc-empty-text">The worklist is clear. Check back for approvals.</div>
-          </div>
+          {isLoading ? (
+            <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
+          ) : (counts.pending_approvals ?? 0) > 0 ? (
+            <div className="fc-job-list">
+              <Link to="/admin/users?status=pending" className="fc-job-row fc-clickable-row">
+                <div className="fc-job-info">
+                  <div className="fc-job-title">{counts.pending_approvals} pending approval{counts.pending_approvals === 1 ? '' : 's'}</div>
+                  <div className="fc-job-meta">Review and approve new user registrations</div>
+                </div>
+                <span className="fc-status-pill fc-status-pending">Pending</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="fc-empty-state">
+              <DocumentCheckIcon className="fc-empty-icon" />
+              <div className="fc-empty-title">No pending items</div>
+              <div className="fc-empty-text">The worklist is clear. Check back for approvals.</div>
+            </div>
+          )}
         </section>
       </div>
     </div>

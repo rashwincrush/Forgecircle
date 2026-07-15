@@ -35,6 +35,54 @@ const ALLOWED_FILE_TYPES = [
   'text/plain', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 ];
 
+// P0 fix (FE-002): Extension blocklist — block executable/script types even if MIME is spoofed
+const BLOCKED_EXTENSIONS = new Set([
+  'exe', 'bat', 'cmd', 'sh', 'bash', 'ps1', 'scr', 'com', 'csh', 'zsh',
+  'js', 'mjs', 'jar', 'war', 'class', 'dll', 'so', 'dylib', 'app',
+  'vbs', 'vba', 'wsf', 'wsh', 'hta', 'msi', 'reg', 'inf',
+  'php', 'phtml', 'php5', 'php7', 'phps', 'asp', 'aspx', 'jsp',
+  'py', 'rb', 'pl', 'lua', 'sql', 'db', 'sqlite',
+]);
+
+// P0 fix (FE-002): Magic number signatures for file type verification
+// Maps MIME type to expected magic bytes at the start of the file
+const MAGIC_SIGNATURES = {
+  'image/jpeg': [{ offset: 0, bytes: [0xFF, 0xD8, 0xFF] }],
+  'image/png': [{ offset: 0, bytes: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A] }],
+  'image/gif': [{ offset: 0, bytes: [0x47, 0x49, 0x46, 0x38] }], // GIF8
+  'image/webp': [{ offset: 0, bytes: [0x52, 0x49, 0x46, 0x46] }], // RIFF (WebP container)
+  'application/pdf': [{ offset: 0, bytes: [0x25, 0x50, 0x44, 0x46] }], // %PDF
+};
+
+// P0 fix (FE-002): Sanitize filename — remove path traversal, dangerous chars, limit length
+const sanitizeFileName = (name) => {
+  if (!name || typeof name !== 'string') return 'file';
+  // Remove any path components (prevent directory traversal)
+  const baseName = name.replace(/^.*[\\/]/, '');
+  // Remove null bytes and control characters (eslint-disable for security regex)
+  // eslint-disable-next-line no-control-regex
+  const cleaned = baseName.replace(/[\x00-\x1f\x7f]/g, '');
+  // Limit length to 255 chars (filesystem limit)
+  const truncated = cleaned.length > 255 ? cleaned.substring(0, 255) : cleaned;
+  return truncated || 'file';
+};
+
+// P0 fix (FE-002): Verify file magic bytes match the claimed MIME type
+const verifyMagicBytes = async (file) => {
+  const expected = MAGIC_SIGNATURES[file.type];
+  if (!expected) return true; // No signature to check for this type (Office docs, text) — rely on MIME + extension
+
+  const header = await file.slice(0, 16).arrayBuffer();
+  const bytes = new Uint8Array(header);
+
+  return expected.some(sig => {
+    for (let i = 0; i < sig.bytes.length; i += 1) {
+      if (bytes[sig.offset + i] !== sig.bytes[i]) return false;
+    }
+    return true;
+  });
+};
+
 const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, onConnectionAccepted = null, onBack = null }) => {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -427,6 +475,22 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
       return;
     }
 
+    // P0 fix (FE-002): Block dangerous extensions even if MIME type is spoofed
+    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    if (fileExt && BLOCKED_EXTENSIONS.has(fileExt)) {
+      toast.error('File type not allowed. Executable and script files are blocked.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    // P0 fix (FE-002): Verify magic bytes match claimed MIME type (prevents MIME spoofing)
+    const magicValid = await verifyMagicBytes(file);
+    if (!magicValid) {
+      toast.error('File content does not match its type. The file may be disguised.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     if (!activeThread?.thread_id) {
       toast.error('Cannot upload file - no active conversation');
       return;
@@ -439,9 +503,9 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
     setIsUploading(true);
     try {
-      // Upload to storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${currentUser.id}/${activeThread.thread_id}/${Date.now()}.${fileExt}`;
+      // P0 fix (FE-002): Sanitize filename before using in storage path
+      const safeExt = fileExt || 'bin';
+      const fileName = `${currentUser.id}/${activeThread.thread_id}/${Date.now()}.${safeExt}`;
 
       // eslint-disable-next-line no-unused-vars
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -458,11 +522,12 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         .from('message-attachments')
         .getPublicUrl(fileName);
 
-      // Send message with attachment
-      await sendDmMessage(activeThread.thread_id, `Sent: ${file.name}`, {
+      // P0 fix (FE-002): Use sanitized filename in message metadata
+      const safeDisplayName = sanitizeFileName(file.name);
+      await sendDmMessage(activeThread.thread_id, `Sent: ${safeDisplayName}`, {
         message_type: 'file',
         attachment_url: publicUrl,
-        file_name: file.name,
+        file_name: safeDisplayName,
         file_size: file.size,
         mime_type: file.type
       });
@@ -683,8 +748,8 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                     {activeThread.other_user_full_name || otherProfile?.full_name || displayName || 'User'}
                   </span>
                   {(
-                    activeThread.other_user_role !== 'employer' ||
-                    !['alumni', 'student', 'admin', 'super_admin'].includes(userRole)
+                    activeThread.other_user_role === 'employer' ||
+                    ['alumni', 'student', 'admin', 'super_admin'].includes(userRole)
                   ) && (
                     <button
                       type="button"

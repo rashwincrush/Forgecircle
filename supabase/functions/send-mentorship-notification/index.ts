@@ -82,6 +82,46 @@ export default async function handler(req) {
       );
     }
 
+    // FC-SEC-P1: Verify the caller is authorized to send this notification.
+    // The caller must be the mentor, the mentee, or an admin.
+    // This prevents any authenticated user from triggering emails to arbitrary recipients.
+    const { data: callerProfile } = await serviceSupabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+    const isCallerAdmin = callerProfile?.role === 'admin' || callerProfile?.role === 'super_admin';
+    let isCallerMentor = mentorId && mentorId === user.id;
+    let isCallerMentee = menteeId && menteeId === user.id;
+
+    // Strengthen authorization: when a requestId is available, verify participation
+    // against the persisted mentorship_requests record so client-supplied
+    // mentorId/menteeId values cannot be spoofed.
+    if (requestId) {
+      const { data: mentorshipRow } = await serviceSupabase
+        .from('mentorship_requests')
+        .select('mentor_id, mentee_id')
+        .eq('id', requestId)
+        .single();
+      if (mentorshipRow) {
+        isCallerMentor = mentorshipRow.mentor_id === user.id;
+        isCallerMentee = mentorshipRow.mentee_id === user.id;
+      } else if (!isCallerAdmin) {
+        return new Response(
+          JSON.stringify({ error: 'Mentorship request not found' }),
+          { status: 404, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    const isAuthorized = isCallerAdmin || isCallerMentor || isCallerMentee;
+    if (!isAuthorized) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: you are not authorized to send this notification' }),
+        { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
     if (!resendApiKey) {
       return new Response(

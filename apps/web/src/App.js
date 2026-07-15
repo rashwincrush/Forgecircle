@@ -20,9 +20,11 @@ import RoleplayBanner from './components/Founder/RoleplayBanner';
 import { NotificationProvider } from './components/common/NotificationCenter';
 import { ThemeProvider } from './hooks/useTheme';
 import SupportWidget from './components/support/SupportWidget';
+import ThemePickerWidget from './components/common/ThemePickerWidget';
 import V3DashboardShell from './components/Layout/V3DashboardShell';
 import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
 import AuthListener from './components/Auth/AuthListener';
+import SessionExpiryWatcher from './components/Auth/SessionExpiryWatcher';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import EmployerRestrictedRoute from './components/Auth/EmployerRestrictedRoute';
 import RequireGroupAdmin from './routes/RequireGroupAdmin';
@@ -51,6 +53,7 @@ const EventFeedbackReport = lazy(() => import('./components/Admin/EventFeedbackR
 const MyRegistrationsList = lazy(() => import('./components/Events/MyRegistrationsList'));
 
 const Login = lazy(() => import('./components/Auth/Login'));
+const LoggedOut = lazy(() => import('./components/Auth/LoggedOut'));
 const EnhancedRegister = lazy(() => import('./components/Auth/EnhancedRegister'));
 const Profile = lazy(() => import('./components/Auth/Profile'));
 const ForgotPassword = lazy(() => import('./components/Auth/ForgotPassword'));
@@ -353,12 +356,6 @@ function AppContent() {
 
   return user ? (
     <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-ocean-600 focus:text-white focus:rounded-lg focus:shadow-lg"
-      >
-        Skip to content
-      </a>
       <V3DashboardShell>
         <DevRoleSwitcher />
         <RoleplayBanner />
@@ -386,17 +383,17 @@ function AppContent() {
               <ProtectedRoute requiredPermission="access:dashboard"><DashboardRedirect /></ProtectedRoute>
             } />
             {/* V3 role-specific dashboard routes — each renders its own floating sidebar. */}
-            <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
-            <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
-            <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
+            <Route path="/alumni-dashboard" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+            <Route path="/student-dashboard" element={<ProtectedRoute allowRoles={['student', 'admin', 'super_admin']} requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
+            <Route path="/employer-dashboard" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
             <Route path="/admin-dashboard" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
-            <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
+            <Route path="/super-admin-dashboard" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
             <Route path="/placement-dashboard" element={<ProtectedRoute allowRoles={['placement_officer', 'admin', 'super_admin']} requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
-            <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+            <Route path="/alumni-dashboard-v3" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
             {/* Security settings and password management */}
             <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
-            <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
+            <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
             {/* Allow password update page for logged-in users too (e.g., via header button) */}
             <Route path="/update-password" element={<UpdatePassword />} />
@@ -429,15 +426,15 @@ function AppContent() {
                 <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
                 <Route path="/jobs/saved" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><SavedJobsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
-                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Legacy create route now redirects to canonical PostJob */}
                 <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
                 {/* Canonical manage route for alumni and employers */}
-                <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Employer: Kanban candidate pipeline across all jobs */}
-                <Route path="/jobs/applicants" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/applicants" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Employer: Offers and drafts redirect to manage with tab param */}
                 <Route path="/jobs/offers" element={<Navigate to="/jobs/manage?tab=offers" replace />} />
                 <Route path="/jobs/drafts" element={<Navigate to="/jobs/manage?tab=drafts" replace />} />
@@ -448,10 +445,10 @@ function AppContent() {
                 <Route path="/jobs/:jobId/application-success" element={<Navigate to="/my-applications" />} />
                 <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobDetails /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* Support canonical edit route used by details components */}
-                <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* FC-UI-09: Consolidate edit path — /jobs/edit/:id → /jobs/:id/edit */}
                 <Route path="/jobs/edit/:id" element={<JobEditRedirect />} />
-                <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'alumni', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
+                <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
                 {/* FC-UI-09: Consolidate manage routes — /jobs/:id/applications → /jobs/:jobId/manage */}
                 <Route path="/jobs/:id/applications" element={<JobApplicationsRedirect />} />
                 <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobPortalErrorBoundary><JobApplicationStatus /></JobPortalErrorBoundary></ProtectedRoute>} />
@@ -552,6 +549,7 @@ function AppContent() {
             )}
             {isEnabled('groups_enabled') && (
               <>
+                <Route path="/groups" element={<Navigate to="/groups/all" replace />} />
                 <Route
                   path="/groups/*"
                   element={
@@ -630,19 +628,44 @@ function AppContent() {
                 <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/notifications" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-                <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/feature-coverage" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/packages" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/package-builder" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
                 <Route path="/admin/breach" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+              </>
+            )}
+
+            {/* Content Reports routes — gated by content_reports_enabled, not admin_console tier */}
+            {isEnabled('content_reports_enabled') && (
+              <>
+                <Route path="/admin/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+              </>
+            )}
+            {!isEnabled('content_reports_enabled') && (
+              <>
+                <Route path="/admin/reports" element={<FeatureUnavailable />} />
+                <Route path="/admin/messaging" element={<Navigate to="/admin/reports" replace />} />
+                <Route path="/admin/feedback" element={<Navigate to="/admin/reports" replace />} />
+              </>
+            )}
+
+            {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier */}
+            {isEnabled('support_assistant_enabled') && (
+              <>
+                <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+                <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+              </>
+            )}
+            {!isEnabled('support_assistant_enabled') && (
+              <>
+                <Route path="/admin/support" element={<FeatureUnavailable />} />
+                <Route path="/admin/support/:ticketId" element={<FeatureUnavailable />} />
               </>
             )}
 
@@ -718,6 +741,7 @@ function AppContent() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/home" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/logged-out" element={<LoggedOut />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/register" element={<EnhancedRegister />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
@@ -738,6 +762,10 @@ function AppContent() {
       <Route path="/mentorship" element={<Navigate to="/login" replace />} />
       <Route path="/mentorship/*" element={<Navigate to="/login" replace />} />
       <Route path="/admin/*" element={<Navigate to="/login" replace />} />
+      {/* P1 fix: /dashboard must redirect to /logged-out (not /) when unauthenticated,
+          so users who just signed out see the confirmation page, not the landing page. */}
+      <Route path="/dashboard" element={<Navigate to="/logged-out" replace />} />
+      <Route path="/dashboard/*" element={<Navigate to="/logged-out" replace />} />
       {/* Preview routes removed — security: were public without auth */}
       <Route path="/about" element={<AboutPage />} />
       <Route path="*" element={<Navigate to="/" />} />
@@ -763,6 +791,7 @@ function App() {
                   <ViewAsRoleProvider>
                   <ThemeProvider>
                     <AuthListener />
+                    <SessionExpiryWatcher />
                     <ViewAsRoleBanner />
                     <ErrorBoundary>
                       <AppContent />
@@ -770,7 +799,9 @@ function App() {
                     <div
                       className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)] flex items-end gap-2"
                       aria-label="Floating actions"
+                      role="region"
                     >
+                      <ThemePickerWidget />
                       <SupportWidgetGate />
                     </div>
                     <CookieConsentBanner />

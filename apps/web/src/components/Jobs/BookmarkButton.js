@@ -26,7 +26,7 @@ const BookmarkButton = ({ jobId, isBookmarked, handleBookmark }) => {
       aria-label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
       title={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
       className={`p-2 rounded-full transition-colors duration-200
-        ${isBookmarked ? 'bg-ocean-100 text-ocean-600 hover:bg-ocean-200' : 'text-gray-500 hover:bg-gray-100'}`}
+        ${isBookmarked ? 'bg-slate-900 text-white hover:bg-black' : 'text-slate-500 hover:bg-slate-100'}`}
     >
       {isBookmarked ? (
         <BookmarkSolid className="w-5 h-5" />

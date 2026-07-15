@@ -26,8 +26,18 @@ import {
 } from '../services/adminMentorship';
 import { ConfirmationDialog } from '../components/shared';
 
+// P3 fix (FE-008): UUID validation helper to guard against invalid route params
+const isValidUUID = (id) => {
+  if (!id) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+};
+
 const UserProfilePage = () => {
   const { userId } = useParams();
+  // P3 fix (FE-008): Validate UUID before using in queries
+  if (!isValidUUID(userId)) {
+    logger.warn('UserProfilePage: invalid or missing user id param', { userId });
+  }
   const { user: currentUser, role } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,14 +52,12 @@ const UserProfilePage = () => {
     setLoading(true);
     setError(null);
     try {
-      // Admin profile page: fetch from profiles directly (admin RLS allows full
-      // row incl. email). directory_profiles_public no longer exposes contact
-      // columns (P0 fix), so we use the base table for admin email access.
-      const { data, error: rpcError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      // P0 CLS fix: use SECURITY DEFINER RPC for admin profile access.
+      // select('*') on profiles fails because CLS revoked SELECT on sensitive columns.
+      // get_profile_by_id_admin checks caller is admin/super_admin before returning full row.
+      const { data: rpcData, error: rpcError } = await supabase
+        .rpc('get_profile_by_id_admin', { p_user_id: userId });
+      const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (rpcError) throw rpcError;
       setProfile(data);

@@ -24,11 +24,10 @@ const PendingApprovalPage = () => {
           return;
         }
 
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*, created_at, alumni_verification_status, approval_status, email')
-          .eq('id', session.user.id)
-          .single();
+        // P0 CLS fix: use SECURITY DEFINER RPC for self-profile (includes email)
+        const { data: rpcData, error } = await supabase
+          .rpc('get_my_profile_full');
+        const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
         if (error) {
           throw error;

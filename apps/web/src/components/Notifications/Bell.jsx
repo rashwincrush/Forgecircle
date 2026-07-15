@@ -62,6 +62,8 @@ export default function Bell() {
         type="button"
         className="relative p-2 rounded-full hover:bg-gray-100"
         aria-label="Open notifications"
+        aria-expanded={open}
+        aria-haspopup="menu"
         onClick={() => {
           setOpen((v) => !v);
           setShowNewAlert(false);

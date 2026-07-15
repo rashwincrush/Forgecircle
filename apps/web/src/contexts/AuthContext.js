@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils/supabase';
 import { upsertMyProfileFillOnly } from '../services/profile';
@@ -23,11 +24,50 @@ const fingerprintToken = (token) => {
   }
 };
 
+// Extract the session_id (UUID) from a Supabase JWT access_token.
+// Supabase JWTs include a `session_id` claim that uniquely identifies the session.
+const extractSessionId = (accessToken) => {
+  if (!accessToken || typeof accessToken !== 'string') return null;
+  try {
+    const parts = accessToken.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]));
+    return payload?.session_id || null;
+  } catch (_) {
+    return null;
+  }
+};
+
+// Extract the JWT expiry timestamp (seconds since epoch) from the access_token.
+const extractJwtExpiry = (accessToken) => {
+  if (!accessToken || typeof accessToken !== 'string') return null;
+  try {
+    const parts = accessToken.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]));
+    return payload?.exp || null;
+  } catch (_) {
+    return null;
+  }
+};
+
 const isDevRuntime = process.env.NODE_ENV === 'development';
+
+// FC-SEC-P1: Hard-block dev auth bypass in production builds.
+// Even if isDevRuntime somehow evaluates true in a prod build (misconfigured build pipeline),
+// this Vite-injected constant is statically replaced at build time and cannot be bypassed at runtime.
+const isProdBuild = import.meta.env.PROD === true;
 
 
 const AuthContext = createContext({});
 
+/**
+ * P1 TODO (FE-005): Components should use useAuth() instead of calling
+ * supabase.auth.getUser() directly. There are currently 55+ instances
+ * of direct auth.getUser() calls across the codebase that should be
+ * centralized through AuthContext to prevent race conditions and
+ * unnecessary network requests.
+ */
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -49,13 +89,16 @@ if (!window.ALUMNI_AUTH) {
 }
 
 // Define base permissions for each role (full capabilities when fully approved)
+// Design note: "mentor" and "mentee" are NOT separate roles — they are profile flags
+// (is_mentor, is_mentee boolean columns on profiles). This is intentional: a user can
+// be both mentor and mentee simultaneously, and mentorship capabilities are gated by
+// the request:mentorship and manage:mentorship permissions on their base role.
 export const BASE_PERMISSIONS = {
   // Alumni role permissions
   alumni: [
     'access:dashboard',
     'view:jobs',
     'apply:jobs',
-    'post:jobs',
     'view:job_applications',
     'access:events',
     'view:alumni_directory',
@@ -192,6 +235,8 @@ export const AuthProvider = ({ children }) => {
   const [rejectionStatus, setRejectionStatus] = useState({ isRejected: false, reason: null });
   const [approvalFlags, setApprovalFlags] = useState(null);
   const [devBypassActive, setDevBypassActive] = useState(false);
+  // P0 fix (FE-003): Use React Router navigate for non-auth-state redirects
+  const navigate = useNavigate();
   // Use refs that survive hot reloads but also window.ALUMNI_AUTH for strict mode
   const initializedRef = useRef(window.ALUMNI_AUTH.initialized);
   const profileFetchedRef = useRef(window.ALUMNI_AUTH.profileFetched);
@@ -251,12 +296,11 @@ export const AuthProvider = ({ children }) => {
     window.ALUMNI_AUTH.currentUserId = userId;
 
     try {
-      // Simple atomic profile fetch - keep this small and focused
-      const { data: profileData, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      // P0 CLS fix: use SECURITY DEFINER RPC for self-profile fetch.
+      // select('*') on profiles fails because CLS revoked SELECT on sensitive columns.
+      const { data: rpcData, error } = await supabase
+        .rpc('get_my_profile_full');
+      const profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (error) throw error;
 
@@ -307,11 +351,16 @@ export const AuthProvider = ({ children }) => {
             };
             const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
             const safePayload = filterUserEditableProfileFields(sanitized);
-            let { data: created, error: createErr } = await supabase
+            // P0 CLS fix: upsert without .select() (RETURNING fails on sensitive columns)
+            let { error: createErr } = await supabase
               .from('profiles')
-              .upsert(safePayload)
-              .select()
-              .maybeSingle();
+              .upsert(safePayload);
+            let created = null;
+            if (!createErr) {
+              // Re-fetch via RPC to get full row including sensitive columns
+              const { data: refetched } = await supabase.rpc('get_my_profile_full');
+              created = Array.isArray(refetched) ? refetched[0] : refetched;
+            }
             if (createErr) {
               const msg = String(createErr.message || createErr);
               logger.warn('Failed to create profile from auth metadata:', msg);
@@ -321,11 +370,14 @@ export const AuthProvider = ({ children }) => {
                 delete minimal.degree_code;
                 delete minimal.department_id;
                 const minimalSafe = filterUserEditableProfileFields(minimal);
-                ({ data: created } = await supabase
+                const { error: retryErr } = await supabase
                   .from('profiles')
-                  .upsert(minimalSafe)
-                  .select()
-                  .maybeSingle());
+                  .upsert(minimalSafe);
+                if (!retryErr) {
+                  // Re-fetch via RPC to get full row
+                  const { data: refetched } = await supabase.rpc('get_my_profile_full');
+                  created = Array.isArray(refetched) ? refetched[0] : refetched;
+                }
                 if (created) {
                   logger.log('Created minimal profile after FK retry');
                   setProfile(created);
@@ -400,11 +452,15 @@ export const AuthProvider = ({ children }) => {
             };
             const sanitized = Object.fromEntries(Object.entries(seed).filter(([, v]) => v !== undefined));
             const safePayload = filterUserEditableProfileFields(sanitized);
-            const { data: created } = await supabase
+            // P0 CLS fix: upsert without .select(), then re-fetch via RPC
+            const { error: upsertErr } = await supabase
               .from('profiles')
-              .upsert(safePayload)
-              .select()
-              .maybeSingle();
+              .upsert(safePayload);
+            let created = null;
+            if (!upsertErr) {
+              const { data: refetched } = await supabase.rpc('get_my_profile_full');
+              created = Array.isArray(refetched) ? refetched[0] : refetched;
+            }
             if (created) {
               logger.log('Created minimal profile after fetch error');
               setProfile(created);
@@ -503,7 +559,8 @@ export const AuthProvider = ({ children }) => {
     logger.log('Signing out user');
 
     // Dev bypass: set flag to '0' and reset state without touching Supabase
-    if (isDevRuntime && localStorage.getItem('FC_DEV_BYPASS_AUTH') !== '0') {
+    // FC-SEC-P1: Hard-block in production builds via isProdBuild check.
+    if (!isProdBuild && isDevRuntime && localStorage.getItem('FC_DEV_BYPASS_AUTH') === '1') {
       localStorage.setItem('FC_DEV_BYPASS_AUTH', '0');
       setProfile(null);
       setUser(null);
@@ -514,12 +571,30 @@ export const AuthProvider = ({ children }) => {
       window.ALUMNI_AUTH.currentUserId = null;
       window.ALUMNI_AUTH.authInProgress = false;
       setLoading(false);
-      window.location.href = '/login';
+      // Intentional full page reload on logout — clears all in-memory auth state for security
+      window.location.href = '/logged-out';
       return;
     }
 
     // Record the current session ID before clearing state
-    const currentSessionId = session?.access_token;
+    const currentAccessToken = session?.access_token;
+    const sessionId = extractSessionId(currentAccessToken);
+    const jwtExp = extractJwtExpiry(currentAccessToken);
+    const expiresAt = jwtExp ? new Date(jwtExp * 1000).toISOString() : null;
+
+    // P2 fix: Record session revocation server-side BEFORE clearing state.
+    // This ensures the session is durably revoked even if the signOut()
+    // network call fails or localStorage is cleared.
+    if (sessionId) {
+      try {
+        await supabase.rpc('revoke_my_session', {
+          p_session_id: sessionId,
+          p_expires_at: expiresAt,
+        });
+      } catch (revErr) {
+        logger.warn('revoke_my_session RPC failed (continuing with client-side signOut):', revErr);
+      }
+    }
 
     // Reset all auth state
     setProfile(null);
@@ -534,8 +609,10 @@ export const AuthProvider = ({ children }) => {
     window.ALUMNI_AUTH.authInProgress = false; // Clear any stuck flags
     window.ALUMNI_AUTH.lastSessionId = null;   // Clear session tracking
 
-    // Sign out from Supabase
-    await supabase.auth.signOut();
+    // P3 fix: Use scope: 'local' to sign out only this device's session,
+    // not all sessions across all devices. The server-side revoked_sessions
+    // table provides durable revocation regardless of scope.
+    await supabase.auth.signOut({ scope: 'local' });
 
     // Clear any legacy localStorage items
     window.localStorage.removeItem('supabase.auth.token');
@@ -545,10 +622,10 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    // Track that we've explicitly signed out this session
-    if (currentSessionId) {
-      // Remember this session was explicitly logged out to prevent auto-login
-      const fingerprint = fingerprintToken(currentSessionId);
+    // P3 fix: Keep localStorage fingerprint as a fast client-side fallback,
+    // but the server-side is_session_revoked check is the primary mechanism.
+    if (currentAccessToken) {
+      const fingerprint = fingerprintToken(currentAccessToken);
       if (fingerprint) {
         const loggedOutSessions = JSON.parse(localStorage.getItem('alumni_logged_out_sessions') || '[]');
         loggedOutSessions.push({
@@ -563,8 +640,9 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    // Redirect to login page
-    window.location.href = '/login';
+    // Redirect to the dedicated logout confirmation page
+    // Intentional full page reload on logout — clears all in-memory auth state for security
+    window.location.href = '/logged-out';
   }, [session]);
 
   const updateProfile = useCallback(async (updates) => {
@@ -575,14 +653,22 @@ export const AuthProvider = ({ children }) => {
       updated_at: new Date().toISOString()
     });
 
-    const { data, error } = await supabase
+    // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
+    const { error } = await supabase
       .from('profiles')
       .update(updatesToApply)
-      .eq('id', user.id)
-      .select()
-      .maybeSingle();
+      .eq('id', user.id);
 
     if (error) throw error;
+
+    // Re-fetch via RPC to get full updated row including sensitive columns
+    const { data: rpcData, error: refetchErr } = await supabase
+      .rpc('get_my_profile_full');
+    const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+
+    if (refetchErr) {
+      logger.warn('Re-fetch after update failed, falling back to fetchUserProfile:', refetchErr);
+    }
 
     // FIX: Immediately update local profile state for instant UI feedback
     if (data) {
@@ -618,12 +704,10 @@ export const AuthProvider = ({ children }) => {
       logger.log('Mapped OAuth profile data:', mappedData);
 
       if (Object.keys(mappedData).length > 0) {
-        // Check if profile exists first
-        const { data: existingProfile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', userData.id)
-          .single();
+        // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
+        const { data: rpcData } = await supabase
+          .rpc('get_my_profile_full');
+        const existingProfile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
         if (existingProfile) {
           // Update existing profile with OAuth data
@@ -677,8 +761,15 @@ export const AuthProvider = ({ children }) => {
   // ─────────────────────────────────────────────────────────────────────
   const isDevBypassActive = () => {
     try {
-      if (localStorage.getItem('FC_DEV_BYPASS_AUTH') === '0') return false;
-      return isDevRuntime;
+      // P1 fix (FE-005) / FC-SEC-P1: Hard-block in production builds.
+      // import.meta.env.PROD is statically replaced by Vite at build time —
+      // it cannot be overridden at runtime even if NODE_ENV is misconfigured.
+      if (isProdBuild) return false;
+      // Opt-in only: must explicitly set FC_DEV_BYPASS_AUTH = '1' to activate.
+      // This prevents the bypass from auto-activating during E2E tests
+      // (which run in dev mode but need real Supabase auth).
+      if (localStorage.getItem('FC_DEV_BYPASS_AUTH') === '1') return true;
+      return false;
     } catch (_) {
       return false;
     }
@@ -820,7 +911,7 @@ export const AuthProvider = ({ children }) => {
     // If this is inside the isRehydrating guard's early return, the listener
     // is never re-registered after Strict Mode cleanup, and SIGNED_IN events
     // from login are silently dropped (user state never updates → landing page).
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       // Log auth events and track them to help debug double invocations
       logger.log(`Auth state changed: ${event}`, newSession?.user?.id || 'no user');
       window.ALUMNI_AUTH.lastAuthEvent = event;
@@ -850,15 +941,44 @@ export const AuthProvider = ({ children }) => {
         handleOAuthProfileData(newSession.user, provider);
       }
 
-      // Check for explicitly logged-out sessions to prevent auto-login conflicts
+      // P3 fix: Check for revoked sessions using server-side is_session_revoked RPC.
+      // This replaces the bypassable localStorage-only fingerprint check.
+      // The localStorage check remains as a fast-path fallback for offline scenarios.
       if (event === 'SIGNED_IN' && newSession?.access_token) {
+        // Fast-path: check localStorage fingerprint first (synchronous, instant)
         const loggedOutSessions = JSON.parse(localStorage.getItem('alumni_logged_out_sessions') || '[]');
         const fingerprint = fingerprintToken(newSession.access_token);
         const wasExplicitlyLoggedOut = fingerprint && loggedOutSessions.some(s => s.id === fingerprint);
 
         if (wasExplicitlyLoggedOut) {
-          logger.log('⚠️ Ignoring auto-login attempt for previously logged out session');
+          logger.log('⚠️ Ignoring auto-login attempt for previously logged out session (localStorage)');
           return; // Don't process this auth event
+        }
+
+        // Server-side check: query is_session_revoked RPC (durable, not bypassable)
+        const sessionId = extractSessionId(newSession.access_token);
+        if (sessionId) {
+          try {
+            const { data: isRevoked, error: revErr } = await supabase.rpc('is_session_revoked', {
+              p_session_id: sessionId,
+            });
+            if (revErr) {
+              logger.warn('is_session_revoked RPC error (allowing session):', revErr);
+            } else if (isRevoked) {
+              logger.log('⚠️ Session was previously revoked server-side — signing out');
+              // Clear state and sign out without redirect loop
+              setSession(null);
+              setUser(null);
+              setProfile(null);
+              setApprovalFlags(null);
+              await supabase.auth.signOut({ scope: 'local' });
+              // Intentional full page reload on session revocation — clears all auth state for security
+              window.location.href = '/login';
+              return;
+            }
+          } catch (revCheckErr) {
+            logger.warn('is_session_revoked check failed (allowing session):', revCheckErr);
+          }
         }
 
         // Store current session for tracking
@@ -916,9 +1036,11 @@ export const AuthProvider = ({ children }) => {
       rejectionStatus.isRejected ||
       approvalFlags?.approvalStatus === 'rejected';
     if (isRejectedFlag && window.location.pathname !== '/rejection') {
-      window.location.href = '/rejection';
+      // P0 fix (FE-003): Use React Router navigate instead of window.location.href
+      // User is still authenticated but rejected — no need for full page reload
+      navigate('/rejection', { replace: true });
     }
-  }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus]);
+  }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus, navigate]);
 
   // Monitor profile updates
   useEffect(() => {
