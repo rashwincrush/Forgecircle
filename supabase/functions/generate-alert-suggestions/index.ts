@@ -63,10 +63,11 @@ function extractSalary(desc: string): { min: number | null; max: number | null }
   const lower = desc.toLowerCase();
   let min: number | null = null;
   let max: number | null = null;
-  // Match patterns like "10 LPA", "10-15 LPA", "50000 per month", "5-8 lakhs"
-  const lpaMatch = lower.match(/(\d+)\s*[-–to]+\s*(\d+)\s*(lpa|lakhs?|lac)/);
+  // Match patterns like "10 LPA", "10-15 LPA", "10 to 15 LPA", "50000 per month", "5-8 lakhs"
+  // FIX: Use (?:[-–]|to) instead of [-–to] character class which incorrectly matched 't' or 'o' alone
+  const lpaMatch = lower.match(/(\d+)\s*(?:[-–]|to)\s*(\d+)\s*(lpa|lakhs?|lac)/);
   const singleLpaMatch = lower.match(/(\d+)\s*(lpa|lakhs?|lac)/);
-  const perMonthMatch = lower.match(/(\d+)\s*[-–to]+\s*(\d+)\s*(per\s*month|monthly|k\/month)/);
+  const perMonthMatch = lower.match(/(\d+)\s*(?:[-–]|to)\s*(\d+)\s*(per\s*month|monthly|k\/month)/);
   const singlePerMonthMatch = lower.match(/(\d+)\s*(k\/month|per\s*month|monthly)/);
   if (lpaMatch) {
     min = parseInt(lpaMatch[1]) * 100000;

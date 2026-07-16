@@ -29,8 +29,13 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
 
+  // FIX: Save userId before try block so the fallback catch block can use it
+  // without re-reading the consumed request body (Fetch API spec: body can only be read once)
+  let requestUserId: string | null = null;
+
   try {
     const { userId } = await req.json();
+    requestUserId = userId;
     if (!userId) {
       return new Response(JSON.stringify({ fallback: true, message: 'Missing userId' }), {
         status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
@@ -73,20 +78,23 @@ serve(async (req) => {
     // This replaces the old approach of fetching 20 mentors and sending all to the LLM.
     // The RPC scores mentors by expertise×3, industry×2, department×1, capacity×1.
     // We only send the top 3 to the LLM for narrative generation (12-week plan, conversation starters).
-    const { data: rankedMentors, error: rpcErr } = await supabase.rpc('recommend_mentors_for_user', {
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('recommend_mentors_for_user', {
       p_user_id: userId,
       p_limit: 3,
       p_offset: 0,
     });
     if (rpcErr) throw rpcErr;
-    if (!rankedMentors || rankedMentors.length === 0) {
+    // FIX: RPC returns { items: [...], total_count: N }, not a flat array
+    const rankedMentors: any[] = (rpcData && Array.isArray(rpcData.items)) ? rpcData.items : [];
+    if (rankedMentors.length === 0) {
       return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
         status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
     // Fetch full profile data for the top 3 ranked mentors (RPC returns summary fields)
-    const mentorIds = rankedMentors.map((m: any) => m.mentor_id || m.id).filter(Boolean);
+    // FIX: RPC returns user_id, not mentor_id
+    const mentorIds = rankedMentors.map((m: any) => m.user_id).filter(Boolean);
     const { data: mentors, error: mentorsErr } = await supabase.from('profiles')
       .select('id, first_name, last_name, headline, bio, skills, interests, department, graduation_year, current_job_title, company_name, location, mentor_status')
       .in('id', mentorIds)
@@ -100,7 +108,8 @@ serve(async (req) => {
     }
 
     // Merge RPC match scores back into mentor profiles
-    const scoreMap = new Map<string, any>(rankedMentors.map((m: any) => [m.mentor_id || m.id, m]));
+    // FIX: RPC uses user_id as the key
+    const scoreMap = new Map<string, any>(rankedMentors.map((m: any) => [m.user_id, m]));
     const mentorsWithScores = mentors.map((m: any) => ({
       ...m,
       _deterministicScore: (scoreMap.get(m.id) as any)?.match_score || 0,
@@ -156,15 +165,20 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       return new Response(JSON.stringify(result.parsedJson), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
-    if (!validateRequiredFields(result.parsedJson, ['mentorId', 'mentorName', 'mentorHeadline', 'compatibilityScore', 'matchReason', 'twelveWeekPlan', 'conversationStarters'])) {
+    if (!validateRequiredFields(result.parsedJson, ['mentorName', 'mentorHeadline', 'matchReason', 'twelveWeekPlan', 'conversationStarters'])) {
       throw new Error('AI response missing required fields');
     }
 
+    // FIX: Override LLM's mentorId with the actual deterministic top mentor ID.
+    // The LLM receives redacted IDs (id: "[REDACTED]") so it cannot return the correct UUID.
+    // We use the highest-scored mentor from the deterministic ranking instead.
+    const topMentor = mentorsWithScores.sort((a: any, b: any) => b._deterministicScore - a._deterministicScore)[0];
+
     const output = {
-      mentorId: result.parsedJson.mentorId,
+      mentorId: topMentor.id,
       mentorName: result.parsedJson.mentorName,
       mentorHeadline: result.parsedJson.mentorHeadline,
-      compatibilityScore: Number(result.parsedJson.compatibilityScore) || 0,
+      compatibilityScore: Math.min(100, Math.round((topMentor._deterministicScore || 0) * 10)),
       matchReason: result.parsedJson.matchReason,
       twelveWeekPlan: Array.isArray(result.parsedJson.twelveWeekPlan) ? result.parsedJson.twelveWeekPlan : [],
       conversationStarters: Array.isArray(result.parsedJson.conversationStarters) ? result.parsedJson.conversationStarters : [],
@@ -184,16 +198,19 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
       const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
       const sb = createClient(supabaseUrl, serviceKey);
-      const { data: retryRanked } = await sb.rpc('recommend_mentors_for_user', {
-        p_user_id: (await req.clone().json()).userId,
+      // FIX: Use saved requestUserId instead of re-reading consumed request body
+      const { data: retryRpcData } = await sb.rpc('recommend_mentors_for_user', {
+        p_user_id: requestUserId,
         p_limit: 1,
         p_offset: 0,
       });
-      if (retryRanked && retryRanked.length > 0) {
+      // FIX: RPC returns { items: [...], total_count: N }
+      const retryRanked: any[] = (retryRpcData && Array.isArray(retryRpcData.items)) ? retryRpcData.items : [];
+      if (retryRanked.length > 0) {
         const top = retryRanked[0];
         const { data: mentor } = await sb.from('profiles')
           .select('id, first_name, last_name, headline, bio, skills, department, current_job_title, company_name')
-          .eq('id', top.mentor_id || top.id).single();
+          .eq('id', top.user_id).single();
         if (mentor) {
           const fullName = `${mentor.first_name || ''} ${mentor.last_name || ''}`.trim();
           return new Response(JSON.stringify({
@@ -201,7 +218,7 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
             mentorName: fullName,
             mentorHeadline: mentor.headline || `${mentor.current_job_title || 'Professional'}${mentor.company_name ? ' at ' + mentor.company_name : ''}`,
             compatibilityScore: Math.min(100, Math.round((top.match_score || 0) * 10)),
-            matchReason: top.match_reasons?.join(', ') || 'Matched based on your profile',
+            matchReason: Array.isArray(top.match_reasons) ? top.match_reasons.map((r: any) => r.label || r).join(', ') : 'Matched based on your profile',
             twelveWeekPlan: Array.from({ length: 12 }, (_, i) => ({
               week: i + 1,
               topic: i < 4 ? 'Foundation' : i < 8 ? 'Growth' : 'Achievement',

@@ -7,7 +7,6 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactObject } from "../_shared/pii.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 
@@ -165,6 +164,9 @@ Pre-computed data: ${JSON.stringify(llmInput)}`,
 
     let summary = '';
     let suggestedActions: string[] = [];
+    let llmProvider = 'deterministic';
+    let llmModel = 'hybrid-v2';
+    let llmSource = 'deterministic';
 
     try {
       const result = await callLLM({
@@ -177,6 +179,9 @@ Pre-computed data: ${JSON.stringify(llmInput)}`,
       if (result.parsedJson) {
         summary = result.parsedJson.summary || '';
         suggestedActions = Array.isArray(result.parsedJson.suggestedActions) ? result.parsedJson.suggestedActions : [];
+        llmProvider = result.provider || 'groq';
+        llmModel = result.model || 'hybrid-v2';
+        llmSource = result.fallbackUsed ? 'fallback' : 'hybrid';
       }
     } catch (llmErr) {
       console.error('check-job-fit LLM error (using deterministic fallback):', llmErr);
@@ -187,6 +192,7 @@ Pre-computed data: ${JSON.stringify(llmInput)}`,
       suggestedActions = missing.length > 0
         ? [`Focus on building ${missing.slice(0, 2).join(' and ')} skills`, 'Connect with alumni in similar roles for guidance']
         : ['Highlight your matching skills in your application', 'Reach out to the hiring team with questions'];
+      llmSource = 'deterministic-fallback';
     }
 
     const output = {
@@ -197,9 +203,9 @@ Pre-computed data: ${JSON.stringify(llmInput)}`,
       confidence,
       summary,
       _meta: {
-        source: summary ? 'hybrid' : 'deterministic',
-        provider: 'groq',
-        model: 'hybrid-v2',
+        source: llmSource,
+        provider: llmProvider,
+        model: llmModel,
       },
     };
 
