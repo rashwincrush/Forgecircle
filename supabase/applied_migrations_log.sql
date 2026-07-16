@@ -1191,3 +1191,23 @@ REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
 --   - uq_alumni_referrals_job_referrer_applicant ON alumni_referrals(job_id, shared_by_profile_id, applicant_id) WHERE applicant_id IS NOT NULL
 --   - uq_job_applications_drive_applicant_active ON job_applications(placement_drive_id, applicant_id) WHERE placement_drive_id IS NOT NULL AND placement_status <> 'withdrawn'
 -- Purpose: P1-2 + P1-4 — DB-level race condition prevention for alumni referrals and placement drive applications
+
+-- ============================================================================
+-- FC-EDU-MATCH: Restore structured education/department matching + matched_reasons
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fc_education_match_matched_reasons
+-- Purpose:
+--   1. Keep the structured degree/department matching algorithm (from FC-014)
+--      as the canonical search_jobs_with_education implementation.
+--   2. Add 'matched_reasons' to the RPC output so the UI can show human-readable
+--      match badges like "Bachelor's Degree · Engineering".
+--   3. Add 'matched_on' as empty array for backward compatibility with existing
+--      frontend code that checks Array.isArray(job.matched_on).
+--   4. Enforce v_limit/v_offset bounds (1-100 / >=0) to prevent abuse.
+--   5. Revoke anon/PUBLIC execute; grant authenticated + service_role only.
+-- Verification:
+--   - prosecdef=true, search_path=public confirmed
+--   - anon EXECUTE=false, authenticated=true, service_role=true
+--   - 'matched_reasons' present in function body (position > 0)
+-- ============================================================================

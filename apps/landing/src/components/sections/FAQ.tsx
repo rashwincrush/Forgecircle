@@ -7,7 +7,7 @@ import FadeIn from '@/components/FadeIn'
 const faqs = [
   {
     question: 'How long does it take to launch?',
-    answer: 'Typically 2-3 weeks from sign-up to go-live for core features. This includes data migration, user training, and configuration based on your institution\'s needs. Some integrations (email delivery, Google Calendar, AI matching) require additional provider configuration and may take longer.',
+    answer: 'Typically 2-3 weeks from sign-up to go-live for core features. This includes data migration, user training, and configuration based on your institution\'s needs. Education-matched job recommendations work out of the box with no setup. Some integrations (email delivery, Google Calendar, AI Career Fit analysis) require additional provider configuration and may take longer.',
   },
   {
     question: 'Is my alumni data secure?',
@@ -95,6 +95,9 @@ export default function FAQ() {
               <div className="border border-gray-200 rounded-xl overflow-hidden hover:border-gray-300 transition-colors bg-white">
                 <button
                   onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                  aria-expanded={openIndex === index}
+                  aria-controls={`faq-panel-${index}`}
+                  id={`faq-button-${index}`}
                   className="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors group"
                 >
                   <span className="font-semibold text-gray-900 group-hover:text-teal-700 transition-colors pr-4">{faq.question}</span>
@@ -104,7 +107,12 @@ export default function FAQ() {
                     <ChevronDown className="w-5 h-5" />
                   </div>
                 </button>
-                <div className={`faq-content ${openIndex === index ? 'open' : ''}`}>
+                <div
+                  id={`faq-panel-${index}`}
+                  role="region"
+                  aria-labelledby={`faq-button-${index}`}
+                  className={`faq-content ${openIndex === index ? 'open' : ''}`}
+                >
                   <div>
                     <div className="px-6 pb-5 text-gray-700 leading-relaxed border-t border-gray-100 pt-4">
                       {faq.answer}

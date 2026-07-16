@@ -241,9 +241,15 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
   const companyNameRaw = (getJobCompanyName(job) || '').trim();
   const showCompanyName = !!companyNameRaw && companyNameRaw !== titleTrim;
   const descTrim = (job.description || '').trim();
-  const matchKeywords = Array.isArray(job.matched_on)
-    ? job.matched_on.filter(Boolean).map(k => String(k).trim()).filter(Boolean)
-    : [];
+  const matchReasons = job?.matched_reasons || null;
+  const matchLabel = matchReasons?.match_active
+    ? [
+        matchReasons.education_level
+          ? matchReasons.education_level.charAt(0).toUpperCase() + matchReasons.education_level.slice(1) + "'s"
+          : null,
+        matchReasons.department || null,
+      ].filter(Boolean).join(' · ')
+    : '';
   const showDescription = !!descTrim;
   const coalescedDeadline = jobView?.deadline || jobView?.application_deadline || null;
 
@@ -300,12 +306,9 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 </span>
               );
             })()}
-            {showMatchExplanation && matchKeywords.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800">
-                🎓{' '}
-                <span className="truncate max-w-[140px]" title={`Matched keywords: ${matchKeywords.join(', ')}`}>
-                  {matchKeywords.slice(0, 3).join(', ')}{matchKeywords.length > 3 ? '…' : ''}
-                </span>
+            {showMatchExplanation && matchLabel && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800" title={`Matched your education: ${matchLabel}`}>
+                🎓 <span className="truncate max-w-[160px]">{matchLabel}</span>
               </span>
             )}
           </div>
@@ -592,9 +595,15 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
   const applyState = computeJobApplyState(job);
   const quick = applyState.isQuickLink;
   const { canApplyInApp, canApplyExternally, isClosed } = applyState;
-  const matchKeywords = Array.isArray(job.matched_on)
-    ? job.matched_on.filter(Boolean).map(k => String(k).trim()).filter(Boolean)
-    : [];
+  const matchReasons = job?.matched_reasons || null;
+  const matchLabel = matchReasons?.match_active
+    ? [
+        matchReasons.education_level
+          ? matchReasons.education_level.charAt(0).toUpperCase() + matchReasons.education_level.slice(1) + "'s"
+          : null,
+        matchReasons.department || null,
+      ].filter(Boolean).join(' · ')
+    : '';
   const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
   // eslint-disable-next-line no-unused-vars
   const pauseJob = async () => {
@@ -689,9 +698,9 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
               {job.job_type}
             </span>
           )}
-          {showMatchExplanation && matchKeywords.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800" title={`Matched keywords: ${matchKeywords.join(', ')}`}>
-              🎓 {matchKeywords.slice(0, 2).join(', ')}{matchKeywords.length > 2 ? '…' : ''}
+          {showMatchExplanation && matchLabel && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800" title={`Matched your education: ${matchLabel}`}>
+              🎓 {matchLabel}
             </span>
           )}
         </div>

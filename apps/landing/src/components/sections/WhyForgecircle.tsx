@@ -1,11 +1,25 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Check, X, ChevronRight } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 
 export default function WhyForgecircle() {
   const [showComparison, setShowComparison] = useState(false)
+
+  // Escape key + body scroll lock for modal
+  useEffect(() => {
+    if (!showComparison) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowComparison(false)
+    }
+    document.addEventListener('keydown', handleEsc)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleEsc)
+      document.body.style.overflow = ''
+    }
+  }, [showComparison])
 
   const comparisons = [
     { feature: 'Purpose-built for universities', forgecircle: true, linkedin: false, facebook: false, manual: false },
@@ -15,7 +29,8 @@ export default function WhyForgecircle() {
     { feature: 'India-specific features', forgecircle: true, linkedin: false, facebook: false, manual: false },
     { feature: 'Pilot deployment with launch partner', forgecircle: true, linkedin: false, facebook: false, manual: false },
     { feature: 'Direct founder support', forgecircle: true, linkedin: false, facebook: false, manual: false },
-    { feature: 'Job portal with AI matching (setup required)', forgecircle: true, linkedin: false, facebook: false, manual: false },
+    { feature: 'Job portal with education-matched recommendations (free)', forgecircle: true, linkedin: false, facebook: false, manual: false },
+    { feature: 'AI Career Fit analysis (Enterprise)', forgecircle: true, linkedin: false, facebook: false, manual: false },
     { feature: 'Mentorship program management', forgecircle: true, linkedin: false, facebook: false, manual: false },
     { feature: 'Event & chapter coordination', forgecircle: true, linkedin: false, facebook: true, manual: false },
   ]
@@ -141,9 +156,22 @@ export default function WhyForgecircle() {
 
         {/* Comparison Modal */}
         {showComparison && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            onClick={() => setShowComparison(false)}
+          >
             <FadeIn animation="scaleIn" duration={400}>
-              <div className="bg-white rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div
+                className="bg-white rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={() => setShowComparison(false)}
+                  aria-label="Close"
+                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors z-10"
+                >
+                  <X className="w-5 h-5" />
+                </button>
                 <h3 className="text-2xl font-bold text-gray-900 mb-6">Complete Feature Comparison</h3>
                 <div className="space-y-6">
                   {[

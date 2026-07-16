@@ -5,8 +5,8 @@ const features = [
   {
     icon: Briefcase,
     title: 'Jobs Portal',
-    description: 'AI-powered job matching platform connecting students and alumni with opportunities from alumni employers. AI matching requires API configuration.',
-    details: 'Our intelligent matching algorithm analyzes skills, experience, and preferences to create perfect connections. Alumni can post jobs directly, students get personalized recommendations, and employers access a pool of pre-vetted talent from your institution.',
+    description: 'Education-matched job portal connecting students and alumni with opportunities from alumni employers. AI Career Fit analysis available on Enterprise plans.',
+    details: 'Our education-matching algorithm pairs students with jobs that fit their degree level and department — no setup required, works out of the box. Alumni can post jobs directly, students get personalized recommendations, and employers access a pool of pre-vetted talent from your institution. AI-powered Career Fit analysis (matched skills, growth areas, suggested actions) is available on Enterprise plans with API configuration.',
     gradient: 'from-teal-500 to-teal-600',
     bgGlow: 'group-hover:shadow-teal-500/20',
   },

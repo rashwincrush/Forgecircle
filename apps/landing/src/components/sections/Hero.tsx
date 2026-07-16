@@ -1,21 +1,80 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Calendar, Download, ArrowRight, Sparkles } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Calendar, Download, ArrowRight, Sparkles, X } from 'lucide-react'
 import Image from 'next/image'
 import FadeIn from '@/components/FadeIn'
 
 export default function Hero() {
   const [showDemoModal, setShowDemoModal] = useState(false)
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
+  const mouseRef = useRef({ x: 0, y: 0 })
+  const [mouseTick, setMouseTick] = useState(0)
 
   useEffect(() => {
+    let rafId: number | null = null
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY })
+      mouseRef.current = { x: e.clientX, y: e.clientY }
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          setMouseTick((t) => t + 1)
+          rafId = null
+        })
+      }
     }
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+    }
   }, [])
+
+  // Escape key + body scroll lock for modal
+  useEffect(() => {
+    if (!showDemoModal) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowDemoModal(false)
+    }
+    document.addEventListener('keydown', handleEsc)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleEsc)
+      document.body.style.overflow = ''
+    }
+  }, [showDemoModal])
+
+  const handleDemoSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const formData = new FormData(form)
+    const data = {
+      name: formData.get('name') || '',
+      email: formData.get('email') || '',
+      institution: formData.get('institution') || '',
+      role: formData.get('role') || '',
+    }
+
+    setSubmitStatus('submitting')
+    try {
+      const subject = encodeURIComponent('Demo Request — Forgecircle')
+      const body = encodeURIComponent(
+        `Name: ${data.name}\nEmail: ${data.email}\nInstitution: ${data.institution}\nRole: ${data.role}`
+      )
+      window.location.href = `mailto:connect@forgecircle.in?subject=${subject}&body=${body}`
+      setSubmitStatus('success')
+      form.reset()
+    } catch {
+      setSubmitStatus('idle')
+    }
+  }
+
+  const scrollToCTA = () => {
+    const el = document.getElementById('cta')
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 80
+      window.scrollTo({ top, behavior: 'smooth' })
+    }
+  }
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden bg-theme-dark">
@@ -25,7 +84,7 @@ export default function Hero() {
         <div
           className="absolute inset-0 opacity-30"
           style={{
-            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, color-mix(in srgb, var(--c1) 15%, transparent), transparent 40%)`,
+            background: `radial-gradient(600px circle at ${mouseRef.current.x}px ${mouseRef.current.y}px, color-mix(in srgb, var(--c1) 15%, transparent), transparent 40%)`,
           }}
         />
         {/* Floating orbs */}
@@ -71,7 +130,10 @@ export default function Hero() {
                   See Live Demo
                   <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </button>
-                <button className="group inline-flex items-center justify-center px-8 py-4 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all border border-white/20">
+                <button
+                  onClick={scrollToCTA}
+                  className="group inline-flex items-center justify-center px-8 py-4 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all border border-white/20"
+                >
                   <Download className="w-5 h-5 mr-2" />
                   Download Case Study
                 </button>
@@ -147,8 +209,8 @@ export default function Hero() {
                         <Sparkles className="w-4 h-4 text-teal-400" />
                       </div>
                       <div>
-                        <div className="text-xs text-slate-300 font-medium">AI Matching</div>
-                        <div className="text-[10px] text-slate-500">Setup required</div>
+                        <div className="text-xs text-slate-300 font-medium">Education Matching</div>
+                        <div className="text-[10px] text-slate-500">Free, no setup</div>
                       </div>
                     </div>
                     <div className="flex-1 bg-slate-900/40 rounded-xl p-3 border border-slate-700/50 flex items-center gap-3">
@@ -188,28 +250,51 @@ export default function Hero() {
 
       {/* Demo Modal */}
       {showDemoModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-fadeIn">
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-fadeIn"
+          onClick={() => setShowDemoModal(false)}
+        >
           <FadeIn animation="scaleIn" duration={400}>
-            <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl">
+            <div
+              className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setShowDemoModal(false)}
+                aria-label="Close"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
               <h3 className="text-2xl font-bold text-gray-900 mb-2">Schedule Your Demo</h3>
               <p className="text-gray-600 mb-6">Book a 20-minute walkthrough of the Forgecircle platform.</p>
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+              <form className="space-y-4" onSubmit={handleDemoSubmit}>
+                {submitStatus === 'success' && (
+                  <div className="bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg p-3">
+                    Your email client has been opened. Please send the email to complete your request.
+                  </div>
+                )}
                 <input
                   type="text"
+                  name="name"
                   placeholder="Your Name"
+                  required
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
                 <input
                   type="email"
+                  name="email"
                   placeholder="Email Address"
+                  required
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
                 <input
                   type="text"
+                  name="institution"
                   placeholder="Institution Name"
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                 />
-                <select className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none bg-white">
+                <select name="role" className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none bg-white">
                   <option value="">Select Your Role</option>
                   <option value="provost">Provost</option>
                   <option value="director">Director of Alumni Relations</option>
@@ -218,9 +303,10 @@ export default function Hero() {
                 </select>
                 <button
                   type="submit"
-                  className="w-full bg-teal-700 text-white py-3.5 rounded-xl font-semibold hover:bg-teal-800 transition-all shadow-lg hover:shadow-xl"
+                  disabled={submitStatus === 'submitting'}
+                  className="w-full bg-teal-700 text-white py-3.5 rounded-xl font-semibold hover:bg-teal-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-60"
                 >
-                  Schedule Demo
+                  {submitStatus === 'submitting' ? 'Opening email…' : 'Schedule Demo'}
                 </button>
               </form>
               <button
