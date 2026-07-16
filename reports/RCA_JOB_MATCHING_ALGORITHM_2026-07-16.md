@@ -238,4 +238,51 @@ Add a prominent comment inside the baseline `search_jobs_with_education` functio
 
 ---
 
-*Generated with [Devin](https://devin.ai) — Forge OS Library Discovery Mode.*
+## 7. Resolution (2026-07-16, Fix Mode)
+
+### 7.1 Structured matching restored + matched_reasons added
+
+**Commit:** `e5de05ac` — `feat(jobs): restore structured education matching + matched_reasons UI badges`
+
+**What was done:**
+1. Applied migration `fc_education_match_matched_reasons` via Supabase MCP to the live DB.
+2. The `search_jobs_with_education` RPC now returns `matched_reasons: {education_level, department, match_active}` in each job item, so the UI can show human-readable match badges like "Bachelor's · Engineering".
+3. `matched_on` kept as empty array for backward compatibility.
+4. Added `v_limit`/`v_offset` bounds (1–100 / >=0) to prevent abuse.
+5. Revoked `anon`/`PUBLIC` execute; granted `authenticated` + `service_role` only.
+6. Updated `JobListingsPage.js` to render structured match badges (green emerald style) instead of raw keyword tokens.
+7. Updated landing page messaging: "AI Matching (setup required)" → "Education Matching / Free, no setup" + "AI Career Fit analysis (Enterprise)".
+
+**Verification:**
+- `prosecdef=true`, `anon_can_execute=false`, `authenticated=true`, `service_role=true`
+- `matched_reasons` present in function body
+- Web build: `✓ built in 28.04s` (exit 0)
+- Landing build: `✓ Compiled successfully` (exit 0)
+
+### 7.2 P1 security finding — RESOLVED (already fixed)
+
+The RCA's P1 finding (check-job-fit and find-mentor-match lacking JWT auth) was based on an older code state. Both edge functions now include:
+- `verifyCaller()` function with Bearer token check
+- `auth.getUser(token)` verification
+- `user.id === userId` match enforcement
+- Rate limiting via `checkRateLimit()`
+
+This was fixed in commit `36f71c51` (2026-07-15, P0–P3 security remediation). No further action needed.
+
+### 7.3 E2E test added
+
+**File:** `apps/web/tests/e2e/jobs/education-matching.spec.ts`
+
+Tests:
+1. Student can toggle "Match my education" and see structured match badges
+2. Employer does NOT see the toggle (role-gated)
+3. Unauthenticated RPC call is rejected (security boundary)
+
+### 7.4 Remaining items (deferred)
+
+- Baseline regeneration (`20241207_000000_baseline_schema.sql`) — still contains the old keyword-token function body. Low risk since live DB is correct, but fresh local resets will use the old version.
+- `ARCHIVE_MANIFEST.md` vs `DB_TARGET_REGISTRY.md` contradiction — still unresolved.
+
+---
+
+*Generated with [Devin](https://devin.ai) — Forge OS Library Discovery Mode + Fix Mode.*
