@@ -102,7 +102,7 @@ export const SYSTEM_PANELS = [
     label: 'Notifications',
     route: '/settings/notifications',
     icon: 'bell',
-    description: '7 categories, 3 channels: in-app, email, Telegram',
+    description: '7 categories, 3 channels: in-app, email, WhatsApp',
     roles: ['super_admin', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
   },
   {

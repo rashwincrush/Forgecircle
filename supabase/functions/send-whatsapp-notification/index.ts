@@ -2,9 +2,28 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 /**
- * Send Telegram notification via Bot API
- * Security: Requires service role key or valid user auth
- * Respects user preferences, quiet hours, and category settings
+ * Send WhatsApp Business API Notification (STUB)
+ *
+ * Sends a WhatsApp message to a user via Meta's WhatsApp Business API.
+ * Respects user preferences, quiet hours, rate limits, and deduplication.
+ *
+ * STUB MODE: Logs all send attempts to `whatsapp_mock_outbox` table.
+ * Does not call Meta API yet — just simulates success/failure.
+ *
+ * Required env vars (when going live):
+ *   - WHATSAPP_PHONE_NUMBER_ID  — Meta Phone Number ID
+ *   - WHATSAPP_ACCESS_TOKEN     — Meta System User access token
+ *   - WHATSAPP_BUSINESS_ID      — Meta Business Account ID
+ *   - SUPABASE_URL
+ *   - SUPABASE_SERVICE_ROLE_KEY
+ *   - SUPABASE_ANON_KEY
+ *
+ * When ready to go live:
+ *   1. Set the WHATSAPP_* env vars as edge function secrets
+ *   2. Replace the STUB SEND section below with a real fetch() to:
+ *      POST https://graph.facebook.com/v21.0/{phone_number_id}/messages
+ *   3. Register message templates in Meta Business Manager
+ *   4. Set is_mock = false in notification_provider_configs for 'whatsapp'
  */
 
 const ALLOWED_ORIGINS = [
@@ -23,40 +42,17 @@ function getCors(req: Request) {
   };
 }
 
-// Category -> hashtag mapping for user organization
-const CATEGORY_HASHTAGS: Record<string, string> = {
-  account_security: '#Security',
-  messages: '#Messages',
-  connections: '#Connections',
-  jobs_applications: '#Jobs',
-  mentorship: '#Mentorship',
-  events: '#Events',
-  groups: '#Groups',
-  admin_system: '#Admin',
+// Category → template name mapping (register these in Meta Business Manager)
+const CATEGORY_TEMPLATES: Record<string, string> = {
+  account_security: 'security_alert',
+  messages: 'new_message',
+  connections: 'new_connection',
+  jobs_applications: 'job_update',
+  mentorship: 'mentorship_update',
+  events: 'event_reminder',
+  groups: 'group_notification',
+  admin_system: 'admin_notice',
 };
-
-// Escape MarkdownV2 special characters
-function escapeMarkdown(text: string): string {
-  return text
-    .replace(/\\/g, '\\\\')
-    .replace(/_/g, '\\_')
-    .replace(/\*/g, '\\*')
-    .replace(/\[/g, '\\[')
-    .replace(/\]/g, '\\]')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)')
-    .replace(/~/g, '\\~')
-    .replace(/`/g, '\\`')
-    .replace(/>/g, '\\>')
-    .replace(/#/g, '\\#')
-    .replace(/\+/g, '\\+')
-    .replace(/=/g, '\\=')
-    .replace(/\|/g, '\\|')
-    .replace(/{/g, '\\{')
-    .replace(/}/g, '\\}')
-    .replace(/\./g, '\\.')
-    .replace(/!/g, '\\!');
-}
 
 Deno.serve(async (req: Request) => {
   const cors = getCors(req);
@@ -84,9 +80,8 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN');
 
-    // Validate JWT before processing
+    // Validate JWT
     const supabaseAuth = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!);
     const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(
       authHeader.replace('Bearer ', '')
@@ -95,13 +90,6 @@ Deno.serve(async (req: Request) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ error: 'Invalid or expired session' }), {
         status: 401,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (!botToken) {
-      return new Response(JSON.stringify({ error: 'TELEGRAM_BOT_TOKEN not configured' }), {
-        status: 500,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
@@ -126,15 +114,15 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // 1. Check if user has Telegram connected
+    // 1. Check if user has WhatsApp phone number connected
     const { data: profile } = await supabase
       .from('profiles')
-      .select('telegram_chat_id, telegram_username')
+      .select('whatsapp_phone, whatsapp_connected_at')
       .eq('id', recipient_id)
       .maybeSingle();
 
-    if (!profile?.telegram_chat_id) {
-      return new Response(JSON.stringify({ skipped: true, reason: 'no_telegram_linked' }), {
+    if (!profile?.whatsapp_phone) {
+      return new Response(JSON.stringify({ skipped: true, reason: 'no_whatsapp_linked' }), {
         status: 200,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
@@ -143,20 +131,20 @@ Deno.serve(async (req: Request) => {
     // 2. Check user preferences for this category + channel
     const { data: pref } = await supabase
       .from('notification_preferences')
-      .select('telegram_enabled, frequency, priority')
+      .select('whatsapp_enabled, frequency, priority')
       .eq('user_id', recipient_id)
       .eq('category', category || 'account_security')
       .is('notification_type', null)
       .maybeSingle();
 
-    if (!pref?.telegram_enabled) {
-      return new Response(JSON.stringify({ skipped: true, reason: 'telegram_disabled' }), {
+    if (!pref?.whatsapp_enabled) {
+      return new Response(JSON.stringify({ skipped: true, reason: 'whatsapp_disabled' }), {
         status: 200,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
-    // 3. Check frequency: if digest mode, queue for digest instead of sending now
+    // 3. Check frequency: if digest mode, queue for digest instead
     if (pref.frequency === 'daily_digest' || pref.frequency === 'weekly_digest') {
       return new Response(JSON.stringify({
         queued: true,
@@ -181,7 +169,7 @@ Deno.serve(async (req: Request) => {
         .from('notification_delivery_log')
         .select('id')
         .eq('idempotency_key', idempotency_key)
-        .eq('channel', 'telegram')
+        .eq('channel', 'whatsapp')
         .maybeSingle();
 
       if (existing) {
@@ -192,11 +180,11 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 5. Rate limit: max 20 Telegram messages per user per hour
+    // 5. Rate limit: max 20 WhatsApp messages per user per hour
     const { data: rateCount } = await supabase.rpc('check_notification_rate_limit', {
       p_recipient_id: recipient_id,
       p_notification_type: notification_type,
-      p_channel: 'telegram',
+      p_channel: 'whatsapp',
       p_max_per_hour: 20,
     });
 
@@ -207,72 +195,82 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // 6. Build and send message
-    const hashtag = CATEGORY_HASHTAGS[category] || '#Notification';
-    const escapedTitle = escapeMarkdown(title || 'ForgeCircle');
-    const escapedMessage = escapeMarkdown(message);
-    const safeLink = link ? link.replace(/https?:\/\//, '') : '';
+    // ── STUB SEND ───────────────────────────────────────────────────────────
+    // When going live, replace this block with a real API call:
+    //
+    //   const phoneNumberId = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID')!;
+    //   const accessToken = Deno.env.get('WHATSAPP_ACCESS_TOKEN')!;
+    //   const templateName = CATEGORY_TEMPLATES[category] || 'generic_notification';
+    //
+    //   const waResponse = await fetch(
+    //     `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+    //     {
+    //       method: 'POST',
+    //       headers: {
+    //         'Authorization': `Bearer ${accessToken}`,
+    //         'Content-Type': 'application/json',
+    //       },
+    //       body: JSON.stringify({
+    //         messaging_product: 'whatsapp',
+    //         to: profile.whatsapp_phone,
+    //         type: 'template',
+    //         template: {
+    //           name: templateName,
+    //           language: { code: 'en' },
+    //           components: [{
+    //             type: 'body',
+    //             parameters: [
+    //               { type: 'text', text: title || 'ForgeCircle' },
+    //               { type: 'text', text: message },
+    //             ],
+    //           }],
+    //         },
+    //       }),
+    //     }
+    //   );
+    //   const waResult = await waResponse.json();
+    //
+    // For now, just log to mock outbox:
 
-    let telegramText = `${hashtag}\n\n*${escapedTitle}*\n\n${escapedMessage}`;
-    if (safeLink) {
-      telegramText += `\n\n[Open in app](https://${escapeMarkdown(safeLink)})`;
+    const templateName = CATEGORY_TEMPLATES[category] || 'generic_notification';
+
+    try {
+      await supabase.from('whatsapp_mock_outbox').insert({
+        user_id: recipient_id,
+        phone: profile.whatsapp_phone,
+        template_key: templateName,
+        context: { title, message, link, category },
+        status: 'mock_sent',
+      });
+    } catch (e) {
+      console.log('whatsapp_mock_outbox table not available, skipping insert');
     }
 
-    const tgResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: profile.telegram_chat_id,
-        text: telegramText,
-        parse_mode: 'MarkdownV2',
-        disable_web_page_preview: true,
-      }),
-    });
-
-    const tgResult = await tgResponse.json();
-
-    if (!tgResponse.ok || !tgResult.ok) {
-      console.error('Telegram API error:', tgResult);
-
-      // Log failure
-      await supabase.rpc('log_notification_delivery', {
-        p_notification_id: body.notification_id || null,
-        p_recipient_id: recipient_id,
-        p_notification_type: notification_type,
-        p_channel: 'telegram',
-        p_status: 'failed',
-        p_idempotency_key: idempotency_key || null,
-        p_error_message: tgResult.description || 'Telegram API error',
-      });
-
-      return new Response(JSON.stringify({ error: 'Telegram API error', details: tgResult }), {
-        status: 502,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // 7. Log success
+    // Log successful delivery
     await supabase.rpc('log_notification_delivery', {
       p_notification_id: body.notification_id || null,
       p_recipient_id: recipient_id,
       p_notification_type: notification_type,
-      p_channel: 'telegram',
-      p_status: 'sent',
+      p_channel: 'whatsapp',
+      p_status: 'mock_sent',
       p_idempotency_key: idempotency_key || null,
       p_error_message: null,
     });
 
     return new Response(JSON.stringify({
       success: true,
-      telegram_message_id: tgResult.result?.message_id,
+      status: 'mock_sent',
+      channel: 'whatsapp',
+      template: templateName,
+      recipient: profile.whatsapp_phone,
     }), {
       status: 200,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
 
-  } catch (error) {
-    console.error('send-telegram-notification error:', error);
-    return new Response(JSON.stringify({ error: 'Internal error' }), {
+  } catch (err) {
+    console.error('WhatsApp notification error:', err);
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

@@ -20,7 +20,7 @@ const CATEGORIES = [
     icon: ShieldCheckIcon,
     defaultPriority: 'critical',
     defaultEmail: true,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: false,
   },
   {
@@ -30,7 +30,7 @@ const CATEGORIES = [
     icon: ChatBubbleLeftRightIcon,
     defaultPriority: 'normal',
     defaultEmail: false,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -40,7 +40,7 @@ const CATEGORIES = [
     icon: UserGroupIcon,
     defaultPriority: 'normal',
     defaultEmail: false,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -50,7 +50,7 @@ const CATEGORIES = [
     icon: BriefcaseIcon,
     defaultPriority: 'important',
     defaultEmail: true,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -60,7 +60,7 @@ const CATEGORIES = [
     icon: AcademicCapIcon,
     defaultPriority: 'important',
     defaultEmail: true,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -70,7 +70,7 @@ const CATEGORIES = [
     icon: CalendarIcon,
     defaultPriority: 'normal',
     defaultEmail: true,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -80,7 +80,7 @@ const CATEGORIES = [
     icon: UserGroupIcon,
     defaultPriority: 'low',
     defaultEmail: false,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: true,
   },
   {
@@ -90,7 +90,7 @@ const CATEGORIES = [
     icon: ExclamationTriangleIcon,
     defaultPriority: 'critical',
     defaultEmail: true,
-    defaultTelegram: false,
+    defaultWhatsapp: false,
     canDisableInApp: false,
   },
 ];
@@ -110,7 +110,7 @@ export default function NotificationSettings() {
   const { user, profile } = useAuth();
   const [prefs, setPrefs] = useState({});
   const [quietHours, setQuietHours] = useState({ enabled: false, start: '22:00', end: '08:00', timezone: 'Asia/Kolkata' });
-  const [telegram, setTelegram] = useState({ connected: false, username: '', chatId: '' });
+  const [whatsapp, setWhatsapp] = useState({ connected: false, phone: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('channels');
@@ -129,7 +129,7 @@ export default function NotificationSettings() {
       // Load category preferences
       const { data: prefData, error: prefError } = await supabase
         .from('notification_preferences')
-        .select('category,in_app_enabled,email_enabled,telegram_enabled,frequency,priority')
+        .select('category,in_app_enabled,email_enabled,whatsapp_enabled,frequency,priority')
         .eq('user_id', user.id)
         .is('notification_type', null);
 
@@ -159,18 +159,17 @@ export default function NotificationSettings() {
         });
       }
 
-      // Load telegram status
+      // Load whatsapp status
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('telegram_chat_id,telegram_username,telegram_connected_at')
+        .select('whatsapp_phone,whatsapp_connected_at')
         .eq('id', user.id)
         .maybeSingle();
 
       if (mounted && profileData) {
-        setTelegram({
-          connected: !!profileData.telegram_chat_id,
-          username: profileData.telegram_username || '',
-          chatId: profileData.telegram_chat_id || '',
+        setWhatsapp({
+          connected: !!profileData.whatsapp_phone,
+          phone: profileData.whatsapp_phone || '',
         });
       }
 
@@ -196,7 +195,7 @@ export default function NotificationSettings() {
       notification_type: null,
       in_app_enabled: updates.in_app_enabled ?? current.in_app_enabled ?? true,
       email_enabled: updates.email_enabled ?? current.email_enabled ?? false,
-      telegram_enabled: updates.telegram_enabled ?? current.telegram_enabled ?? false,
+      whatsapp_enabled: updates.whatsapp_enabled ?? current.whatsapp_enabled ?? false,
       frequency: updates.frequency ?? current.frequency ?? 'immediate',
       priority: updates.priority ?? current.priority ?? 'normal',
     };
@@ -259,7 +258,7 @@ export default function NotificationSettings() {
       notification_type: null,
       in_app_enabled: true,
       email_enabled: cat.defaultEmail,
-      telegram_enabled: cat.defaultTelegram,
+      whatsapp_enabled: cat.defaultWhatsapp,
       frequency: cat.defaultPriority === 'critical' ? 'immediate' : 'daily_digest',
       priority: cat.defaultPriority,
     }));
@@ -274,7 +273,7 @@ export default function NotificationSettings() {
         map[p.category] = {
           in_app_enabled: p.in_app_enabled,
           email_enabled: p.email_enabled,
-          telegram_enabled: p.telegram_enabled,
+          whatsapp_enabled: p.whatsapp_enabled,
           frequency: p.frequency,
           priority: p.priority,
         };
@@ -295,7 +294,7 @@ export default function NotificationSettings() {
     return {
       in_app_enabled: saved.in_app_enabled ?? true,
       email_enabled: saved.email_enabled ?? cat?.defaultEmail ?? false,
-      telegram_enabled: saved.telegram_enabled ?? cat?.defaultTelegram ?? false,
+      whatsapp_enabled: saved.whatsapp_enabled ?? cat?.defaultWhatsapp ?? false,
       frequency: saved.frequency ?? 'immediate',
       priority: saved.priority ?? cat?.defaultPriority ?? 'normal',
     };
@@ -332,7 +331,7 @@ export default function NotificationSettings() {
       <div className="flex flex-wrap gap-2 mb-4">
         <ChannelBadge label="Email" status="active" />
         <ChannelBadge label="In-App" status="active" />
-        <ChannelBadge label="Telegram" status={telegram.connected ? 'active' : 'disabled'} />
+        <ChannelBadge label="WhatsApp" status={whatsapp.connected ? 'active' : 'disabled'} />
         <ChannelBadge label="Push" status="coming_soon" />
         <ChannelBadge label="WhatsApp" status="coming_soon" />
         <ChannelBadge label="SMS" status="coming_soon" />
@@ -343,7 +342,7 @@ export default function NotificationSettings() {
         {[
           { id: 'channels', label: 'Channels & Categories' },
           { id: 'quiet', label: 'Quiet Hours' },
-          { id: 'telegram', label: 'Telegram' },
+          { id: 'whatsapp', label: 'WhatsApp' },
           { id: 'providers', label: 'Providers' },
         ].map((tab) => (
           <button
@@ -368,7 +367,7 @@ export default function NotificationSettings() {
             <div className="col-span-4">Category</div>
             <div className="col-span-2 text-center">In-App</div>
             <div className="col-span-2 text-center">Email</div>
-            <div className="col-span-2 text-center">Telegram</div>
+            <div className="col-span-2 text-center">WhatsApp</div>
             <div className="col-span-2 text-center">Frequency</div>
           </div>
 
@@ -429,18 +428,18 @@ export default function NotificationSettings() {
                     />
                   </div>
 
-                  {/* Telegram toggle */}
+                  {/* WhatsApp toggle */}
                   <div className="md:col-span-2 flex md:justify-center items-center justify-between">
-                    <span className="md:hidden text-sm text-gray-600">Telegram</span>
+                    <span className="md:hidden text-sm text-gray-600">WhatsApp</span>
                     <Toggle
-                      checked={p.telegram_enabled && telegram.connected}
+                      checked={p.whatsapp_enabled && whatsapp.connected}
                       onChange={() => {
-                        if (telegram.connected) {
-                          saveCategoryPref(cat.id, { telegram_enabled: !p.telegram_enabled });
+                        if (whatsapp.connected) {
+                          saveCategoryPref(cat.id, { whatsapp_enabled: !p.whatsapp_enabled });
                         }
                       }}
-                      disabled={!telegram.connected || saving}
-                      aria-label={`Telegram notifications for ${cat.label}`}
+                      disabled={!whatsapp.connected || saving}
+                      aria-label={`WhatsApp notifications for ${cat.label}`}
                     />
                   </div>
 
@@ -549,11 +548,11 @@ export default function NotificationSettings() {
         </div>
       )}
 
-      {/* TELEGRAM TAB */}
-      {activeTab === 'telegram' && (
-        <TelegramPanel
-          telegram={telegram}
-          setTelegram={setTelegram}
+      {/* WHATSAPP TAB */}
+      {activeTab === 'whatsapp' && (
+        <WhatsappPanel
+          whatsapp={whatsapp}
+          setWhatsapp={setWhatsapp}
           user={user}
           saving={saving}
           setSaving={setSaving}
@@ -597,17 +596,36 @@ function Toggle({ checked, onChange, disabled, 'aria-label': ariaLabel }) {
 }
 
 // ============================================================================
-// TELEGRAM PANEL
+// WHATSAPP PANEL
 // ============================================================================
 
-function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
-  const [botUrl, setBotUrl] = useState('');
+function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
+  const [phoneInput, setPhoneInput] = useState('');
 
-  useEffect(() => {
-    const botName = 'ForgeCircleBot'; // Replace with actual bot username
-    const startParam = user?.id || '';
-    setBotUrl(`https://t.me/${botName}?start=${startParam}`);
-  }, [user?.id]);
+  const handleConnect = async () => {
+    if (!user) return;
+    const digits = (phoneInput || '').replace(/[^0-9]/g, '');
+    if (digits.length < 7 || digits.length > 15) {
+      return;
+    }
+    const normalized = `+${digits}`;
+    setSaving(true);
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        whatsapp_phone: normalized,
+        whatsapp_connected_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    if (!error) {
+      setWhatsapp({ connected: true, phone: normalized });
+      setPhoneInput('');
+    }
+
+    setSaving(false);
+  };
 
   const handleDisconnect = async () => {
     if (!user) return;
@@ -616,14 +634,13 @@ function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
     const { error } = await supabase
       .from('profiles')
       .update({
-        telegram_chat_id: null,
-        telegram_username: null,
-        telegram_connected_at: null,
+        whatsapp_phone: null,
+        whatsapp_connected_at: null,
       })
       .eq('id', user.id);
 
     if (!error) {
-      setTelegram({ connected: false, username: '', chatId: '' });
+      setWhatsapp({ connected: false, phone: '' });
     }
 
     setSaving(false);
@@ -632,22 +649,22 @@ function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
   return (
     <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
       <div>
-        <h3 className="font-semibold text-gray-900 mb-1">Telegram Notifications</h3>
+        <h3 className="font-semibold text-gray-900 mb-1">WhatsApp Notifications</h3>
         <p className="text-sm text-gray-600">
-          Connect your Telegram account to receive notifications via Telegram. Telegram is opt-in only.
+          Connect your WhatsApp number to receive notifications via WhatsApp. WhatsApp is opt-in only.
         </p>
       </div>
 
-      {telegram.connected ? (
+      {whatsapp.connected ? (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
               <PaperAirplaneIcon className="w-5 h-5 text-green-600" />
             </div>
             <div>
-              <p className="font-medium text-green-900">Connected to Telegram</p>
-              {telegram.username && (
-                <p className="text-sm text-green-700">@{telegram.username}</p>
+              <p className="font-medium text-green-900">Connected to WhatsApp</p>
+              {whatsapp.phone && (
+                <p className="text-sm text-green-700">{whatsapp.phone}</p>
               )}
             </div>
           </div>
@@ -656,7 +673,7 @@ function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
             disabled={saving}
             className="mt-3 px-4 py-2 text-sm border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition"
           >
-            Disconnect Telegram
+            Disconnect WhatsApp
           </button>
         </div>
       ) : (
@@ -666,31 +683,45 @@ function TelegramPanel({ telegram, setTelegram, user, saving, setSaving }) {
               <PaperAirplaneIcon className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <p className="font-medium text-blue-900">Connect Telegram</p>
-              <p className="text-sm text-blue-700">Receive notifications in Telegram</p>
+              <p className="font-medium text-blue-900">Connect WhatsApp</p>
+              <p className="text-sm text-blue-700">Receive notifications in WhatsApp</p>
             </div>
           </div>
-          <a
-            href={botUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-          >
-            <PaperAirplaneIcon className="w-4 h-4" />
-            Open Telegram Bot
-          </a>
+          <div className="space-y-2">
+            <input
+              type="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              placeholder="+919876543210"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
+            />
+            <button
+              onClick={handleConnect}
+              disabled={saving || !phoneInput}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition disabled:opacity-50"
+            >
+              <PaperAirplaneIcon className="w-4 h-4" />
+              Connect WhatsApp
+            </button>
+          </div>
           <p className="text-xs text-blue-600 mt-2">
-            Click the button above, then tap Start in Telegram to link your account.
+            Enter your WhatsApp number in E.164 format (e.g. +919876543210) to link your account.
           </p>
         </div>
       )}
 
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <p className="text-xs text-amber-800 text-center">
+          WhatsApp Business API integration coming soon. You&apos;ll be able to connect your WhatsApp number to receive notifications.
+        </p>
+      </div>
+
       <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
         <p className="font-medium text-gray-900 mb-2">How it works</p>
         <ul className="space-y-1 list-disc list-inside">
-          <li>Click "Open Telegram Bot" and tap Start</li>
-          <li>Return here and refresh — your account will be linked</li>
-          <li>Use the Channels tab to choose which categories go to Telegram</li>
+          <li>Enter your WhatsApp phone number and click "Connect WhatsApp"</li>
+          <li>Your number will be saved for future notification delivery</li>
+          <li>Use the Channels tab to choose which categories go to WhatsApp</li>
           <li>Critical notifications (security, admin) always go to in-app</li>
         </ul>
       </div>
@@ -747,7 +778,6 @@ function ProvidersPanel() {
 
   const providerLabels = {
     email_resend: 'Email (Resend)',
-    telegram: 'Telegram',
     push_fcm: 'Push Notifications (FCM)',
     whatsapp: 'WhatsApp',
     sms: 'SMS',

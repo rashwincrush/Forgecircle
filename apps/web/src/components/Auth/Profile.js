@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
@@ -145,14 +144,13 @@ const Profile = () => {
   const isViewProfileAsEnabled = useFeatureFlag('viewProfileAsPreview');
   const isProfileGenieEnabled = useFeatureFlag('profile_genie_enabled');
 
-  // Telegram notification connection status
-  const [telegram, setTelegram] = useState({
+  // WhatsApp notification connection status
+  const [whatsapp, setWhatsapp] = useState({
     connected: false,
-    username: '',
-    chatId: '',
+    phone: '',
   });
-  const [telegramQrToken, setTelegramQrToken] = useState('');
-  const [showTelegramQr, setShowTelegramQr] = useState(false);
+  const [whatsappPhoneInput, setWhatsappPhoneInput] = useState('');
+  const [showWhatsappModal, setShowWhatsappModal] = useState(false);
 
   // Analytics: log when user switches to public view
   useEffect(() => {
@@ -501,22 +499,21 @@ const Profile = () => {
             logger.warn('Failed to load social links (non-fatal):', e);
           }
 
-          // Load Telegram connection status
+          // Load WhatsApp connection status
           try {
-            // P0 CLS fix: telegram_chat_id and telegram_username are sensitive columns.
+            // P0 CLS fix: whatsapp_phone is a sensitive column.
             // Use SECURITY DEFINER RPC for self-profile access.
             const { data: rpcData } = await supabase
               .rpc('get_my_profile_full');
-            const profileTelegram = Array.isArray(rpcData) ? rpcData[0] : rpcData;
-            if (profileTelegram) {
-              setTelegram({
-                connected: !!profileTelegram.telegram_chat_id,
-                username: profileTelegram.telegram_username || '',
-                chatId: profileTelegram.telegram_chat_id || '',
+            const profileWhatsapp = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+            if (profileWhatsapp) {
+              setWhatsapp({
+                connected: !!profileWhatsapp.whatsapp_phone,
+                phone: profileWhatsapp.whatsapp_phone || '',
               });
             }
           } catch (e) {
-            logger.warn('Failed to load Telegram status (non-fatal):', e);
+            logger.warn('Failed to load WhatsApp status (non-fatal):', e);
           }
 
           logger.log('Final form data being set:', formDataInitial);
@@ -1781,19 +1778,19 @@ const Profile = () => {
                             <span>{new Date(formData.date_of_birth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                           </div>
                         )}
-                        {/* Telegram Notifications */}
+                        {/* WhatsApp Notifications */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center text-gray-600">
                             <PaperAirplaneIcon className="w-4 h-4 mr-2 flex-shrink-0" />
-                            {telegram.connected ? (
+                            {whatsapp.connected ? (
                               <span className="text-green-600">
-                                Telegram connected{telegram.username ? ` (@${telegram.username})` : ''}
+                                WhatsApp connected{whatsapp.phone ? ` (${whatsapp.phone})` : ''}
                               </span>
                             ) : (
-                              <span>Telegram not connected</span>
+                              <span>WhatsApp not connected</span>
                             )}
                           </div>
-                          {telegram.connected ? (
+                          {whatsapp.connected ? (
                             <button
                               type="button"
                               onClick={async () => {
@@ -1801,17 +1798,16 @@ const Profile = () => {
                                   const { error } = await supabase
                                     .from('profiles')
                                     .update({
-                                      telegram_chat_id: null,
-                                      telegram_username: null,
-                                      telegram_connected_at: null,
+                                      whatsapp_phone: null,
+                                      whatsapp_connected_at: null,
                                     })
                                     .eq('id', user.id);
                                   if (error) throw error;
-                                  setTelegram({ connected: false, username: '', chatId: '' });
-                                  toast.success('Telegram disconnected');
+                                  setWhatsapp({ connected: false, phone: '' });
+                                  toast.success('WhatsApp disconnected');
                                 } catch (err) {
-                                  logger.error('Failed to disconnect Telegram:', err);
-                                  toast.error('Failed to disconnect Telegram');
+                                  logger.error('Failed to disconnect WhatsApp:', err);
+                                  toast.error('Failed to disconnect WhatsApp');
                                 }
                               }}
                               className="text-xs text-red-500 hover:text-red-700 underline"
@@ -1821,37 +1817,7 @@ const Profile = () => {
                           ) : (
                             <button
                               type="button"
-                              onClick={async () => {
-                                try {
-                                  // Delete any existing token for this user
-                                  await supabase
-                                    .from('telegram_verification_tokens')
-                                    .delete()
-                                    .eq('user_id', user.id);
-
-                                  // Create new verification token
-                                  const { data: tokenData, error: tokenError } = await supabase
-                                    .from('telegram_verification_tokens')
-                                    .insert({ user_id: user.id })
-                                    .select('token')
-                                    .single();
-
-                                  if (tokenError || !tokenData) {
-                                    throw tokenError || new Error('Failed to generate token');
-                                  }
-
-                                  const token = tokenData.token;
-                                  setTelegramQrToken(token);
-                                  setShowTelegramQr(true);
-
-                                  // Try to open Telegram app (mobile)
-                                  const deepLink = `https://t.me/Forgecircle_Alumni_Bot?start=${token}`;
-                                  window.open(deepLink, '_blank');
-                                } catch (err) {
-                                  logger.error('Failed to generate Telegram token:', err);
-                                  toast.error('Failed to generate connection link. Please try again.');
-                                }
-                              }}
+                              onClick={() => setShowWhatsappModal(true)}
                               className="text-xs text-ocean-600 hover:text-ocean-800 underline"
                             >
                               Connect
@@ -1970,15 +1936,15 @@ const Profile = () => {
         </div>
       ) : null}
 
-      {/* Telegram QR Code Modal */}
-      {showTelegramQr && telegramQrToken && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowTelegramQr(false)}>
+      {/* WhatsApp Connect Modal */}
+      {showWhatsappModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowWhatsappModal(false)}>
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Connect Telegram</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Connect WhatsApp</h3>
               <button
                 type="button"
-                onClick={() => setShowTelegramQr(false)}
+                onClick={() => setShowWhatsappModal(false)}
                 className="text-gray-400 hover:text-gray-600 text-xl leading-none"
                 aria-label="Close"
               >
@@ -1987,47 +1953,54 @@ const Profile = () => {
             </div>
 
             <div className="flex flex-col items-center space-y-4">
-              {/* QR Code */}
-              <div className="bg-white p-2 rounded-lg border border-gray-200">
-                <QRCodeSVG
-                  value={`https://t.me/Forgecircle_Alumni_Bot?start=${telegramQrToken}`}
-                  size={200}
-                  level="M"
-                  includeMargin={false}
-                />
-              </div>
-              <p className="text-sm text-gray-600 text-center">
-                Scan with your phone&apos;s camera
-              </p>
-
-              {/* Divider */}
-              <div className="w-full flex items-center gap-3">
-                <div className="flex-1 h-px bg-gray-200" />
-                <span className="text-xs text-gray-400">or</span>
-                <div className="flex-1 h-px bg-gray-200" />
-              </div>
-
-              {/* Copy command */}
               <div className="w-full">
-                <p className="text-xs text-gray-500 mb-1 text-center">Copy and send to @Forgecircle_Alumni_Bot</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(`/start ${telegramQrToken}`);
-                    toast.success('Copied to clipboard!');
-                  }}
-                  className="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 rounded-lg px-4 py-2 text-sm font-mono text-gray-800 transition"
-                >
-                  <span>/start {telegramQrToken}</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                </button>
+                <label className="block text-sm font-medium text-gray-700 mb-1">WhatsApp Phone Number</label>
+                <input
+                  type="tel"
+                  value={whatsappPhoneInput}
+                  onChange={(e) => setWhatsappPhoneInput(e.target.value)}
+                  placeholder="+919876543210"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">Enter your number in E.164 format (e.g. +919876543210)</p>
               </div>
 
-              <p className="text-xs text-gray-500 text-center">
-                After connecting, refresh this page.
-              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  const normalized = normalizePhone(whatsappPhoneInput);
+                  if (!normalized || typeof normalized === 'object') {
+                    toast.error(normalized?.error || 'Please enter a valid phone number');
+                    return;
+                  }
+                  try {
+                    const { error } = await supabase
+                      .from('profiles')
+                      .update({
+                        whatsapp_phone: normalized,
+                        whatsapp_connected_at: new Date().toISOString(),
+                      })
+                      .eq('id', user.id);
+                    if (error) throw error;
+                    setWhatsapp({ connected: true, phone: normalized });
+                    setShowWhatsappModal(false);
+                    setWhatsappPhoneInput('');
+                    toast.success('WhatsApp number saved');
+                  } catch (err) {
+                    logger.error('Failed to save WhatsApp number:', err);
+                    toast.error('Failed to save WhatsApp number');
+                  }
+                }}
+                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition"
+              >
+                Connect WhatsApp
+              </button>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 w-full">
+                <p className="text-xs text-amber-800 text-center">
+                  WhatsApp Business API integration coming soon. You&apos;ll be able to connect your WhatsApp number to receive notifications.
+                </p>
+              </div>
             </div>
           </div>
         </div>

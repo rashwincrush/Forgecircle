@@ -3,7 +3,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 /**
  * Generic External Notification Dispatcher
- * Routes to: email (Resend), telegram, push (FCM), whatsapp, sms
+ * Routes to: email (Resend), whatsapp, push (FCM), sms
  * Respects feature flags, user preferences, rate limits, dedupe keys
  * Mock mode for dev/test: logs to outbox tables instead of sending
  */
@@ -28,7 +28,7 @@ interface DispatchPayload {
   user_id: string;
   category: string;
   severity?: 'P0_critical' | 'P1_high' | 'P2_medium' | 'P3_low' | 'P4_bulk';
-  channels: ('email' | 'telegram' | 'push' | 'whatsapp' | 'sms' | 'in_app')[];
+  channels: ('email' | 'whatsapp' | 'push' | 'sms' | 'in_app')[];
   template_key?: string;
   context?: Record<string, any>;
   idempotency_key?: string;
@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
     // Fetch user profile
     const { data: profile } = await supabase
       .from('profiles')
-      .select('email, telegram_chat_id, role')
+      .select('email, whatsapp_phone, role')
       .eq('id', user_id)
       .maybeSingle();
 
@@ -227,35 +227,37 @@ Deno.serve(async (req: Request) => {
           break;
         }
 
-        case 'telegram': {
-          if (!profile?.telegram_chat_id) {
-            results.push({ channel, status: 'failed_no_chat_id' });
+        case 'whatsapp': {
+          if (!profile?.whatsapp_phone) {
+            results.push({ channel, status: 'failed_no_phone' });
             break;
           }
-          // Delegate to the existing send-telegram-notification edge function
+          // Delegate to the send-whatsapp-notification edge function
           // which handles preferences, frequency, rate limiting, and formatting
-          const tgEdgeUrl = `${supabaseUrl}/functions/v1/send-telegram-notification`;
-          const tgResponse = await fetch(tgEdgeUrl, {
+          const waEdgeUrl = `${supabaseUrl}/functions/v1/send-whatsapp-notification`;
+          const waResponse = await fetch(waEdgeUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': authHeader,
             },
             body: JSON.stringify({
-              user_id,
+              recipient_id: user_id,
+              notification_type: context?.notification_type || category,
               category,
               title: context?.title || 'Notification',
               message: context?.message || '',
+              link: context?.link,
               idempotency_key,
             }),
           });
-          const tgResult = await tgResponse.json().catch(() => ({}));
-          if (tgResponse.ok && tgResult?.success) {
-            results.push({ channel, status: 'sent' });
-            await logDelivery(supabase, user_id, category, 'telegram', 'sent', idempotency_key);
+          const waResult = await waResponse.json().catch(() => ({}));
+          if (waResponse.ok && waResult?.success) {
+            results.push({ channel, status: waResult?.status || 'sent' });
+            await logDelivery(supabase, user_id, category, 'whatsapp', waResult?.status || 'sent', idempotency_key);
           } else {
-            results.push({ channel, status: tgResult?.status || 'failed', error: tgResult?.error });
-            await logDelivery(supabase, user_id, category, 'telegram', tgResult?.status || 'failed', idempotency_key, tgResult?.error);
+            results.push({ channel, status: waResult?.reason || 'failed', error: waResult?.error });
+            await logDelivery(supabase, user_id, category, 'whatsapp', waResult?.reason || 'failed', idempotency_key, waResult?.error);
           }
           break;
         }
@@ -273,12 +275,6 @@ Deno.serve(async (req: Request) => {
           // FCM dispatch would go here; for now queue in delivery log
           results.push({ channel, status: 'pending', note: 'FCM dispatch not yet implemented' });
           await logDelivery(supabase, user_id, category, 'push', 'pending', idempotency_key, 'FCM not yet implemented');
-          break;
-        }
-
-        case 'whatsapp': {
-          results.push({ channel, status: 'skipped', note: 'WhatsApp not yet enabled' });
-          await logDelivery(supabase, user_id, category, 'whatsapp', 'skipped', idempotency_key, 'Not yet enabled');
           break;
         }
 
