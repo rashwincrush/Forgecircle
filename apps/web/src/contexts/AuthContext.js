@@ -765,6 +765,12 @@ export const AuthProvider = ({ children }) => {
       // import.meta.env.PROD is statically replaced by Vite at build time —
       // it cannot be overridden at runtime even if NODE_ENV is misconfigured.
       if (isProdBuild) return false;
+      // P1-SEC: Additional hostname check — only allow on localhost/127.0.0.1
+      // This prevents the bypass from working if a dev build is accidentally
+      // deployed to a non-local host.
+      const hostname = window.location.hostname;
+      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0';
+      if (!isLocalHost) return false;
       // Opt-in only: must explicitly set FC_DEV_BYPASS_AUTH = '1' to activate.
       // This prevents the bypass from auto-activating during E2E tests
       // (which run in dev mode but need real Supabase auth).

@@ -6,14 +6,80 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 );
 
+/**
+ * HMAC-SHA256 verification for unsubscribe tokens.
+ * Unsubscribe links now carry a signed token (sig) that is HMAC-SHA256(queueId, UNSUBSCRIBE_HMAC_SECRET).
+ * This prevents queueId enumeration attacks.
+ */
+async function verifyUnsubscribeSig(queueId: string, sig: string | null): Promise<boolean> {
+  if (!sig) return false;
+  const secret = Deno.env.get('UNSUBSCRIBE_HMAC_SECRET');
+  if (!secret) {
+    console.error('UNSUBSCRIBE_HMAC_SECRET not configured');
+    return false;
+  }
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const expected = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(queueId));
+  const expectedHex = Array.from(new Uint8Array(expected))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return expectedHex === sig;
+}
+
+function constantTimeCompare(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 serve(async (req) => {
   const url = new URL(req.url);
   const queueId = url.searchParams.get('qid');
-  
+  const sig = url.searchParams.get('sig');
+
   if (!queueId) {
     return new Response(
       renderUnsubscribePage('Missing queue ID', false),
       { status: 400, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  // P0-SEC: Verify HMAC signature to prevent queueId enumeration
+  const secret = Deno.env.get('UNSUBSCRIBE_HMAC_SECRET');
+  if (secret) {
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const expected = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(queueId));
+    const expectedHex = Array.from(new Uint8Array(expected))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    if (!sig || !constantTimeCompare(expectedHex, sig)) {
+      return new Response(
+        renderUnsubscribePage('Invalid or expired unsubscribe link.', false),
+        { status: 403, headers: { 'Content-Type': 'text/html' } }
+      );
+    }
+  } else {
+    // Fallback: If HMAC secret not configured, require a valid JWT or signed token
+    // This is a defense-in-depth measure — the HMAC secret should be set in production
+    console.warn('UNSUBSCRIBE_HMAC_SECRET not set — unsubscribe links are vulnerable to enumeration');
+    return new Response(
+      renderUnsubscribePage('Unsubscribe service is not properly configured. Please contact support.', false),
+      { status: 503, headers: { 'Content-Type': 'text/html' } }
     );
   }
 

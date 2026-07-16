@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import { validatePlacementOffer } from '../../utils/placementValidation';
+import { escapeHtml } from '../../utils/escapeHtml';
 
 export default function OfferDetailsForm({ application, onSave, onCancel, loading }) {
   const [formData, setFormData] = useState({
@@ -40,14 +41,16 @@ export default function OfferDetailsForm({ application, onSave, onCancel, loadin
   };
 
   const handleGenerateOfferLetter = () => {
-    const studentName = application?.applicant_name || application?.applicant_email || 'Student';
-    const role = formData.role || 'the position';
-    const ctc = formData.ctc ? `₹${Number(formData.ctc).toLocaleString('en-IN')} per annum` : 'As per company standards';
-    const location = formData.location || 'As per company policy';
+    // P0-SEC: Escape all user-controlled values before injecting into HTML template
+    // This prevents XSS via student name, role, location, or other form fields
+    const studentName = escapeHtml(application?.applicant_name || application?.applicant_email || 'Student');
+    const role = escapeHtml(formData.role || 'the position');
+    const ctc = formData.ctc ? `₹${escapeHtml(String(Number(formData.ctc).toLocaleString('en-IN')))} per annum` : 'As per company standards';
+    const location = escapeHtml(formData.location || 'As per company policy');
     const joiningDate = formData.joining_date
-      ? new Date(formData.joining_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      ? escapeHtml(new Date(formData.joining_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }))
       : 'To be confirmed';
-    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const today = escapeHtml(new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }));
 
     const letterHtml = `<!DOCTYPE html>
 <html lang="en">

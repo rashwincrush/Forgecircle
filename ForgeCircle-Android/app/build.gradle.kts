@@ -18,6 +18,11 @@ android {
         // Supabase config — injected via gradle.properties or CI secrets
         buildConfigField(
             "String",
+            "SUPABASE_URL",
+            "\"${project.findProperty("SUPABASE_URL") ?: System.getenv("SUPABASE_URL") ?: "https://sjksibkuxvduuuvakwqx.supabase.co"}\"",
+        )
+        buildConfigField(
+            "String",
             "SUPABASE_ANON_KEY",
             "\"${project.findProperty("SUPABASE_ANON_KEY") ?: System.getenv("SUPABASE_ANON_KEY") ?: ""}\"",
         )

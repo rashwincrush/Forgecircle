@@ -65312,8 +65312,8 @@ GRANT ALL ON FUNCTION "public"."dm_threads_touch_after_message"() TO "service_ro
 -- Name: FUNCTION "drop_all_policies"("target_table" "text"); Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON FUNCTION "public"."drop_all_policies"("target_table" "text") TO "anon";
-GRANT ALL ON FUNCTION "public"."drop_all_policies"("target_table" "text") TO "authenticated";
+-- P2-SEC: Revoked anon/authenticated access (security audit 2026-07-16)
+-- Only service_role should have access to this dangerous function.
 GRANT ALL ON FUNCTION "public"."drop_all_policies"("target_table" "text") TO "service_role";
 
 
@@ -69233,8 +69233,6 @@ GRANT ALL ON FUNCTION "public"."purge_notifications_admin"("p_user_id" "uuid") T
 -- Name: FUNCTION "purge_old_logs"("p_keep_days" integer); Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON FUNCTION "public"."purge_old_logs"("p_keep_days" integer) TO "anon";
-GRANT ALL ON FUNCTION "public"."purge_old_logs"("p_keep_days" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."purge_old_logs"("p_keep_days" integer) TO "service_role";
 
 

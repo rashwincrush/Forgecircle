@@ -68,7 +68,10 @@ enabled = true
 # max_header_length = 4096
 
 [studio]
-enabled = true
+# P2-SEC: Disabled Supabase Studio (security audit 2026-07-16)
+# Studio exposes database internals and should not be running during local dev
+# unless explicitly needed. Re-enable with `enabled = true` when required.
+enabled = false
 # Port to use for Supabase Studio.
 port = 54323
 # External URL of the API server that frontend connects to.

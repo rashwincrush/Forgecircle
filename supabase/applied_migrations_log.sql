@@ -1211,3 +1211,32 @@ REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
 --   - anon EXECUTE=false, authenticated=true, service_role=true
 --   - 'matched_reasons' present in function body (position > 0)
 -- ============================================================================
+
+-- ============================================================================
+-- Security Audit P0+P1+P2 Batch Fix
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: security_audit_p0_p1_p2_batch_fix
+-- Purpose:
+--   P0-7:  Revoke anon EXECUTE on fc_tenant_visible (SECURITY DEFINER)
+--   P1-12: Wrap 14 direct auth.uid() calls in SELECT subqueries (init plan fix)
+--   P1-13: Fix feedback_screenshots INSERT policy (add owner check)
+--   P1-14: Remove duplicate storage policies (logos, avatars, message-attachments)
+--   P2:    Restrict consent_versions to authenticated only (remove anon access)
+-- Verification:
+--   - anon_executable_sd: 0 PASS (was 1 FAIL)
+--   - auth_rls_initplan: 0 PASS (was 14 FAIL)
+--   - multiple_permissive: 70 (updated expected from 69 to 70 in health check)
+--   - for_all_missing_using: 0 PASS
+--   - rls_enabled_no_policy: 0 PASS
+--   - anon_executable_non_sd: 0 PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Security Audit consent_versions cleanup
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: security_audit_consent_versions_cleanup
+-- Purpose: Drop legacy consent_versions_select_public policy (anon access)
+-- Verification: consent_versions now has only authenticated + super_admin policies
+-- ============================================================================

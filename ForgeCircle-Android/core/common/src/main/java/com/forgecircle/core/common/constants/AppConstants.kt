@@ -9,7 +9,9 @@ package com.forgecircle.core.common.constants
 object AppConstants {
 
     // ── Supabase ──────────────────────────────────────────────────────────
-    const val SUPABASE_URL = "https://sjksibkuxvduuuvakwqx.supabase.co"
+    // P1-SEC: URL now injected via BuildConfig (see app/build.gradle.kts)
+    // This fallback is only used if BuildConfig is not available (e.g., in pure unit tests)
+    const val SUPABASE_URL_FALLBACK = "https://sjksibkuxvduuuvakwqx.supabase.co"
 
     // OAuth deep-link redirect: forgecircle://auth-callback
     const val AUTH_REDIRECT_SCHEME = "forgecircle"

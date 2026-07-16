@@ -13,6 +13,23 @@ const BATCH_SIZE = 50;
 const DEFAULT_RATE_LIMIT_PER_MINUTE = 100;
 
 /**
+ * P0-SEC: Verify CRON_SECRET to prevent external triggering.
+ * This function should only be called by Supabase's scheduled cron
+ * or an internal service with the secret.
+ */
+function verifyCronSecret(req: Request): boolean {
+  const secret = Deno.env.get('CRON_SECRET');
+  if (!secret) {
+    console.error('CRON_SECRET not configured — email-worker is unprotected');
+    return false;
+  }
+  const authHeader = req.headers.get('Authorization');
+  if (authHeader === `Bearer ${secret}`) return true;
+  const urlSecret = new URL(req.url).searchParams.get('secret');
+  return urlSecret === secret;
+}
+
+/**
  * FC-P0-EDGE-2.5: map an email category to the module feature flag that guards it.
  * Returns null for categories that should always be allowed (transactional, security).
  */
@@ -68,10 +85,17 @@ function categoryToFeatureFlag(category: string | null): string | null {
   }
 }
 
-serve(async () => {
+serve(async (req) => {
+  // P0-SEC: Verify cron secret before processing
+  if (!verifyCronSecret(req)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   await processQueueBatch();
-  return new Response(JSON.stringify({ ok: true }), { 
-    headers: { 'Content-Type': 'application/json' } 
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { 'Content-Type': 'application/json' }
   });
 });
 

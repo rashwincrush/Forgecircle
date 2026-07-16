@@ -3,6 +3,8 @@
  * Prevents XSS and other injection attacks
  */
 
+import DOMPurify from 'dompurify';
+
 /**
  * Escapes HTML entities to prevent XSS
  * @param {string} text - Raw text to escape
@@ -124,37 +126,21 @@ export function sanitizeUrl(url, allowedSchemes = ['http', 'https', 'mailto']) {
 
 /**
  * Sanitizes job description for safe rendering
- * Allows basic formatting but removes dangerous content
+ * P1-SEC: Now uses DOMPurify instead of regex-based sanitization.
+ * Regex-based HTML sanitization is fundamentally bypassable.
  * @param {string} description - Job description HTML/text
  * @returns {string} Sanitized description
  */
 export function sanitizeJobDescription(description) {
   if (!description || typeof description !== 'string') return '';
 
-  let sanitized = description;
-
-  // Remove script tags
-  sanitized = sanitized.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-
-  // Remove style tags
-  sanitized = sanitized.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-
-  // Remove event handlers
-  sanitized = sanitized.replace(/\s*on\w+\s*=\s*["'][^"']*["']/gi, '');
-  sanitized = sanitized.replace(/\s*on\w+\s*=\s*[^\s>]+/gi, '');
-
-  // Remove javascript: URLs
-  sanitized = sanitized.replace(/href\s*=\s*["']javascript:[^"']*["']/gi, 'href="#"');
-  sanitized = sanitized.replace(/src\s*=\s*["']javascript:[^"']*["']/gi, '');
-
-  // Remove data: URLs from src attributes
-  sanitized = sanitized.replace(/src\s*=\s*["']data:[^"']*["']/gi, '');
-
-  // Remove iframe, object, embed tags
-  sanitized = sanitized.replace(/<(iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\/\1>/gi, '');
-  sanitized = sanitized.replace(/<(iframe|object|embed|form|input|button)[^>]*\/?>/gi, '');
-
-  return sanitized.trim();
+  // P1-SEC: Use DOMPurify for robust XSS protection
+  // Allow common formatting tags but strip all dangerous content
+  return DOMPurify.sanitize(description, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li', 'a', 'span', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'],
+    ALLOW_DATA_ATTR: false,
+  });
 }
 
 /**

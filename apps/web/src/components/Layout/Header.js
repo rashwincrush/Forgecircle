@@ -384,12 +384,13 @@ const Header = ({ user }) => {
 };
 
 // GAP 5 FIX: ImpersonationBanner component
+// P1-SEC: Moved from localStorage to sessionStorage (cleared on tab close, less exposed to XSS)
 const ImpersonationBanner = () => {
   const [impersonationData, setImpersonationData] = useState(null);
 
   useEffect(() => {
-    // Check for impersonation data in localStorage
-    const stored = localStorage.getItem('impersonation_data');
+    // P1-SEC: Use sessionStorage instead of localStorage for impersonation data
+    const stored = sessionStorage.getItem('impersonation_data');
     if (stored) {
       try {
         const data = JSON.parse(stored);
@@ -398,10 +399,10 @@ const ImpersonationBanner = () => {
           setImpersonationData(data);
         } else {
           // Clear expired data
-          localStorage.removeItem('impersonation_data');
+          sessionStorage.removeItem('impersonation_data');
         }
       } catch (e) {
-        localStorage.removeItem('impersonation_data');
+        sessionStorage.removeItem('impersonation_data');
       }
     }
   }, []);
@@ -418,7 +419,7 @@ const ImpersonationBanner = () => {
       if (error) throw error;
 
       // Clear impersonation data
-      localStorage.removeItem('impersonation_data');
+      sessionStorage.removeItem('impersonation_data');
 
       toast.success('Impersonation session ended');
 

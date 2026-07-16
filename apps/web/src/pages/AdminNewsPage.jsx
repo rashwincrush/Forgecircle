@@ -1007,7 +1007,11 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
               <div
                 className="prose prose-lg prose-gray max-w-none text-gray-800 leading-relaxed"
                 dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(content || '<p class="text-gray-400 italic">No content yet...</p>'),
+                  __html: DOMPurify.sanitize(content || '<p class="text-gray-400 italic">No content yet...</p>', {
+                    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
+                    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style', 'src', 'alt', 'width', 'height'],
+                    ALLOW_DATA_ATTR: false,
+                  }),
                 }}
               />
             </div>

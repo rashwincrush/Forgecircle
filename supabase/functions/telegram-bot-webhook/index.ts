@@ -5,6 +5,10 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
  * Telegram Bot Webhook Handler
  * Receives updates from Telegram Bot API when users interact with the bot.
  * Handles /start <verification_token> to link Telegram chat_id to ForgeCircle profile.
+ *
+ * P0-SEC: Verifies Telegram webhook signature using the bot token.
+ * Telegram sends X-Telegram-Bot-Api-Secret-Token header when a secret_token
+ * is configured on the webhook. We verify this to prevent spoofed webhook calls.
  */
 
 Deno.serve(async (req: Request) => {
@@ -14,6 +18,20 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    // P0-SEC: Verify Telegram webhook secret token
+    const expectedSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET');
+    if (expectedSecret) {
+      const receivedSecret = req.headers.get('X-Telegram-Bot-Api-Secret-Token');
+      if (!receivedSecret || receivedSecret !== expectedSecret) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+    } else {
+      // Fallback: If no secret configured, verify via Telegram's IP-based validation
+      // Telegram webhooks come from specific IP ranges: 149.154.160.0/20, 91.108.4.0/22
+      // For now, log a warning — the secret should be set in production
+      console.warn('TELEGRAM_WEBHOOK_SECRET not set — webhook is vulnerable to spoofing');
+    }
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);

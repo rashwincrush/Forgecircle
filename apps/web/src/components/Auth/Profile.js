@@ -25,6 +25,7 @@ import toast from 'react-hot-toast';
 import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/socialLinks';
 import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
 import { isAdminLike } from '../../utils/roles';
+import { validateImageFile } from '../../utils/fileValidation';
 
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
@@ -653,7 +654,7 @@ const Profile = () => {
     return <div className="text-center p-8">Profile not found.</div>;
   }
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -668,6 +669,13 @@ const Profile = () => {
     const maxSize = 2 * 1024 * 1024; // 2MB
     if (file.size > maxSize) {
       toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    // P2-SEC: Validate magic bytes to prevent disguised file uploads
+    const magicCheck = await validateImageFile(file);
+    if (!magicCheck.valid) {
+      toast.error(`File validation failed: ${magicCheck.error || 'file content does not match type'}`);
       return;
     }
 

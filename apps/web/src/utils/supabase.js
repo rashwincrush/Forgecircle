@@ -1002,12 +1002,16 @@ export const uploadMessageAttachment = async (file, userId) => {
     return { data: null, error };
   }
 
-  // Get public URL
-  const { data: publicUrlData } = supabase.storage
+  // P1-SEC: Use signed URL instead of public URL for private bucket
+  // message_attachments is a private bucket — getPublicUrl returns a URL
+  // that won't be accessible without auth. Signed URLs provide time-limited access.
+  const { data: signedUrlData, error: signedUrlError } = await supabase.storage
     .from('message_attachments')
-    .getPublicUrl(fileName);
+    .createSignedUrl(fileName, 3600); // 1 hour expiry
 
-  return { data: { path: fileName, url: publicUrlData.publicUrl }, error: null };
+  const url = signedUrlData?.signedUrl || null;
+
+  return { data: { path: fileName, url }, error: signedUrlError };
 };
 
 export const fetchMentors = async () => {

@@ -7,7 +7,41 @@ const supabase = createClient(
 
 const BASE_URL = Deno.env.get('BASE_URL') || 'https://circle.forgeash.in';
 
+/**
+ * P0-SEC: Simple in-memory rate limiting per IP to prevent token enumeration.
+ * The process_email_action RPC already uses high-entropy tokens stored in the DB
+ * with single-use enforcement, but rate limiting adds defense-in-depth.
+ */
+const rateLimitMap = new Map<string, { count: number; windowStart: number }>();
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 10;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    rateLimitMap.set(ip, { count: 1, windowStart: now });
+    return true;
+  }
+  entry.count++;
+  return entry.count <= RATE_LIMIT_MAX;
+}
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) return realIp;
+  return 'unknown';
+}
+
 export default async function handler(req) {
+  // P0-SEC: Rate limit to prevent token enumeration
+  const clientIp = getClientIp(req);
+  if (!checkRateLimit(clientIp)) {
+    return htmlResponse(429, 'Too Many Requests', 'You have made too many requests. Please try again later.', false);
+  }
+
   const url = new URL(req.url);
   const token = url.searchParams.get('token');
 
@@ -15,9 +49,15 @@ export default async function handler(req) {
     return htmlResponse(400, 'Invalid Link', 'No action token was provided. Please check your email and try again.', false);
   }
 
+  // P0-SEC: Validate token format (must be UUID-like, not arbitrary input)
+  const tokenTrimmed = token.trim();
+  if (tokenTrimmed.length < 16 || tokenTrimmed.length > 128 || !/^[a-zA-Z0-9_-]+$/.test(tokenTrimmed)) {
+    return htmlResponse(400, 'Invalid Link', 'The action token format is invalid. Please check your email and try again.', false);
+  }
+
   try {
     const { data, error } = await supabase.rpc('process_email_action', {
-      p_token: token
+      p_token: tokenTrimmed
     });
 
     if (error) {

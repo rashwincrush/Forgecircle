@@ -505,13 +505,13 @@ export async function trackNewsView(newsId, userId) {
 
 // ─── Storage ─────────────────────────────────────────────────────────────────
 
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 export function validateNewsImage(file) {
   if (!file) return { valid: false, error: 'No file provided' };
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    return { valid: false, error: 'Only JPG, PNG, WebP, GIF, and SVG images are allowed' };
+    return { valid: false, error: 'Only JPG, PNG, WebP, and GIF images are allowed' };
   }
   if (file.size > MAX_IMAGE_SIZE) {
     return { valid: false, error: 'Image must be under 5MB' };
