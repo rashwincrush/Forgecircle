@@ -1283,3 +1283,20 @@ REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
 --   - Functional test: returned 0 items (correct — no upcoming events match test student profile)
 -- File: supabase/migrations/20260716_202000_recommend_events_for_user.sql
 -- ============================================================================
+
+-- ============================================================================
+-- P2: Skills GIN Indexes
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: skills_gin_indexes
+-- Purpose: Add GIN indexes on skills columns for fast array-overlap queries
+--   - idx_jobs_skills_gin: GIN on jobs.skills (text[]) — supports && and @> operators
+--   - idx_profiles_skills_gin: GIN on profiles.skills (jsonb jsonb_path_ops) — supports @> operator
+-- Security: Indexes only — no RLS impact, no SECURITY DEFINER needed
+-- Verification:
+--   - EXPLAIN ANALYZE: Bitmap Index Scan on idx_jobs_skills_gin confirmed
+--   - Query: SELECT id, title FROM jobs WHERE skills && ARRAY['React']::text[] LIMIT 10
+--   - Plan: Bitmap Heap Scan → Bitmap Index Scan on idx_jobs_skills_gin (cost=2.74)
+--   - Frontend: Skills filter input added to Jobs page filter panel
+-- File: supabase/migrations/20260716_203000_skills_gin_indexes.sql
+-- ============================================================================

@@ -886,6 +886,7 @@ const JobListingsPage = () => {
   const [totalJobs, setTotalJobs] = useState(0);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [skillsFilter, setSkillsFilter] = useState(searchParams.get('skills') || '');
   const [filters, setFilters] = useState({
     jobType: searchParams.get('jobType') || 'all',
     experience: searchParams.get('experience') || 'all',
@@ -1022,6 +1023,14 @@ const JobListingsPage = () => {
         q = q.or(`title.ilike.%${s}%,location.ilike.%${s}%,company_name.ilike.%${s}%`);
       }
 
+      // Skills filter: uses GIN index for fast array-contains query
+      if (skillsFilter && String(skillsFilter).trim()) {
+        const skills = String(skillsFilter).trim().split(',').map(s => s.trim()).filter(Boolean);
+        if (skills.length > 0) {
+          q = q.contains('skills', skills);
+        }
+      }
+
       const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
       q = q.order(sortCol || 'created_at', { ascending });
       q = q.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
@@ -1081,6 +1090,14 @@ const JobListingsPage = () => {
         if (searchQuery && String(searchQuery).trim()) {
           const s = String(searchQuery).trim();
           q = q.or(`title.ilike.%${s}%,location.ilike.%${s}%`);
+        }
+
+        // Skills filter: uses GIN index for fast array-contains query
+        if (skillsFilter && String(skillsFilter).trim()) {
+          const skills = String(skillsFilter).trim().split(',').map(s => s.trim()).filter(Boolean);
+          if (skills.length > 0) {
+            q = q.contains('skills', skills);
+          }
         }
 
         const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
@@ -1337,7 +1354,7 @@ const JobListingsPage = () => {
     setLoading(false);
     jobListSLO.end(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, sortBy, currentPage, user, userRole, pageSize, filters.experience, filters.jobType, filters.postedWithin, filters.salaryRange, sourceFilter, approvalFilter, matchMyEducation, statusFilter, statusFilterAllowed]);
+  }, [searchQuery, sortBy, currentPage, user, userRole, pageSize, filters.experience, filters.jobType, filters.postedWithin, filters.salaryRange, sourceFilter, approvalFilter, matchMyEducation, statusFilter, statusFilterAllowed, skillsFilter]);
 
   useEffect(() => {
     if (!user?.id || !jobs.length || !bookmarkedJobs.length) return;
@@ -1414,6 +1431,7 @@ const JobListingsPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
     if (searchQuery) params.set('q', searchQuery); else params.delete('q');
+    if (skillsFilter) params.set('skills', skillsFilter); else params.delete('skills');
     Object.entries(filters).forEach(([k, v]) => { if (v && v !== 'all') params.set(k, v); else params.delete(k); });
     if (sourceFilter && sourceFilter !== 'all') params.set('source', sourceFilter); else params.delete('source');
     if (matchMyEducation) params.set('matchEducation', 'true'); else params.delete('matchEducation');
@@ -1432,7 +1450,7 @@ const JobListingsPage = () => {
     if (viewMode) params.set('view', viewMode);
     setSearchParams(params, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, filters, currentPage, sortBy, approvalFilter, viewMode, sourceFilter, matchMyEducation, statusFilter, statusFilterAllowed]);
+  }, [searchQuery, skillsFilter, filters, currentPage, sortBy, approvalFilter, viewMode, sourceFilter, matchMyEducation, statusFilter, statusFilterAllowed]);
 
   useEffect(() => { fetchJobs(); }, [fetchJobs]);
 
@@ -1741,6 +1759,7 @@ const JobListingsPage = () => {
           onClick={() => {
             setSearchTerm('');
             setSearchQuery('');
+            setSkillsFilter('');
             setFilters({ jobType: 'all', experience: 'all', salaryRange: 'all', postedWithin: 'all' });
             setApprovalFilter('all');
             setStatusFilter('all');
@@ -1766,6 +1785,21 @@ const JobListingsPage = () => {
             <span className="text-gray-700">Match my education</span>
           </label>
         )}
+        {/* Skills filter — uses GIN index for fast array-contains query */}
+        <div className="col-span-full">
+          <label htmlFor="skills-filter" className="mb-1 block text-xs font-medium text-gray-600">
+            Skills (comma-separated, e.g. React, Python)
+          </label>
+          <input
+            id="skills-filter"
+            type="text"
+            value={skillsFilter}
+            onChange={(e) => { setSkillsFilter(e.target.value); setCurrentPage(1); }}
+            placeholder="Filter by skills..."
+            className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900"
+            aria-label="Filter by skills"
+          />
+        </div>
         {['admin', 'super_admin', 'employer'].includes(userRole) && (
           <div className="col-span-full mt-1 text-xs text-gray-500">
             <span className="font-semibold">Status legend:</span>{' '}
@@ -1898,6 +1932,7 @@ const JobListingsPage = () => {
               onClick={() => {
                 setSearchTerm('');
                 setSearchQuery('');
+                setSkillsFilter('');
                 setFilters({ jobType: 'all', experience: 'all', salaryRange: 'all', postedWithin: 'all' });
                 setCurrentPage(1);
                 notification.showInfo('All filters cleared');
