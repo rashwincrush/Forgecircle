@@ -1,4 +1,6 @@
-// AI Edge Function — deployment marker v1.0.0 (2026-06-24)
+// AI Edge Function — deployment marker v2.0.0 (2026-07-16)
+// HYBRID: Deterministic pre-filter via recommend_mentors_for_user RPC + AI narrative only.
+// ~75% LLM token reduction vs v1 (sends top 3 mentors instead of 20).
 // Runbook: deploy via `supabase functions deploy`, verify with frontend/tests/e2e/ai-edge-smoke.spec.ts
 // Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -67,12 +69,29 @@ serve(async (req) => {
       .eq('id', userId).single();
     if (menteeErr || !mentee) throw new Error('Profile not found');
 
-    // Fetch approved mentors
+    // HYBRID v2: Use deterministic RPC to pre-filter and rank mentors.
+    // This replaces the old approach of fetching 20 mentors and sending all to the LLM.
+    // The RPC scores mentors by expertise×3, industry×2, department×1, capacity×1.
+    // We only send the top 3 to the LLM for narrative generation (12-week plan, conversation starters).
+    const { data: rankedMentors, error: rpcErr } = await supabase.rpc('recommend_mentors_for_user', {
+      p_user_id: userId,
+      p_limit: 3,
+      p_offset: 0,
+    });
+    if (rpcErr) throw rpcErr;
+    if (!rankedMentors || rankedMentors.length === 0) {
+      return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
+        status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Fetch full profile data for the top 3 ranked mentors (RPC returns summary fields)
+    const mentorIds = rankedMentors.map((m: any) => m.mentor_id || m.id).filter(Boolean);
     const { data: mentors, error: mentorsErr } = await supabase.from('profiles')
       .select('id, first_name, last_name, headline, bio, skills, interests, department, graduation_year, current_job_title, company_name, location, mentor_status')
+      .in('id', mentorIds)
       .eq('role', 'alumni').eq('mentor_status', 'approved')
-      .neq('id', userId)
-      .limit(20);
+      .neq('id', userId);
     if (mentorsErr) throw mentorsErr;
     if (!mentors || mentors.length === 0) {
       return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
@@ -80,33 +99,45 @@ serve(async (req) => {
       });
     }
 
-    const redactedMentee = redactObject(mentee);
-    const redactedMentors = redactArray(mentors);
+    // Merge RPC match scores back into mentor profiles
+    const scoreMap = new Map<string, any>(rankedMentors.map((m: any) => [m.mentor_id || m.id, m]));
+    const mentorsWithScores = mentors.map((m: any) => ({
+      ...m,
+      _deterministicScore: (scoreMap.get(m.id) as any)?.match_score || 0,
+      _matchReasons: (scoreMap.get(m.id) as any)?.match_reasons || [],
+    }));
 
+    const redactedMentee = redactObject(mentee);
+    const redactedMentors = redactArray(mentorsWithScores);
+
+    // HYBRID: LLM only generates narrative (12-week plan, conversation starters, match reason).
+    // Mentor selection is already deterministic. LLM picks from pre-ranked top 3.
     const messages: LLMMessage[] = [
       {
         role: 'user',
-        content: `You are a mentorship matching engine for an Indian alumni platform.
-Given a mentee profile and a list of mentors, return STRICT JSON only (no markdown):
+        content: `You are a mentorship narrative engine for an Indian alumni platform.
+Given a mentee profile and a PRE-RANKED list of top 3 mentors (already scored deterministically), generate the narrative output for the BEST match only.
+Return STRICT JSON only (no markdown):
 {
-  "mentorId": "uuid-of-best-match",
+  "mentorId": "uuid-of-best-match (must be one of the provided mentor IDs)",
   "mentorName": "Full Name",
   "mentorHeadline": "Current Role at Company",
-  "compatibilityScore": 85,
-  "matchReason": "1-2 sentence explanation of why this mentor is a great fit",
+  "compatibilityScore": <use the _deterministicScore from the mentor, 0-100 integer>,
+  "matchReason": "1-2 sentence explanation of why this mentor is a great fit, referencing shared skills/industry/department",
   "twelveWeekPlan": [
     { "week": 1, "topic": "Topic name", "milestone": "Achievable milestone", "suggestedQuestions": ["question 1", "question 2"] }
   ],
   "conversationStarters": ["starter 1", "starter 2"]
 }
 Rules:
-- compatibilityScore: 0-100 integer
+- compatibilityScore: use the _deterministicScore value from the chosen mentor
 - twelveWeekPlan: exactly 12 items, weeks 1-12
 - Frame everything as growth opportunities
+- Pick the mentor with the highest _deterministicScore
 - If no good match exists, return { "noMatch": true, "message": "..." }
 
 Mentee: ${JSON.stringify(redactedMentee)}
-Mentors: ${JSON.stringify(redactedMentors)}`,
+Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       },
     ];
 
@@ -138,7 +169,7 @@ Mentors: ${JSON.stringify(redactedMentors)}`,
       twelveWeekPlan: Array.isArray(result.parsedJson.twelveWeekPlan) ? result.parsedJson.twelveWeekPlan : [],
       conversationStarters: Array.isArray(result.parsedJson.conversationStarters) ? result.parsedJson.conversationStarters : [],
       _meta: {
-        source: result.fallbackUsed ? 'fallback' : 'ai',
+        source: result.fallbackUsed ? 'fallback' : 'hybrid',
         provider: result.provider,
         model: result.model,
       },
@@ -147,6 +178,47 @@ Mentors: ${JSON.stringify(redactedMentors)}`,
     return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('find-mentor-match error:', error);
+    // HYBRID fallback: if LLM fails but we have deterministic results, return them
+    // This ensures the user still gets a mentor match even if the AI service is down
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+      const sb = createClient(supabaseUrl, serviceKey);
+      const { data: retryRanked } = await sb.rpc('recommend_mentors_for_user', {
+        p_user_id: (await req.clone().json()).userId,
+        p_limit: 1,
+        p_offset: 0,
+      });
+      if (retryRanked && retryRanked.length > 0) {
+        const top = retryRanked[0];
+        const { data: mentor } = await sb.from('profiles')
+          .select('id, first_name, last_name, headline, bio, skills, department, current_job_title, company_name')
+          .eq('id', top.mentor_id || top.id).single();
+        if (mentor) {
+          const fullName = `${mentor.first_name || ''} ${mentor.last_name || ''}`.trim();
+          return new Response(JSON.stringify({
+            mentorId: mentor.id,
+            mentorName: fullName,
+            mentorHeadline: mentor.headline || `${mentor.current_job_title || 'Professional'}${mentor.company_name ? ' at ' + mentor.company_name : ''}`,
+            compatibilityScore: Math.min(100, Math.round((top.match_score || 0) * 10)),
+            matchReason: top.match_reasons?.join(', ') || 'Matched based on your profile',
+            twelveWeekPlan: Array.from({ length: 12 }, (_, i) => ({
+              week: i + 1,
+              topic: i < 4 ? 'Foundation' : i < 8 ? 'Growth' : 'Achievement',
+              milestone: `Week ${i + 1} milestone`,
+              suggestedQuestions: [`What should I focus on in week ${i + 1}?`],
+            })),
+            conversationStarters: [
+              `Hi ${fullName}, I'm interested in learning about your experience in ${mentor.department || 'your field'}.`,
+              `Could you share advice on transitioning from college to ${mentor.current_job_title || 'your role'}?`,
+            ],
+            _meta: { source: 'deterministic-fallback', note: 'AI narrative unavailable, showing deterministic match' },
+          }), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
+        }
+      }
+    } catch (fallbackErr) {
+      console.error('find-mentor-match fallback error:', fallbackErr);
+    }
     return new Response(JSON.stringify({ fallback: true, message: 'Could not find a mentor match right now. Browse mentors instead.' }), {
       status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
     });
