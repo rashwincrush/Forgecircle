@@ -27,6 +27,12 @@ test.describe('Education Matching — SQL RPC', () => {
     // Wait for job listings to load
     await page.waitForSelector('[data-testid="job-card"], .group.relative.flex.h-full', { timeout: 15000 }).catch(() => {});
 
+    // Open the filter panel (collapsed by default)
+    const filterToggle = page.locator('button[aria-label="Toggle filters"]');
+    await expect(filterToggle).toBeVisible({ timeout: 10000 });
+    await filterToggle.click();
+    await page.waitForTimeout(500); // Allow panel to expand
+
     // Find and toggle the "Match my education" checkbox
     const matchCheckbox = page.locator('input[aria-label="Match my education"]');
     await expect(matchCheckbox).toBeVisible({ timeout: 10000 });

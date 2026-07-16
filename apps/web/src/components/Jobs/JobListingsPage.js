@@ -18,6 +18,7 @@ import {
   XMarkIcon,
   AcademicCapIcon,
   UserGroupIcon,
+  UsersIcon,
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -309,6 +310,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             {showMatchExplanation && matchLabel && (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800" title={`Matched your education: ${matchLabel}`}>
                 🎓 <span className="truncate max-w-[160px]">{matchLabel}</span>
+              </span>
+            )}
+            {job?.alumni_colleague_count > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800" title={`${job.alumni_colleague_count} alumni work at this company`}>
+                <UsersIcon className="h-3 w-3" /> {job.alumni_colleague_count} alumni here
               </span>
             )}
           </div>
@@ -701,6 +707,11 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
           {showMatchExplanation && matchLabel && (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800" title={`Matched your education: ${matchLabel}`}>
               🎓 {matchLabel}
+            </span>
+          )}
+          {job?.alumni_colleague_count > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800" title={`${job.alumni_colleague_count} alumni work at this company`}>
+              <UsersIcon className="h-3 w-3" /> {job.alumni_colleague_count} alumni here
             </span>
           )}
         </div>
@@ -1854,6 +1865,7 @@ const JobListingsPage = () => {
                   onSkillClick={handleSkillClick}
                   hasApplied={appliedSet.has(job.id)}
                   onApplied={handleApplied}
+                  showMatchExplanation={matchMyEducation}
                 />
               </div>
             ) : (
@@ -1865,6 +1877,7 @@ const JobListingsPage = () => {
                 onSkillClick={handleSkillClick}
                 hasApplied={appliedSet.has(job.id)}
                 onApplied={handleApplied}
+                showMatchExplanation={matchMyEducation}
               />
             )
           ))}

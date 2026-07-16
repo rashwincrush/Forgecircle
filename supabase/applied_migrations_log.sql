@@ -1240,3 +1240,46 @@ REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
 -- Purpose: Drop legacy consent_versions_select_public policy (anon access)
 -- Verification: consent_versions now has only authenticated + super_admin policies
 -- ============================================================================
+
+-- ============================================================================
+-- P1: recommend_jobs_for_user RPC
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration (3 pushes: initial + 2 fixes)
+-- Migration names: recommend_jobs_for_user, recommend_jobs_for_user_fix, recommend_jobs_for_user_fix2, recommend_jobs_add_alumni_count
+-- Purpose: Deterministic job recommendation engine (department ×3, industry ×2, skills ×2, location ×1, experience ×1)
+--          Includes alumni_colleague_count for item 10 highlighting
+-- Security: SECURITY DEFINER, search_path locked, anon+PUBLIC revoked, authenticated+service_role granted
+-- Verification:
+--   - anon_can_execute: false (confirmed)
+--   - auth_can_execute: true (confirmed)
+--   - Functional test: returned 1 job with match_score=3, match_reasons=[Department match: Engineering]
+-- File: supabase/migrations/20260716_200000_recommend_jobs_for_user.sql
+-- ============================================================================
+
+-- ============================================================================
+-- P1: recommend_mentors_for_user RPC
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration (2 pushes: initial + fix)
+-- Migration names: recommend_mentors_for_user, recommend_mentors_for_user_fix
+-- Purpose: Deterministic mentor recommendation engine (expertise ×3, industry ×2, department ×1, capacity ×1)
+-- Security: SECURITY DEFINER, search_path locked, anon+PUBLIC revoked, authenticated+service_role granted
+-- Verification:
+--   - anon_can_execute: false (confirmed)
+--   - auth_can_execute: true (confirmed)
+--   - Functional test: returned 1 mentor with match_score=1, match_reasons=[Accepting new mentees]
+-- File: supabase/migrations/20260716_201000_recommend_mentors_for_user.sql
+-- ============================================================================
+
+-- ============================================================================
+-- P1: recommend_events_for_user RPC
+-- Date: 2026-07-16
+-- Applied via: Supabase MCP apply_migration (2 pushes: initial + fix)
+-- Migration names: recommend_events_for_user, recommend_events_for_user_fix
+-- Purpose: Deterministic event recommendation engine (tags/interests ×2, department ×2, industry ×2, location ×1)
+-- Security: SECURITY DEFINER, search_path locked, anon+PUBLIC revoked, authenticated+service_role granted
+-- Verification:
+--   - anon_can_execute: false (confirmed)
+--   - auth_can_execute: true (confirmed)
+--   - Functional test: returned 0 items (correct — no upcoming events match test student profile)
+-- File: supabase/migrations/20260716_202000_recommend_events_for_user.sql
+-- ============================================================================

@@ -20,6 +20,9 @@ export default function StudentDashboardV3() {
   const userName = profile?.full_name || user?.email || 'Student';
 
   const [summary, setSummary] = useState(null);
+  const [recommendedJobs, setRecommendedJobs] = useState([]);
+  const [recommendedMentors, setRecommendedMentors] = useState([]);
+  const [recommendedEvents, setRecommendedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -49,9 +52,46 @@ export default function StudentDashboardV3() {
     return () => { isMounted = false; };
   }, [user?.id]);
 
+  // P1: Fetch personalized recommendations via deterministic scoring RPCs
+  // These use department/industry/skills/location matching — zero AI cost.
+  // Falls back to summary's lists if RPCs return empty or error.
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchRecommendations() {
+      if (!user?.id) return;
+      try {
+        const [jobsRes, mentorsRes, eventsRes] = await Promise.allSettled([
+          supabase.rpc('recommend_jobs_for_user', { p_limit: 3, p_offset: 0 }),
+          supabase.rpc('recommend_mentors_for_user', { p_limit: 3, p_offset: 0 }),
+          supabase.rpc('recommend_events_for_user', { p_limit: 3, p_offset: 0 }),
+        ]);
+        if (!isMounted) return;
+        if (jobsRes.status === 'fulfilled' && !jobsRes.value.error) {
+          const items = jobsRes.value.data?.items || [];
+          if (items.length > 0) setRecommendedJobs(items);
+        }
+        if (mentorsRes.status === 'fulfilled' && !mentorsRes.value.error) {
+          const items = mentorsRes.value.data?.items || [];
+          if (items.length > 0) setRecommendedMentors(items);
+        }
+        if (eventsRes.status === 'fulfilled' && !eventsRes.value.error) {
+          const items = eventsRes.value.data?.items || [];
+          if (items.length > 0) setRecommendedEvents(items);
+        }
+      } catch (err) {
+        // Non-fatal: fall back to summary's lists
+        logger.warn('StudentDashboardV3 recommendations fetch failed, will use fallback:', err);
+      }
+    }
+    fetchRecommendations();
+    return () => { isMounted = false; };
+  }, [user?.id]);
+
   const counts = summary?.counts || {};
-  const upcomingEvents = summary?.upcoming_events_list || [];
-  const recommendedJobs = summary?.recommended_jobs_list || [];
+  // Prefer scored recommendations; fall back to summary's lists
+  const jobs = recommendedJobs.length > 0 ? recommendedJobs : (summary?.recommended_jobs_list || []);
+  const events = recommendedEvents.length > 0 ? recommendedEvents : (summary?.upcoming_events_list || []);
+  const mentors = recommendedMentors;
 
   return (
     <div>
@@ -101,19 +141,33 @@ export default function StudentDashboardV3() {
           </div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
-          ) : recommendedJobs.length === 0 ? (
+          ) : jobs.length === 0 ? (
             <div className="fc-empty-state">
               <BriefcaseIcon className="fc-empty-icon" />
               <div className="fc-empty-title">No job recommendations</div>
-              <div className="fc-empty-text">New opportunities will appear here.</div>
+              <div className="fc-empty-text">Complete your profile for better matches.</div>
             </div>
           ) : (
             <div className="fc-job-list">
-              {recommendedJobs.slice(0, 3).map((job, idx) => (
+              {jobs.slice(0, 3).map((job, idx) => (
                 <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="fc-job-row fc-clickable-row">
                   <div className="fc-job-info">
                     <div className="fc-job-title">{job.title || 'Open Position'}</div>
-                    <div className="fc-job-meta">{job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
+                    <div className="fc-job-meta">{job.company_name || job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
+                    {job.match_reasons && job.match_reasons.length > 0 && (
+                      <div className="fc-match-badges">
+                        {job.match_reasons.slice(0, 2).map((reason, ridx) => (
+                          <span key={ridx} className="fc-match-badge" title={reason.label}>{reason.label}</span>
+                        ))}
+                      </div>
+                    )}
+                    {job.alumni_colleague_count > 0 && (
+                      <div className="fc-match-badges">
+                        <span className="fc-match-badge" style={{ background: '#eff6ff', color: '#1e40af', borderColor: '#bfdbfe' }} title={`${job.alumni_colleague_count} alumni work here`}>
+                          {job.alumni_colleague_count} alumni here
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <span className="fc-status-pill fc-status-success">Open</span>
                 </Link>
@@ -122,6 +176,33 @@ export default function StudentDashboardV3() {
           )}
         </section>
 
+        {mentors.length > 0 && (
+          <section className="fc-content-card">
+            <div className="fc-card-header">
+              <h2>Recommended Mentors</h2>
+              <Link to="/mentorship" className="fc-card-link">View all →</Link>
+            </div>
+            <div className="fc-job-list">
+              {mentors.slice(0, 3).map((mentor, idx) => (
+                <Link key={mentor.user_id || idx} to={mentor.user_id ? `/profile/${mentor.user_id}` : '/mentorship'} className="fc-job-row fc-clickable-row">
+                  <div className="fc-job-info">
+                    <div className="fc-job-title">{mentor.full_name || 'Mentor'}</div>
+                    <div className="fc-job-meta">{mentor.current_position || mentor.headline || ''} {mentor.current_company ? `· ${mentor.current_company}` : ''}</div>
+                    {mentor.match_reasons && mentor.match_reasons.length > 0 && (
+                      <div className="fc-match-badges">
+                        {mentor.match_reasons.slice(0, 2).map((reason, ridx) => (
+                          <span key={ridx} className="fc-match-badge" title={reason.label}>{reason.label}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {mentor.is_accepting_mentees && <span className="fc-status-pill fc-status-success">Available</span>}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="fc-content-card">
           <div className="fc-card-header">
             <h2>Campus Events</h2>
@@ -129,7 +210,7 @@ export default function StudentDashboardV3() {
           </div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
-          ) : upcomingEvents.length === 0 ? (
+          ) : events.length === 0 ? (
             <div className="fc-empty-state">
               <ClockIcon className="fc-empty-icon" />
               <div className="fc-empty-title">No upcoming events</div>
@@ -137,7 +218,7 @@ export default function StudentDashboardV3() {
             </div>
           ) : (
             <div className="fc-event-list">
-              {upcomingEvents.slice(0, 3).map((event, idx) => (
+              {events.slice(0, 3).map((event, idx) => (
                 <Link key={event.id || idx} to={event.id ? `/events/${event.id}` : '/events'} className="fc-event-row fc-clickable-row">
                   <div className="fc-event-date">
                     <div className="fc-event-month">{event.start_date ? new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) : 'TBD'}</div>
