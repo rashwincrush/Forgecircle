@@ -175,7 +175,7 @@ export default function WhyForgecircle() {
                 <h3 className="text-2xl font-bold text-gray-900 mb-6">Complete Feature Comparison</h3>
                 <div className="space-y-6">
                   {[
-                    { title: 'Jobs & Career', text: 'Forgecircle: AI-powered job matching, alumni job postings, student applications. LinkedIn: General job search, no institution-specific matching.' },
+                    { title: 'Jobs & Career', text: 'Forgecircle: Education-matched job recommendations (free), AI Career Fit analysis (Enterprise), alumni job postings, student applications. LinkedIn: General job search, no institution-specific matching.' },
                     { title: 'Mentorship', text: 'Forgecircle: Structured mentorship programs, calendar integration, progress tracking. Others: No dedicated mentorship features.' },
                     { title: 'Events', text: 'Forgecircle: RSVP management, automated reminders, chapter coordination. Facebook: Basic event creation, no institutional branding.' },
                     { title: 'Directory', text: 'Forgecircle: Verified alumni profiles, advanced search, privacy controls. LinkedIn: Public profiles, no verification, limited search.' },
