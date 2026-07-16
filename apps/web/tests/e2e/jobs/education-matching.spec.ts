@@ -84,9 +84,12 @@ test.describe('Education Matching — SQL RPC', () => {
     test.skip(!supabaseUrl || !anonKey, 'Missing Supabase env vars for RPC test');
 
     // Attempt to call the RPC without authentication
-    const response = await page.request.post(`${supabaseUrl}/rest/v1/rpc/search_jobs_with_education`, {
+    // test.skip above guards against undefined, but TS doesn't narrow across template literals
+    const url = supabaseUrl!;
+    const key = anonKey!;
+    const response = await page.request.post(`${url}/rest/v1/rpc/search_jobs_with_education`, {
       headers: {
-        'apikey': anonKey,
+        'apikey': key,
         'Content-Type': 'application/json',
       },
       data: {
