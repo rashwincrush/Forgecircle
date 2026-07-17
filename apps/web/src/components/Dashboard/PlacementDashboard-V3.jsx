@@ -12,6 +12,9 @@ import {
   MinusIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
+import PlacementFunnelChart from './PlacementFunnelChart';
+import DepartmentPlacementReport from './DepartmentPlacementReport';
+import JobPostingFunnel from './JobPostingFunnel';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -90,6 +93,22 @@ export default function PlacementDashboardV3() {
           </div>
         </div>
       </section>
+
+      {/* Feature H1 + H2: Placement funnel + department report */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+        gap: '20px',
+        marginBottom: '20px',
+      }}>
+        <PlacementFunnelChart />
+        <DepartmentPlacementReport />
+      </div>
+
+      {/* Feature H4: Job posting funnel */}
+      <div style={{ marginBottom: '20px' }}>
+        <JobPostingFunnel />
+      </div>
 
       <div className="fc-dashboard-content">
         <section className="v3-card">
