@@ -17,6 +17,9 @@ import DepartmentPlacementReport from './DepartmentPlacementReport';
 import JobPostingFunnel from './JobPostingFunnel';
 import AlumniEngagementScore from './AlumniEngagementScore';
 import CohortTrackingDashboard from './CohortTrackingDashboard';
+import NIRFPlacementReport from './NIRFPlacementReport';
+import NAACAlumniOutcomeReport from './NAACAlumniOutcomeReport';
+import MentorshipEffectivenessReport from './MentorshipEffectivenessReport';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -121,6 +124,22 @@ export default function PlacementDashboardV3() {
       }}>
         <AlumniEngagementScore />
         <CohortTrackingDashboard />
+      </div>
+
+      {/* Feature H6: Mentorship effectiveness */}
+      <div style={{ marginBottom: '20px' }}>
+        <MentorshipEffectivenessReport />
+      </div>
+
+      {/* Feature M1 + M2: NIRF + NAAC accreditation reports */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+        gap: '20px',
+        marginBottom: '20px',
+      }}>
+        <NIRFPlacementReport />
+        <NAACAlumniOutcomeReport />
       </div>
 
       <div className="fc-dashboard-content">
