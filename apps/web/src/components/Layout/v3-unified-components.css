@@ -319,3 +319,118 @@ body.night .v3-form-select:focus,
 body.night .v3-form-textarea:focus {
   background: var(--fc-surface-soft);
 }
+
+/* ─── Profile Strength Card (Feature J1) ─── */
+.profile-strength-card {
+  border-radius: var(--fc-radius-card, 12px);
+  transition: all 0.2s ease;
+}
+
+.profile-strength-card:hover {
+  border-color: var(--fc-border-strong, #d1d5db);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.profile-strength-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-strength-ring {
+  flex-shrink: 0;
+}
+
+.profile-strength-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Skeleton loading */
+.profile-strength-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-strength-ring-skeleton {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  flex-shrink: 0;
+}
+
+.profile-strength-text-skeleton {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Night mode */
+body.night .profile-strength-card {
+  background: var(--fc-surface, #1f2937) !important;
+  border-color: var(--fc-border, #374151) !important;
+}
+
+body.night .profile-strength-title {
+  color: var(--fc-text, #f9fafb) !important;
+}
+
+body.night .profile-strength-hint {
+  color: var(--fc-text-muted, #9ca3af) !important;
+}
+
+body.night .profile-strength-suggestion-item {
+  background: var(--fc-surface-soft, #111827) !important;
+  border-color: var(--fc-border, #374151) !important;
+}
+
+body.night .profile-strength-suggestion-item span:first-child {
+  color: var(--fc-text, #f9fafb) !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .profile-strength-header {
+    gap: 12px;
+  }
+
+  .profile-strength-ring {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  .profile-strength-ring svg {
+    width: 64px;
+    height: 64px;
+  }
+
+  .profile-strength-score {
+    font-size: 16px !important;
+  }
+
+  .profile-strength-title {
+    font-size: 14px !important;
+  }
+
+  .profile-strength-suggestion-item {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+}

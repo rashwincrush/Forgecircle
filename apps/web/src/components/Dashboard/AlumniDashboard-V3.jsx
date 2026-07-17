@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
 import { supabase } from '../../utils/supabase';
@@ -15,6 +15,7 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
+import ProfileCompletenessCard from './ProfileCompletenessCard';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -58,6 +59,7 @@ const statusBadge = (status) => {
 
 export default function AlumniDashboardV3() {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const userName = profile?.full_name || user?.email || 'Alumni';
 
 
@@ -130,6 +132,11 @@ export default function AlumniDashboardV3() {
           <span>Some dashboard data could not load. Please refresh the page.</span>
         </div>
       )}
+
+      {/* Feature J1: Profile Strength — top of dashboard for immediate visibility */}
+      <div style={{ marginBottom: '20px', maxWidth: '420px' }}>
+        <ProfileCompletenessCard onNavigateToProfile={() => navigate('/profile')} />
+      </div>
 
       <section className="v3-stats-grid">
         <div className="v3-stat-card">
