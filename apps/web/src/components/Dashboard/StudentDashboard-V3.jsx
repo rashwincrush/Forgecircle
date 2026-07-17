@@ -14,6 +14,8 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import ProfileCompletenessCard from './ProfileCompletenessCard';
+import MatchScoreRing from './MatchScoreRing';
+import MatchBadge from './MatchBadge';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -152,34 +154,50 @@ export default function StudentDashboardV3() {
           ) : jobs.length === 0 ? (
             <div className="v3-empty-state">
               <BriefcaseIcon className="v3-empty-icon" />
-              <div className="v3-empty-title">No job recommendations</div>
+              <div className="v3-empty-title">Add your skills to unlock job recommendations</div>
+              <div className="v3-empty-subtitle" style={{ fontSize: '13px', color: '#6b7280', marginTop: '4px' }}>
+                Based on your department, you'd see personalized job matches here.
+              </div>
+              <Link to="/profile" className="v3-btn v3-btn-primary v3-btn-sm" style={{ marginTop: '12px' }}>
+                Complete Profile
+              </Link>
             </div>
           ) : (
             <div className="v3-card-content">
               <div className="v3-job-list">
-                {jobs.slice(0, 3).map((job, idx) => (
-                  <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="v3-job-row v3-clickable-row">
-                    <div className="v3-job-info">
-                      <div className="v3-job-title">{job.title || 'Open Position'}</div>
-                      <div className="v3-job-meta">{job.company_name || job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
-                      {job.match_reasons && job.match_reasons.length > 0 && (
-                        <div className="v3-match-badges">
-                          {job.match_reasons.slice(0, 2).map((reason, ridx) => (
-                            <span key={ridx} className="v3-match-badge" title={reason.label}>{reason.label}</span>
-                          ))}
+                {jobs.slice(0, 3).map((job, idx) => {
+                  const isNew = job.created_at && (Date.now() - new Date(job.created_at).getTime()) < 24 * 60 * 60 * 1000;
+                  const allReasons = [
+                    ...(job.match_reasons || []),
+                    ...(job.alumni_colleague_count > 0 ? [{ field: 'alumni', label: `${job.alumni_colleague_count} alumni here` }] : []),
+                  ];
+                  return (
+                    <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="v3-job-row v3-clickable-row">
+                      <div className="v3-job-info" style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="v3-job-title">{job.title || 'Open Position'}</span>
+                          {isNew && (
+                            <span style={{
+                              fontSize: '10px', fontWeight: 700, color: '#16a34a',
+                              background: '#dcfce7', padding: '1px 6px', borderRadius: '8px',
+                            }}>
+                              NEW
+                            </span>
+                          )}
                         </div>
+                        <div className="v3-job-meta">{job.company_name || job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
+                        {allReasons.length > 0 && (
+                          <div style={{ marginTop: '4px' }}>
+                            <MatchBadge reason={allReasons} maxBadges={3} />
+                          </div>
+                        )}
+                      </div>
+                      {job.match_score != null && job.match_score > 0 && (
+                        <MatchScoreRing score={job.match_score * 10} size={44} />
                       )}
-                      {job.alumni_colleague_count > 0 && (
-                        <div className="v3-match-badges">
-                          <span className="v3-match-badge" title={`${job.alumni_colleague_count} alumni work here`}>
-                            {job.alumni_colleague_count} alumni here
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <span className="v3-status-pill v3-status-success">Open</span>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -188,27 +206,30 @@ export default function StudentDashboardV3() {
         {mentors.length > 0 && (
           <section className="v3-card">
             <div className="v3-card-header">
-              <h2 className="v3-card-title">Recommended Mentors</h2>
+              <h2 className="v3-card-title">Mentors who can guide you</h2>
               <Link to="/mentorship" className="v3-btn v3-btn-outline v3-btn-sm">View all →</Link>
             </div>
             <div className="v3-card-content">
               <div className="v3-job-list">
                 {mentors.slice(0, 3).map((mentor, idx) => (
                   <Link key={mentor.user_id || idx} to={mentor.user_id ? `/profile/${mentor.user_id}` : '/mentorship'} className="v3-job-row v3-clickable-row">
-                    <div className="v3-job-info">
+                    <div className="v3-job-info" style={{ flex: 1, minWidth: 0 }}>
                       <div className="v3-job-title">{mentor.full_name || 'Mentor'}</div>
                       <div className="v3-job-meta">{mentor.current_position || mentor.headline || ''} {mentor.current_company ? `· ${mentor.current_company}` : ''}</div>
                       {mentor.match_reasons && mentor.match_reasons.length > 0 && (
-                        <div className="v3-match-badges">
-                          {mentor.match_reasons.slice(0, 2).map((reason, ridx) => (
-                            <span key={ridx} className="v3-match-badge" title={reason.label}>{reason.label}</span>
-                          ))}
+                        <div style={{ marginTop: '4px' }}>
+                          <MatchBadge reason={mentor.match_reasons} maxBadges={3} />
                         </div>
                       )}
-                  </div>
-                  {mentor.is_accepting_mentees && <span className="fc-status-pill fc-status-success">Available</span>}
-                </Link>
-              ))}
+                    </div>
+                    {mentor.match_score != null && mentor.match_score > 0 && (
+                      <MatchScoreRing score={mentor.match_score * 10} size={44} />
+                    )}
+                    {mentor.is_accepting_mentees && !mentor.match_score && (
+                      <span className="fc-status-pill fc-status-success">Available</span>
+                    )}
+                  </Link>
+                ))}
               </div>
             </div>
           </section>
@@ -216,7 +237,7 @@ export default function StudentDashboardV3() {
 
         <section className="fc-content-card">
           <div className="fc-card-header">
-            <h2>Campus Events</h2>
+            <h2>Events you might like</h2>
             <Link to="/events" className="fc-card-link">View all →</Link>
           </div>
           {loading ? (
@@ -224,23 +245,34 @@ export default function StudentDashboardV3() {
           ) : events.length === 0 ? (
             <div className="fc-empty-state">
               <ClockIcon className="fc-empty-icon" />
-              <div className="fc-empty-title">No upcoming events</div>
-              <div className="fc-empty-text">Check back soon for campus events.</div>
+              <div className="fc-empty-title">No events match your interests yet</div>
+              <div className="fc-empty-text">Add tags like 'AI', 'Career Fair' to get event recommendations.</div>
+              <Link to="/profile" className="v3-btn v3-btn-primary v3-btn-sm" style={{ marginTop: '12px' }}>
+                Add Interests
+              </Link>
             </div>
           ) : (
             <div className="fc-event-list">
-              {events.slice(0, 3).map((event, idx) => (
-                <Link key={event.id || idx} to={event.id ? `/events/${event.id}` : '/events'} className="fc-event-row fc-clickable-row">
-                  <div className="fc-event-date">
-                    <div className="fc-event-month">{event.start_date ? new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) : 'TBD'}</div>
-                    <div className="fc-event-day">{event.start_date ? new Date(event.start_date).getDate() : '—'}</div>
-                  </div>
-                  <div className="fc-event-info">
-                    <div className="fc-event-title">{event.title || 'Campus Event'}</div>
-                    <div className="fc-event-meta">{event.start_date ? new Date(event.start_date).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' }) : 'Date TBD'}</div>
-                  </div>
-                </Link>
-              ))}
+              {events.slice(0, 3).map((event, idx) => {
+                const allReasons = event.match_reasons || [];
+                return (
+                  <Link key={event.id || idx} to={event.id ? `/events/${event.id}` : '/events'} className="fc-event-row fc-clickable-row">
+                    <div className="fc-event-date">
+                      <div className="fc-event-month">{event.start_date ? new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) : 'TBD'}</div>
+                      <div className="fc-event-day">{event.start_date ? new Date(event.start_date).getDate() : '—'}</div>
+                    </div>
+                    <div className="fc-event-info" style={{ flex: 1, minWidth: 0 }}>
+                      <div className="fc-event-title">{event.title || 'Campus Event'}</div>
+                      <div className="fc-event-meta">{event.start_date ? new Date(event.start_date).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' }) : 'Date TBD'}</div>
+                      {allReasons.length > 0 && (
+                        <div style={{ marginTop: '4px' }}>
+                          <MatchBadge reason={allReasons} maxBadges={2} />
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
