@@ -1751,3 +1751,304 @@ CREATE POLICY "contact_submissions_update_admin"
 
 NOTIFY pgrst, 'reload schema';
 
+
+-- ============================================================================
+-- Migration: fc_gate1_p0_hardening
+-- Date: 2026-07-18
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Fix Gate 1 P0/P1 multi-tenant hardening gaps discovered by FADOS:
+--   - current_tenant_id() and is_tenant_admin() filter on is_active
+--   - trg_profiles_set_tenant_id defaults to default tenant when current_tenant_id() is NULL
+--   - profiles_tenant_scope closes tenant_id IS NULL bypass
+--   - can_access_feature uses tenant_memberships role, denies NULL-tenant multi-tenant
+--   - profiles.tenant_id SET NOT NULL
+-- Verification: db_health_check.sql 10/10 PASS
+--   - New user profile insert succeeds in multi-tenant mode
+--   - Cross-tenant SELECT returns 0 rows
+--   - Tenant admin with profiles.role='alumni' + tenant_memberships.role='admin' passes can_access_feature
+-- ============================================================================
+
+-- 1. current_tenant_id() with is_active filter
+CREATE OR REPLACE FUNCTION public.current_tenant_id()
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT CASE
+    WHEN NOT COALESCE(
+      (SELECT enabled FROM public.feature_flags WHERE key = 'multi_tenant_enabled'),
+      false
+    ) THEN '00000000-0000-0000-0000-000000000001'::uuid
+    ELSE (
+      SELECT tm.tenant_id
+      FROM public.tenant_memberships tm
+      WHERE tm.user_id = auth.uid()
+        AND tm.is_default = true
+        AND tm.is_active = true
+      LIMIT 1
+    )
+  END;
+$$;
+
+COMMENT ON FUNCTION public.current_tenant_id() IS
+  'Returns the caller''s explicitly selected, active default tenant. Single-tenant mode returns the default tenant. Multi-tenant mode requires an active tenant_memberships row with is_default=true and is_active=true; returns NULL if none exists (RLS denies).';
+
+-- 2. is_tenant_admin() with is_active filter
+CREATE OR REPLACE FUNCTION public.is_tenant_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT COALESCE(
+    (SELECT true
+     FROM public.tenant_memberships tm
+     WHERE tm.user_id = auth.uid()
+       AND tm.tenant_id = public.current_tenant_id()
+       AND tm.is_active = true
+       AND tm.role IN ('admin', 'super_admin')),
+    false
+  );
+$$;
+
+COMMENT ON FUNCTION public.is_tenant_admin() IS
+  'True when the caller has an active admin or super_admin membership for the current tenant. Uses tenant_memberships, not the global profiles.role.';
+
+-- 3. Trigger sets tenant_id safely for brand-new users
+CREATE OR REPLACE FUNCTION public.trg_profiles_set_tenant_id()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  IF NEW.tenant_id IS NULL THEN
+    NEW.tenant_id := COALESCE(
+      public.current_tenant_id(),
+      '00000000-0000-0000-0000-000000000001'::uuid
+    );
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- 4. Close the tenant_id IS NULL RLS bypass
+DROP POLICY IF EXISTS "profiles_tenant_scope" ON public.profiles;
+CREATE POLICY "profiles_tenant_scope"
+  ON public.profiles
+  AS RESTRICTIVE
+  FOR ALL
+  TO authenticated
+  USING (
+    tenant_id = public.current_tenant_id()
+  )
+  WITH CHECK (
+    tenant_id = public.current_tenant_id()
+    OR (
+      public.current_tenant_id() IS NULL
+      AND tenant_id = '00000000-0000-0000-0000-000000000001'::uuid
+    )
+  );
+
+-- 5. Harden can_access_feature() for tenant-aware role resolution
+CREATE OR REPLACE FUNCTION public.can_access_feature(p_feature_key text, p_action text DEFAULT 'view'::text)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_user_role text;
+  v_effective_role text;
+  v_tenant_id uuid;
+  v_is_catalogued boolean;
+  v_global_enabled boolean;
+  v_is_entitled boolean;
+  v_permission_count int;
+  v_multi_tenant_enabled boolean;
+  v_result boolean;
+  v_reason text;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    v_result := false;
+    v_reason := 'not_authenticated';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason)
+      VALUES (NULL, p_feature_key, p_action, false, v_reason);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT role INTO v_user_role
+  FROM public.profiles
+  WHERE id = v_user_id;
+
+  IF v_user_role IS NULL THEN
+    v_result := false;
+    v_reason := 'profile_not_found';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason)
+      VALUES (v_user_id, p_feature_key, p_action, false, v_reason);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  v_tenant_id := public.current_tenant_id();
+  SELECT role INTO v_effective_role
+  FROM public.tenant_memberships
+  WHERE user_id = v_user_id
+    AND tenant_id = v_tenant_id
+    AND is_active = true;
+
+  v_effective_role := COALESCE(v_effective_role, v_user_role);
+
+  IF v_user_role IN ('admin', 'super_admin') OR v_effective_role IN ('admin', 'super_admin') THEN
+    v_result := true;
+    v_reason := 'admin_bypass';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, true, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT enabled INTO v_global_enabled
+  FROM public.feature_flags
+  WHERE key = p_feature_key;
+
+  IF v_global_enabled IS NOT true THEN
+    v_result := false;
+    v_reason := 'feature_disabled';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, false, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.feature_catalog WHERE feature_key = p_feature_key
+  ) INTO v_is_catalogued;
+
+  IF NOT v_is_catalogued THEN
+    v_result := true;
+    v_reason := 'uncatalogued_global_enabled';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, true, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT COALESCE(enabled, false) INTO v_multi_tenant_enabled
+  FROM public.feature_flags
+  WHERE key = 'multi_tenant_enabled';
+
+  IF NOT v_multi_tenant_enabled THEN
+    v_result := true;
+    v_reason := 'single_tenant_catalogued';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, true, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  IF v_tenant_id IS NULL THEN
+    v_result := false;
+    v_reason := 'no_tenant_context';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, false, v_reason, NULL);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.tenant_entitlements te
+    JOIN public.package_features pf ON pf.package_id = te.package_id
+    WHERE te.tenant_id = v_tenant_id
+      AND te.status = 'active'
+      AND pf.feature_key = p_feature_key
+      AND pf.is_included = true
+  ) INTO v_is_entitled;
+
+  IF NOT v_is_entitled THEN
+    v_result := false;
+    v_reason := 'not_entitled';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, false, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  SELECT COUNT(*) INTO v_permission_count
+  FROM public.feature_role_permissions
+  WHERE feature_key = p_feature_key;
+
+  IF v_permission_count = 0 THEN
+    v_result := true;
+    v_reason := 'no_role_permissions_defined';
+    BEGIN
+      INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+      VALUES (v_user_id, p_feature_key, p_action, true, v_reason, v_tenant_id);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    RETURN v_result;
+  END IF;
+
+  v_result := EXISTS (
+    SELECT 1
+    FROM public.feature_role_permissions
+    WHERE feature_key = p_feature_key
+      AND role = v_effective_role
+      AND permission_key = p_action
+  );
+  v_reason := CASE WHEN v_result THEN 'role_permission_granted' ELSE 'role_permission_denied' END;
+  BEGIN
+    INSERT INTO public.feature_access_audit (user_id, feature_key, action, granted, reason, tenant_id)
+    VALUES (v_user_id, p_feature_key, p_action, v_result, v_reason, v_tenant_id);
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+
+  RETURN v_result;
+END;
+$function$;
+
+-- 6. Lock in data integrity: tenant_id can never be NULL again
+DO $$
+DECLARE
+  v_null_count int;
+BEGIN
+  SELECT COUNT(*) INTO v_null_count FROM public.profiles WHERE tenant_id IS NULL;
+  IF v_null_count > 0 THEN
+    RAISE EXCEPTION 'profiles.tenant_id has % NULL rows; backfill before SET NOT NULL', v_null_count;
+  END IF;
+END $$;
+
+ALTER TABLE public.profiles
+  ALTER COLUMN tenant_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_profiles_tenant_id
+  ON public.profiles (tenant_id);
+
+NOTIFY pgrst, 'reload schema';
+
+
+-- ============================================================================
+-- Migration: fc_grant_profiles_select
+-- Date: 2026-07-18
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Grant SELECT on public.profiles to authenticated so the restrictive
+--   profiles_tenant_scope RLS policy can actually filter rows.
+-- Verification: authenticated can SELECT own profile after insert; db_health_check 10/10 PASS
+-- ============================================================================
+
+GRANT SELECT ON public.profiles TO authenticated;
+
+

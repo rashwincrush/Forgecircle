@@ -27,11 +27,19 @@ These migrations are validated and may run against a fresh local database.
 | 13 | `20260717_224000_fc_gate1_fix_default_membership_trigger.sql` | Archived | Gate 1 follow-up: make handle_new_user_tenant_membership create a default-tenant membership only for new users with is_default=true |
 | 14 | `20260717_224100_fc_gate1_fix_handle_new_user_membership.sql` | Archived | Gate 1 follow-up: align handle_new_user_tenant_membership with profiles.tenant_id instead of always using the default tenant |
 | 15 | `20260717_224500_fc_gate1_db_health_remediation.sql` | Archived | Gate 1 remediation: disable RLS on _migration_staging, revoke anon executable routines, fix auth_rls_initplan policies, merge duplicate permissive policies |
+| 16 | `20260718_002017_fc_gate1_p0_hardening.sql` | Archived | Gate 1 P0 hardening: close tenant_id NULL RLS bypass, new-user INSERT fallback, tenant-aware can_access_feature role, is_active filtering, profiles.tenant_id NOT NULL |
+| 17 | `20260718_002100_fc_grant_profiles_select.sql` | Archived | Grant SELECT on public.profiles to authenticated so the restrictive tenant-scope RLS policy can return rows |
 
-## Gate 1 Verification
+## Gate 1 Verification (updated 2026-07-18)
 
 - `supabase/scripts/db_health_check.sql`: **10/10 PASS**
 - Cross-tenant SELECT denial confirmed via `execute_sql`
+- New user profile INSERT succeeds in multi-tenant mode and creates a default-tenant membership
+- `authenticated` role can SELECT from `profiles` (RLS policy now filters rows correctly)
+- Tenant admin with `profiles.role = 'alumni'` and `tenant_memberships.role = 'admin'` passes `can_access_feature`
+- `can_access_feature` denies catalogued features when `current_tenant_id()` is NULL in multi-tenant mode
+- `current_tenant_id()` and `is_tenant_admin()` filter on `tenant_memberships.is_active = true`
+- `profiles.tenant_id` is `NOT NULL` (no NULL-tenant leak path)
 - `useFeatureFlagChecker()` refactored to call `can_access_feature()` RPC; frontend lint/build pass
 - `multi_tenant_enabled` remains `false` in production; default tenant fallback preserved
 
