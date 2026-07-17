@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import Papa from 'papaparse';
 import {
   Box,
   Button,
@@ -66,7 +67,7 @@ const SUPPORTED_TABLES = [
     }
   },
   {
-    value: 'job_postings',
+    value: 'jobs',
     label: 'Job Postings',
     description: 'Export all job postings including requirements and contact details',
     customHeaders: {
@@ -148,14 +149,13 @@ const CSVExport = () => {
 
       // Create friendly header row with custom headers
       const headerRow = dataKeys.map(key => {
-        const friendlyName = customHeaders[key] || key.replace(/_/g, ' ').split(' ')
+        return customHeaders[key] || key.replace(/_/g, ' ').split(' ')
           .map(word => word.charAt(0).toUpperCase() + word.slice(1))
           .join(' ');
-        return `"${friendlyName}"`;
-      }).join(',');
+      });
 
       // Create data rows with proper escaping
-      const dataRows = data.map(row => {
+      const rows = data.map(row => {
         return dataKeys.map(key => {
           const value = row[key];
 
@@ -163,22 +163,24 @@ const CSVExport = () => {
           if (value === null || value === undefined) {
             return '';
           } else if (typeof value === 'string') {
-            // Escape double quotes and wrap in quotes
-            return `"${value.replace(/"/g, '""')}"`;
+            return value;
           } else if (value instanceof Date) {
-            return `"${value.toISOString().split('T')[0]}"`;  // Format as YYYY-MM-DD
+            return value.toISOString().split('T')[0];  // Format as YYYY-MM-DD
           } else if (typeof value === 'object') {
             // Convert objects to JSON strings
-            return `"${JSON.stringify(value).replace(/"/g, '""')}"`;
+            return JSON.stringify(value);
           } else {
             // Numbers, booleans, etc.
             return value;
           }
-        }).join(',');
-      }).join('\n');
+        });
+      });
 
-      // Combine headers and data into full CSV content
-      const csvContent = `${headerRow}\n${dataRows}`;
+      // Use PapaParse for robust CSV serialization (escapes quotes, commas, newlines)
+      const csvContent = Papa.unparse({
+        fields: headerRow,
+        data: rows
+      });
 
       // Format current date for filename
       const timestamp = new Date().toISOString().replace(/[:.-]/g, '_').replace('T', '_').split('Z')[0];
@@ -317,4 +319,3 @@ const CSVExport = () => {
 };
 
 export default CSVExport;
-

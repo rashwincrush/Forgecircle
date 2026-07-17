@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import Papa from 'papaparse';
 import {
   Box,
   Button,
@@ -23,9 +24,9 @@ import {
   StepLabel,
   Divider,
   Chip,
-  IconButton,
   Grid,
-  Tooltip
+  Switch,
+  FormControlLabel
 } from '@mui/material';
 import {
   Upload,
@@ -38,12 +39,13 @@ import {
   List
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantConfig } from '../../contexts/TenantContext';
 
 const SUPPORTED_TABLES = [
   { value: 'profiles', label: 'User Profiles' },
   { value: 'events', label: 'Events' },
   { value: 'companies', label: 'Companies' },
-  { value: 'job_postings', label: 'Job Postings' }
+  { value: 'jobs', label: 'Job Postings' }
 ];
 
 const MAX_FILE_SIZE_MB = 5;
@@ -62,12 +64,17 @@ const DUPLICATE_STRATEGIES = [
   { value: 'error', label: 'Error - Fail on duplicates' },
 ];
 
+const PII_KEYS = ['email', 'phone', 'mobile', 'contact'];
+
 const CSVImportExport = () => {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
+  const { data: tenantConfig } = useTenantConfig();
+  const tenantId = tenantConfig?.id || 'default';
+
   const [activeStep, setActiveStep] = useState(0);
   const [selectedFile, setSelectedFile] = useState(null);
   const [selectedTable, setSelectedTable] = useState('');
-  const [previewData, setPreviewData] = useState([]);
+  const [previewData, setPreviewData] = useState({ header: [], dataRows: [], allRows: [] });
   const [tableColumns, setTableColumns] = useState([]);
   const [columnMapping, setColumnMapping] = useState({});
   const [loading, setLoading] = useState(false);
@@ -76,9 +83,14 @@ const CSVImportExport = () => {
   const [importHistory, setImportHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
-  // New: Validation and duplicate handling options
   const [validationMode, setValidationMode] = useState('strict');
   const [duplicateStrategy, setDuplicateStrategy] = useState('skip');
+  const [filePath, setFilePath] = useState('');
+  const [dryRunResult, setDryRunResult] = useState(null);
+  const [currentBatchId, setCurrentBatchId] = useState(null);
+  const [recordCount, setRecordCount] = useState(0);
+  const [piiRevealed, setPiiRevealed] = useState(false);
+  const [executed, setExecuted] = useState(false);
 
   useEffect(() => {
     if (isAdmin) {
@@ -86,39 +98,74 @@ const CSVImportExport = () => {
     }
   }, [isAdmin]);
 
+  const isPiiColumn = (columnName) => {
+    if (!columnName) return false;
+    return PII_KEYS.some(key => columnName.toLowerCase().includes(key));
+  };
+
+  const maskCell = (value, columnName) => {
+    if (piiRevealed || !value || typeof value !== 'string') return value;
+    if (!isPiiColumn(columnName)) return value;
+
+    const lowerCol = columnName.toLowerCase();
+    if (lowerCol.includes('email') && value.includes('@')) {
+      const [local, domain] = value.split('@');
+      return `${local.charAt(0)}***@${domain}`;
+    }
+    return '***';
+  };
+
   const fetchImportHistory = async () => {
     setHistoryLoading(true);
     setError('');
     try {
-      const { data, error } = await supabase
-        .from('csv_import_history')
-        .select('*')
+      const { data, error: batchError } = await supabase
+        .from('import_batches')
+        .select('*, csv_import_history(id, filename, target_table, status, created_at)')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (batchError) throw batchError;
       setImportHistory(data || []);
     } catch (err) {
-      logger.error('Error fetching import history:', err);
-      setError('Failed to load import history');
+      logger.error('Error fetching import batches:', err);
+      // Fallback to legacy history table if import_batches is unavailable
+      try {
+        const { data, error: historyError } = await supabase
+          .from('csv_import_history')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (historyError) throw historyError;
+        setImportHistory(data || []);
+      } catch (fallbackErr) {
+        logger.error('Error fetching import history fallback:', fallbackErr);
+        setError('Failed to load import history');
+      }
     } finally {
       setHistoryLoading(false);
     }
   };
 
+  const resetDryRun = useCallback(() => {
+    setDryRunResult(null);
+    setFilePath('');
+    setCurrentBatchId(null);
+    setExecuted(false);
+  }, []);
+
   const handleFileChange = (event) => {
     setError('');
     setSuccess('');
+    resetDryRun();
 
     const file = event.target.files[0];
     if (!file) return;
 
-    // Check file type
     if (!file.name.toLowerCase().endsWith('.csv')) {
       setError('Only CSV files are supported');
       return;
     }
 
-    // Check file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
       setError(`File size exceeds the maximum allowed size (${MAX_FILE_SIZE_MB}MB)`);
@@ -133,52 +180,44 @@ const CSVImportExport = () => {
     setLoading(true);
     setError('');
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const csv = e.target.result;
-        const lines = csv.split('\\n');
-
-        if (lines.length < 2) {
-          throw new Error('CSV file must contain a header row and at least one data row');
-        }
-
-        // Parse header row
-        const header = lines[0].split(',').map(col => col.trim().replace(/^"|"$/g, ''));
-
-        // Parse first few data rows for preview
-        const dataRows = [];
-        for (let i = 1; i < Math.min(lines.length, 6); i++) {
-          if (lines[i].trim()) {
-            const row = lines[i].split(',').map(cell => cell.trim().replace(/^"|"$/g, ''));
-            dataRows.push(row);
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        try {
+          if (!results.meta.fields || results.meta.fields.length === 0) {
+            throw new Error('CSV file must contain a header row');
           }
+          if (!results.data || results.data.length === 0) {
+            throw new Error('CSV file must contain at least one data row');
+          }
+
+          const header = results.meta.fields;
+          const allRows = results.data;
+          const dataRows = allRows.slice(0, 5).map(Object.values);
+
+          setPreviewData({ header, dataRows, allRows });
+          setRecordCount(allRows.length);
+
+          const initialMapping = {};
+          header.forEach((col, index) => {
+            initialMapping[index] = '';
+          });
+          setColumnMapping(initialMapping);
+
+          setLoading(false);
+        } catch (err) {
+          logger.error('Error parsing CSV:', err);
+          setError(`Error parsing CSV file: ${err.message}`);
+          setLoading(false);
         }
-
-        setPreviewData({ header, dataRows });
-
-        // Initialize column mapping
-        const initialMapping = {};
-        header.forEach((col, index) => {
-          initialMapping[index] = '';
-        });
-        setColumnMapping(initialMapping);
-
-        setLoading(false);
-        setActiveStep(1);
-      } catch (err) {
-        logger.error('Error parsing CSV:', err);
-        setError(`Error parsing CSV file: ${err.message}`);
+      },
+      error: (parseErr) => {
+        logger.error('PapaParse error:', parseErr);
+        setError(`CSV parse error: ${parseErr.message}`);
         setLoading(false);
       }
-    };
-
-    reader.onerror = () => {
-      setError('Error reading the file');
-      setLoading(false);
-    };
-
-    reader.readAsText(file);
+    });
   };
 
   const fetchTableColumns = async (tableName) => {
@@ -186,13 +225,11 @@ const CSVImportExport = () => {
     setError('');
 
     try {
-      // Using system tables to get column information
       const { data, error } = await supabase.rpc('get_table_columns', { table_name: tableName });
 
       if (error) throw error;
 
-      // Filter out system columns or columns that shouldn't be imported
-      const filteredColumns = data.filter(col =>
+      const filteredColumns = (data || []).filter(col =>
         !['id', 'created_at', 'updated_at'].includes(col.column_name)
       );
 
@@ -208,6 +245,7 @@ const CSVImportExport = () => {
   const handleTableChange = (event) => {
     const tableName = event.target.value;
     setSelectedTable(tableName);
+    resetDryRun();
     if (tableName) {
       fetchTableColumns(tableName);
     } else {
@@ -222,63 +260,159 @@ const CSVImportExport = () => {
     }));
   };
 
+  const buildColumnMappingPayload = () => {
+    const payload = {};
+    previewData.header.forEach((colName, index) => {
+      const dbField = columnMapping[index];
+      if (dbField) {
+        payload[colName] = dbField;
+      }
+    });
+    return payload;
+  };
+
+  const uploadFileToStorage = async () => {
+    const fileExt = selectedFile.name.split('.').pop();
+    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
+    const path = `${tenantId}/${fileName}`;
+
+    const { error: uploadError } = await supabase
+      .storage
+      .from('csv_files')
+      .upload(path, selectedFile, {
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+    return path;
+  };
+
+  const handleDryRun = async () => {
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      if (!selectedFile || !selectedTable) {
+        throw new Error('Please select a CSV file and target table');
+      }
+      if (previewData.allRows.length === 0) {
+        throw new Error('No rows to import');
+      }
+
+      const path = await uploadFileToStorage();
+      setFilePath(path);
+
+      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
+        body: {
+          action: 'dry-run',
+          filePath: path,
+          targetTable: selectedTable,
+          columnMapping: buildColumnMappingPayload(),
+          validationMode,
+          duplicateStrategy
+        }
+      });
+
+      if (fnError) throw fnError;
+      if (!data || !data.success) {
+        const firstError = data?.errors?.[0]?.message || 'Dry run failed';
+        throw new Error(firstError);
+      }
+
+      setDryRunResult(data);
+      setCurrentBatchId(data.batchId || null);
+      setActiveStep(2);
+    } catch (err) {
+      logger.error('Error running dry run:', err);
+      setError(`Dry run failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async () => {
     setLoading(true);
     setError('');
     setSuccess('');
 
     try {
-      // Upload CSV file to storage
-      const fileExt = selectedFile.name.split('.').pop();
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
-      const filePath = `${fileName}`;
+      if (!filePath) {
+        throw new Error('No uploaded file. Please run a dry run first.');
+      }
 
-      const { error: uploadError } = await supabase
-        .storage
-        .from('csv_files')
-        .upload(filePath, selectedFile, {
-          cacheControl: '3600',
-          upsert: false
-        });
+      if (validationMode === 'preview') {
+        setSuccess('Preview complete. No records were imported.');
+        setLoading(false);
+        return;
+      }
 
-      if (uploadError) throw uploadError;
+      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
+        body: {
+          action: 'execute',
+          filePath,
+          targetTable: selectedTable,
+          columnMapping: buildColumnMappingPayload(),
+          validationMode,
+          duplicateStrategy
+        }
+      });
 
-      // Create import record with validation options
-      const { error: recordError } = await supabase
-        .from('csv_import_history')
-        .insert([{
-          user_id: user.id,
-          filename: selectedFile.name,
-          record_count: previewData.dataRows.length, // This is just the preview count
-          status: validationMode === 'preview' ? 'preview' : 'pending',
-          target_table: selectedTable,
-          mapping_config: columnMapping,
-          validation_mode: validationMode,
-          duplicate_strategy: duplicateStrategy,
-        }]);
+      if (fnError) throw fnError;
+      if (!data || !data.success) {
+        const firstError = data?.errors?.[0]?.message || 'Import failed';
+        throw new Error(firstError);
+      }
 
-      if (recordError) throw recordError;
+      setDryRunResult(data);
+      setCurrentBatchId(data.batchId || currentBatchId);
+      setExecuted(true);
 
-      setSuccess('CSV file uploaded successfully and queued for processing');
+      const s = data.summary || {};
+      setSuccess(
+        `Import completed. Total: ${s.total || 0}, Valid: ${s.valid || 0}, Invalid: ${s.invalid || 0}, ` +
+        `Duplicates: ${s.duplicates || 0}, Inserted: ${s.inserted || 0}, Updated: ${s.updated || 0}, Skipped: ${s.skipped || 0}`
+      );
+
       fetchImportHistory();
-      resetForm();
     } catch (err) {
-      logger.error('Error submitting CSV import:', err);
+      logger.error('Error executing CSV import:', err);
       setError(`Failed to import CSV: ${err.message}`);
     } finally {
       setLoading(false);
     }
   };
 
-  const resetForm = () => {
-    setSelectedFile(null);
-    setSelectedTable('');
-    setPreviewData([]);
-    setTableColumns([]);
-    setColumnMapping({});
-    setActiveStep(0);
-    setValidationMode('strict');
-    setDuplicateStrategy('skip');
+  const handleRollback = async (batchId) => {
+    if (!batchId) return;
+    if (!window.confirm(`Rollback import batch ${batchId}? This cannot be undone.`)) return;
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
+        body: {
+          action: 'rollback',
+          batchId
+        }
+      });
+
+      if (fnError) throw fnError;
+      if (!data || !data.success) {
+        throw new Error(data?.errors?.[0]?.message || 'Rollback failed');
+      }
+
+      setSuccess(`Batch ${batchId} rolled back successfully`);
+      fetchImportHistory();
+    } catch (err) {
+      logger.error('Error rolling back import:', err);
+      setError(`Rollback failed: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleExport = async (tableName) => {
@@ -286,12 +420,11 @@ const CSVImportExport = () => {
     setError('');
 
     try {
-      // Fetch data from the selected table
-      const { data, error } = await supabase
+      const { data, error: tableError } = await supabase
         .from(tableName)
         .select('*');
 
-      if (error) throw error;
+      if (tableError) throw tableError;
 
       if (!data || data.length === 0) {
         setError(`No data found in table ${tableName}`);
@@ -299,27 +432,26 @@ const CSVImportExport = () => {
         return;
       }
 
-      // Convert data to CSV
       const headers = Object.keys(data[0]);
-      const csvContent = [
-        headers.join(','),
-        ...data.map(row => headers.map(header => {
-          // Handle values with commas by wrapping in quotes
-          const value = row[header] === null ? '' : row[header];
-          return typeof value === 'string' && value.includes(',') ? `"${value}"` : value;
-        }).join(','))
-      ].join('\\n');
+      const rows = data.map(row => headers.map(header => {
+        const value = row[header];
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'object') return JSON.stringify(value);
+        return value;
+      }));
 
-      // Create download link
+      const csvContent = Papa.unparse({ fields: headers, data: rows });
+
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `${tableName}_export_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
       link.click();
-
-      // Clean up
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
+
       setSuccess(`${tableName} data exported successfully`);
     } catch (err) {
       logger.error('Error exporting data:', err);
@@ -332,17 +464,70 @@ const CSVImportExport = () => {
   const getStatusChip = (status) => {
     switch (status) {
       case 'pending':
+      case 'queued':
         return <Chip icon={<RefreshCw size={16} />} label="Pending" color="warning" size="small" />;
       case 'success':
-        return <Chip icon={<CheckCircle size={16} />} label="Success" color="success" size="small" />;
+      case 'completed':
+        return <Chip icon={<CheckCircle size={16} />} label="Completed" color="success" size="small" />;
       case 'failed':
+      case 'error':
         return <Chip icon={<XCircle size={16} />} label="Failed" color="error" size="small" />;
+      case 'dry_run':
+        return <Chip icon={<Info size={16} />} label="Dry Run" color="info" size="small" />;
+      case 'rolled_back':
+        return <Chip icon={<RefreshCw size={16} />} label="Rolled Back" color="warning" size="small" />;
+      case 'preview':
+        return <Chip icon={<Info size={16} />} label="Preview" color="info" size="small" />;
       default:
-        return <Chip label={status} size="small" />;
+        return <Chip label={status || 'Unknown'} size="small" />;
     }
   };
 
-  const steps = ['Select File & Table', 'Map Columns', 'Review & Submit'];
+  const renderSummary = (summary) => {
+    if (!summary || typeof summary !== 'object') return '-';
+    return (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+        {Object.entries(summary).map(([key, value]) => (
+          <Chip key={key} label={`${key}: ${value}`} size="small" />
+        ))}
+      </Box>
+    );
+  };
+
+  const getHistoryFilename = (item) => {
+    return item.csv_import_history?.filename || item.filename || '-';
+  };
+
+  const getHistoryTarget = (item) => {
+    return item.csv_import_history?.target_table || item.target_table || '-';
+  };
+
+  const getHistoryStatus = (item) => {
+    return item.csv_import_history?.status || item.status;
+  };
+
+  const getHistoryBatchId = (item) => {
+    return item.id;
+  };
+
+  const isHistoryRollbackable = (item) => {
+    const status = getHistoryStatus(item);
+    return ['completed', 'success'].includes(status) && !!getHistoryBatchId(item);
+  };
+
+  const triggerFileInput = () => {
+    const input = document.getElementById('csv-file-input');
+    if (input) input.click();
+  };
+
+  const handleDropzoneKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      triggerFileInput();
+    }
+  };
+
+  const steps = ['Select File & Table', 'Map Columns', 'Dry Run & Import'];
 
   if (!isAdmin) {
     return (
@@ -422,23 +607,31 @@ const CSVImportExport = () => {
                     <TableCell>Date</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Records</TableCell>
+                    <TableCell>Summary</TableCell>
                     <TableCell>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {importHistory.map(item => (
                     <TableRow key={item.id}>
-                      <TableCell>{item.filename}</TableCell>
-                      <TableCell>{item.target_table}</TableCell>
+                      <TableCell>{getHistoryFilename(item)}</TableCell>
+                      <TableCell>{getHistoryTarget(item)}</TableCell>
                       <TableCell>{new Date(item.created_at).toLocaleString()}</TableCell>
-                      <TableCell>{getStatusChip(item.status)}</TableCell>
-                      <TableCell>{item.record_count || '-'}</TableCell>
+                      <TableCell>{getStatusChip(getHistoryStatus(item))}</TableCell>
+                      <TableCell>{item.record_count || item.summary?.total || '-'}</TableCell>
+                      <TableCell>{renderSummary(item.summary)}</TableCell>
                       <TableCell>
-                        <Tooltip title="View Details">
-                          <IconButton size="small">
-                            <Info size={18} />
-                          </IconButton>
-                        </Tooltip>
+                        {isHistoryRollbackable(item) && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="warning"
+                            onClick={() => handleRollback(getHistoryBatchId(item))}
+                            disabled={loading}
+                          >
+                            Rollback
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -478,16 +671,24 @@ const CSVImportExport = () => {
                       p: 3,
                       textAlign: 'center',
                       mb: 2,
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      '&:focus': {
+                        outline: '2px solid #1976d2',
+                        outlineOffset: '2px'
+                      }
                     }}
-                    onClick={() => document.getElementById('csv-file-input').click()}
+                    onClick={triggerFileInput}
+                    onKeyDown={handleDropzoneKeyDown}
+                    tabIndex={0}
+                    role="button"
+                    aria-label="Choose CSV file to upload"
                   >
                     <input
                       id="csv-file-input"
                       type="file"
                       accept=".csv"
                       aria-label="Upload CSV file"
-                      style={{ display: 'none' }}
+                      className="sr-only"
                       onChange={handleFileChange}
                     />
                     <Upload size={48} color="#666" style={{ marginBottom: '16px' }} />
@@ -498,7 +699,7 @@ const CSVImportExport = () => {
                   </Box>
                   {selectedFile && (
                     <Alert severity="info" sx={{ mb: 2 }}>
-                      Selected file: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB)
+                      Selected file: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB) — {recordCount} records found
                     </Alert>
                   )}
                 </Grid>
@@ -542,7 +743,19 @@ const CSVImportExport = () => {
 
           {activeStep === 1 && previewData.header && previewData.dataRows && (
             <Box>
-              <Typography variant="h6" gutterBottom>Step 2: Map CSV columns to database fields</Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="h6" gutterBottom>Step 2: Map CSV columns to database fields</Typography>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={piiRevealed}
+                      onChange={(e) => setPiiRevealed(e.target.checked)}
+                      inputProps={{ 'aria-label': 'Reveal PII in preview' }}
+                    />
+                  }
+                  label="Reveal PII"
+                />
+              </Box>
               <Alert severity="info" sx={{ mb: 3 }}>
                 Map each column from your CSV file to the corresponding field in the database
               </Alert>
@@ -559,7 +772,7 @@ const CSVImportExport = () => {
                     {previewData.header.map((colName, index) => (
                       <TableRow key={index}>
                         <TableCell>{colName}</TableCell>
-                        <TableCell>{previewData.dataRows[0]?.[index] || '-'}</TableCell>
+                        <TableCell>{maskCell(previewData.dataRows[0]?.[index], colName)}</TableCell>
                         <TableCell>
                           <FormControl fullWidth size="small">
                             <Select
@@ -586,40 +799,7 @@ const CSVImportExport = () => {
                   </TableBody>
                 </Table>
               </TableContainer>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button
-                  onClick={() => setActiveStep(0)}
-                  disabled={loading}
-                >
-                  Back
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={() => setActiveStep(2)}
-                  disabled={loading || Object.values(columnMapping).filter(Boolean).length === 0}
-                >
-                  Next
-                </Button>
-              </Box>
-            </Box>
-          )}
 
-          {activeStep === 2 && (
-            <Box>
-              <Typography variant="h6" gutterBottom>Step 3: Review and Confirm Import</Typography>
-              <Alert severity="warning" sx={{ mb: 3 }}>
-                <AlertTriangle size={16} style={{ marginRight: '8px' }} />
-                Please review your import carefully. This action may modify existing data.
-              </Alert>
-
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="subtitle1" gutterBottom><strong>File:</strong> {selectedFile?.name}</Typography>
-                <Typography variant="subtitle1" gutterBottom><strong>Target Table:</strong> {selectedTable}</Typography>
-                <Typography variant="subtitle1" gutterBottom><strong>Mapped Columns:</strong> {Object.values(columnMapping).filter(Boolean).length} of {Object.keys(columnMapping).length}</Typography>
-              </Box>
-
-              {/* Import Options */}
-              <Typography variant="subtitle1" gutterBottom sx={{ mt: 3 }}><strong>Import Options:</strong></Typography>
               <Grid container spacing={3} sx={{ mb: 3 }}>
                 <Grid item xs={12} md={6}>
                   <FormControl fullWidth>
@@ -663,6 +843,88 @@ const CSVImportExport = () => {
                 </Grid>
               </Grid>
 
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Button
+                  onClick={() => setActiveStep(0)}
+                  disabled={loading}
+                >
+                  Back
+                </Button>
+                <Button
+                  variant="contained"
+                  onClick={handleDryRun}
+                  disabled={loading || Object.values(columnMapping).filter(Boolean).length === 0}
+                >
+                  {loading ? <CircularProgress size={24} /> : 'Dry Run & Review'}
+                </Button>
+              </Box>
+            </Box>
+          )}
+
+          {activeStep === 2 && (
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography variant="h6" gutterBottom>Step 3: Review and Import</Typography>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={piiRevealed}
+                      onChange={(e) => setPiiRevealed(e.target.checked)}
+                      inputProps={{ 'aria-label': 'Reveal PII in preview' }}
+                    />
+                  }
+                  label="Reveal PII"
+                />
+              </Box>
+
+              <Alert severity="warning" sx={{ mb: 3 }}>
+                <AlertTriangle size={16} style={{ marginRight: '8px' }} />
+                Please review your import carefully. This action may modify existing data.
+              </Alert>
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="subtitle1" gutterBottom><strong>File:</strong> {selectedFile?.name}</Typography>
+                <Typography variant="subtitle1" gutterBottom><strong>Target Table:</strong> {selectedTable}</Typography>
+                <Typography variant="subtitle1" gutterBottom><strong>Records:</strong> {recordCount}</Typography>
+                <Typography variant="subtitle1" gutterBottom><strong>Mapped Columns:</strong> {Object.values(columnMapping).filter(Boolean).length} of {Object.keys(columnMapping).length}</Typography>
+                <Typography variant="subtitle1" gutterBottom><strong>Validation Mode:</strong> {validationMode}</Typography>
+                <Typography variant="subtitle1" gutterBottom><strong>Duplicate Handling:</strong> {duplicateStrategy}</Typography>
+                {currentBatchId && (
+                  <Typography variant="subtitle1" gutterBottom><strong>Batch ID:</strong> {currentBatchId}</Typography>
+                )}
+              </Box>
+
+              {dryRunResult && dryRunResult.summary && (
+                <Box sx={{ mb: 3 }}>
+                  <Typography variant="subtitle1" gutterBottom><strong>Dry Run Summary:</strong></Typography>
+                  {renderSummary(dryRunResult.summary)}
+                </Box>
+              )}
+
+              {dryRunResult && dryRunResult.errors && dryRunResult.errors.length > 0 && (
+                <Box sx={{ mb: 3 }}>
+                  <Typography variant="subtitle1" gutterBottom><strong>Errors:</strong></Typography>
+                  <TableContainer>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Row</TableCell>
+                          <TableCell>Message</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {dryRunResult.errors.map((err, idx) => (
+                          <TableRow key={idx}>
+                            <TableCell>{err.row || '-'}</TableCell>
+                            <TableCell>{err.message}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Box>
+              )}
+
               <Typography variant="subtitle1" gutterBottom><strong>Column Mapping:</strong></Typography>
               <TableContainer sx={{ mb: 3 }}>
                 <Table size="small">
@@ -685,6 +947,28 @@ const CSVImportExport = () => {
                 </Table>
               </TableContainer>
 
+              <Typography variant="subtitle1" gutterBottom><strong>Preview Rows:</strong></Typography>
+              <TableContainer sx={{ mb: 3 }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      {previewData.header.map((col, i) => (
+                        <TableCell key={i}><strong>{col}</strong></TableCell>
+                      ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {previewData.dataRows.map((row, rowIndex) => (
+                      <TableRow key={rowIndex}>
+                        {row.map((cell, cellIndex) => (
+                          <TableCell key={cellIndex}>{maskCell(cell, previewData.header[cellIndex])}</TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Button
                   onClick={() => setActiveStep(1)}
@@ -692,14 +976,26 @@ const CSVImportExport = () => {
                 >
                   Back
                 </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSubmit}
-                  disabled={loading || Object.values(columnMapping).filter(Boolean).length === 0}
-                >
-                  {loading ? <CircularProgress size={24} /> : 'Import Data'}
-                </Button>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  {currentBatchId && executed && (
+                    <Button
+                      variant="outlined"
+                      color="warning"
+                      onClick={() => handleRollback(currentBatchId)}
+                      disabled={loading}
+                    >
+                      Rollback
+                    </Button>
+                  )}
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleSubmit}
+                    disabled={loading || validationMode === 'preview' || executed || Object.values(columnMapping).filter(Boolean).length === 0}
+                  >
+                    {loading ? <CircularProgress size={24} /> : (validationMode === 'preview' ? 'Preview Only' : 'Import Data')}
+                  </Button>
+                </Box>
               </Box>
             </Box>
           )}
@@ -710,4 +1006,3 @@ const CSVImportExport = () => {
 };
 
 export default CSVImportExport;
-

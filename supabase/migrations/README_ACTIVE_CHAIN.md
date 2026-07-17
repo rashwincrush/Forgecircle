@@ -163,3 +163,12 @@ mv supabase/migrations_proposed/20260624_*.sql supabase/migrations/
 - Do **not** replay legacy migrations from `supabase/migrations_legacy_archived/` without review.
 - Do **not** move additional migration files into this directory unless they are approved as part of the active chain.
 - The production database remains the source of truth; migrations are applied only when verified against it.
+
+## Gate 3 Importer Fix (added 2026-07-20)
+
+| Order | File | Status | Purpose |
+|-------|------|--------|---------|
+| 22 | `20260720_003000_fc039_040_p0_batch_fix.sql` | Active | FC-039/040 P0 batch fix: creates `csv_files` bucket and immutability guard function. |
+| 23 | `20260720_154000_gate3_importer_fix.sql` | Active | Gate 3 CSV importer P0-P1 schema fix: corrected `csv_files` storage policies, `csv_import_history` tenant/batch columns and CHECK constraints, `import_batches` / `import_batch_rows` tables, RLS, admin-only `get_table_columns`, target table `tenant_id` columns, and immutability trigger. |
+
+> **Ordering note:** `20260720_003000_fc039_040_p0_batch_fix.sql` runs first (it creates the `csv_files` bucket and the `public.prevent_audit_modification()` guard). `20260720_154000_gate3_importer_fix.sql` runs after it and replaces the `csv_files` policies with versions that use the existing `public.is_admin(uuid)` overload, and relaxes `csv_import_history` immutability to `BEFORE DELETE` only so the import processor can update `status`, `batch_id`, and `validation_summary`.

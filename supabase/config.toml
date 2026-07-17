@@ -106,6 +106,16 @@ file_size_limit = "50MiB"
 allowed_mime_types = ["image/png","image/jpeg"]
 objects_path = "./storage/images"
 
+[storage.buckets.csv_files]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = [
+  "text/csv",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+]
+objects_path = "./storage/csv_files"
+
 [auth]
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
