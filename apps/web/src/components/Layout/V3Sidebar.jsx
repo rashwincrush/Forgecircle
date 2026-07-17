@@ -9,6 +9,7 @@ import {
   ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenant } from '../../contexts/TenantContext';
 import { useSidebarNavigation } from '../../hooks/useSidebarNavigation';
 import { useMobileNav } from './MobileNavContext';
 import { SIDEBAR_COLLAPSE_KEY } from '../../navigation/sidebarNav';
@@ -33,6 +34,7 @@ import './v3-sidebar.css';
  */
 export default function V3Sidebar() {
   const { signOut } = useAuth();
+  const { tenant } = useTenant();
   const { visibleGroups, activeGroupId, isActive, role } = useSidebarNavigation();
   const [search, setSearch] = useState('');
   // Groups start open so existing role workflows remain visible, but each
@@ -213,9 +215,24 @@ export default function V3Sidebar() {
       >
         {/* 1. Branding */}
         <div className="v3-sidebar-header">
-          <div className="v3-brand-mark">FC</div>
+          <div
+            className="v3-brand-mark"
+            aria-label={`${tenant?.name || 'ForgeCircle'} logo`}
+            style={{ fontSize: (tenant?.name || '').length > 1 ? '12px' : '16px' }}
+          >
+            {tenant?.logo_url ? (
+              <img
+                src={tenant.logo_url}
+                alt=""
+                className="v3-brand-logo"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+              />
+            ) : (
+              (tenant?.name || 'ForgeCircle').slice(0, 2).toUpperCase()
+            )}
+          </div>
           <div className="v3-brand-text">
-            <div className="v3-brand-name">ForgeCircle</div>
+            <div className="v3-brand-name">{tenant?.name || 'ForgeCircle'}</div>
             <div className="v3-brand-subtitle">{subtitle}</div>
           </div>
         </div>
