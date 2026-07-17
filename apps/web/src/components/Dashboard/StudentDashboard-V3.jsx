@@ -16,6 +16,8 @@ import {
 import ProfileCompletenessCard from './ProfileCompletenessCard';
 import MatchScoreRing from './MatchScoreRing';
 import MatchBadge from './MatchBadge';
+import DrivesMatchingProfile from './DrivesMatchingProfile';
+import JobDeadlineAlerts from './JobDeadlineAlerts';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -276,6 +278,12 @@ export default function StudentDashboardV3() {
             </div>
           )}
         </section>
+      </div>
+
+      {/* Feature I4: Job deadline alerts + G2: Drives matching profile */}
+      <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '500px' }}>
+        <JobDeadlineAlerts />
+        <DrivesMatchingProfile />
       </div>
     </div>
   );
