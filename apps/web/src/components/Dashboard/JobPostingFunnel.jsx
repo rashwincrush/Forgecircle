@@ -4,6 +4,7 @@ import {
   FunnelChart, Funnel, LabelList, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature H4: Job Posting Funnel
@@ -34,7 +35,7 @@ export default function JobPostingFunnel({ jobId }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[JobPostingFunnel] Error:', err);
+      logger.error('[JobPostingFunnel] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

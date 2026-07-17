@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature H2: Department-Wise Placement Report
@@ -18,6 +19,7 @@ import { supabase } from '../../utils/supabase';
  */
 
 const COLORS = ['#3b82f6', '#16a34a', '#d97706', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+void COLORS;
 
 export default function DepartmentPlacementReport({ academicYear }) {
   const [data, setData] = useState(null);
@@ -32,7 +34,7 @@ export default function DepartmentPlacementReport({ academicYear }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[DepartmentPlacementReport] Error:', err);
+      logger.error('[DepartmentPlacementReport] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

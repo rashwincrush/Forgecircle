@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature M2: NAAC Alumni Outcome Report
@@ -24,7 +25,7 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[NAACAlumniOutcomeReport] Error:', err);
+      logger.error('[NAACAlumniOutcomeReport] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

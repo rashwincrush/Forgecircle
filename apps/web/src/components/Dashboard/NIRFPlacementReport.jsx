@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature M1: NIRF Placement Report
@@ -24,7 +25,7 @@ export default function NIRFPlacementReport({ academicYear }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[NIRFPlacementReport] Error:', err);
+      logger.error('[NIRFPlacementReport] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

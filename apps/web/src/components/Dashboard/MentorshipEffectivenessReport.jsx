@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature H6: Mentorship Effectiveness Report
@@ -22,7 +23,7 @@ export default function MentorshipEffectivenessReport() {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[MentorshipEffectivenessReport] Error:', err);
+      logger.error('[MentorshipEffectivenessReport] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

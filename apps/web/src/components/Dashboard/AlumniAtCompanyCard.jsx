@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 import MatchBadge from './MatchBadge';
 
 /**
@@ -34,7 +34,7 @@ export default function AlumniAtCompanyCard() {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[AlumniAtCompanyCard] Error:', err);
+      logger.error('[AlumniAtCompanyCard] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

@@ -1,107 +1,139 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+} from 'recharts';
 import { supabase } from '../../utils/supabase';
-import { useAuth } from '../../contexts/AuthContext';
-import MatchScoreRing from './MatchScoreRing';
-import MatchBadge from './MatchBadge';
+import logger from '../../utils/logger';
 
 /**
- * Feature A4: Career Trajectory Jobs
- * Wave 3, Feature 14 of the SQL Features Playbook
+ * Feature H5: Cohort Tracking Dashboard
+ * Wave 3, Feature 13 of the SQL Features Playbook
  *
- * Shows jobs that represent the next step in an alumni career path.
+ * Shows cohort tracking data by graduation year and department.
  */
 
-export default function CareerTrajectoryJobs() {
-  const { user } = useAuth();
+export default function CohortTrackingDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchJobs = useCallback(async () => {
-    if (!user?.id) return;
+  const fetchCohorts = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_career_trajectory_jobs', {
-        p_user_id: user.id,
-        p_limit: 5,
-      });
+      const { data: result, error } = await supabase.rpc('get_cohort_tracking', {});
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[CareerTrajectoryJobs] Error:', err);
+      logger.error('[CohortTrackingDashboard] Error:', err);
       setData(null);
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, []);
 
   useEffect(() => {
-    fetchJobs();
-  }, [fetchJobs]);
+    fetchCohorts();
+  }, [fetchCohorts]);
 
   if (loading) {
     return (
       <div className="v3-card" style={{ padding: '20px' }}>
-        <div className="skeleton-line" style={{ width: '50%', height: '16px', marginBottom: '12px' }} />
-        <div className="skeleton-line" style={{ width: '100%', height: '50px' }} />
-        <div className="skeleton-line" style={{ width: '100%', height: '50px' }} />
+        <div className="skeleton-line" style={{ width: '50%', height: '16px', marginBottom: '16px' }} />
+        <div style={{ height: '250px', background: '#f9fafb', borderRadius: '8px' }} />
       </div>
     );
   }
 
-  const jobs = (data?.items || []).filter((j) => j.trajectory_score > 0);
+  const cohorts = data?.cohorts || [];
 
-  if (jobs.length === 0) {
-    return null; // Don't show if no trajectory jobs
+  if (cohorts.length === 0) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }}>
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          Cohort Tracking
+        </h3>
+        <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
+          No cohort data available yet.
+        </div>
+      </div>
+    );
   }
+
+  // Group by graduation year for chart
+  const byYear = cohorts.reduce((acc, c) => {
+    const year = c.graduation_year;
+    if (!acc[year]) {
+      acc[year] = { year, total: 0, employed: 0, placed: 0, mentors: 0 };
+    }
+    acc[year].total += c.total_students;
+    acc[year].employed += c.employed_count;
+    acc[year].placed += c.placed_count;
+    acc[year].mentors += c.active_mentors;
+    return acc;
+  }, {});
+
+  const chartData = Object.values(byYear).sort((a, b) => a.year - b.year);
 
   return (
     <div className="v3-card" style={{ padding: '20px' }}>
-      <div className="v3-card-header" style={{ marginBottom: '12px' }}>
+      <div className="v3-card-header" style={{ marginBottom: '16px' }}>
         <h3 className="v3-card-title" style={{ fontSize: '16px' }}>
-          Next step in your career
+          Cohort Tracking
         </h3>
-        <Link to="/jobs" style={{ fontSize: '13px', color: '#2563eb', textDecoration: 'none', fontWeight: 600 }}>
-          View all →
-        </Link>
+        <span style={{ fontSize: '12px', color: '#6b7280' }}>
+          {cohorts.length} cohorts
+        </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        {jobs.slice(0, 3).map((job) => (
-          <Link
-            key={job.id}
-            to={`/jobs/${job.id}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              padding: '12px',
-              borderRadius: '8px',
-              border: '1px solid #e5e7eb',
-              textDecoration: 'none',
-              color: 'inherit',
-              transition: 'background 0.15s',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = '#f9fafb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; }}
-          >
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>
-                {job.title}
-              </div>
-              <div style={{ fontSize: '12px', color: '#6b7280' }}>
-                {job.company_name || 'Company'} · {job.location || 'Remote'}
-                {job.experience_level && ` · ${job.experience_level}`}
-              </div>
-              {job.match_reasons && job.match_reasons.length > 0 && (
-                <div style={{ marginTop: '4px' }}>
-                  <MatchBadge reason={job.match_reasons} maxBadges={2} />
-                </div>
-              )}
-            </div>
-            <MatchScoreRing score={job.trajectory_score * 10} size={44} />
-          </Link>
-        ))}
+      {/* Chart: Employment vs Placement by year */}
+      <ResponsiveContainer width="100%" height={250}>
+        <BarChart data={chartData} margin={{ left: 0, right: 10, top: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+          <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#6b7280' }} />
+          <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
+          <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '13px' }} />
+          <Legend wrapperStyle={{ fontSize: '12px' }} />
+          <Bar dataKey="total" name="Total" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={24} />
+          <Bar dataKey="employed" name="Employed" fill="#16a34a" radius={[4, 4, 0, 0]} barSize={24} />
+          <Bar dataKey="placed" name="Placed" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={24} />
+        </BarChart>
+      </ResponsiveContainer>
+
+      {/* Table: Department breakdown */}
+      <div style={{ marginTop: '16px', overflowX: 'auto' }}>
+        <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr style={{ borderBottom: '2px solid #e5e7eb', textAlign: 'left' }}>
+              <th style={{ padding: '8px 6px', fontWeight: 600, color: '#374151' }}>Year</th>
+              <th style={{ padding: '8px 6px', fontWeight: 600, color: '#374151' }}>Dept</th>
+              <th style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 600, color: '#374151' }}>Total</th>
+              <th style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 600, color: '#374151' }}>Employed</th>
+              <th style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 600, color: '#374151' }}>Rate</th>
+              <th style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 600, color: '#374151' }}>LinkedIn</th>
+              <th style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 600, color: '#374151' }}>Mentors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cohorts.slice(0, 15).map((c, i) => (
+              <tr key={i} style={{ borderBottom: '1px solid #f3f4f6' }}>
+                <td style={{ padding: '8px 6px', color: '#111827', fontWeight: 600 }}>{c.graduation_year}</td>
+                <td style={{ padding: '8px 6px', color: '#6b7280' }}>{c.department || '—'}</td>
+                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#374151' }}>{c.total_students}</td>
+                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#16a34a', fontWeight: 600 }}>{c.employed_count}</td>
+                <td style={{ padding: '8px 6px', textAlign: 'right' }}>
+                  <span style={{
+                    padding: '2px 6px', borderRadius: '8px', fontSize: '11px', fontWeight: 600,
+                    background: c.employment_rate_pct >= 60 ? '#dcfce7' : c.employment_rate_pct >= 30 ? '#fef3c7' : '#fee2e2',
+                    color: c.employment_rate_pct >= 60 ? '#15803d' : c.employment_rate_pct >= 30 ? '#d97706' : '#dc2626',
+                  }}>
+                    {c.employment_rate_pct}%
+                  </span>
+                </td>
+                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#6b7280' }}>{c.linkedin_rate_pct}%</td>
+                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#6b7280' }}>{c.active_mentors}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

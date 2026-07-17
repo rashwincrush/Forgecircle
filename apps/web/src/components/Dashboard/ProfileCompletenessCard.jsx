@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 
 /**
  * Feature J1: Profile Completeness Score
@@ -47,7 +48,7 @@ export default function ProfileCompletenessCard({ onNavigateToProfile }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[ProfileCompletenessCard] Error fetching score:', err);
+      logger.error('[ProfileCompletenessCard] Error fetching score:', err);
       setData(null);
     } finally {
       setLoading(false);

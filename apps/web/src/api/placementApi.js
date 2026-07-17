@@ -89,7 +89,6 @@ export async function fetchAdminProfiles() {
     .rpc('list_admin_and_po_profiles');
   const data = Array.isArray(rpcData) ? rpcData : [];
   return logAndReturn({ data, error }, 'fetchAdminProfiles');
-  return { data: data || [], error };
 }
 
 // ---------------------------------------------------------------------------

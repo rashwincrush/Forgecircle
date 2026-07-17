@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 import MatchScoreRing from './MatchScoreRing';
 import MatchBadge from './MatchBadge';
 
@@ -28,7 +29,7 @@ export default function CareerTrajectoryJobs() {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[CareerTrajectoryJobs] Error:', err);
+      logger.error('[CareerTrajectoryJobs] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

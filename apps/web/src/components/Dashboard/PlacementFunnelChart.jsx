@@ -5,6 +5,7 @@ import {
   Cell, LabelList,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature H1: Placement Funnel Chart
@@ -44,7 +45,7 @@ export default function PlacementFunnelChart({ academicYear, driveId }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[PlacementFunnelChart] Error:', err);
+      logger.error('[PlacementFunnelChart] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

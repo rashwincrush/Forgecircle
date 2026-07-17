@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 
 /**
  * Feature I4: Job Deadline Alert
@@ -48,7 +49,7 @@ export default function JobDeadlineAlerts() {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[JobDeadlineAlerts] Error:', err);
+      logger.error('[JobDeadlineAlerts] Error:', err);
       setData(null);
     } finally {
       setLoading(false);

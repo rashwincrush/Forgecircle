@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /**
  * Feature H3: Alumni Engagement Score
@@ -36,7 +37,7 @@ export default function AlumniEngagementScore({ academicYear }) {
       if (error) throw error;
       setData(result);
     } catch (err) {
-      console.error('[AlumniEngagementScore] Error:', err);
+      logger.error('[AlumniEngagementScore] Error:', err);
       setData(null);
     } finally {
       setLoading(false);
