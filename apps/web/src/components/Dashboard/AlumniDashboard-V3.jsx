@@ -16,6 +16,8 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import ProfileCompletenessCard from './ProfileCompletenessCard';
+import AlumniAtCompanyCard from './AlumniAtCompanyCard';
+import PeopleYouMayKnowCard from './PeopleYouMayKnowCard';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -184,6 +186,17 @@ export default function AlumniDashboardV3() {
           </div>
         </div>
       </section>
+
+      {/* Feature E2 + K2: Alumni discovery widgets — side by side on desktop */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gap: '20px',
+        marginBottom: '20px',
+      }}>
+        <AlumniAtCompanyCard />
+        <PeopleYouMayKnowCard />
+      </div>
 
       <div className="fc-dashboard-content">
         <section className="v3-card">
