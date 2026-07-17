@@ -31,6 +31,8 @@ These migrations are validated and may run against a fresh local database.
 | 17 | `20260718_002100_fc_grant_profiles_select.sql` | Archived | Grant SELECT on public.profiles to authenticated so the restrictive tenant-scope RLS policy can return rows |
 | 18 | `20260718_011000_fc_gate2_template_registry.sql` | Archived | Gate 2 foundation: governed template registry (`profile_field_templates`, `module_templates`, `template_packs`, `template_pack_items`) + seed 6 discipline packs |
 | 19 | `20260718_011100_fc_gate2_template_registry_rls_fix.sql` | Archived | Fix template registry RLS policies to use `(SELECT auth.uid() AS uid)` wrapper and satisfy db_health_check |
+| 20 | `20260718_012000_fc_gate2_self_serve_institution_rpcs.sql` | Archived | Self-serve institution RPCs: create_institution, update_institution_branding, create_tenant_invitation + tenant_invitations table |
+| 21 | `20260718_012100_fc_gate2_self_serve_rpcs_security_fix.sql` | Archived | Revoke PUBLIC/anon EXECUTE on new SD RPCs and add missing tenant_invitations.invited_by FK index |
 
 ## Gate 2 Verification (updated 2026-07-18)
 
