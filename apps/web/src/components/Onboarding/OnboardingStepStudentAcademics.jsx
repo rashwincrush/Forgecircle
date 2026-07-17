@@ -67,8 +67,8 @@ export default function OnboardingStepStudentAcademics({ onNext, onBack, formDat
           className="auth-v2-input"
           placeholder="e.g., 8.5"
         />
-        {cgpaError && <div className="auth-v2-hint" style={{ color: '#EF4444' }}>{cgpaError}</div>}
-        <div className="auth-v2-hint">Optional — leave blank if not applicable.</div>
+        {cgpaError && <div style={{ color: 'var(--fc-error)', fontSize: '13px', marginTop: '6px' }}>{cgpaError}</div>}
+        <div style={{ color: 'var(--fc-text-muted)', fontSize: '13px', marginTop: '6px' }}>Optional — leave blank if not applicable.</div>
       </div>
 
       <div className="auth-v2-field">
@@ -82,18 +82,18 @@ export default function OnboardingStepStudentAcademics({ onNext, onBack, formDat
 
       <div className="auth-v2-field">
         <label className="auth-v2-label" htmlFor="certifications">Certifications</label>
-        <div className="auth-v2-hint" style={{ marginBottom: '12px' }}>Add any certifications you have completed.</div>
+        <div style={{ color: 'var(--fc-text-muted)', fontSize: '13px', marginBottom: '12px' }}>Add any certifications you have completed.</div>
 
         {data.certifications.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
             {data.certifications.map((cert, idx) => (
-              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: '#F1F5F9', borderRadius: '12px' }}>
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'var(--fc-surface-soft)', borderRadius: '12px' }}>
                 <div>
-                  <span style={{ fontWeight: 600, fontSize: '14px', color: '#0F172A' }}>{cert.name}</span>
-                  {cert.issuer && <span style={{ fontSize: '13px', color: '#64748B' }}> — {cert.issuer}</span>}
-                  {cert.year && <span style={{ fontSize: '13px', color: '#94A3B8' }}> ({cert.year})</span>}
+                  <span style={{ fontWeight: 600, fontSize: '14px', color: 'var(--fc-text-heading)' }}>{cert.name}</span>
+                  {cert.issuer && <span style={{ fontSize: '13px', color: 'var(--fc-text-body)' }}> — {cert.issuer}</span>}
+                  {cert.year && <span style={{ fontSize: '13px', color: 'var(--fc-text-muted)' }}> ({cert.year})</span>}
                 </div>
-                <button type="button" onClick={() => removeCertification(idx)} style={{ color: '#EF4444', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer' }}>
+                <button type="button" onClick={() => removeCertification(idx)} style={{ color: 'var(--fc-error)', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer' }}>
                   Remove
                 </button>
               </div>

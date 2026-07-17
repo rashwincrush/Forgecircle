@@ -20,7 +20,6 @@ import RoleplayBanner from './components/Founder/RoleplayBanner';
 import { NotificationProvider } from './components/common/NotificationCenter';
 import { ThemeProvider } from './hooks/useTheme';
 import SupportWidget from './components/support/SupportWidget';
-import ThemePickerWidget from './components/common/ThemePickerWidget';
 import V3DashboardShell from './components/Layout/V3DashboardShell';
 import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
 import AuthListener from './components/Auth/AuthListener';
@@ -61,7 +60,6 @@ const UpdatePassword = lazy(() => import('./components/Auth/UpdatePassword'));
 const AuthCallback = lazy(() => import('./components/Auth/AuthCallback'));
 const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
 const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));
-const PendingApprovalPage = lazy(() => import('./components/Auth/PendingApprovalPage'));
 const ApprovalPendingScreen = lazy(() => import('./components/Auth/ApprovalPendingScreen'));
 const OnboardingWizard = lazy(() => import('./components/Onboarding/OnboardingWizard'));
 const VerifyEmailPage = lazy(() => import('./components/Auth/VerifyEmailPage'));
@@ -727,7 +725,8 @@ function AppContent() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/plan-upgrade" element={<PlanUpgradePage />} />
             <Route path="/rejection" element={<RejectionPage />} />
-            <Route path="/pending-approval" element={<PendingApprovalPage />} />
+            {/* Legacy /pending-approval route redirects to canonical /approval-pending */}
+            <Route path="/pending-approval" element={<Navigate to="/approval-pending" replace />} />
             {/* Note: /complete-profile is the canonical route, defined above */}
             <Route path="/access-denied" element={<AccessDenied />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
@@ -801,7 +800,6 @@ function App() {
                       aria-label="Floating actions"
                       role="region"
                     >
-                      <ThemePickerWidget />
                       <SupportWidgetGate />
                     </div>
                     <CookieConsentBanner />

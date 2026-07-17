@@ -1,24 +1,26 @@
 /* ==========================================================================
-   Legacy Ocean Theme — V3 Dynamic (2025-07-13)
+   Legacy Ocean Theme — V3 Locked Monochrome (2025-07-13)
    These variables are kept for backward compatibility with 165+ files.
-   They now point to --fc-* tokens which are DYNAMIC (driven by useTheme hook).
-   --fc-primary = user-selected accent, --fc-sidebar = light/night sidebar bg.
+   They now point to --fc-* tokens from the locked ForgeCircle theme.
    Do not use --ocean-* in new code — use --fc-*.
    ========================================================================== */
 :root {
-  /* Ocean aliases wired to --fc-* brand tokens (V3 dynamic).
+  /* Ocean aliases wired to --fc-* brand tokens.
      brand-tokens.css is the single source of truth. */
-  --ocean-50: var(--fc-bg);
-  --ocean-100: var(--fc-primary-soft);
-  --ocean-200: var(--fc-border);
-  --ocean-300: var(--fc-primary-soft);   /* dynamic: light tint of accent */
-  --ocean-400: var(--fc-primary);        /* dynamic: user-selected accent */
-  --ocean-500: var(--fc-primary);       /* dynamic: user-selected accent */
-  --ocean-600: var(--fc-primary-hover);  /* dynamic: accent hover */
-  --ocean-700: var(--fc-primary-text);   /* dynamic: accent text */
-  --ocean-800: var(--fc-primary-text);   /* dynamic: dark accent variant */
-  --ocean-900: var(--fc-sidebar);        /* dynamic: light pearl or night navy */
-  --ocean-950: var(--fc-sidebar);        /* dynamic: deepest sidebar bg */
+  /* These aliases must resolve at :root. The app-facing --fc-* tokens are
+     scoped to body, so referencing them here makes legacy utilities invalid
+     before they inherit into the page. */
+  --ocean-50: #f8fafc;
+  --ocean-100: #f1f5f9;
+  --ocean-200: #e2e8f0;
+  --ocean-300: #cbd5e1;
+  --ocean-400: #334155;
+  --ocean-500: #0f172a;
+  --ocean-600: #0f172a;
+  --ocean-700: #0f172a;
+  --ocean-800: #1e293b;
+  --ocean-900: #0f172a;
+  --ocean-950: #020617;
 }
 
 /* Custom Ocean Theme Classes */
@@ -177,18 +179,18 @@
 
 /* Status Badges */
 .status-active {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
+  background: var(--fc-success);
+  color: var(--fc-text-on-primary);
 }
 
 .status-pending {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: white;
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
 }
 
 .status-inactive {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  color: white;
+  background: var(--fc-text-muted);
+  color: var(--fc-text-on-primary);
 }
 
 /* Loading Animation */

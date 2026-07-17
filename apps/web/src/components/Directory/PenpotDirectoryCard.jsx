@@ -26,10 +26,9 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-// Accent colors cycle for avatar circles
-// Brand-locked colors (from brand-tokens.css)
-const AVATAR_BG = 'var(--fc-green)';        // #459B6E
-const ACCENT_BAR_COLOR = 'var(--fc-primary)'; // #4165E1 ocean blue
+// Directory accents use the same locked monochrome tokens as the rest of the app.
+const AVATAR_BG = 'var(--fc-primary)';
+const ACCENT_BAR_COLOR = 'var(--fc-primary)';
 
 /**
  * PenpotDirectoryCard — Premium alumni card matching the Penpot template.
@@ -71,7 +70,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
 
   const initials = getInitials(displayName);
 
-  // Single solid purple for all initials avatars — clean premium look
+  // Single solid ink for all initials avatars — clean premium look
   const accentColor = AVATAR_BG;
   const accentBar = ACCENT_BAR_COLOR;
 
@@ -109,7 +108,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
       return {
         key: 'connected',
         label: 'Connected',
-        pillStyle: { background: 'rgba(85, 181, 166, 0.14)', color: '#287c71' },
+        pillStyle: { background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' },
         explanation: 'Connection accepted. Messaging is enabled, while contact details stay permission-gated.',
       };
     }
@@ -125,7 +124,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
       return {
         key: 'incoming',
         label: 'Incoming request',
-        pillStyle: { background: 'var(--fc-primary)', color: '#FFFFFF' },
+        pillStyle: { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' },
         explanation: 'This alumnus has requested to connect. Review before accepting.',
       };
     }
@@ -182,7 +181,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           type="button"
           onClick={handleMessage}
           disabled={busy}
-          style={{ background: "var(--fc-primary)", color: "#FFFFFF", borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
+          style={{ background: "var(--fc-primary)", color: 'var(--fc-text-on-primary)', borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
           data-testid="card-action-message"
         >
           Message
@@ -204,7 +203,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           type="button"
           onClick={handleCancel}
           disabled={busy}
-          style={{ background: "var(--fc-primary)", color: "#FFFFFF", borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
+          style={{ background: "var(--fc-primary)", color: 'var(--fc-text-on-primary)', borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
           data-testid="card-action-cancel"
         >
           Cancel
@@ -226,7 +225,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           type="button"
           onClick={handleAccept}
           disabled={busy}
-          style={{ background: "var(--fc-primary)", color: "#FFFFFF", borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
+          style={{ background: "var(--fc-primary)", color: 'var(--fc-text-on-primary)', borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }} className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50"
           data-testid="card-action-accept"
         >
           Accept
@@ -251,7 +250,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
           type="button"
           onClick={isFullyApproved ? handleConnect : undefined}
           disabled={busy || !isFullyApproved}
-          style={{ background: "var(--fc-primary)", color: "#FFFFFF", borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }}
+          style={{ background: "var(--fc-primary)", color: 'var(--fc-text-on-primary)', borderRadius: "var(--fc-radius-button)", boxShadow: "var(--fc-shadow-button)" }}
           className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           data-testid="card-action-connect"
         >
@@ -314,7 +313,7 @@ function PenpotDirectoryCard({ meId, profile, avatarUrl, onChanged }) {
                 height: '52px',
                 borderRadius: 'var(--fc-radius-avatar)',
                 backgroundColor: accentColor,
-                color: '#FFFFFF',
+                color: 'var(--fc-text-on-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

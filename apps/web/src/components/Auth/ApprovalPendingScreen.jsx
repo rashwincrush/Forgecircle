@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { ArrowPathIcon, EnvelopeIcon, ArrowRightOnRectangleIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import AuthLayout from './AuthLayout';
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../constants/support';
 import './authV2.css';
 
 export default function ApprovalPendingScreen() {
@@ -27,15 +28,39 @@ export default function ApprovalPendingScreen() {
         return;
       }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('approval_status, is_approved')
-        .eq('id', user.id)
-        .single();
+      // Use the SECURITY DEFINER RPC (same as AuthContext) because direct
+      // select on profiles fails with CLS "permission denied for table profiles"
+      const { data: rpcData, error: profileErr } = await supabase
+        .rpc('get_my_profile_full');
+      const profile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+
+      // Rejected → redirect to rejection page
+      if (profile?.approval_status === 'rejected') {
+        // Full reload to force AuthContext to re-fetch with updated status
+        window.location.href = '/rejection';
+        return;
+      }
 
       if (profile?.approval_status === 'approved' && profile?.is_approved) {
         toast.success('Your account has been approved!');
-        navigate('/onboarding');
+        // Full reload to force AuthContext to re-fetch with updated status.
+        // navigate() alone doesn't work because ProtectedRoute checks the
+        // stale AuthContext profile and bounces back to /approval-pending.
+        const hasBasic = profile?.first_name && profile?.last_name;
+        const employerComplete = hasBasic && profile?.company_name;
+        const studentComplete = hasBasic && profile?.expected_graduation_year;
+        const alumniComplete = hasBasic && profile?.graduation_year && profile?.degree_program;
+        const role = profile?.role;
+        const roleAwareComplete =
+          role === 'employer' ? employerComplete :
+          role === 'student' ? studentComplete :
+          alumniComplete;
+
+        if (!profile?.is_profile_complete && !roleAwareComplete) {
+          window.location.href = '/onboarding';
+        } else {
+          window.location.href = '/dashboard';
+        }
       }
     } catch (err) {
       // Silent fail
@@ -80,25 +105,25 @@ export default function ApprovalPendingScreen() {
       </button>
 
       <button
-        onClick={() => window.location.href = 'mailto:support@alumni.network'}
+        onClick={() => { window.location.href = SUPPORT_MAILTO; }}
         className="auth-v2-btn-secondary"
         style={{ marginBottom: '12px' }}
       >
         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <EnvelopeIcon style={{ width: '20px', height: '20px' }} />
-          Contact Support
+          Contact Support ({SUPPORT_EMAIL})
         </span>
       </button>
 
       <button
         onClick={handleLogout}
-        style={{ width: '100%', background: 'transparent', color: '#64748B', border: 'none', fontSize: '14px', fontWeight: 600, cursor: 'pointer', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        style={{ width: '100%', background: 'transparent', color: 'var(--fc-text-muted)', border: 'none', fontSize: '14px', fontWeight: 600, cursor: 'pointer', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
       >
         <ArrowRightOnRectangleIcon style={{ width: '20px', height: '20px' }} />
         Sign Out
       </button>
 
-      <p style={{ fontSize: '12px', color: '#94A3B8', textAlign: 'center', marginTop: '16px' }}>
+      <p style={{ fontSize: '12px', color: 'var(--fc-text-muted)', textAlign: 'center', marginTop: '16px' }}>
         Auto-refreshing every 30 seconds
       </p>
     </AuthLayout>

@@ -42,6 +42,9 @@ jobs:
           npx eslint src --ext .js,.jsx,.ts,.tsx --rule '{"no-eval":"error","no-implied-eval":"error"}' --quiet
         continue-on-error: true
 
+      - name: Check dark-mode theme token usage
+        run: pnpm check:theme
+
   # ─── Job 1b: Feature Manifest Validation ────────────────────────────────────
   features-validate:
     name: Feature Manifest Validation

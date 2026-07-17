@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -24,11 +24,26 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
       }
     : hasPermission;
 
+  // P13: Show toast for role-mismatch redirects in a useEffect (not during render)
+  // to avoid "Cannot update a component while rendering a different component" warning.
+  const toastShownRef = useRef(false);
+  useEffect(() => {
+    toastShownRef.current = false;
+  }, [location.pathname]);
+  const roleMismatchToast = (allowedLabel, roleLabel) => {
+    if (toastShownRef.current) return;
+    toastShownRef.current = true;
+    toast.error(
+      `This page requires role: ${allowedLabel}. Your role (${roleLabel}) does not have access.`,
+      { duration: 5000, position: 'top-center' }
+    );
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+          <div className="w-16 h-16 bg-[var(--fc-primary)] rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
             <span className="text-white font-bold text-xl">A</span>
           </div>
           <div className="text-gray-600 text-lg mb-2">Loading...</div>
@@ -57,13 +72,11 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
     const normalizedRole = effectiveRole?.toLowerCase() || '';
     const allowed = allowRoles.some(r => r.toLowerCase() === normalizedRole);
     if (!allowed) {
-      // P13: Show toast explaining why the user was redirected (was silent before)
+      // P13: Show toast explaining why the user was redirected (deferred to useEffect)
       const roleLabel = normalizedRole || 'unknown';
       const allowedLabel = allowRoles.join(', ');
-      toast.error(
-        `This page requires role: ${allowedLabel}. Your role (${roleLabel}) does not have access.`,
-        { duration: 5000, position: 'top-center' }
-      );
+      // Schedule toast after render to avoid setState-during-render warning
+      queueMicrotask(() => roleMismatchToast(allowedLabel, roleLabel));
       // Redirect to role-specific home instead of access-denied for better UX
       return <Navigate to={getRoleHomePath(effectiveRole)} state={{ from: location.pathname }} replace />;
     }

@@ -1,30 +1,25 @@
 /* ==========================================================================
-   ForgeCircle Brand Design Tokens — V3 (Floating Template)
+   ForgeCircle Brand Design Tokens — V3 (Locked Monochrome)
    Approved: 2025-07-13 by Ashwin
-   Template: Floating sidebar + Plus Jakarta Sans + user-selectable accent
+   Template: Floating sidebar + Plus Jakarta Sans + single ink accent
 
    ARCHITECTURE:
-   --sb-* variables = theme engine (controlled by useTheme hook)
+   --sb-* variables = sidebar/brand foundation
    --fc-* variables = app-facing tokens (reference --sb-* so entire app cascades)
 
-   The useTheme hook toggles body classes (body.night, body.theme-accent-pX).
-   --sb-* and --app-* defaults live at :root; their overrides live at body scope.
-   --fc-* tokens that reference --sb or --app variables are defined at body
-   scope so var() substitution resolves the overridden values, not the :root
-   defaults. Static --fc-* tokens (radius, avatar colors, literal shadows)
-   stay at :root.
+   The post-login theme picker has been removed. The product now has one
+   locked professional theme: light mode + pure black accent.
 
    LOCKED TEMPLATE:
    - Font: Plus Jakarta Sans (locked forever)
    - Shape: Floating, 24px radius (locked forever)
    - Sidebar width: 260px (locked)
-   - User-selectable: Mode (Light/Night) + Accent (Pure Black / Linear Blue / Corporate Navy)
+   - Theme: Light monochrome, no user-selectable night/accent variants
 
    ========================================================================== */
 
 :root {
-  /* ─── THEME ENGINE VARIABLES (set by useTheme hook) ─── */
-  /* Default: Light mode + Pure Black accent */
+  /* Sidebar / brand foundation: locked light mode + pure black accent */
   --sb-bg: #f8fafc;
   --sb-bg-hover: #f1f5f9;
   --sb-text: #64748b;
@@ -53,24 +48,24 @@
   --fc-text-muted: #64748b;
   --fc-text-light: #b8c7d9;
   --fc-text-on-primary: #ffffff;
-  --fc-accent: #f59e0b;
-  --fc-accent-soft: #fef3c7;
-  --fc-accent-text: #92400e;
+  /* Status Colors (monochromatic integration) */
+  --fc-accent: var(--sb-accent);
+  --fc-accent-soft: var(--sb-accent-soft);
+  --fc-accent-text: var(--sb-accent);
   --fc-success: #16a34a;
   --fc-success-soft: #dcfce7;
   --fc-success-text: #166534;
   --fc-error: #dc2626;
   --fc-error-soft: #fee2e2;
   --fc-error-text: #991b1b;
-  --fc-purple: #883ae2;
-  --fc-purple-soft: #ede9fe;
-  --fc-purple-text: #5b21b6;
-  --fc-blue: #2563eb;
-  --fc-blue-soft: #dbeafe;
-  --fc-blue-text: #1e40af;
+  
+  /* Legacy aliases mapped to the locked monochrome system */
+  --fc-blue: var(--sb-accent);
+  --fc-blue-soft: var(--sb-accent-soft);
+  --fc-blue-text: var(--sb-accent);
   --fc-green: #16a34a;
-  --fc-lavender-bg: #eef0ff;
-  --fc-super-admin-accent: #a78bfa;
+  --fc-lavender-bg: var(--sb-accent-soft);
+  --fc-super-admin-accent: var(--sb-accent);
   --fc-gray-pill: #f1f4f8;
 
   /* Radius System — Floating template (24px locked) */
@@ -101,28 +96,29 @@
   --fc-tracking-label: 0.08em;
   --fc-tracking-tight: -0.02em;
 
-  /* Avatar Colors (role-coded — not affected by theme picker) */
-  --fc-avatar-teal: #ccfbf1;
-  --fc-avatar-teal-text: #115e59;
-  --fc-avatar-amber: #fef3c7;
-  --fc-avatar-amber-text: #92400e;
-  --fc-avatar-blue: #dbeafe;
-  --fc-avatar-blue-text: #1e40af;
-  --fc-avatar-purple: #ede9fe;
-  --fc-avatar-purple-text: #5b21b6;
-  --fc-avatar-green: #dcfce7;
-  --fc-avatar-green-text: #166534;
-
-  /* Legacy Aliases (static values only) */
-  --fc-avatar-primary: #459b6e;
-  --fc-avatar-purple-legacy: #883ae2;
-  --fc-avatar-blue-legacy: #4165e1;
+  /* Avatar Colors (professional monochromatic palette) */
+  --fc-avatar-primary: var(--sb-accent);
+  --fc-avatar-secondary: var(--sb-text);
+  --fc-avatar-tertiary: var(--sb-text-active);
+  --fc-avatar-bg: var(--sb-bg-hover);
+  --fc-avatar-bg-secondary: var(--sb-bg);
+  
+  /* Role-coded avatars (subtle, professional) */
+  --fc-avatar-student: var(--sb-accent);
+  --fc-avatar-alumni: var(--sb-text-active);
+  --fc-avatar-employer: var(--sb-text);
+  --fc-avatar-admin: var(--sb-accent);
+  
+  /* Legacy Aliases (cleaned up) */
+  --fc-avatar-teal: var(--fc-avatar-primary);
+  --fc-avatar-amber: var(--fc-avatar-secondary);
+  --fc-avatar-blue: var(--fc-avatar-tertiary);
+  --fc-avatar-purple: var(--fc-avatar-admin);
+  --fc-avatar-green: var(--fc-avatar-student);
 }
 
-/* ─── FC DYNAMIC TOKENS (body scope — re-resolve when --sb or --app change) ─── */
-/* These reference --sb-* or --app-* variables that are overridden by body.night
-   and body.theme-accent-* classes. Defining them at body scope (not :root)
-   ensures var() substitution picks up the overridden values. */
+/* ─── FC APP TOKENS ─── */
+/* App-facing variables. Keep new UI on --fc-* instead of hardcoded colors. */
 body {
   /* Base Colors */
   --fc-bg: var(--app-bg);
@@ -135,13 +131,13 @@ body {
   --fc-text-heading: var(--app-heading);
   --fc-text-body: var(--app-body);
 
-  /* Brand: Primary = User-Selected Accent (replaces hardcoded teal) */
+  /* Brand: locked pure black accent */
   --fc-primary: var(--sb-accent);
   --fc-primary-hover: var(--sb-accent-hover);
   --fc-primary-soft: var(--sb-accent-soft);
   --fc-primary-text: var(--sb-accent);
 
-  /* Sidebar = Dynamic (light pearl or night navy) */
+  /* Sidebar */
   --fc-sidebar: var(--sb-bg);
   --fc-sidebar-hover: var(--sb-bg-hover);
   --fc-sidebar-text: var(--sb-text);
@@ -151,83 +147,16 @@ body {
   --fc-shadow-container: var(--app-shadow-main);
   --fc-shadow-sidebar: var(--app-shadow-sidebar);
 
-  /* Legacy Aliases (dynamic — reference --sb-*) */
+  /* Legacy aliases */
   --fc-accent-teal: var(--sb-accent);
   --fc-accent-teal-dark: var(--sb-bg);
 }
 
-/* ==========================================================================
-   NIGHT MODE OVERRIDES
-   Applied when body.night class is present (controlled by useTheme hook)
-   ========================================================================== */
-
-body.night {
-  /* Sidebar → Deep navy */
-  --sb-bg: #0f172a;
-  --sb-bg-hover: #1e293b;
-  --sb-text: #94a3b8;
-  --sb-text-active: #f8fafc;
-  --sb-divider: rgba(255, 255, 255, 0.08);
-
-  /* App content → Dark */
-  --app-bg: #0a0f1e;
-  --app-surface: #1e293b;
-  --app-border: #334155;
-  --app-heading: #f1f5f9;
-  --app-body: #94a3b8;
-  --app-card-bg: #1e293b;
-  --app-input-bg: #0f172a;
-  --app-shadow-sidebar: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --app-shadow-main: 0 4px 24px rgba(0, 0, 0, 0.3);
-
-  /* Night-specific text adjustments */
-  --fc-text-muted: #94a3b8;
-  --fc-text-light: #475569;
-  --fc-text-on-primary: #f8fafc;
-  --fc-border-soft: #1e293b;
-  --fc-border-strong: #334155;
-
-  /* Status colors adjusted for dark backgrounds */
-  --fc-success-soft: rgba(34, 197, 94, 0.15);
-  --fc-success-text: #4ade80;
-  --fc-error-soft: rgba(248, 113, 113, 0.15);
-  --fc-error-text: #f87171;
-  --fc-accent-soft: rgba(251, 191, 36, 0.15);
-  --fc-accent-text: #fbbf24;
-}
-
-/* Night mode accent overrides — WCAG AA verified on #0f172a sidebar */
-body.night.theme-accent-p1 {
-  --sb-accent: #475569;
-  --sb-accent-hover: #64748b;
-  --sb-accent-soft: rgba(71, 85, 105, 0.2);
-}
-body.night.theme-accent-p3 {
-  --sb-accent: #818cf8;
-  --sb-accent-hover: #6366f1;
-  --sb-accent-soft: rgba(129, 140, 248, 0.12);
-}
-body.night.theme-accent-p6 {
-  --sb-accent: #60a5fa;
-  --sb-accent-hover: #3b82f6;
-  --sb-accent-soft: rgba(96, 165, 250, 0.12);
-}
-
-/* Light mode accent definitions (applied by useTheme hook via body class) */
+/* Compatibility class retained for old code paths; only p1 is valid. */
 body.theme-accent-p1 {
   --sb-accent: #0f172a;
   --sb-accent-hover: #1e293b;
   --sb-accent-soft: rgba(15, 23, 42, 0.08);
-}
-body.theme-accent-p3 {
-  --sb-accent: #5e6ad2;
-  --sb-accent-hover: #4c51bf;
-  --sb-accent-soft: rgba(94, 106, 210, 0.1);
-}
-body.theme-accent-p6 {
-  --sb-accent: #1e3a8a;
-  --sb-accent-hover: #1e40af;
-  --sb-accent-soft: rgba(30, 58, 138, 0.1);
 }
 
 /* ==========================================================================
@@ -397,5 +326,4 @@ body {
   --fc-layer-modal-overlay: 150;
   --fc-layer-modal-content: 160;
   --fc-layer-toast: 170;
-  --fc-layer-theme-picker: 105; /* below popovers, above sidebar */
 }

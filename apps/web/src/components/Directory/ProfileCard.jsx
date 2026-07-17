@@ -76,7 +76,7 @@ export default function ProfileCard({
             {is_verified && <CheckBadgeIcon className="h-4 w-4 mx-auto mt-1" style={{ color: 'var(--fc-primary)' }} title="Verified" />}
             {isAdmin && role === 'employer' && (
               <div className="mt-1">
-                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#B45309', border: '1px solid rgba(245, 158, 11, 0.2)' }} title="Employer">
+                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-text)', border: '1px solid var(--fc-border)' }} title="Employer">
                   Employer
                 </span>
               </div>

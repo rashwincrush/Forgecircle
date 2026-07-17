@@ -44,64 +44,64 @@ const FEATURES = [
     title: 'Alumni Directory',
     description: 'A searchable, privacy-first directory that keeps every batch connected. Advanced filters, public profiles, and admin controls.',
     link: '/directory',
-    color: 'bg-blue-500',
-    light: 'bg-blue-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: BriefcaseIcon,
     title: 'Jobs Board',
     description: 'Education-matched job postings, application tracking, and employer dashboards. AI-assisted recommendations available on Enterprise plans. Turn alumni into your strongest hiring network.',
     link: '/jobs',
-    color: 'bg-emerald-500',
-    light: 'bg-emerald-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: AcademicCapIcon,
     title: 'Mentorship',
     description: 'Mentor-mentee matching, request workflows, and structured progress tracking. Connect seniors with the next generation.',
     link: '/mentorship',
-    color: 'bg-violet-500',
-    light: 'bg-violet-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: CalendarIcon,
     title: 'Events',
     description: 'Create, RSVP, and manage reunions, webinars, and campus events. Capacity limits, reminders, and feedback built-in.',
     link: '/events',
-    color: 'bg-orange-500',
-    light: 'bg-orange-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: UserGroupIcon,
     title: 'Groups & Communities',
     description: 'Interest-based chapters with posts, comments, documents, and moderation. Public or private — you control the gates.',
     link: '/groups',
-    color: 'bg-rose-500',
-    light: 'bg-rose-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: ChatBubbleLeftRightIcon,
     title: 'Messaging',
     description: 'Real-time direct messaging with attachment support. Private, secure, and tied to verified profiles.',
     link: '/messages',
-    color: 'bg-sky-500',
-    light: 'bg-sky-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: HeartIcon,
     title: 'Contributions',
     description: 'Crowdfunding for scholarships, infrastructure, and causes. Campaigns, recurring contributions, and impact leaderboards.',
     link: '/alumni-giving',
-    color: 'bg-pink-500',
-    light: 'bg-pink-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
   {
     icon: ChartBarIcon,
     title: 'Analytics & Admin',
     description: 'Institutional dashboards, approval workflows, CSV import/export, and audit logs. Measure engagement and prove ROI.',
     link: '/register',
-    color: 'bg-indigo-500',
-    light: 'bg-indigo-50',
+    color: 'bg-ocean-700',
+    light: 'bg-ocean-50',
   },
 ];
 
@@ -351,7 +351,7 @@ const LandingPage = () => {
   const activeAudience = AUDIENCE_TABS.find((t) => t.id === activeTab);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="fc-landing min-h-screen bg-white">
       <SkipLink />
 
       {/* ─── Navigation ─── */}
@@ -518,10 +518,10 @@ const LandingPage = () => {
 
       <main id="main-content">
         {/* ─── Hero ─── */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-ocean-50 via-white to-white pt-16 pb-24 lg:pt-24 lg:pb-32">
+        <section className="relative overflow-hidden bg-ocean-50 pt-16 pb-24 lg:pt-24 lg:pb-32">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-[600px] h-[600px] bg-ocean-200/30 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[500px] h-[500px] bg-violet-200/30 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[500px] h-[500px] bg-ocean-200/30 rounded-full blur-3xl" />
           </div>
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -589,7 +589,7 @@ const LandingPage = () => {
                           <div className="h-3 w-24 bg-gray-300 rounded" />
                           <div className="h-2 w-36 bg-gray-200 rounded mt-2" />
                         </div>
-                        <div className="px-2 py-1 text-xs font-medium text-emerald-700 bg-emerald-100 rounded-full">
+                        <div className="px-2 py-1 text-xs font-medium text-ocean-700 bg-ocean-100 rounded-full">
                           Connected
                         </div>
                       </div>
@@ -608,8 +608,8 @@ const LandingPage = () => {
                 </div>
 
                 {/* Decorative cards behind */}
-                <div className="absolute -top-6 -right-6 w-64 h-64 bg-violet-100 rounded-2xl -z-10 rotate-6" />
-                <div className="absolute -bottom-6 -left-6 w-64 h-64 bg-emerald-100 rounded-2xl -z-10 -rotate-6" />
+                <div className="absolute -top-6 -right-6 w-64 h-64 bg-ocean-100 rounded-2xl -z-10 rotate-6" />
+                <div className="absolute -bottom-6 -left-6 w-64 h-64 bg-ocean-200/60 rounded-2xl -z-10 -rotate-6" />
               </div>
             </div>
           </div>
@@ -675,31 +675,31 @@ const LandingPage = () => {
         </section>
 
         {/* ─── Placement Portal ─── */}
-        <section id="placement" className="py-20 lg:py-28 bg-slate-900 text-white">
+        <section id="placement" className="py-20 lg:py-28 bg-ocean-50 text-gray-900 border-y border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start mb-16">
               <div>
-                <span className="inline-block px-3 py-1 text-sm font-semibold tracking-wide text-emerald-300 bg-emerald-900/30 rounded-full mb-4">
+                <span className="inline-block px-3 py-1 text-sm font-semibold tracking-wide text-ocean-700 bg-ocean-100 rounded-full mb-4">
                   Placement Portal
                 </span>
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-balance mb-6">
                   End-to-end campus placement management
                 </h2>
-                <p className="text-lg text-slate-300 leading-relaxed text-balance mb-8">
+                <p className="text-lg text-gray-600 leading-relaxed text-balance mb-8">
                   Go beyond a job board. Run placement drives, manage company relationships, track
                   applicants through every stage, and generate reports that prove placement outcomes.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Link
                     to="/jobs"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-slate-900 bg-emerald-400 rounded-xl hover:bg-emerald-300 focus-ring transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-white bg-ocean-700 rounded-xl hover:bg-ocean-800 focus-ring transition-colors"
                   >
                     Explore job portal
                     <ArrowRightIcon className="w-5 h-5" />
                   </Link>
                   <Link
                     to="/contact"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-white border border-slate-600 rounded-xl hover:bg-slate-800 focus-ring transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-gray-700 border border-gray-300 rounded-xl hover:bg-white focus-ring transition-colors"
                   >
                     Talk to placement sales
                   </Link>
@@ -707,17 +707,17 @@ const LandingPage = () => {
               </div>
 
               {/* Pipeline visual */}
-              <div className="p-6 md:p-8 rounded-2xl bg-slate-800/50 border border-slate-700">
-                <h3 className="text-lg font-semibold text-white mb-6">Student journey</h3>
+              <div className="p-6 md:p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
+                <h3 className="text-lg font-semibold text-gray-900 mb-6">Student journey</h3>
                 <div className="relative">
-                  <div className="absolute top-5 left-0 right-0 h-0.5 bg-slate-700 hidden md:block" />
+                  <div className="absolute top-5 left-0 right-0 h-0.5 bg-gray-200 hidden md:block" />
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     {PIPELINE_STAGES.map((stage, index) => (
                       <div key={stage} className="relative z-10 flex flex-col items-center text-center">
-                        <div className="w-10 h-10 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center text-sm font-bold mb-2">
+                        <div className="w-10 h-10 rounded-full bg-ocean-700 text-white flex items-center justify-center text-sm font-bold mb-2">
                           {index + 1}
                         </div>
-                        <span className="text-xs font-medium text-slate-300">{stage}</span>
+                        <span className="text-xs font-medium text-gray-600">{stage}</span>
                       </div>
                     ))}
                   </div>
@@ -729,13 +729,13 @@ const LandingPage = () => {
               {PLACEMENT_FEATURES.map((feature) => (
                 <div
                   key={feature.title}
-                  className="p-6 rounded-2xl bg-slate-800/50 border border-slate-700 hover:bg-slate-800 transition-colors"
+                  className="p-6 rounded-2xl bg-white border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center mb-4">
-                    <feature.icon className="w-5 h-5 text-emerald-400" />
+                  <div className="w-10 h-10 rounded-lg bg-ocean-100 flex items-center justify-center mb-4">
+                    <feature.icon className="w-5 h-5 text-ocean-700" />
                   </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">{feature.description}</p>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -805,7 +805,7 @@ const LandingPage = () => {
                     </Link>
                   </div>
                   <div className="relative hidden lg:block">
-                    <div className="aspect-square rounded-2xl bg-gradient-to-br from-ocean-100 to-violet-100 flex items-center justify-center">
+                    <div className="aspect-square rounded-2xl bg-ocean-100 border border-ocean-200 flex items-center justify-center">
                       <activeAudience.icon className="w-32 h-32 text-ocean-600/40" />
                     </div>
                   </div>

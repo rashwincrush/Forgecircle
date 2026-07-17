@@ -1,5 +1,9 @@
 /* ==========================================================================
    V3Sidebar — Floating V3 sidebar tokens and layout
+   PROFESSIONAL COLOR CONSTRAINTS:
+   - Only use --fc-primary, --fc-sidebar, and semantic colors
+   - No hardcoded brand colors (purple, blue, amber, etc.)
+   - Monochromatic hierarchy: background → hover → active
    ========================================================================== */
 
 .v3-sidebar {
@@ -40,8 +44,13 @@
   font-size: 16px;
   font-weight: 800;
   flex-shrink: 0;
-  transition: background 0.3s ease;
+  transition: background 0.3s ease, transform 0.2s ease;
   letter-spacing: -0.5px;
+}
+
+.v3-brand-mark:hover {
+  transform: scale(1.05);
+  background: var(--fc-primary-hover);
 }
 
 .v3-brand-text {
@@ -86,6 +95,7 @@
   border-color: var(--fc-primary);
   box-shadow: 0 0 0 3px var(--fc-primary-soft);
   background: var(--fc-surface);
+  transform: translateY(-1px);
 }
 
 .v3-search-icon {
@@ -142,16 +152,48 @@
   margin-bottom: 4px;
 }
 
+/* Single-item groups: render as direct link with group-header spacing */
+.v3-nav-section-single .v3-nav-item-direct {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
 .v3-nav-section-header {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px;
   border-radius: 10px;
-  cursor: default;
+  cursor: pointer;
   transition: background 0.15s ease;
   user-select: none;
   margin-bottom: 2px;
+}
+
+.v3-section-title-link {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.v3-section-title-button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
 }
 
 .v3-nav-section-header.active {
@@ -210,6 +252,34 @@
   transition: all 0.3s ease;
 }
 
+.v3-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.v3-section-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--fc-sidebar-text);
+  transition: transform 0.15s ease-out, color 0.15s ease-out;
+}
+
+.v3-section-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.v3-section-toggle:hover .v3-section-chevron,
+.v3-nav-section-header.active .v3-section-chevron {
+  color: var(--fc-primary-text);
+}
+
 .v3-nav-section-header.active .v3-section-count {
   background: var(--fc-primary);
   color: var(--fc-text-on-primary);
@@ -243,17 +313,20 @@
 .v3-nav-item:hover {
   background: var(--fc-sidebar-hover);
   color: var(--fc-sidebar-text-active);
+  transform: translateX(2px); /* Subtle motion feedback */
 }
 
 .v3-nav-item:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary); /* Enhanced focus ring */
+  transform: translateX(2px);
 }
 
 .v3-nav-item.active {
   background: var(--fc-primary-soft);
   color: var(--fc-primary-text);
   font-weight: 600;
+  transform: translateX(2px); /* Active state indicator */
 }
 
 .v3-nav-item.active::before {
@@ -262,8 +335,8 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 3px;
-  height: 16px;
+  width: 4px; /* Enhanced active indicator */
+  height: 20px;
   background: var(--fc-primary);
   border-radius: 0 3px 3px 0;
 }
@@ -326,11 +399,13 @@
 .v3-logout-btn:hover {
   background: var(--fc-sidebar-hover);
   color: var(--fc-sidebar-text-active);
+  transform: translateX(2px);
 }
 
 .v3-logout-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary);
+  transform: translateX(2px);
 }
 
 /* Reduced motion */
@@ -377,6 +452,10 @@
 .v3-sidebar.collapsed .v3-section-count,
 .v3-sidebar.collapsed .v3-section-label,
 .v3-sidebar.collapsed .v3-section-shield {
+  display: none;
+}
+
+.v3-sidebar.collapsed .v3-section-controls {
   display: none;
 }
 
@@ -511,6 +590,10 @@
   .v3-sidebar.collapsed .v3-section-count,
   .v3-sidebar.collapsed .v3-section-shield {
     display: revert;
+  }
+
+  .v3-sidebar.collapsed .v3-section-controls {
+    display: none;
   }
 
   .v3-sidebar.collapsed .v3-nav-items {

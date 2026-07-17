@@ -364,7 +364,7 @@ const ContentApproval = () => {
           {isSuperAdmin && (
             <div className="mt-2 flex flex-wrap gap-2">
               <Link to="/admin/groups" className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200"><UserGroupIcon className="h-3.5 w-3.5 mr-1" />Groups Admin</Link>
-              <Link to="/jobs/admin" className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"><BriefcaseIcon className="h-3.5 w-3.5 mr-1" />Jobs Admin</Link>
+              <Link to="/jobs/manage" className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"><BriefcaseIcon className="h-3.5 w-3.5 mr-1" />Jobs Admin</Link>
             </div>
           )}
         </div>

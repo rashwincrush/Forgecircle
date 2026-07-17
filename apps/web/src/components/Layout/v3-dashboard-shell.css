@@ -9,8 +9,8 @@
   left: 8px;
   z-index: var(--fc-layer-skip-link, 100);
   padding: 8px 16px;
-  background: var(--fc-primary, #0d9488);
-  color: #fff;
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
@@ -21,7 +21,7 @@
 
 .v3-skip-link:focus {
   transform: translateY(0);
-  outline: 2px solid var(--fc-primary, #0d9488);
+  outline: 2px solid var(--fc-primary);
   outline-offset: 2px;
 }
 

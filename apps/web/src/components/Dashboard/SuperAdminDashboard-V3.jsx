@@ -14,6 +14,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 export default function SuperAdminDashboardV3() {
   const { user, profile } = useAuth();
@@ -64,36 +65,36 @@ export default function SuperAdminDashboardV3() {
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal"><UsersIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Total Users</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.total_users ?? counts.total_alumni ?? 0).toLocaleString()}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Platform</div>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal"><UsersIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Total Users</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.total_users ?? counts.total_alumni ?? 0).toLocaleString()}</div>
+            <div className="v3-stat-change up"><ArrowUpIcon /> Platform</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple"><ShieldCheckIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Security Alerts</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.security_alerts ?? 0)}</div>
-            <div className="fc-stat-change down"><ArrowDownIcon /> Monitor</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple"><ShieldCheckIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Security Alerts</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.security_alerts ?? 0)}</div>
+            <div className="v3-stat-change down"><ArrowDownIcon /> Monitor</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber"><KeyIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Access Control</div>
-            <div className="fc-stat-value">{loading ? '—' : 'Live'}</div>
-            <div className="fc-stat-change neutral"><MinusIcon /> Active</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber"><KeyIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Access Control</div>
+            <div className="v3-stat-value">{loading ? '—' : 'Live'}</div>
+            <div className="v3-stat-change neutral"><MinusIcon /> Active</div>
           </div>
         </div>
       </section>
 
       <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Platform Health</h2></div>
+        <section className="v3-card">
+          <div className="v3-card-header"><h2>Platform Health</h2></div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
           ) : (counts.security_alerts ?? 0) > 0 ? (

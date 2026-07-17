@@ -31,6 +31,9 @@ const DEV_BYPASS_FLAGS = {
   admin_console_enabled: true,
   content_reports_enabled: true,
   support_assistant_enabled: true,
+  career_fit_enabled: true,
+  mentor_match_ai_enabled: true,
+  generate_alert_suggestions_enabled: true,
 };
 
 export function useEventPaymentInfo(eventId) {
@@ -232,12 +235,12 @@ export const paymentStatusLabels = {
  * Status badge color mapping.
  */
 export const paymentStatusColors = {
-  not_required: 'bg-gray-100 text-gray-800',
-  pending_payment: 'bg-yellow-100 text-yellow-800',
-  payment_submitted: 'bg-blue-100 text-blue-800',
-  admin_verified: 'bg-green-100 text-green-800',
-  confirmed: 'bg-green-200 text-green-900',
-  failed: 'bg-red-100 text-red-800',
-  cancelled: 'bg-gray-100 text-gray-600',
-  refunded: 'bg-orange-100 text-orange-800',
+  not_required: 'bg-[var(--fc-surface-soft)] text-[var(--fc-text-body)]',
+  pending_payment: 'bg-[var(--fc-accent-soft)] text-[var(--fc-accent-text)]',
+  payment_submitted: 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]',
+  admin_verified: 'bg-[var(--fc-success-soft)] text-[var(--fc-success-text)]',
+  confirmed: 'bg-[var(--fc-success-soft)] text-[var(--fc-success-text)]',
+  failed: 'bg-[var(--fc-error-soft)] text-[var(--fc-error-text)]',
+  cancelled: 'bg-[var(--fc-surface-soft)] text-[var(--fc-text-muted)]',
+  refunded: 'bg-[var(--fc-accent-soft)] text-[var(--fc-accent-text)]',
 };

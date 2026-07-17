@@ -21,7 +21,7 @@ const isDevRuntime = process.env.NODE_ENV === 'development';
 const ROLES = [
   { id: 'alumni', label: 'Alumni', color: '#3b82f6' },
   { id: 'student', label: 'Student', color: '#8b5cf6' },
-  { id: 'employer', label: 'Employer', color: '#f59e0b' },
+  { id: 'employer', label: 'Employer', color: 'var(--fc-primary)' },
   { id: 'placement_officer', label: 'Placement', color: '#10b981' },
   { id: 'admin', label: 'Admin', color: '#ef4444' },
   { id: 'super_admin', label: 'Super Admin', color: '#ec4899' },

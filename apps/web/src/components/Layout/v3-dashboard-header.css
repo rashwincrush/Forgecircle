@@ -1,0 +1,158 @@
+/* ==========================================================================
+   V3DashboardHeader — Unified header system for all dashboards
+   PROFESSIONAL TYPOGRAPHY SYSTEM:
+   - Consistent heading hierarchy
+   - Unified spacing and layout
+   - Theme-aware colors
+   ========================================================================== */
+
+.v3-dashboard-header {
+  padding: 24px 32px 20px;
+  background: var(--fc-surface);
+  border-bottom: 1px solid var(--fc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+/* ─── Header Left: Title and Breadcrumb ─── */
+.v3-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v3-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.v3-page-subtitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fc-text-body);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ─── Header Center: Search Bar (optional) ─── */
+.v3-header-center {
+  flex: 1;
+  max-width: 400px;
+  min-width: 0;
+}
+
+.v3-header-search {
+  position: relative;
+  width: 100%;
+}
+
+.v3-header-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--fc-text-muted);
+  pointer-events: none;
+}
+
+.v3-header-search input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-input);
+  font-size: 14px;
+  color: var(--fc-text-body);
+  background: var(--fc-surface-soft);
+  font-family: var(--fc-font-family);
+  transition: all 0.2s ease;
+}
+
+.v3-header-search input:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+  background: var(--fc-surface);
+}
+
+.v3-header-search input::placeholder {
+  color: var(--fc-text-muted);
+}
+
+/* ─── Header Right: Actions and User ─── */
+.v3-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.v3-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── Responsive Design ─── */
+@media (max-width: 768px) {
+  .v3-dashboard-header {
+    padding: 16px 20px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .v3-header-left {
+    align-items: flex-start;
+  }
+
+  .v3-header-center {
+    max-width: none;
+  }
+
+  .v3-header-right {
+    justify-content: space-between;
+  }
+
+  .v3-page-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .v3-dashboard-header {
+    padding: 12px 16px 12px;
+  }
+
+  .v3-page-title {
+    font-size: 18px;
+  }
+
+  .v3-page-subtitle {
+    font-size: 13px;
+  }
+}
+
+/* ─── Dark Mode Adjustments ─── */
+body.night .v3-dashboard-header {
+  background: var(--fc-surface);
+  border-bottom-color: var(--fc-border);
+}
+
+body.night .v3-header-search input {
+  background: var(--fc-surface-soft);
+  border-color: var(--fc-border);
+}
+
+body.night .v3-header-search input:focus {
+  background: var(--fc-surface);
+}

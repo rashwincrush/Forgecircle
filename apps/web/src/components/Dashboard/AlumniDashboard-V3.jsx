@@ -16,6 +16,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 /**
  * Alumni Dashboard — V3 Floating Template
@@ -130,47 +131,47 @@ export default function AlumniDashboardV3() {
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal">
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal">
             <UsersIcon />
           </div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Total Alumni</div>
-            <div className="fc-stat-value">
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Total Alumni</div>
+            <div className="v3-stat-value">
               {isLoading ? '—' : totalAlumni.toLocaleString()}
             </div>
-            <div className="fc-stat-change up">
+            <div className="v3-stat-change up">
               <ArrowUpIcon /> Growing network
             </div>
           </div>
         </div>
 
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple">
             <AcademicCapIcon />
           </div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Active Mentors</div>
-            <div className="fc-stat-value">
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Active Mentors</div>
+            <div className="v3-stat-value">
               {isLoading ? '—' : activeMentors}
             </div>
-            <div className="fc-stat-change up">
+            <div className="v3-stat-change up">
               <ArrowUpIcon /> Mentorship live
             </div>
           </div>
         </div>
 
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber">
             <BriefcaseIcon />
           </div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Open Jobs</div>
-            <div className="fc-stat-value">
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Open Jobs</div>
+            <div className="v3-stat-value">
               {isLoading ? '—' : openJobs}
             </div>
-            <div className="fc-stat-change neutral">
+            <div className="v3-stat-change neutral">
               <MinusIcon /> Active postings
             </div>
           </div>
@@ -178,8 +179,8 @@ export default function AlumniDashboardV3() {
       </section>
 
       <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header">
+        <section className="v3-card">
+          <div className="v3-card-header">
             <h2>Mentorship Requests</h2>
             <Link to="/mentorship" className="fc-card-link">View all →</Link>
           </div>
@@ -227,8 +228,8 @@ export default function AlumniDashboardV3() {
           )}
         </section>
 
-        <section className="fc-content-card">
-          <div className="fc-card-header">
+        <section className="v3-card">
+          <div className="v3-card-header">
             <h2>Recommended Jobs</h2>
             <Link to="/jobs" className="fc-card-link">Browse all →</Link>
           </div>
@@ -263,8 +264,8 @@ export default function AlumniDashboardV3() {
           )}
         </section>
 
-        <section className="fc-content-card fc-full-width">
-          <div className="fc-card-header">
+        <section className="v3-card" style={{ gridColumn: '1 / -1' }}>
+          <div className="v3-card-header">
             <h2>Upcoming Events</h2>
             <Link to="/events" className="fc-card-link">See calendar →</Link>
           </div>

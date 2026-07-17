@@ -63,58 +63,58 @@ const Reports = () => {
       <h2 className="text-lg font-semibold mb-4">Reports & Data Management</h2>
 
       {isSuperAdmin && (
-        <div className="mb-6 bg-white shadow rounded-lg p-4 border border-indigo-100">
-          <h3 className="text-md font-medium mb-4 flex items-center text-indigo-700">
+        <div className="mb-6 bg-[var(--fc-surface)] shadow rounded-lg p-4 border border-[var(--fc-border-soft)]">
+          <h3 className="text-md font-medium mb-4 flex items-center text-[var(--fc-primary-text)]">
             <ChatBubbleLeftRightIcon className="h-5 w-5 mr-2" />
             User Feedback Reports
           </h3>
-          <p className="mb-4 text-sm text-gray-600">
+          <p className="mb-4 text-sm text-[var(--fc-text-body)]">
             View and manage feedback submitted by users across the platform. Monitor issues, feature requests, and improvement suggestions.
           </p>
           <Link
             to="/admin/feedback"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-[var(--fc-text-on-primary)] bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)]"
           >
             View Feedback Reports
           </Link>
         </div>
       )}
 
-      <div className="mb-6 bg-white shadow rounded-lg p-4 border border-blue-100">
-        <h3 className="text-md font-medium mb-4 flex items-center text-blue-700">
+      <div className="mb-6 bg-[var(--fc-surface)] shadow rounded-lg p-4 border border-[var(--fc-border-soft)]">
+        <h3 className="text-md font-medium mb-4 flex items-center text-[var(--fc-primary-text)]">
           <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
           Export Admin Metrics
         </h3>
-        <p className="mb-4 text-sm text-gray-600">
+        <p className="mb-4 text-sm text-[var(--fc-text-body)]">
           Download a JSON snapshot of current platform metrics for offline analysis or support tickets.
         </p>
         <button
           onClick={handleExportMetrics}
           disabled={exporting}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-[var(--fc-text-on-primary)] bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)] disabled:opacity-50"
         >
           {exporting ? 'Exporting…' : 'Export Metrics'}
         </button>
       </div>
 
-      <div className="mb-6 bg-white shadow rounded-lg p-4 border border-purple-100">
-        <h3 className="text-md font-medium mb-4 flex items-center text-purple-700">
+      <div className="mb-6 bg-[var(--fc-surface)] shadow rounded-lg p-4 border border-[var(--fc-border-soft)]">
+        <h3 className="text-md font-medium mb-4 flex items-center text-[var(--fc-primary-text)]">
           <CircleStackIcon className="h-5 w-5 mr-2" />
           Data Validation Tools
         </h3>
-        <p className="mb-4 text-sm text-gray-600">
+        <p className="mb-4 text-sm text-[var(--fc-text-body)]">
           Run data validation checks to identify integrity issues, duplicates, and inconsistencies across the platform.
         </p>
         <Link
           to="/admin/data-tools"
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-[var(--fc-text-on-primary)] bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)]"
         >
           Open Data Tools
         </Link>
       </div>
 
-      <div className="bg-white shadow rounded-lg p-4 border border-green-100">
-        <h3 className="text-md font-medium mb-4 flex items-center text-green-700">
+      <div className="bg-[var(--fc-surface)] shadow rounded-lg p-4 border border-[var(--fc-border-soft)]">
+        <h3 className="text-md font-medium mb-4 flex items-center text-[var(--fc-success-text)]">
           <ClipboardDocumentListIcon className="h-5 w-5 mr-2" />
           CSV Import/Export
         </h3>
@@ -222,27 +222,27 @@ const SystemAdministration = () => {
       <div className="mb-6">
         <HealthDashboard />
       </div>
-      <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+      <div className="bg-[var(--fc-surface)] rounded-xl shadow-md p-6 mb-6">
         <div className="flex items-center mb-4">
-          <ShieldCheckIcon className="h-6 w-6 text-purple-700 mr-2" />
-          <h2 className="text-xl font-semibold text-gray-800">System Administration</h2>
+          <ShieldCheckIcon className="h-6 w-6 text-[var(--fc-primary-text)] mr-2" />
+          <h2 className="text-xl font-semibold text-[var(--fc-text-body)]">System Administration</h2>
         </div>
-        <p className="text-gray-600 mb-6">Manage system administrators and critical platform settings.</p>
+        <p className="text-[var(--fc-text-body)] mb-6">Manage system administrators and critical platform settings.</p>
 
         <div className="mb-8">
-          <h3 className="text-lg font-medium text-gray-700 mb-4">Assign Super Admin Role</h3>
+          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Assign Super Admin Role</h3>
           <div className="flex gap-2 mb-4">
             <input
               type="email"
               placeholder="Enter user's email to find"
               value={targetEmail}
               onChange={(e) => setTargetEmail(e.target.value)}
-              className="flex-1 rounded border border-gray-300 p-2"
+              className="flex-1 rounded border border-[var(--fc-border-strong)] p-2"
             />
             <button
               onClick={handleEmailSearch}
               disabled={loading}
-              className="bg-purple-600 text-white rounded px-4 py-2 hover:bg-purple-700 transition"
+              className="bg-[var(--fc-primary)] text-[var(--fc-text-on-primary)] rounded px-4 py-2 hover:bg-[var(--fc-primary-hover)] transition"
             >
               {loading ? 'Searching...' : 'Find User & Assign'}
             </button>
@@ -250,22 +250,22 @@ const SystemAdministration = () => {
         </div>
 
         {showConfirmation && selectedUserForRoleChange && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-            <h4 className="font-medium text-yellow-800 mb-2">Confirm Role Change</h4>
-            <p className="text-yellow-700 mb-3">
+          <div className="bg-[var(--fc-accent-soft)] border border-[var(--fc-border)] rounded-lg p-4 mb-6">
+            <h4 className="font-medium text-[var(--fc-accent-text)] mb-2">Confirm Role Change</h4>
+            <p className="text-[var(--fc-accent-text)] mb-3">
               Are you sure you want to make <span className="font-semibold">{selectedUserForRoleChange.email}</span> a Super Admin?
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => handleSuperAdminAssignment(selectedUserForRoleChange.id, true)}
-                className="bg-yellow-600 text-white rounded px-3 py-1 text-sm hover:bg-yellow-700"
+                className="bg-[var(--fc-accent-text)] text-[var(--fc-text-on-primary)] rounded px-3 py-1 text-sm hover:bg-[var(--fc-accent-text)]"
                 disabled={loading}
               >
                 {loading ? 'Processing...' : 'Confirm'}
               </button>
               <button
                 onClick={() => setShowConfirmation(false)}
-                className="bg-gray-200 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-300"
+                className="bg-[var(--fc-border-strong)] text-[var(--fc-text-body)] rounded px-3 py-1 text-sm hover:bg-[var(--fc-border-strong)]"
                 disabled={loading}
               >
                 Cancel
@@ -275,21 +275,21 @@ const SystemAdministration = () => {
         )}
 
         <div>
-          <h3 className="text-lg font-medium text-gray-700 mb-4">Current Admins & Super Admins</h3>
-          {loading && <p className="text-gray-500 italic">Loading administrators...</p>}
+          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Current Admins & Super Admins</h3>
+          {loading && <p className="text-[var(--fc-text-muted)] italic">Loading administrators...</p>}
           {!loading && adminUsers.length === 0 && (
-            <p className="text-gray-500">No administrators found.</p>
+            <p className="text-[var(--fc-text-muted)]">No administrators found.</p>
           )}
           {!loading && adminUsers.map(admin => (
-            <div key={admin.id} className="border-b border-gray-100 py-3 flex justify-between items-center">
+            <div key={admin.id} className="border-b border-[var(--fc-border-soft)] py-3 flex justify-between items-center">
               <div>
                 <div className="font-medium">
                   {admin.first_name} {admin.last_name}
                 </div>
-                <div className="text-gray-500 text-sm">{admin.email}</div>
+                <div className="text-[var(--fc-text-muted)] text-sm">{admin.email}</div>
               </div>
               <div className="flex items-center">
-                <span className={`px-2 py-1 text-xs rounded mr-4 ${admin.role === 'super_admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
+                <span className={`px-2 py-1 text-xs rounded mr-4 ${admin.role === 'super_admin' ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]' : 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]'}`}>
                   {admin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
                 </span>
                 {admin.role === 'super_admin' ? (
@@ -298,7 +298,7 @@ const SystemAdministration = () => {
                       setSelectedUserForRoleChange(admin);
                       setShowConfirmation(true);
                     }}
-                    className="text-red-600 hover:text-red-800 text-sm"
+                    className="text-[var(--fc-error)] hover:text-[var(--fc-error-text)] text-sm"
                     disabled={admin.id === user?.id}
                     title={admin.id === user?.id ? "You cannot revoke your own Super Admin role" : ""}
                   >
@@ -310,7 +310,7 @@ const SystemAdministration = () => {
                       setSelectedUserForRoleChange(admin);
                       setShowConfirmation(true);
                     }}
-                    className="text-purple-600 hover:text-purple-800 text-sm"
+                    className="text-[var(--fc-primary)] hover:text-[var(--fc-primary-text)] text-sm"
                   >
                     Make Super Admin
                   </button>
@@ -360,15 +360,15 @@ const AdminSettings = () => {
       name: 'Email',
       icon: EnvelopeIcon,
       component: (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+        <div className="bg-[var(--fc-surface)] rounded-xl border border-[var(--fc-border)] p-8 text-center">
           <EnvelopeIcon className="w-10 h-10 text-ocean-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Email Templates</h2>
-          <p className="text-sm text-gray-500 mb-4">
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-1">Email Templates</h2>
+          <p className="text-sm text-[var(--fc-text-muted)] mb-4">
             Manage transactional, marketing, notification, and system email templates.
           </p>
           <Link
             to="/admin/email-templates"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-[var(--fc-text-on-primary)] text-sm font-medium hover:bg-ocean-700 transition-colors"
           >
             Open Email Templates
           </Link>
@@ -381,15 +381,15 @@ const AdminSettings = () => {
       name: 'Mentors',
       icon: ShieldCheckIcon,
       component: (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+        <div className="bg-[var(--fc-surface)] rounded-xl border border-[var(--fc-border)] p-8 text-center">
           <ShieldCheckIcon className="w-10 h-10 text-ocean-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Mentor Approvals</h2>
-          <p className="text-sm text-gray-500 mb-4">
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-1">Mentor Approvals</h2>
+          <p className="text-sm text-[var(--fc-text-muted)] mb-4">
             Review and approve mentor applications from alumni and admin staff.
           </p>
           <Link
             to="/admin/mentor-approvals"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-white text-sm font-medium hover:bg-ocean-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-[var(--fc-text-on-primary)] text-sm font-medium hover:bg-ocean-700 transition-colors"
           >
             Open Mentor Approvals
           </Link>
@@ -459,13 +459,13 @@ const AdminSettings = () => {
     <div className="space-y-6">
       <Tab.Group selectedIndex={selectedIndex} onChange={setSelectedIndex}>
         {/* Header card: title, subtitle, and tab bar */}
-        <div className="rounded-xl border border-slate-100 bg-white shadow-sm p-4 sm:p-5">
+        <div className="rounded-xl border border-[var(--fc-border-soft)] bg-[var(--fc-surface)] shadow-sm p-4 sm:p-5">
           <div>
-            <h1 className="flex items-center text-base sm:text-lg font-semibold text-slate-900">
+            <h1 className="flex items-center text-base sm:text-lg font-semibold text-[var(--fc-text-heading)]">
               <Cog6ToothIcon className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-ocean-600" />
               <span>Admin Settings</span>
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-1 text-xs sm:text-sm text-[var(--fc-text-muted)]">
               Manage users, content, security and system configuration.
             </p>
           </div>
@@ -501,8 +501,8 @@ const AdminSettings = () => {
                       className={({ selected }) =>
                         `flex-shrink-0 inline-flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
                           selected
-                            ? 'bg-white text-ocean-700 shadow-sm border border-ocean-100'
-                            : 'bg-transparent text-slate-600 hover:bg-white/60 hover:text-ocean-800'
+                            ? 'bg-[var(--fc-surface)] text-ocean-700 shadow-sm border border-ocean-100'
+                            : 'bg-transparent text-[var(--fc-text-body)] hover:bg-[var(--fc-surface-soft)] hover:text-ocean-800'
                         }`
                       }
                     >
@@ -510,7 +510,7 @@ const AdminSettings = () => {
                         <>
                           <Icon
                             className={`h-4 w-4 sm:h-5 sm:w-5 ${
-                              selected ? 'text-ocean-600' : 'text-slate-400'
+                              selected ? 'text-ocean-600' : 'text-[var(--fc-text-muted)]'
                             }`}
                           />
                           <span className="whitespace-nowrap">{tab.name}</span>
@@ -527,10 +527,10 @@ const AdminSettings = () => {
         {/* Main Content with Tab Panels */}
         <div className="glass-card rounded-lg p-2 sm:p-6">
           {/* Context breadcrumb — disambiguates Settings > X from standalone routes */}
-          <div className="flex items-center gap-1.5 px-2 pt-1 pb-2 text-xs text-slate-400">
+          <div className="flex items-center gap-1.5 px-2 pt-1 pb-2 text-xs text-[var(--fc-text-muted)]">
             <Link to="/admin/settings" className="hover:text-ocean-600">Settings</Link>
             <span>/</span>
-            <span className="font-medium text-slate-600">
+            <span className="font-medium text-[var(--fc-text-body)]">
               {availableTabs[selectedIndex]?.name || ''}
             </span>
           </div>
@@ -543,10 +543,10 @@ const AdminSettings = () => {
                 (!tab.allowedRoles || !tab.allowedRoles.includes(userRole));
 
               const fallbackCard = (
-                <div className="bg-yellow-50 p-8 rounded-lg text-center">
-                  <ShieldCheckIcon className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-                  <h3 className="text-lg font-bold text-yellow-800">Permission Required</h3>
-                  <p className="text-yellow-700">
+                <div className="bg-[var(--fc-accent-soft)] p-8 rounded-lg text-center">
+                  <ShieldCheckIcon className="w-12 h-12 text-[var(--fc-accent-text)] mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-[var(--fc-accent-text)]">Permission Required</h3>
+                  <p className="text-[var(--fc-accent-text)]">
                     You need additional permissions to access this section.
                   </p>
                 </div>
@@ -568,7 +568,7 @@ const AdminSettings = () => {
               return (
                 <Tab.Panel
                   key={idx}
-                  className="rounded-lg bg-white p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500"
+                  className="rounded-lg bg-[var(--fc-surface)] p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500"
                   role="tabpanel"
                 >
                   {panelContent}

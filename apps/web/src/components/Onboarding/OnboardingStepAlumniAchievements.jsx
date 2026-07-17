@@ -49,23 +49,23 @@ export default function OnboardingStepAlumniAchievements({ onNext, onBack, formD
       {achievements.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
           {achievements.map((ach, idx) => (
-            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 16px', background: '#F1F5F9', borderRadius: '12px' }}>
+            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 16px', background: 'var(--fc-surface-soft)', borderRadius: '12px' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, background: '#CCFBF1', color: '#0F766E', padding: '2px 8px', borderRadius: '4px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)', padding: '2px 8px', borderRadius: '4px' }}>
                     {ach.category}
                   </span>
-                  <span style={{ fontWeight: 600, fontSize: '14px', color: '#0F172A' }}>{ach.title}</span>
+                  <span style={{ fontWeight: 600, fontSize: '14px', color: 'var(--fc-text-heading)' }}>{ach.title}</span>
                 </div>
-                {ach.organization && <span style={{ fontSize: '13px', color: '#64748B' }}>{ach.organization}</span>}
-                {ach.year && <span style={{ fontSize: '13px', color: '#94A3B8' }}> — {ach.year}</span>}
+                {ach.organization && <span style={{ fontSize: '13px', color: 'var(--fc-text-body)' }}>{ach.organization}</span>}
+                {ach.year && <span style={{ fontSize: '13px', color: 'var(--fc-text-muted)' }}> — {ach.year}</span>}
                 {ach.url && (
-                  <a href={ach.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', fontSize: '12px', color: '#0D9488', marginTop: '4px' }}>
+                  <a href={ach.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', fontSize: '12px', color: 'var(--fc-primary)', marginTop: '4px' }}>
                     {ach.url}
                   </a>
                 )}
               </div>
-              <button type="button" onClick={() => removeAchievement(idx)} style={{ color: '#EF4444', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer', marginLeft: '12px' }}>
+              <button type="button" onClick={() => removeAchievement(idx)} style={{ color: 'var(--fc-error)', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer', marginLeft: '12px' }}>
                 Remove
               </button>
             </div>
@@ -73,7 +73,7 @@ export default function OnboardingStepAlumniAchievements({ onNext, onBack, formD
         </div>
       )}
 
-      <div style={{ border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px', marginBottom: '16px' }}>
+      <div style={{ border: '1px solid var(--fc-border)', borderRadius: '14px', padding: '20px', marginBottom: '16px' }}>
         <label className="auth-v2-label" htmlFor="category">Add an Achievement</label>
 
         <div className="auth-v2-field">

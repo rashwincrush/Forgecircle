@@ -6,6 +6,7 @@ import {
   ShieldCheckIcon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
+  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSidebarNavigation } from '../../hooks/useSidebarNavigation';
@@ -34,6 +35,9 @@ export default function V3Sidebar() {
   const { signOut } = useAuth();
   const { visibleGroups, activeGroupId, isActive, role } = useSidebarNavigation();
   const [search, setSearch] = useState('');
+  // Groups start open so existing role workflows remain visible, but each
+  // multi-item group can be collapsed independently for a shorter sidebar.
+  const [collapsedGroups, setCollapsedGroups] = useState(() => new Set());
   const { open: isMobileOpen, setOpen: setMobileOpen } = useMobileNav();
   const location = useLocation();
   const asideRef = useRef(null);
@@ -151,7 +155,7 @@ export default function V3Sidebar() {
   }, []);
 
   const subtitle = useMemo(() => {
-    if (role === 'super_admin') return 'Institution Admin';
+    if (role === 'super_admin') return 'Super Admin';
     if (role === 'admin') return 'Administration';
     if (role === 'placement_officer') return 'Placement Officer';
     if (role === 'employer') return 'Employer';
@@ -202,10 +206,10 @@ export default function V3Sidebar() {
 
       <aside
         ref={asideRef}
+        id="mobile-nav"
         onKeyDown={handleSidebarKeyDown}
         className={`v3-sidebar ${collapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}
-        aria-label="Sidebar"
-        aria-expanded={!collapsed}
+        aria-label={`${subtitle} navigation`}
       >
         {/* 1. Branding */}
         <div className="v3-sidebar-header">
@@ -238,24 +242,112 @@ export default function V3Sidebar() {
             const isGroupActive = group.id === activeGroupId;
             const count = group.items.length;
 
+            // Single-item groups: render as a direct link (no group header + nested item).
+            // This prevents visual duplication where the group label and item label
+            // both render with the same icon (e.g. "Home" + "Dashboard", "Directory" + "Alumni Directory").
+            if (count === 1) {
+              const item = group.items[0];
+              const Icon = item.icon;
+              const active = isActive(item.path);
+              return (
+                <div key={group.id} className="v3-nav-section v3-nav-section-single">
+                  {!collapsed && (
+                    <Link
+                      to={item.path}
+                      data-testid={item.testId}
+                      aria-current={active ? 'page' : undefined}
+                      className={`v3-nav-item v3-nav-item-direct ${active ? 'active' : ''} ${item.danger ? 'danger' : ''}`}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <Icon className="v3-nav-item-icon" />
+                      <span>{item.label}</span>
+                      {item.superAdminOnly && (
+                        <ShieldCheckIcon className="v3-item-shield" aria-label="Super Admin only" />
+                      )}
+                    </Link>
+                  )}
+                  {collapsed && (
+                    <Link
+                      to={item.path}
+                      data-testid={item.testId}
+                      aria-current={active ? 'page' : undefined}
+                      title={item.label}
+                      className={`v3-nav-item-icon-only ${active ? 'active' : ''} ${item.danger ? 'danger' : ''}`}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <Icon className="v3-nav-item-icon" />
+                    </Link>
+                  )}
+                </div>
+              );
+            }
+
+            // Multi-item groups: render group header + nested items (expandable)
+            const groupCollapsed = collapsedGroups.has(group.id);
+            const toggleGroup = () => {
+              if (collapsed) {
+                setCollapsed(false);
+                return;
+              }
+              setCollapsedGroups((current) => {
+                const next = new Set(current);
+                if (next.has(group.id)) next.delete(group.id);
+                else next.add(group.id);
+                return next;
+              });
+            };
+            const groupTitle = (
+              <div className="v3-section-title-row">
+                <GroupIcon className="v3-section-icon" />
+                {!collapsed && <span className="v3-section-label">{group.label}</span>}
+                {group.superAdminOnly && !collapsed && (
+                  <ShieldCheckIcon className="v3-section-shield" aria-label="Super Admin only" />
+                )}
+              </div>
+            );
+            const groupControls = !collapsed && (
+              <button
+                type="button"
+                className="v3-section-toggle"
+                aria-label={`${groupCollapsed ? 'Expand' : 'Collapse'} ${group.label}`}
+                aria-expanded={!groupCollapsed}
+                aria-controls={`sidebar-group-${group.id}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleGroup();
+                }}
+              >
+                <span className="v3-section-count">{count}</span>
+                <ChevronDownIcon className={`v3-section-chevron ${groupCollapsed ? 'collapsed' : ''}`} aria-hidden="true" />
+              </button>
+            );
             return (
               <div key={group.id} className="v3-nav-section">
-                <div
-                  className={`v3-nav-section-header ${isGroupActive ? 'active' : ''}`}
-                  title={collapsed ? group.label : undefined}
-                >
-                  <div className="v3-section-title-row">
-                    <GroupIcon className="v3-section-icon" />
-                    {!collapsed && <span className="v3-section-label">{group.label}</span>}
-                    {group.superAdminOnly && !collapsed && (
-                      <ShieldCheckIcon className="v3-section-shield" aria-label="Super Admin only" />
-                    )}
-                  </div>
-                  {!collapsed && <span className="v3-section-count">{count}</span>}
+                <div className={`v3-nav-section-header ${isGroupActive ? 'active' : ''}`}>
+                {group.path ? (
+                  <Link
+                    to={group.path}
+                    className="v3-section-title-link"
+                    title={collapsed ? group.label : undefined}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {groupTitle}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="v3-section-title-button"
+                    title={collapsed ? group.label : undefined}
+                    onClick={toggleGroup}
+                  >
+                    {groupTitle}
+                  </button>
+                )}
+                {groupControls}
                 </div>
 
-                {!collapsed && (
-                  <div className="v3-nav-items">
+                {!collapsed && !groupCollapsed && (
+                  <div id={`sidebar-group-${group.id}`} className="v3-nav-items">
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.path);

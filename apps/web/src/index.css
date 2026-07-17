@@ -7,78 +7,14 @@
 
 /* ============================================
    SHADCN DESIGN TOKENS
-   Mapped to ForgeCircle Teal & Amber palette.
+   Mapped to ForgeCircle locked monochrome palette.
    These variables are required by shadcn/ui
-   components (Select, Dialog, etc.) and enable
-   dark mode + dynamic theming.
+   components (Select, Dialog, etc.).
    ============================================ */
 :root {
-  /* shadcn semantic tokens wired to --fc-* brand tokens (LOCKED v2).
+  /* shadcn semantic tokens wired to --fc-* brand tokens.
      brand-tokens.css is the single source of truth. These aliases
      enable shadcn/ui components to use the brand palette. */
-  --background: var(--fc-bg);           /* #F3F6FB */
-  --foreground: var(--fc-text-heading); /* #102A43 */
-
-  --card: var(--fc-surface);            /* #ffffff */
-  --card-foreground: var(--fc-text-heading);
-
-  --popover: var(--fc-surface);         /* #ffffff */
-  --popover-foreground: var(--fc-text-heading);
-
-  /* Brand / primary = teal */
-  --primary: var(--fc-primary);         /* #0D9488 */
-  --primary-foreground: #ffffff;
-
-  /* Secondary = teal-soft */
-  --secondary: var(--fc-primary-soft);  /* #CCFBF1 */
-  --secondary-foreground: var(--fc-primary-text); /* #115E59 */
-
-  /* Muted = brand bg-soft / text-muted */
-  --muted: #F3F6FB;
-  --muted-foreground: #64748B;
-
-  /* Accent = amber */
-  --accent: var(--fc-accent-soft);      /* #FEF3C7 */
-  --accent-foreground: var(--fc-accent-text); /* #92400E */
-
-  /* Destructive = red-600 */
-  --destructive: var(--fc-error);       /* #DC2626 */
-  --destructive-foreground: #ffffff;
-
-  /* Border + input + ring */
-  --border: var(--fc-border);           /* #E2E8F0 */
-  --input: var(--fc-border);
-  --ring: var(--fc-primary);            /* #0D9488 (focus ring) */
-
-  /* Status */
-  --success: var(--fc-success);         /* #16A34A */
-  --success-foreground: #ffffff;
-  --warning: var(--fc-accent);          /* #F59E0B */
-  --warning-foreground: #ffffff;
-  --info: var(--fc-primary);            /* #0D9488 */
-  --info-foreground: #ffffff;
-
-  /* Radii (Penpot-matched, wired to fc-* tokens) */
-  --radius: var(--fc-radius-button);    /* 10px */
-  --radius-sm: var(--fc-radius-small);  /* 8px */
-  --radius-md: var(--fc-radius-button); /* 10px */
-  --radius-lg: var(--fc-radius-card);   /* 16px */
-  --radius-xl: var(--fc-radius-card-lg); /* 22px */
-
-  /* Chart colors (for recharts) */
-  --chart-1: var(--fc-primary);         /* teal primary */
-  --chart-2: var(--fc-accent);          /* amber accent */
-  --chart-3: var(--fc-success);         /* green success */
-  --chart-4: var(--fc-error);           /* red error */
-  --chart-5: var(--fc-blue);            /* blue info */
-}
-
-/* Dark mode tokens — V3: mapped to night mode --fc-* variables.
-   The .dark class is a shadcn convention. Our useTheme hook uses body.night
-   which overrides --fc-* at the root. This .dark block ensures any shadcn
-   component that checks .dark also gets the right values. */
-.dark,
-body.night {
   --background: var(--fc-bg);
   --foreground: var(--fc-text-heading);
 
@@ -88,6 +24,7 @@ body.night {
   --popover: var(--fc-surface);
   --popover-foreground: var(--fc-text-heading);
 
+  /* Brand / primary = locked ink */
   --primary: var(--fc-primary);
   --primary-foreground: #ffffff;
 
@@ -107,18 +44,27 @@ body.night {
   --input: var(--fc-border);
   --ring: var(--fc-primary);
 
+  /* Status */
   --success: var(--fc-success);
-  --success-foreground: var(--fc-success-text);
+  --success-foreground: #ffffff;
   --warning: var(--fc-accent);
-  --warning-foreground: var(--fc-accent-text);
+  --warning-foreground: #ffffff;
   --info: var(--fc-primary);
-  --info-foreground: var(--fc-primary-text);
+  --info-foreground: #ffffff;
 
-  --chart-1: #38bdf8;
-  --chart-2: #34d399;
-  --chart-3: #fbbf24;
-  --chart-4: #f87171;
-  --chart-5: #818cf8;
+  /* Radii (Penpot-matched, wired to fc-* tokens) */
+  --radius: var(--fc-radius-button);    /* 10px */
+  --radius-sm: var(--fc-radius-small);  /* 8px */
+  --radius-md: var(--fc-radius-button); /* 10px */
+  --radius-lg: var(--fc-radius-card);   /* 16px */
+  --radius-xl: var(--fc-radius-card-lg); /* 22px */
+
+  /* Chart colors (for recharts) */
+  --chart-1: var(--fc-primary);
+  --chart-2: var(--fc-accent);
+  --chart-3: var(--fc-success);         /* green success */
+  --chart-4: var(--fc-error);           /* red error */
+  --chart-5: var(--fc-primary-text);
 }
 
 /* ============================================
@@ -911,48 +857,6 @@ a[class*="focus:ring-emerald-"]:focus-visible {
   --tw-ring-color: #0f172a !important;
 }
 
-/* Theme bridge for legacy utility classes. Pages written before the V3 token
-   system use Tailwind's fixed white/gray utilities; remap those surfaces and
-   text colors when night mode is active so every route follows the picker. */
-body.night .bg-white { background-color: var(--fc-surface) !important; }
-body.night .bg-gray-50,
-body.night .bg-slate-50 { background-color: var(--fc-surface-soft) !important; }
-body.night .bg-gray-100,
-body.night .bg-slate-100 { background-color: var(--fc-border-soft) !important; }
-body.night .bg-gray-200,
-body.night .bg-slate-200 { background-color: var(--fc-border-strong) !important; }
-
-body.night .text-gray-900,
-body.night .text-slate-900 { color: var(--fc-text-heading) !important; }
-body.night .text-gray-800,
-body.night .text-slate-800,
-body.night .text-gray-700,
-body.night .text-slate-700 { color: var(--fc-text-heading) !important; }
-body.night .text-gray-600,
-body.night .text-slate-600,
-body.night .text-gray-500,
-body.night .text-slate-500 { color: var(--fc-text-body) !important; }
-body.night .text-gray-400,
-body.night .text-slate-400,
-body.night .text-gray-300,
-body.night .text-slate-300 { color: var(--fc-text-muted) !important; }
-
-body.night .border-gray-100,
-body.night .border-gray-200,
-body.night .border-gray-300,
-body.night .border-slate-100,
-body.night .border-slate-200,
-body.night .border-slate-300 { border-color: var(--fc-border) !important; }
-
-body.night input,
-body.night select,
-body.night textarea { background-color: var(--app-input-bg); color: var(--fc-text-heading); }
-
-body.night .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
-body.night .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--fc-border) !important;
-}
-
 /* Monochrome content layer. Semantic copy remains intact, while legacy
    chromatic utility classes render as ink/neutral surfaces across every page. */
 [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-teal-"],
@@ -992,31 +896,3 @@ body.night .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
 [class*="border-violet-"], [class*="border-red-"], [class*="border-rose-"],
 [class*="border-amber-"], [class*="border-yellow-"], [class*="border-orange-"],
 [class*="border-cyan-"] { border-color: #cbd5e1 !important; }
-
-body.night [class*="bg-green-"], body.night [class*="bg-emerald-"],
-body.night [class*="bg-teal-"], body.night [class*="bg-blue-"],
-body.night [class*="bg-indigo-"], body.night [class*="bg-purple-"],
-body.night [class*="bg-violet-"], body.night [class*="bg-red-"],
-body.night [class*="bg-rose-"], body.night [class*="bg-amber-"],
-body.night [class*="bg-yellow-"], body.night [class*="bg-orange-"],
-body.night [class*="bg-cyan-"] { background-color: var(--fc-surface-soft) !important; }
-
-body.night [class*="bg-green-5"], body.night [class*="bg-green-6"], body.night [class*="bg-green-7"],
-body.night [class*="bg-emerald-5"], body.night [class*="bg-emerald-6"], body.night [class*="bg-emerald-7"],
-body.night [class*="bg-blue-5"], body.night [class*="bg-blue-6"], body.night [class*="bg-blue-7"],
-body.night [class*="bg-indigo-5"], body.night [class*="bg-indigo-6"], body.night [class*="bg-indigo-7"],
-body.night [class*="bg-purple-5"], body.night [class*="bg-purple-6"], body.night [class*="bg-purple-7"],
-body.night [class*="bg-red-5"], body.night [class*="bg-red-6"], body.night [class*="bg-red-7"],
-body.night [class*="bg-amber-5"], body.night [class*="bg-amber-6"], body.night [class*="bg-amber-7"],
-body.night [class*="bg-yellow-5"], body.night [class*="bg-yellow-6"], body.night [class*="bg-yellow-7"] {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-}
-
-body.night [class*="text-green-"], body.night [class*="text-emerald-"],
-body.night [class*="text-teal-"], body.night [class*="text-blue-"],
-body.night [class*="text-indigo-"], body.night [class*="text-purple-"],
-body.night [class*="text-violet-"], body.night [class*="text-red-"],
-body.night [class*="text-rose-"], body.night [class*="text-amber-"],
-body.night [class*="text-yellow-"], body.night [class*="text-orange-"],
-body.night [class*="text-cyan-"] { color: var(--fc-text-body) !important; }

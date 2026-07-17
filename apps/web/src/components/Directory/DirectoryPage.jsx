@@ -14,6 +14,7 @@ import { ErrorState, PartialResultsBanner } from '../shared/ListStates';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import ConnectionsPanel from '../Messages/ConnectionsPanel';
 import logger from '../../utils/logger';
+import './directory-theme.css';
 
 export default function DirectoryPage() {
   const navigate = useNavigate();
@@ -592,7 +593,7 @@ export default function DirectoryPage() {
                     }
                   }}
                   style={{ background: 'var(--fc-surface)', color: 'var(--fc-text-heading)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-card)' }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all hover:bg-slate-50 active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all hover:bg-[var(--fc-surface-soft)] active:scale-[0.98]"
                   aria-label="Share directory"
                   data-testid="directory-share-btn"
                 >
@@ -602,7 +603,7 @@ export default function DirectoryPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/invites')}
-                  style={{ background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-button)' }}
+                  style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-button)' }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
                   aria-label="Invite alumni"
                   data-testid="directory-invite-btn"
@@ -623,7 +624,7 @@ export default function DirectoryPage() {
               aria-selected={directoryView === 'directory'}
               data-testid="directory-view-tab"
               style={directoryView === 'directory'
-                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                ? { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)' }
                 : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
@@ -637,14 +638,14 @@ export default function DirectoryPage() {
               aria-selected={directoryView === 'connections'}
               data-testid="connections-view-tab"
               style={directoryView === 'connections'
-                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                ? { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)' }
                 : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
               <LinkIcon className="h-4 w-4" aria-hidden="true" />
               My Connections
               {(counts.received || 0) > 0 && (
-                <span style={{ background: directoryView === 'connections' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: directoryView === 'connections' ? '#FFFFFF' : '#FFFFFF' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                <span style={{ background: directoryView === 'connections' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                   {counts.received}
                 </span>
               )}
@@ -656,14 +657,14 @@ export default function DirectoryPage() {
               aria-selected={directoryView === 'favorites'}
               data-testid="favorites-view-tab"
               style={directoryView === 'favorites'
-                ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: 'var(--fc-radius-button)' }
+                ? { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)' }
                 : { background: 'var(--fc-surface)', color: 'var(--fc-text-muted)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
               <BookmarkIcon className="h-4 w-4" aria-hidden="true" />
               Favorites
               {bookmarks.length > 0 && (
-                <span style={{ background: directoryView === 'favorites' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: '#FFFFFF' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                <span style={{ background: directoryView === 'favorites' ? 'var(--fc-primary-soft)' : 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                   {bookmarks.length}
                 </span>
               )}
@@ -712,7 +713,7 @@ export default function DirectoryPage() {
                       className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
                       style={{
                         background: 'var(--fc-primary)',
-                        color: '#FFFFFF',
+                        color: 'var(--fc-text-on-primary)',
                         borderRadius: 'var(--fc-radius-button)',
                         boxShadow: 'var(--fc-shadow-button)',
                       }}
@@ -831,7 +832,7 @@ export default function DirectoryPage() {
                   <FunnelIcon className="h-5 w-5" style={{ color: 'var(--fc-text-muted)' }} aria-hidden="true" />
                   <span>Filters</span>
                   {(filters.mentorsOnly || filters.connectionState || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
-                    <span style={{ background: 'var(--fc-primary)', color: '#FFFFFF' }} className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                    <span style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                       {(filters.batchYears || []).length + (filters.locations || []).length + (filters.departments || []).length + (filters.degrees || []).length + (filters.mentorsOnly ? 1 : 0) + (filters.connectionState ? 1 : 0)}
                     </span>
                   )}
@@ -856,7 +857,7 @@ export default function DirectoryPage() {
                       aria-pressed={viewMode === 'grid'}
                       data-testid="view-mode-grid"
                       style={viewMode === 'grid'
-                        ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: '16px' }
+                        ? { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: '16px' }
                         : { color: 'var(--fc-text-muted)' }}
                       className="px-3 py-1.5 text-xs font-semibold transition-all"
                     >
@@ -869,7 +870,7 @@ export default function DirectoryPage() {
                       aria-pressed={viewMode === 'list'}
                       data-testid="view-mode-list"
                       style={viewMode === 'list'
-                        ? { background: 'var(--fc-primary)', color: '#FFFFFF', borderRadius: '16px' }
+                        ? { background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: '16px' }
                         : { color: 'var(--fc-text-muted)' }}
                       className="px-3 py-1.5 text-xs font-semibold transition-all"
                     >
@@ -1021,7 +1022,7 @@ export default function DirectoryPage() {
                         onClick={() => { setSearchTerm(''); clearAllFilters(); }}
                         style={{
                           background: 'var(--fc-primary)',
-                          color: '#FFFFFF',
+                          color: 'var(--fc-text-on-primary)',
                           borderRadius: 'var(--fc-radius-button)',
                           boxShadow: 'var(--fc-shadow-button)',
                         }}
@@ -1124,7 +1125,7 @@ export default function DirectoryPage() {
                     data-testid="filter-apply"
                     style={{
                       background: 'var(--fc-primary)',
-                      color: '#FFFFFF',
+                      color: 'var(--fc-text-on-primary)',
                       borderRadius: 'var(--fc-radius-button)',
                       boxShadow: 'var(--fc-shadow-button)',
                     }}

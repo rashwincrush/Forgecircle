@@ -21,11 +21,11 @@ const RejectionPage = () => {
           return;
         }
 
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('rejection_reason')
-          .eq('id', session.user.id)
-          .single();
+        // Use the SECURITY DEFINER RPC (same as AuthContext) because direct
+        // select on profiles fails with CLS "permission denied for table profiles"
+        const { data: rpcData, error } = await supabase
+          .rpc('get_my_profile_full');
+        const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
         if (error) throw error;
         setRejectionReason(data.rejection_reason || 'Your registration was rejected by an administrator.');

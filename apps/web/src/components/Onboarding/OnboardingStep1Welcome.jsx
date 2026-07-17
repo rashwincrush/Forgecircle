@@ -53,7 +53,7 @@ export default function OnboardingStep1Welcome({ onNext, userRole }) {
       </div>
 
       {selectedRole && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0D9488', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--fc-primary)', marginBottom: '16px' }}>
           <span style={{ fontSize: '18px' }}>{'\u2713'}</span>
           <span style={{ fontWeight: 600, fontSize: '14px' }}>Selected: {ROLE_CONFIG[selectedRole]?.title}</span>
         </div>

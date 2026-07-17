@@ -248,11 +248,11 @@
   transition: all 150ms ease;
 }
 .au-btn-bulk svg { width: 14px; height: 14px; }
-.au-btn-bulk.approve { background: var(--fc-success); color: #fff; }
+.au-btn-bulk.approve { background: var(--fc-success); color: var(--fc-text-on-primary); }
 .au-btn-bulk.approve:hover { filter: brightness(0.9); }
-.au-btn-bulk.reject { background: var(--fc-accent); color: #fff; }
+.au-btn-bulk.reject { background: var(--fc-accent); color: var(--fc-text-on-primary); }
 .au-btn-bulk.reject:hover { filter: brightness(0.9); }
-.au-btn-bulk.delete { background: var(--fc-error); color: #fff; }
+.au-btn-bulk.delete { background: var(--fc-error); color: var(--fc-text-on-primary); }
 .au-btn-bulk.delete:hover { filter: brightness(0.9); }
 .au-btn-bulk.ghost {
   background: transparent;
@@ -332,7 +332,7 @@
 .au-checkbox.checked::after {
   content: '';
   width: 5px; height: 9px;
-  border: solid #fff;
+  border: solid var(--fc-text-on-primary);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   margin-bottom: 2px;
@@ -361,8 +361,8 @@
 }
 .au-user-avatar.teal { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
 .au-user-avatar.amber { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
-.au-user-avatar.blue { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
-.au-user-avatar.purple { background: var(--fc-purple-soft); color: var(--fc-purple-text); }
+.au-user-avatar.blue { background: var(--fc-primary-soft); color: var(--fc-primary); }
+.au-user-avatar.purple { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-user-avatar.green { background: var(--fc-success-soft); color: var(--fc-success-text); }
 .au-user-avatar.grey { background: var(--fc-surface-soft); color: var(--fc-text-muted); }
 .au-user-info {
@@ -397,12 +397,12 @@
   align-items: center;
   gap: 4px;
 }
-.au-role-badge.alumni { background: var(--fc-purple-soft); color: var(--fc-purple-text); }
-.au-role-badge.student { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
+.au-role-badge.alumni { background: var(--fc-primary-soft); color: var(--fc-primary); }
+.au-role-badge.student { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-role-badge.employer { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
 .au-role-badge.admin { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
 .au-role-badge.super_admin { background: var(--fc-error-soft); color: var(--fc-error-text); }
-.au-role-badge.mentor { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
+.au-role-badge.mentor { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-role-badge.placement { background: var(--fc-success-soft); color: var(--fc-success-text); }
 
 /* Status badge */
@@ -464,7 +464,7 @@
   white-space: nowrap;
 }
 .au-btn-row svg { width: 14px; height: 14px; }
-.au-btn-row.approve { background: var(--fc-success); color: #fff; }
+.au-btn-row.approve { background: var(--fc-success); color: var(--fc-text-on-primary); }
 .au-btn-row.approve:hover { filter: brightness(0.9); }
 .au-btn-row.reject {
   background: transparent;
@@ -482,8 +482,8 @@
   color: var(--fc-text-heading);
 }
 .au-btn-restore {
-  background: var(--fc-blue-soft);
-  color: var(--fc-blue-text);
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
 }
 .au-btn-restore:hover { filter: brightness(0.95); }
 
@@ -618,8 +618,8 @@
 }
 .au-drawer-avatar.teal { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
 .au-drawer-avatar.amber { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
-.au-drawer-avatar.blue { background: var(--fc-blue-soft); color: var(--fc-blue-text); }
-.au-drawer-avatar.purple { background: var(--fc-purple-soft); color: var(--fc-purple-text); }
+.au-drawer-avatar.blue { background: var(--fc-primary-soft); color: var(--fc-primary); }
+.au-drawer-avatar.purple { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-drawer-avatar.green { background: var(--fc-success-soft); color: var(--fc-success-text); }
 .au-drawer-avatar.grey { background: var(--fc-surface-soft); color: var(--fc-text-muted); }
 .au-drawer-name {
@@ -712,9 +712,9 @@
 .au-btn-drawer svg { width: 16px; height: 16px; }
 .au-btn-drawer.primary { background: var(--fc-primary); color: var(--fc-text-on-primary); }
 .au-btn-drawer.primary:hover { background: var(--fc-primary-hover); }
-.au-btn-drawer.success { background: var(--fc-success); color: #fff; }
+.au-btn-drawer.success { background: var(--fc-success); color: var(--fc-text-on-primary); }
 .au-btn-drawer.success:hover { filter: brightness(0.9); }
-.au-btn-drawer.danger { background: var(--fc-error); color: #fff; }
+.au-btn-drawer.danger { background: var(--fc-error); color: var(--fc-text-on-primary); }
 .au-btn-drawer.danger:hover { filter: brightness(0.9); }
 .au-btn-drawer.ghost {
   background: transparent;

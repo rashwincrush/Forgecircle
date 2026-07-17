@@ -2,7 +2,208 @@
    AlumniDashboard-V3 Content Styles
    Uses the locked V3 token system from brand-tokens.css.
    Sidebar styles are now in ../Layout/v3-sidebar.css.
+   UNIFIED COMPONENT SYSTEM:
+   - Consistent with v3-unified-components.css
+   - Standardized spacing and typography
+   - Theme-aware colors
    ========================================================================== */
+
+/* ─── Dashboard Layout ─── */
+.v3-dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-6);
+  padding: var(--fc-space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ─── Job/Mentor List Items ─── */
+.v3-job-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+}
+
+.v3-job-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--fc-space-4);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  background: var(--fc-surface);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+
+.v3-job-row:hover {
+  border-color: var(--fc-border-strong);
+  background: var(--fc-surface-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--fc-shadow-hover);
+}
+
+.v3-job-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.v3-job-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  line-height: 1.3;
+  margin-bottom: var(--fc-space-1);
+}
+
+.v3-job-meta {
+  font-size: 13px;
+  color: var(--fc-text-body);
+  line-height: 1.4;
+  margin-bottom: var(--fc-space-2);
+}
+
+/* ─── Match Badges ─── */
+.v3-match-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fc-space-2);
+}
+
+.v3-match-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--fc-space-1) var(--fc-space-2);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  border: 1px solid var(--fc-primary);
+  border-radius: var(--fc-radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* ─── Status Pills ─── */
+.v3-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--fc-space-1) var(--fc-space-3);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--fc-radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.v3-status-success {
+  background: var(--fc-success-soft);
+  color: var(--fc-success-text);
+  border: 1px solid var(--fc-success);
+}
+
+/* ─── Empty States ─── */
+.v3-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fc-space-10) var(--fc-space-6);
+  text-align: center;
+}
+
+.v3-empty-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--fc-text-muted);
+  margin-bottom: var(--fc-space-4);
+}
+
+.v3-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  margin-bottom: var(--fc-space-2);
+  line-height: 1.3;
+}
+
+.v3-empty-text {
+  font-size: 14px;
+  color: var(--fc-text-body);
+  line-height: 1.4;
+  max-width: 300px;
+}
+
+/* ─── Error States ─── */
+.v3-card-error {
+  background: var(--fc-error-soft);
+  border-color: var(--fc-error);
+  color: var(--fc-error-text);
+}
+
+.v3-error-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: var(--fc-space-3);
+  flex-shrink: 0;
+}
+
+/* ─── Skeleton Loading ─── */
+.v3-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+}
+
+.v3-skeleton-row {
+  height: 60px;
+  background: linear-gradient(90deg, var(--fc-border-soft) 25%, var(--fc-border) 50%, var(--fc-border-soft) 75%);
+  background-size: 200% 100%;
+  border-radius: var(--fc-radius-card);
+  animation: v3-skeleton-loading 1.5s infinite;
+}
+
+@keyframes v3-skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Responsive Design ─── */
+@media (max-width: 768px) {
+  .v3-dashboard-content {
+    padding: var(--fc-space-4);
+    gap: var(--fc-space-4);
+  }
+
+  .v3-job-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--fc-space-3);
+  }
+
+  .v3-job-info {
+    width: 100%;
+  }
+
+  .v3-status-pill {
+    align-self: flex-start;
+  }
+}
+
+/* ─── Dark Mode Adjustments ─── */
+body.night .v3-job-row {
+  background: var(--fc-surface);
+  border-color: var(--fc-border);
+}
+
+body.night .v3-job-row:hover {
+  background: var(--fc-surface-soft);
+  border-color: var(--fc-border-strong);
+}
 
 .fc-search-bar {
   width: 280px;
@@ -109,8 +310,8 @@
 }
 
 .fc-stat-icon.purple {
-  background: var(--fc-purple-soft);
-  color: var(--fc-purple-text);
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
 }
 
 .fc-stat-icon.amber {
@@ -301,9 +502,9 @@
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 9999px;
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
+  background: var(--fc-success-soft);
+  color: var(--fc-success-text);
+  border: 1px solid var(--fc-success);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -71,7 +71,7 @@ export default function LanguagesInterestsCard({ languages, interests }) {
               <span
                 key={index}
                 className="px-3 py-1 rounded-full text-sm font-medium"
-                style={{ background: 'rgba(85, 181, 166, 0.12)', color: '#3D8B7E' }}
+                style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }}
               >
                 {typeof interest === 'string' ? interest : interest.name || interest.label || JSON.stringify(interest)}
               </span>

@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function StatCard({ label, value, icon, trend, className }) {
   return (
-    <div className={`bg-gradient-to-br from-white to-gray-50 rounded-lg border border-gray-100 p-4 shadow-sm hover:shadow-md transition-shadow ${className || ''}`}>
+    <div className={`bg-gradient-to-br from-[var(--fc-surface)] to-[var(--fc-surface-soft)] rounded-lg border border-[var(--fc-border)] p-4 shadow-sm hover:shadow-md transition-shadow ${className || ''}`}>
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>

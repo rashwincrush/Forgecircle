@@ -13,6 +13,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 export default function PlacementDashboardV3() {
   const { user, profile } = useAuth();
@@ -63,36 +64,36 @@ export default function PlacementDashboardV3() {
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal"><BuildingOffice2Icon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Companies</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.total_companies ?? 0)}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> CRM</div>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Companies</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.total_companies ?? 0)}</div>
+            <div className="v3-stat-change up"><ArrowUpIcon /> CRM</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple"><RocketLaunchIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Active Drives</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.active_drives ?? 0)}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Running</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple"><RocketLaunchIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Active Drives</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.active_drives ?? 0)}</div>
+            <div className="v3-stat-change up"><ArrowUpIcon /> Running</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber"><ChartBarIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Outcomes</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.placement_outcomes ?? 0)}</div>
-            <div className="fc-stat-change neutral"><MinusIcon /> Recorded</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber"><ChartBarIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Outcomes</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.placement_outcomes ?? 0)}</div>
+            <div className="v3-stat-change neutral"><MinusIcon /> Recorded</div>
           </div>
         </div>
       </section>
 
       <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Placement Pipeline</h2></div>
+        <section className="v3-card">
+          <div className="v3-card-header"><h2>Placement Pipeline</h2></div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
           ) : (counts.active_drives ?? 0) > 0 ? (

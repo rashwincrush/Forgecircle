@@ -213,22 +213,22 @@ export default function EmailTemplateEditor() {
   }
 
   return (
-    <div className="bg-gray-50/50 min-h-screen p-4 sm:p-6 lg:p-8">
+    <div className="bg-[var(--fc-surface-soft)] min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate('/admin/email-templates')}
-              className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-[var(--fc-text-body)] hover:text-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)] rounded-lg transition-colors"
             >
               <ArrowLeftIcon className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[var(--fc-text-heading)]">
                 {isNew ? 'New Email Template' : 'Edit Email Template'}
               </h1>
-              <p className="mt-1 text-gray-600 text-sm sm:text-base">
+              <p className="mt-1 text-[var(--fc-text-body)] text-sm sm:text-base">
                 {formData.template_key || 'Untitled Template'}
               </p>
             </div>
@@ -236,7 +236,7 @@ export default function EmailTemplateEditor() {
           <div className="flex gap-3">
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+              className="inline-flex items-center px-4 py-2 border border-[var(--fc-border-strong)] text-[var(--fc-text-body)] rounded-lg hover:bg-[var(--fc-surface-soft)] transition-colors font-medium"
             >
               <EyeIcon className="w-5 h-5 mr-2" />
               {showPreview ? 'Hide Preview' : 'Preview'}
@@ -244,7 +244,7 @@ export default function EmailTemplateEditor() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center px-4 py-2 bg-ocean-600 text-white rounded-lg hover:bg-ocean-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center px-4 py-2 bg-ocean-600 text-[var(--fc-text-on-primary)] rounded-lg hover:bg-ocean-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <CheckIcon className="w-5 h-5 mr-2" />
               {saving ? 'Saving...' : 'Save'}
@@ -255,12 +255,12 @@ export default function EmailTemplateEditor() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Form */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Template Details</h2>
+            <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
+              <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">Template Details</h2>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-[var(--fc-text-body)] mb-1">
                     Template Key *
                   </label>
                   <input
@@ -268,47 +268,47 @@ export default function EmailTemplateEditor() {
                     value={formData.template_key}
                     onChange={(e) => setFormData({ ...formData, template_key: e.target.value })}
                     disabled={!isNew}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 disabled:bg-gray-100 font-mono"
+                    className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 disabled:bg-[var(--fc-border-soft)] font-mono"
                     placeholder="welcome_email"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Unique identifier for the template (cannot be changed after creation)</p>
+                  <p className="text-xs text-[var(--fc-text-muted)] mt-1">Unique identifier for the template (cannot be changed after creation)</p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-[var(--fc-text-body)] mb-1">
                     Subject Line *
                   </label>
                   <input
                     type="text"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+                    className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
                     placeholder="Welcome to our platform!"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-[var(--fc-text-body)] mb-1">
                       From Email
                     </label>
                     <input
                       type="email"
                       value={formData.from_email}
                       onChange={(e) => setFormData({ ...formData, from_email: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+                      className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
                       placeholder="noreply@forgecircle.com"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-[var(--fc-text-body)] mb-1">
                       From Name
                     </label>
                     <input
                       type="text"
                       value={formData.from_name}
                       onChange={(e) => setFormData({ ...formData, from_name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+                      className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
                       placeholder="ForgeCircle Platform"
                     />
                   </div>
@@ -316,13 +316,13 @@ export default function EmailTemplateEditor() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-[var(--fc-text-body)] mb-1">
                       Category
                     </label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
+                      className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500"
                     >
                       {TEMPLATE_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -337,46 +337,46 @@ export default function EmailTemplateEditor() {
                         type="checkbox"
                         checked={formData.is_active}
                         onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                        className="w-4 h-4 text-ocean-600 border-gray-300 rounded focus:ring-ocean-500"
+                        className="w-4 h-4 text-ocean-600 border-[var(--fc-border-strong)] rounded focus:ring-ocean-500"
                       />
-                      <span className="ml-2 text-sm text-gray-700">Active</span>
+                      <span className="ml-2 text-sm text-[var(--fc-text-body)]">Active</span>
                     </label>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">HTML Content *</h2>
+            <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
+              <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">HTML Content *</h2>
               <textarea
                 value={formData.html_content}
                 onChange={(e) => setFormData({ ...formData, html_content: e.target.value })}
                 rows={15}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 font-mono text-sm"
+                className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 font-mono text-sm"
                 placeholder="<html><body><h1>Hello {{first_name}}</h1>...</body></html>"
               />
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Plain Text Content</h2>
+            <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
+              <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">Plain Text Content</h2>
               <textarea
                 value={formData.text_content}
                 onChange={(e) => setFormData({ ...formData, text_content: e.target.value })}
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 font-mono text-sm"
+                className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 font-mono text-sm"
                 placeholder="Hello {{first_name}}, welcome to our platform..."
               />
-              <p className="text-xs text-gray-500 mt-1">Optional fallback for email clients that don't support HTML</p>
+              <p className="text-xs text-[var(--fc-text-muted)] mt-1">Optional fallback for email clients that don't support HTML</p>
             </div>
 
             {!isNew && (
-              <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Change Notes</h2>
+              <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
+                <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4">Change Notes</h2>
                 <textarea
                   value={changeNotes}
                   onChange={(e) => setChangeNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 text-sm"
+                  className="w-full px-3 py-2 border border-[var(--fc-border-strong)] rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 text-sm"
                   placeholder="Describe what changed in this version..."
                 />
               </div>
@@ -386,12 +386,12 @@ export default function EmailTemplateEditor() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Available Variables */}
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
+              <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-4 flex items-center">
                 <DocumentTextIcon className="w-5 h-5 mr-2 text-ocean-500" />
                 Available Variables
               </h2>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-[var(--fc-text-body)] mb-4">
                 Click to insert into template
               </p>
               <div className="space-y-2">
@@ -399,10 +399,10 @@ export default function EmailTemplateEditor() {
                   <button
                     key={variable.name}
                     onClick={() => insertVariable(variable.name)}
-                    className="w-full text-left px-3 py-2 text-sm bg-gray-50 hover:bg-ocean-50 rounded-lg transition-colors group"
+                    className="w-full text-left px-3 py-2 text-sm bg-[var(--fc-surface-soft)] hover:bg-ocean-50 rounded-lg transition-colors group"
                   >
                     <code className="text-ocean-600 font-mono">{`{{${variable.name}}}`}</code>
-                    <p className="text-xs text-gray-500 mt-1">{variable.description}</p>
+                    <p className="text-xs text-[var(--fc-text-muted)] mt-1">{variable.description}</p>
                   </button>
                 ))}
               </div>
@@ -410,9 +410,9 @@ export default function EmailTemplateEditor() {
 
             {/* Version History */}
             {!isNew && (
-              <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
+              <div className="bg-[var(--fc-surface)] p-4 sm:p-6 rounded-2xl shadow-lg">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center">
+                  <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] flex items-center">
                     <ClockIcon className="w-5 h-5 mr-2 text-ocean-500" />
                     Version History
                   </h2>
@@ -436,16 +436,16 @@ export default function EmailTemplateEditor() {
                       <div className="spinner" aria-hidden="true" />
                     </div>
                   ) : versions.length === 0 ? (
-                    <p className="text-sm text-gray-500">No version history available</p>
+                    <p className="text-sm text-[var(--fc-text-muted)]">No version history available</p>
                   ) : (
                     <div className="space-y-3 max-h-96 overflow-y-auto">
                       {versions.map((version) => (
                         <div
                           key={version.id}
-                          className="p-3 bg-gray-50 rounded-lg text-sm"
+                          className="p-3 bg-[var(--fc-surface-soft)] rounded-lg text-sm"
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-medium text-gray-900">
+                            <span className="font-medium text-[var(--fc-text-heading)]">
                               Version {version.version_number}
                             </span>
                             <button
@@ -456,9 +456,9 @@ export default function EmailTemplateEditor() {
                             </button>
                           </div>
                           {version.change_notes && (
-                            <p className="text-gray-600 text-xs mb-1">{version.change_notes}</p>
+                            <p className="text-[var(--fc-text-body)] text-xs mb-1">{version.change_notes}</p>
                           )}
-                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <div className="flex items-center gap-2 text-xs text-[var(--fc-text-muted)]">
                             <UserIcon className="w-3 h-3" />
                             <span>{version.changed_by_name || 'Unknown'}</span>
                             <span>•</span>
@@ -469,7 +469,7 @@ export default function EmailTemplateEditor() {
                     </div>
                   )
                 ) : (
-                  <p className="text-sm text-gray-500">Click "Show" to view version history</p>
+                  <p className="text-sm text-[var(--fc-text-muted)]">Click "Show" to view version history</p>
                 )}
               </div>
             )}

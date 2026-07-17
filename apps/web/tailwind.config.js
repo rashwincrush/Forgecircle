@@ -7,6 +7,8 @@ const forms = safeRequire('@tailwindcss/forms');
 const typography = safeRequire('@tailwindcss/typography');
 
 module.exports = {
+  // Theme is locked to light monochrome. Keep Tailwind's standard class mode
+  // only so any legacy `dark:` utilities remain inert unless explicitly scoped.
   darkMode: 'class',
   content: [
     "./public/index.html",
@@ -73,7 +75,7 @@ module.exports = {
           5: 'var(--chart-5)',
         },
         // ─── Brand ocean scale (wired to --fc-* tokens via --ocean-* CSS vars) ───
-        // V3: --fc-primary and --fc-sidebar are now dynamic (driven by useTheme hook)
+        // V3: --fc-primary and --fc-sidebar are locked by brand-tokens.css
         // App.css maps --ocean-* → --fc-*; Tailwind utilities reference --ocean-*
         ocean: {
           50: 'var(--ocean-50, #F3F6FB)',    /* fc-bg */

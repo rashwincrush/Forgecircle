@@ -14,6 +14,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 export default function EmployerDashboardV3() {
   const { user, profile } = useAuth();
@@ -66,38 +67,38 @@ export default function EmployerDashboardV3() {
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal"><BuildingOffice2Icon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Company Profile</div>
-            <div className="fc-stat-value">{loading ? '—' : (hasCompanyProfile ? 'Live' : 'Not Set Up')}</div>
-            <div className={`fc-stat-change ${hasCompanyProfile ? 'up' : 'neutral'}`}>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Company Profile</div>
+            <div className="v3-stat-value">{loading ? '—' : (hasCompanyProfile ? 'Live' : 'Not Set Up')}</div>
+            <div className={`v3-stat-change ${hasCompanyProfile ? 'up' : 'neutral'}`}>
               {hasCompanyProfile ? <><ArrowUpIcon /> Public</> : <><MinusIcon /> Set up needed</>}
             </div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple"><BriefcaseIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Active Postings</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
-            <div className="fc-stat-change neutral"><MinusIcon /> Open</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple"><BriefcaseIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Active Postings</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="v3-stat-change neutral"><MinusIcon /> Open</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber"><UsersIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Applicants</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.job_applications ?? 0)}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Review</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber"><UsersIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Applicants</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.job_applications ?? 0)}</div>
+            <div className="v3-stat-change up"><ArrowUpIcon /> Review</div>
           </div>
         </div>
       </section>
 
       <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Quick Actions</h2></div>
+        <section className="v3-card">
+          <div className="v3-card-header"><h2>Quick Actions</h2></div>
           <div className="fc-empty-state">
             <CheckCircleIcon className="fc-empty-icon" />
             <div className="fc-empty-title">Post a job</div>

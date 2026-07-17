@@ -9,10 +9,10 @@ import {
 } from '@heroicons/react/24/outline';
 
 const CATEGORY_META = {
-  award: { label: 'Awards', icon: TrophyIcon, color: 'var(--fc-accent-teal)' },
+  award: { label: 'Awards', icon: TrophyIcon, color: 'var(--fc-primary)' },
   publication: { label: 'Publications', icon: BookOpenIcon, color: 'var(--fc-primary)' },
-  patent: { label: 'Patents', icon: DocumentTextIcon, color: 'var(--fc-purple)' },
-  certification: { label: 'Certifications', icon: CheckBadgeIcon, color: '#D97706' },
+  patent: { label: 'Patents', icon: DocumentTextIcon, color: 'var(--fc-primary)' },
+  certification: { label: 'Certifications', icon: CheckBadgeIcon, color: 'var(--fc-primary)' },
 };
 
 const CATEGORY_ORDER = ['award', 'publication', 'patent', 'certification'];

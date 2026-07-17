@@ -57,14 +57,14 @@ const Icon = ({ name, className = '' }) => {
 // ─── Activity Feed Entry ───────────────────────────────────────────────
 const ActivityEntry = ({ entry }) => {
   const typeColors = {
-    [ACTIVITY_TYPES.ROLEPLAY_START]: '#10b981',
-    [ACTIVITY_TYPES.ROLEPLAY_EXIT]: '#6b7280',
-    [ACTIVITY_TYPES.ACTION]: '#3b82f6',
-    [ACTIVITY_TYPES.EMAIL_SENT]: '#f59e0b',
-    [ACTIVITY_TYPES.NOTIFICATION_TRIGGERED]: '#8b5cf6',
-    [ACTIVITY_TYPES.ERROR]: '#ef4444',
+    [ACTIVITY_TYPES.ROLEPLAY_START]: 'var(--fc-success)',
+    [ACTIVITY_TYPES.ROLEPLAY_EXIT]: 'var(--fc-text-muted)',
+    [ACTIVITY_TYPES.ACTION]: 'var(--fc-primary)',
+    [ACTIVITY_TYPES.EMAIL_SENT]: 'var(--fc-accent-text)',
+    [ACTIVITY_TYPES.NOTIFICATION_TRIGGERED]: 'var(--fc-primary)',
+    [ACTIVITY_TYPES.ERROR]: 'var(--fc-error)',
   };
-  const color = typeColors[entry.type] || '#6b7280';
+  const color = typeColors[entry.type] || 'var(--fc-text-muted)';
   const time = new Date(entry.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   return (
@@ -368,7 +368,7 @@ const FounderCockpit = () => {
                   </div>
                   <div className="fc-panel-card-desc">{screen.description}</div>
                   {!accessible && (
-                    <div className="fc-panel-card-desc" style={{ color: '#ef4444', fontSize: '11px' }}>
+                    <div className="fc-panel-card-desc" style={{ color: 'var(--fc-error)', fontSize: '11px' }}>
                       Not available for {activePersona?.label}
                     </div>
                   )}

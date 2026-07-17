@@ -71,7 +71,7 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
                 <div key={m.user_id} className="fc-tenant-member-row">
                   <span className="fc-tenant-member-name">{m.profiles?.full_name || m.profiles?.email || m.user_id.slice(0, 8)}</span>
                   <span className="fc-tenant-member-email">{m.profiles?.email}</span>
-                  <span className="fc-tenant-member-role" style={{ color: m.role === 'admin' ? '#ef4444' : '#6b7280' }}>{m.role}</span>
+                  <span className="fc-tenant-member-role" style={{ color: m.role === 'admin' ? 'var(--fc-error)' : 'var(--fc-text-muted)' }}>{m.role}</span>
                   {onRemoveMember && (
                     <button type="button" onClick={() => onRemoveMember(tenant.id, m.user_id, m.profiles?.full_name || m.profiles?.email || 'member')} className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-danger">Remove</button>
                   )}

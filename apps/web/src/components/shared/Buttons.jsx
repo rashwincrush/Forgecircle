@@ -6,24 +6,24 @@ import logger from '../../utils/logger';
 // BUTTON VARIANT CLASSES
 // ============================================
 
-// Primary CTAs: solid blue (Connect, Message, key actions)
+// Primary CTAs: solid primary (Connect, Message, key actions)
 export const primaryButtonClasses = `
   inline-flex items-center justify-center gap-2 tap-target
   rounded-lg px-4 py-2.5 text-sm font-semibold
-  bg-ocean-500 text-white shadow-sm
-  hover:bg-ocean-600
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
-  disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-ocean-500
+  bg-[var(--fc-primary)] text-[var(--fc-text-on-primary)] shadow-sm
+  hover:bg-[var(--fc-primary-hover)]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary)] focus-visible:ring-offset-2
+  disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-[var(--fc-primary)]
   active:scale-[0.98] transition-all duration-150
 `;
 
-// Secondary CTAs: neutral gray (Cancel, secondary actions)
+// Secondary CTAs: neutral surface (Cancel, secondary actions)
 export const secondaryButtonClasses = `
   inline-flex items-center justify-center gap-2 tap-target
   rounded-lg px-4 py-2.5 text-sm font-semibold
-  bg-gray-100 text-gray-700 border border-gray-300
-  hover:bg-gray-200 hover:border-gray-400
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500 focus-visible:ring-offset-2
+  bg-[var(--fc-surface-soft)] text-[var(--fc-text-body)] border border-[var(--fc-border)]
+  hover:bg-[var(--fc-border-soft)] hover:border-[var(--fc-border-strong)]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary)] focus-visible:ring-offset-2
   disabled:opacity-60 disabled:cursor-not-allowed
   active:scale-[0.98] transition-all duration-150
 `;
@@ -32,20 +32,20 @@ export const secondaryButtonClasses = `
 export const outlineButtonClasses = `
   inline-flex items-center justify-center gap-2 tap-target
   rounded-lg px-4 py-2.5 text-sm font-semibold
-  bg-transparent border border-gray-300 text-gray-700
-  hover:bg-gray-50 hover:border-gray-400
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2
+  bg-transparent border border-[var(--fc-border)] text-[var(--fc-text-body)]
+  hover:bg-[var(--fc-surface-soft)] hover:border-[var(--fc-border-strong)]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary)] focus-visible:ring-offset-2
   disabled:opacity-60 disabled:cursor-not-allowed
   active:scale-[0.98] transition-all duration-150
 `;
 
-// Danger CTAs: red for destructive actions
+// Danger CTAs: red for destructive actions (semantic red kept in both themes on purpose)
 export const dangerButtonClasses = `
   inline-flex items-center justify-center gap-2 tap-target
   rounded-lg px-4 py-2.5 text-sm font-semibold
-  bg-red-600 text-white shadow-sm
-  hover:bg-red-700
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2
+  bg-[var(--fc-error)] text-[var(--fc-text-on-primary)] shadow-sm
+  hover:bg-[var(--fc-error)]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-error)] focus-visible:ring-offset-2
   disabled:opacity-60 disabled:cursor-not-allowed
   active:scale-[0.98] transition-all duration-150
 `;
@@ -54,23 +54,23 @@ export const dangerButtonClasses = `
 export const ghostButtonClasses = `
   inline-flex items-center justify-center gap-2 tap-target
   rounded-lg px-4 py-2.5 text-sm font-semibold
-  bg-transparent text-gray-600
-  hover:bg-gray-100 hover:text-gray-900
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500 focus-visible:ring-offset-2
+  bg-transparent text-[var(--fc-text-body)]
+  hover:bg-[var(--fc-surface-soft)] hover:text-[var(--fc-text-heading)]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary)] focus-visible:ring-offset-2
   disabled:opacity-60 disabled:cursor-not-allowed
   active:scale-[0.98] transition-all duration-150
 `;
 
-// Success state classes
+// Success state classes (semantic green kept in both themes on purpose)
 const successClasses = `
-  bg-emerald-500 text-white hover:bg-emerald-500
-  focus-visible:ring-emerald-500
+  bg-[var(--fc-success)] text-[var(--fc-text-on-primary)] hover:bg-[var(--fc-success)]
+  focus-visible:ring-[var(--fc-success)]
 `;
 
-// Error state classes
+// Error state classes (semantic red kept in both themes on purpose)
 const errorClasses = `
-  bg-red-500 text-white hover:bg-red-500
-  focus-visible:ring-red-500
+  bg-[var(--fc-error)] text-[var(--fc-text-on-primary)] hover:bg-[var(--fc-error)]
+  focus-visible:ring-[var(--fc-error)]
 `;
 
 // Size variants
@@ -221,7 +221,7 @@ export function RemoveButton({ onClick, disabled, loading, className = '' }) {
       loadingText="Removing…"
       leftIcon={!loading && <UserMinus className="h-4 w-4" aria-hidden="true" />}
       // Solid red pill that keeps the same visual on hover
-      className={`border border-red-600 bg-red-600 text-white hover:bg-red-600 hover:border-red-600 hover:text-white ${className}`}
+      className={`border border-[var(--fc-error)] bg-[var(--fc-error)] text-[var(--fc-text-on-primary)] hover:bg-[var(--fc-error)] hover:border-[var(--fc-error)] hover:text-[var(--fc-text-on-primary)] ${className}`}
       aria-label="Remove connection"
     >
       Remove

@@ -14,6 +14,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 export default function StudentDashboardV3() {
   const { user, profile } = useAuth();
@@ -96,109 +97,112 @@ export default function StudentDashboardV3() {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Student'}`}</h1>
-        <p>Your campus career dashboard.</p>
+        <h1 className="v3-page-title">{`Welcome back, ${userName.split(' ')[0] || 'Student'}`}</h1>
+        <p className="v3-page-subtitle">Your campus career dashboard.</p>
       </header>
       {error && !loading && (
-        <div className="fc-error-banner">
-          <ExclamationCircleIcon className="fc-error-icon" />
+        <div className="v3-card v3-card-error">
+          <ExclamationCircleIcon className="v3-error-icon" />
           <span>Some dashboard data could not load. Please refresh.</span>
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal"><UsersIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Alumni Network</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.total_alumni ?? 0).toLocaleString()}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Connect</div>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon"><UsersIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Alumni Network</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.total_alumni ?? 0).toLocaleString()}</div>
+            <div className="v3-stat-change positive"><ArrowUpIcon /> Connect</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple"><AcademicCapIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Mentors</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.active_mentors ?? 0)}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Find a mentor</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon"><AcademicCapIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Mentors</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.active_mentors ?? 0)}</div>
+            <div className="v3-stat-change positive"><ArrowUpIcon /> Find a mentor</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber"><BriefcaseIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Open Jobs</div>
-            <div className="fc-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
-            <div className="fc-stat-change neutral"><MinusIcon /> Active postings</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon"><BriefcaseIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Open Jobs</div>
+            <div className="v3-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="v3-stat-change"><MinusIcon /> Active postings</div>
           </div>
         </div>
       </section>
 
-      <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header">
-            <h2>Recommended Jobs</h2>
-            <Link to="/jobs" className="fc-card-link">View all →</Link>
+      <div className="v3-dashboard-content">
+        <section className="v3-card">
+          <div className="v3-card-header">
+            <h2 className="v3-card-title">Recommended Jobs</h2>
+            <Link to="/jobs" className="v3-btn v3-btn-outline v3-btn-sm">View all →</Link>
           </div>
           {loading ? (
-            <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
+            <div className="v3-skeleton-list"><div className="v3-skeleton-row" /><div className="v3-skeleton-row" /></div>
           ) : jobs.length === 0 ? (
-            <div className="fc-empty-state">
-              <BriefcaseIcon className="fc-empty-icon" />
-              <div className="fc-empty-title">No job recommendations</div>
-              <div className="fc-empty-text">Complete your profile for better matches.</div>
+            <div className="v3-empty-state">
+              <BriefcaseIcon className="v3-empty-icon" />
+              <div className="v3-empty-title">No job recommendations</div>
             </div>
           ) : (
-            <div className="fc-job-list">
-              {jobs.slice(0, 3).map((job, idx) => (
-                <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="fc-job-row fc-clickable-row">
-                  <div className="fc-job-info">
-                    <div className="fc-job-title">{job.title || 'Open Position'}</div>
-                    <div className="fc-job-meta">{job.company_name || job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
-                    {job.match_reasons && job.match_reasons.length > 0 && (
-                      <div className="fc-match-badges">
-                        {job.match_reasons.slice(0, 2).map((reason, ridx) => (
-                          <span key={ridx} className="fc-match-badge" title={reason.label}>{reason.label}</span>
-                        ))}
-                      </div>
-                    )}
-                    {job.alumni_colleague_count > 0 && (
-                      <div className="fc-match-badges">
-                        <span className="fc-match-badge" style={{ background: '#eff6ff', color: '#1e40af', borderColor: '#bfdbfe' }} title={`${job.alumni_colleague_count} alumni work here`}>
-                          {job.alumni_colleague_count} alumni here
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <span className="fc-status-pill fc-status-success">Open</span>
-                </Link>
-              ))}
+            <div className="v3-card-content">
+              <div className="v3-job-list">
+                {jobs.slice(0, 3).map((job, idx) => (
+                  <Link key={job.id || idx} to={job.id ? `/jobs/${job.id}` : '/jobs'} className="v3-job-row v3-clickable-row">
+                    <div className="v3-job-info">
+                      <div className="v3-job-title">{job.title || 'Open Position'}</div>
+                      <div className="v3-job-meta">{job.company_name || job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}</div>
+                      {job.match_reasons && job.match_reasons.length > 0 && (
+                        <div className="v3-match-badges">
+                          {job.match_reasons.slice(0, 2).map((reason, ridx) => (
+                            <span key={ridx} className="v3-match-badge" title={reason.label}>{reason.label}</span>
+                          ))}
+                        </div>
+                      )}
+                      {job.alumni_colleague_count > 0 && (
+                        <div className="v3-match-badges">
+                          <span className="v3-match-badge" title={`${job.alumni_colleague_count} alumni work here`}>
+                            {job.alumni_colleague_count} alumni here
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <span className="v3-status-pill v3-status-success">Open</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </section>
 
         {mentors.length > 0 && (
-          <section className="fc-content-card">
-            <div className="fc-card-header">
-              <h2>Recommended Mentors</h2>
-              <Link to="/mentorship" className="fc-card-link">View all →</Link>
+          <section className="v3-card">
+            <div className="v3-card-header">
+              <h2 className="v3-card-title">Recommended Mentors</h2>
+              <Link to="/mentorship" className="v3-btn v3-btn-outline v3-btn-sm">View all →</Link>
             </div>
-            <div className="fc-job-list">
-              {mentors.slice(0, 3).map((mentor, idx) => (
-                <Link key={mentor.user_id || idx} to={mentor.user_id ? `/profile/${mentor.user_id}` : '/mentorship'} className="fc-job-row fc-clickable-row">
-                  <div className="fc-job-info">
-                    <div className="fc-job-title">{mentor.full_name || 'Mentor'}</div>
-                    <div className="fc-job-meta">{mentor.current_position || mentor.headline || ''} {mentor.current_company ? `· ${mentor.current_company}` : ''}</div>
-                    {mentor.match_reasons && mentor.match_reasons.length > 0 && (
-                      <div className="fc-match-badges">
-                        {mentor.match_reasons.slice(0, 2).map((reason, ridx) => (
-                          <span key={ridx} className="fc-match-badge" title={reason.label}>{reason.label}</span>
-                        ))}
-                      </div>
-                    )}
+            <div className="v3-card-content">
+              <div className="v3-job-list">
+                {mentors.slice(0, 3).map((mentor, idx) => (
+                  <Link key={mentor.user_id || idx} to={mentor.user_id ? `/profile/${mentor.user_id}` : '/mentorship'} className="v3-job-row v3-clickable-row">
+                    <div className="v3-job-info">
+                      <div className="v3-job-title">{mentor.full_name || 'Mentor'}</div>
+                      <div className="v3-job-meta">{mentor.current_position || mentor.headline || ''} {mentor.current_company ? `· ${mentor.current_company}` : ''}</div>
+                      {mentor.match_reasons && mentor.match_reasons.length > 0 && (
+                        <div className="v3-match-badges">
+                          {mentor.match_reasons.slice(0, 2).map((reason, ridx) => (
+                            <span key={ridx} className="v3-match-badge" title={reason.label}>{reason.label}</span>
+                          ))}
+                        </div>
+                      )}
                   </div>
                   {mentor.is_accepting_mentees && <span className="fc-status-pill fc-status-success">Available</span>}
                 </Link>
               ))}
+              </div>
             </div>
           </section>
         )}

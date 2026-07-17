@@ -30,28 +30,31 @@ const LAYERS = {
   toast: 170,
 };
 
-// Brand palette mirrors --fc-* tokens in brand-tokens.css.
+// Brand palette mirrors the locked monochrome --fc-* tokens in brand-tokens.css.
 const BRAND = {
-  primary: '#0D9488',
-  primaryHover: '#0F766E',
-  primarySoft: '#CCFBF1',
-  primaryText: '#115E59',
-  secondary: '#F59E0B',
-  secondarySoft: '#FEF3C7',
-  secondaryText: '#92400E',
-  background: '#F3F6FB',
+  primary: '#0F172A',
+  primaryHover: '#1E293B',
+  primarySoft: 'rgba(15, 23, 42, 0.08)',
+  primaryText: '#0F172A',
+  secondary: '#334155',
+  secondarySoft: '#F1F5F9',
+  secondaryText: '#334155',
+  background: '#F0F4F8',
   surface: '#FFFFFF',
-  textHeading: '#102A43',
-  textBody: '#486581',
+  textHeading: '#0F172A',
+  textBody: '#475569',
   textMuted: '#64748B',
   border: '#E2E8F0',
-  divider: '#E8EDF4',
+  borderStrong: '#CBD5E1',
+  divider: 'rgba(0, 0, 0, 0.06)',
   success: '#16A34A',
   successSoft: '#DCFCE7',
+  successText: '#166534',
   error: '#DC2626',
   errorSoft: '#FEE2E2',
-  info: '#2563EB',
-  infoSoft: '#DBEAFE',
+  errorText: '#991B1B',
+  info: '#0F172A',
+  infoSoft: '#F1F5F9',
 };
 
 const forgeCircleTheme = createTheme({
@@ -66,31 +69,31 @@ const forgeCircleTheme = createTheme({
     secondary: {
       main: BRAND.secondary,
       light: BRAND.secondarySoft,
-      dark: '#D97706',
+      dark: BRAND.primaryHover,
       contrastText: '#FFFFFF',
     },
     info: {
       main: BRAND.info,
       light: BRAND.infoSoft,
-      dark: '#1E40AF',
+      dark: BRAND.primaryHover,
       contrastText: '#FFFFFF',
     },
     success: {
       main: BRAND.success,
       light: BRAND.successSoft,
-      dark: '#166534',
+      dark: BRAND.successText,
       contrastText: '#FFFFFF',
     },
     warning: {
       main: BRAND.secondary,
       light: BRAND.secondarySoft,
-      dark: '#D97706',
+      dark: BRAND.primaryHover,
       contrastText: '#FFFFFF',
     },
     error: {
       main: BRAND.error,
       light: BRAND.errorSoft,
-      dark: '#991B1B',
+      dark: BRAND.errorText,
       contrastText: '#FFFFFF',
     },
     background: {
@@ -138,7 +141,7 @@ const forgeCircleTheme = createTheme({
           textTransform: 'none',
           fontWeight: 600,
           boxShadow: 'none',
-          '&:hover': { boxShadow: '0 2px 8px rgba(13, 148, 136, 0.15)' },
+          '&:hover': { boxShadow: '0 2px 8px rgba(15, 23, 42, 0.12)' },
           '&:active': { transform: 'scale(0.98)' },
         },
         containedPrimary: {
@@ -150,12 +153,12 @@ const forgeCircleTheme = createTheme({
         containedSecondary: {
           backgroundColor: BRAND.secondary,
           color: '#FFFFFF',
-          '&:hover': { backgroundColor: '#D97706' },
+          '&:hover': { backgroundColor: BRAND.primaryHover },
         },
         outlined: {
           borderColor: BRAND.border,
           color: BRAND.textHeading,
-          '&:hover': { backgroundColor: '#F8FBFF', borderColor: '#CBD5E1' },
+          '&:hover': { backgroundColor: BRAND.secondarySoft, borderColor: BRAND.borderStrong },
         },
       },
     },
@@ -191,7 +194,7 @@ const forgeCircleTheme = createTheme({
         root: {
           borderRadius: 12,
           '& fieldset': { borderColor: BRAND.border },
-          '&:hover fieldset': { borderColor: '#CBD5E1' },
+          '&:hover fieldset': { borderColor: BRAND.borderStrong },
           '&.Mui-focused fieldset': { borderColor: BRAND.primary },
         },
       },
@@ -247,11 +250,11 @@ const forgeCircleTheme = createTheme({
         },
         colorSuccess: {
           backgroundColor: BRAND.successSoft,
-          color: '#166534',
+          color: BRAND.successText,
         },
         colorError: {
           backgroundColor: BRAND.errorSoft,
-          color: '#991B1B',
+          color: BRAND.errorText,
         },
       },
     },
@@ -264,14 +267,14 @@ const forgeCircleTheme = createTheme({
         head: {
           color: BRAND.textHeading,
           fontWeight: 600,
-          backgroundColor: '#F8FBFF',
+          backgroundColor: BRAND.secondarySoft,
         },
       },
     },
     MuiTableRow: {
       styleOverrides: {
         root: {
-          '&:hover': { backgroundColor: '#F8FBFF' },
+          '&:hover': { backgroundColor: BRAND.secondarySoft },
         },
       },
     },

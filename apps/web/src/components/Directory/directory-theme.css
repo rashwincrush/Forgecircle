@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Directory Theme CSS - Ensures white text in dark mode
+   PROFESSIONAL COLOR SYSTEM:
+   - White text on dark backgrounds
+   - Theme-aware color transitions
+   - Consistent with unified design system
+   ========================================================================== */
+
+/* ─── Directory Page Header ─── */
+.directory-header {
+  background: var(--fc-surface);
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.directory-header h1,
+.directory-header h2,
+.directory-header h3 {
+  color: var(--fc-text-heading);
+}
+
+.directory-header p {
+  color: var(--fc-text-body);
+}
+
+/* ─── Directory Cards ─── */
+.directory-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  color: var(--fc-text-body);
+  transition: all 0.2s ease;
+}
+
+.directory-card:hover {
+  border-color: var(--fc-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--fc-shadow-hover);
+}
+
+.directory-card .directory-name {
+  color: var(--fc-text-heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.directory-card .directory-headline {
+  color: var(--fc-text-body);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.directory-card .directory-meta {
+  color: var(--fc-text-body);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.directory-card .directory-details li {
+  color: var(--fc-text-body);
+}
+
+/* ─── Directory Metrics ─── */
+.directory-metrics {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  padding: var(--fc-space-4);
+}
+
+.directory-metrics .metric-label {
+  color: var(--fc-text-heading);
+  font-weight: 600;
+}
+
+.directory-metrics .metric-value {
+  color: var(--fc-text-heading);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ─── Directory Filters ─── */
+.directory-filters {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  padding: var(--fc-space-4);
+}
+
+.directory-filters .filter-title {
+  color: var(--fc-text-heading);
+  font-weight: 600;
+  margin-bottom: var(--fc-space-3);
+}
+
+.directory-filters .filter-option {
+  color: var(--fc-text-body);
+}
+
+/* ─── Directory Actions ─── */
+.directory-actions {
+  display: flex;
+  gap: var(--fc-space-3);
+}
+
+.directory-actions .btn {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border: none;
+  border-radius: var(--fc-radius-button);
+  padding: var(--fc-space-3) var(--fc-space-5);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.directory-actions .btn:hover {
+  background: var(--fc-primary-hover);
+  transform: translateY(-1px);
+}
+
+.directory-actions .btn-outline {
+  background: transparent;
+  color: var(--fc-primary);
+  border: 1px solid var(--fc-primary);
+}
+
+.directory-actions .btn-outline:hover {
+  background: var(--fc-primary-soft);
+}
+
+/* ─── Directory Search ─── */
+.directory-search {
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-input);
+  padding: var(--fc-space-3) var(--fc-space-4);
+  color: var(--fc-text-body);
+}
+
+.directory-search:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px var(--fc-primary-soft);
+  background: var(--fc-surface);
+}
+
+.directory-search::placeholder {
+  color: var(--fc-text-muted);
+}
+
+/* ─── Directory Tabs ─── */
+.directory-tabs {
+  display: flex;
+  gap: var(--fc-space-2);
+  border-bottom: 1px solid var(--fc-border);
+  padding: 0 var(--fc-space-4);
+}
+
+.directory-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--fc-text-body);
+  padding: var(--fc-space-3) var(--fc-space-4);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.directory-tab:hover {
+  color: var(--fc-text-heading);
+}
+
+.directory-tab.active {
+  color: var(--fc-primary);
+  border-bottom-color: var(--fc-primary);
+}
+
+/* ─── Directory Grid/List Views ─── */
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--fc-space-4);
+}
+
+.directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+}
+
+/* ─── Directory Stats ─── */
+.directory-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--fc-space-4);
+}
+
+.directory-stat {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  padding: var(--fc-space-4);
+  text-align: center;
+}
+
+.directory-stat .stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  line-height: 1.1;
+}
+
+.directory-stat .stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: var(--fc-space-2);
+}
+
+/* ─── Dark Mode Adjustments ─── */
+body.night .directory-header {
+  background: var(--fc-surface);
+  border-bottom-color: var(--fc-border);
+}
+
+body.night .directory-card {
+  background: var(--fc-surface);
+  border-color: var(--fc-border);
+  color: var(--fc-text-body);
+}
+
+body.night .directory-card:hover {
+  border-color: var(--fc-border-strong);
+  background: var(--fc-surface-soft);
+}
+
+body.night .directory-metrics {
+  background: var(--fc-surface);
+  border-color: var(--fc-border);
+}
+
+body.night .directory-filters {
+  background: var(--fc-surface);
+  border-color: var(--fc-border);
+}
+
+body.night .directory-search {
+  background: var(--fc-surface-soft);
+  border-color: var(--fc-border);
+  color: var(--fc-text-body);
+}
+
+body.night .directory-search:focus {
+  background: var(--fc-surface);
+}
+
+body.night .directory-tab {
+  color: var(--fc-text-body);
+}
+
+body.night .directory-tab:hover {
+  color: var(--fc-text-heading);
+}
+
+body.night .directory-tab.active {
+  color: var(--fc-primary);
+}
+
+body.night .directory-stat {
+  background: var(--fc-surface);
+  border-color: var(--fc-border);
+}
+
+/* ─── Responsive Design ─── */
+@media (max-width: 768px) {
+  .directory-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .directory-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .directory-header {
+    padding: var(--fc-space-4);
+  }
+  
+  .directory-card {
+    padding: var(--fc-space-4);
+  }
+  
+  .directory-metrics {
+    padding: var(--fc-space-3);
+  }
+  
+  .directory-filters {
+    padding: var(--fc-space-3);
+  }
+}

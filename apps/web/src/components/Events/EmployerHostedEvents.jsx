@@ -28,7 +28,7 @@ const EventCard = ({ event, onView }) => {
     <div className="fc-card p-5 flex flex-col">
       {/* Status pills */}
       <div className="flex gap-2 mb-3">
-        <span className="fc-pill text-xs" style={{ background: '#DBEAFE', color: '#1E40AF' }}>
+        <span className="fc-pill text-xs" style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }}>
           {event.category || 'Event'}
         </span>
         <span className="fc-pill text-xs" style={{ background: statusBg, color: statusText }}>

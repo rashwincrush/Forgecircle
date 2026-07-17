@@ -55,7 +55,7 @@ const VerifyEmailPage = () => {
       const { data: { session }, error } = await supabase.auth.getSession();
       if (error) throw error;
       if (session?.user?.email_confirmed_at) {
-        navigate('/pending-approval', { replace: true });
+        navigate('/approval-pending', { replace: true });
       } else {
         toast('Email not yet verified. Please check your inbox and click the link.');
       }

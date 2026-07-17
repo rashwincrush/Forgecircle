@@ -139,14 +139,14 @@ export function formatCooldownTime(cooldownEnd) {
  */
 export function getRoleBadgeColor(role) {
   const roleMap = {
-    student: 'bg-blue-500',
-    alumni: 'bg-green-500',
-    employer: 'bg-amber-500',
-    mentor: 'bg-purple-500',
-    admin: 'bg-red-500',
+    student: 'bg-ocean-700',
+    alumni: 'bg-ocean-700',
+    employer: 'bg-ocean-700',
+    mentor: 'bg-ocean-700',
+    admin: 'bg-ocean-700',
   };
 
-  return roleMap[role?.toLowerCase()] || 'bg-gray-500';
+  return roleMap[role?.toLowerCase()] || 'bg-ocean-700';
 }
 
 /**

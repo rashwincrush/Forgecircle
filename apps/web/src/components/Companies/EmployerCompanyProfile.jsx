@@ -167,7 +167,7 @@ const EmployerCompanyProfile = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold fc-heading">{company.name || 'Your Company'}</h1>
                 {company.verification_status === 'verified' && (
-                  <span className="fc-pill" style={{ background: '#DCFCE7', color: '#166534' }}>
+                  <span className="fc-pill" style={{ background: 'var(--fc-success-soft)', color: 'var(--fc-success-text)' }}>
                     <CheckBadgeIcon className="w-4 h-4 inline mr-1" />
                     Verified
                   </span>

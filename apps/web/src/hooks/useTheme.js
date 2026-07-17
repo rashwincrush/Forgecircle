@@ -1,169 +1,73 @@
 /**
- * useTheme — ForgeCircle V3 Theme Engine
+ * useTheme — ForgeCircle V3 Theme Engine (LOCKED)
  *
- * Manages:
- *   - Mode: 'light' | 'night' (defaults to OS preference, persists to localStorage)
- *   - Accent: 'p1' | 'p3' | 'p6' (Pure Black, Linear Blue, Corporate Navy)
+ * The theme is permanently locked to Light mode + Pure Black (p1) accent.
+ * The post-login ThemePickerWidget has been removed. All users see the same
+ * professional monochromatic theme.
  *
- * Applies body classes:
- *   - body.night (night mode CSS variable overrides)
- *   - body.theme-accent-{p1|p3|p6} (accent color CSS variable overrides)
+ * This hook remains for backward compatibility — it still applies the
+ * body.theme-accent-p1 class so the CSS variable system resolves correctly.
+ * The ThemeProvider context is preserved so any legacy consumers don't crash.
  *
- * CSS variables are defined in brand-tokens.css.
- * The hook only toggles body classes — all styling cascades via CSS.
- *
- * IMPORTANT: This hook must be called ONCE at the app root level (in AppContent)
- * so that body classes are applied immediately on mount, before any child
- * components render. The ThemePickerWidget reads the same state via a context.
- *
- * @returns { mode, accent, setMode, toggleMode, setAccent, isNight }
+ * @returns { mode: 'light', accent: 'p1', isNight: false }
  */
 
-import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
+import React, { createContext, useContext } from 'react';
 
-const STORAGE_KEY = 'fc_theme_v3';
-const VALID_MODES = ['light', 'night'];
-const VALID_ACCENTS = ['p1', 'p3', 'p6'];
+const LOCKED_MODE = 'light';
+const LOCKED_ACCENT = 'p1';
 
-// Context so ThemePickerWidget can access the theme without instantiating a second useTheme
+// Context preserved for backward compatibility (ThemePickerWidget removed)
 export const ThemeContext = createContext(null);
 
 /**
- * Detect OS/browser dark mode preference.
- * @returns {'light'|'night'}
+ * Apply the locked theme classes to document.body.
+ * Called once on script load (before React mounts) to prevent FOUC.
  */
-function detectSystemPreference() {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'light';
-}
-
-/**
- * Read saved theme from localStorage. Falls back to system preference.
- * @returns {{ mode: string, accent: string }}
- */
-function readSavedTheme() {
-  if (typeof window === 'undefined') {
-    return { mode: 'light', accent: 'p1' };
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { mode: detectSystemPreference(), accent: 'p1' };
-    }
-    const parsed = JSON.parse(raw);
-    const mode = VALID_MODES.includes(parsed.mode) ? parsed.mode : detectSystemPreference();
-    const accent = VALID_ACCENTS.includes(parsed.accent) ? parsed.accent : 'p1';
-    return { mode, accent };
-  } catch {
-    return { mode: detectSystemPreference(), accent: 'p1' };
-  }
-}
-
-/**
- * Persist theme choice to localStorage.
- */
-function saveTheme(mode, accent) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, accent }));
-  } catch {
-    // localStorage might be unavailable (private mode, etc.)
-  }
-}
-
-/**
- * Apply theme classes to document.body.
- * Removes old accent classes, adds new ones.
- */
-function applyThemeClasses(mode, accent) {
+function applyLockedThemeClasses() {
   if (typeof document === 'undefined') return;
   const body = document.body;
 
-  // Mode class
-  body.classList.toggle('night', mode === 'night');
+  // Ensure the removed night theme cannot persist from older sessions.
+  body.classList.remove('night');
 
-  // Accent classes — remove all, add current
-  VALID_ACCENTS.forEach(a => body.classList.remove(`theme-accent-${a}`));
-  body.classList.add(`theme-accent-${accent}`);
+  // Remove any stale accent classes, then apply the locked accent
+  ['p1', 'p3', 'p6'].forEach(a => body.classList.remove(`theme-accent-${a}`));
+  body.classList.add(`theme-accent-${LOCKED_ACCENT}`);
+}
+
+// Apply immediately on script load (prevents flash of unstyled content)
+if (typeof document !== 'undefined') {
+  applyLockedThemeClasses();
 }
 
 /**
- * Apply theme immediately on script load (before React mounts).
- * This prevents a flash of unstyled content (FOUC) where the default
- * light theme shows briefly before the hook runs.
+ * useTheme — returns the locked theme state.
+ * No setters, no toggles. The theme is fixed.
  */
-if (typeof document !== 'undefined') {
-  const initial = readSavedTheme();
-  applyThemeClasses(initial.mode, initial.accent);
-}
-
 export function useTheme() {
-  const [theme, setTheme] = useState(readSavedTheme);
-  const { mode, accent } = theme;
-
-  // Apply classes + save whenever theme changes
-  useEffect(() => {
-    applyThemeClasses(mode, accent);
-    saveTheme(mode, accent);
-  }, [mode, accent]);
-
-  // Listen for OS preference changes (only if user hasn't manually overridden)
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const handleChange = (e) => {
-      const hasSaved = localStorage.getItem(STORAGE_KEY);
-      if (!hasSaved) {
-        setTheme(prev => ({ ...prev, mode: e.matches ? 'night' : 'light' }));
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-
-  const setMode = useCallback((newMode) => {
-    if (!VALID_MODES.includes(newMode)) return;
-    setTheme(prev => ({ ...prev, mode: newMode }));
-  }, []);
-
-  const toggleMode = useCallback(() => {
-    setTheme(prev => ({ ...prev, mode: prev.mode === 'night' ? 'light' : 'night' }));
-  }, []);
-
-  const setAccent = useCallback((newAccent) => {
-    if (!VALID_ACCENTS.includes(newAccent)) return;
-    setTheme(prev => ({ ...prev, accent: newAccent }));
-  }, []);
-
   return {
-    mode,
-    accent,
-    isNight: mode === 'night',
-    setMode,
-    toggleMode,
-    setAccent,
+    mode: LOCKED_MODE,
+    accent: LOCKED_ACCENT,
+    isNight: false,
+    // No-op setters preserved for backward compatibility
+    setMode: () => {},
+    toggleMode: () => {},
+    setAccent: () => {},
   };
 }
 
 /**
  * Convenience hook for child components to access theme via context.
- * Used by ThemePickerWidget so it doesn't instantiate its own useTheme.
+ * Preserved for backward compatibility.
  */
 export function useThemeContext() {
   return useContext(ThemeContext);
 }
 
 /**
- * ThemeProvider — wraps the app and provides theme state via context.
- * Call useTheme() ONCE here, then all children access it via useThemeContext().
- *
- * Usage in App.js:
- *   <ThemeProvider>
- *     <AppContent />
- *     <ThemePickerWidget />
- *   </ThemeProvider>
+ * ThemeProvider — wraps the app and provides the locked theme via context.
+ * Kept for backward compatibility; the theme is constant.
  */
 export function ThemeProvider({ children }) {
   const theme = useTheme();

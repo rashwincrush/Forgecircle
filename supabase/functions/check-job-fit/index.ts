@@ -110,7 +110,7 @@ serve(async (req) => {
     }
 
     const { data: job, error: jobErr } = await supabase.from('jobs')
-      .select('id, title, company, description, requirements, skills, location, salary_min, salary_max, department')
+      .select('id, title, company_id, description, requirements, skills, location, salary_min, salary_max, department')
       .eq('id', jobId).single();
     if (jobErr || !job) throw new Error('Job not found');
 
@@ -133,7 +133,7 @@ serve(async (req) => {
     const redactedProfile = redactObject(profile);
     const llmInput = {
       jobTitle: job.title,
-      jobCompany: job.company,
+      jobCompany: job.company_id,
       matchedSkills: matched,
       missingSkills: missing,
       matchPercentage: deterministicPct,

@@ -15,6 +15,7 @@ import {
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 
 export default function AdminDashboardV3() {
   const { user, profile } = useAuth();
@@ -69,36 +70,36 @@ export default function AdminDashboardV3() {
         </div>
       )}
 
-      <section className="fc-stat-grid">
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon teal"><UsersIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Total Users</div>
-            <div className="fc-stat-value">{isLoading ? '—' : (counts.total_users ?? counts.total_alumni ?? 0).toLocaleString()}</div>
-            <div className="fc-stat-change up"><ArrowUpIcon /> Platform</div>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal"><UsersIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Total Users</div>
+            <div className="v3-stat-value">{isLoading ? '—' : (counts.total_users ?? counts.total_alumni ?? 0).toLocaleString()}</div>
+            <div className="v3-stat-change up"><ArrowUpIcon /> Platform</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon purple"><DocumentCheckIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Pending Approvals</div>
-            <div className="fc-stat-value">{isLoading ? '—' : (counts.pending_approvals ?? 0)}</div>
-            <div className="fc-stat-change down"><ArrowDownIcon /> Need review</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple"><DocumentCheckIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Pending Approvals</div>
+            <div className="v3-stat-value">{isLoading ? '—' : (counts.pending_approvals ?? 0)}</div>
+            <div className="v3-stat-change down"><ArrowDownIcon /> Need review</div>
           </div>
         </div>
-        <div className="fc-stat-card">
-          <div className="fc-stat-icon amber"><BriefcaseIcon /></div>
-          <div className="fc-stat-meta">
-            <div className="fc-stat-label">Open Jobs</div>
-            <div className="fc-stat-value">{isLoading ? '—' : (counts.active_jobs ?? 0)}</div>
-            <div className="fc-stat-change neutral"><MinusIcon /> Active</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber"><BriefcaseIcon /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">Open Jobs</div>
+            <div className="v3-stat-value">{isLoading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="v3-stat-change neutral"><MinusIcon /> Active</div>
           </div>
         </div>
       </section>
 
       <div className="fc-dashboard-content">
-        <section className="fc-content-card">
-          <div className="fc-card-header"><h2>Admin Worklist</h2></div>
+        <section className="v3-card">
+          <div className="v3-card-header"><h2>Admin Worklist</h2></div>
           {isLoading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
           ) : (counts.pending_approvals ?? 0) > 0 ? (

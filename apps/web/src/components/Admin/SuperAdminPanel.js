@@ -108,9 +108,9 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-        <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-          <KeyIcon className="h-6 w-6 mr-2 text-purple-600" /> Assign Super Admin Role
+      <div className="bg-[var(--fc-surface)] p-6 rounded-lg shadow-md border border-[var(--fc-border)]">
+        <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-4 flex items-center">
+          <KeyIcon className="h-6 w-6 mr-2 text-[var(--fc-primary)]" /> Assign Super Admin Role
         </h4>
         <div className="flex items-center space-x-3 mb-6">
           <input
@@ -118,44 +118,44 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
             value={targetEmail}
             onChange={(e) => setTargetEmail(e.target.value)}
             placeholder="Enter user's email to find"
-            className="form-input flex-grow px-3 py-2 rounded-md border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+            className="form-input flex-grow px-3 py-2 rounded-md border-[var(--fc-border-strong)] focus:border-[var(--fc-primary)] focus:ring-[var(--fc-primary)]"
           />
           <button
             onClick={findUserByEmailAndPrompt}
             disabled={loading}
-            className="btn-primary bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center justify-center disabled:opacity-50 whitespace-nowrap"
+            className="btn-primary bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] text-[var(--fc-text-on-primary)] px-4 py-2 rounded-md flex items-center justify-center disabled:opacity-50 whitespace-nowrap"
           >
             Find User & Assign
           </button>
         </div>
 
-        <h4 className="text-lg font-semibold text-gray-800 mb-2">Current Admins & Super Admins</h4>
+        <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-2">Current Admins & Super Admins</h4>
         {loading && adminUsers.length === 0 ? (
           <div className="flex justify-center items-center py-10">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--fc-primary)]"></div>
           </div>
         ) : adminUsers.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No admin users found.</p>
+          <p className="text-[var(--fc-text-muted)] text-center py-4">No admin users found.</p>
         ) : (
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-[var(--fc-border)]">
             {adminUsers.map((admin) => (
               <li key={admin.id} className="py-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center">
-                      <span className="font-medium text-gray-900">{admin.first_name} {admin.last_name}</span>
+                      <span className="font-medium text-[var(--fc-text-heading)]">{admin.first_name} {admin.last_name}</span>
                       {admin.role === 'super_admin' && (
-                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
                           Super Admin
                         </span>
                       )}
                        {admin.role === 'admin' && (
-                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
                           Admin
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">{admin.email}</p>
+                    <p className="text-sm text-[var(--fc-text-muted)] mt-1">{admin.email}</p>
                   </div>
                   {admin.id !== user?.id && (
                     <button
@@ -169,8 +169,8 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                       }}
                       className={`inline-flex items-center px-3 py-1.5 border text-sm font-medium rounded-md shadow-sm ${
                         admin.role === 'super_admin'
-                          ? 'border-red-300 text-red-700 bg-white hover:bg-red-50'
-                          : 'border-purple-300 text-purple-700 bg-white hover:bg-purple-50'
+                          ? 'border-[var(--fc-error)] text-[var(--fc-error-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-error-soft)]'
+                          : 'border-[var(--fc-primary)] text-[var(--fc-primary-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-primary-soft)]'
                       }`}
                     >
                       {admin.role === 'super_admin' ? 'Revoke Super Admin' : 'Make Super Admin'}
@@ -184,20 +184,20 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
       </div>
 
       {showConfirmation && selectedUserForRoleChange && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
-            <h3 className="text-lg font-medium text-gray-900 mb-1">Confirm Role Change</h3>
-            <p className="text-sm text-gray-600 mb-2">
+        <div className="fixed inset-0 bg-[var(--fc-text-body)] bg-opacity-75 flex items-center justify-center z-50 p-4">
+          <div className="bg-[var(--fc-surface)] rounded-lg p-6 max-w-md w-full shadow-xl">
+            <h3 className="text-lg font-medium text-[var(--fc-text-heading)] mb-1">Confirm Role Change</h3>
+            <p className="text-sm text-[var(--fc-text-body)] mb-2">
               For user: <span className="font-semibold">{selectedUserForRoleChange.email}</span>
             </p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-[var(--fc-text-muted)] mt-1">
               Are you sure you want to {
                 selectedUserForRoleChange.role === 'super_admin'
-                  ? <span className="font-bold text-red-600">revoke</span>
-                  : <span className="font-bold text-purple-600">grant</span>
+                  ? <span className="font-bold text-[var(--fc-error)]">revoke</span>
+                  : <span className="font-bold text-[var(--fc-primary)]">grant</span>
               } Super Admin privileges?
             </p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-[var(--fc-text-muted)] mt-2">
               {selectedUserForRoleChange.role !== 'super_admin'
                 ? 'Granting Super Admin gives complete control over the system.'
                 : 'Revoking Super Admin will demote the user to a regular Admin role (if applicable) or default role.'}
@@ -205,7 +205,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
             <div className="flex justify-end space-x-3 mt-6">
               <button
                 onClick={() => { setShowConfirmation(false); setSelectedUserForRoleChange(null); }}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] bg-[var(--fc-surface)] border border-[var(--fc-border-strong)] rounded-md hover:bg-[var(--fc-surface-soft)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)]"
               >
                 Cancel
               </button>
@@ -214,10 +214,10 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                   const makeSuperAdmin = selectedUserForRoleChange.role !== 'super_admin';
                   handleSuperAdminAssignment(selectedUserForRoleChange.id, makeSuperAdmin);
                 }}
-                className={`px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+                className={`px-4 py-2 text-sm font-medium text-[var(--fc-text-on-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 ${
                   selectedUserForRoleChange.role === 'super_admin'
-                    ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
-                    : 'bg-purple-600 hover:bg-purple-700 focus:ring-purple-500'
+                    ? 'bg-[var(--fc-error)] hover:bg-[var(--fc-error)] focus:ring-[var(--fc-error)]'
+                    : 'bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:ring-[var(--fc-primary)]'
                 }`}
                 disabled={loading}
               >
@@ -244,7 +244,7 @@ const SuperAdminPanel = () => {
 
   if (!isSuperAdmin) {
     return (
-      <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-md shadow-md mx-auto max-w-2xl my-10">
+      <div className="bg-[var(--fc-error-soft)] border-l-4 border-[var(--fc-error)] text-[var(--fc-error-text)] p-6 rounded-md shadow-md mx-auto max-w-2xl my-10">
         <div className="flex items-center">
           <ExclamationTriangleIcon className="h-8 w-8 mr-3" />
           <div>
@@ -261,23 +261,23 @@ const SuperAdminPanel = () => {
   ];
 
   return (
-    <div className="space-y-6 p-4 md:p-6 bg-gradient-to-br from-gray-100 via-purple-50 to-indigo-100 min-h-screen">
-      <div className="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+    <div className="space-y-6 p-4 md:p-6 bg-[var(--fc-surface-soft)] min-h-screen">
+      <div className="bg-[var(--fc-surface)] p-6 rounded-lg shadow-lg border border-[var(--fc-border)]">
         <div className="flex items-center">
-          <div className="p-3 bg-purple-100 rounded-full mr-4">
-            <ShieldCheckIcon className="h-8 w-8 text-purple-600" />
+          <div className="p-3 bg-[var(--fc-primary-soft)] rounded-full mr-4">
+            <ShieldCheckIcon className="h-8 w-8 text-[var(--fc-primary)]" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-gray-800">Super Admin Dashboard</h2>
-            <p className="text-md text-gray-600 mt-1">
+            <h2 className="text-3xl font-bold text-[var(--fc-text-body)]">Super Admin Dashboard</h2>
+            <p className="text-md text-[var(--fc-text-body)] mt-1">
               Oversee critical system settings, user roles, and content approvals.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-md">
-        <div className="flex border-b border-gray-200 px-2 pt-2">
+      <div className="bg-[var(--fc-surface)] rounded-lg shadow-md">
+        <div className="flex border-b border-[var(--fc-border)] px-2 pt-2">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -286,8 +286,8 @@ const SuperAdminPanel = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center space-x-2 px-4 py-3 font-medium text-sm focus:outline-none rounded-t-md transition-colors duration-150 ease-in-out ${
                   activeTab === tab.id
-                    ? 'border-b-2 border-purple-600 text-purple-700 bg-purple-50'
-                    : 'text-gray-500 hover:text-purple-600 hover:bg-purple-50'
+                    ? 'border-b-2 border-[var(--fc-primary)] text-[var(--fc-primary-text)] bg-[var(--fc-primary-soft)]'
+                    : 'text-[var(--fc-text-muted)] hover:text-[var(--fc-primary)] hover:bg-[var(--fc-primary-soft)]'
                 }`}
               >
                 <Icon className="h-5 w-5" />

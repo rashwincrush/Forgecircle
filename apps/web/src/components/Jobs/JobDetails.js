@@ -55,17 +55,6 @@ const JobDetails = () => {
     };
   }, []);
 
-  if (isBlocked) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh] px-4">
-        <div className="text-center max-w-md">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
-          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
-        </div>
-      </div>
-    );
-  }
-
 
 
   // Fetch job data from Supabase
@@ -214,6 +203,18 @@ const JobDetails = () => {
 
     fetchBookmarkStatus();
   }, [job, user]); // Runs when job or user state changes
+
+  // Blocked account early return — MUST be after all hooks to avoid hook-order violations
+  if (isBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
+          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+        </div>
+      </div>
+    );
+  }
 
   // eslint-disable-next-line no-unused-vars
   const handleBookmark = async () => {
