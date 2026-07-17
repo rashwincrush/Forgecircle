@@ -56,7 +56,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 65",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings 50",
     "check:theme": "node scripts/check-theme-tokens.mjs",
     "clean": "rm -rf build node_modules/.cache node_modules/.vite",
     "test": "jest --watchAll=false",

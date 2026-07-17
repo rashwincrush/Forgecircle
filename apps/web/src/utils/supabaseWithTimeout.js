@@ -4,7 +4,7 @@
  */
 
 import { supabase } from './supabase';
-import { TIMEOUT_CONFIG, withTimeout, withRetry } from './timeoutConfig';
+import { withTimeout, withRetry } from './timeoutConfig';
 
 // Enhanced wrapper around the main Supabase client instance
 // This uses the singleton client from ./supabase.js but adds timeout functionality

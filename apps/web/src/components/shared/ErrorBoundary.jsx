@@ -6,6 +6,28 @@ import logger from '../../utils/logger';
 /**
  * ErrorBoundary - Catches JavaScript errors in child components
  * Prevents full app crashes and shows a graceful fallback UI
+ *
+ * ERROR BOUNDARY STANDARDIZATION (audit-2026-07-17):
+ * The codebase has 4 error boundary variants. This is the canonical general-purpose
+ * boundary. The variants exist for good reasons but should converge over time:
+ *
+ * 1. ErrorBoundary (this file) — General-purpose, used at page/route level.
+ *    Fallback: retry, reload, go to dashboard. Use this as the default.
+ * 2. SentryErrorBoundary (utils/sentry.js) — Wraps Sentry SDK's ErrorBoundary
+ *    for automatic error reporting + fallback. Used at app root (index.jsx).
+ *    KEEP: Sentry integration requires their SDK's boundary.
+ * 3. JobPortalErrorBoundary (Jobs/JobPortalErrorBoundary.jsx) — Jobs-specific
+ *    fallback with job-relevant actions. KEEP: domain-specific UX is valid.
+ * 4. AIErrorBoundary (common/AIErrorBoundary.jsx) — AI feature-specific with
+ *    graceful degradation (shows non-AI fallback). KEEP: AI features need
+ *    specialized fallback behavior.
+ *
+ * Pattern: Use ErrorBoundary as the default. Only create a specialized boundary
+ * when the fallback UX needs to be domain-specific. All boundaries should:
+ * - Log errors via logger.error()
+ * - Show a actionable fallback (not just a blank screen)
+ * - Offer retry/reload/navigation options
+ * - Hide error details in production (dev-only stack traces)
  */
 export class ErrorBoundary extends React.Component {
   constructor(props) {

@@ -24,6 +24,7 @@
     "/admin/placement-drives/:id/interviews",
     "/admin/placement-drives/:id/offers",
     "/admin/placement-drives/:id/reports",
+    "/admin/placement-reports/:id",
     "/admin/placement-referrals",
     "/admin/placement-audit-trail"
   ],

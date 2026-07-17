@@ -21,6 +21,7 @@ import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { validateEventForm } from '../../utils/eventValidation';
 import { captureException } from '../../utils/sentry';
+import { validateImageFile } from '../../utils/fileValidation';
 
 const CreateEvent = () => {
   const navigate = useNavigate();
@@ -136,9 +137,16 @@ const CreateEvent = () => {
     }
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
+      // P2-18: Validate magic bytes to prevent disguised image uploads
+      const magicCheck = await validateImageFile(file);
+      if (!magicCheck.valid) {
+        toast.error(`File validation failed: ${magicCheck.error || 'file content does not match type'}`);
+        e.target.value = '';
+        return;
+      }
       setFormData(prev => ({ ...prev, image: file }));
       const reader = new FileReader();
       reader.onload = (e) => setPreviewImage(e.target.result);

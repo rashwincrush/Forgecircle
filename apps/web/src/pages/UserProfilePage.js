@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import logger from '../utils/logger';
 import { supabase } from '../utils/supabase';
-import { MapPinIcon, BriefcaseIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { MapPinIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import Avatar from '../components/common/Avatar';
 import useProfileContact from '../hooks/useProfileContact';
 import { useAvatar } from '../hooks/useAvatar';
@@ -20,10 +20,6 @@ import {
   adminUsersPurgeData,
   adminUsersDeleteAuthUser,
 } from '../api/adminUsers';
-import {
-  adminUpdateMenteeStatus,
-  adminUpdateMentorStatus,
-} from '../services/adminMentorship';
 import { ConfirmationDialog } from '../components/shared';
 
 // P3 fix (FE-008): UUID validation helper to guard against invalid route params

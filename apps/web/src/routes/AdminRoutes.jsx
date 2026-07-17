@@ -1,0 +1,169 @@
+import React, { lazy, Suspense } from 'react';
+import { Route, Navigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
+import { useFeatureFlags, useEntitledFeatures } from '../hooks/usePayments';
+import ProtectedRoute from '../components/Auth/ProtectedRoute';
+import AdminGate from '../components/Admin/AdminGate';
+import { ErrorBoundary } from '../components/shared/ErrorBoundary';
+import { FeatureUnavailable } from '../components/shared';
+
+// Admin feature components
+const Analytics = lazy(() => import('../components/Admin/Analytics'));
+const AdminNarrativeCard = lazy(() => import('../components/Admin/AdminNarrativeCard'));
+const AdminSettings = lazy(() => import('../components/Admin/AdminSettings'));
+const AdminUsersPage = lazy(() => import('../components/Admin/users/AdminUsersPage'));
+const SuperAdminPanel = lazy(() => import('../components/Admin/SuperAdminPanel'));
+const FeatureCoverageConsole = lazy(() => import('../components/Admin/FeatureCoverageConsole'));
+const PackageManagementConsole = lazy(() => import('../components/Admin/PackageManagementConsole'));
+const PackageBuilder = lazy(() => import('../components/Admin/PackageBuilder'));
+const ActivityLogs = lazy(() => import('../components/Admin/ActivityLogs'));
+const CSVImportExport = lazy(() => import('../components/Admin/CSVImportExport'));
+const EventFeedbackReport = lazy(() => import('../components/Admin/EventFeedbackReport'));
+const AdminMentorApprovals = lazy(() => import('../components/Mentorship/AdminMentorApprovals.js'));
+const DataVerificationDashboard = lazy(() => import('../components/Admin/DataVerificationDashboard.jsx'));
+const DataTools = lazy(() => import('../components/Admin/DataTools.jsx'));
+const AdminGroupsPage = lazy(() => import('../pages/AdminGroupsPage'));
+const PaymentVerificationQueue = lazy(() => import('../components/Admin/PaymentVerificationQueue.jsx'));
+const CampaignReviewQueue = lazy(() => import('../components/Admin/CampaignReviewQueue.jsx'));
+const EmailTemplateManager = lazy(() => import('../components/Admin/email/EmailTemplateManager'));
+const EmailTemplateEditor = lazy(() => import('../components/Admin/email/EmailTemplateEditor'));
+const AdminSupportQueue = lazy(() => import('../components/Admin/support').then(m => ({ default: m.AdminSupportQueue })));
+const AdminSupportTicketDetail = lazy(() => import('../components/Admin/support').then(m => ({ default: m.AdminSupportTicketDetail })));
+const SupportReportsDashboard = lazy(() => import('../pages/SupportReportsDashboard'));
+const AdminWorklistPage = lazy(() => import('../pages/AdminWorklistPage'));
+const AdminNotificationAnalytics = lazy(() => import('../components/Admin/AdminNotificationAnalytics'));
+const AdminBreachWorkflow = lazy(() => import('../components/Admin/AdminBreachWorkflow'));
+const InviteUsersPage = lazy(() => import('../components/Admin/InviteUsersPageNew'));
+const AdminNewsPage = lazy(() => import('../pages/AdminNewsPage'));
+const AdminAlumniGivingPage = lazy(() => import('../pages/AdminAlumniGivingPage'));
+const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit'));
+
+/**
+ * AdminCatchAll — handles unmatched /admin/* routes.
+ * - While auth/flags are loading: show a loading spinner (don't redirect yet)
+ * - Once resolved: redirect to /dashboard (specific admin routes handle their own access)
+ * This prevents non-admin users from seeing "Feature Unavailable" and prevents
+ * admin users from being redirected before the admin routes have a chance to render.
+ */
+function AdminCatchAll() {
+  const { loading: authLoading, userRole } = useAuth();
+  const { data: featureFlags, isLoading: flagsLoading } = useFeatureFlags();
+  const { isLoading: entLoading } = useEntitledFeatures();
+
+  // Wait for auth, feature flags, and entitlements to resolve
+  const isResolving = authLoading || flagsLoading || entLoading;
+
+  if (isResolving) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+            <span className="text-white font-bold text-xl">FC</span>
+          </div>
+          <div className="text-gray-600 text-lg mb-2">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // For admin/super_admin: if admin_console_enabled is true, the specific routes
+  // should have matched. If we're here, either the flag is false or the route doesn't exist.
+  // For non-admin: always redirect to dashboard.
+  return <Navigate to="/dashboard" replace />;
+}
+
+/**
+ * AdminRoutes — admin console, user management, and internal tooling routes.
+ * Includes admin_console_enabled, content_reports_enabled, and support_assistant_enabled gated routes,
+ * plus the founder cockpit and admin catch-all.
+ */
+export default function AdminRoutes() {
+  const isEnabled = useFeatureFlagChecker();
+
+  return (
+    <>
+      {/* Admin Console routes */}
+      {isEnabled('admin_console_enabled') && (
+        <>
+          <Route path="/admin/worklist" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminWorklistPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/analytics" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/activity-logs" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/invites" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/verify" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/groups" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/payments" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><PaymentVerificationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/campaigns" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/alumni-giving" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/notifications" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/feature-coverage" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/packages" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/package-builder" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/news" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/breach" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+        </>
+      )}
+
+      {/* Content Reports routes — gated by content_reports_enabled, not admin_console tier */}
+      {isEnabled('content_reports_enabled') && (
+        <>
+          <Route path="/admin/reports" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/messaging" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+        </>
+      )}
+      {!isEnabled('content_reports_enabled') && (
+        <>
+          <Route path="/admin/reports" element={<FeatureUnavailable />} />
+          <Route path="/admin/messaging" element={<Navigate to="/admin/reports" replace />} />
+          <Route path="/admin/feedback" element={<Navigate to="/admin/reports" replace />} />
+        </>
+      )}
+
+      {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier */}
+      {isEnabled('support_assistant_enabled') && (
+        <>
+          <Route path="/admin/support" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/support/:ticketId" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+        </>
+      )}
+      {!isEnabled('support_assistant_enabled') && (
+        <>
+          <Route path="/admin/support" element={<FeatureUnavailable />} />
+          <Route path="/admin/support/:ticketId" element={<FeatureUnavailable />} />
+        </>
+      )}
+
+      {/* Founder QA Cockpit — internal testing tool, super_admin only */}
+      <Route
+        path="/founder-cockpit"
+        element={
+          <ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings">
+            <ErrorBoundary>
+              <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading founder cockpit...</div>}>
+                <FounderCockpit />
+              </Suspense>
+            </ErrorBoundary>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Admin catch-all: redirect any unmatched /admin/* to dashboard.
+          Specific admin routes above handle role-based access via ProtectedRoute + AdminGate.
+          Uses a loading-aware component so admin users aren't redirected before flags resolve. */}
+      <Route path="/admin/*" element={<AdminCatchAll />} />
+    </>
+  );
+}

@@ -1422,6 +1422,10 @@ export const updateGroupDetails = async (groupId, updates) => {
 };
 
 // Helper to guard employer role for group mutations
+// UX-ONLY: This is a defense-in-depth client-side check. The source of truth
+// for employer restrictions is RLS policies on the backend. Do not rely on
+// this function alone for security — it can be bypassed by modifying client
+// requests. All employer-restricted operations must have matching RLS policies.
 export async function guardEmployers() {
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError) throw authError;

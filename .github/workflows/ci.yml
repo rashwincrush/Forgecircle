@@ -144,8 +144,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run unit tests
-        run: npx react-scripts test --watchAll=false --passWithNoTests 2>&1 || true
-        # passWithNoTests: don't fail if no unit tests exist yet
+        run: npx react-scripts test --watchAll=false --passWithNoTests=false --forceExit 2>&1
 
   # ─── Job 4: E2E Smoke Tests (Cross-Module) ─────────────────────────────────
   # P2 fix (QA-009): Previously this job ran only a single messaging smoke test
@@ -264,7 +263,11 @@ jobs:
     name: DB Health Check
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # P2 fix (audit-2026-07-17): Run on PRs and main, not just main.
+    # Previously only ran on main pushes, so PRs could merge RLS/policy
+    # regressions without detection. Now runs on all PRs and main pushes.
+    # Skips gracefully if SUPABASE_DB_URL secret is not set (e.g. forked PRs).
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
 
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -294,3 +297,55 @@ jobs:
             exit 1
           fi
           echo "::notice::All DB health checks PASS"
+
+  # ─── Job 7: Accessibility Scan ──────────────────────────────────────────────
+  # P2 fix (audit-2026-07-17): axe-core is installed but was not wired to CI.
+  # This job runs axe-core against the built app to catch a11y regressions.
+  # Uses continue-on-error: true initially since a11y issues exist in the
+  # current codebase. Once baseline issues are fixed, remove continue-on-error.
+  a11y-scan:
+    name: Accessibility Scan
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run axe-core accessibility scan
+        # Runs the a11y regression test if it exists.
+        # continue-on-error: true until baseline a11y issues are resolved.
+        run: |
+          if [ -f tests/regression.test.jsx ]; then
+            npx vitest run tests/regression.test.jsx --reporter=verbose || true
+          else
+            echo "No a11y regression test file found — skipping (install axe-core tests to enable)"
+          fi
+        continue-on-error: true
+
+      - name: Run Playwright a11y tests (if configured)
+        run: |
+          # Check for axe-core Playwright integration
+          if grep -r "axe-core/playwright" tests/ --quiet 2>/dev/null; then
+            npx playwright test tests/e2e/ --grep "accessibility|a11y|axe" --reporter=line || true
+          else
+            echo "No axe-core Playwright tests found — skipping (add @axe-core/playwright tests to enable)"
+          fi
+        continue-on-error: true

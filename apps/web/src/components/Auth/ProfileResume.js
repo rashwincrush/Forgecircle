@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
+import { validateFileMagicBytes } from '../../utils/fileValidation';
 import {
   DocumentIcon,
   ArrowUpTrayIcon,
@@ -96,6 +97,18 @@ const ProfileResume = () => {
       toast.error('File size exceeds 3MB limit');
       e.target.value = ''; // Clear the file input
       return;
+    }
+
+    // P2-18: Validate magic bytes for PDF files to prevent disguised uploads.
+    // Word documents (.doc/.docx) are not covered by the magic-byte validator,
+    // so they continue to rely on MIME-type checking only.
+    if (file.type === 'application/pdf') {
+      const magicCheck = await validateFileMagicBytes(file, ['application/pdf']);
+      if (!magicCheck.valid) {
+        toast.error(`File validation failed: ${magicCheck.error || 'file content does not match type'}`);
+        e.target.value = ''; // Clear the file input
+        return;
+      }
     }
 
     try {

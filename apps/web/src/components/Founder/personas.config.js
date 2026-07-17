@@ -27,7 +27,9 @@
  */
 
 // Default tenant ID (matches useTenantConfig.js DEFAULT_TENANT_ID)
-const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
+// Reserved for future multi-tenant support; currently unused but kept for
+// config-driven persona tenant scoping when tenants are activated.
+const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001'; // eslint-disable-line no-unused-vars
 
 /**
  * @typedef {Object} Persona

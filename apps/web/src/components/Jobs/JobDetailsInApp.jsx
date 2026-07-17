@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
-import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName, getOpportunitySource, getOpportunitySourceBadge, isReferralAvailable } from '../../utils/jobs';
+import { hasOverviewData, coalesceAppUrl, computeJobApplyState, getJobLogoUrl, getJobCompanyName, getOpportunitySourceBadge, isReferralAvailable } from '../../utils/jobs';
 import logger from '../../utils/logger';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { getApplicantsCount } from '../../utils/applicants';

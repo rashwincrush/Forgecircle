@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   FunnelChart, Funnel, LabelList, Tooltip, ResponsiveContainer, Cell,
@@ -10,41 +10,50 @@ import logger from '../../utils/logger';
  * Feature H4: Job Posting Funnel
  * Wave 2, Feature 9 of the SQL Features Playbook
  *
- * Shows the application funnel for a specific job posting:
+ * Shows the application funnel for a selected job posting:
  * Submitted → Under Review → Shortlisted → Interviewing → Offered → Hired
- *
- * Design specs:
- * - @DashboardIntelligence: Funnel chart with stage counts
- * - @CopyClarityAuditor: "Application Funnel" not "Job Posting Funnel"
- * - @VisualHierarchyAuditor: Gradient from blue to green
- * - @PerformancePerception: Show avg days to offer as a key metric
  */
 
 const STAGE_COLORS = ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#16a34a'];
 
 export default function JobPostingFunnel({ jobId }) {
-  const [data, setData] = useState(null);
+  const [selectedJobId, setSelectedJobId] = useState(jobId || null);
+  const [allJobs, setAllJobs] = useState([]);
+  const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchFunnel = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { data: result, error } = await supabase.rpc('get_job_posting_funnel', {
-        p_job_id: jobId || null,
-      });
-      if (error) throw error;
-      setData(result);
-    } catch (err) {
-      logger.error('[JobPostingFunnel] Error:', err);
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    setSelectedJobId(jobId || null);
   }, [jobId]);
 
   useEffect(() => {
+    let isMounted = true;
+    async function fetchFunnel() {
+      setLoading(true);
+      try {
+        const { data: result, error } = await supabase.rpc('get_job_posting_funnel', {
+          p_job_id: selectedJobId || null,
+        });
+        if (!isMounted) return;
+        if (error) throw error;
+
+        const jobs = result?.jobs || [];
+        if (!selectedJobId) {
+          setAllJobs(jobs);
+        }
+        setJob(jobs[0] || null);
+      } catch (err) {
+        if (!isMounted) return;
+        logger.error('[JobPostingFunnel] Error:', err);
+        if (!selectedJobId) setAllJobs([]);
+        setJob(null);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
     fetchFunnel();
-  }, [fetchFunnel]);
+    return () => { isMounted = false; };
+  }, [selectedJobId]);
 
   if (loading) {
     return (
@@ -55,10 +64,7 @@ export default function JobPostingFunnel({ jobId }) {
     );
   }
 
-  const jobs = data?.jobs || [];
-  const job = jobs[0]; // Show first job if no specific jobId
-
-  if (!job) {
+  if (!allJobs.length && !job) {
     return (
       <div className="v3-card" style={{ padding: '20px' }}>
         <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
@@ -73,30 +79,58 @@ export default function JobPostingFunnel({ jobId }) {
     );
   }
 
-  // Filter out stages with 0 count for cleaner visualization
-  const funnelData = job.funnel.filter(stage => stage.count > 0).map((stage, i) => ({
-    name: stage.stage,
-    value: stage.count,
-    fill: STAGE_COLORS[i % STAGE_COLORS.length],
-  }));
+  const funnelData = job?.funnel
+    ? job.funnel.filter(stage => stage.count > 0).map((stage, i) => ({
+        name: stage.stage,
+        value: stage.count,
+        fill: STAGE_COLORS[i % STAGE_COLORS.length],
+      }))
+    : [];
 
   return (
     <div className="v3-card" style={{ padding: '20px' }}>
-      <div className="v3-card-header" style={{ marginBottom: '16px' }}>
+      <div className="v3-card-header" style={{ marginBottom: '16px', alignItems: 'flex-start' }}>
         <div>
           <h3 className="v3-card-title" style={{ fontSize: '16px' }}>
             Application Funnel
           </h3>
-          <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0' }}>
-            {job.title} · {job.company_name || 'Company'}
-          </p>
+          {allJobs.length > 1 && (
+            <select
+              aria-label="Select job posting"
+              value={selectedJobId || ''}
+              onChange={(e) => setSelectedJobId(e.target.value || null)}
+              style={{
+                marginTop: '8px',
+                padding: '6px 8px',
+                fontSize: '13px',
+                border: '1px solid #e5e7eb',
+                borderRadius: '6px',
+                background: '#fff',
+                color: '#374151',
+                minWidth: '240px',
+              }}
+            >
+              {allJobs.map((j) => (
+                <option key={j.job_id || j.id} value={j.job_id || j.id}>
+                  {j.title} · {j.company_name || 'Company'}
+                </option>
+              ))}
+            </select>
+          )}
+          {allJobs.length <= 1 && (
+            <p style={{ fontSize: '12px', color: '#6b7280', margin: '2px 0 0' }}>
+              {job?.title} · {job?.company_name || 'Company'}
+            </p>
+          )}
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#16a34a' }}>
-            {job.conversion_rate_pct}%
+        {job && (
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#16a34a' }}>
+              {job.conversion_rate_pct}%
+            </div>
+            <div style={{ fontSize: '11px', color: '#6b7280' }}>Conversion</div>
           </div>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>Conversion</div>
-        </div>
+        )}
       </div>
 
       {funnelData.length > 0 ? (
@@ -136,40 +170,41 @@ export default function JobPostingFunnel({ jobId }) {
         </div>
       )}
 
-      {/* Key metrics */}
-      <div style={{
-        marginTop: '16px',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
-        gap: '12px',
-      }}>
-        <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Apps</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#3b82f6' }}>
-            {job.total_applications}
-          </div>
-        </div>
-        <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>Shortlisted</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#8b5cf6' }}>
-            {job.shortlisted}
-          </div>
-        </div>
-        <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>Hired</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>
-            {job.hired}
-          </div>
-        </div>
-        {job.avg_days_to_offer != null && (
+      {job && (
+        <div style={{
+          marginTop: '16px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
+          gap: '12px',
+        }}>
           <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
-            <div style={{ fontSize: '11px', color: '#6b7280' }}>Avg Days to Offer</div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#d97706' }}>
-              {job.avg_days_to_offer}
+            <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Apps</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#3b82f6' }}>
+              {job.total_applications}
             </div>
           </div>
-        )}
-      </div>
+          <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
+            <div style={{ fontSize: '11px', color: '#6b7280' }}>Shortlisted</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#8b5cf6' }}>
+              {job.shortlisted}
+            </div>
+          </div>
+          <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
+            <div style={{ fontSize: '11px', color: '#6b7280' }}>Hired</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>
+              {job.hired}
+            </div>
+          </div>
+          {job.avg_days_to_offer != null && (
+            <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
+              <div style={{ fontSize: '11px', color: '#6b7280' }}>Avg Days to Offer</div>
+              <div style={{ fontSize: '18px', fontWeight: 700, color: '#d97706' }}>
+                {job.avg_days_to_offer}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

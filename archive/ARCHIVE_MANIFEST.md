@@ -3,7 +3,52 @@
 **Generated:** 2026-07-14
 **Method:** Deep discovery via 6 parallel research subagents + direct verification
 **Scope:** ForgeCircle repo only (`/Users/ashwin/Desktop/AI Projects/ForgeCircle`)
-**Mode:** FADOS Discovery Mode (read-only) — no files moved yet
+**Status: EXECUTED 2026-07-17** — P1-12 archive manifest execution complete
+
+---
+
+## Execution Summary (2026-07-17)
+
+**Total files moved via `git mv`: 67**
+**Total files already gone (deleted/moved in prior cleanup): 55**
+**Files skipped per instructions: 2 (Investigate Before Archiving items)**
+
+| Category | Destination | Moved | Already Gone | Skipped |
+|----------|-------------|-------|--------------|---------|
+| 01. Orphaned source files | `archive/orphaned-source/` | 8 | 0 | 2 (investigate) |
+| 02. Duplicate components | `archive/duplicate-components/` | 3 | 4 | 2 (KEEP re-exports) |
+| 03. Dead CSS / styles | `archive/dead-css/` | 0 | 10 | — |
+| 04. Stale static assets | `archive/stale-assets/` | 7 | 6 | — |
+| 05. Old prototypes | `archive/old-prototypes/` | 5 | 9 | 1 (V3 LOCKED) |
+| 06. Stale docs | `archive/stale-docs/` | 12 | 0 | 4 (evaluate) |
+| 07. Legacy migrations (applied) | `archive/legacy-migrations-applied/` | 32 | 6 | 27 (NOT APPLIED) + 4 (active chain) |
+| 08. Achieved artifacts | `archive/achieved-artifacts/` | 0 | 11 | — |
+| 09. Storybook defaults | `archive/storybook-defaults/` | 0 | 9 | — |
+| **TOTAL** | | **67** | **55** | **40** |
+
+### Category 07 Breakdown (32 files moved)
+- 20 APPLIED migration .sql files → `archive/legacy-migrations-applied/`
+- 1 SUPERSEDED migration .sql file → `archive/legacy-migrations-applied/`
+- 9 rollback files for APPLIED migrations only → `archive/legacy-migrations-applied/`
+- 2 superseded production wipe scripts (v2, v3) → `archive/legacy-migrations-applied/`
+
+### Already-Gone Files (55 total)
+These files were already deleted or moved in prior cleanup commits before this execution:
+- **02:** `FeatureUnavailable.jsx` (root), `archive_v1_theme/` 3 JSX/JS files (directory already deleted)
+- **03:** `design-tokens.css` (already in `archive/deprecated-20260717/`), `archive_v1_theme/` 6 CSS/JS/MD files, 3 storybook CSS files
+- **04:** 2 storybook asset files, 4 figma screenshot files
+- **05:** 9 prototype HTML files
+- **07:** 6 `.fados/migrations_archive/` files
+- **08:** Entire `Achieved/` directory (11 files)
+- **09:** Entire `apps/web/src/stories/` directory (9 files)
+
+### Skipped Per Instructions
+- **Investigate Before Archiving (SKIP):** `CampaignContributionQueue.jsx`, `types/mentorship.ts` — left in place
+- **KEEP re-exports:** `lib/roles.js`, `Onboarding/ProfileGenieStep.jsx` — left in place
+- **Active chain:** `baseline_schema.sql`, `p0b2_export_hardening.sql`, `gdpr_dpdp_privacy_foundation.sql`, `README_ACTIVE_CHAIN.md` — left in place
+- **27 NOT APPLIED migrations:** All left in `supabase/migrations/` (not archived)
+- **V3 prototype:** `admin-dashboard-v3-prototype.html` — LOCKED, left in place
+- **Evaluate Before Archiving docs:** `POST_LAUNCH_ROADMAP.md`, `SENTRY_DSN_SETUP.md`, `UPTIME_MONITORING_SETUP.md`, `RESEND_EMAIL_TESTING.md` — left in place
 
 ---
 

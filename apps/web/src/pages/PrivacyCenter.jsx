@@ -4,8 +4,8 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import {
-  Shield, Download, Trash2, FileText, AlertCircle, CheckCircle,
-  Clock, ExternalLink, ChevronRight, Cookie, Lock, UserCheck,
+  Shield, Download, Trash2, FileText, AlertCircle,
+  Clock, ExternalLink, Cookie, Lock, UserCheck,
   Eye, EyeOff, Mail, Phone, Search, Settings,
 } from 'lucide-react';
 import {
@@ -43,7 +43,8 @@ const STATUS_COLORS = {
 export default function PrivacyCenter() {
   const { user } = useAuth();
   const privacyCenterEnabled = useFeatureFlag('privacy_center_enabled');
-  const gdprRightsEnabled = useFeatureFlag('gdpr_rights_enabled');
+  // gdprRightsEnabled flag reserved for future GDPR-specific UI gating
+  const gdprRightsEnabled = useFeatureFlag('gdpr_rights_enabled'); // eslint-disable-line no-unused-vars
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
   const [requests, setRequests] = useState([]);

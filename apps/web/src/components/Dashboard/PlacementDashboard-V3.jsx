@@ -30,6 +30,7 @@ export default function PlacementDashboardV3() {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [defaultJobId, setDefaultJobId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -56,6 +57,29 @@ export default function PlacementDashboardV3() {
     fetchSummary();
     return () => { isMounted = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchDefaultJob() {
+      try {
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('id')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .single();
+        if (!isMounted) return;
+        if (error && error.code !== 'PGRST116') throw error;
+        if (data?.id && isMounted) setDefaultJobId(data.id);
+      } catch (err) {
+        if (!isMounted) return;
+        logger.error('PlacementDashboardV3 default job error:', err);
+      }
+    }
+    fetchDefaultJob();
+    return () => { isMounted = false; };
+  }, []);
 
   const counts = summary?.counts || {};
 
@@ -112,7 +136,7 @@ export default function PlacementDashboardV3() {
 
       {/* Feature H4: Job posting funnel */}
       <div style={{ marginBottom: '20px' }}>
-        <JobPostingFunnel />
+        <JobPostingFunnel jobId={defaultJobId} />
       </div>
 
       {/* Feature H3 + H5: Alumni engagement + cohort tracking */}

@@ -203,6 +203,10 @@ const GroupDetail = () => {
       }
 
       // PERFORMANCE: Parallelize all user-specific and secondary queries
+      // UX-ONLY CHECK: This client-side admin check controls UI visibility only.
+      // The source of truth for admin access is RLS policies on the backend.
+      // Do not rely on this check for security — it can be bypassed by modifying
+      // client-side state. All admin operations must be protected by RLS.
       const isSiteAdmin = profile?.is_admin === true;
       const userId = user?.id;
 
@@ -454,6 +458,7 @@ const GroupDetail = () => {
         return;
       }
       // Enforce showJoin/showLeave rules
+      // UX-ONLY: client-side admin check for UI visibility; RLS is the source of truth.
       // eslint-disable-next-line no-unused-vars
       const isSiteAdmin = profile?.is_admin === true;
       const isApproved = group.is_approved === true;
@@ -804,12 +809,19 @@ const GroupDetail = () => {
 
   // Handle post image selection
   // eslint-disable-next-line no-unused-vars
-  const handlePostImageChange = (e) => {
+  const handlePostImageChange = async (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       if (file) {
         if (file.size > 5 * 1024 * 1024) { // 5MB limit
           toast.error('File is too large. Please select a file smaller than 5MB.');
+          return;
+        }
+        // P2-18: Validate magic bytes to prevent disguised image uploads
+        const magicCheck = await validateImageFile(file);
+        if (!magicCheck.valid) {
+          toast.error(`File validation failed: ${magicCheck.error || 'file content does not match type'}`);
+          e.target.value = '';
           return;
         }
         setPostImage(file);
@@ -910,6 +922,7 @@ const GroupDetail = () => {
     e.preventDefault();
     if (!newPostContent.trim() && !postImage) return;
     // Respect posting policy: archived or admin-only
+    // UX-ONLY: client-side admin check; RLS enforces admin access server-side.
     const isSiteAdmin = profile?.is_admin === true;
     const me = isAdmin ? { role: 'admin', status: 'active' } : (isMember ? { role: 'member', status: 'active' } : null);
     if (!canPostToGroup(group || {}, !!isSiteAdmin, me || undefined)) {
@@ -1050,6 +1063,7 @@ const GroupDetail = () => {
   }
 
   // Private route guard: invited users get an accept/reject CTA; others see generic private message.
+  // UX-ONLY: client-side admin check for UI visibility; RLS is the source of truth.
   const isSiteAdmin = profile?.is_admin === true;
   if (group.is_private && !isMember && !isSiteAdmin) {
     if (group._invitePending) {
