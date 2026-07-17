@@ -15,6 +15,8 @@ import {
 import PlacementFunnelChart from './PlacementFunnelChart';
 import DepartmentPlacementReport from './DepartmentPlacementReport';
 import JobPostingFunnel from './JobPostingFunnel';
+import AlumniEngagementScore from './AlumniEngagementScore';
+import CohortTrackingDashboard from './CohortTrackingDashboard';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -108,6 +110,17 @@ export default function PlacementDashboardV3() {
       {/* Feature H4: Job posting funnel */}
       <div style={{ marginBottom: '20px' }}>
         <JobPostingFunnel />
+      </div>
+
+      {/* Feature H3 + H5: Alumni engagement + cohort tracking */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+        gap: '20px',
+        marginBottom: '20px',
+      }}>
+        <AlumniEngagementScore />
+        <CohortTrackingDashboard />
       </div>
 
       <div className="fc-dashboard-content">
