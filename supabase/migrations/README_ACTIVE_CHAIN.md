@@ -29,6 +29,16 @@ These migrations are validated and may run against a fresh local database.
 | 15 | `20260717_224500_fc_gate1_db_health_remediation.sql` | Archived | Gate 1 remediation: disable RLS on _migration_staging, revoke anon executable routines, fix auth_rls_initplan policies, merge duplicate permissive policies |
 | 16 | `20260718_002017_fc_gate1_p0_hardening.sql` | Archived | Gate 1 P0 hardening: close tenant_id NULL RLS bypass, new-user INSERT fallback, tenant-aware can_access_feature role, is_active filtering, profiles.tenant_id NOT NULL |
 | 17 | `20260718_002100_fc_grant_profiles_select.sql` | Archived | Grant SELECT on public.profiles to authenticated so the restrictive tenant-scope RLS policy can return rows |
+| 18 | `20260718_011000_fc_gate2_template_registry.sql` | Archived | Gate 2 foundation: governed template registry (`profile_field_templates`, `module_templates`, `template_packs`, `template_pack_items`) + seed 6 discipline packs |
+| 19 | `20260718_011100_fc_gate2_template_registry_rls_fix.sql` | Archived | Fix template registry RLS policies to use `(SELECT auth.uid() AS uid)` wrapper and satisfy db_health_check |
+
+## Gate 2 Verification (updated 2026-07-18)
+
+- `supabase/scripts/db_health_check.sql`: **10/10 PASS**
+- Template registry tables created with primary keys, indexes, RLS, and grants
+- 6 discipline packs seeded: generic (published), engineering, medical, law, management, marine (draft)
+- 25 profile field templates and 10 module templates inserted
+- 35 template pack item linkages verified
 
 ## Gate 1 Verification (updated 2026-07-18)
 
