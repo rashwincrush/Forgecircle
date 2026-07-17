@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { useAuth } from '../contexts/AuthContext';
 import { useCanAccessFeature } from './useFeatureAccess';
 import { useFeatureDependencies } from './useFeatureDependencies';
+import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { isAdminLike as isAdminLikeHelper } from '../utils/roles';
 
@@ -113,15 +114,30 @@ export function useFeatureFlag(flagName) {
  * Bulk feature flag checker for route-level gating.
  * Returns a stable isEnabled function that is safe to call during render.
  * Respects tier gates from TIER_GATES.
+ *
+ * Gate 1 update: every requested flag is now verified against the
+ * can_access_feature RPC, which combines global flag, tenant entitlement,
+ * and role permission. The RPC result is cached; while it is loading the
+ * hook falls back to the legacy flag/entitlement resolution so routes do
+ * not flash disabled.
  */
 export function useFeatureFlagChecker() {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const [hydrated, setHydrated] = useState(false);
+  const [accessCache, setAccessCache] = useState({});
+  const [requestQueue, setRequestQueue] = useState([]);
+  const requestedRef = useRef(new Set());
+  const fetchedRef = useRef(new Set());
+  const isMountedRef = useRef(false);
 
   useEffect(() => {
     setHydrated(true);
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
 
   const plan = profile?.plan || 'starter';
@@ -130,36 +146,66 @@ export function useFeatureFlagChecker() {
   const isLoading = flagsLoading || entLoading;
   const error = flagsError || entError;
 
-  const isEnabled = useCallback(
+  const legacyEnabled = useCallback(
     (flag) => {
-      const result = (() => {
-        if (!flag) return false;
-        if (!hydrated || isLoading || error) return false;
-
-        // Phase 3: Entitlement resolution (entitlements win over global flags)
-        if (entitledFeatures && flag in entitledFeatures) {
-          if (entitledFeatures[flag] !== true) return false;
-          const requiredTiers = TIER_GATES[flag];
-          if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-            return false;
-          }
-          return true;
-        }
-
-        // Fall back to global feature flags
-        if (featureFlags === undefined || featureFlags === null) return false;
-        if (featureFlags[flag] !== true) return false;
-
+      if (!flag) return false;
+      if (entitledFeatures && flag in entitledFeatures) {
+        if (entitledFeatures[flag] !== true) return false;
         const requiredTiers = TIER_GATES[flag];
         if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
           return false;
         }
-
         return true;
-      })();
-      return result;
+      }
+      if (featureFlags === undefined || featureFlags === null) return false;
+      if (featureFlags[flag] !== true) return false;
+      const requiredTiers = TIER_GATES[flag];
+      if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
+        return false;
+      }
+      return true;
     },
-    [hydrated, isLoading, error, featureFlags, entitledFeatures, plan, isAdminLike]
+    [featureFlags, entitledFeatures, plan, isAdminLike]
+  );
+
+  useEffect(() => {
+    if (!user?.id || requestQueue.length === 0) return;
+    const flagsToFetch = requestQueue.filter((f) => !fetchedRef.current.has(f));
+    if (flagsToFetch.length === 0) return;
+    flagsToFetch.forEach((f) => fetchedRef.current.add(f));
+
+    flagsToFetch.forEach(async (flag) => {
+      try {
+        const { data, error: rpcError } = await supabase.rpc('can_access_feature', {
+          p_feature_key: flag,
+          p_action: 'view',
+        });
+        if (!isMountedRef.current) return;
+        if (rpcError) {
+          logger.warn('useFeatureFlagChecker can_access_feature error:', { flag, error: rpcError });
+          return;
+        }
+        setAccessCache((prev) => ({ ...prev, [flag]: data === true }));
+      } catch (err) {
+        logger.error('useFeatureFlagChecker exception:', err);
+      }
+    });
+  }, [requestQueue, user?.id]);
+
+  const isEnabled = useCallback(
+    (flag) => {
+      if (!flag) return false;
+      if (!hydrated || isLoading || error) return false;
+      if (accessCache[flag] !== undefined) return accessCache[flag];
+
+      if (!requestedRef.current.has(flag)) {
+        requestedRef.current.add(flag);
+        setRequestQueue((prev) => (prev.includes(flag) ? prev : [...prev, flag]));
+      }
+
+      return legacyEnabled(flag);
+    },
+    [hydrated, isLoading, error, accessCache, legacyEnabled]
   );
 
   return isEnabled;

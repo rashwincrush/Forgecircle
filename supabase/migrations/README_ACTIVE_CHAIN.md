@@ -1,6 +1,6 @@
 # Active Migration Chain
 
-**Date:** 2026-07-14  
+**Date:** 2026-07-17  
 **Source-of-truth DB:** `sjksibkuxvduuuvakwqx` (Alumni-Standalone)
 
 ## Active Migration Files
@@ -23,6 +23,17 @@ These migrations are validated and may run against a fresh local database.
 | 9 | `20260714_000001_p0_placement_officer_is_admin_like_fix.sql` | Archived | P0: Add placement_officer to is_admin_like(uuid) — fixes 8 RLS policies blocking placement officer access to events, feature_catalog, packages |
 | 10 | `20260714_000002_p1_placement_staff_consolidation.sql` | Archived | P1: Update notify_admin() for placement-scoped alerts, create save_employer_pipeline_stages() RPC, fix get_placement_drive_summary() to use placement_status |
 | 11 | `20260714_000003_p2_drop_dead_placement_stage_column.sql` | Archived | P2: Drop dead placement_stage column (depends on P1 fixing get_placement_drive_summary first) |
+| 12 | `20260717_223517_fc_gate1_tenant_resolver_and_profiles_rls.sql` | Archived | Gate 1: tenant_memberships.is_default, current_tenant_id()/is_tenant_admin() rewrite, profiles tenant_id backfill + trigger + RESTRICTIVE RLS policy |
+| 13 | `20260717_224000_fc_gate1_fix_default_membership_trigger.sql` | Archived | Gate 1 follow-up: make handle_new_user_tenant_membership create a default-tenant membership only for new users with is_default=true |
+| 14 | `20260717_224100_fc_gate1_fix_handle_new_user_membership.sql` | Archived | Gate 1 follow-up: align handle_new_user_tenant_membership with profiles.tenant_id instead of always using the default tenant |
+| 15 | `20260717_224500_fc_gate1_db_health_remediation.sql` | Archived | Gate 1 remediation: disable RLS on _migration_staging, revoke anon executable routines, fix auth_rls_initplan policies, merge duplicate permissive policies |
+
+## Gate 1 Verification
+
+- `supabase/scripts/db_health_check.sql`: **10/10 PASS**
+- Cross-tenant SELECT denial confirmed via `execute_sql`
+- `useFeatureFlagChecker()` refactored to call `can_access_feature()` RPC; frontend lint/build pass
+- `multi_tenant_enabled` remains `false` in production; default tenant fallback preserved
 
 ## Phase 0.5 Safety Notes
 

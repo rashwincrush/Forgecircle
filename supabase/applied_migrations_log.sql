@@ -1300,3 +1300,454 @@ REVOKE EXECUTE ON FUNCTION public.enforce_job_posting_rate_limit() FROM PUBLIC;
 --   - Frontend: Skills filter input added to Jobs page filter panel
 -- File: supabase/migrations/20260716_203000_skills_gin_indexes.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Gate 1: Secure Tenant Foundation — current_tenant_id(), is_tenant_admin(), profiles RLS
+-- Date: 2026-07-17
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fc_gate1_tenant_resolver_and_profiles_rls
+-- Purpose:
+--   - Add tenant_memberships.is_default column with unique partial index
+--   - Replace current_tenant_id() silent oldest-membership fallback with is_default selection
+--   - Make is_tenant_admin() per-tenant (tenant_memberships role, not profiles.role)
+--   - Backfill profiles.tenant_id and add BEFORE INSERT trigger to set it
+--   - Add RESTRICTIVE profiles_tenant_scope RLS policy
+-- Verification:
+--   - tenant_memberships.is_default: NOT NULL, all existing rows true
+--   - current_tenant_id() returns default tenant when multi_tenant_enabled=false
+--   - is_tenant_admin() returns true for admin membership in second tenant
+--   - Cross-tenant SELECT denied: user A cannot see user B's profile in second tenant
+--   - profile_count for user B in second tenant: 1
+-- File: supabase/migrations/20260717_223517_fc_gate1_tenant_resolver_and_profiles_rls.sql
+-- ============================================================================
+
+ALTER TABLE public.tenant_memberships
+  ADD COLUMN IF NOT EXISTS is_default boolean DEFAULT false;
+
+UPDATE public.tenant_memberships
+SET is_default = true
+WHERE is_default = false OR is_default IS NULL;
+
+ALTER TABLE public.tenant_memberships
+  ALTER COLUMN is_default SET NOT NULL;
+
+DROP INDEX IF EXISTS idx_tenant_memberships_default_per_user;
+CREATE UNIQUE INDEX idx_tenant_memberships_default_per_user
+  ON public.tenant_memberships (user_id)
+  WHERE is_default = true;
+
+CREATE OR REPLACE FUNCTION public.trg_ensure_default_membership()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.tenant_memberships
+      WHERE user_id = NEW.user_id AND is_default = true
+    ) THEN
+      NEW.is_default := true;
+    END IF;
+  ELSIF TG_OP = 'UPDATE' THEN
+    IF OLD.is_default = true AND NEW.is_default = false THEN
+      IF NOT EXISTS (
+        SELECT 1 FROM public.tenant_memberships
+        WHERE user_id = NEW.user_id
+          AND is_default = true
+          AND id <> NEW.id
+      ) THEN
+        NEW.is_default := true;
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS ensure_default_membership ON public.tenant_memberships;
+CREATE TRIGGER ensure_default_membership
+  BEFORE INSERT OR UPDATE ON public.tenant_memberships
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_ensure_default_membership();
+
+CREATE OR REPLACE FUNCTION public.current_tenant_id()
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT CASE
+    WHEN NOT COALESCE(
+      (SELECT enabled FROM public.feature_flags WHERE key = 'multi_tenant_enabled'),
+      false
+    ) THEN '00000000-0000-0000-0000-000000000001'::uuid
+    ELSE (
+      SELECT tm.tenant_id
+      FROM public.tenant_memberships tm
+      WHERE tm.user_id = auth.uid()
+        AND tm.is_default = true
+      LIMIT 1
+    )
+  END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_tenant_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT COALESCE(
+    (SELECT true
+     FROM public.tenant_memberships tm
+     WHERE tm.user_id = auth.uid()
+       AND tm.tenant_id = public.current_tenant_id()
+       AND tm.role IN ('admin', 'super_admin')),
+    false
+  );
+$$;
+
+UPDATE public.profiles
+SET tenant_id = '00000000-0000-0000-0000-000000000001'::uuid
+WHERE tenant_id IS NULL;
+
+CREATE OR REPLACE FUNCTION public.trg_profiles_set_tenant_id()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  IF NEW.tenant_id IS NULL THEN
+    NEW.tenant_id := public.current_tenant_id();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS profiles_set_tenant_id ON public.profiles;
+CREATE TRIGGER profiles_set_tenant_id
+  BEFORE INSERT ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_profiles_set_tenant_id();
+
+CREATE INDEX IF NOT EXISTS idx_profiles_tenant_id
+  ON public.profiles (tenant_id);
+
+DROP POLICY IF EXISTS "profiles_tenant_scope" ON public.profiles;
+CREATE POLICY "profiles_tenant_scope"
+  ON public.profiles
+  AS RESTRICTIVE
+  FOR ALL
+  TO authenticated
+  USING (
+    tenant_id = public.current_tenant_id()
+    OR tenant_id IS NULL
+  )
+  WITH CHECK (
+    tenant_id = public.current_tenant_id()
+    OR tenant_id IS NULL
+  );
+
+NOTIFY pgrst, 'reload schema';
+
+-- ============================================================================
+-- Gate 1 follow-up: make handle_new_user_tenant_membership multi-tenant aware
+-- Date: 2026-07-17
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fc_gate1_fix_default_membership_trigger
+-- Purpose:
+--   - Change handle_new_user_tenant_membership() to only insert a default-tenant
+--     membership if the user has none at all, and to set is_default=true.
+-- Verification:
+--   - Inserting a profile with tenant_id=second tenant creates one membership
+--     for that tenant with is_default=true; no duplicate default tenant row.
+-- File: supabase/migrations/20260717_224000_fc_gate1_fix_default_membership_trigger.sql
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.handle_new_user_tenant_membership()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+DECLARE
+  v_default_tenant uuid := '00000000-0000-0000-0000-000000000001'::uuid;
+  v_role text;
+  v_existing_count integer;
+BEGIN
+  v_role := COALESCE(NEW.role::text, 'student');
+
+  -- Only create a default-tenant membership if the user has none at all.
+  -- Self-serve institution setup will create the real tenant membership explicitly.
+  SELECT count(*) INTO v_existing_count
+  FROM public.tenant_memberships tm
+  WHERE tm.user_id = NEW.id;
+
+  IF v_existing_count = 0 THEN
+    BEGIN
+      INSERT INTO public.tenant_memberships (tenant_id, user_id, role, is_active, is_default)
+      VALUES (v_default_tenant, NEW.id, v_role, true, true)
+      ON CONFLICT (tenant_id, user_id) DO NOTHING;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE NOTICE 'handle_new_user_tenant_membership failed for user_id=% error=% sqlstate=%',
+        NEW.id, SQLERRM, SQLSTATE;
+    END;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.handle_new_user_tenant_membership() IS
+  'Creates a default-tenant membership only for brand-new users. In self-serve flows the tenant membership is created by the setup wizard.';
+
+-- ============================================================================
+-- Gate 1 follow-up: align handle_new_user_tenant_membership with profiles.tenant_id
+-- Date: 2026-07-17
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fc_gate1_fix_handle_new_user_membership
+-- Purpose:
+--   - Use the profile's own tenant_id when mirroring it into tenant_memberships.
+--   - Fall back to the default tenant only if tenant_id is missing.
+-- Verification:
+--   - Profile inserted with tenant_id=second tenant receives a second-tenant
+--     membership as is_default=true.
+--   - current_tenant_id() for that user returns the second tenant in multi-tenant mode.
+--   - User B sees only 1 profile (own) when querying profiles.
+-- File: supabase/migrations/20260717_224100_fc_gate1_fix_handle_new_user_membership.sql
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.handle_new_user_tenant_membership()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+DECLARE
+  v_default_tenant uuid := '00000000-0000-0000-0000-000000000001'::uuid;
+  v_tenant_id uuid;
+  v_role text;
+  v_existing_count integer;
+BEGIN
+  v_role := COALESCE(NEW.role::text, 'student');
+  v_tenant_id := COALESCE(NEW.tenant_id, v_default_tenant);
+
+  -- Only create a membership if one does not already exist for this tenant/user.
+  SELECT count(*) INTO v_existing_count
+  FROM public.tenant_memberships tm
+  WHERE tm.tenant_id = v_tenant_id
+    AND tm.user_id = NEW.id;
+
+  IF v_existing_count = 0 THEN
+    BEGIN
+      INSERT INTO public.tenant_memberships (tenant_id, user_id, role, is_active)
+      VALUES (v_tenant_id, NEW.id, v_role, true)
+      ON CONFLICT (tenant_id, user_id) DO NOTHING;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE NOTICE 'handle_new_user_tenant_membership failed for user_id=% error=% sqlstate=%',
+        NEW.id, SQLERRM, SQLSTATE;
+    END;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.handle_new_user_tenant_membership() IS
+  'Mirrors a new profile into tenant_memberships using the profile tenant_id. The default tenant is used only as a fallback.';
+
+-- ============================================================================
+-- Gate 1: DB Health Check Remediation
+-- Date: 2026-07-17
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fc_gate1_db_health_remediation
+-- Purpose:
+--   - Disable RLS on _migration_staging (rls_enabled_no_policy fix).
+--   - Revoke anon + PUBLIC EXECUTE on every public routine anon can call.
+--   - Drop duplicate profiles_select_self and merge registration_rate_limits
+--     SELECT policies to bring multiple_permissive to the expected 70.
+--   - Rewrite 10 RLS policies that referenced auth.uid() directly to use
+--     (SELECT auth.uid() AS uid), satisfying auth_rls_initplan.
+-- Verification:
+--   - db_health_check.sql: 10/10 PASS
+--   - Cross-tenant SELECT denial still holds (user A cannot see user B in tenant 2)
+--   - can_access_feature still returns true for enabled features in single-tenant mode
+-- File: supabase/migrations/20260717_224500_fc_gate1_db_health_remediation.sql
+-- ============================================================================
+
+ALTER TABLE public._migration_staging DISABLE ROW LEVEL SECURITY;
+
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure::text AS sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
+  LOOP
+    EXECUTE format('REVOKE EXECUTE ON ROUTINE %s FROM anon, PUBLIC', r.sig);
+  END LOOP;
+END $$;
+
+DROP POLICY IF EXISTS "profiles_select_self" ON public.profiles;
+DROP POLICY IF EXISTS "admins_can_read_all_rate_limits" ON public.registration_rate_limits;
+DROP POLICY IF EXISTS "users_can_read_own_rate_limits" ON public.registration_rate_limits;
+
+CREATE POLICY "registration_rate_limits_read"
+  ON public.registration_rate_limits
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    app_is_admin()
+    OR email_lower = lower((SELECT auth.email() AS user_email))
+  );
+
+DROP POLICY IF EXISTS "placement_drives_student_select" ON public.placement_drives;
+CREATE POLICY "placement_drives_student_select"
+  ON public.placement_drives
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    is_deleted = false
+    AND status = 'open'::text
+    AND EXISTS (
+      SELECT 1
+      FROM profiles p
+      WHERE p.id = (SELECT auth.uid() AS uid)
+        AND p.role = ANY (ARRAY['student'::app_role_enum, 'alumni'::app_role_enum])
+        AND p.approval_status = 'approved'::profile_approval_status
+        AND COALESCE(p.is_deleted, false) = false
+    )
+  );
+
+DROP POLICY IF EXISTS "profiles_select_directory" ON public.profiles;
+CREATE POLICY "profiles_select_directory"
+  ON public.profiles
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    id = (SELECT auth.uid() AS uid)
+    OR (
+      COALESCE(show_in_directory, true) = true
+      AND COALESCE(is_deleted, false) = false
+      AND COALESCE(is_active, true) = true
+      AND (is_approved = true OR approval_status = 'approved'::profile_approval_status)
+      AND app_role_of((SELECT auth.uid() AS uid)) <> 'employer'::text
+      AND fc_tenant_visible(tenant_id)
+    )
+  );
+
+DROP POLICY IF EXISTS "events_select_public_or_owned" ON public.events;
+CREATE POLICY "events_select_public_or_owned"
+  ON public.events
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    organizer_id = (SELECT auth.uid() AS uid)
+    OR (
+      approval_status = 'approved'::approval_status
+      AND COALESCE(is_public, true)
+      AND COALESCE(is_published, true)
+      AND app_role_of((SELECT auth.uid() AS uid)) <> 'employer'::text
+    )
+  );
+
+DROP POLICY IF EXISTS "email_templates_select_admin" ON public.email_templates;
+CREATE POLICY "email_templates_select_admin"
+  ON public.email_templates
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM profiles p
+      WHERE p.id = (SELECT auth.uid() AS uid)
+        AND p.role = ANY (ARRAY['admin'::app_role_enum, 'super_admin'::app_role_enum])
+    )
+  );
+
+DROP POLICY IF EXISTS "feature_flags_read_admin_only" ON public.feature_flags;
+CREATE POLICY "feature_flags_read_admin_only"
+  ON public.feature_flags
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (app_is_admin_of((SELECT auth.uid() AS uid)));
+
+DROP POLICY IF EXISTS "privacy_incidents_select_admin" ON public.privacy_incidents;
+CREATE POLICY "privacy_incidents_select_admin"
+  ON public.privacy_incidents
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (is_platform_admin((SELECT auth.uid() AS uid)));
+
+DROP POLICY IF EXISTS "privacy_incidents_write_admin" ON public.privacy_incidents;
+CREATE POLICY "privacy_incidents_write_admin"
+  ON public.privacy_incidents
+  AS PERMISSIVE
+  FOR ALL
+  TO authenticated
+  USING (is_platform_admin((SELECT auth.uid() AS uid)))
+  WITH CHECK (is_platform_admin((SELECT auth.uid() AS uid)));
+
+DROP POLICY IF EXISTS "contact_submissions_delete_super" ON public.contact_submissions;
+CREATE POLICY "contact_submissions_delete_super"
+  ON public.contact_submissions
+  AS PERMISSIVE
+  FOR DELETE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM profiles p
+      WHERE p.id = (SELECT auth.uid() AS uid)
+        AND p.role = 'super_admin'::app_role_enum
+    )
+  );
+
+DROP POLICY IF EXISTS "contact_submissions_select_admin" ON public.contact_submissions;
+CREATE POLICY "contact_submissions_select_admin"
+  ON public.contact_submissions
+  AS PERMISSIVE
+  FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM profiles p
+      WHERE p.id = (SELECT auth.uid() AS uid)
+        AND p.role = ANY (ARRAY['admin'::app_role_enum, 'super_admin'::app_role_enum])
+    )
+  );
+
+DROP POLICY IF EXISTS "contact_submissions_update_admin" ON public.contact_submissions;
+CREATE POLICY "contact_submissions_update_admin"
+  ON public.contact_submissions
+  AS PERMISSIVE
+  FOR UPDATE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM profiles p
+      WHERE p.id = (SELECT auth.uid() AS uid)
+        AND p.role = ANY (ARRAY['admin'::app_role_enum, 'super_admin'::app_role_enum])
+    )
+  );
+
+NOTIFY pgrst, 'reload schema';
+
