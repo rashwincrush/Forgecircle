@@ -48,6 +48,9 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
+const InstitutionSignupPage = lazy(() => import('./pages/InstitutionSignupPage'));
+const InstitutionSetupPage = lazy(() => import('./pages/InstitutionSetupPage'));
+const InstitutionAdminPage = lazy(() => import('./pages/InstitutionAdminPage'));
 
 // Create a client
 const queryClient = new QueryClient({
@@ -156,6 +159,10 @@ function AppContent() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/contact" element={<ContactUs />} />
+            {/* Gate 2: self-serve institution flows */}
+            <Route path="/institution/signup" element={<InstitutionSignupPage />} />
+            <Route path="/institution/setup" element={<InstitutionSetupPage />} />
+            <Route path="/admin/institution" element={<InstitutionAdminPage />} />
             {/* Route modules — each owns its lazy imports and feature-flag gating */}
             <DashboardRoutes />
             <ProfileRoutes />
