@@ -1,0 +1,132 @@
+{
+  "name": "Medical Alumni Import",
+  "description": "CSV import template for medical college / hospital alumni. Includes medical license, specialization, hospital affiliation, and verification fields.",
+  "allow_additional_columns": false,
+  "columns": [
+    {
+      "name": "Full Name",
+      "key": "full_name",
+      "required": true,
+      "description": "Alumni full name (as per medical council records)",
+      "suggested_mappings": ["Name", "Full Name", "Doctor Name", "Physician Name"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Name is required" },
+        { "validate": "min_length", "value": 2, "message": "Name must be at least 2 characters" }
+      ]
+    },
+    {
+      "name": "Email",
+      "key": "email",
+      "required": true,
+      "description": "Primary email address",
+      "suggested_mappings": ["Email", "Email Address", "Personal Email", "Contact Email"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Email is required" },
+        { "validate": "regex", "value": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "message": "Must be a valid email address" }
+      ]
+    },
+    {
+      "name": "Graduation Year",
+      "key": "graduation_year",
+      "required": true,
+      "description": "Year of graduation from medical program",
+      "suggested_mappings": ["Graduation Year", "Passing Year", "Year of Passing", "Batch Year"],
+      "data_type": "number",
+      "validations": [
+        { "validate": "min_value", "value": 1970, "message": "Year must be after 1970" },
+        { "validate": "max_value", "value": 2030, "message": "Year must be before 2030" }
+      ]
+    },
+    {
+      "name": "Degree",
+      "key": "degree",
+      "required": true,
+      "description": "Medical degree earned",
+      "suggested_mappings": ["Degree", "Qualification", "Course"],
+      "data_type": "select",
+      "options": ["MBBS", "MD", "MS", "DM", "MCh", "BDS", "MDS", "BAMS", "BHMS", "BSc Nursing", "MSc Nursing"],
+      "validations": [
+        { "validate": "not_blank", "message": "Degree is required" }
+      ]
+    },
+    {
+      "name": "Specialization",
+      "key": "specialization",
+      "required": true,
+      "description": "Medical specialization / department",
+      "suggested_mappings": ["Specialization", "Department", "Specialty", "Field"],
+      "data_type": "select",
+      "options": [
+        "General Medicine", "Cardiology", "Neurology", "Neurosurgery", "Orthopedics",
+        "Pediatrics", "Obstetrics & Gynecology", "Dermatology", "Psychiatry",
+        "Radiology", "Anesthesiology", "Pathology", "Surgery", "ENT", "Ophthalmology",
+        "Emergency Medicine", "Oncology", "Nephrology", "Gastroenterology", "Endocrinology"
+      ],
+      "validations": [
+        { "validate": "not_blank", "message": "Specialization is required" }
+      ]
+    },
+    {
+      "name": "Medical License Number",
+      "key": "license_number",
+      "required": false,
+      "description": "Medical Council registration number (MCI/State Council)",
+      "suggested_mappings": ["License", "License Number", "Registration Number", "MCI Number", "Medical Council Number", "Reg No"],
+      "data_type": "string"
+    },
+    {
+      "name": "Current Hospital / Clinic",
+      "key": "hospital",
+      "required": false,
+      "description": "Current hospital, clinic, or practice name",
+      "suggested_mappings": ["Hospital", "Clinic", "Current Hospital", "Working At", "Practice", "Hospital Name"],
+      "data_type": "string"
+    },
+    {
+      "name": "Hospital Type",
+      "key": "hospital_type",
+      "required": false,
+      "description": "Type of institution where alumni currently works",
+      "suggested_mappings": ["Hospital Type", "Institution Type", "Practice Type"],
+      "data_type": "select",
+      "options": ["Government Hospital", "Private Hospital", "Multi-Specialty", "Clinic", "Teaching Hospital", "Own Practice", "Research Institute"]
+    },
+    {
+      "name": "Is Verified Professional",
+      "key": "is_verified",
+      "required": false,
+      "description": "Whether the medical license has been verified (true/false)",
+      "suggested_mappings": ["Verified", "Is Verified", "License Verified", "Verification Status"],
+      "data_type": "boolean"
+    },
+    {
+      "name": "LinkedIn URL",
+      "key": "linkedin_url",
+      "required": false,
+      "description": "LinkedIn profile URL",
+      "suggested_mappings": ["LinkedIn", "LinkedIn Profile"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "regex", "value": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$", "message": "Must be a valid LinkedIn URL" }
+      ]
+    },
+    {
+      "name": "Phone",
+      "key": "phone",
+      "required": false,
+      "description": "Contact phone number with country code",
+      "suggested_mappings": ["Phone", "Mobile", "Contact Number"],
+      "data_type": "string"
+    },
+    {
+      "name": "Location",
+      "key": "location",
+      "required": false,
+      "description": "Current city, state, country",
+      "suggested_mappings": ["Location", "City", "Current Location"],
+      "data_type": "string"
+    }
+  ]
+}

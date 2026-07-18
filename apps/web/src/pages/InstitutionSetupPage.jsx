@@ -4,46 +4,72 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTenant } from '../contexts/TenantContext';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
-
-const DISCIPLINES = [
-  { value: 'generic', label: 'Generic Alumni Network' },
-  { value: 'engineering', label: 'Engineering College' },
-  { value: 'medical', label: 'Medical College / Hospital' },
-  { value: 'law', label: 'Law School / Bar Association' },
-  { value: 'management', label: 'Business / Management School' },
-  { value: 'marine', label: 'Maritime Academy' },
-];
+import {
+  getPublishedTemplatePacks,
+  getProfileFieldTemplates,
+  getModuleTemplates,
+  DISCIPLINE_THEME,
+} from '../services/templateService';
 
 export default function InstitutionSetupPage() {
   const { user, loading: authLoading } = useAuth();
   const { tenant, isLoading: tenantLoading } = useTenant();
   const navigate = useNavigate();
+
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
 
+  const [packs, setPacks] = useState([]);
+  const [selectedDiscipline, setSelectedDiscipline] = useState('generic');
+  const [previewFields, setPreviewFields] = useState([]);
+
   const [branding, setBranding] = useState({
     name: '',
     domain: '',
-    primaryColor: '#2563EB',
-    sidebarBackground: '#111b2e',
+    primaryColor: DISCIPLINE_THEME.generic.primaryColor,
+    sidebarBackground: DISCIPLINE_THEME.generic.sidebarBackground,
     logoUrl: '',
-    discipline: 'generic',
   });
 
   const [inviteInput, setInviteInput] = useState('');
   const [invites, setInvites] = useState([]);
 
+  // Load published template packs on mount
+  useEffect(() => {
+    getPublishedTemplatePacks().then((data) => {
+      setPacks(data);
+    });
+  }, []);
+
+  // Update branding defaults when discipline changes
+  useEffect(() => {
+    const theme = DISCIPLINE_THEME[selectedDiscipline] || DISCIPLINE_THEME.generic;
+    setBranding((prev) => ({
+      ...prev,
+      primaryColor: theme.primaryColor,
+      sidebarBackground: theme.sidebarBackground,
+    }));
+
+    getProfileFieldTemplates(selectedDiscipline).then((fields) => {
+      setPreviewFields(fields);
+    });
+    getModuleTemplates(selectedDiscipline);
+  }, [selectedDiscipline]);
+
+  // Hydrate from existing tenant
   useEffect(() => {
     if (tenant) {
+      const discipline = tenant.settings?.discipline || 'generic';
+      setSelectedDiscipline(discipline);
       setBranding((prev) => ({
         ...prev,
         name: tenant.name || prev.name,
         domain: tenant.domain || prev.domain,
-        primaryColor: tenant.primary_color || prev.primaryColor,
+        primaryColor: tenant.primary_color || DISCIPLINE_THEME[discipline]?.primaryColor || prev.primaryColor,
+        sidebarBackground: tenant.sidebar_background || DISCIPLINE_THEME[discipline]?.sidebarBackground || prev.sidebarBackground,
         logoUrl: tenant.logo_url || prev.logoUrl,
-        discipline: tenant.settings?.discipline || prev.discipline,
       }));
     }
   }, [tenant]);
@@ -80,10 +106,10 @@ export default function InstitutionSetupPage() {
         p_primary_color: branding.primaryColor,
         p_logo_url: branding.logoUrl?.trim() || null,
         p_sidebar_background: branding.sidebarBackground,
-        p_discipline: branding.discipline,
+        p_discipline: selectedDiscipline,
       });
       if (rpcError) throw rpcError;
-      logger.info('Institution branding updated', { tenantId: tenant.id });
+      logger.info('Institution branding updated', { tenantId: tenant.id, discipline: selectedDiscipline });
       return data;
     } catch (err) {
       logger.error('Branding update failed', err);
@@ -119,13 +145,15 @@ export default function InstitutionSetupPage() {
 
   const handleNext = async () => {
     if (step === 1) {
+      setStep(2);
+    } else if (step === 2) {
       try {
         await saveBranding();
-        setStep(2);
+        setStep(3);
       } catch (err) {
         setError(err?.message || 'Could not save branding');
       }
-    } else if (step === 2) {
+    } else if (step === 3) {
       try {
         if (invites.length > 0) await sendInvites();
         setSuccess(true);
@@ -134,6 +162,10 @@ export default function InstitutionSetupPage() {
         setError(err?.message || 'Could not send invites');
       }
     }
+  };
+
+  const handleBack = () => {
+    if (step > 1) setStep((s) => s - 1);
   };
 
   if (authLoading || tenantLoading) {
@@ -149,23 +181,90 @@ export default function InstitutionSetupPage() {
     return <Navigate to="/institution/signup" replace />;
   }
 
+  const progress = step === 1 ? 33 : step === 2 ? 66 : 100;
+
   return (
     <div className="min-h-screen bg-[var(--fc-bg)] p-4 md:p-8">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-3xl">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-[var(--fc-text-heading)]">
-            {step === 1 ? 'Brand your portal' : 'Invite your team'}
+            {step === 1 && 'Choose your discipline template'}
+            {step === 2 && 'Brand your portal'}
+            {step === 3 && 'Invite your team'}
           </h1>
           <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--fc-border)] overflow-hidden">
             <div
               className="h-full rounded-full bg-[var(--fc-primary)] transition-all"
-              style={{ width: step === 1 ? '50%' : '100%' }}
+              style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
         <div className="fc-card p-6 md:p-8">
           {step === 1 ? (
+            <div className="space-y-6">
+              <p className="text-[var(--fc-text-body)]">
+                Pick a starting template for your alumni network. Each template includes discipline-specific profile fields and modules.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(packs.length > 0 ? packs : [{
+                  discipline: 'generic',
+                  display_name: 'Generic Alumni Network',
+                  description: 'Default pack for a general alumni community.',
+                }]).map((pack) => {
+                  const theme = DISCIPLINE_THEME[pack.discipline] || DISCIPLINE_THEME.generic;
+                  const isSelected = selectedDiscipline === pack.discipline;
+                  return (
+                    <button
+                      key={pack.discipline}
+                      type="button"
+                      onClick={() => setSelectedDiscipline(pack.discipline)}
+                      className={`text-left rounded-2xl border-2 p-5 transition-all ${
+                        isSelected
+                          ? 'border-[var(--fc-primary)] bg-[var(--fc-surface-soft)]'
+                          : 'border-[var(--fc-border)] bg-[var(--fc-surface)] hover:border-[var(--fc-primary)]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <span className="text-2xl">{theme.icon}</span>
+                        {isSelected && (
+                          <span className="rounded-full bg-[var(--fc-primary)] text-white text-xs px-2 py-0.5">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-3 font-semibold text-[var(--fc-text-heading)]">
+                        {pack.display_name || theme.label}
+                      </h3>
+                      <p className="mt-1 text-sm text-[var(--fc-text-muted)]">
+                        {pack.description || 'Discipline-specific fields and modules.'}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {previewFields.length > 0 && (
+                <div className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] p-4">
+                  <h4 className="text-sm font-semibold text-[var(--fc-text-heading)] mb-2">
+                    Preview of {selectedDiscipline} profile fields
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {previewFields.map((field) => (
+                      <span
+                        key={field.field_key}
+                        className="inline-flex items-center rounded-full bg-[var(--fc-surface)] px-3 py-1 text-xs font-medium text-[var(--fc-text-body)] border border-[var(--fc-border)]"
+                      >
+                        {field.label}
+                        {field.is_required && <span className="ml-1 text-[var(--fc-error)]">*</span>}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : step === 2 ? (
             <div className="space-y-5">
               <div>
                 <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">
@@ -241,22 +340,13 @@ export default function InstitutionSetupPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">
-                  Discipline template
-                </label>
-                <select
-                  name="discipline"
-                  value={branding.discipline}
-                  onChange={handleBrandingChange}
-                  className="w-full rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-4 py-2.5 text-sm text-[var(--fc-text-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--fc-primary)]"
-                >
-                  {DISCIPLINES.map((d) => (
-                    <option key={d.value} value={d.value}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
+              <div className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] p-4">
+                <p className="text-sm text-[var(--fc-text-body)]">
+                  <strong>Selected template:</strong> {DISCIPLINE_THEME[selectedDiscipline]?.label || selectedDiscipline}
+                </p>
+                <p className="text-xs text-[var(--fc-text-muted)] mt-1">
+                  Colors are pre-filled from the template, but you can override them.
+                </p>
               </div>
             </div>
           ) : (
@@ -325,14 +415,32 @@ export default function InstitutionSetupPage() {
             </div>
           )}
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex justify-between">
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={submitting || success}
+                className="fc-btn-secondary"
+              >
+                Back
+              </button>
+            ) : (
+              <span />
+            )}
             <button
               type="button"
               onClick={handleNext}
               disabled={submitting || success}
               className="fc-btn-primary"
             >
-              {submitting ? 'Saving…' : step === 1 ? 'Next: Invite team' : 'Finish setup'}
+              {submitting
+                ? 'Saving…'
+                : step === 1
+                ? 'Next: Brand your portal'
+                : step === 2
+                ? 'Next: Invite team'
+                : 'Finish setup'}
             </button>
           </div>
         </div>

@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://forgecircle.app/schemas/engineering-alumni-profile.json",
+  "title": "Engineering Alumni Profile",
+  "description": "Profile schema for engineering college alumni. Extends Schema.org Person with engineering-specific fields. Compatible with SchemaStore.org catalog.",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Full name of the alumni",
+      "minLength": 2,
+      "examples": ["Rahul Sharma"]
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Primary email address",
+      "examples": ["rahul.sharma@gmail.com"]
+    },
+    "graduation_year": {
+      "type": "integer",
+      "description": "Year of graduation",
+      "minimum": 1970,
+      "maximum": 2030,
+      "examples": [2020]
+    },
+    "degree": {
+      "type": "string",
+      "description": "Degree earned",
+      "enum": ["B.Tech", "M.Tech", "Ph.D", "B.E", "M.E", "Diploma"],
+      "examples": ["B.Tech"]
+    },
+    "specialization": {
+      "type": "string",
+      "description": "Engineering branch / specialization",
+      "enum": [
+        "Computer Science", "Information Technology", "Electronics & Communication",
+        "Electrical", "Mechanical", "Civil", "Chemical", "Aerospace",
+        "Biotechnology", "Automobile", "Marine Engineering", "Industrial"
+      ]
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Technical skills",
+      "examples": [["React", "Node.js", "Python", "AWS"]]
+    },
+    "github_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://(www\\.)?github\\.com/[^/]+/?$",
+      "description": "GitHub profile URL"
+    },
+    "current_company": {
+      "type": "string",
+      "description": "Current employer"
+    },
+    "current_role": {
+      "type": "string",
+      "description": "Current job title"
+    },
+    "placement_type": {
+      "type": "string",
+      "description": "How the alumni was placed",
+      "enum": ["Campus Placement", "Off-Campus", "Higher Studies", "Entrepreneurship", "Government Job", "Other"]
+    },
+    "linkedin_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$",
+      "description": "LinkedIn profile URL"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "location": {
+      "type": "string",
+      "description": "Current city, state, country"
+    },
+    "alumni_of": {
+      "type": "object",
+      "description": "Schema.org alumniOf — institution reference",
+      "properties": {
+        "@type": { "const": "CollegeOrUniversity" },
+        "name": { "type": "string" },
+        "sameAs": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "required": ["full_name", "email", "graduation_year", "degree", "specialization"],
+  "additionalProperties": false,
+  "$comment": "Schema.org alignment: extends Person with alumniOf. Compatible with SchemaStore.org catalog registration."
+}

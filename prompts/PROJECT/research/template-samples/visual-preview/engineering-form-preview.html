@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Alumni Profile Form - Visual Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1f2937; padding: 40px 20px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .required { color: #dc2626; }
+    input, select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #f9fafb; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; background: white; }
+    .help { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    button { width: 100%; padding: 12px; background: #111827; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; margin-top: 24px; cursor: pointer; }
+    .badge { display: inline-block; background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Engineering College Template</span>
+      <h1>Engineering Alumni Profile</h1>
+      <p class="subtitle">Visual preview of the shadcn form component</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" placeholder="Rahul Sharma" value="Rahul Sharma">
+        </div>
+        <div class="field">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" placeholder="rahul@example.com" value="rahul@example.com">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Graduation Year <span class="required">*</span></label>
+          <input type="number" placeholder="2020" value="2020">
+        </div>
+        <div class="field">
+          <label>Degree <span class="required">*</span></label>
+          <select>
+            <option>B.Tech</option>
+            <option>M.Tech</option>
+            <option>Ph.D</option>
+            <option>B.E</option>
+            <option>M.E</option>
+            <option>Diploma</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Specialization / Branch <span class="required">*</span></label>
+        <select>
+          <option>Computer Science</option>
+          <option>Information Technology</option>
+          <option>Electronics & Communication</option>
+          <option>Electrical</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+          <option>Chemical</option>
+          <option>Aerospace</option>
+          <option>Biotechnology</option>
+          <option>Automobile</option>
+          <option>Marine Engineering</option>
+          <option>Industrial</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Technical Skills (comma-separated)</label>
+        <input type="text" placeholder="React, Node.js, Python, AWS" value="React, Node.js, Python">
+      </div>
+
+      <div class="field">
+        <label>GitHub URL</label>
+        <input type="url" placeholder="https://github.com/username" value="https://github.com/rahulsharma">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Current Company</label>
+          <input type="text" placeholder="Google, TCS, etc." value="Google">
+        </div>
+        <div class="field">
+          <label>Current Role</label>
+          <input type="text" placeholder="Software Engineer" value="Software Engineer">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Placement Type</label>
+        <select>
+          <option>Campus Placement</option>
+          <option>Off-Campus</option>
+          <option>Higher Studies</option>
+          <option>Entrepreneurship</option>
+          <option>Government Job</option>
+          <option>Other</option>
+        </select>
+        <p class="help">How the alumni was placed after graduation</p>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>LinkedIn URL</label>
+          <input type="url" placeholder="https://linkedin.com/in/username" value="https://linkedin.com/in/rahulsharma">
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" placeholder="+91 98765 43210" value="+91 98765 43210">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Location</label>
+        <input type="text" placeholder="Bengaluru, India" value="Bengaluru, India">
+      </div>
+
+      <button>Save Profile</button>
+    </div>
+  </div>
+</body>
+</html>

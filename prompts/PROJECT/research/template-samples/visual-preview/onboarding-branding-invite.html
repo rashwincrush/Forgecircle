@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgeCircle - Setup & Invite</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1f2937; padding: 40px 20px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 32px; }
+    .step { color: #6b7280; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; font-size: 16px; }
+    .progress { display: flex; gap: 8px; justify-content: center; margin: 24px 0; }
+    .dot { width: 32px; height: 6px; border-radius: 3px; background: #d1d5db; }
+    .dot.active { background: #111827; }
+    .card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .card h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #f9fafb; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; background: white; }
+    .color-row { display: flex; gap: 12px; align-items: center; }
+    input[type="color"] { width: 50px; height: 40px; border: none; border-radius: 8px; cursor: pointer; }
+    .preview { padding: 16px; border-radius: 10px; color: white; margin-top: 16px; }
+    .preview h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .preview p { font-size: 12px; opacity: 0.9; }
+    .invite-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip { background: #eff6ff; color: #1d4ed8; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .chip .x { cursor: pointer; opacity: 0.6; }
+    .add-row { display: flex; gap: 8px; }
+    .add-row input { flex: 1; }
+    .add-row button { padding: 10px 16px; background: #111827; color: white; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    .btn { padding: 12px 24px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-primary { background: #111827; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p class="step">Step 2 of 3</p>
+      <h1>Branding & Invitations</h1>
+      <p class="subtitle">Customize your alumni portal look and invite coordinators to help manage the network.</p>
+      <div class="progress">
+        <div class="dot active"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Institution Branding</h2>
+      <div class="field">
+        <label>Institution Name</label>
+        <input type="text" value="ABC College of Engineering" placeholder="Your institution name">
+      </div>
+
+      <div class="field">
+        <label>Custom Domain</label>
+        <input type="text" value="abcalumni.forgecircle.app" placeholder="yourname.forgecircle.app">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Primary Color</label>
+          <div class="color-row">
+            <input type="color" value="#111827">
+            <input type="text" value="#111827" style="flex:1;">
+          </div>
+        </div>
+        <div class="field">
+          <label>Sidebar Background</label>
+          <div class="color-row">
+            <input type="color" value="#111b2e">
+            <input type="text" value="#111b2e" style="flex:1;">
+          </div>
+        </div>
+      </div>
+
+      <div class="preview" style="background: #111b2e;">
+        <h3>Preview</h3>
+        <p>This is how your sidebar will look with #111b2e background</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Invite Coordinators</h2>
+      <p style="font-size: 14px; color: #6b7280; margin-bottom: 16px;">Invite colleagues, faculty, or alumni coordinators to help manage the institution.</p>
+
+      <div class="invite-list">
+        <div class="chip">principal@abc.edu <span class="x">×</span></div>
+        <div class="chip">alumni.coordinator@abc.edu <span class="x">×</span></div>
+        <div class="chip">hod.cse@abc.edu <span class="x">×</span></div>
+      </div>
+
+      <div class="add-row">
+        <input type="email" placeholder="Enter email address">
+        <button>Add</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary">Back</button>
+      <button class="btn btn-primary">Complete Setup</button>
+    </div>
+  </div>
+</body>
+</html>

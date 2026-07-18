@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://forgecircle.app/schemas/management-alumni-profile.json",
+  "title": "Management Alumni Profile",
+  "description": "Profile schema for B-school / management institute alumni. Includes company, job title, industry, seniority, and entrepreneurship fields. Schema.org Person + alumniOf compatible.",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Full name of the alumni",
+      "minLength": 2,
+      "examples": ["Vikram Reddy"]
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Primary email address"
+    },
+    "graduation_year": {
+      "type": "integer",
+      "description": "Year of graduation from management program",
+      "minimum": 1970,
+      "maximum": 2030
+    },
+    "degree": {
+      "type": "string",
+      "description": "Management degree",
+      "enum": ["MBA", "PGDM", "Executive MBA", "FPM", "PhD", "BBA", "BBM", "BMS", "PGP", "PGPM"]
+    },
+    "specialization": {
+      "type": "string",
+      "description": "MBA specialization / concentration",
+      "enum": [
+        "Finance", "Marketing", "Human Resources", "Operations",
+        "Information Systems", "Strategy", "Entrepreneurship",
+        "International Business", "Business Analytics", "Supply Chain",
+        "Healthcare Management", "Retail Management", "General Management"
+      ]
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Current employer / company"
+    },
+    "job_title": {
+      "type": "string",
+      "description": "Current job title / designation"
+    },
+    "seniority_level": {
+      "type": "string",
+      "description": "Career seniority level",
+      "enum": ["Entry Level", "Junior Executive", "Senior Executive", "Manager", "Senior Manager", "Director", "VP / SVP", "C-Suite (CFO/CEO/COO)", "Partner / Managing Director", "Founder / Entrepreneur"]
+    },
+    "industry": {
+      "type": "string",
+      "description": "Primary industry of employment",
+      "enum": [
+        "Consulting", "Investment Banking", "Private Equity / VC", "Asset Management",
+        "FMCG", "Retail", "E-Commerce", "Technology / SaaS", "IT Services",
+        "Manufacturing", "Automotive", "Pharmaceuticals", "Healthcare",
+        "Banking", "Insurance", "Real Estate", "Infrastructure",
+        "Media & Entertainment", "Telecom", "Aerospace & Defense",
+        "Energy & Utilities", "Government / Public Sector", "NGO / Social Impact",
+        "Education / EdTech", "Hospitality & Tourism", "Logistics & Supply Chain"
+      ]
+    },
+    "is_entrepreneur": {
+      "type": "boolean",
+      "description": "Whether the alumni is a founder / co-founder",
+      "default": false
+    },
+    "willing_to_mentor": {
+      "type": "boolean",
+      "description": "Open to mentoring current students",
+      "default": false
+    },
+    "linkedin_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$",
+      "description": "LinkedIn profile URL"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "location": {
+      "type": "string",
+      "description": "Current city, state, country"
+    },
+    "alumni_of": {
+      "type": "object",
+      "description": "Schema.org alumniOf — institution reference",
+      "properties": {
+        "@type": { "const": "CollegeOrUniversity" },
+        "name": { "type": "string" },
+        "sameAs": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "required": ["full_name", "email", "graduation_year", "degree"],
+  "additionalProperties": false,
+  "$comment": "Schema.org alignment: extends Person with alumniOf. Industry enum covers 25 Indian/global business sectors. Entrepreneur flag enables startup ecosystem features."
+}

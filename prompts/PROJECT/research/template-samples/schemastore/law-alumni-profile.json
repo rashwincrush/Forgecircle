@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://forgecircle.app/schemas/law-alumni-profile.json",
+  "title": "Law Alumni Profile",
+  "description": "Profile schema for law school / bar association alumni. Includes bar registration, practice area, court admissions, and firm affiliation. Schema.org Person + alumniOf compatible.",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Full name (as per bar council records)",
+      "minLength": 2,
+      "examples": ["Adv. Arjun Mehta"]
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Primary email address"
+    },
+    "graduation_year": {
+      "type": "integer",
+      "description": "Year of graduation from law program",
+      "minimum": 1970,
+      "maximum": 2030
+    },
+    "degree": {
+      "type": "string",
+      "description": "Law degree",
+      "enum": ["LLB", "LLM", "BA LLB", "BBA LLB", "BCom LLB", "LLD", "PhD in Law", "Diploma in Law"]
+    },
+    "bar_number": {
+      "type": "string",
+      "description": "Bar Council of India registration number"
+    },
+    "bar_council_state": {
+      "type": "string",
+      "description": "State bar council where enrolled",
+      "enum": [
+        "Bar Council of India", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
+        "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
+        "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra & Goa",
+        "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab & Haryana",
+        "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+        "Uttarakhand", "West Bengal"
+      ]
+    },
+    "practice_area": {
+      "type": "string",
+      "description": "Primary area of legal practice",
+      "enum": [
+        "Corporate Law", "Criminal Law", "Civil Litigation", "Constitutional Law",
+        "Family Law", "Property Law", "Tax Law", "IP Law", "Cyber Law",
+        "Environmental Law", "Labor & Employment", "Banking & Finance",
+        "Mergers & Acquisitions", "Arbitration & Mediation", "Human Rights",
+        "Consumer Law", "Real Estate", "White Collar Crime", "Public Interest Litigation"
+      ]
+    },
+    "law_firm": {
+      "type": "string",
+      "description": "Current law firm, chamber, or independent practice"
+    },
+    "practice_type": {
+      "type": "string",
+      "description": "Type of legal practice",
+      "enum": ["Law Firm Partner", "Law Firm Associate", "Independent Practice", "In-House Counsel", "Government Advocate", "Judicial Officer", "Academic/Professor", "Senior Advocate", "Public Prosecutor"]
+    },
+    "court_admissions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Courts where admitted to practice",
+      "examples": [["Supreme Court of India", "Bombay High Court"]]
+    },
+    "linkedin_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$",
+      "description": "LinkedIn profile URL"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "location": {
+      "type": "string",
+      "description": "Current city, state, country"
+    },
+    "alumni_of": {
+      "type": "object",
+      "description": "Schema.org alumniOf — institution reference",
+      "properties": {
+        "@type": { "const": "CollegeOrUniversity" },
+        "name": { "type": "string" },
+        "sameAs": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "required": ["full_name", "email", "graduation_year", "degree"],
+  "additionalProperties": false,
+  "$comment": "Schema.org alignment: extends Person with alumniOf. Bar council state enum covers all 30 Indian state bar councils."
+}

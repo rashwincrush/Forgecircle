@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Management Alumni Profile Form - Visual Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1f2937; padding: 40px 20px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .required { color: #dc2626; }
+    input, select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #f9fafb; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; background: white; }
+    .help { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    button { width: 100%; padding: 12px; background: #b45309; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; margin-top: 24px; cursor: pointer; }
+    .badge { display: inline-block; background: #fffbeb; color: #b45309; padding: 3px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 16px; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; margin: 12px 20px 12px 0; }
+    .checkbox-row input { width: auto; }
+    .checkbox-group { display: flex; flex-wrap: wrap; padding: 14px; background: #fffbeb; border-radius: 10px; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">B-School / Management Institute Template</span>
+      <h1>Management Alumni Profile</h1>
+      <p class="subtitle">Visual preview of the shadcn form component</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" placeholder="Vikram Reddy" value="Vikram Reddy">
+        </div>
+        <div class="field">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" placeholder="vikram@company.com" value="vikram.reddy@accenture.com">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Graduation Year <span class="required">*</span></label>
+          <input type="number" placeholder="2018" value="2018">
+        </div>
+        <div class="field">
+          <label>Degree <span class="required">*</span></label>
+          <select>
+            <option>MBA</option>
+            <option>PGDM</option>
+            <option>Executive MBA</option>
+            <option>FPM</option>
+            <option>PhD</option>
+            <option>BBA</option>
+            <option>BBM</option>
+            <option>BMS</option>
+            <option>PGP</option>
+            <option>PGPM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Specialization</label>
+        <select>
+          <option>Finance</option>
+          <option>Marketing</option>
+          <option>Human Resources</option>
+          <option>Operations</option>
+          <option>Information Systems</option>
+          <option>Strategy</option>
+          <option>Entrepreneurship</option>
+          <option>International Business</option>
+          <option>Business Analytics</option>
+          <option>Supply Chain</option>
+          <option>Healthcare Management</option>
+          <option>Retail Management</option>
+          <option>General Management</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Current Company</label>
+          <input type="text" placeholder="McKinsey & Company" value="Accenture Strategy">
+        </div>
+        <div class="field">
+          <label>Current Job Title</label>
+          <input type="text" placeholder="Senior Consultant" value="Senior Manager">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Seniority Level</label>
+          <select>
+            <option>Entry Level</option>
+            <option>Junior Executive</option>
+            <option>Senior Executive</option>
+            <option>Manager</option>
+            <option selected>Senior Manager</option>
+            <option>Director</option>
+            <option>VP / SVP</option>
+            <option>C-Suite (CFO/CEO/COO)</option>
+            <option>Partner / Managing Director</option>
+            <option>Founder / Entrepreneur</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Industry</label>
+          <select>
+            <option>Consulting</option>
+            <option>Investment Banking</option>
+            <option>Private Equity / VC</option>
+            <option>Asset Management</option>
+            <option>FMCG</option>
+            <option>Retail</option>
+            <option>E-Commerce</option>
+            <option>Technology / SaaS</option>
+            <option>IT Services</option>
+            <option>Manufacturing</option>
+            <option>Automotive</option>
+            <option>Pharmaceuticals</option>
+            <option>Healthcare</option>
+            <option>Banking</option>
+            <option>Insurance</option>
+            <option>Real Estate</option>
+            <option>Infrastructure</option>
+            <option>Media & Entertainment</option>
+            <option>Telecom</option>
+            <option>Aerospace & Defense</option>
+            <option>Energy & Utilities</option>
+            <option>Government / Public Sector</option>
+            <option>NGO / Social Impact</option>
+            <option selected>Education / EdTech</option>
+            <option>Hospitality & Tourism</option>
+            <option>Logistics & Supply Chain</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <div class="checkbox-row">
+          <input type="checkbox" id="entrepreneur">
+          <label for="entrepreneur">I am a Founder / Entrepreneur</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" checked id="mentor">
+          <label for="mentor">Willing to Mentor Students</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>LinkedIn URL</label>
+          <input type="url" placeholder="https://linkedin.com/in/username" value="https://linkedin.com/in/vikramreddy">
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" placeholder="+91 98765 43210" value="+91 98765 43210">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Location</label>
+        <input type="text" placeholder="Mumbai, India" value="Mumbai, India">
+      </div>
+
+      <button>Save Profile</button>
+    </div>
+  </div>
+</body>
+</html>

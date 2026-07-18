@@ -1,0 +1,146 @@
+{
+  "name": "Law Alumni Import",
+  "description": "CSV import template for law school / bar association alumni. Includes bar registration, practice area, law firm, and court admission fields.",
+  "allow_additional_columns": false,
+  "columns": [
+    {
+      "name": "Full Name",
+      "key": "full_name",
+      "required": true,
+      "description": "Alumni full name (as per bar council records)",
+      "suggested_mappings": ["Name", "Full Name", "Advocate Name", "Lawyer Name"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Name is required" },
+        { "validate": "min_length", "value": 2, "message": "Name must be at least 2 characters" }
+      ]
+    },
+    {
+      "name": "Email",
+      "key": "email",
+      "required": true,
+      "description": "Primary email address",
+      "suggested_mappings": ["Email", "Email Address", "Contact Email"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Email is required" },
+        { "validate": "regex", "value": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "message": "Must be a valid email address" }
+      ]
+    },
+    {
+      "name": "Graduation Year",
+      "key": "graduation_year",
+      "required": true,
+      "description": "Year of graduation from law program",
+      "suggested_mappings": ["Graduation Year", "Passing Year", "Year of Passing", "Batch Year"],
+      "data_type": "number",
+      "validations": [
+        { "validate": "min_value", "value": 1970, "message": "Year must be after 1970" },
+        { "validate": "max_value", "value": 2030, "message": "Year must be before 2030" }
+      ]
+    },
+    {
+      "name": "Degree",
+      "key": "degree",
+      "required": true,
+      "description": "Law degree earned",
+      "suggested_mappings": ["Degree", "Qualification", "Course"],
+      "data_type": "select",
+      "options": ["LLB", "LLM", "BA LLB", "BBA LLB", "BCom LLB", "LLD", "PhD in Law", "Diploma in Law"],
+      "validations": [
+        { "validate": "not_blank", "message": "Degree is required" }
+      ]
+    },
+    {
+      "name": "Bar Registration Number",
+      "key": "bar_number",
+      "required": false,
+      "description": "Bar Council of India registration number (state-specific)",
+      "suggested_mappings": ["Bar Number", "Bar Registration", "Enrollment Number", "Bar Council Number", "Advocate ID", "BCI Number"],
+      "data_type": "string"
+    },
+    {
+      "name": "Bar Council State",
+      "key": "bar_council_state",
+      "required": false,
+      "description": "State bar council where enrolled",
+      "suggested_mappings": ["Bar Council", "State Bar", "Enrollment State", "Bar State"],
+      "data_type": "select",
+      "options": [
+        "Bar Council of India", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
+        "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
+        "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra & Goa",
+        "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab & Haryana",
+        "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+        "Uttarakhand", "West Bengal"
+      ]
+    },
+    {
+      "name": "Practice Area",
+      "key": "practice_area",
+      "required": false,
+      "description": "Primary area of legal practice",
+      "suggested_mappings": ["Practice Area", "Specialization", "Practice", "Field of Law"],
+      "data_type": "select",
+      "options": [
+        "Corporate Law", "Criminal Law", "Civil Litigation", "Constitutional Law",
+        "Family Law", "Property Law", "Tax Law", "IP Law", "Cyber Law",
+        "Environmental Law", "Labor & Employment", "Banking & Finance",
+        "Mergers & Acquisitions", "Arbitration & Mediation", "Human Rights",
+        "Consumer Law", "Real Estate", "White Collar Crime", "Public Interest Litigation"
+      ]
+    },
+    {
+      "name": "Current Law Firm",
+      "key": "law_firm",
+      "required": false,
+      "description": "Current law firm, chamber, or independent practice",
+      "suggested_mappings": ["Law Firm", "Firm", "Chamber", "Current Firm", "Working At", "Practice Name"],
+      "data_type": "string"
+    },
+    {
+      "name": "Practice Type",
+      "key": "practice_type",
+      "required": false,
+      "description": "Type of legal practice",
+      "suggested_mappings": ["Practice Type", "Practice Mode", "Role Type"],
+      "data_type": "select",
+      "options": ["Law Firm Partner", "Law Firm Associate", "Independent Practice", "In-House Counsel", "Government Advocate", "Judicial Officer", "Academic/Professor", "Senior Advocate", "Public Prosecutor"]
+    },
+    {
+      "name": "Court Admissions",
+      "key": "court_admissions",
+      "required": false,
+      "description": "Courts where admitted to practice (comma-separated)",
+      "suggested_mappings": ["Courts", "Court Admissions", "Bar Admissions", "Courts Admitted"],
+      "data_type": "string"
+    },
+    {
+      "name": "LinkedIn URL",
+      "key": "linkedin_url",
+      "required": false,
+      "description": "LinkedIn profile URL",
+      "suggested_mappings": ["LinkedIn", "LinkedIn Profile"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "regex", "value": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$", "message": "Must be a valid LinkedIn URL" }
+      ]
+    },
+    {
+      "name": "Phone",
+      "key": "phone",
+      "required": false,
+      "description": "Contact phone number with country code",
+      "suggested_mappings": ["Phone", "Mobile", "Contact Number"],
+      "data_type": "string"
+    },
+    {
+      "name": "Location",
+      "key": "location",
+      "required": false,
+      "description": "Current city, state, country",
+      "suggested_mappings": ["Location", "City", "Current Location"],
+      "data_type": "string"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgeCircle - Choose Discipline Template</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1f2937; padding: 40px 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 40px; }
+    .step { color: #6b7280; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; font-size: 16px; max-width: 600px; margin: 0 auto; }
+    .progress { display: flex; gap: 8px; justify-content: center; margin: 24px 0 40px; }
+    .dot { width: 32px; height: 6px; border-radius: 3px; background: #d1d5db; }
+    .dot.active { background: #111827; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: white; border-radius: 16px; padding: 28px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.2s; position: relative; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .card.selected { border-color: #111827; }
+    .card.selected::after { content: '✓'; position: absolute; top: 16px; right: 16px; background: #111827; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
+    .engineering .icon { background: #eff6ff; }
+    .medical .icon { background: #f0fdfa; }
+    .law .icon { background: #eef2ff; }
+    .management .icon { background: #fffbeb; }
+    .card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .card .desc { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; margin: 16px 0 8px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .engineering .tag { background: #eff6ff; color: #1d4ed8; }
+    .medical .tag { background: #f0fdfa; color: #0f766e; }
+    .law .tag { background: #eef2ff; color: #4338ca; }
+    .management .tag { background: #fffbeb; color: #b45309; }
+    .modules { list-style: none; }
+    .modules li { font-size: 13px; color: #374151; padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+    .modules li::before { content: '•'; font-weight: 700; }
+    .selected-summary { background: white; border-radius: 16px; padding: 24px; margin-top: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .selected-summary h3 { font-size: 16px; margin-bottom: 12px; }
+    .selected-summary p { color: #6b7280; font-size: 14px; }
+    .btn-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    button { padding: 12px 24px; border-radius: 10px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-primary { background: #111827; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p class="step">Step 1 of 3</p>
+      <h1>Choose your discipline template</h1>
+      <p class="subtitle">Pick a starting template for your alumni network. Each template includes profile fields, modules, and default settings tailored to that discipline.</p>
+      <div class="progress">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card engineering selected">
+        <div class="icon">⚙️</div>
+        <h2>Engineering Alumni Network</h2>
+        <p class="desc">For engineering colleges, polytechnics, and technical universities.</p>
+
+        <p class="section-title">Profile Fields</p>
+        <div class="tags">
+          <span class="tag">Full Name</span>
+          <span class="tag">Email</span>
+          <span class="tag">Branch</span>
+          <span class="tag">Skills</span>
+          <span class="tag">GitHub</span>
+          <span class="tag">Company</span>
+          <span class="tag">Role</span>
+          <span class="tag">Placement Type</span>
+        </div>
+
+        <p class="section-title">Default Modules</p>
+        <ul class="modules">
+          <li>Directory with branch & skill filters</li>
+          <li>Jobs board with campus/off-campus tags</li>
+          <li>Events & reunions</li>
+          <li>Mentorship matching</li>
+          <li>Placement & outcomes tracking</li>
+        </ul>
+      </div>
+
+      <div class="card medical">
+        <div class="icon">🩺</div>
+        <h2>Medical Alumni Network</h2>
+        <p class="desc">For medical colleges, nursing institutes, and hospitals.</p>
+
+        <p class="section-title">Profile Fields</p>
+        <div class="tags">
+          <span class="tag">Full Name</span>
+          <span class="tag">Email</span>
+          <span class="tag">Degree</span>
+          <span class="tag">Specialization</span>
+          <span class="tag">License #</span>
+          <span class="tag">Hospital</span>
+          <span class="tag">Verified</span>
+        </div>
+
+        <p class="section-title">Default Modules</p>
+        <ul class="modules">
+          <li>Verified doctor directory</li>
+          <li>Hospital affiliation tracking</li>
+          <li>Mentorship with verification gate</li>
+          <li>Medical events & CME tracking</li>
+          <li>Referral network</li>
+        </ul>
+      </div>
+
+      <div class="card law">
+        <div class="icon">⚖️</div>
+        <h2>Law Alumni Network</h2>
+        <p class="desc">For law schools, bar associations, and legal academies.</p>
+
+        <p class="section-title">Profile Fields</p>
+        <div class="tags">
+          <span class="tag">Full Name</span>
+          <span class="tag">Email</span>
+          <span class="tag">Degree</span>
+          <span class="tag">Bar Number</span>
+          <span class="tag">Bar State</span>
+          <span class="tag">Practice Area</span>
+          <span class="tag">Law Firm</span>
+          <span class="tag">Courts</span>
+        </div>
+
+        <p class="section-title">Default Modules</p>
+        <ul class="modules">
+          <li>Advocate directory with bar filters</li>
+          <li>Practice area search</li>
+          <li>Moot court & legal events</li>
+          <li>Senior-junior mentorship</li>
+          <li>Job / chamber openings</li>
+        </ul>
+      </div>
+
+      <div class="card management">
+        <div class="icon">💼</div>
+        <h2>Management Alumni Network</h2>
+        <p class="desc">For B-schools, management institutes, and professional colleges.</p>
+
+        <p class="section-title">Profile Fields</p>
+        <div class="tags">
+          <span class="tag">Full Name</span>
+          <span class="tag">Email</span>
+          <span class="tag">MBA/PGDM</span>
+          <span class="tag">Specialization</span>
+          <span class="tag">Company</span>
+          <span class="tag">Job Title</span>
+          <span class="tag">Seniority</span>
+          <span class="tag">Industry</span>
+        </div>
+
+        <p class="section-title">Default Modules</p>
+        <ul class="modules">
+          <li>Executive directory</li>
+          <li>Industry & seniority filters</li>
+          <li>Career & mentorship board</li>
+          <li>Entrepreneur showcase</li>
+          <li>Jobs & recruiter posts</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="selected-summary">
+      <h3>Selected: Engineering Alumni Network</h3>
+      <p>This template will create profile fields for 12 engineering branches, enable placement tracking, and activate the directory, jobs, events, and mentorship modules. You can customize everything later.</p>
+      <div class="btn-row">
+        <button class="btn-secondary">Back</button>
+        <button class="btn-primary">Continue to Branding</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

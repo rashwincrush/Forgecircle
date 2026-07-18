@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Law Alumni Profile Form - Visual Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1f2937; padding: 40px 20px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .required { color: #dc2626; }
+    input, select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #f9fafb; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; background: white; }
+    .help { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    button { width: 100%; padding: 12px; background: #4338ca; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; margin-top: 24px; cursor: pointer; }
+    .badge { display: inline-block; background: #eef2ff; color: #4338ca; padding: 3px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Law School / Bar Association Template</span>
+      <h1>Law Alumni Profile</h1>
+      <p class="subtitle">Visual preview of the shadcn form component</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" placeholder="Adv. Arjun Mehta" value="Adv. Arjun Mehta">
+        </div>
+        <div class="field">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" placeholder="arjun@lawfirm.com" value="arjun.mehta@cam.com">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Graduation Year <span class="required">*</span></label>
+          <input type="number" placeholder="2018" value="2018">
+        </div>
+        <div class="field">
+          <label>Degree <span class="required">*</span></label>
+          <select>
+            <option>LLB</option>
+            <option>LLM</option>
+            <option>BA LLB</option>
+            <option>BBA LLB</option>
+            <option>BCom LLB</option>
+            <option>LLD</option>
+            <option>PhD in Law</option>
+            <option>Diploma in Law</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Bar Registration Number</label>
+          <input type="text" placeholder="BAR/12345/2018" value="BAR/45678/2018">
+        </div>
+        <div class="field">
+          <label>Bar Council State</label>
+          <select>
+            <option>Delhi</option>
+            <option>Maharashtra & Goa</option>
+            <option>Karnataka</option>
+            <option>Tamil Nadu</option>
+            <option>Kerala</option>
+            <option>Uttar Pradesh</option>
+            <option>West Bengal</option>
+            <option>Gujarat</option>
+            <option>Rajasthan</option>
+            <option>Punjab & Haryana</option>
+            <option>Telangana</option>
+            <option>Andhra Pradesh</option>
+            <option>Madhya Pradesh</option>
+            <option>Bihar</option>
+            <option>Odisha</option>
+            <option>Assam</option>
+            <option>Jharkhand</option>
+            <option>Chhattisgarh</option>
+            <option>... (30 states total)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Practice Area</label>
+        <select>
+          <option>Corporate Law</option>
+          <option>Criminal Law</option>
+          <option>Civil Litigation</option>
+          <option>Constitutional Law</option>
+          <option>Family Law</option>
+          <option>Property Law</option>
+          <option>Tax Law</option>
+          <option>IP Law</option>
+          <option>Cyber Law</option>
+          <option>Environmental Law</option>
+          <option>Labor & Employment</option>
+          <option>Banking & Finance</option>
+          <option>Mergers & Acquisitions</option>
+          <option>Arbitration & Mediation</option>
+          <option>Human Rights</option>
+          <option>Consumer Law</option>
+          <option>Real Estate</option>
+          <option>White Collar Crime</option>
+          <option>Public Interest Litigation</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Current Law Firm</label>
+          <input type="text" placeholder="Cyril Amarchand Mangaldas" value="Cyril Amarchand Mangaldas">
+        </div>
+        <div class="field">
+          <label>Practice Type</label>
+          <select>
+            <option>Law Firm Partner</option>
+            <option>Law Firm Associate</option>
+            <option>Independent Practice</option>
+            <option>In-House Counsel</option>
+            <option>Government Advocate</option>
+            <option>Judicial Officer</option>
+            <option>Academic/Professor</option>
+            <option>Senior Advocate</option>
+            <option>Public Prosecutor</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Court Admissions (comma-separated)</label>
+        <input type="text" placeholder="Supreme Court, Bombay High Court" value="Supreme Court of India, Bombay High Court">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>LinkedIn URL</label>
+          <input type="url" placeholder="https://linkedin.com/in/username" value="https://linkedin.com/in/arjunmehta">
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" placeholder="+91 98765 43210" value="+91 98765 43210">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Location</label>
+        <input type="text" placeholder="Mumbai, India" value="Mumbai, India">
+      </div>
+
+      <button>Save Profile</button>
+    </div>
+  </div>
+</body>
+</html>

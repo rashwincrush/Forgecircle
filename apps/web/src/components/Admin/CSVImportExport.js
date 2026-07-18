@@ -39,7 +39,11 @@ import {
   List
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTenantConfig } from '../../contexts/TenantContext';
+import { useTenantConfig, useTenant } from '../../contexts/TenantContext';
+import {
+  getProfileFieldTemplates,
+  buildColumnMappingWithAliases,
+} from '../../services/templateService';
 
 const SUPPORTED_TABLES = [
   { value: 'profiles', label: 'User Profiles' },
@@ -69,7 +73,9 @@ const PII_KEYS = ['email', 'phone', 'mobile', 'contact'];
 const CSVImportExport = () => {
   const { isAdmin } = useAuth();
   const { data: tenantConfig } = useTenantConfig();
+  const { tenant } = useTenant();
   const tenantId = tenantConfig?.id || 'default';
+  const discipline = tenant?.settings?.discipline || tenantConfig?.discipline || 'generic';
 
   const [activeStep, setActiveStep] = useState(0);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -91,6 +97,7 @@ const CSVImportExport = () => {
   const [recordCount, setRecordCount] = useState(0);
   const [piiRevealed, setPiiRevealed] = useState(false);
   const [executed, setExecuted] = useState(false);
+  const [profileFieldTemplates, setProfileFieldTemplates] = useState([]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -199,9 +206,10 @@ const CSVImportExport = () => {
           setPreviewData({ header, dataRows, allRows });
           setRecordCount(allRows.length);
 
+          const suggested = buildColumnMappingWithAliases(profileFieldTemplates, header);
           const initialMapping = {};
           header.forEach((col, index) => {
-            initialMapping[index] = '';
+            initialMapping[index] = suggested[col] || '';
           });
           setColumnMapping(initialMapping);
 
@@ -242,12 +250,22 @@ const CSVImportExport = () => {
     }
   };
 
+  const loadProfileFieldTemplates = async () => {
+    const fields = await getProfileFieldTemplates(discipline);
+    setProfileFieldTemplates(fields);
+  };
+
   const handleTableChange = (event) => {
     const tableName = event.target.value;
     setSelectedTable(tableName);
     resetDryRun();
     if (tableName) {
       fetchTableColumns(tableName);
+      if (tableName === 'profiles') {
+        loadProfileFieldTemplates();
+      } else {
+        setProfileFieldTemplates([]);
+      }
     } else {
       setTableColumns([]);
     }

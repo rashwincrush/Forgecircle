@@ -1,0 +1,141 @@
+{
+  "name": "Engineering Alumni Import",
+  "description": "CSV import template for engineering college alumni. Includes technical skills, GitHub, specialization, and placement tracking fields.",
+  "allow_additional_columns": false,
+  "columns": [
+    {
+      "name": "Full Name",
+      "key": "full_name",
+      "required": true,
+      "description": "Alumni full name as it should appear in the directory",
+      "suggested_mappings": ["Name", "Full Name", "Student Name", "Alumni Name"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Name is required" },
+        { "validate": "min_length", "value": 2, "message": "Name must be at least 2 characters" }
+      ]
+    },
+    {
+      "name": "Email",
+      "key": "email",
+      "required": true,
+      "description": "Primary email address",
+      "suggested_mappings": ["Email", "Email Address", "Personal Email", "Contact Email"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Email is required" },
+        { "validate": "regex", "value": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "message": "Must be a valid email address" }
+      ]
+    },
+    {
+      "name": "Graduation Year",
+      "key": "graduation_year",
+      "required": true,
+      "description": "Year of graduation from the engineering program",
+      "suggested_mappings": ["Graduation Year", "Passing Year", "Year of Passing", "Batch Year", "Pass Out Year"],
+      "data_type": "number",
+      "validations": [
+        { "validate": "min_value", "value": 1970, "message": "Year must be after 1970" },
+        { "validate": "max_value", "value": 2030, "message": "Year must be before 2030" }
+      ]
+    },
+    {
+      "name": "Degree",
+      "key": "degree",
+      "required": true,
+      "description": "Degree earned (B.Tech, M.Tech, Ph.D, etc.)",
+      "suggested_mappings": ["Degree", "Qualification", "Course", "Program"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "not_blank", "message": "Degree is required" }
+      ]
+    },
+    {
+      "name": "Specialization / Branch",
+      "key": "specialization",
+      "required": true,
+      "description": "Engineering branch or specialization",
+      "suggested_mappings": ["Specialization", "Branch", "Department", "Stream", "Major", "Discipline"],
+      "data_type": "select",
+      "options": [
+        "Computer Science", "Information Technology", "Electronics & Communication",
+        "Electrical", "Mechanical", "Civil", "Chemical", "Aerospace",
+        "Biotechnology", "Automobile", "Marine Engineering", "Industrial"
+      ],
+      "validations": [
+        { "validate": "not_blank", "message": "Specialization is required" }
+      ]
+    },
+    {
+      "name": "Technical Skills",
+      "key": "skills",
+      "required": false,
+      "description": "Comma-separated technical skills (e.g., React, Python, AWS)",
+      "suggested_mappings": ["Skills", "Technical Skills", "Tech Stack", "Competencies"],
+      "data_type": "string"
+    },
+    {
+      "name": "GitHub URL",
+      "key": "github_url",
+      "required": false,
+      "description": "GitHub profile URL",
+      "suggested_mappings": ["GitHub", "Github", "GitHub Profile", "Github URL"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "regex", "value": "^https?://(www\\.)?github\\.com/[^/]+/?$", "message": "Must be a valid GitHub URL" }
+      ]
+    },
+    {
+      "name": "Current Company",
+      "key": "current_company",
+      "required": false,
+      "description": "Current employer",
+      "suggested_mappings": ["Company", "Current Company", "Employer", "Organization", "Working At"],
+      "data_type": "string"
+    },
+    {
+      "name": "Current Role",
+      "key": "current_role",
+      "required": false,
+      "description": "Current job title",
+      "suggested_mappings": ["Role", "Designation", "Job Title", "Current Role", "Position"],
+      "data_type": "string"
+    },
+    {
+      "name": "Placement Type",
+      "key": "placement_type",
+      "required": false,
+      "description": "How the alumni was placed (campus, off-campus, higher studies, entrepreneurship)",
+      "suggested_mappings": ["Placement", "Placement Type", "Placement Mode", "Career Path"],
+      "data_type": "select",
+      "options": ["Campus Placement", "Off-Campus", "Higher Studies", "Entrepreneurship", "Government Job", "Other"]
+    },
+    {
+      "name": "LinkedIn URL",
+      "key": "linkedin_url",
+      "required": false,
+      "description": "LinkedIn profile URL",
+      "suggested_mappings": ["LinkedIn", "LinkedIn Profile", "LinkedIn URL"],
+      "data_type": "string",
+      "validations": [
+        { "validate": "regex", "value": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$", "message": "Must be a valid LinkedIn URL" }
+      ]
+    },
+    {
+      "name": "Phone",
+      "key": "phone",
+      "required": false,
+      "description": "Contact phone number with country code",
+      "suggested_mappings": ["Phone", "Mobile", "Contact Number", "Phone Number", "Mobile Number"],
+      "data_type": "string"
+    },
+    {
+      "name": "Location",
+      "key": "location",
+      "required": false,
+      "description": "Current city, state, country",
+      "suggested_mappings": ["Location", "City", "Current Location", "Address", "Residing At"],
+      "data_type": "string"
+    }
+  ]
+}

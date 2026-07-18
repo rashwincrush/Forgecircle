@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://forgecircle.app/schemas/medical-alumni-profile.json",
+  "title": "Medical Alumni Profile",
+  "description": "Profile schema for medical college / hospital alumni. Includes license verification, specialization, and hospital affiliation. Schema.org Person + alumniOf compatible.",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Full name (as per medical council records)",
+      "minLength": 2,
+      "examples": ["Dr. Priya Nair"]
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Primary email address"
+    },
+    "graduation_year": {
+      "type": "integer",
+      "description": "Year of graduation from medical program",
+      "minimum": 1970,
+      "maximum": 2030
+    },
+    "degree": {
+      "type": "string",
+      "description": "Medical degree",
+      "enum": ["MBBS", "MD", "MS", "DM", "MCh", "BDS", "MDS", "BAMS", "BHMS", "BSc Nursing", "MSc Nursing"]
+    },
+    "specialization": {
+      "type": "string",
+      "description": "Medical specialization",
+      "enum": [
+        "General Medicine", "Cardiology", "Neurology", "Neurosurgery", "Orthopedics",
+        "Pediatrics", "Obstetrics & Gynecology", "Dermatology", "Psychiatry",
+        "Radiology", "Anesthesiology", "Pathology", "Surgery", "ENT", "Ophthalmology",
+        "Emergency Medicine", "Oncology", "Nephrology", "Gastroenterology", "Endocrinology"
+      ]
+    },
+    "license_number": {
+      "type": "string",
+      "description": "Medical Council registration number (MCI / State Council)"
+    },
+    "hospital": {
+      "type": "string",
+      "description": "Current hospital, clinic, or practice"
+    },
+    "hospital_type": {
+      "type": "string",
+      "description": "Type of institution",
+      "enum": ["Government Hospital", "Private Hospital", "Multi-Specialty", "Clinic", "Teaching Hospital", "Own Practice", "Research Institute"]
+    },
+    "is_verified": {
+      "type": "boolean",
+      "description": "Whether the medical license has been verified",
+      "default": false
+    },
+    "linkedin_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://(www\\.)?linkedin\\.com/in/[^/]+/?$",
+      "description": "LinkedIn profile URL"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "location": {
+      "type": "string",
+      "description": "Current city, state, country"
+    },
+    "alumni_of": {
+      "type": "object",
+      "description": "Schema.org alumniOf — institution reference",
+      "properties": {
+        "@type": { "const": "CollegeOrUniversity" },
+        "name": { "type": "string" },
+        "sameAs": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "required": ["full_name", "email", "graduation_year", "degree", "specialization"],
+  "additionalProperties": false,
+  "$comment": "Schema.org alignment: extends Person with alumniOf. License verification flag supports Sunbird RC attestation flow."
+}
