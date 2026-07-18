@@ -1,7 +1,7 @@
 # ForgeCircle Phase 0 Tenant Isolation Matrix - Council Verdict Review
 
 **Date:** 2026-07-18  
-**Mode:** Discovery and architecture review only. No database, migration, RLS, or application changes were made.  
+**Mode:** Phase 0 architecture record plus Phase 1A-1H implementation record. The original Phase 0 sections were design-only; the later Phase 1A-1H section records database migrations that were applied and verified in commits `e6686716` and `0ff9cbeb`.  
 **Reviewed artifact:** attached pasted council verdict plus `PHASE_0_TENANT_ISOLATION_MATRIX.md` and `LIVE_TENANT_ISOLATION_DISCOVERY.md`.
 
 ## Route
@@ -12,11 +12,11 @@ The first attached verdict was directionally useful, but it overstated a few ite
 
 ## Corrected Verdict
 
-**CONDITIONAL PASS for founder approval of Phase 1 design only.**
+**CONDITIONAL PASS after Phase 1A-1H implementation.**
 
-The 222-table Tier 1/2/3/4 matrix is usable as the Phase 0 architecture baseline. Stage 1 evidence completion has produced the raw JSON files referenced by the discovery file. Stages 2-6 now capture founder decisions, Tier 2/3 path verification, cross-tenant risk decisions, Phase 1 migration design, and the two-tenant test plan.
+The 222-table Tier 1/2/3/4 matrix is usable as the Phase 0 architecture baseline. Stage 1 evidence completion has produced the raw JSON files referenced by the discovery file. Stages 2-6 capture founder decisions, Tier 2/3 path verification, cross-tenant risk decisions, Phase 1 migration design, and the two-tenant test plan. Phase 1A-1H was later implemented and recorded in this same file.
 
-Phase 1 implementation should not begin until Ashwin explicitly approves the Stage 5 migration design and Stage 6 two-tenant test plan. This file is still design/evidence only; it is not authorization to execute SQL.
+Phase 1A-1H is implemented and verified at the schema/data/health-check level. The remaining blocker is Gate 2: two-tenant isolation test execution under authenticated tenant contexts. Do not enable `multi_tenant_enabled` or claim tenant isolation is proven until Gate 2 passes.
 
 ## What Is Safe To Claim
 
@@ -25,9 +25,9 @@ Phase 1 implementation should not begin until Ashwin explicitly approves the Sta
 | Discovery file is populated | Verified | The file has 948 lines and live-summary sections. |
 | Live public base table count is 222 | Verified from discovery file | The earlier 189-table assumption is stale. |
 | Every live public table has one matrix tier | Verified from matrix | Tier 1: 49, Tier 2: 66, Tier 3: 57, Tier 4: 50. |
-| Multi-tenant implementation is ready | Not verified | The matrix is planning evidence, not implementation evidence. |
+| Phase 1A-1H implementation exists | Verified from file + git commits | Commits `e6686716` and `0ff9cbeb` record Phase 1A-1H implementation and verification. |
 | Tenant isolation is complete | False | Existing policies are not confirmed tenant-safe across two tenants. |
-| Phase 1 SQL can be drafted for review | Conditionally allowed | Raw evidence and design artifacts exist. SQL execution is still blocked until Ashwin approves the Stage 5/6 plan and the first migration packet is reviewed. |
+| Further SQL can be drafted for review | Conditionally allowed | Phase 1A-1H is applied. Further SQL, including Phase 2/Tier 2-3 RLS rollout, should wait for Gate 2 results or explicit Ashwin approval. |
 | Existing `current_tenant_id()` resolver exists | Verified in repo history | Later hardening adds `tenant_memberships.is_active = true` checks. |
 | `profiles.tenant_id` is intended to be NOT NULL | Verified in migration log | Live discovery also reports it as NOT NULL. |
 | Dangerous functions were previously restricted | Verified in migration log | `drop_all_policies(text)` and `purge_old_logs(integer)` were revoked from public/authenticated and granted to `service_role`; the third pasted verdict reports live verification as done. |
@@ -87,23 +87,23 @@ The later routed verdicts add the right missing review lenses: adversarial tenan
 
 ## Phase 1 Gate Checklist
 
-Phase 1 SQL execution can start only after these are true:
+Phase 1A-1H execution status against the original gate checklist:
 
 1. Raw JSON or fresh live outputs exist for columns, FKs, RLS policies, and relevant functions. **Status: DONE.**
-2. The existing `current_tenant_id()` behavior is verified against single-tenant mode and a two-tenant test setup.
-3. Founder decisions above are recorded. **Status: DONE (Stage 2, 2026-07-20).**
-4. Tier 2 parent joins are verified table by table. **Status: DONE (Stage 3, 2026-07-20).**
-5. Tier 3 user/profile tenant derivation is verified table by table. **Status: DONE (Stage 3, 2026-07-20).**
+2. The existing `current_tenant_id()` behavior is verified against single-tenant mode and a two-tenant test setup. **Status: PENDING — requires Gate 2 two-tenant test execution.**
+3. Founder decisions above are recorded. **Status: DONE (Stage 2, 2026-07-18).**
+4. Tier 2 parent joins are verified table by table. **Status: DONE (Stage 3, 2026-07-18).**
+5. Tier 3 user/profile tenant derivation is verified table by table. **Status: DONE (Stage 3, 2026-07-18).**
 6. Audit strategy is finalized: canonical `audit_events`, canonical `activity_events`, or a migration bridge. **Status: DONE — `activity_events` is canonical (Stage 2 decision).**
-7. A two-tenant test plan exists before `multi_tenant_enabled` is enabled. **Status: DONE (Stage 6, 2026-07-20).**
-8. Cross-tenant relationship remediation is designed for `connections`, `conversation_participants`, `mentorship_requests`, `profile_bookmarks`, `reported_messages_archived`, application analytics, and audit tables. **Status: DONE (Stage 4, 2026-07-20).**
+7. A two-tenant test plan exists before `multi_tenant_enabled` is enabled. **Status: DONE (Stage 6, 2026-07-18).**
+8. Cross-tenant relationship remediation is designed for `connections`, `conversation_participants`, `mentorship_requests`, `profile_bookmarks`, `reported_messages_archived`, application analytics, and audit tables. **Status: DONE (Stage 4, 2026-07-18).**
 9. Live privilege checks confirm `drop_all_policies(text)` and `purge_old_logs(integer)` are not executable by `anon`, `authenticated`, or `PUBLIC`. **Status: DONE; raw evidence attached.**
-10. The `admin`/`super_admin` compatibility migration plan is written before tenant 2 is created. **Status: DONE (Stage 5, Phase 1E, 2026-07-20).**
+10. The `admin`/`super_admin` compatibility migration plan is written before tenant 2 is created. **Status: DONE (Stage 5, Phase 1E, 2026-07-18).**
 11. Per-tenant rate limiting is designed before broad customer rollout; it does not have to block the first controlled two-tenant test. **Status: DONE (Stage 4, Risk Area 5 — DEFER for pilot, design for broad rollout).**
 
 ## DatabaseDataCouncil Verdict
 
-**Conditional pass.** The classification model is sound for planning. Stage 1 raw evidence, Stage 2 founder decisions, Stage 3 Tier 2/3 path verification, Stage 4 cross-tenant risk plan, Stage 5 migration design, and Stage 6 two-tenant test plan are complete as design artifacts. Implementation remains blocked until Ashwin approves execution and the first SQL migration packet is written/reviewed.
+**Conditional pass.** The classification model is sound. Stage 1 raw evidence, Stage 2 founder decisions, Stage 3 Tier 2/3 path verification, Stage 4 cross-tenant risk plan, Stage 5 migration design, and Stage 6 two-tenant test plan are complete as design artifacts. Phase 1A-1H has been implemented and verified at schema/data/health-check level. Gate 2 two-tenant isolation execution remains the blocker before enabling `multi_tenant_enabled`.
 
 ## TechnicalAuditCouncil Verdict
 
@@ -112,11 +112,11 @@ Phase 1 SQL execution can start only after these are true:
 ## Handoff
 
 - Next owner: DatabaseRLS + MigrationPlanner.
-- Scope: read-only evidence collection, then Phase 1 migration design.
-- Must not do: database writes, schema changes, RLS changes, or enable `multi_tenant_enabled` until founder approval.
-- Next gate: Ashwin approval of Stage 5 migration design and Stage 6 two-tenant test plan, then create the first Phase 1 SQL migration packet for review. No SQL execution before approval.
+- Scope: Phase 0 evidence/design plus Phase 1A-1H implementation record.
+- Must not do: enable `multi_tenant_enabled` or claim two-tenant isolation is proven until Gate 2 passes.
+- Next gate: run Gate 2 two-tenant isolation test plan under authenticated tenant contexts, then decide whether to proceed to Phase 2 Tier 1 RLS rollout for the remaining 48 Tier 1 tables. Tier 2/3 rollout should follow as a separate later gate.
 
-## Stage 2 - Founder Decisions Freeze (COMPLETED 2026-07-20)
+## Stage 2 - Founder Decisions Freeze (COMPLETED 2026-07-18)
 
 **Mode:** decision capture only. No code, DB, migration, or RLS changes.
 
@@ -125,7 +125,7 @@ Phase 1 SQL execution can start only after these are true:
 | Field | Value |
 |---|---|
 | **Decision** | Keep as Tier 4 global templates |
-| **Date** | 2026-07-20 |
+| **Date** | 2026-07-18 |
 | **Status** | APPROVED (recommended default accepted) |
 | **Rationale** | Colleges can use shared catalog values. Tenant-specific customization should live in `programs`, `departments`, or a future tenant override table. Both tables already classified Tier 4 in the matrix. |
 
@@ -134,7 +134,7 @@ Phase 1 SQL execution can start only after these are true:
 | Field | Value |
 |---|---|
 | **Decision** | Use `activity_events` as canonical audit table for now |
-| **Date** | 2026-07-20 |
+| **Date** | 2026-07-18 |
 | **Status** | APPROVED (recommended default accepted) |
 | **Rationale** | `activity_events` has the strongest canonical signal (category, action_code, entity_type, metadata, actor_id). `activity_log` and `activity_logs` are legacy duplicates. Create a new `audit_events` table only if the required contract cannot fit `activity_events`. Do not patch legacy audit tables individually. |
 
@@ -143,7 +143,7 @@ Phase 1 SQL execution can start only after these are true:
 | Field | Value |
 |---|---|
 | **Decision** | Verify code/RPC/frontend references first; deprecate later; do not delete now |
-| **Date** | 2026-07-20 |
+| **Date** | 2026-07-18 |
 | **Status** | APPROVED (recommended default accepted) |
 | **Rationale** | Row count alone is not enough to deprecate. Each duplicate pair needs code reference verification before any deprecation decision. Legacy pairs: `activity_log` vs `activity_logs`, `notification_audit` vs `notification_audit_log`, `group_members` vs `group_memberships`, `dm_threads` vs `conversations`, `mentorships` vs `mentorship_relationships`, `networking_groups` vs `groups`. |
 
@@ -161,7 +161,7 @@ Phase 1 SQL execution can start only after these are true:
 
 ---
 
-## Stage 3 - Tier Path Verification (COMPLETED 2026-07-20)
+## Stage 3 - Tier Path Verification (COMPLETED 2026-07-18)
 
 **Mode:** evidence analysis only. Cross-referenced `section_02_columns.json`, `section_04_foreign_keys.json`, `section_08_user_columns.json`, `section_09_parent_columns.json`.
 
@@ -282,7 +282,7 @@ Every Tier 2 and Tier 3 table has a verified isolation path or an explicit block
 | Tier 3 reclassification | 1 |
 | **Total verified** | **123/123** (66 Tier 2 + 57 Tier 3) |
 
-## Stage 4 - Cross-Tenant Risk Plan (COMPLETED 2026-07-20)
+## Stage 4 - Cross-Tenant Risk Plan (COMPLETED 2026-07-18)
 
 **Mode:** design only. No DB, schema, RLS, or application changes.
 **Evidence source:** `section_06_rls_policies.json` (635 policies), `section_12_functions.json` (979 functions).
@@ -377,7 +377,7 @@ Every Tier 2 and Tier 3 table has a verified isolation path or an explicit block
 
 ---
 
-## Stage 5 - Phase 1 Migration Design (COMPLETED 2026-07-20)
+## Stage 5 - Phase 1 Migration Design (COMPLETED 2026-07-18)
 
 **Mode:** migration design only. No SQL executed. No DB changes.
 
@@ -579,7 +579,7 @@ CREATE POLICY achievements_tenant_select ON achievements
 
 ---
 
-## Stage 6 - Two-Tenant Test Plan (COMPLETED 2026-07-20)
+## Stage 6 - Two-Tenant Test Plan (COMPLETED 2026-07-18)
 
 **Mode:** test design only. No DB changes, no test execution.
 
@@ -708,7 +708,7 @@ CREATE POLICY achievements_tenant_select ON achievements
 
 # Phase 1 Implementation Record (1A-1H)
 
-**Date range:** 2026-07-18 to 2026-07-20
+**Date range:** 2026-07-18
 **Mode:** Implementation (approved by Ashwin across multiple sessions)
 **Branch:** `agent/PROJ-FORGECIRCLE/WO-FORGECIRCLE-001-self-serve-template`
 **Commits:** `e6686716` (Phase 1A-1G), `0ff9cbeb` (Phase 1H fixes)
@@ -1146,9 +1146,438 @@ Gate tag: [CONDITIONAL — Gate 2 (two-tenant test) must pass before enabling mu
 |---|---|
 | 1 | Review commits `e6686716` and `0ff9cbeb` |
 | 2 | Run Gate 2: Two-tenant isolation test plan (52 tests from Stage 6) |
-| 3 | Decide when to proceed to Phase 2 (Tier 2/3 RLS policy rollout) |
+| 3 | Decide when to proceed to Phase 2 (tenant-scoped RLS policies for the remaining 48 Tier 1 tables) |
 | 4 | Optionally: investigate pre-existing `duplicate_index=2` |
 
 ### Next Action
 
-Run Gate 2 (two-tenant isolation test plan) to complete the final verification gate, or proceed to Phase 2 (roll out tenant-scoped RLS policies to the remaining 48 Tier 1 tables).
+Run Gate 2 (two-tenant isolation test plan) to complete the final verification gate, or explicitly approve Phase 2 planning for tenant-scoped RLS policies on the remaining 48 Tier 1 tables. Tier 2/3 RLS rollout should follow as a separate later gate.
+
+---
+
+# Phase 2 Plan: Tenant-Scoped RLS Rollout for 48 Tier 1 Root Tables
+
+**Date:** 2026-07-20
+**Mode:** PLANNING ONLY — no SQL execution until Gate 2 passes
+**Scope:** Write tenant-enforcing RLS policies for the remaining 48 Tier 1 root tables (activity_events already done in Phase 1F)
+**Gate:** Gate 2 (two-tenant isolation test, 52 tests from Stage 6) must pass before any Phase 2 SQL is executed
+
+## Phase 2 Goal
+
+Every Tier 1 root table must have RLS policies that enforce:
+1. **Tenant users** see only rows where `tenant_id = current_tenant_id()`
+2. **Tenant admins** can manage (INSERT/UPDATE/DELETE) rows only within their tenant
+3. **Platform admins** can access across tenants where allowed (`is_platform_admin()`)
+4. **WITH CHECK** on INSERT/UPDATE prevents rows from being created into another tenant
+
+## Discovery: Current RLS State of All 48 Tables
+
+Before planning, the live RLS state of all 48 remaining Tier 1 tables was queried. Each table was classified into one of two categories:
+
+### Category A: Already References tenant_id in Policies (11 tables)
+
+These tables already have `tenant_id` in their policy expressions, but most use `auth.uid()`-based joins rather than `current_tenant_id()`. They need to be migrated to use `current_tenant_id()` for consistency, performance, and correctness.
+
+| Table | Policies | Cmds Covered | Uses current_tenant_id() | Action Needed |
+|---|---|---|---|---|
+| `companies` | 8 | DELETE,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `conversations` | 8 | ALL,DELETE,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `events` | 8 | ALL,DELETE,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `groups` | 10 | ALL,DELETE,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `jobs` | 11 | ALL,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `mentorship_relationships` | 4 | ALL,DELETE,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `notifications` | 5 | DELETE,INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `placement_drives` | 4 | INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `reports` | 7 | INSERT,SELECT,UPDATE | NO | Rewrite to use current_tenant_id() |
+| `csv_import_history` | 2 | INSERT,SELECT | **YES** | Already correct — verify only |
+| `import_batches` | 1 | ALL | **YES** | Already correct — verify only |
+
+### Category B: No tenant_id Check in Policies (37 tables)
+
+These tables have RLS enabled but their policies do NOT check `tenant_id` at all. They use `auth.uid()` or admin-role checks only. This means any authenticated user can potentially see cross-tenant rows. These need entirely new tenant-scoped policies.
+
+| Table | Policies | Cmds Covered | Current Auth Pattern | Risk |
+|---|---|---|---|---|
+| `activity_log` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `activity_logs` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `admin_actions` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `admin_analytics_audit_log` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `admin_deletion_audit_log` | 2 | ALL,SELECT | admin check only | Cross-tenant all |
+| `admin_impersonation_sessions` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `admin_narratives` | 2 | ALL,SELECT | auth.uid + admin | Cross-tenant all |
+| `admin_notifications` | 2 | ALL,INSERT | admin check only | Cross-tenant all |
+| `ai_usage_logs` | 3 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `alumni_giving_items` | 2 | INSERT,UPDATE | auth.uid + admin | Cross-tenant write |
+| `content_approvals` | 1 | SELECT | auth.uid() only | Cross-tenant SELECT, no INSERT/UPDATE |
+| `departments` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `directory_audit_logs` | 2 | INSERT,SELECT | auth.uid + admin | Cross-tenant SELECT |
+| `dm_threads` | 3 | ALL,INSERT,SELECT | auth.uid + admin | Cross-tenant all |
+| `email_logs` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `email_queue` | 3 | INSERT,SELECT | auth.uid + admin | Cross-tenant SELECT |
+| `export_audit_logs` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `export_requests` | 3 | INSERT,SELECT,UPDATE | auth.uid() only | Cross-tenant all |
+| `feature_access_audit` | 2 | ALL,SELECT | admin check only | Cross-tenant all |
+| `group_audit_log` | 3 | ALL,INSERT,SELECT | admin check only | Cross-tenant all |
+| `job_portal_audit_log` | 1 | SELECT | auth.uid + admin | SELECT only, no write protection |
+| `job_portal_config` | 1 | ALL | auth.uid + admin | Cross-tenant all |
+| `mentorship_audit_log` | 4 | DELETE,INSERT,SELECT,UPDATE | auth.uid() only | Cross-tenant all |
+| `mentorship_programs` | 1 | SELECT | none | No protection at all |
+| `mentorship_schedule_audit` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `mentorships` | 4 | DELETE,INSERT,SELECT,UPDATE | auth.uid + admin | Cross-tenant all |
+| `networking_groups` | 1 | ALL | admin check only | Cross-tenant all |
+| `news` | 7 | DELETE,INSERT,SELECT,UPDATE | auth.uid + admin | Cross-tenant all |
+| `news_audit_log` | 2 | INSERT,SELECT | auth.uid + admin | Cross-tenant SELECT |
+| `news_comment_audit_log` | 1 | SELECT | auth.uid + admin | SELECT only, no write protection |
+| `notification_audit` | 3 | ALL,INSERT,SELECT | admin check only | Cross-tenant all |
+| `notification_audit_log` | 2 | INSERT,SELECT | auth.uid() only | Cross-tenant SELECT |
+| `programs` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `resources` | 2 | ALL,SELECT | auth.uid() only | Cross-tenant all |
+| `support_tickets` | 4 | DELETE,INSERT,SELECT,UPDATE | auth.uid + admin | Cross-tenant all |
+| `system_alerts` | 1 | ALL | auth.uid() only | Cross-tenant all |
+| `system_analytics` | 1 | ALL | admin check only | Cross-tenant all |
+
+### Summary
+
+| Category | Count | Risk Level |
+|---|---|---|
+| A: Has tenant_id but not current_tenant_id() | 9 | Medium — partial protection, needs rewrite |
+| A: Already correct (current_tenant_id) | 2 | None — verify only |
+| B: No tenant_id check at all | 37 | **High — cross-tenant data leakage possible** |
+| **Total** | **48** | |
+
+## Phase 2 Wave Plan
+
+### Wave 2A: Core Business Roots (9 tables)
+
+**Why first:** Highest user-facing leak risk. These tables power the main app experience — jobs, events, groups, companies, placement drives, news, resources, plus mentorship_relationships and alumni_giving_items which are core business entities.
+
+| # | Table | Category | Current Policies | Action |
+|---|---|---|---|---|
+| 1 | `jobs` | A | 11 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 2 | `events` | A | 8 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 3 | `groups` | A | 10 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 4 | `companies` | A | 8 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 5 | `placement_drives` | A | 4 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 6 | `news` | B | 7 policies, no tenant check | Add tenant-scoped policies |
+| 7 | `resources` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 8 | `mentorship_relationships` | A | 4 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 9 | `alumni_giving_items` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+
+**Policy template for Category A (rewrite):**
+```sql
+-- Drop existing policies, recreate with current_tenant_id()
+DROP POLICY IF EXISTS {existing_policy_names} ON {table};
+
+-- SELECT: tenant users see own tenant, platform admins see all
+CREATE POLICY {table}_select_tenant ON {table}
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id());
+
+CREATE POLICY {table}_select_platform_admin ON {table}
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin());
+
+-- INSERT: tenant users insert into own tenant only
+CREATE POLICY {table}_insert_tenant ON {table}
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY {table}_insert_platform_admin ON {table}
+  FOR INSERT TO authenticated
+  WITH CHECK (public.is_platform_admin());
+
+-- UPDATE: tenant admins update own tenant only
+CREATE POLICY {table}_update_tenant_admin ON {table}
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() AND public.is_tenant_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY {table}_update_platform_admin ON {table}
+  FOR UPDATE TO authenticated
+  USING (public.is_platform_admin())
+  WITH CHECK (public.is_platform_admin());
+
+-- DELETE: tenant admins delete own tenant only
+CREATE POLICY {table}_delete_tenant_admin ON {table}
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() AND public.is_tenant_admin());
+
+CREATE POLICY {table}_delete_platform_admin ON {table}
+  FOR DELETE TO authenticated
+  USING (public.is_platform_admin());
+```
+
+**Policy template for Category B (new):**
+Same as above, but no existing policies to drop. Just create the 8 new policies.
+
+**Special cases in 2A:**
+- `news`: Has `author_id` and `group_id` — tenant users should see news where `tenant_id = current_tenant_id()`. No need for auth.uid() check since tenant scoping is sufficient.
+- `resources`: Has `created_by` — same pattern, tenant scoping is sufficient.
+- `alumni_giving_items`: Has `created_by` — same pattern.
+
+**Wave 2A gate criteria:**
+- [ ] All 9 tables have SELECT/INSERT/UPDATE/DELETE policies using current_tenant_id()
+- [ ] All WITH CHECK clauses prevent cross-tenant INSERT/UPDATE
+- [ ] Platform admin policies use is_platform_admin()
+- [ ] Health check passes (auth_rls_initplan=0, for_all_missing_using=0, multiple_permissive updated)
+- [ ] Two-tenant negative test: Tenant A user cannot SELECT/INSERT/UPDATE/DELETE Tenant B rows
+
+### Wave 2B: Messaging Roots (4 tables)
+
+**Why second:** Highest privacy risk. Private messages and DMs must never leak across tenants.
+
+| # | Table | Category | Current Policies | Action |
+|---|---|---|---|---|
+| 1 | `conversations` | A | 8 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 2 | `dm_threads` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+| 3 | `notifications` | A | 5 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 4 | `email_logs` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+
+**Additional tables assigned to 2B (notification/email pipeline):**
+| 5 | `email_queue` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+| 6 | `notification_audit_log` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+
+**Special cases in 2B:**
+- `conversations`: Currently uses auth.uid() to check participation. Must add tenant_id check ON TOP of participation check. Pattern: `tenant_id = current_tenant_id() AND (participant check)`.
+- `dm_threads`: Same — user must be participant AND same tenant.
+- `notifications`: Currently uses `user_id = auth.uid()`. Add tenant_id check: `tenant_id = current_tenant_id() AND user_id = (SELECT auth.uid() AS uid)`.
+- `email_logs`/`email_queue`: System-generated, users should see only their tenant's logs. Tenant admin can see all for their tenant.
+
+**Wave 2B gate criteria:**
+- [ ] All 6 tables have tenant-scoped policies
+- [ ] Messaging tables retain user participation checks AND add tenant_id check
+- [ ] Two-tenant negative test: Tenant A user cannot see Tenant B conversations/notifications/emails
+
+### Wave 2C: Audit/Report/Admin Roots (20 tables)
+
+**Why third:** Highest governance risk. Audit logs must be tenant-scoped so admins can only see their own tenant's audit trail.
+
+| # | Table | Category | Current Policies | Action |
+|---|---|---|---|---|
+| 1 | `admin_actions` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 2 | `reports` | A | 7 policies, tenant_id via auth.uid join | Rewrite to current_tenant_id() |
+| 3 | `admin_analytics_audit_log` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 4 | `admin_deletion_audit_log` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 5 | `directory_audit_logs` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 6 | `export_audit_logs` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 7 | `group_audit_log` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+| 8 | `job_portal_audit_log` | B | 1 policy, SELECT only | Add full tenant-scoped policies |
+| 9 | `mentorship_audit_log` | B | 4 policies, no tenant check | Add tenant-scoped policies |
+| 10 | `mentorship_schedule_audit` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 11 | `news_audit_log` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 12 | `news_comment_audit_log` | B | 1 policy, SELECT only | Add full tenant-scoped policies |
+| 13 | `notification_audit` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+| 14 | `admin_notifications` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 15 | `admin_impersonation_sessions` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 16 | `admin_narratives` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 17 | `feature_access_audit` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 18 | `csv_import_history` | A | 2 policies, already uses current_tenant_id | Verify only |
+| 19 | `import_batches` | A | 1 policy, already uses current_tenant_id | Verify only |
+| 20 | `export_requests` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+
+**Additional tables assigned to 2C:**
+| 21 | `system_alerts` | B | 1 policy, no tenant check | Add tenant-scoped policies |
+| 22 | `system_analytics` | B | 1 policy, no tenant check | Add tenant-scoped policies |
+| 23 | `ai_usage_logs` | B | 3 policies, no tenant check | Add tenant-scoped policies |
+| 24 | `content_approvals` | B | 1 policy, SELECT only | Add full tenant-scoped policies |
+| 25 | `support_tickets` | B | 4 policies, no tenant check | Add tenant-scoped policies |
+
+**Special cases in 2C:**
+- **Audit log tables (14 tables):** These are system-generated (triggers, RPCs, backend). Tenant users should NOT have direct SELECT access — only tenant admins and platform admins. INSERT should be allowed for system roles (triggers) via `source IN ('trigger', 'rpc', 'backend')` pattern from activity_events.
+- **`admin_impersonation_sessions`:** Platform admin only — tenant admins should not see impersonation sessions. Pattern: `is_platform_admin()` for SELECT, no tenant user access.
+- **`system_alerts` / `system_analytics`:** Platform admin only. These are system-wide, not tenant-scoped, but tenant_id exists for attribution. Tenant admins can see their tenant's alerts only.
+- **`csv_import_history` / `import_batches`:** Already correct — verify only, no changes needed.
+
+**Audit log policy template (system-generated tables):**
+```sql
+-- SELECT: tenant admins see own tenant's audit logs, platform admins see all
+CREATE POLICY {table}_select_tenant_admin ON {table}
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() AND public.is_tenant_admin());
+
+CREATE POLICY {table}_select_platform_admin ON {table}
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin());
+
+-- INSERT: system/trigger/backend only, must match tenant
+CREATE POLICY {table}_insert_tenant ON {table}
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY {table}_insert_platform_admin ON {table}
+  FOR INSERT TO authenticated
+  WITH CHECK (public.is_platform_admin());
+
+-- No UPDATE or DELETE for audit logs (immutable)
+-- Exception: platform admin can DELETE for compliance purge
+CREATE POLICY {table}_delete_platform_admin ON {table}
+  FOR DELETE TO authenticated
+  USING (public.is_platform_admin());
+```
+
+**Wave 2C gate criteria:**
+- [ ] All 25 tables have tenant-scoped policies
+- [ ] Audit log tables are immutable (no UPDATE, DELETE only for platform admin)
+- [ ] admin_impersonation_sessions is platform-admin-only
+- [ ] csv_import_history and import_batches verified as already correct
+- [ ] Health check passes
+- [ ] Two-tenant negative test: Tenant A admin cannot see Tenant B audit logs
+
+### Wave 2D: Config/Catalog Tenant Roots (4 tables)
+
+**Why fourth:** Needed for tenant customization. Each tenant should only see and manage their own config.
+
+| # | Table | Category | Current Policies | Action |
+|---|---|---|---|---|
+| 1 | `programs` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 2 | `departments` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 3 | `job_portal_config` | B | 1 policy, no tenant check | Add tenant-scoped policies |
+| 4 | `mentorship_programs` | B | 1 policy, no tenant check | Add tenant-scoped policies |
+
+**Special cases in 2D:**
+- `job_portal_config`: Likely single-row-per-tenant. Tenant admins can SELECT/UPDATE their own config. No INSERT/DELETE (config is auto-created on tenant creation).
+- `programs`/`departments`: Tenant admins can CRUD their own programs/departments. Platform admins can see all for support.
+- `mentorship_programs`: Tenant admins can CRUD. Regular users can SELECT.
+
+**Wave 2D gate criteria:**
+- [ ] All 4 tables have tenant-scoped policies
+- [ ] job_portal_config has no INSERT/DELETE (auto-created)
+- [ ] Two-tenant negative test: Tenant A admin cannot see/edit Tenant B config
+
+### Wave 2E: Legacy Roots (4 tables)
+
+**Why last:** These are legacy tables that may be deprecated. Keep them safe while we later decide on deprecation.
+
+| # | Table | Category | Current Policies | Action |
+|---|---|---|---|---|
+| 1 | `activity_log` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 2 | `activity_logs` | B | 2 policies, no tenant check | Add tenant-scoped policies |
+| 3 | `mentorships` | B | 4 policies, no tenant check | Add tenant-scoped policies |
+| 4 | `networking_groups` | B | 1 policy, no tenant check | Add tenant-scoped policies |
+
+**Special cases in 2E:**
+- `activity_log` / `activity_logs`: These are legacy audit tables. `activity_events` is the canonical audit table (done in Phase 1F). These legacy tables should get tenant-scoped SELECT (tenant admin only) and INSERT (system only), but no UPDATE/DELETE. They will eventually be deprecated.
+- `mentorships`: Legacy mentorship table. `mentorship_relationships` is the canonical table. Add tenant-scoped policies matching the canonical pattern.
+- `networking_groups`: Legacy networking table. `groups` is the canonical table. Add tenant-scoped policies.
+
+**Wave 2E gate criteria:**
+- [ ] All 4 tables have tenant-scoped policies
+- [ ] Legacy audit tables are immutable (no UPDATE/DELETE)
+- [ ] Two-tenant negative test: Tenant A user cannot see Tenant B legacy data
+- [ ] Deprecation note added to each legacy table's policy comment
+
+## Phase 2 Execution Rules
+
+### Per-Wave Process
+
+1. **Draft migration SQL** for the wave (all tables in the wave)
+2. **Review** the SQL against the policy templates above
+3. **Ashwin approves** the wave SQL
+4. **Apply** via MCP `apply_migration`
+5. **Verify** via `execute_sql` (NOT `get_advisors`)
+6. **Run health check** (all 10 checks must pass)
+7. **Run two-tenant negative test** for the wave's tables
+8. **Archive** migration to `migrations_legacy_archived/`
+9. **Update** `applied_migrations_log.sql`
+10. **Commit** immediately
+
+### Health Check After Each Wave
+
+After each wave, run the full 10-check health check. Expected state:
+
+| Check | Expected | Notes |
+|---|---|---|
+| `auth_rls_initplan` | 0 | All new policies must use `(SELECT auth.uid() AS uid)` subquery |
+| `multiple_permissive` | 73 + (wave tables × ~3) | Will increase with each wave — update expected count |
+| `for_all_missing_using` | 0 | Never use FOR ALL without USING |
+| `unindexed_fk` | 0 | No new FKs in Phase 2 |
+| `no_primary_key` | 0 | No new tables in Phase 2 |
+| `anon_executable_sd` | 0 | No new functions in Phase 2 |
+| `anon_executable_non_sd` | 0 | No new functions in Phase 2 |
+| `rls_enabled_no_policy` | 0 | All tables must have policies |
+| `duplicate_index` | 2 | Pre-existing, not Phase 2 related |
+| `placement_officer_in_is_admin_like` | 1 | Unchanged |
+
+### Two-Tenant Negative Test After Each Wave
+
+For each wave, run a targeted negative test:
+
+```sql
+-- As Tenant A user (authenticated):
+-- 1. SELECT from each wave table WHERE tenant_id = Tenant B's tenant_id → must return 0 rows
+-- 2. INSERT into each wave table with tenant_id = Tenant B's tenant_id → must fail
+-- 3. UPDATE a Tenant B row → must affect 0 rows
+-- 4. DELETE a Tenant B row → must affect 0 rows
+```
+
+### Rollback Plan
+
+Each wave gets its own rollback migration file:
+- `supabase/migrations/phase_2a_rollback.sql`
+- `supabase/migrations/phase_2b_rollback.sql`
+- etc.
+
+Rollback = drop all new policies, restore old policies (for Category A tables). For Category B tables, rollback = drop all new policies (leaving the table with no policies, which means RLS blocks all access — safe by default).
+
+## Phase 2 Gate Order
+
+| Gate | Requirement | Status |
+|---|---|---|
+| Gate 2 | Two-tenant isolation test (52 tests from Stage 6) | **BLOCKED — must pass before Phase 2 execution** |
+| Gate 2A | Wave 2A complete + health check + negative test | Pending Gate 2 |
+| Gate 2B | Wave 2B complete + health check + negative test | Pending Gate 2A |
+| Gate 2C | Wave 2C complete + health check + negative test | Pending Gate 2B |
+| Gate 2D | Wave 2D complete + health check + negative test | Pending Gate 2C |
+| Gate 2E | Wave 2E complete + health check + negative test | Pending Gate 2D |
+| Gate 3 | Full two-tenant test re-run with all 48 tables tenant-scoped | Pending Gate 2E |
+
+## Phase 2 Effort Estimate
+
+| Wave | Tables | New Policies (approx) | Category A Rewrites | Category B New |
+|---|---|---|---|---|
+| 2A | 9 | ~72 | 6 | 3 |
+| 2B | 6 | ~48 | 2 | 4 |
+| 2C | 25 | ~150 | 1 (reports) + 2 verify | 22 |
+| 2D | 4 | ~28 | 0 | 4 |
+| 2E | 4 | ~28 | 0 | 4 |
+| **Total** | **48** | **~326** | **9** | **37** |
+
+Note: Some audit tables will have fewer policies (no UPDATE, limited DELETE). Actual count may be lower.
+
+## What Ashwin Must Do
+
+| # | Action | When |
+|---|---|---|
+| 1 | Run Gate 2 (two-tenant isolation test) | Before any Phase 2 SQL |
+| 2 | Approve Phase 2 wave-by-wave | After Gate 2 passes |
+| 3 | Review each wave's migration SQL before I apply it | Per wave |
+| 4 | Run two-tenant negative tests after each wave | Per wave |
+
+## ClaimSafety Checkpoint (Phase 2 Planning)
+
+```
+PROVEN: 48 Tier 1 tables have RLS enabled (all verified)
+PROVEN: 37 of 48 tables have NO tenant_id check in policies (cross-tenant leak risk)
+PROVEN: 9 of 48 tables have tenant_id but use auth.uid() instead of current_tenant_id()
+PROVEN: 2 of 48 tables (csv_import_history, import_batches) already use current_tenant_id()
+
+ASSUMED: Policy templates above will work for all tables (may need per-table adjustment)
+ASSUMED: existing helper functions (current_tenant_id, is_tenant_admin, is_platform_admin) are correct
+
+NOT TESTED: Whether existing Category A policies actually leak cross-tenant data
+NOT TESTED: Whether the policy templates break any existing app functionality
+
+BLOCKED: Phase 2 SQL execution is blocked until Gate 2 passes
+
+Allowed claim:
+  "Phase 2 plan is drafted based on live RLS discovery of all 48 tables.
+   37 tables have no tenant check (high risk). 9 need rewrite. 2 are already correct.
+   5 waves planned (2A-2E). Gate 2 must pass before execution."
+
+Forbidden claim:
+  "Phase 2 is ready to execute."
+  "The policy templates will work for all tables without adjustment."
+  "No existing app functionality will break."
+
+Gate tag: [PLANNING ONLY — Gate 2 must pass before Phase 2 execution]
+```
