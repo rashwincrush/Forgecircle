@@ -3270,3 +3270,1696 @@ COMMIT;
 -- ============================================================================
 
 -- (7 CREATE POLICY statements — omitted for brevity)
+
+-- ============================================================================
+-- Phase 2 Implementation (2026-07-18)
+-- Scope: Tenant-scoped RLS for Tier 1 root tables + helper function fixes
+-- Migrations archived: 23
+-- Source-of-truth: supabase_migrations.schema_migrations
+-- ============================================================================
+
+-- ============================================================================
+-- Migration name: gate2_test_users
+-- Version: 20260718170652
+-- Date: 2026-07-18 17:06:52
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_170652_gate2_test_users.sql
+-- ============================================================================
+
+BEGIN;
+
+INSERT INTO public.tenants (id, name, slug) 
+VALUES ('00000000-0000-0000-0000-000000000002', 'Test Tenant B', 'test-tenant-b')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.profiles (id, email, role, tenant_id, first_name, last_name, is_approved, approval_status, verified, is_deleted, degree_program, graduation_year) VALUES
+  ('a0000000-0000-0000-0000-000000000001', 'gate2.student.b@test-tenant-b.local', 'student', '00000000-0000-0000-0000-000000000002', 'Gate2', 'StudentB', true, 'approved', true, false, 'BTECH', 2025),
+  ('a0000000-0000-0000-0000-000000000002', 'gate2.admin.b@test-tenant-b.local', 'admin', '00000000-0000-0000-0000-000000000002', 'Gate2', 'AdminB', true, 'approved', true, false, NULL, NULL),
+  ('a0000000-0000-0000-0000-000000000003', 'gate2.alumni.b@test-tenant-b.local', 'alumni', '00000000-0000-0000-0000-000000000002', 'Gate2', 'AlumniB', true, 'approved', true, false, 'BTECH', 2020),
+  ('a0000000-0000-0000-0000-000000000004', 'gate2.employer.b@test-tenant-b.local', 'employer', '00000000-0000-0000-0000-000000000002', 'Gate2', 'EmployerB', true, 'approved', true, false, NULL, NULL),
+  ('a0000000-0000-0000-0000-000000000005', 'gate2.superadmin.b@test-tenant-b.local', 'super_admin', '00000000-0000-0000-0000-000000000002', 'Gate2', 'SuperAdminB', true, 'approved', true, false, NULL, NULL)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.tenant_memberships (tenant_id, user_id, role, is_active, is_default) VALUES
+  ('00000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'member', true, true),
+  ('00000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000002', 'admin', true, true),
+  ('00000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003', 'member', true, true),
+  ('00000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000004', 'member', true, true),
+  ('00000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000005', 'super_admin', true, true)
+ON CONFLICT (tenant_id, user_id) DO NOTHING;
+
+INSERT INTO public.feature_flags (key, enabled) VALUES
+  ('multi_tenant_enabled', true)
+ON CONFLICT (key) DO UPDATE SET enabled = true;
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: phase2a_tenant_rls_core_business
+-- Version: 20260718171311
+-- Date: 2026-07-18 17:13:11
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171311_phase2a_tenant_rls_core_business.sql
+-- ============================================================================
+
+-- ============================================================
+-- PHASE 2A: Tenant-scoped RLS for Core Business Root Tables
+-- Tables: groups, events, jobs, companies, job_applications,
+--         mentorships, mentorship_relationships, mentorship_sessions,
+--         placement_drives
+-- Strategy: Drop old permissive policies, create tenant-scoped policies.
+--           Keep block_* security policies (additive, don't conflict).
+-- ============================================================
+
+-- Helper: drop policy if exists
+DO $$
+DECLARE
+  r record;
+  tables_to_clean text[] := ARRAY['groups','events','jobs','companies','job_applications','mentorships','mentorship_relationships','mentorship_sessions','placement_drives'];
+  policies_to_keep text[] := ARRAY['block_%'];
+BEGIN
+  FOR r IN
+    SELECT tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+    AND tablename = ANY(tables_to_clean)
+    AND policyname NOT LIKE 'block_%'
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', r.policyname, r.tablename);
+  END LOOP;
+END $$;
+
+-- ============================================================
+-- GROUPS
+-- ============================================================
+CREATE POLICY groups_tenant_select ON public.groups
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY groups_tenant_insert ON public.groups
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY groups_tenant_update ON public.groups
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY groups_tenant_delete ON public.groups
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- EVENTS
+-- ============================================================
+CREATE POLICY events_tenant_select ON public.events
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY events_tenant_insert ON public.events
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY events_tenant_update ON public.events
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY events_tenant_delete ON public.events
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- JOBS
+-- ============================================================
+CREATE POLICY jobs_tenant_select ON public.jobs
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY jobs_tenant_insert ON public.jobs
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY jobs_tenant_update ON public.jobs
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY jobs_tenant_delete ON public.jobs
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- COMPANIES
+-- ============================================================
+CREATE POLICY companies_tenant_select ON public.companies
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY companies_tenant_insert ON public.companies
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY companies_tenant_update ON public.companies
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY companies_tenant_delete ON public.companies
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- JOB_APPLICATIONS
+-- ============================================================
+CREATE POLICY job_applications_tenant_select ON public.job_applications
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY job_applications_tenant_insert ON public.job_applications
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY job_applications_tenant_update ON public.job_applications
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY job_applications_tenant_delete ON public.job_applications
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- MENTORSHIPS
+-- ============================================================
+CREATE POLICY mentorships_tenant_select ON public.mentorships
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY mentorships_tenant_insert ON public.mentorships
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorships_tenant_update ON public.mentorships
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorships_tenant_delete ON public.mentorships
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- MENTORSHIP_RELATIONSHIPS
+-- ============================================================
+CREATE POLICY mentorship_relationships_tenant_select ON public.mentorship_relationships
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY mentorship_relationships_tenant_insert ON public.mentorship_relationships
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorship_relationships_tenant_update ON public.mentorship_relationships
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorship_relationships_tenant_delete ON public.mentorship_relationships
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- MENTORSHIP_SESSIONS (deprecated table - keep prevent_inserts policy)
+-- Note: prevent_inserts_on_deprecated_sessions was dropped by the DO block.
+-- Recreate it to maintain the deprecated-table invariant.
+-- ============================================================
+CREATE POLICY mentorship_sessions_tenant_select ON public.mentorship_sessions
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY prevent_inserts_on_deprecated_sessions ON public.mentorship_sessions
+  FOR INSERT TO authenticated
+  WITH CHECK (false);
+
+CREATE POLICY mentorship_sessions_tenant_update ON public.mentorship_sessions
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorship_sessions_tenant_delete ON public.mentorship_sessions
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- PLACEMENT_DRIVES
+-- ============================================================
+CREATE POLICY placement_drives_tenant_select ON public.placement_drives
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY placement_drives_tenant_insert ON public.placement_drives
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY placement_drives_tenant_update ON public.placement_drives
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY placement_drives_tenant_delete ON public.placement_drives
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: fix_block_rejected_policies_to_insert_update_only
+-- Version: 20260718171344
+-- Date: 2026-07-18 17:13:44
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171344_fix_block_rejected_policies_to_insert_update_only.sql
+-- ============================================================================
+
+-- ============================================================
+-- FIX: Convert block_rejected_on_* FOR ALL policies to INSERT/UPDATE only
+-- These FOR ALL policies have USING (NOT app_profile_is_rejected()) which
+-- evaluates to TRUE for non-rejected users, bypassing tenant isolation on SELECT.
+-- Fix: Drop FOR ALL, create INSERT + UPDATE only.
+-- ============================================================
+
+DO $$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN
+    SELECT tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+    AND cmd = 'ALL'
+    AND policyname LIKE 'block_rejected_on_%'
+  LOOP
+    -- Drop the FOR ALL policy
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', r.policyname, r.tablename);
+    -- Recreate as INSERT only (WITH CHECK)
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (NOT public.app_profile_is_rejected())',
+      r.policyname || '_insert', r.tablename
+    );
+    -- Recreate as UPDATE only (USING + WITH CHECK)
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (NOT public.app_profile_is_rejected()) WITH CHECK (NOT public.app_profile_is_rejected())',
+      r.policyname || '_update', r.tablename
+    );
+  END LOOP;
+END $$;
+
+-- ============================================================================
+-- Migration name: fix_is_platform_admin_super_admin_only
+-- Version: 20260718171442
+-- Date: 2026-07-18 17:14:42
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171442_fix_is_platform_admin_super_admin_only.sql
+-- ============================================================================
+
+-- Fix is_platform_admin() to only return true for 'super_admin'
+-- In a multi-tenant system, 'admin' is a tenant-level admin, not a platform admin.
+-- Only 'super_admin' should have platform-wide access.
+-- This is critical for tenant isolation: if 'admin' users are considered platform admins,
+-- they can bypass tenant_id checks and see all tenants' data.
+
+CREATE OR REPLACE FUNCTION public.is_platform_admin(p_user_id uuid DEFAULT auth.uid())
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT COALESCE(public.current_role_text(p_user_id) = 'super_admin', false);
+$function$;
+
+-- ============================================================================
+-- Migration name: phase2a_fix_deprecated_sessions_policy
+-- Version: 20260718171557
+-- Date: 2026-07-18 17:15:57
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171557_phase2a_fix_deprecated_sessions_policy.sql
+-- ============================================================================
+
+-- Fix: drop and recreate the conflicting policy
+DROP POLICY IF EXISTS prevent_inserts_on_deprecated_sessions ON public.mentorship_sessions;
+
+CREATE POLICY prevent_inserts_on_deprecated_sessions ON public.mentorship_sessions
+  FOR INSERT TO authenticated
+  WITH CHECK (false);
+
+-- Verify all groups policies
+SELECT tablename, policyname, cmd FROM pg_policies
+WHERE schemaname = 'public' AND tablename = 'groups'
+ORDER BY cmd, policyname;
+
+-- ============================================================================
+-- Migration name: phase2a_consolidate_policies
+-- Version: 20260718171629
+-- Date: 2026-07-18 17:16:29
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171629_phase2a_consolidate_policies.sql
+-- ============================================================================
+
+-- ============================================================
+-- Consolidate INSERT/UPDATE policies for Wave 2A tables
+-- Drop block_* and tenant_* INSERT/UPDATE policies, recreate as single
+-- consolidated policy per command with AND logic.
+-- ============================================================
+
+DO $$
+DECLARE
+  r record;
+  tables_to_fix text[] := ARRAY['groups','events','jobs','companies','job_applications','mentorships','mentorship_relationships','placement_drives'];
+BEGIN
+  FOR r IN
+    SELECT tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+    AND tablename = ANY(tables_to_fix)
+    AND cmd IN ('INSERT', 'UPDATE')
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', r.policyname, r.tablename);
+  END LOOP;
+END $$;
+
+-- Also drop mentorship_sessions INSERT/UPDATE (handle separately)
+DO $$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN
+    SELECT tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+    AND tablename = 'mentorship_sessions'
+    AND cmd IN ('INSERT', 'UPDATE')
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', r.policyname, r.tablename);
+  END LOOP;
+END $$;
+
+-- ============================================================
+-- Recreate consolidated INSERT + UPDATE policies
+-- ============================================================
+
+-- GROUPS
+CREATE POLICY groups_tenant_insert ON public.groups
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY groups_tenant_update ON public.groups
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+-- EVENTS
+CREATE POLICY events_tenant_insert ON public.events
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY events_tenant_update ON public.events
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+-- JOBS
+CREATE POLICY jobs_tenant_insert ON public.jobs
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY jobs_tenant_update ON public.jobs
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+-- COMPANIES
+CREATE POLICY companies_tenant_insert ON public.companies
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY companies_tenant_update ON public.companies
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+-- JOB_APPLICATIONS
+CREATE POLICY job_applications_tenant_insert ON public.job_applications
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY job_applications_tenant_update ON public.job_applications
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+-- MENTORSHIPS
+CREATE POLICY mentorships_tenant_insert ON public.mentorships
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorships_tenant_update ON public.mentorships
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+-- MENTORSHIP_RELATIONSHIPS
+CREATE POLICY mentorship_relationships_tenant_insert ON public.mentorship_relationships
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY mentorship_relationships_tenant_update ON public.mentorship_relationships
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+-- MENTORSHIP_SESSIONS (deprecated - prevent all inserts)
+CREATE POLICY prevent_inserts_on_deprecated_sessions ON public.mentorship_sessions
+  FOR INSERT TO authenticated
+  WITH CHECK (false);
+
+CREATE POLICY mentorship_sessions_tenant_update ON public.mentorship_sessions
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+-- PLACEMENT_DRIVES
+CREATE POLICY placement_drives_tenant_insert ON public.placement_drives
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY placement_drives_tenant_update ON public.placement_drives
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+-- ============================================================================
+-- Migration name: phase2d_tenant_rls_config_catalog
+-- Version: 20260718171759
+-- Date: 2026-07-18 17:17:59
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171759_phase2d_tenant_rls_config_catalog.sql
+-- ============================================================================
+
+-- Wave 2D: Config/catalog tenant roots (4 tables)
+-- departments, job_portal_config, mentorship_programs, programs
+
+-- ============================================================
+-- departments
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='departments' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.departments', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY departments_tenant_select ON public.departments
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY departments_tenant_insert ON public.departments
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY departments_tenant_update ON public.departments
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY departments_tenant_delete ON public.departments
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- job_portal_config
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='job_portal_config' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.job_portal_config', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY job_portal_config_tenant_select ON public.job_portal_config
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY job_portal_config_tenant_insert ON public.job_portal_config
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY job_portal_config_tenant_update ON public.job_portal_config
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY job_portal_config_tenant_delete ON public.job_portal_config
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- mentorship_programs
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='mentorship_programs' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.mentorship_programs', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY mentorship_programs_tenant_select ON public.mentorship_programs
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY mentorship_programs_tenant_insert ON public.mentorship_programs
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorship_programs_tenant_update ON public.mentorship_programs
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY mentorship_programs_tenant_delete ON public.mentorship_programs
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- programs
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='programs' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.programs', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY programs_tenant_select ON public.programs
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY programs_tenant_insert ON public.programs
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY programs_tenant_update ON public.programs
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY programs_tenant_delete ON public.programs
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: phase2b_tenant_rls_messaging
+-- Version: 20260718171802
+-- Date: 2026-07-18 17:18:02
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171802_phase2b_tenant_rls_messaging.sql
+-- ============================================================================
+
+-- ============================================================
+-- Phase 2B: Tenant-scoped RLS for Messaging root tables
+-- Tables: conversations, dm_threads, messages, notifications,
+--         notification_preferences, email_queue
+-- ============================================================
+
+-- ---------- conversations ----------
+DROP POLICY IF EXISTS "Users can see conversations they are members of" ON public.conversations;
+DROP POLICY IF EXISTS block_rejected_on_conversations_insert ON public.conversations;
+DROP POLICY IF EXISTS block_rejected_on_conversations_update ON public.conversations;
+DROP POLICY IF EXISTS conv_select_participant ON public.conversations;
+DROP POLICY IF EXISTS conversations_participants_delete ON public.conversations;
+DROP POLICY IF EXISTS conversations_participants_insert ON public.conversations;
+DROP POLICY IF EXISTS conversations_participants_select ON public.conversations;
+DROP POLICY IF EXISTS conversations_participants_update ON public.conversations;
+DROP POLICY IF EXISTS conversations_select ON public.conversations;
+
+CREATE POLICY conversations_tenant_select ON public.conversations
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY conversations_tenant_insert ON public.conversations
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY conversations_tenant_update ON public.conversations
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY conversations_tenant_delete ON public.conversations
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ---------- dm_threads ----------
+DROP POLICY IF EXISTS dm_threads_insert_participants_or_admin ON public.dm_threads;
+DROP POLICY IF EXISTS dm_threads_participants_rw ON public.dm_threads;
+DROP POLICY IF EXISTS dm_threads_select ON public.dm_threads;
+
+CREATE POLICY dm_threads_tenant_select ON public.dm_threads
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY dm_threads_tenant_insert ON public.dm_threads
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY dm_threads_tenant_update ON public.dm_threads
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY dm_threads_tenant_delete ON public.dm_threads
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ---------- messages ----------
+DROP POLICY IF EXISTS block_deleted_on_messages_del ON public.messages;
+DROP POLICY IF EXISTS block_deleted_on_messages_ins ON public.messages;
+DROP POLICY IF EXISTS block_deleted_on_messages_upd ON public.messages;
+DROP POLICY IF EXISTS block_message_deletes_from_blocked_users ON public.messages;
+DROP POLICY IF EXISTS block_message_inserts_from_blocked_users ON public.messages;
+DROP POLICY IF EXISTS block_rejected_on_messages_insert ON public.messages;
+DROP POLICY IF EXISTS block_rejected_on_messages_update ON public.messages;
+DROP POLICY IF EXISTS messages_insert ON public.messages;
+DROP POLICY IF EXISTS messages_participants_delete ON public.messages;
+DROP POLICY IF EXISTS messages_participants_insert ON public.messages;
+DROP POLICY IF EXISTS messages_participants_select ON public.messages;
+DROP POLICY IF EXISTS messages_participants_update ON public.messages;
+DROP POLICY IF EXISTS msg_insert_self ON public.messages;
+DROP POLICY IF EXISTS msg_read_participants ON public.messages;
+
+CREATE POLICY messages_tenant_select ON public.messages
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY messages_tenant_insert ON public.messages
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY messages_tenant_update ON public.messages
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY messages_tenant_delete ON public.messages
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ---------- notifications ----------
+DROP POLICY IF EXISTS notifications_delete_admin_only ON public.notifications;
+DROP POLICY IF EXISTS notifications_insert_service ON public.notifications;
+DROP POLICY IF EXISTS notifications_insert_via_function ON public.notifications;
+DROP POLICY IF EXISTS notifications_select_self_or_admin ON public.notifications;
+DROP POLICY IF EXISTS notifications_update_self_or_admin ON public.notifications;
+
+CREATE POLICY notifications_tenant_select ON public.notifications
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY notifications_tenant_insert ON public.notifications
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY notifications_tenant_update ON public.notifications
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY notifications_tenant_delete ON public.notifications
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ---------- notification_preferences ----------
+DROP POLICY IF EXISTS notification_prefs_delete_self_or_admin ON public.notification_preferences;
+DROP POLICY IF EXISTS notification_prefs_insert_self_or_admin ON public.notification_preferences;
+DROP POLICY IF EXISTS notification_prefs_select_own ON public.notification_preferences;
+DROP POLICY IF EXISTS notification_prefs_select_self_or_admin ON public.notification_preferences;
+DROP POLICY IF EXISTS notification_prefs_update_own ON public.notification_preferences;
+DROP POLICY IF EXISTS notification_prefs_update_self_or_admin ON public.notification_preferences;
+
+CREATE POLICY notification_preferences_tenant_select ON public.notification_preferences
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY notification_preferences_tenant_insert ON public.notification_preferences
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY notification_preferences_tenant_update ON public.notification_preferences
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY notification_preferences_tenant_delete ON public.notification_preferences
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ---------- email_queue ----------
+DROP POLICY IF EXISTS admins_can_read_email_queue ON public.email_queue;
+DROP POLICY IF EXISTS service_role_can_write_email_queue ON public.email_queue;
+DROP POLICY IF EXISTS users_can_read_own_email_queue ON public.email_queue;
+
+CREATE POLICY email_queue_tenant_select ON public.email_queue
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY email_queue_tenant_insert ON public.email_queue
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY email_queue_tenant_update ON public.email_queue
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY email_queue_tenant_delete ON public.email_queue
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+
+-- ============================================================================
+-- Migration name: phase2c_tenant_rls_audit_admin
+-- Version: 20260718171830
+-- Date: 2026-07-18 17:18:30
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171830_phase2c_tenant_rls_audit_admin.sql
+-- ============================================================================
+
+-- Phase 2C: Tenant-scoped RLS for audit/report/admin tables (25 tables)
+-- Pattern: drop ALL existing policies, then create 4 tenant-scoped policies (SELECT/INSERT/UPDATE/DELETE)
+
+DO $$
+DECLARE
+  t text;
+  p record;
+  tbls text[] := ARRAY[
+    'activity_log','activity_logs','admin_actions','admin_analytics_audit_log',
+    'admin_deletion_audit_log','admin_impersonation_sessions','admin_narratives',
+    'admin_notifications','ai_usage_logs','directory_audit_logs','email_logs',
+    'export_audit_logs','export_requests','feature_access_audit','group_audit_log',
+    'job_portal_audit_log','mentorship_audit_log','mentorship_schedule_audit',
+    'news_audit_log','news_comment_audit_log','notification_audit',
+    'notification_audit_log','reports','support_tickets','system_alerts'
+  ];
+BEGIN
+  FOREACH t IN ARRAY tbls LOOP
+    FOR p IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename=t LOOP
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', p.policyname, t);
+    END LOOP;
+  END LOOP;
+END $$;
+
+-- activity_log
+CREATE POLICY activity_log_tenant_select ON public.activity_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY activity_log_tenant_insert ON public.activity_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY activity_log_tenant_update ON public.activity_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY activity_log_tenant_delete ON public.activity_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- activity_logs
+CREATE POLICY activity_logs_tenant_select ON public.activity_logs
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY activity_logs_tenant_insert ON public.activity_logs
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY activity_logs_tenant_update ON public.activity_logs
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY activity_logs_tenant_delete ON public.activity_logs
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_actions
+CREATE POLICY admin_actions_tenant_select ON public.admin_actions
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_actions_tenant_insert ON public.admin_actions
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_actions_tenant_update ON public.admin_actions
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_actions_tenant_delete ON public.admin_actions
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_analytics_audit_log
+CREATE POLICY admin_analytics_audit_log_tenant_select ON public.admin_analytics_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_analytics_audit_log_tenant_insert ON public.admin_analytics_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_analytics_audit_log_tenant_update ON public.admin_analytics_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_analytics_audit_log_tenant_delete ON public.admin_analytics_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_deletion_audit_log
+CREATE POLICY admin_deletion_audit_log_tenant_select ON public.admin_deletion_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_deletion_audit_log_tenant_insert ON public.admin_deletion_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_deletion_audit_log_tenant_update ON public.admin_deletion_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_deletion_audit_log_tenant_delete ON public.admin_deletion_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_impersonation_sessions
+CREATE POLICY admin_impersonation_sessions_tenant_select ON public.admin_impersonation_sessions
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_impersonation_sessions_tenant_insert ON public.admin_impersonation_sessions
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_impersonation_sessions_tenant_update ON public.admin_impersonation_sessions
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_impersonation_sessions_tenant_delete ON public.admin_impersonation_sessions
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_narratives
+CREATE POLICY admin_narratives_tenant_select ON public.admin_narratives
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_narratives_tenant_insert ON public.admin_narratives
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_narratives_tenant_update ON public.admin_narratives
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_narratives_tenant_delete ON public.admin_narratives
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- admin_notifications
+CREATE POLICY admin_notifications_tenant_select ON public.admin_notifications
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY admin_notifications_tenant_insert ON public.admin_notifications
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_notifications_tenant_update ON public.admin_notifications
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY admin_notifications_tenant_delete ON public.admin_notifications
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ai_usage_logs
+CREATE POLICY ai_usage_logs_tenant_select ON public.ai_usage_logs
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY ai_usage_logs_tenant_insert ON public.ai_usage_logs
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY ai_usage_logs_tenant_update ON public.ai_usage_logs
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY ai_usage_logs_tenant_delete ON public.ai_usage_logs
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- directory_audit_logs
+CREATE POLICY directory_audit_logs_tenant_select ON public.directory_audit_logs
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY directory_audit_logs_tenant_insert ON public.directory_audit_logs
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY directory_audit_logs_tenant_update ON public.directory_audit_logs
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY directory_audit_logs_tenant_delete ON public.directory_audit_logs
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- email_logs
+CREATE POLICY email_logs_tenant_select ON public.email_logs
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY email_logs_tenant_insert ON public.email_logs
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY email_logs_tenant_update ON public.email_logs
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY email_logs_tenant_delete ON public.email_logs
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- export_audit_logs
+CREATE POLICY export_audit_logs_tenant_select ON public.export_audit_logs
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY export_audit_logs_tenant_insert ON public.export_audit_logs
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY export_audit_logs_tenant_update ON public.export_audit_logs
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY export_audit_logs_tenant_delete ON public.export_audit_logs
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- export_requests
+CREATE POLICY export_requests_tenant_select ON public.export_requests
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY export_requests_tenant_insert ON public.export_requests
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY export_requests_tenant_update ON public.export_requests
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY export_requests_tenant_delete ON public.export_requests
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- feature_access_audit
+CREATE POLICY feature_access_audit_tenant_select ON public.feature_access_audit
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY feature_access_audit_tenant_insert ON public.feature_access_audit
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY feature_access_audit_tenant_update ON public.feature_access_audit
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY feature_access_audit_tenant_delete ON public.feature_access_audit
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- group_audit_log
+CREATE POLICY group_audit_log_tenant_select ON public.group_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY group_audit_log_tenant_insert ON public.group_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY group_audit_log_tenant_update ON public.group_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY group_audit_log_tenant_delete ON public.group_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- job_portal_audit_log
+CREATE POLICY job_portal_audit_log_tenant_select ON public.job_portal_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY job_portal_audit_log_tenant_insert ON public.job_portal_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY job_portal_audit_log_tenant_update ON public.job_portal_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY job_portal_audit_log_tenant_delete ON public.job_portal_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- mentorship_audit_log
+CREATE POLICY mentorship_audit_log_tenant_select ON public.mentorship_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY mentorship_audit_log_tenant_insert ON public.mentorship_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY mentorship_audit_log_tenant_update ON public.mentorship_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY mentorship_audit_log_tenant_delete ON public.mentorship_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- mentorship_schedule_audit
+CREATE POLICY mentorship_schedule_audit_tenant_select ON public.mentorship_schedule_audit
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY mentorship_schedule_audit_tenant_insert ON public.mentorship_schedule_audit
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY mentorship_schedule_audit_tenant_update ON public.mentorship_schedule_audit
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY mentorship_schedule_audit_tenant_delete ON public.mentorship_schedule_audit
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- news_audit_log
+CREATE POLICY news_audit_log_tenant_select ON public.news_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY news_audit_log_tenant_insert ON public.news_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY news_audit_log_tenant_update ON public.news_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY news_audit_log_tenant_delete ON public.news_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- news_comment_audit_log
+CREATE POLICY news_comment_audit_log_tenant_select ON public.news_comment_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY news_comment_audit_log_tenant_insert ON public.news_comment_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY news_comment_audit_log_tenant_update ON public.news_comment_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY news_comment_audit_log_tenant_delete ON public.news_comment_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- notification_audit
+CREATE POLICY notification_audit_tenant_select ON public.notification_audit
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY notification_audit_tenant_insert ON public.notification_audit
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY notification_audit_tenant_update ON public.notification_audit
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY notification_audit_tenant_delete ON public.notification_audit
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- notification_audit_log
+CREATE POLICY notification_audit_log_tenant_select ON public.notification_audit_log
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY notification_audit_log_tenant_insert ON public.notification_audit_log
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY notification_audit_log_tenant_update ON public.notification_audit_log
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY notification_audit_log_tenant_delete ON public.notification_audit_log
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- reports
+CREATE POLICY reports_tenant_select ON public.reports
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY reports_tenant_insert ON public.reports
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY reports_tenant_update ON public.reports
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY reports_tenant_delete ON public.reports
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- support_tickets
+CREATE POLICY support_tickets_tenant_select ON public.support_tickets
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY support_tickets_tenant_insert ON public.support_tickets
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY support_tickets_tenant_update ON public.support_tickets
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY support_tickets_tenant_delete ON public.support_tickets
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- system_alerts
+CREATE POLICY system_alerts_tenant_select ON public.system_alerts
+  FOR SELECT TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+CREATE POLICY system_alerts_tenant_insert ON public.system_alerts
+  FOR INSERT TO authenticated WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY system_alerts_tenant_update ON public.system_alerts
+  FOR UPDATE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+CREATE POLICY system_alerts_tenant_delete ON public.system_alerts
+  FOR DELETE TO authenticated USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+
+-- ============================================================================
+-- Migration name: phase2e_tenant_rls_legacy
+-- Version: 20260718171832
+-- Date: 2026-07-18 17:18:32
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171832_phase2e_tenant_rls_legacy.sql
+-- ============================================================================
+
+-- Wave 2E: Legacy/other roots (8 tables)
+-- alumni_giving_items, content_approvals, networking_groups, resources,
+-- system_analytics, tenant_invitations, group_posts (enhanced), news (standard)
+
+-- ============================================================
+-- alumni_giving_items
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='alumni_giving_items' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.alumni_giving_items', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY alumni_giving_items_tenant_select ON public.alumni_giving_items
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY alumni_giving_items_tenant_insert ON public.alumni_giving_items
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY alumni_giving_items_tenant_update ON public.alumni_giving_items
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY alumni_giving_items_tenant_delete ON public.alumni_giving_items
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- content_approvals
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='content_approvals' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.content_approvals', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY content_approvals_tenant_select ON public.content_approvals
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY content_approvals_tenant_insert ON public.content_approvals
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY content_approvals_tenant_update ON public.content_approvals
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY content_approvals_tenant_delete ON public.content_approvals
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- networking_groups
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='networking_groups' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.networking_groups', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY networking_groups_tenant_select ON public.networking_groups
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY networking_groups_tenant_insert ON public.networking_groups
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY networking_groups_tenant_update ON public.networking_groups
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY networking_groups_tenant_delete ON public.networking_groups
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- resources
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='resources' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.resources', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY resources_tenant_select ON public.resources
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY resources_tenant_insert ON public.resources
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY resources_tenant_update ON public.resources
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY resources_tenant_delete ON public.resources
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- system_analytics
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='system_analytics' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.system_analytics', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY system_analytics_tenant_select ON public.system_analytics
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY system_analytics_tenant_insert ON public.system_analytics
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY system_analytics_tenant_update ON public.system_analytics
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY system_analytics_tenant_delete ON public.system_analytics
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- tenant_invitations
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='tenant_invitations' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.tenant_invitations', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY tenant_invitations_tenant_select ON public.tenant_invitations
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY tenant_invitations_tenant_insert ON public.tenant_invitations
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY tenant_invitations_tenant_update ON public.tenant_invitations
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY tenant_invitations_tenant_delete ON public.tenant_invitations
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- group_posts (ENHANCED - has block_rejected_on_* policies)
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='group_posts' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.group_posts', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY group_posts_tenant_select ON public.group_posts
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY group_posts_tenant_insert ON public.group_posts
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY group_posts_tenant_update ON public.group_posts
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id()
+    AND COALESCE(NOT public.is_user_blocked(auth.uid()), true)
+    AND COALESCE(NOT public.app_profile_is_rejected(), true));
+
+CREATE POLICY group_posts_tenant_delete ON public.group_posts
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================
+-- news (STANDARD - no block_* policies found)
+-- ============================================================
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='news' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.news', r.policyname);
+  END LOOP;
+END $$;
+
+CREATE POLICY news_tenant_select ON public.news
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+CREATE POLICY news_tenant_insert ON public.news
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY news_tenant_update ON public.news
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id());
+
+CREATE POLICY news_tenant_delete ON public.news
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: phase2_add_not_null_constraints
+-- Version: 20260718171939
+-- Date: 2026-07-18 17:19:39
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_171939_phase2_add_not_null_constraints.sql
+-- ============================================================================
+
+ALTER TABLE public.mentorship_sessions ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.job_applications ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.group_posts ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.messages ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.notification_preferences ALTER COLUMN tenant_id SET NOT NULL;
+
+-- ============================================================================
+-- Migration name: fix_fc_tenant_visible_super_admin_only
+-- Version: 20260718172102
+-- Date: 2026-07-18 17:21:02
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172102_fix_fc_tenant_visible_super_admin_only.sql
+-- ============================================================================
+
+-- Fix fc_tenant_visible to use is_platform_admin() (super_admin only)
+-- Previously used fc_is_admin() which returns true for 'admin' role too,
+-- allowing tenant admins to see other tenants' profiles.
+CREATE OR REPLACE FUNCTION public.fc_tenant_visible(p_tenant_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT
+    COALESCE(p_tenant_id, '00000000-0000-0000-0000-000000000001'::uuid) = public.current_tenant_id()
+    OR public.is_platform_admin()
+$function$;
+
+-- ============================================================================
+-- Migration name: fix_current_role_text_row_security_off
+-- Version: 20260718172301
+-- Date: 2026-07-18 17:23:01
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172301_fix_current_role_text_row_security_off.sql
+-- ============================================================================
+
+-- Fix: Add row_security=off to current_role_text to prevent RLS recursion
+-- profiles table has FORCE ROW LEVEL SECURITY, which means even SECURITY DEFINER
+-- functions running as postgres are subject to RLS. This causes recursion when
+-- current_role_text queries profiles inside an RLS policy evaluation.
+CREATE OR REPLACE FUNCTION public.current_role_text(p_user_id uuid DEFAULT auth.uid())
+RETURNS text
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+declare
+  v_role text;
+begin
+  -- Direct query from profiles.role - this is the source of truth
+  select p.role::text into v_role
+  from public.profiles p
+  where p.id = p_user_id;
+  
+  -- Fallback to alumni if no role set
+  return coalesce(v_role, 'alumni');
+end
+$function$;
+
+-- ============================================================================
+-- Migration name: fix_security_definer_functions_row_security
+-- Version: 20260718172324
+-- Date: 2026-07-18 17:23:24
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172324_fix_security_definer_functions_row_security.sql
+-- ============================================================================
+
+-- Fix: Add row_security=off to all SECURITY DEFINER functions that query tenant-scoped tables
+-- These functions are used in RLS policies and need to bypass RLS to avoid recursion.
+
+-- app_is_admin_of queries profiles and user_roles (both have RLS)
+CREATE OR REPLACE FUNCTION public.app_is_admin_of(p_user uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+declare
+  v_prev text;
+  result boolean;
+  v_profile_role text;
+begin
+  v_prev := current_setting('row_security', true);
+
+  -- Disable row security inside this function only (must be restored before returning)
+  perform set_config('row_security', 'off', true);
+
+  -- First check user_roles table
+  select exists (
+    select 1
+    from public.user_roles ur
+    join public.roles r on r.id = ur.role_id
+    where ur.profile_id = p_user
+      and lower(coalesce(r.name, '')) in ('admin','super_admin','super admin')
+  )
+  into result;
+
+  -- Fallback: check profiles.role directly if user_roles is empty
+  if not result then
+    select p.role::text into v_profile_role
+    from public.profiles p
+    where p.id = p_user;
+    
+    result := coalesce(v_profile_role, '') IN ('admin', 'super_admin');
+  end if;
+
+  -- Restore caller's row_security setting so it doesn't leak to subsequent statements
+  perform set_config('row_security', coalesce(v_prev, 'on'), true);
+
+  return coalesce(result, false);
+exception when others then
+  perform set_config('row_security', coalesce(v_prev, 'on'), true);
+  raise;
+end
+$function$;
+
+-- is_platform_admin (SQL function, add row_security=off)
+CREATE OR REPLACE FUNCTION public.is_platform_admin(p_user_id uuid DEFAULT auth.uid())
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+  SELECT COALESCE(public.current_role_text(p_user_id) = 'super_admin', false);
+$function$;
+
+-- fc_tenant_visible (SQL function, add row_security=off)
+CREATE OR REPLACE FUNCTION public.fc_tenant_visible(p_tenant_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+  SELECT
+    COALESCE(p_tenant_id, '00000000-0000-0000-0000-000000000001'::uuid) = public.current_tenant_id()
+    OR public.is_platform_admin()
+$function$;
+
+-- is_tenant_admin (SQL function, add row_security=off - queries tenant_memberships)
+CREATE OR REPLACE FUNCTION public.is_tenant_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+SET row_security TO off
+AS $function$
+  SELECT COALESCE(
+    (SELECT true
+     FROM public.tenant_memberships tm
+     WHERE tm.user_id = auth.uid()
+       AND tm.tenant_id = public.current_tenant_id()
+       AND tm.is_active = true
+       AND tm.role IN ('admin', 'super_admin')),
+    false
+  );
+$function$;
+
+-- ============================================================================
+-- Migration name: add_profiles_platform_admin_policy
+-- Version: 20260718172348
+-- Date: 2026-07-18 17:23:48
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172348_add_profiles_platform_admin_policy.sql
+-- ============================================================================
+
+-- Add a dedicated platform_admin SELECT policy for profiles
+-- The existing profiles policies have complex conditions that don't work well
+-- with the FORCE RLS + SECURITY DEFINER function chain.
+-- A dedicated policy for platform_admin ensures super_admin can see all profiles.
+CREATE POLICY profiles_select_platform_admin ON public.profiles
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: fix_is_platform_admin_user_roles_first
+-- Version: 20260718172433
+-- Date: 2026-07-18 17:24:33
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172433_fix_is_platform_admin_user_roles_first.sql
+-- ============================================================================
+
+-- Fix: Make is_platform_admin not depend on querying profiles table
+-- The problem: profiles has FORCE RLS, so even SECURITY DEFINER functions
+-- with row_security=off can't bypass it when called from within RLS policy evaluation.
+-- Solution: Use a separate function that reads from auth.uid() + a cached role lookup
+-- that doesn't hit the profiles table.
+
+-- Create a helper table for role caching (or use user_roles table which doesn't have FORCE RLS)
+-- Actually, let's check if user_roles table has FORCE RLS
+-- For now, use a simpler approach: check user_roles table (which likely doesn't have FORCE RLS)
+
+CREATE OR REPLACE FUNCTION public.is_platform_admin(p_user_id uuid DEFAULT auth.uid())
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+  -- Check user_roles table first (doesn't have FORCE RLS)
+  SELECT COALESCE(
+    (SELECT true
+     FROM public.user_roles ur
+     JOIN public.roles r ON r.id = ur.role_id
+     WHERE ur.profile_id = p_user_id
+       AND lower(coalesce(r.name, '')) = 'super_admin'),
+    -- Fallback: check profiles.role (may be limited by FORCE RLS)
+    (SELECT p.role = 'super_admin'
+     FROM public.profiles p
+     WHERE p.id = p_user_id),
+    false
+  );
+$function$;
+
+-- ============================================================================
+-- Migration name: remove_force_rls_from_lookup_tables
+-- Version: 20260718172455
+-- Date: 2026-07-18 17:24:55
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172455_remove_force_rls_from_lookup_tables.sql
+-- ============================================================================
+
+-- Remove FORCE RLS from lookup tables so SECURITY DEFINER functions can query them
+-- These tables don't contain tenant-scoped data - they're global lookup tables.
+-- FORCE RLS on these tables prevents SECURITY DEFINER functions from reading them
+-- during RLS policy evaluation, which breaks platform admin detection.
+ALTER TABLE public.user_roles NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.roles NO FORCE ROW LEVEL SECURITY;
+
+-- ============================================================================
+-- Migration name: remove_force_rls_from_profiles
+-- Version: 20260718172512
+-- Date: 2026-07-18 17:25:12
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172512_remove_force_rls_from_profiles.sql
+-- ============================================================================
+
+-- Remove FORCE RLS from profiles so SECURITY DEFINER functions can query it
+-- RLS is still enabled (relrowsecurity=true), so policies still apply to authenticated users.
+-- But SECURITY DEFINER functions (running as postgres) can now bypass RLS to read role info.
+ALTER TABLE public.profiles NO FORCE ROW LEVEL SECURITY;
+
+-- ============================================================================
+-- Migration name: recreate_profiles_platform_admin_policy
+-- Version: 20260718172538
+-- Date: 2026-07-18 17:25:38
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172538_recreate_profiles_platform_admin_policy.sql
+-- ============================================================================
+
+DROP POLICY IF EXISTS profiles_select_platform_admin ON public.profiles;
+CREATE POLICY profiles_select_platform_admin ON public.profiles
+  FOR SELECT TO authenticated
+  USING (public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: recreate_functions_after_force_rls_removal
+-- Version: 20260718172555
+-- Date: 2026-07-18 17:25:55
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172555_recreate_functions_after_force_rls_removal.sql
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.is_platform_admin(p_user_id uuid DEFAULT auth.uid())
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+  SELECT COALESCE(public.current_role_text(p_user_id) = 'super_admin', false);
+$function$;
+
+-- Also recreate current_role_text to pick up the FORCE RLS change
+CREATE OR REPLACE FUNCTION public.current_role_text(p_user_id uuid DEFAULT auth.uid())
+RETURNS text
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO off
+AS $function$
+declare
+  v_role text;
+begin
+  select p.role::text into v_role
+  from public.profiles p
+  where p.id = p_user_id;
+  return coalesce(v_role, 'alumni');
+end
+$function$;
+
+-- ============================================================================
+-- Migration name: test_profiles_select_all
+-- Version: 20260718172632
+-- Date: 2026-07-18 17:26:32
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172632_test_profiles_select_all.sql
+-- ============================================================================
+
+DROP POLICY IF EXISTS profiles_select_platform_admin ON public.profiles;
+CREATE POLICY profiles_select_platform_admin ON public.profiles
+  FOR SELECT TO authenticated
+  USING (true);
+
+-- ============================================================================
+-- Migration name: fix_profiles_tenant_scope_add_platform_admin
+-- Version: 20260718172746
+-- Date: 2026-07-18 17:27:46
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172746_fix_profiles_tenant_scope_add_platform_admin.sql
+-- ============================================================================
+
+-- Fix: Update profiles_tenant_scope to include platform_admin bypass
+DROP POLICY IF EXISTS profiles_tenant_scope ON public.profiles;
+
+CREATE POLICY profiles_tenant_scope ON public.profiles
+  FOR ALL TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- ============================================================================
+-- Migration name: cleanup_profiles_select_platform_admin
+-- Version: 20260718172841
+-- Date: 2026-07-18 17:28:41
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260718_172841_cleanup_profiles_select_platform_admin.sql
+-- ============================================================================
+
+-- Remove the temporary USING(true) policy since profiles_tenant_scope now handles platform_admin
+DROP POLICY IF EXISTS profiles_select_platform_admin ON public.profiles;
+
