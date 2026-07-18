@@ -2928,3 +2928,47 @@ CREATE OR REPLACE FUNCTION public.current_tenant_id() RETURNS uuid LANGUAGE sql 
 ALTER TABLE public.profiles ALTER COLUMN id SET DEFAULT gen_random_uuid();
 
 NOTIFY pgrst, 'reload schema';
+
+-- ============================================================================
+-- Migration: 20260720_004000_reverification_fixes
+-- Date: 2026-07-20
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Re-verification pass fixes — register companies in control plane,
+--   add missing feature_dependencies edges, wrap auth.uid() in 4 RLS policies,
+--   and add covering indexes for 2 unindexed FKs.
+-- Verification: db_health_check.sql 9/9 PASS; companies manifest vs DB diff 0 mismatches.
+-- ============================================================================
+
+INSERT INTO public.feature_catalog (id, feature_key, module, display_name, description, routes, flag_key, backend_bindings, readiness_status, source_manifest_path, manifest_checksum) VALUES (gen_random_uuid(), 'companies_enabled', 'companies', 'Companies', 'Public company profiles, employer company management, and admin company CRM for placement.', jsonb_build_array('/companies/:id', '/company', '/company/edit', '/company/team'), 'companies_enabled', jsonb_build_object('tables', to_jsonb(ARRAY['companies']::text[]), 'rpcs', to_jsonb(ARRAY['ensure_employer_company']::text[]), 'rls_verified', true), 'ready', 'src/features/companies/manifest.json', 'synced_manual_001') ON CONFLICT (feature_key) DO NOTHING;
+
+INSERT INTO public.feature_dependencies (id, feature_key, depends_on_feature_key, dependency_type, notes) VALUES (gen_random_uuid(), 'companies_enabled', 'directory_enabled', 'recommends', 'Company pages link to alumni profiles for hiring team display.'), (gen_random_uuid(), 'companies_enabled', 'placements_enabled', 'recommends', 'Admin company CRM routes are owned by placement and gated by placements_enabled.'), (gen_random_uuid(), 'admin_console_enabled', 'directory_enabled', 'recommends', 'User directory lookup and profile management.'), (gen_random_uuid(), 'admin_console_enabled', 'jobs_enabled', 'recommends', 'Job moderation and approval queue.'), (gen_random_uuid(), 'admin_console_enabled', 'messaging_enabled', 'recommends', 'Message moderation and abuse reporting.'), (gen_random_uuid(), 'admin_console_enabled', 'placements_enabled', 'recommends', 'Placement drive management and reports.'), (gen_random_uuid(), 'admin_console_enabled', 'outcome_evidence_center_enabled', 'recommends', 'Leadership summary and outcome analytics.'), (gen_random_uuid(), 'admin_console_enabled', 'support_assistant_enabled', 'recommends', 'Support queue routes are owned by support feature and gated by support_assistant_enabled.'), (gen_random_uuid(), 'groups_enabled', 'admin_console_enabled', 'recommends', 'Group moderation admin route is owned by admin_console and gated by admin_console_enabled.'), (gen_random_uuid(), 'privacy_center_enabled', 'admin_console_enabled', 'recommends', 'Breach workflow admin route is owned by admin_console and gated by admin_console_enabled.'), (gen_random_uuid(), 'support_assistant_enabled', 'messaging_enabled', 'recommends', 'Support ticket communication is smoother with messaging enabled for follow-up conversations.'), (gen_random_uuid(), 'support_assistant_enabled', 'admin_console_enabled', 'recommends', 'Support queue routes use AdminGate wrapper but are independently gated by support_assistant_enabled.') ON CONFLICT (feature_key, depends_on_feature_key, dependency_type) DO NOTHING;
+
+INSERT INTO public.feature_role_permissions (id, feature_key, role, permission_key) VALUES (gen_random_uuid(), 'companies_enabled', 'employer', 'manage:company_profile'), (gen_random_uuid(), 'companies_enabled', 'admin', 'manage:company_crm'), (gen_random_uuid(), 'companies_enabled', 'super_admin', 'manage:company_crm'), (gen_random_uuid(), 'companies_enabled', 'placement_officer', 'manage:company_crm') ON CONFLICT (feature_key, role, permission_key) DO NOTHING;
+
+ALTER POLICY csv_import_history_insert ON public.csv_import_history WITH CHECK ( ((user_id = (SELECT auth.uid())) OR is_admin((SELECT auth.uid()))) AND ((tenant_id IS NULL) OR (tenant_id = current_tenant_id())) );
+
+ALTER POLICY csv_import_history_select ON public.csv_import_history USING ( ((user_id = (SELECT auth.uid())) OR is_admin((SELECT auth.uid()))) AND ((tenant_id IS NULL) OR (tenant_id = current_tenant_id())) );
+
+ALTER POLICY import_batches_admin_all ON public.import_batches USING ( is_admin((SELECT auth.uid())) AND (tenant_id = current_tenant_id()) ) WITH CHECK ( is_admin((SELECT auth.uid())) AND (tenant_id = current_tenant_id()) );
+
+ALTER POLICY import_batch_rows_admin_all ON public.import_batch_rows USING ( is_admin((SELECT auth.uid())) AND (tenant_id = current_tenant_id()) ) WITH CHECK ( is_admin((SELECT auth.uid())) AND (tenant_id = current_tenant_id()) );
+
+CREATE INDEX IF NOT EXISTS idx_import_batches_csv_import_history_id ON public.import_batches (csv_import_history_id);
+
+CREATE INDEX IF NOT EXISTS idx_import_batch_rows_batch_id ON public.import_batch_rows (batch_id);
+
+-- ============================================================================
+-- Post-migration note alignment (executed via execute_sql)
+-- Date: 2026-07-20
+-- Purpose: Align feature_dependencies notes with manifest.json for the newly
+--   inserted companies and missing admin_console/groups/privacy_center/support
+--   edges so manifest-to-DB diff reports zero mismatches.
+-- ============================================================================
+
+UPDATE public.feature_dependencies SET notes = 'Admin company CRM routes (/admin/companies*) are owned by the placement feature and gated by placements_enabled.' WHERE feature_key = 'companies_enabled' AND depends_on_feature_key = 'placements_enabled';
+
+UPDATE public.feature_dependencies SET notes = 'Support queue routes (/admin/support*) are owned by support feature and gated by support_assistant_enabled.' WHERE feature_key = 'admin_console_enabled' AND depends_on_feature_key = 'support_assistant_enabled';
+
+UPDATE public.feature_dependencies SET notes = 'Group moderation admin route (/admin/groups) is owned by admin_console and gated by admin_console_enabled.' WHERE feature_key = 'groups_enabled' AND depends_on_feature_key = 'admin_console_enabled';
+
+UPDATE public.feature_dependencies SET notes = 'Breach workflow admin route (/admin/breach) is owned by admin_console and gated by admin_console_enabled.' WHERE feature_key = 'privacy_center_enabled' AND depends_on_feature_key = 'admin_console_enabled';

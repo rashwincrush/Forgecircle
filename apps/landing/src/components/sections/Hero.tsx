@@ -8,16 +8,16 @@ import FadeIn from '@/components/FadeIn'
 export default function Hero() {
   const [showDemoModal, setShowDemoModal] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
-  const mouseRef = useRef({ x: 0, y: 0 })
-  const [mouseTick, setMouseTick] = useState(0)
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const pendingMousePos = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
     let rafId: number | null = null
     const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY }
+      pendingMousePos.current = { x: e.clientX, y: e.clientY }
       if (rafId === null) {
         rafId = requestAnimationFrame(() => {
-          setMouseTick((t) => t + 1)
+          setMousePos(pendingMousePos.current)
           rafId = null
         })
       }
@@ -84,7 +84,7 @@ export default function Hero() {
         <div
           className="absolute inset-0 opacity-30"
           style={{
-            background: `radial-gradient(600px circle at ${mouseRef.current.x}px ${mouseRef.current.y}px, color-mix(in srgb, var(--c1) 15%, transparent), transparent 40%)`,
+            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, color-mix(in srgb, var(--c1) 15%, transparent), transparent 40%)`,
           }}
         />
         {/* Floating orbs */}
