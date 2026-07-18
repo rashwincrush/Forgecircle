@@ -14,6 +14,7 @@ const AdminNarrativeCard = lazy(() => import('../components/Admin/AdminNarrative
 const AdminSettings = lazy(() => import('../components/Admin/AdminSettings'));
 const AdminUsersPage = lazy(() => import('../components/Admin/users/AdminUsersPage'));
 const SuperAdminPanel = lazy(() => import('../components/Admin/SuperAdminPanel'));
+const PlatformUserManagement = lazy(() => import('../components/Admin/PlatformUserManagement'));
 const FeatureCoverageConsole = lazy(() => import('../components/Admin/FeatureCoverageConsole'));
 const PackageManagementConsole = lazy(() => import('../components/Admin/PackageManagementConsole'));
 const PackageBuilder = lazy(() => import('../components/Admin/PackageBuilder'));
@@ -110,6 +111,7 @@ export default function AdminRoutes() {
           <Route path="/admin/notifications" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/insights" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/super-admin" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/platform-users" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PlatformUserManagement /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/feature-coverage" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/packages" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/package-builder" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
