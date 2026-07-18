@@ -203,7 +203,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {fields.map((field) => (
-        <div key={field.field_key} className={field.grid === 'half' ? 'grid-cols-2' : ''}>
+        <div key={field.field_key}>
           <label
             htmlFor={field.field_key}
             className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1"

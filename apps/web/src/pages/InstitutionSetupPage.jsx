@@ -24,6 +24,7 @@ export default function InstitutionSetupPage() {
   const [packs, setPacks] = useState([]);
   const [selectedDiscipline, setSelectedDiscipline] = useState('generic');
   const [previewFields, setPreviewFields] = useState([]);
+  const [previewModules, setPreviewModules] = useState([]);
 
   const [branding, setBranding] = useState({
     name: '',
@@ -55,7 +56,9 @@ export default function InstitutionSetupPage() {
     getProfileFieldTemplates(selectedDiscipline).then((fields) => {
       setPreviewFields(fields);
     });
-    getModuleTemplates(selectedDiscipline);
+    getModuleTemplates(selectedDiscipline).then((modules) => {
+      setPreviewModules(modules);
+    });
   }, [selectedDiscipline]);
 
   // Hydrate from existing tenant
@@ -261,6 +264,19 @@ export default function InstitutionSetupPage() {
                       </span>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {previewModules.length > 0 && (
+                <div className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] p-4">
+                  <h4 className="text-sm font-semibold text-[var(--fc-text-heading)] mb-2">
+                    Included {selectedDiscipline} modules
+                  </h4>
+                  <ul className="list-disc list-inside text-xs text-[var(--fc-text-body)] space-y-1">
+                    {previewModules.map((mod) => (
+                      <li key={mod.module}>{mod.module}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>

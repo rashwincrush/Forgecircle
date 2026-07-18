@@ -160,7 +160,7 @@ const CSVImportExport = () => {
     setExecuted(false);
   }, []);
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     setError('');
     setSuccess('');
     resetDryRun();
@@ -180,10 +180,15 @@ const CSVImportExport = () => {
     }
 
     setSelectedFile(file);
-    parseCSVPreview(file);
+    if (selectedTable === 'profiles') {
+      const fields = await loadProfileFieldTemplates();
+      parseCSVPreview(file, fields);
+    } else {
+      parseCSVPreview(file, []);
+    }
   };
 
-  const parseCSVPreview = (file) => {
+  const parseCSVPreview = (file, fieldTemplates = profileFieldTemplates) => {
     setLoading(true);
     setError('');
 
@@ -206,7 +211,7 @@ const CSVImportExport = () => {
           setPreviewData({ header, dataRows, allRows });
           setRecordCount(allRows.length);
 
-          const suggested = buildColumnMappingWithAliases(profileFieldTemplates, header);
+          const suggested = buildColumnMappingWithAliases(fieldTemplates, header);
           const initialMapping = {};
           header.forEach((col, index) => {
             initialMapping[index] = suggested[col] || '';
@@ -253,18 +258,21 @@ const CSVImportExport = () => {
   const loadProfileFieldTemplates = async () => {
     const fields = await getProfileFieldTemplates(discipline);
     setProfileFieldTemplates(fields);
+    return fields;
   };
 
-  const handleTableChange = (event) => {
+  const handleTableChange = async (event) => {
     const tableName = event.target.value;
     setSelectedTable(tableName);
     resetDryRun();
     if (tableName) {
       fetchTableColumns(tableName);
       if (tableName === 'profiles') {
-        loadProfileFieldTemplates();
+        const fields = await loadProfileFieldTemplates();
+        if (selectedFile) parseCSVPreview(selectedFile, fields);
       } else {
         setProfileFieldTemplates([]);
+        if (selectedFile) parseCSVPreview(selectedFile, []);
       }
     } else {
       setTableColumns([]);
