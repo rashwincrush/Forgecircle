@@ -19,6 +19,7 @@ const PackageManagementConsole = lazy(() => import('../components/Admin/PackageM
 const PackageBuilder = lazy(() => import('../components/Admin/PackageBuilder'));
 const ActivityLogs = lazy(() => import('../components/Admin/ActivityLogs'));
 const CSVImportExport = lazy(() => import('../components/Admin/CSVImportExport'));
+const ProfileTemplatePreview = lazy(() => import('../components/Admin/ProfileTemplatePreview'));
 const EventFeedbackReport = lazy(() => import('../components/Admin/EventFeedbackReport'));
 const AdminMentorApprovals = lazy(() => import('../components/Mentorship/AdminMentorApprovals.js'));
 const DataVerificationDashboard = lazy(() => import('../components/Admin/DataVerificationDashboard.jsx'));
@@ -93,6 +94,7 @@ export default function AdminRoutes() {
           <Route path="/admin/settings" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/invites" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/csv" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/profile-template/:discipline" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><ProfileTemplatePreview /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/data-tools" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/events/:id/feedback" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/mentor-approvals" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></AdminGate></ProtectedRoute>} />
