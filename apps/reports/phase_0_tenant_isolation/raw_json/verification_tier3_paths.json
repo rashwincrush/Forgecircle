@@ -1,0 +1,918 @@
+{
+  "section": "Tier 3 Path Verification",
+  "date": "2026-07-20",
+  "source": "Cross-referenced section_02_columns.json, section_04_foreign_keys.json, section_08_user_columns.json",
+  "count": 57,
+  "results": [
+    {
+      "table": "account_deletion_requests",
+      "user_columns": [
+        "admin_id",
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "admin_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "achievements",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "alert_transition_suggestions",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "alert_id",
+          "parent_table": "job_alerts",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "auth_deletion_queue",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "avatar_oauth_backup",
+      "user_columns": [
+        "verified_by"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "avatar_upload_log",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "blocked_user_actions_log",
+      "user_columns": [
+        "performed_by",
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "performed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "calendar_consent_audit",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "clarification_requests",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "connections",
+      "user_columns": [
+        "recipient_id",
+        "requester_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "recipient_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "requester_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "dashboard_preferences",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "dashboard_rate_limits",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "data_subject_requests",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "deletion_queue",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "education_history",
+      "user_columns": [
+        "profile_id",
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "email_action_tokens",
+      "user_columns": [
+        "created_by"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "email_consent_audit",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "email_preferences",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "job_alerts",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentee_profiles",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentees",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentor_availability",
+      "user_columns": [
+        "mentor_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [
+        {
+          "column": "mentor_id",
+          "parent_table": "mentors",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "mentor_calendar_auth",
+      "user_columns": [
+        "mentor_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "mentor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentor_profiles",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentors",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "mentorship_requests",
+      "user_columns": [
+        "mentee_id",
+        "mentor_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "deleted_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentee_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "notification_preferences",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "password_reset_tokens",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "privacy_consents",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "privacy_incidents",
+      "user_columns": [],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "reported_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "BLOCKER: No user/profile column found"
+    },
+    {
+      "table": "profile_achievements",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "profile_bookmarks",
+      "user_columns": [
+        "profile_id",
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "profile_degrees",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "profile_views",
+      "user_columns": [],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "viewed_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "BLOCKER: No user/profile column found"
+    },
+    {
+      "table": "profiles",
+      "user_columns": [
+        "verified_by"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "verification_reviewed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "deleted_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "degree_code",
+          "parent_table": "degrees",
+          "parent_column": "code"
+        },
+        {
+          "column": "degree_code",
+          "parent_table": "degrees",
+          "parent_column": "code"
+        },
+        {
+          "column": "degree_program",
+          "parent_table": "degree_programs",
+          "parent_column": "code"
+        },
+        {
+          "column": "department_id",
+          "parent_table": "departments",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "push_mock_outbox",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "push_tokens",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "reported_messages_archived",
+      "user_columns": [
+        "resolved_by"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "reporter_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "message_id",
+          "parent_table": "dm_messages",
+          "parent_column": "id"
+        },
+        {
+          "column": "thread_id",
+          "parent_table": "dm_threads",
+          "parent_column": "id"
+        },
+        {
+          "column": "resolved_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "resume_profiles",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "revoked_sessions",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "security_question_attempts",
+      "user_columns": [],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "BLOCKER: No user/profile column found"
+    },
+    {
+      "table": "security_questions",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "sessions_history",
+      "user_columns": [
+        "mentee_id",
+        "mentor_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "mentee_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "completed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "social_links",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "student_placement_profiles",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "telegram_verification_tokens",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_2fa_settings",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_activity_logs",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_data_deletion_requests",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_data_exports",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "user_feedback_archived",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_invitations",
+      "user_columns": [],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "BLOCKER: No user/profile column found"
+    },
+    {
+      "table": "user_rate_limits",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "user_resumes",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "user_roles",
+      "user_columns": [
+        "profile_id"
+      ],
+      "has_fk_to_profiles": false,
+      "fks": [
+        {
+          "column": "role_id",
+          "parent_table": "roles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "MEDIUM: User col exists but no FK to profiles"
+    },
+    {
+      "table": "user_warnings",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "report_id",
+          "parent_table": "reports",
+          "parent_column": "id"
+        },
+        {
+          "column": "warned_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    },
+    {
+      "table": "whatsapp_mock_outbox",
+      "user_columns": [
+        "user_id"
+      ],
+      "has_fk_to_profiles": true,
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "risk": "OK: FK to profiles exists"
+    }
+  ]
+}

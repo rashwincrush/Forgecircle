@@ -1,0 +1,1119 @@
+{
+  "query_section": "RLS status",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "count": 222,
+  "results": [
+    {
+      "tablename": "_migration_staging",
+      "rowsecurity": false,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "account_deletion_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "achievements",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "activity_events",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "activity_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "activity_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "admin_actions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "admin_analytics_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "admin_deletion_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "admin_impersonation_sessions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "admin_invalid_degree_programs_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "admin_narratives",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "admin_notifications",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "ai_rate_limit_windows",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "ai_usage_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "alert_transition_suggestions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "alumni_giving_audit_events",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "alumni_giving_contributions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "alumni_giving_item_links",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "alumni_giving_items",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "alumni_referrals",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "api_versions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "application_insights",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "auth_config",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "auth_deletion_queue",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "avatar_oauth_backup",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "avatar_upload_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "blocked_user_actions_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "calendar_consent_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "campaign_contributions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "clarification_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "companies",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "company_team_members",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "connections",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "consent_versions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "contact_submissions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "content_approvals",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "conversation_members",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "conversation_participants",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "conversations",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "cookie_consent_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "cron_execution_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "csv_import_history",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "dashboard_preferences",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "dashboard_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "data_subject_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "data_validation_runs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "degree_programs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "degrees",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "deletion_queue",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "departments",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "directory_audit_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "dm_messages",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "dm_participants",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "dm_threads",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "education_history",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_action_tokens",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_consent_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_preferences",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_queue",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_suppression",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_template_versions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_templates",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "email_webhook_events",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "employer_pipeline_stages",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "environment_marker",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "event_attendees",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "event_feedback",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "event_groups",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "event_payment_records",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "event_payment_settings",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "event_rsvps",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "events",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "export_audit_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "export_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "feature_access_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "feature_catalog",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "feature_dependencies",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "feature_flags",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "feature_role_permissions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "group_campaigns",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "group_comments",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_document_pins",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_documents",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_invitations",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_members",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "group_membership_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_memberships",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_poll_options",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_poll_votes",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_polls",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_post_reactions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "group_post_reports_archived",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "group_posts",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "group_resources",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "groups",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "import_batch_rows",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "import_batches",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "ip_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "job_alert_matches",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "job_alerts",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "job_application_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "job_applications",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "job_bookmarks",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "job_offer_responses",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "job_portal_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "job_portal_config",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "jobs",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentee_profiles",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentees",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentor_availability",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentor_calendar_auth",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentor_profiles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentors",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorship_appointments",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorship_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_feedback",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorship_goals",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_messages",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_plans",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_programs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_progress",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_relationships",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorship_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorship_schedule_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_session_feedback",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "mentorship_sessions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "mentorships",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "messages",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "module_templates",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "networking_group_members",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "networking_groups",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news_categories",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news_comment_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news_comments",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "news_views",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notification_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "notification_audit_log",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "notification_delivery_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notification_digest_queue",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notification_digests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notification_events",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notification_preferences",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "notification_provider_configs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "notifications",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "offer_letters",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "package_features",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "packages",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "password_reset_tokens",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "payment_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "payment_settings",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "permissions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "placement_drives",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "placement_eligibility_overrides",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "placement_eligibility_rules",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "privacy_consents",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "privacy_incidents",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_achievements",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_approval_audit",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_approval_log",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_bookmarks",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_degrees",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_field_templates",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profile_views",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "profiles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "programs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "push_mock_outbox",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "push_tokens",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "rate_limit_buckets",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "registration_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "reported_messages_archived",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "reports",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "resources",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "resume_profiles",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "retention_policies",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "revoked_sessions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "role_permissions",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "roles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "security_question_attempts",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "security_questions",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "sessions_history",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "smtp_settings",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "social_links",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "sso_provider_configs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "student_placement_profiles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "sub_processors",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "support_article_feedback",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "support_articles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "support_search_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "support_ticket_messages",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "support_ticket_status_history",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "support_tickets",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "system_alerts",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "system_analytics",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "telegram_verification_tokens",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "template_approvals",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "template_pack_items",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "template_packs",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "tenant_customizations",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "tenant_entitlements",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "tenant_feature_flags",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "tenant_invitations",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "tenant_memberships",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "tenants",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_2fa_settings",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_activity_logs",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_data_deletion_requests",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "user_data_exports",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "user_feedback_archived",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_invitations",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_rate_limits",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "user_resumes",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    },
+    {
+      "tablename": "user_roles",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "user_warnings",
+      "rowsecurity": true,
+      "forcerowsecurity": true
+    },
+    {
+      "tablename": "whatsapp_mock_outbox",
+      "rowsecurity": true,
+      "forcerowsecurity": false
+    }
+  ]
+}

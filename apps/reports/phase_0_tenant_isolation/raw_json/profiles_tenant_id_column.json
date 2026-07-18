@@ -1,0 +1,14 @@
+{
+  "query": "SELECT column_name, is_nullable, column_default FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'tenant_id';",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "results": [
+    {
+      "column_name": "tenant_id",
+      "is_nullable": "NO",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    }
+  ],
+  "verdict": "profiles.tenant_id is NOT NULL with default tenant UUID. Safe."
+}

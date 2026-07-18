@@ -1,0 +1,56 @@
+{
+  "query": "SELECT p.proname, pg_get_userbyid(p.proowner) AS owner, p.prosecdef, has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_exec, has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth_exec, has_function_privilege('public', p.oid, 'EXECUTE') AS public_exec FROM pg_proc p JOIN pg_namespace n ON p.pronamespace = n.oid WHERE n.nspname = 'public' AND p.proname IN ('drop_all_policies', 'purge_old_logs', 'current_tenant_id', 'is_tenant_admin', 'can_access_feature') ORDER BY p.proname;",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "results": [
+    {
+      "proname": "can_access_feature",
+      "owner": "postgres",
+      "prosecdef": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false
+    },
+    {
+      "proname": "current_tenant_id",
+      "owner": "postgres",
+      "prosecdef": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false
+    },
+    {
+      "proname": "drop_all_policies",
+      "owner": "postgres",
+      "prosecdef": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "public_exec": false
+    },
+    {
+      "proname": "is_tenant_admin",
+      "owner": "postgres",
+      "prosecdef": true,
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false
+    },
+    {
+      "proname": "purge_old_logs",
+      "owner": "postgres",
+      "prosecdef": false,
+      "anon_exec": false,
+      "auth_exec": false,
+      "public_exec": false
+    }
+  ],
+  "verdict": {
+    "drop_all_policies": "REVOKED from anon, authenticated, PUBLIC. Not SECURITY DEFINER. Safe.",
+    "purge_old_logs": "REVOKED from anon, authenticated, PUBLIC. Not SECURITY DEFINER. Safe.",
+    "current_tenant_id": "SECURITY DEFINER. anon cannot execute. authenticated can execute. Safe.",
+    "is_tenant_admin": "SECURITY DEFINER. anon cannot execute. authenticated can execute. Safe.",
+    "can_access_feature": "SECURITY DEFINER. anon cannot execute. authenticated can execute. Safe."
+  },
+  "gate_status": "GATE 9 PASSED — raw SQL evidence attached"
+}

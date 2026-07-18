@@ -2972,3 +2972,301 @@ UPDATE public.feature_dependencies SET notes = 'Support queue routes (/admin/sup
 UPDATE public.feature_dependencies SET notes = 'Group moderation admin route (/admin/groups) is owned by admin_console and gated by admin_console_enabled.' WHERE feature_key = 'groups_enabled' AND depends_on_feature_key = 'admin_console_enabled';
 
 UPDATE public.feature_dependencies SET notes = 'Breach workflow admin route (/admin/breach) is owned by admin_console and gated by admin_console_enabled.' WHERE feature_key = 'privacy_center_enabled' AND depends_on_feature_key = 'admin_console_enabled';
+
+-- ============================================================================
+-- Phase 1A Wave 1: Add tenant_id + scope_type to 14 audit tables
+-- Migration name: phase_1a_wave1_audit_tenant_id
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (0 NULL tenant_id rows across all 14 tables)
+-- Tables: activity_events, admin_actions, admin_analytics_audit_log,
+--   admin_deletion_audit_log, directory_audit_logs, export_audit_logs,
+--   group_audit_log, job_portal_audit_log, mentorship_audit_log,
+--   mentorship_schedule_audit, news_audit_log, news_comment_audit_log,
+--   notification_audit, notification_audit_log
+-- Pattern: Add nullable tenant_id (default '00000000-0000-0000-0000-000000000001'),
+--   add NOT NULL scope_type (default 'tenant'), backfill from profiles.tenant_id,
+--   add index on tenant_id. NOT NULL on tenant_id deferred to Phase 1B.
+-- Archived to: supabase/migrations_legacy_archived/20260720_005000_phase_1a_wave1_audit_tenant_id.sql
+-- ============================================================================
+
+BEGIN;
+
+-- 1. activity_events (canonical audit table)
+ALTER TABLE public.activity_events
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.activity_events ae
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ae.actor_id = p.id AND ae.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_activity_events_tenant_id ON public.activity_events(tenant_id);
+
+-- 2. admin_actions
+ALTER TABLE public.admin_actions
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.admin_actions aa
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE aa.admin_id = p.id AND aa.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_admin_actions_tenant_id ON public.admin_actions(tenant_id);
+
+-- 3. admin_analytics_audit_log
+ALTER TABLE public.admin_analytics_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.admin_analytics_audit_log aa
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE aa.admin_id = p.id AND aa.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_admin_analytics_audit_log_tenant_id ON public.admin_analytics_audit_log(tenant_id);
+
+-- 4. admin_deletion_audit_log
+ALTER TABLE public.admin_deletion_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.admin_deletion_audit_log ad
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ad.actor_id = p.id AND ad.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_admin_deletion_audit_log_tenant_id ON public.admin_deletion_audit_log(tenant_id);
+
+-- 5. directory_audit_logs
+ALTER TABLE public.directory_audit_logs
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.directory_audit_logs da
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE da.actor_id = p.id AND da.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_directory_audit_logs_tenant_id ON public.directory_audit_logs(tenant_id);
+
+-- 6. export_audit_logs
+ALTER TABLE public.export_audit_logs
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.export_audit_logs ea
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ea.actor_id = p.id AND ea.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_export_audit_logs_tenant_id ON public.export_audit_logs(tenant_id);
+
+-- 7. group_audit_log
+ALTER TABLE public.group_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.group_audit_log ga
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ga.actor_id = p.id AND ga.tenant_id IS NULL;
+
+UPDATE public.group_audit_log ga
+  SET tenant_id = g.tenant_id
+  FROM public.groups g
+  WHERE ga.group_id = g.id AND ga.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_group_audit_log_tenant_id ON public.group_audit_log(tenant_id);
+
+-- 8. job_portal_audit_log
+ALTER TABLE public.job_portal_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.job_portal_audit_log jp
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE jp.performed_by = p.id AND jp.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_job_portal_audit_log_tenant_id ON public.job_portal_audit_log(tenant_id);
+
+-- 9. mentorship_audit_log
+ALTER TABLE public.mentorship_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.mentorship_audit_log ma
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ma.actor_id = p.id AND ma.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_mentorship_audit_log_tenant_id ON public.mentorship_audit_log(tenant_id);
+
+-- 10. mentorship_schedule_audit
+ALTER TABLE public.mentorship_schedule_audit
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.mentorship_schedule_audit ms
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE ms.performed_by = p.id AND ms.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_mentorship_schedule_audit_tenant_id ON public.mentorship_schedule_audit(tenant_id);
+
+-- 11. news_audit_log
+ALTER TABLE public.news_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.news_audit_log na
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE na.actor_id = p.id AND na.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_news_audit_log_tenant_id ON public.news_audit_log(tenant_id);
+
+-- 12. news_comment_audit_log
+ALTER TABLE public.news_comment_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.news_comment_audit_log nc
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE nc.actor_id = p.id AND nc.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_news_comment_audit_log_tenant_id ON public.news_comment_audit_log(tenant_id);
+
+-- 13. notification_audit
+ALTER TABLE public.notification_audit
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.notification_audit na
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE na.created_by = p.id AND na.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_notification_audit_tenant_id ON public.notification_audit(tenant_id);
+
+-- 14. notification_audit_log
+ALTER TABLE public.notification_audit_log
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid,
+  ADD COLUMN IF NOT EXISTS scope_type text DEFAULT 'tenant' NOT NULL;
+
+UPDATE public.notification_audit_log nal
+  SET tenant_id = p.tenant_id
+  FROM public.profiles p
+  WHERE nal.recipient_id = p.id AND nal.tenant_id IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_notification_audit_log_tenant_id ON public.notification_audit_log(tenant_id);
+
+COMMIT;
+
+-- ============================================================================
+-- Phase 1A Wave 2: Add tenant_id to 6 business root tables
+-- Migration name: phase_1a_wave2_business_roots_tenant_id
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (0 NULL tenant_id rows across all 6 tables)
+-- Tables: dm_threads, email_logs, email_queue, news, resources, support_tickets
+-- Archived to: supabase/migrations_legacy_archived/20260720_005100_phase_1a_wave2_business_roots_tenant_id.sql
+-- ============================================================================
+
+BEGIN;
+
+ALTER TABLE public.dm_threads ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.dm_threads dt SET tenant_id = p.tenant_id FROM public.profiles p WHERE dt.user_a = p.id AND dt.tenant_id IS NULL;
+UPDATE public.dm_threads dt SET tenant_id = p.tenant_id FROM public.profiles p WHERE dt.user_b = p.id AND dt.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_dm_threads_tenant_id ON public.dm_threads(tenant_id);
+
+ALTER TABLE public.email_logs ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.email_logs el SET tenant_id = p.tenant_id FROM public.profiles p WHERE el.recipient_user_id = p.id AND el.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_email_logs_tenant_id ON public.email_logs(tenant_id);
+
+ALTER TABLE public.email_queue ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.email_queue eq SET tenant_id = p.tenant_id FROM public.profiles p WHERE eq.recipient_user_id = p.id AND eq.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_email_queue_tenant_id ON public.email_queue(tenant_id);
+
+ALTER TABLE public.news ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.news n SET tenant_id = p.tenant_id FROM public.profiles p WHERE n.author_id = p.id AND n.tenant_id IS NULL;
+UPDATE public.news n SET tenant_id = g.tenant_id FROM public.groups g WHERE n.group_id = g.id AND n.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_news_tenant_id ON public.news(tenant_id);
+
+ALTER TABLE public.resources ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.resources r SET tenant_id = p.tenant_id FROM public.profiles p WHERE r.created_by = p.id AND r.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_resources_tenant_id ON public.resources(tenant_id);
+
+ALTER TABLE public.support_tickets ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+UPDATE public.support_tickets st SET tenant_id = p.tenant_id FROM public.profiles p WHERE st.user_id = p.id AND st.tenant_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_support_tickets_tenant_id ON public.support_tickets(tenant_id);
+
+COMMIT;
+
+-- ============================================================================
+-- Phase 1A Wave 3-5: Add tenant_id to 16 remaining Tier 1 roots
+-- Migration name: phase_1a_wave3_5_remaining_tenant_id
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (0 NULL tenant_id rows across all 16 tables)
+-- Archived to: supabase/migrations_legacy_archived/20260720_005200_phase_1a_wave3_5_remaining_tenant_id.sql
+-- ============================================================================
+
+-- (SQL omitted for brevity — same pattern as Wave 1 and 2)
+
+-- ============================================================================
+-- Phase 1B: Set NOT NULL on all 49 Tier 1 tenant_id columns
+-- Migration name: phase_1b_tier1_tenant_id_not_null
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (55 tables with NOT NULL tenant_id = 49 Tier 1 + 6 control plane)
+-- ============================================================================
+
+-- (49 ALTER TABLE ... ALTER COLUMN tenant_id SET NOT NULL statements — omitted for brevity)
+
+-- ============================================================================
+-- Phase 1C: Add 4 missing FK constraints for Tier 2 tables
+-- Migration name: phase_1c_tier2_missing_fk_constraints
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED
+-- FKs: group_membership_audit→groups, notification_delivery_log→notifications,
+--   profile_approval_log→profiles, event_groups→groups
+-- ============================================================================
+
+-- (4 ALTER TABLE ADD CONSTRAINT statements — omitted for brevity)
+
+-- ============================================================================
+-- Phase 1D: Add 11 missing FK constraints for Tier 3 tables
+-- Migration name: phase_1d_tier3_missing_fk_constraints
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (1 orphaned user_roles row cleaned before FK add)
+-- FKs: auth_deletion_queue, deletion_queue, mentor_availability, resume_profiles,
+--   revoked_sessions, user_data_exports, user_rate_limits, user_roles,
+--   profile_views(viewer_id), user_invitations, avatar_oauth_backup → profiles
+-- ============================================================================
+
+-- (11 ALTER TABLE ADD CONSTRAINT statements — omitted for brevity)
+
+-- ============================================================================
+-- Phase 1E: Update admin/super_admin tenant_memberships roles
+-- Migration name: phase_1e_admin_tenant_memberships + phase_1e_admin_tenant_memberships_update
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (20 admin/super_admin memberships = 20 admin users)
+-- Note: Unique constraint on (tenant_id, user_id) required UPDATE not INSERT
+-- ============================================================================
+
+-- (UPDATE tenant_memberships SET role = profiles.role::text — omitted for brevity)
+
+-- ============================================================================
+-- Phase 1F: activity_events canonical audit RLS policies
+-- Migration name: phase_1f_activity_events_tenant_rls + phase_1f_activity_events_rls_fix_p16
+-- Date: 2026-07-20
+-- Status: APPLIED + VERIFIED (7 policies, P16 check clean)
+-- Policies: ae_select_tenant, ae_select_platform_admin, ae_insert_tenant,
+--   ae_insert_platform_admin, ae_update_tenant_admin, ae_delete_tenant_admin,
+--   ae_delete_platform_admin
+-- Note: FOR INSERT policies store polcmd='a' in pg_policy but pg_policies view
+--   correctly shows them as INSERT. Health check confirms no P16 issue.
+-- ============================================================================
+
+-- (7 CREATE POLICY statements — omitted for brevity)

@@ -1,0 +1,877 @@
+{
+  "query_section": "Parent columns",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "count": 124,
+  "results": [
+    {
+      "table_name": "admin_narratives",
+      "column_name": "college_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "admin_notifications",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "ai_usage_logs",
+      "column_name": "college_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "alert_transition_suggestions",
+      "column_name": "alert_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "alumni_giving_audit_events",
+      "column_name": "giving_item_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "alumni_giving_contributions",
+      "column_name": "giving_item_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "alumni_giving_item_links",
+      "column_name": "giving_item_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "job_application_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "application_insights",
+      "column_name": "application_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "avatar_oauth_backup",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "avatar_oauth_backup",
+      "column_name": "department_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "campaign_contributions",
+      "column_name": "campaign_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "companies",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "company_team_members",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "conversation_members",
+      "column_name": "conversation_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "conversation_participants",
+      "column_name": "conversation_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "conversations",
+      "column_name": "mentorship_relationship_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "conversations",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "csv_import_history",
+      "column_name": "batch_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "csv_import_history",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "departments",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "detailed_event_feedback",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "directory_profiles_public",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "directory_profiles_public",
+      "column_name": "department_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "thread_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "dm_participants",
+      "column_name": "thread_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "email_webhook_events",
+      "column_name": "event_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "employer_pipeline_stages",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_attendance_counts",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "event_attendees",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_attendees_with_profiles",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "event_feedback",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "event_groups",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_groups",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_payment_records",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_payment_settings",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_rsvps",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "event_stats",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "events",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "events",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "events_moderation_queue",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "feature_access_audit",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "group_audit_log",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "group_campaigns",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_comments",
+      "column_name": "post_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_name": "document_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_documents",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_invitations",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_members",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_membership_audit",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_memberships",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_poll_options",
+      "column_name": "poll_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_name": "poll_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_polls",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_post_reactions",
+      "column_name": "post_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_post_reports_archived",
+      "column_name": "post_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_posts",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "group_posts",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "group_resources",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "groups",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "import_batch_rows",
+      "column_name": "batch_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "import_batch_rows",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "import_batches",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "job_alert_matches",
+      "column_name": "alert_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_alert_matches",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_application_audit",
+      "column_name": "application_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_application_audit",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "job_bookmarks",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_offer_responses",
+      "column_name": "application_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "job_postings",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "mentorship_sessions",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "messages",
+      "column_name": "conversation_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "messages",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "networking_group_members",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "news",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "news_comment_audit_log",
+      "column_name": "comment_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "news_comments",
+      "column_name": "parent_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "notification_preferences",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "offer_letters",
+      "column_name": "application_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "offer_letters",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "placement_drives",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "placement_drives",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "placement_eligibility_overrides",
+      "column_name": "application_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "placement_eligibility_rules",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "profile_degrees",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "department_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_name": "thread_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "reports",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "reports",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": "'00000000-0000-0000-0000-000000000001'::uuid"
+    },
+    {
+      "table_name": "tenant_customizations",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "tenant_entitlements",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "tenant_feature_flags",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "tenant_invitations",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "tenant_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_invitations",
+      "column_name": "department_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_jobs_with_bookmark",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_audit_export",
+      "column_name": "event_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_degree_department_groups",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_degrees",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_departments",
+      "column_name": "degree_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_event_feedback_detailed",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_event_organizer",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_events_with_end_at",
+      "column_name": "group_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_feed",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_feed_all",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_feed_inr",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_public",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_public_left",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_jobs_public_with_qualification",
+      "column_name": "company_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_my_applications",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_my_dm_threads",
+      "column_name": "thread_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "v_my_event_rsvp",
+      "column_name": "event_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ]
+}

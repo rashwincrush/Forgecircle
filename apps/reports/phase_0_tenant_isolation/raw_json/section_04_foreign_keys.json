@@ -1,0 +1,2165 @@
+{
+  "query_section": "Foreign keys",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "count": 308,
+  "results": [
+    {
+      "table_name": "account_deletion_requests",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "achievements",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "activity_events",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "activity_logs",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "admin_actions",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "admin_actions",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "admin_analytics_audit_log",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "admin_analytics_audit_log",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "admin_narratives",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "ai_usage_logs",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alert_transition_suggestions",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alert_transition_suggestions",
+      "column_name": "alert_id",
+      "foreign_table_name": "job_alerts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_audit_events",
+      "column_name": "contribution_id",
+      "foreign_table_name": "alumni_giving_contributions",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_audit_events",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_audit_events",
+      "column_name": "giving_item_id",
+      "foreign_table_name": "alumni_giving_items",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_contributions",
+      "column_name": "contributor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_contributions",
+      "column_name": "giving_item_id",
+      "foreign_table_name": "alumni_giving_items",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_contributions",
+      "column_name": "verified_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_item_links",
+      "column_name": "giving_item_id",
+      "foreign_table_name": "alumni_giving_items",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_items",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_giving_items",
+      "column_name": "reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "shared_by_profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "applicant_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_name": "job_application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "application_insights",
+      "column_name": "application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "application_insights",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "avatar_upload_log",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "blocked_user_actions_log",
+      "column_name": "performed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "blocked_user_actions_log",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "calendar_consent_audit",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "campaign_contributions",
+      "column_name": "verified_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "campaign_contributions",
+      "column_name": "campaign_id",
+      "foreign_table_name": "group_campaigns",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "campaign_contributions",
+      "column_name": "contributor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "clarification_requests",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "companies",
+      "column_name": "placement_owner_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "companies",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "company_team_members",
+      "column_name": "invited_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "company_team_members",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "company_team_members",
+      "column_name": "company_id",
+      "foreign_table_name": "companies",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "connections",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "connections",
+      "column_name": "requester_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "content_approvals",
+      "column_name": "creator_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "content_approvals",
+      "column_name": "reviewer_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversation_members",
+      "column_name": "conversation_id",
+      "foreign_table_name": "conversations",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversation_members",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversation_participants",
+      "column_name": "conversation_id",
+      "foreign_table_name": "conversations",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversation_participants",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversations",
+      "column_name": "participant_1",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversations",
+      "column_name": "mentorship_relationship_id",
+      "foreign_table_name": "mentorship_relationships",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "conversations",
+      "column_name": "participant_2",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "cookie_consent_logs",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dashboard_preferences",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dashboard_rate_limits",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "data_subject_requests",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "data_validation_runs",
+      "column_name": "run_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "departments",
+      "column_name": "degree_code",
+      "foreign_table_name": "degrees",
+      "foreign_column_name": "code",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "directory_audit_logs",
+      "column_name": "target_profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_participants",
+      "column_name": "thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_participants",
+      "column_name": "thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_threads",
+      "column_name": "user_b",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "dm_threads",
+      "column_name": "user_a",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "education_history",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "education_history",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_action_tokens",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_consent_audit",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_logs",
+      "column_name": "queue_id",
+      "foreign_table_name": "email_queue",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_logs",
+      "column_name": "recipient_user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_preferences",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_queue",
+      "column_name": "recipient_user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_queue",
+      "column_name": "template_id",
+      "foreign_table_name": "email_templates",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_suppression",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_suppression",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_template_versions",
+      "column_name": "template_id",
+      "foreign_table_name": "email_templates",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_template_versions",
+      "column_name": "changed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "email_templates",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "employer_pipeline_stages",
+      "column_name": "company_id",
+      "foreign_table_name": "companies",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_attendees",
+      "column_name": "attendee_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_attendees",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_feedback",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_feedback",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_groups",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_payment_records",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_payment_records",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_payment_records",
+      "column_name": "verified_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_payment_settings",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "event_rsvps",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "events",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "events",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "events",
+      "column_name": "reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "export_audit_logs",
+      "column_name": "approved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "export_audit_logs",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "export_requests",
+      "column_name": "requester_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "export_requests",
+      "column_name": "approved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "feature_dependencies",
+      "column_name": "feature_key",
+      "foreign_table_name": "feature_catalog",
+      "foreign_column_name": "feature_key",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "feature_dependencies",
+      "column_name": "depends_on_feature_key",
+      "foreign_table_name": "feature_catalog",
+      "foreign_column_name": "feature_key",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "feature_role_permissions",
+      "column_name": "feature_key",
+      "foreign_table_name": "feature_catalog",
+      "foreign_column_name": "feature_key",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_audit_log",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_campaigns",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_campaigns",
+      "column_name": "reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_campaigns",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_comments",
+      "column_name": "post_id",
+      "foreign_table_name": "group_posts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_comments",
+      "column_name": "author_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_name": "pinned_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_name": "document_id",
+      "foreign_table_name": "group_documents",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_documents",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_documents",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_invitations",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_members",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_members",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_memberships",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_memberships",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_poll_options",
+      "column_name": "poll_id",
+      "foreign_table_name": "group_polls",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_name": "option_id",
+      "foreign_table_name": "group_poll_options",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_name": "voter_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_name": "poll_id",
+      "foreign_table_name": "group_polls",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_polls",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_polls",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_post_reactions",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_post_reactions",
+      "column_name": "post_id",
+      "foreign_table_name": "group_posts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_post_reports_archived",
+      "column_name": "post_id",
+      "foreign_table_name": "group_posts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_post_reports_archived",
+      "column_name": "reporter_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_posts",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_posts",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_posts",
+      "column_name": "parent_post_id",
+      "foreign_table_name": "group_posts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_resources",
+      "column_name": "uploaded_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "group_resources",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "groups",
+      "column_name": "approved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "groups",
+      "column_name": "reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "groups",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "import_batch_rows",
+      "column_name": "batch_id",
+      "foreign_table_name": "import_batches",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "import_batches",
+      "column_name": "csv_import_history_id",
+      "foreign_table_name": "csv_import_history",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_alert_matches",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_alert_matches",
+      "column_name": "alert_id",
+      "foreign_table_name": "job_alerts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_alerts",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_application_audit",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_application_audit",
+      "column_name": "application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "applicant_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "status_changed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_applications",
+      "column_name": "placement_drive_id",
+      "foreign_table_name": "placement_drives",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_bookmarks",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "job_offer_responses",
+      "column_name": "application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "shared_by_profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "employer_owner_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "archived_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "placement_drive_id",
+      "foreign_table_name": "placement_drives",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "company_id",
+      "foreign_table_name": "companies",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "posted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentee_profiles",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentees",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentor_availability",
+      "column_name": "mentor_id",
+      "foreign_table_name": "mentors",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentor_calendar_auth",
+      "column_name": "mentor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentor_profiles",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentors",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_appointments",
+      "column_name": "mentee_id",
+      "foreign_table_name": "mentee_profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_appointments",
+      "column_name": "availability_id",
+      "foreign_table_name": "mentor_availability",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_audit_log",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_feedback",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_feedback",
+      "column_name": "submitted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_feedback",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_goals",
+      "column_name": "mentorship_id",
+      "foreign_table_name": "mentorship_relationships",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_goals",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_messages",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_messages",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_plans",
+      "column_name": "mentee_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_plans",
+      "column_name": "mentor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_progress",
+      "column_name": "updated_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_progress",
+      "column_name": "mentorship_id",
+      "foreign_table_name": "mentorship_relationships",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_rate_limits",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "mentee_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "mentor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "dm_thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "program_id",
+      "foreign_table_name": "mentorship_programs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_name": "deleted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_requests",
+      "column_name": "deleted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_requests",
+      "column_name": "mentor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_requests",
+      "column_name": "mentee_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_schedule_audit",
+      "column_name": "performed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_schedule_audit",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_session_feedback",
+      "column_name": "submitted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_session_feedback",
+      "column_name": "session_id",
+      "foreign_table_name": "sessions_history",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_sessions",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "mentorship_sessions",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "messages",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "messages",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "messages",
+      "column_name": "conversation_id",
+      "foreign_table_name": "conversations",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "networking_group_members",
+      "column_name": "group_id",
+      "foreign_table_name": "networking_groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news",
+      "column_name": "author_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news",
+      "column_name": "category_id",
+      "foreign_table_name": "news_categories",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_audit_log",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_audit_log",
+      "column_name": "entity_id",
+      "foreign_table_name": "news",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_comment_audit_log",
+      "column_name": "actor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_comments",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_comments",
+      "column_name": "parent_id",
+      "foreign_table_name": "news_comments",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_comments",
+      "column_name": "news_id",
+      "foreign_table_name": "news",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_views",
+      "column_name": "news_id",
+      "foreign_table_name": "news",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "news_views",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_audit_log",
+      "column_name": "notification_id",
+      "foreign_table_name": "notifications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_digest_queue",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_digests",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_events",
+      "column_name": "actor_profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_preferences",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notification_preferences",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "recipient_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "event_id",
+      "foreign_table_name": "events",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "offer_letters",
+      "column_name": "application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "offer_letters",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "package_features",
+      "column_name": "package_id",
+      "foreign_table_name": "packages",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "package_features",
+      "column_name": "feature_key",
+      "foreign_table_name": "feature_catalog",
+      "foreign_column_name": "feature_key",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "password_reset_tokens",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "payment_settings",
+      "column_name": "updated_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_drives",
+      "column_name": "company_id",
+      "foreign_table_name": "companies",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_drives",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_eligibility_overrides",
+      "column_name": "application_id",
+      "foreign_table_name": "job_applications",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_eligibility_overrides",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_eligibility_rules",
+      "column_name": "placement_drive_id",
+      "foreign_table_name": "placement_drives",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_eligibility_rules",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "placement_eligibility_rules",
+      "column_name": "job_id",
+      "foreign_table_name": "jobs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "privacy_consents",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "privacy_incidents",
+      "column_name": "reported_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_achievements",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_approval_audit",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_approval_audit",
+      "column_name": "admin_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_approval_audit",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_approval_audit",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_bookmarks",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_bookmarks",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_degrees",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profile_views",
+      "column_name": "viewed_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "verification_reviewed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "deleted_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "degree_code",
+      "foreign_table_name": "degrees",
+      "foreign_column_name": "code",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "degree_code",
+      "foreign_table_name": "degrees",
+      "foreign_column_name": "code",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "degree_program",
+      "foreign_table_name": "degree_programs",
+      "foreign_column_name": "code",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "department_id",
+      "foreign_table_name": "departments",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "push_mock_outbox",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "push_tokens",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_name": "reporter_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_name": "message_id",
+      "foreign_table_name": "dm_messages",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_name": "thread_id",
+      "foreign_table_name": "dm_threads",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_name": "resolved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "dm_message_id",
+      "foreign_table_name": "dm_messages",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "resolved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "reporter_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "group_id",
+      "foreign_table_name": "groups",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "group_post_id",
+      "foreign_table_name": "group_posts",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "reports",
+      "column_name": "target_user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "role_permissions",
+      "column_name": "permission_id",
+      "foreign_table_name": "permissions",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "security_questions",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "sessions_history",
+      "column_name": "mentee_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "sessions_history",
+      "column_name": "completed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "sessions_history",
+      "column_name": "mentor_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "sessions_history",
+      "column_name": "mentorship_request_id",
+      "foreign_table_name": "mentorship_requests",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "smtp_settings",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "social_links",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "student_placement_profiles",
+      "column_name": "profile_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_article_feedback",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_article_feedback",
+      "column_name": "article_id",
+      "foreign_table_name": "support_articles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_articles",
+      "column_name": "updated_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_articles",
+      "column_name": "created_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_search_logs",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_search_logs",
+      "column_name": "clicked_article_id",
+      "foreign_table_name": "support_articles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_ticket_messages",
+      "column_name": "sender_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_ticket_messages",
+      "column_name": "ticket_id",
+      "foreign_table_name": "support_tickets",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_ticket_status_history",
+      "column_name": "ticket_id",
+      "foreign_table_name": "support_tickets",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_ticket_status_history",
+      "column_name": "changed_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_tickets",
+      "column_name": "legacy_feedback_id",
+      "foreign_table_name": "user_feedback_archived",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_tickets",
+      "column_name": "assigned_to",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "support_tickets",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "system_alerts",
+      "column_name": "resolved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "telegram_verification_tokens",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "template_approvals",
+      "column_name": "template_id",
+      "foreign_table_name": "email_templates",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "template_approvals",
+      "column_name": "requested_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "template_approvals",
+      "column_name": "approved_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "template_pack_items",
+      "column_name": "pack_id",
+      "foreign_table_name": "template_packs",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_customizations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_entitlements",
+      "column_name": "package_id",
+      "foreign_table_name": "packages",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_entitlements",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_feature_flags",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_invitations",
+      "column_name": "invited_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_invitations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_2fa_settings",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_activity_logs",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_data_deletion_requests",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_feedback_archived",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_resumes",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_roles",
+      "column_name": "role_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_warnings",
+      "column_name": "report_id",
+      "foreign_table_name": "reports",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_warnings",
+      "column_name": "warned_by",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "user_warnings",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    },
+    {
+      "table_name": "whatsapp_mock_outbox",
+      "column_name": "user_id",
+      "foreign_table_name": "profiles",
+      "foreign_column_name": "id",
+      "ordinal_position": 1
+    }
+  ]
+}

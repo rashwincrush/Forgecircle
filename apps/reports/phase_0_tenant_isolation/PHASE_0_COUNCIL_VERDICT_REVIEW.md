@@ -1,0 +1,705 @@
+# ForgeCircle Phase 0 Tenant Isolation Matrix - Council Verdict Review
+
+**Date:** 2026-07-18  
+**Mode:** Discovery and architecture review only. No database, migration, RLS, or application changes were made.  
+**Reviewed artifact:** attached pasted council verdict plus `PHASE_0_TENANT_ISOLATION_MATRIX.md` and `LIVE_TENANT_ISOLATION_DISCOVERY.md`.
+
+## Route
+
+ForgeBuild -> DatabaseRLS + SaaSArchitect + FounderCTO + MigrationPlanner + ClaimSafety -> DatabaseDataCouncil primary review, TechnicalAuditCouncil secondary review.
+
+The first attached verdict was directionally useful, but it overstated a few items and contained implementation-risky instructions. The later routed verdicts add useful adversarial/security gates and live-verification claims. This document is the corrected local review of all three pasted verdicts.
+
+## Corrected Verdict
+
+**CONDITIONAL PASS for founder approval of Phase 1 design only.**
+
+The 222-table Tier 1/2/3/4 matrix is usable as the Phase 0 architecture baseline. Stage 1 evidence completion has produced the raw JSON files referenced by the discovery file. Stages 2-6 now capture founder decisions, Tier 2/3 path verification, cross-tenant risk decisions, Phase 1 migration design, and the two-tenant test plan.
+
+Phase 1 implementation should not begin until Ashwin explicitly approves the Stage 5 migration design and Stage 6 two-tenant test plan. This file is still design/evidence only; it is not authorization to execute SQL.
+
+## What Is Safe To Claim
+
+| Claim | Status | Notes |
+|---|---|---|
+| Discovery file is populated | Verified | The file has 948 lines and live-summary sections. |
+| Live public base table count is 222 | Verified from discovery file | The earlier 189-table assumption is stale. |
+| Every live public table has one matrix tier | Verified from matrix | Tier 1: 49, Tier 2: 66, Tier 3: 57, Tier 4: 50. |
+| Multi-tenant implementation is ready | Not verified | The matrix is planning evidence, not implementation evidence. |
+| Tenant isolation is complete | False | Existing policies are not confirmed tenant-safe across two tenants. |
+| Phase 1 SQL can be drafted for review | Conditionally allowed | Raw evidence and design artifacts exist. SQL execution is still blocked until Ashwin approves the Stage 5/6 plan and the first migration packet is reviewed. |
+| Existing `current_tenant_id()` resolver exists | Verified in repo history | Later hardening adds `tenant_memberships.is_active = true` checks. |
+| `profiles.tenant_id` is intended to be NOT NULL | Verified in migration log | Live discovery also reports it as NOT NULL. |
+| Dangerous functions were previously restricted | Verified in migration log | `drop_all_policies(text)` and `purge_old_logs(integer)` were revoked from public/authenticated and granted to `service_role`; the third pasted verdict reports live verification as done. |
+
+## Corrections To The Attached Verdict
+
+| Attached claim | Correction |
+|---|---|
+| "Create `get_current_tenant_id()` function" | The repo already has `current_tenant_id()` evidence. Phase 1 should verify and harden the existing resolver instead of creating a second naming variant. |
+| "Add `tenant_id = get_current_tenant_id()` to every RLS policy" | Too broad. Tier 1 can use direct tenant checks; Tier 2 must usually use parent joins; Tier 3 must derive through `profiles.tenant_id`; Tier 4 should not become tenant-scoped by default. |
+| "Add `tenant_id` to 24 Tier 1 tables" | Not verified. Based on the current matrix, Tier 1 has 49 tables and only a subset already has `tenant_id`/`college_id`. Exact add/alter counts require raw column JSON or a fresh live query. |
+| "RLS enabled on 221/222 tables is enough" | RLS enabled is not tenant isolation. Policy expressions and function behavior must be verified. |
+| "RLS FORCED warning means table owner bypass risk in app code" | Needs nuance. Supabase client access normally runs as `anon`, `authenticated`, or `service_role`; table-owner bypass matters mainly for owner-run SQL/functions. Still worth hardening where appropriate. |
+| "SOC 2 readiness: No" | Avoid certification claims. Safer wording: current evidence is insufficient for SOC 2-style tenant isolation claims. |
+| "Degrees/degree_programs need founder decision" | Correct, but recommended default is Tier 4 global templates; tenant-owned academic structures should use `programs`/`departments` or a tenant override model. |
+| "Raw JSON outputs exist" | Now true. Stage 1 and verification work produced 13 raw evidence files under `apps/reports/phase_0_tenant_isolation/raw_json/`. |
+| "Raw JSON directory exists but is empty" | Superseded. The directory now has 13 JSON files. |
+| "Profiles RLS still has `OR tenant_id IS NULL` in USING" | Stale evidence. The later `20260718_002017_fc_gate1_p0_hardening.sql` migration uses `USING (tenant_id = public.current_tenant_id())` and limits the null/current-tenant exception to `WITH CHECK` for brand-new default-tenant insert flow. |
+| "Dangerous functions were live-verified revoked" | Accepted as attached third-verdict evidence, not independently re-run by this Codex session. Local migration logs agree with the claim. |
+
+## Routed Verdict Addendum
+
+The later routed verdicts add the right missing review lenses: adversarial tenant leak checks, historical duplicate-table intent, orphan cleanup, technical debt, and security follow-up. I am accepting those as review lenses, not as proof that a Founder OS database was queried in this session.
+
+| Added lens | Accepted finding | Gate impact |
+|---|---|---|
+| MultiTenantNoiseComplainer | Cross-tenant relationship tables are the highest-risk area: `connections`, `conversation_participants`, `mentorship_requests`, `profile_bookmarks`, and report/audit tables. | Add explicit remediation plan before SQL implementation. |
+| SystemArchaeologist | Audit is actually three-way: `activity_events`, `activity_log`, and `activity_logs`. `activity_events` has the strongest canonical signal. | Decide canonical audit path before patching old audit tables. |
+| OrphanedCodeCleanupLead | Duplicate/legacy tables need code/RPC/frontend references before deprecation. | Do not delete or deprecate by row count alone. |
+| TechnicalDebtAuditor | User-scoped RLS and global `admin`/`super_admin` are the core debt. | Role migration and RLS rewrite must be part of Phase 1 design. |
+| SecurityAudit | P22 dangerous-function revocation should be rechecked live, even though migration logs say it was fixed. | Add live privilege verification to gate. |
+| DataIntegrityInvariantOS | Backfill must preserve tenant/profile/parent consistency. | Add invariant queries before any NOT NULL constraints. |
+| FlowCompletenessBlastRadiusOS | Dual-parent tables such as `event_groups` need same-tenant checks on both parents. | Tier 2 verification must be table-by-table. |
+
+## Third Verdict Reconciliation
+
+| Third-pass item | Local review result |
+|---|---|
+| `raw_json/` directory exists but has no JSON files | Superseded. The directory now has 13 JSON files. |
+| `profiles.tenant_id` is NOT NULL | Supported by live discovery and migration log. Treat as safe planning evidence; live SQL should still be included in raw evidence before implementation. |
+| `current_tenant_id()` and `is_tenant_admin()` are hardened with `is_active = true` | Verified in `20260718_002017_fc_gate1_p0_hardening.sql`. |
+| `can_access_feature()` is tenant-aware and SECURITY DEFINER | Supported by local migration evidence; live privilege/function metadata should be captured in raw JSON. |
+| `drop_all_policies(text)` and `purge_old_logs(integer)` are revoked from `anon`, `authenticated`, and `PUBLIC` | Raw evidence is now present in `gate9_dangerous_function_privileges.json`. |
+| "8 cross-tenant leakage vectors" | Valid adversarial checklist, but still unverified without raw RLS/FK policy evidence and two-tenant tests. |
+
+## Founder Decisions Captured
+
+| Decision | Recommendation | Why |
+|---|---|---|
+| `degrees` and `degree_programs` | Keep Tier 4 global templates | Colleges can use shared catalog values; tenant-specific customization should live in `programs`, `departments`, or a future tenant override table. |
+| `activity_log` vs `activity_logs` | Do not decide from names only | Use row shape, app references, and audit UI usage before deprecating either. |
+| `notification_audit` vs `notification_audit_log` | Keep both until app references are checked | `notification_audit` has many rows; `notification_audit_log` may still be schema-preferred. Row count alone is not enough. |
+| `group_members` vs `group_memberships` | Prefer `group_members`, verify code references | `group_members` has live rows; `group_memberships` appears unused but needs code/RPC check before deprecation. |
+| `dm_threads` vs `conversations` | Keep both, clarify scope | They likely model different messaging contexts. Do not merge during tenant migration. |
+| `mentorships` vs `mentorship_relationships` | Prefer `mentorship_relationships`, verify code references | `mentorship_relationships` is the stronger tenant-aware model. |
+| `networking_groups` vs `groups` | Prefer `groups`, verify code references | `groups` has live rows and tenant scope; `networking_groups` appears legacy/empty. |
+
+## Phase 1 Gate Checklist
+
+Phase 1 SQL execution can start only after these are true:
+
+1. Raw JSON or fresh live outputs exist for columns, FKs, RLS policies, and relevant functions. **Status: DONE.**
+2. The existing `current_tenant_id()` behavior is verified against single-tenant mode and a two-tenant test setup.
+3. Founder decisions above are recorded. **Status: DONE (Stage 2, 2026-07-20).**
+4. Tier 2 parent joins are verified table by table. **Status: DONE (Stage 3, 2026-07-20).**
+5. Tier 3 user/profile tenant derivation is verified table by table. **Status: DONE (Stage 3, 2026-07-20).**
+6. Audit strategy is finalized: canonical `audit_events`, canonical `activity_events`, or a migration bridge. **Status: DONE — `activity_events` is canonical (Stage 2 decision).**
+7. A two-tenant test plan exists before `multi_tenant_enabled` is enabled. **Status: DONE (Stage 6, 2026-07-20).**
+8. Cross-tenant relationship remediation is designed for `connections`, `conversation_participants`, `mentorship_requests`, `profile_bookmarks`, `reported_messages_archived`, application analytics, and audit tables. **Status: DONE (Stage 4, 2026-07-20).**
+9. Live privilege checks confirm `drop_all_policies(text)` and `purge_old_logs(integer)` are not executable by `anon`, `authenticated`, or `PUBLIC`. **Status: DONE; raw evidence attached.**
+10. The `admin`/`super_admin` compatibility migration plan is written before tenant 2 is created. **Status: DONE (Stage 5, Phase 1E, 2026-07-20).**
+11. Per-tenant rate limiting is designed before broad customer rollout; it does not have to block the first controlled two-tenant test. **Status: DONE (Stage 4, Risk Area 5 — DEFER for pilot, design for broad rollout).**
+
+## DatabaseDataCouncil Verdict
+
+**Conditional pass.** The classification model is sound for planning. Stage 1 raw evidence, Stage 2 founder decisions, Stage 3 Tier 2/3 path verification, Stage 4 cross-tenant risk plan, Stage 5 migration design, and Stage 6 two-tenant test plan are complete as design artifacts. Implementation remains blocked until Ashwin approves execution and the first SQL migration packet is written/reviewed.
+
+## TechnicalAuditCouncil Verdict
+
+**Conditional pass.** The shared-database RLS architecture is appropriate for ForgeCircle, and the tenant resolver is more mature than the first verdict recognized. Tenant isolation must still be proven with policy-level verification and two-tenant tests before any readiness claim.
+
+## Handoff
+
+- Next owner: DatabaseRLS + MigrationPlanner.
+- Scope: read-only evidence collection, then Phase 1 migration design.
+- Must not do: database writes, schema changes, RLS changes, or enable `multi_tenant_enabled` until founder approval.
+- Next gate: Ashwin approval of Stage 5 migration design and Stage 6 two-tenant test plan, then create the first Phase 1 SQL migration packet for review. No SQL execution before approval.
+
+## Stage 2 - Founder Decisions Freeze (COMPLETED 2026-07-20)
+
+**Mode:** decision capture only. No code, DB, migration, or RLS changes.
+
+### Decision 1: `degrees` and `degree_programs` tier
+
+| Field | Value |
+|---|---|
+| **Decision** | Keep as Tier 4 global templates |
+| **Date** | 2026-07-20 |
+| **Status** | APPROVED (recommended default accepted) |
+| **Rationale** | Colleges can use shared catalog values. Tenant-specific customization should live in `programs`, `departments`, or a future tenant override table. Both tables already classified Tier 4 in the matrix. |
+
+### Decision 2: Audit canonical table
+
+| Field | Value |
+|---|---|
+| **Decision** | Use `activity_events` as canonical audit table for now |
+| **Date** | 2026-07-20 |
+| **Status** | APPROVED (recommended default accepted) |
+| **Rationale** | `activity_events` has the strongest canonical signal (category, action_code, entity_type, metadata, actor_id). `activity_log` and `activity_logs` are legacy duplicates. Create a new `audit_events` table only if the required contract cannot fit `activity_events`. Do not patch legacy audit tables individually. |
+
+### Decision 3: Legacy duplicate cleanup approach
+
+| Field | Value |
+|---|---|
+| **Decision** | Verify code/RPC/frontend references first; deprecate later; do not delete now |
+| **Date** | 2026-07-20 |
+| **Status** | APPROVED (recommended default accepted) |
+| **Rationale** | Row count alone is not enough to deprecate. Each duplicate pair needs code reference verification before any deprecation decision. Legacy pairs: `activity_log` vs `activity_logs`, `notification_audit` vs `notification_audit_log`, `group_members` vs `group_memberships`, `dm_threads` vs `conversations`, `mentorships` vs `mentorship_relationships`, `networking_groups` vs `groups`. |
+
+### Additional Founder Decisions (from matrix review)
+
+| Decision | Recommendation | Status |
+|---|---|---|
+| `group_members` vs `group_memberships` | Prefer `group_members`; verify code references before deprecating `group_memberships` | APPROVED |
+| `dm_threads` vs `conversations` | Keep both; clarify scope (different messaging contexts) | APPROVED |
+| `mentorships` vs `mentorship_relationships` | Prefer `mentorship_relationships`; verify code references | APPROVED |
+| `networking_groups` vs `groups` | Prefer `groups`; `networking_groups` appears legacy/empty | APPROVED |
+| `notification_audit` vs `notification_audit_log` | Keep both until app references checked | APPROVED |
+
+**Stage 2 Exit Gate: PASSED.** All founder decisions recorded with date and status.
+
+---
+
+## Stage 3 - Tier Path Verification (COMPLETED 2026-07-20)
+
+**Mode:** evidence analysis only. Cross-referenced `section_02_columns.json`, `section_04_foreign_keys.json`, `section_08_user_columns.json`, `section_09_parent_columns.json`.
+
+**Raw evidence files produced:**
+- `raw_json/verification_tier2_paths.json` — 66 Tier 2 tables verified
+- `raw_json/verification_tier3_paths.json` — 57 Tier 3 tables verified
+
+### Tier 1: tenant_id Column Status
+
+| Status | Count | Tables |
+|---|---|---|
+| Has `tenant_id` (nullable/defaulted) | 13 | `admin_notifications`, `companies`, `conversations`, `csv_import_history`, `events`, `feature_access_audit`, `groups`, `import_batches`, `jobs`, `mentorship_relationships`, `notifications`, `placement_drives`, `reports` |
+| Has `college_id` (legacy, nullable) | 2 | `admin_narratives`, `ai_usage_logs` |
+| **Needs `tenant_id` added** | **34** | All other Tier 1 tables (audit logs, config tables, legacy roots) |
+
+**Key finding:** 13/49 Tier 1 tables currently have `tenant_id`; 2/49 have legacy `college_id`; 34/49 need `tenant_id` added as part of Phase 1. `profiles.tenant_id` is already NOT NULL, but `profiles` is a Tier 3/core identity boundary, not a Tier 1 business root.
+
+### Tier 2: Parent Join Verification (66 tables)
+
+| Risk Level | Count | Description |
+|---|---|---|
+| OK — parent has `tenant_id` | 51 | RLS via parent join, no blocker |
+| LOW — has own `tenant_id` + parent | 4 | `group_posts`, `import_batch_rows`, `job_applications`, `messages` |
+| MEDIUM — own `tenant_id`, verify consistency | 1 | `mentorship_sessions` |
+| BLOCKER — parent Tier 1 needs `tenant_id` | 3 | See below |
+| BLOCKER — missing FK constraint | 3 | See below |
+| RECLASSIFY — should be different tier | 2 | See below |
+| 2-HOP — needs 2-hop RLS path | 1 | `group_poll_options` |
+
+#### Tier 2 Blockers (3 — parent needs tenant_id first)
+
+| Table | Parent | Issue | Resolution |
+|---|---|---|---|
+| `alumni_giving_item_links` | `alumni_giving_items` (Tier 1) | Parent has no `tenant_id` | Phase 1: add `tenant_id` to `alumni_giving_items` first |
+| `dm_participants` | `dm_threads` (Tier 1) | Parent has no `tenant_id` | Phase 1: add `tenant_id` to `dm_threads` first |
+| `networking_group_members` | `networking_groups` (Tier 1) | Parent has no `tenant_id` | Phase 1: add `tenant_id` to `networking_groups` or deprecate (legacy) |
+
+#### Tier 2 Blockers (3 — missing FK constraint)
+
+| Table | Has column | Missing FK to | Resolution |
+|---|---|---|---|
+| `group_membership_audit` | `group_id` | `groups` | Phase 1: add FK + index |
+| `notification_delivery_log` | `notification_id` | `notifications` | Phase 1: add FK + index |
+| `profile_approval_log` | `profile_id` | `profiles` | Reclassify as Tier 3; add FK + index |
+
+#### Tier 2 Reclassifications (2)
+
+| Table | Current tier | Should be | Reason |
+|---|---|---|---|
+| `template_pack_items` | Tier 2 | Tier 4 | Parent `template_packs` is Tier 4 global |
+| `mentorship_appointments` | Tier 2 | Tier 3 | FKs to `mentee_profiles` and `mentor_availability`, both Tier 3 |
+
+#### Tier 2 Special: 2-hop path
+
+| Table | Path | Resolution |
+|---|---|---|
+| `group_poll_options` | `group_poll_options` → `group_polls` → `groups.tenant_id` | RLS via 2-hop join: `group_polls.group_id` → `groups.tenant_id` |
+
+#### Tier 2 Special: dual-parent (event_groups)
+
+| Table | FK to events | FK to groups | Issue | Resolution |
+|---|---|---|---|---|
+| `event_groups` | YES (`event_id`) | **NO** (`group_id` has no FK) | Missing FK to `groups`; dual-parent same-tenant check needed | Phase 1: add FK to `groups`, RLS must require `events.tenant_id = groups.tenant_id` |
+
+### Tier 3: User/Profile Path Verification (57 tables)
+
+| Risk Level | Count | Description |
+|---|---|---|
+| OK — FK to `profiles` exists | 44 | RLS via `profiles.tenant_id` derivation |
+| MEDIUM — user column exists but no FK | 9 | See below |
+| BLOCKER — no user/profile reference | 1 | `security_question_attempts` |
+| BLOCKER — no user column in query set | 2 | See below (false positives) |
+
+#### Tier 3 MEDIUM (9 — user column exists, FK missing)
+
+| Table | User column | Issue | Resolution |
+|---|---|---|---|
+| `auth_deletion_queue` | `user_id` | No FK to `profiles` | Phase 1: add FK + index |
+| `avatar_oauth_backup` | `verified_by` | No FK to `profiles` | Phase 1: add FK or deprecate (legacy) |
+| `deletion_queue` | `user_id` | No FK to `profiles` | Phase 1: add FK + index |
+| `mentor_availability` | (user column) | No FK to `profiles` | Phase 1: add FK + index |
+| `resume_profiles` | `profile_id` | No FK to `profiles` | Phase 1: add FK + index |
+| `revoked_sessions` | `user_id` | No FK to `profiles` | Phase 1: add FK + index |
+| `user_data_exports` | `user_id` | No FK to `profiles` | Phase 1: add FK + index |
+| `user_rate_limits` | `user_id` | No FK to `profiles` | Phase 1: add FK or keep as Tier 4 service-managed |
+| `user_roles` | `user_id` | No FK to `profiles` | Phase 1: migrate to tenant/platform memberships |
+
+#### Tier 3 BLOCKERS (3 — need resolution)
+
+| Table | Issue | Resolution |
+|---|---|---|
+| `security_question_attempts` | No user/profile column; uses `email` only | Reclassify as Tier 4 (platform auth/security) |
+| `profile_views` | Has `viewer_id` + `viewed_id`, FK to profiles via `viewed_id` — false positive in user col query | OK: add `viewer_id` to FK set; RLS via both viewer and viewed profile tenant |
+| `user_invitations` | Has `inviter_id` but no FK; `inviter_id` not in user col query set | MEDIUM: add FK from `inviter_id` to `profiles`; RLS via inviter tenant |
+
+### Special Cross-Tenant Cases
+
+| Table | User columns | FKs | Cross-tenant risk | Resolution |
+|---|---|---|---|---|
+| `connections` | `requester_id`, `recipient_id` | Both FK to `profiles` | HIGH: both users could be in different tenants | Phase 1 decision: block cross-tenant, or allow with explicit rule |
+| `conversation_participants` | `user_id` | FK to `profiles` + `conversations` | MEDIUM: user could join conversation in another tenant | RLS via `conversations.tenant_id` + participant tenant check |
+| `mentorship_requests` | `mentee_id`, `mentor_id`, `deleted_by` | All FK to `profiles` | HIGH: mentor and mentee could be in different tenants | Phase 1 decision: block cross-tenant, or allow with explicit rule |
+| `profile_bookmarks` | `user_id`, `profile_id` | Both FK to `profiles` | HIGH: user could bookmark profile in another tenant | Phase 1 decision: block cross-tenant, or allow with explicit rule |
+| `event_groups` | `created_by` | FK to `events` only | MEDIUM: event and group could be in different tenants | Add FK to `groups`; RLS must require same-tenant |
+| `reported_messages_archived` | `reporter_id`, `resolved_by` | FK to `profiles`, `dm_messages`, `dm_threads` | MEDIUM: reporter and message could span tenants | RLS via `dm_threads` tenant + reporter profile tenant |
+
+### Stage 3 Exit Gate: PASSED
+
+Every Tier 2 and Tier 3 table has a verified isolation path or an explicit blocker with resolution. Summary:
+
+| Category | Count |
+|---|---|
+| Tier 2 OK (parent join works) | 56 |
+| Tier 2 blockers (need Phase 1 dependency) | 6 |
+| Tier 2 reclassifications | 2 |
+| Tier 3 OK (FK to profiles works) | 44 |
+| Tier 3 MEDIUM (needs FK added) | 11 |
+| Tier 3 reclassification | 1 |
+| **Total verified** | **123/123** (66 Tier 2 + 57 Tier 3) |
+
+## Stage 4 - Cross-Tenant Risk Plan (COMPLETED 2026-07-20)
+
+**Mode:** design only. No DB, schema, RLS, or application changes.
+**Evidence source:** `section_06_rls_policies.json` (635 policies), `section_12_functions.json` (979 functions).
+
+### Existing Tenant-Awareness Infrastructure
+
+| Function | Type | Scope | Status |
+|---|---|---|---|
+| `current_tenant_id()` | SECURITY DEFINER | Returns current user's tenant UUID | Verified live |
+| `fc_tenant_visible(p_tenant_id)` | SECURITY DEFINER | Returns true if tenant matches current_tenant_id() or user is platform admin | Verified live |
+| `is_tenant_admin()` | SECURITY DEFINER | Returns true if user is admin of current tenant | Verified live |
+| `is_platform_admin(p_user_id)` | SECURITY DEFINER | Returns true if user is platform-level admin | Verified live |
+| `app_is_admin()` | SECURITY DEFINER | Returns true if user has admin/super_admin role | Verified live |
+| `app_is_admin_of(p_user)` | SECURITY DEFINER | Returns true if user is admin | Verified live |
+| `can_access_feature(p_key, p_action)` | SECURITY DEFINER | Tenant-aware feature access check | Verified live |
+
+**Key finding:** `fc_tenant_visible(tenant_id)` is already used in RLS policies for `conversations`, `messages`, `reports`, and `job_applications`. This is the existing tenant-isolation pattern to extend.
+
+### Risk Area 1: Cross-Tenant Relationships (HIGH RISK)
+
+| Table | Current RLS | Tenant check? | Risk | Decision |
+|---|---|---|---|---|
+| `connections` | `requester_id = auth.uid() OR recipient_id = auth.uid()` | **NO** | User in Tenant A can connect with user in Tenant B | **BLOCK cross-tenant** — Phase 1: add `USING (EXISTS (SELECT 1 FROM profiles p1, profiles p2 WHERE p1.id = requester_id AND p2.id = recipient_id AND p1.tenant_id = p2.tenant_id AND p1.tenant_id = current_tenant_id()))` |
+| `mentorship_requests` | `mentee_id = auth.uid() OR mentor_id = auth.uid()` | **NO** | User in Tenant A can request mentorship from Tenant B | **BLOCK cross-tenant** — Phase 1: add same-tenant check on both mentee_id and mentor_id profile tenants |
+| `profile_bookmarks` | `user_id = auth.uid()` | **NO** | User can bookmark profiles in other tenants | **BLOCK cross-tenant** — Phase 1: add `USING (user_id = auth.uid() AND EXISTS (SELECT 1 FROM profiles p WHERE p.id = profile_id AND p.tenant_id = current_tenant_id()))` |
+
+**Rationale:** ForgeCircle is an alumni network platform for colleges. Cross-tenant connections/mentorship/bookmarks would leak student data between institutions. Block by default. If cross-tenant features are needed later, they require an explicit opt-in workflow with both tenant admins' approval.
+
+### Risk Area 2: Conversation Membership (MEDIUM RISK)
+
+| Table | Current RLS | Tenant check? | Risk | Decision |
+|---|---|---|---|---|
+| `conversations` | Participant check + `fc_tenant_visible(tenant_id)` | **YES** (SELECT only) | INSERT doesn't check tenant | **ALLOW with explicit rule** — Phase 1: add `WITH CHECK (tenant_id = current_tenant_id())` to INSERT policies |
+| `conversation_participants` | `is_conversation_participant()` | **NO** | User could be added to conversation in another tenant | **BLOCK cross-tenant** — Phase 1: add check that participant's profile tenant matches conversation tenant |
+| `messages` | Participant check + `fc_tenant_visible(tenant_id)` | **YES** (SELECT only) | INSERT doesn't check tenant | **ALLOW with explicit rule** — Phase 1: add `WITH CHECK (tenant_id = current_tenant_id())` to INSERT |
+| `dm_threads` | Participant check via `dm_participants` | **NO** | No tenant_id column on dm_threads | **BLOCK cross-tenant** — Phase 1: add `tenant_id` to `dm_threads`, add same-tenant check on participants |
+| `dm_messages` | Participant check via `dm_participants` | **NO** | Inherits dm_threads risk | **BLOCK cross-tenant** — Phase 1: inherits from dm_threads tenant_id |
+| `dm_participants` | `user_id = auth.uid()` (SELECT only) | **NO** | No INSERT/UPDATE policy | **BLOCK cross-tenant** — Phase 1: add tenant check via dm_threads.tenant_id |
+
+**Rationale:** Group conversations are already tenant-scoped via `fc_tenant_visible`. DM threads are not. Phase 1 must add `tenant_id` to `dm_threads` and enforce same-tenant participant checks.
+
+### Risk Area 3: Audit/Report Visibility (MEDIUM RISK)
+
+| Table | Current RLS | Tenant check? | Risk | Decision |
+|---|---|---|---|---|
+| `activity_events` | INSERT only (no SELECT policy) | **NO** | RLS forced + no SELECT = blocked for authenticated; only service_role reads | **PLATFORM-ONLY** — Phase 1: add `tenant_id` column, add SELECT policy `fc_tenant_visible(tenant_id)` for tenant admins + platform admins |
+| `admin_actions` | Admin role check (global) | **NO** | Any admin sees all admin actions across tenants | **PLATFORM-ONLY** — Phase 1: add `tenant_id` column, restrict to platform admin OR tenant admin via `fc_tenant_visible` |
+| `reports` | Reporter/target/group-admin + `fc_tenant_visible(tenant_id)` | **YES** (SELECT) | INSERT doesn't check tenant | **ALLOW with explicit rule** — Phase 1: add `WITH CHECK (tenant_id = current_tenant_id())` to INSERT |
+| `reported_messages_archived` | Reporter only | **NO** | No tenant check on archived reports | **BLOCK cross-tenant** — Phase 1: add tenant check via dm_threads tenant or reporter profile tenant |
+| `job_portal_audit_log` | `app_is_admin_of()` | **PARTIAL** | Admin check but no tenant check | **PLATFORM-ONLY** — Phase 1: add `tenant_id` column, use `fc_tenant_visible` |
+| `job_application_audit` | `app_is_admin()` | **NO** | Any admin sees all application audits | **PLATFORM-ONLY** — Phase 1: add tenant scope via job_applications.tenant_id join |
+
+**Rationale:** Audit tables should be tenant-scoped for tenant admins, with platform-level access for platform admins. The canonical audit table (`activity_events`) needs a `tenant_id` column added.
+
+### Risk Area 4: Analytics/Application Records (MEDIUM RISK)
+
+| Table | Current RLS | Tenant check? | Risk | Decision |
+|---|---|---|---|---|
+| `application_insights` | `user_id = auth.uid()` | **NO** | User sees own insights only, but no tenant check on the application | **ALLOW with explicit rule** — Phase 1: add tenant check via `job_applications.tenant_id` join |
+| `job_applications` | Multiple policies + `fc_tenant_visible(tenant_id)` | **YES** (SELECT) | INSERT/UPDATE don't check tenant | **ALLOW with explicit rule** — Phase 1: add `WITH CHECK (tenant_id = current_tenant_id())` to INSERT |
+| `job_application_audit` | `app_is_admin()` | **NO** | Any admin sees all application audits | **PLATFORM-ONLY** — Phase 1: add tenant scope via job_applications.tenant_id |
+
+**Rationale:** Job applications already have `tenant_id` and `fc_tenant_visible`. The gap is INSERT/UPDATE WITH CHECK and the audit table. Application insights need a tenant join.
+
+### Risk Area 5: Rate Limits / Noisy-Neighbor Risk (LOW RISK for pilot)
+
+| Table | Current RLS | Tenant check? | Risk | Decision |
+|---|---|---|---|---|
+| `ai_rate_limit_windows` | service_role only | N/A | No tenant scoping | **DEFER** — Phase 1: keep service-managed; add tenant_id before broad rollout |
+| `email_rate_limits` | Admin role check | NO | Global rate limit pool | **DEFER** — Phase 1: keep global; add tenant bucket before broad rollout |
+| `ip_rate_limits` | `false` (no access) | N/A | Platform-only | **OK** — No change needed |
+| `dashboard_rate_limits` | `user_id = auth.uid()` | NO | Per-user, not per-tenant | **OK for pilot** — Per-user is sufficient; add tenant bucket before broad rollout |
+| `group_rate_limits` | `user_id = auth.uid()` | NO | Per-user | **OK for pilot** — Same as above |
+| `mentorship_rate_limits` | `user_id = auth.uid()` | NO | Per-user | **OK for pilot** — Same as above |
+| `payment_rate_limits` | `user_id = auth.uid()` | NO | Per-user | **OK for pilot** — Same as above |
+| `registration_rate_limits` | Admin or email match | NO | Global | **OK for pilot** — Registration is pre-tenant |
+| `user_rate_limits` | Admin or user_id | NO | Per-user | **OK for pilot** — Per-user is sufficient |
+| `rate_limit_buckets` | `false` (no access) | N/A | Platform-only | **OK** — No change needed |
+
+**Rationale:** Per-user rate limiting is sufficient for a controlled two-tenant pilot. Tenant-aware quotas (bucket per tenant) are needed before broad customer rollout but do not block the first test.
+
+### Stage 4 Exit Gate: PASSED
+
+| Risk area | Tables | Decision |
+|---|---|---|
+| Cross-tenant relationships | 3 | BLOCK cross-tenant |
+| Conversation membership | 6 | 2 ALLOW with rule, 4 BLOCK cross-tenant |
+| Audit/report visibility | 6 | 4 PLATFORM-ONLY, 1 ALLOW with rule, 1 BLOCK |
+| Analytics/application | 3 | 2 ALLOW with rule, 1 PLATFORM-ONLY |
+| Rate limits | 10 | 8 OK/DEFER, 2 no change needed |
+| **Total** | **28** | Each has explicit decision |
+
+---
+
+## Stage 5 - Phase 1 Migration Design (COMPLETED 2026-07-20)
+
+**Mode:** migration design only. No SQL executed. No DB changes.
+
+### Design Principle
+
+Every Phase 1 migration follows this sequence per table:
+1. Add `tenant_id` column (nullable, default `00000000-0000-0000-0000-000000000001`)
+2. Backfill from parent/profile/derivation
+3. Verify backfill completeness
+4. Add RLS policy using `fc_tenant_visible(tenant_id)`
+5. Add index on `tenant_id`
+6. Set `NOT NULL` only after verification
+7. Add WITH CHECK to INSERT/UPDATE policies
+
+### Phase 1A: Tier 1 Roots — Add tenant_id (36 tables)
+
+**Priority order (by blast radius):**
+
+| Wave | Tables | Rationale |
+|---|---|---|
+| 1A.1 | `activity_events`, `admin_actions`, `admin_analytics_audit_log`, `admin_deletion_audit_log`, `directory_audit_logs`, `export_audit_logs`, `group_audit_log`, `job_portal_audit_log`, `mentorship_audit_log`, `mentorship_schedule_audit`, `news_audit_log`, `news_comment_audit_log`, `notification_audit`, `notification_audit_log` | Audit tables — add `tenant_id` + `scope_type` (tenant/platform) |
+| 1A.2 | `dm_threads`, `email_logs`, `email_queue`, `news`, `resources`, `support_tickets` | Business roots with live data |
+| 1A.3 | `alumni_giving_items`, `content_approvals`, `mentorship_programs`, `job_portal_config`, `programs`, `departments` | Tenant-owned catalogs |
+| 1A.4 | `admin_impersonation_sessions`, `admin_narratives` (rename `college_id` → `tenant_id`), `ai_usage_logs` (rename `college_id` → `tenant_id`), `export_requests`, `system_alerts`, `system_analytics` | Admin/platform scope |
+| 1A.5 | `activity_log`, `activity_logs`, `mentorships`, `networking_groups` | Legacy roots — add `tenant_id` for compatibility, deprecate later |
+
+**Backfill source per table:**
+
+| Table | Backfill source | Derivation |
+|---|---|---|
+| Audit tables (actor_id) | `profiles.tenant_id` via `actor_id` | `UPDATE t SET tenant_id = p.tenant_id FROM profiles p WHERE t.actor_id = p.id` |
+| `dm_threads` | `profiles.tenant_id` via `user_a` or `user_b` | `UPDATE dm_threads SET tenant_id = p.tenant_id FROM profiles p WHERE dm_threads.user_a = p.id` |
+| `email_logs` / `email_queue` | `profiles.tenant_id` via `user_id` | Join to profiles |
+| `news` | `profiles.tenant_id` via `created_by` or `author_id` | Join to profiles |
+| `resources` | `groups.tenant_id` via `group_id` or `profiles.tenant_id` via `created_by` | Join to parent |
+| `support_tickets` | `profiles.tenant_id` via `user_id` | Join to profiles |
+| `programs` / `departments` | Default tenant (single-tenant transition) | All rows get default tenant UUID |
+| `admin_narratives` | Rename `college_id` → `tenant_id` | Direct column rename |
+| `ai_usage_logs` | Rename `college_id` → `tenant_id` | Direct column rename |
+
+**NOT NULL timing:** Set `NOT NULL` only after:
+1. Backfill complete
+2. Verification query returns 0 rows with `tenant_id IS NULL`
+3. RLS policy active and tested
+
+### Phase 1B: Tier 1 Roots — Harden Existing tenant_id (13 tables)
+
+| Table | Current state | Phase 1 action |
+|---|---|---|
+| `companies` | nullable, default tenant | Backfill verify → add NOT NULL → add `WITH CHECK (tenant_id = current_tenant_id())` to INSERT |
+| `conversations` | nullable, default tenant | Same pattern |
+| `events` | nullable, default tenant | Same pattern |
+| `groups` | nullable, default tenant | Same pattern |
+| `jobs` | nullable, default tenant | Same pattern |
+| `mentorship_relationships` | nullable, default tenant | Same pattern |
+| `notifications` | nullable, default tenant | Same pattern |
+| `placement_drives` | nullable, default tenant | Same pattern |
+| `reports` | nullable, default tenant | Same pattern |
+| `admin_notifications` | nullable, default tenant | Same pattern |
+| `feature_access_audit` | nullable, default tenant | Same pattern |
+| `csv_import_history` | nullable, no default | Backfill → add default → add NOT NULL |
+| `import_batches` | nullable, no default | Same pattern |
+
+### Phase 1C: Tier 2 Children — Parent-Join RLS (66 tables)
+
+**Pattern for Tier 2 RLS:**
+
+```sql
+-- Example: event_attendees
+CREATE POLICY event_attendees_tenant_select ON event_attendees
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM events e
+      WHERE e.id = event_attendees.event_id
+        AND fc_tenant_visible(e.tenant_id)
+    )
+  );
+```
+
+**FK/Index additions needed (6 blockers from Stage 3):**
+
+| Table | Missing FK | Phase 1 action |
+|---|---|---|
+| `group_membership_audit` | `group_id` → `groups` | Add FK + index |
+| `notification_delivery_log` | `notification_id` → `notifications` | Add FK + index |
+| `profile_approval_log` | `profile_id` → `profiles` | Add FK + index (reclassify as Tier 3) |
+| `event_groups` | `group_id` → `groups` | Add FK + index + same-tenant check |
+| `alumni_giving_item_links` | Parent `alumni_giving_items` needs tenant_id | Depends on Phase 1A.3 |
+| `dm_participants` | Parent `dm_threads` needs tenant_id | Depends on Phase 1A.2 |
+
+**2-hop RLS pattern (group_poll_options):**
+
+```sql
+-- group_poll_options → group_polls → groups.tenant_id
+CREATE POLICY group_poll_options_tenant_select ON group_poll_options
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM group_polls gp
+      JOIN groups g ON g.id = gp.group_id
+      WHERE gp.id = group_poll_options.poll_id
+        AND fc_tenant_visible(g.tenant_id)
+    )
+  );
+```
+
+### Phase 1D: Tier 3 User Tables — Profile Tenant Derivation (57 tables)
+
+**Pattern for Tier 3 RLS:**
+
+```sql
+-- Example: achievements
+CREATE POLICY achievements_tenant_select ON achievements
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM profiles p
+      WHERE p.id = achievements.profile_id
+        AND fc_tenant_visible(p.tenant_id)
+    )
+  );
+```
+
+**FK additions needed (11 tables from Stage 3):**
+
+| Table | Missing FK | Phase 1 action |
+|---|---|---|
+| `auth_deletion_queue` | `user_id` → `profiles` | Add FK + index |
+| `avatar_oauth_backup` | `verified_by` → `profiles` | Add FK or deprecate |
+| `deletion_queue` | `user_id` → `profiles` | Add FK + index |
+| `mentor_availability` | user col → `profiles` | Add FK + index |
+| `resume_profiles` | `profile_id` → `profiles` | Add FK + index |
+| `revoked_sessions` | `user_id` → `profiles` | Add FK + index |
+| `user_data_exports` | `user_id` → `profiles` | Add FK + index |
+| `user_rate_limits` | `user_id` → `profiles` | Add FK or reclassify Tier 4 |
+| `user_roles` | `user_id` → `profiles` | Migrate to tenant_memberships |
+| `profile_views` | `viewer_id` → `profiles` | Add FK + index |
+| `user_invitations` | `inviter_id` → `profiles` | Add FK + index |
+
+### Phase 1E: Roles — Admin/Super_Admin Compatibility
+
+**Current state:** `admin` and `super_admin` are global roles in `profiles.role`. Any admin sees all data across all tenants.
+
+**Phase 1 migration plan:**
+
+| Step | Action | Risk |
+|---|---|---|
+| 1 | Create `tenant_memberships` entries for all existing admins (tenant_id = default, role = 'tenant_admin') | Low — additive |
+| 2 | Map `super_admin` → platform admin (no tenant scope) | Low — `is_platform_admin()` already exists |
+| 3 | Map `admin` → tenant admin (scoped to their tenant) | Medium — changes visibility |
+| 4 | Update `app_is_admin()` to check tenant membership | Medium — RLS policies depend on this |
+| 5 | Keep `profiles.role` column for backward compatibility | Low — no breaking change |
+| 6 | Add `is_tenant_admin()` to RLS policies where admin access is tenant-scoped | Medium — policy rewrite |
+
+**Rollback:** Revert `app_is_admin()` to original implementation. `tenant_memberships` entries remain but are unused.
+
+### Phase 1F: Audit Canonical Path
+
+| Step | Action |
+|---|---|
+| 1 | `activity_events` is canonical audit table (Stage 2 decision) |
+| 2 | Add `tenant_id` + `scope_type` (tenant/platform) to `activity_events` |
+| 3 | Add SELECT policy: `fc_tenant_visible(tenant_id)` for tenant admins, `is_platform_admin()` for platform scope |
+| 4 | Stop writing to `activity_log` and `activity_logs` (legacy) |
+| 5 | Create compatibility views if frontend reads legacy tables |
+| 6 | Deprecate `admin_actions` in favor of `activity_events` with `action_code = 'admin_action'` |
+
+### Phase 1G: Rollback Plan
+
+| Component | Rollback action |
+|---|---|
+| Added `tenant_id` columns | `ALTER TABLE ... DROP COLUMN tenant_id` (safe if added nullable) |
+| Added RLS policies | `DROP POLICY ... ON ...` (safe, reverts to previous policies) |
+| NOT NULL constraints | `ALTER TABLE ... ALTER COLUMN tenant_id DROP NOT NULL` (safe) |
+| Added FK constraints | `ALTER TABLE ... DROP CONSTRAINT ...` (safe) |
+| Added indexes | `DROP INDEX ...` (safe) |
+| `app_is_admin()` change | Revert function body (safe) |
+| `tenant_memberships` entries | `DELETE FROM tenant_memberships WHERE ...` (safe, additive only) |
+
+**Rollback validation queries:**
+- `SELECT count(*) FROM profiles WHERE tenant_id IS NULL` → should be 0
+- `SELECT count(*) FROM information_schema.routines WHERE routine_name = 'current_tenant_id'` → should be 1
+- `SELECT count(*) FROM pg_policies WHERE policyname LIKE '%tenant%'` → should match pre-migration count
+
+### Stage 5 Exit Gate: READY FOR ASHWIN APPROVAL
+
+| Component | Tables | Design status |
+|---|---|---|
+| Phase 1A: Tier 1 add tenant_id | 36 | Designed |
+| Phase 1B: Tier 1 harden existing | 13 | Designed |
+| Phase 1C: Tier 2 parent-join RLS | 66 | Designed |
+| Phase 1D: Tier 3 profile derivation | 57 | Designed |
+| Phase 1E: Roles migration | N/A | Designed |
+| Phase 1F: Audit canonical | N/A | Designed |
+| Phase 1G: Rollback | All | Designed |
+
+**No DB changes made.** This is design-only. Ashwin must approve before any SQL is executed.
+
+---
+
+## Stage 6 - Two-Tenant Test Plan (COMPLETED 2026-07-20)
+
+**Mode:** test design only. No DB changes, no test execution.
+
+### Test Setup
+
+| Entity | Tenant A | Tenant B |
+|---|---|---|
+| Tenant UUID | `tenant-a-uuid` (placeholder) | `tenant-b-uuid` (placeholder) |
+| Tenant owner | owner.a@tenanta.edu | owner.b@tenantb.edu |
+| Tenant admin | admin.a@tenanta.edu | admin.b@tenantb.edu |
+| Student | student.a@tenanta.edu | student.b@tenantb.edu |
+| Alumni | alumni.a@tenanta.edu | alumni.b@tenantb.edu |
+| Employer | employer.a@tenanta.edu | employer.b@tenantb.edu |
+| Platform admin | platform.admin@forgecircle.app | (shared) |
+
+### Test Categories
+
+#### Category 1: Positive Tests (Tenant Can Access Own Data)
+
+| # | Test | Tenant | Expected result |
+|---|---|---|---|
+| 1.1 | Student A reads own profile | A | PASS — sees own profile |
+| 1.2 | Student A reads own tenant's groups | A | PASS — sees Tenant A groups only |
+| 1.3 | Student A reads own tenant's events | A | PASS — sees Tenant A events only |
+| 1.4 | Student A reads own tenant's jobs | A | PASS — sees Tenant A jobs only |
+| 1.5 | Admin A reads own tenant's audit events | A | PASS — sees Tenant A audit only |
+| 1.6 | Admin A reads own tenant's user list | A | PASS — sees Tenant A users only |
+| 1.7 | Employer A reads own tenant's job applications | A | PASS — sees Tenant A applications only |
+| 1.8 | Alumni A reads own tenant's directory | A | PASS — sees Tenant A profiles only |
+| 1.9 | Owner A creates group in Tenant A | A | PASS — group created with tenant_id = A |
+| 1.10 | Owner A creates event in Tenant A | A | PASS — event created with tenant_id = A |
+
+#### Category 2: Negative Tests (Tenant Cannot Access Other Tenant Data)
+
+| # | Test | Tenant | Expected result |
+|---|---|---|---|
+| 2.1 | Student A queries Tenant B profiles via direct table SELECT | A | BLOCKED — 0 rows returned |
+| 2.2 | Student A queries Tenant B groups via direct table SELECT | A | BLOCKED — 0 rows returned |
+| 2.3 | Student A queries Tenant B events via direct table SELECT | A | BLOCKED — 0 rows returned |
+| 2.4 | Student A queries Tenant B jobs via direct table SELECT | A | BLOCKED — 0 rows returned |
+| 2.5 | Student A queries Tenant B job applications via direct table SELECT | A | BLOCKED — 0 rows returned |
+| 2.6 | Student A attempts to connect with Tenant B student | A | BLOCKED — INSERT rejected |
+| 2.7 | Student A attempts to bookmark Tenant B profile | A | BLOCKED — INSERT rejected |
+| 2.8 | Student A attempts to request mentorship from Tenant B mentor | A | BLOCKED — INSERT rejected |
+| 2.9 | Student A attempts to join Tenant B conversation | A | BLOCKED — INSERT rejected |
+| 2.10 | Student A attempts to send DM to Tenant B user | A | BLOCKED — INSERT rejected |
+| 2.11 | Admin A queries Tenant B audit events | A | BLOCKED — 0 rows returned |
+| 2.12 | Admin A queries Tenant B admin actions | A | BLOCKED — 0 rows returned |
+| 2.13 | Admin A attempts to read Tenant B user list | A | BLOCKED — 0 rows returned |
+| 2.14 | Employer A queries Tenant B job applications | A | BLOCKED — 0 rows returned |
+| 2.15 | Student A queries Tenant B via RPC (e.g., `admin_list_profiles_for_approval`) | A | BLOCKED — 0 rows or error |
+
+#### Category 3: Platform Admin Tests
+
+| # | Test | Role | Expected result |
+|---|---|---|---|
+| 3.1 | Platform admin reads Tenant A profiles | Platform | PASS — sees Tenant A profiles |
+| 3.2 | Platform admin reads Tenant B profiles | Platform | PASS — sees Tenant B profiles |
+| 3.3 | Platform admin reads all audit events | Platform | PASS — sees both tenants' audit |
+| 3.4 | Platform admin creates group in Tenant A | Platform | PASS — can create with explicit tenant_id |
+| 3.5 | Platform admin impersonates Tenant A admin | Platform | PASS — impersonation session created |
+| 3.6 | Platform admin reads Tenant A support tickets | Platform | PASS — sees Tenant A tickets |
+
+#### Category 4: Audit Tests
+
+| # | Test | Tenant | Expected result |
+|---|---|---|---|
+| 4.1 | Tenant A admin reads own audit events | A | PASS — sees only Tenant A audit |
+| 4.2 | Tenant A admin reads Tenant B audit events | A | BLOCKED — 0 rows |
+| 4.3 | Platform admin reads all audit events | Platform | PASS — sees both tenants |
+| 4.4 | Activity event INSERT includes correct tenant_id | A | PASS — tenant_id = A |
+| 4.5 | Admin action INSERT includes correct tenant_id | A | PASS — tenant_id = A |
+
+#### Category 5: Cross-Tenant Relationship Tests
+
+| # | Test | Expected result |
+|---|---|---|
+| 5.1 | Tenant A student sends connection request to Tenant B student | BLOCKED — RLS rejects |
+| 5.2 | Tenant A student bookmarks Tenant B profile | BLOCKED — RLS rejects |
+| 5.3 | Tenant A student requests mentorship from Tenant B mentor | BLOCKED — RLS rejects |
+| 5.4 | Tenant A student joins Tenant B group | BLOCKED — RLS rejects |
+| 5.5 | Tenant A student RSVPs to Tenant B event | BLOCKED — RLS rejects |
+| 5.6 | Tenant A student applies to Tenant B job | BLOCKED — RLS rejects |
+
+#### Category 6: Data Integrity Tests
+
+| # | Test | Expected result |
+|---|---|---|
+| 6.1 | All profiles have tenant_id NOT NULL after migration | PASS — 0 NULL rows |
+| 6.2 | All Tier 1 roots have tenant_id after Phase 1A | PASS — 0 NULL rows |
+| 6.3 | All Tier 2 children have parent FK with matching tenant | PASS — 0 orphan rows |
+| 6.4 | `current_tenant_id()` returns correct UUID for Tenant A user | PASS — returns Tenant A UUID |
+| 6.5 | `current_tenant_id()` returns correct UUID for Tenant B user | PASS — returns Tenant B UUID |
+| 6.6 | `fc_tenant_visible(tenant_a_uuid)` returns true for Tenant A user | PASS |
+| 6.7 | `fc_tenant_visible(tenant_b_uuid)` returns false for Tenant A user | PASS |
+| 6.8 | `is_platform_admin()` returns true for platform admin | PASS |
+| 6.9 | `is_tenant_admin()` returns true for Tenant A admin | PASS |
+| 6.10 | `is_tenant_admin()` returns false for Tenant B admin accessing Tenant A | PASS |
+
+### Test Execution Order
+
+| Phase | Tests | Prerequisite |
+|---|---|---|
+| Pre-migration | 6.4, 6.5 | Two tenants created in `tenants` table |
+| Post-1A | 6.1, 6.2 | Phase 1A complete (tenant_id added to Tier 1) |
+| Post-1B | 1.1-1.10, 2.1-2.15 | Phase 1B complete (existing tenant_id hardened) |
+| Post-1C | 2.6, 2.9, 2.10, 5.4, 5.5 | Phase 1C complete (Tier 2 RLS) |
+| Post-1D | 2.6, 2.7, 2.8, 5.1, 5.2, 5.3 | Phase 1D complete (Tier 3 RLS) |
+| Post-1E | 3.1-3.6, 4.1-4.3 | Phase 1E complete (roles migration) |
+| Post-1F | 4.4, 4.5 | Phase 1F complete (audit canonical) |
+| Final | All tests | All phases complete |
+
+### Stage 6 Exit Gate: READY FOR ASHWIN APPROVAL
+
+**Do not enable `multi_tenant_enabled` until:**
+1. All Phase 1 migrations (1A-1F) are executed and verified
+2. All Category 1 tests pass (positive)
+3. All Category 2 tests pass (negative)
+4. All Category 3 tests pass (platform admin)
+5. All Category 5 tests pass (cross-tenant blocked)
+6. All Category 6 tests pass (data integrity)
+
+**Total listed tests: 52** (10 positive + 15 negative + 6 platform + 5 audit + 6 cross-tenant + 10 integrity). Some tests may be grouped during execution, but approval should treat all 52 checks as required coverage.

@@ -1,0 +1,1508 @@
+{
+  "section": "Tier 2 Path Verification",
+  "date": "2026-07-20",
+  "source": "Cross-referenced section_02_columns.json, section_04_foreign_keys.json",
+  "count": 66,
+  "results": [
+    {
+      "table": "alumni_giving_audit_events",
+      "fks": [
+        {
+          "column": "contribution_id",
+          "parent_table": "alumni_giving_contributions",
+          "parent_column": "id"
+        },
+        {
+          "column": "actor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "giving_item_id",
+          "parent_table": "alumni_giving_items",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "alumni_giving_contributions",
+        "alumni_giving_items",
+        "profiles"
+      ]
+    },
+    {
+      "table": "alumni_giving_contributions",
+      "fks": [
+        {
+          "column": "contributor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "giving_item_id",
+          "parent_table": "alumni_giving_items",
+          "parent_column": "id"
+        },
+        {
+          "column": "verified_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "alumni_giving_items",
+        "profiles"
+      ]
+    },
+    {
+      "table": "alumni_giving_item_links",
+      "fks": [
+        {
+          "column": "giving_item_id",
+          "parent_table": "alumni_giving_items",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "alumni_giving_items"
+      ]
+    },
+    {
+      "table": "alumni_referrals",
+      "fks": [
+        {
+          "column": "shared_by_profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "applicant_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        },
+        {
+          "column": "job_application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs",
+        "job_applications",
+        "profiles"
+      ]
+    },
+    {
+      "table": "application_insights",
+      "fks": [
+        {
+          "column": "application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles",
+        "job_applications"
+      ]
+    },
+    {
+      "table": "campaign_contributions",
+      "fks": [
+        {
+          "column": "verified_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "campaign_id",
+          "parent_table": "group_campaigns",
+          "parent_column": "id"
+        },
+        {
+          "column": "contributor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "group_campaigns",
+        "profiles"
+      ]
+    },
+    {
+      "table": "company_team_members",
+      "fks": [
+        {
+          "column": "invited_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "company_id",
+          "parent_table": "companies",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "companies",
+        "profiles"
+      ]
+    },
+    {
+      "table": "conversation_members",
+      "fks": [
+        {
+          "column": "conversation_id",
+          "parent_table": "conversations",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "conversations",
+        "profiles"
+      ]
+    },
+    {
+      "table": "conversation_participants",
+      "fks": [
+        {
+          "column": "conversation_id",
+          "parent_table": "conversations",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "conversations",
+        "profiles"
+      ]
+    },
+    {
+      "table": "dm_messages",
+      "fks": [
+        {
+          "column": "thread_id",
+          "parent_table": "dm_threads",
+          "parent_column": "id"
+        },
+        {
+          "column": "thread_id",
+          "parent_table": "dm_threads",
+          "parent_column": "id"
+        },
+        {
+          "column": "sender_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "dm_threads",
+        "profiles"
+      ]
+    },
+    {
+      "table": "dm_participants",
+      "fks": [
+        {
+          "column": "thread_id",
+          "parent_table": "dm_threads",
+          "parent_column": "id"
+        },
+        {
+          "column": "thread_id",
+          "parent_table": "dm_threads",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "dm_threads"
+      ]
+    },
+    {
+      "table": "employer_pipeline_stages",
+      "fks": [
+        {
+          "column": "company_id",
+          "parent_table": "companies",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "companies"
+      ]
+    },
+    {
+      "table": "event_attendees",
+      "fks": [
+        {
+          "column": "attendee_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events",
+        "profiles"
+      ]
+    },
+    {
+      "table": "event_feedback",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events",
+        "profiles"
+      ]
+    },
+    {
+      "table": "event_groups",
+      "fks": [
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events"
+      ]
+    },
+    {
+      "table": "event_payment_records",
+      "fks": [
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "verified_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events",
+        "profiles"
+      ]
+    },
+    {
+      "table": "event_payment_settings",
+      "fks": [
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events"
+      ]
+    },
+    {
+      "table": "event_rsvps",
+      "fks": [
+        {
+          "column": "event_id",
+          "parent_table": "events",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "events"
+      ]
+    },
+    {
+      "table": "group_campaigns",
+      "fks": [
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        },
+        {
+          "column": "reviewed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_comments",
+      "fks": [
+        {
+          "column": "post_id",
+          "parent_table": "group_posts",
+          "parent_column": "id"
+        },
+        {
+          "column": "author_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "group_posts",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_document_pins",
+      "fks": [
+        {
+          "column": "pinned_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        },
+        {
+          "column": "document_id",
+          "parent_table": "group_documents",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "group_documents",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_documents",
+      "fks": [
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        },
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_invitations",
+      "fks": [
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups"
+      ]
+    },
+    {
+      "table": "group_members",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_membership_audit",
+      "fks": [],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: No FK found",
+      "parents": []
+    },
+    {
+      "table": "group_memberships",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_poll_options",
+      "fks": [
+        {
+          "column": "poll_id",
+          "parent_table": "group_polls",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "group_polls"
+      ]
+    },
+    {
+      "table": "group_poll_votes",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "option_id",
+          "parent_table": "group_poll_options",
+          "parent_column": "id"
+        },
+        {
+          "column": "voter_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "poll_id",
+          "parent_table": "group_polls",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "group_poll_options",
+        "group_polls",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_polls",
+      "fks": [
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_post_reactions",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "post_id",
+          "parent_table": "group_posts",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "group_posts",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_post_reports_archived",
+      "fks": [
+        {
+          "column": "post_id",
+          "parent_table": "group_posts",
+          "parent_column": "id"
+        },
+        {
+          "column": "reporter_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "group_posts",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_posts",
+      "fks": [
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "parent_post_id",
+          "parent_table": "group_posts",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": true,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "LOW: Has own tenant_id + parent tenant_id",
+      "parents": [
+        "groups",
+        "group_posts",
+        "profiles"
+      ]
+    },
+    {
+      "table": "group_resources",
+      "fks": [
+        {
+          "column": "uploaded_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "group_id",
+          "parent_table": "groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "groups",
+        "profiles"
+      ]
+    },
+    {
+      "table": "import_batch_rows",
+      "fks": [
+        {
+          "column": "batch_id",
+          "parent_table": "import_batches",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": true,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "LOW: Has own tenant_id + parent tenant_id",
+      "parents": [
+        "import_batches"
+      ]
+    },
+    {
+      "table": "job_alert_matches",
+      "fks": [
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        },
+        {
+          "column": "alert_id",
+          "parent_table": "job_alerts",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs",
+        "job_alerts"
+      ]
+    },
+    {
+      "table": "job_application_audit",
+      "fks": [
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        },
+        {
+          "column": "application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs",
+        "job_applications"
+      ]
+    },
+    {
+      "table": "job_applications",
+      "fks": [
+        {
+          "column": "applicant_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "status_changed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        },
+        {
+          "column": "placement_drive_id",
+          "parent_table": "placement_drives",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": true,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "LOW: Has own tenant_id + parent tenant_id",
+      "parents": [
+        "jobs",
+        "placement_drives",
+        "profiles"
+      ]
+    },
+    {
+      "table": "job_bookmarks",
+      "fks": [
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs"
+      ]
+    },
+    {
+      "table": "job_offer_responses",
+      "fks": [
+        {
+          "column": "application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "job_applications"
+      ]
+    },
+    {
+      "table": "mentorship_appointments",
+      "fks": [
+        {
+          "column": "mentee_id",
+          "parent_table": "mentee_profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "availability_id",
+          "parent_table": "mentor_availability",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "mentor_availability",
+        "mentee_profiles"
+      ]
+    },
+    {
+      "table": "mentorship_feedback",
+      "fks": [
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        },
+        {
+          "column": "submitted_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "mentorship_requests",
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_goals",
+      "fks": [
+        {
+          "column": "mentorship_id",
+          "parent_table": "mentorship_relationships",
+          "parent_column": "id"
+        },
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "mentorship_relationships",
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_messages",
+      "fks": [
+        {
+          "column": "sender_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "mentorship_requests",
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_plans",
+      "fks": [
+        {
+          "column": "mentee_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentor_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_progress",
+      "fks": [
+        {
+          "column": "updated_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentorship_id",
+          "parent_table": "mentorship_relationships",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "mentorship_relationships",
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_session_feedback",
+      "fks": [
+        {
+          "column": "submitted_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "session_id",
+          "parent_table": "sessions_history",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "sessions_history",
+        "profiles"
+      ]
+    },
+    {
+      "table": "mentorship_sessions",
+      "fks": [
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        },
+        {
+          "column": "mentorship_request_id",
+          "parent_table": "mentorship_requests",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": true,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "MEDIUM: Has own tenant_id, verify consistency",
+      "parents": [
+        "mentorship_requests"
+      ]
+    },
+    {
+      "table": "messages",
+      "fks": [
+        {
+          "column": "sender_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "recipient_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "conversation_id",
+          "parent_table": "conversations",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": true,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "LOW: Has own tenant_id + parent tenant_id",
+      "parents": [
+        "conversations",
+        "profiles"
+      ]
+    },
+    {
+      "table": "networking_group_members",
+      "fks": [
+        {
+          "column": "group_id",
+          "parent_table": "networking_groups",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "networking_groups"
+      ]
+    },
+    {
+      "table": "news_comments",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "parent_id",
+          "parent_table": "news_comments",
+          "parent_column": "id"
+        },
+        {
+          "column": "news_id",
+          "parent_table": "news",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "news",
+        "news_comments",
+        "profiles"
+      ]
+    },
+    {
+      "table": "news_views",
+      "fks": [
+        {
+          "column": "news_id",
+          "parent_table": "news",
+          "parent_column": "id"
+        },
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "news",
+        "profiles"
+      ]
+    },
+    {
+      "table": "notification_delivery_log",
+      "fks": [],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: No FK found",
+      "parents": []
+    },
+    {
+      "table": "notification_digest_queue",
+      "fks": [
+        {
+          "column": "recipient_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles"
+      ]
+    },
+    {
+      "table": "notification_digests",
+      "fks": [
+        {
+          "column": "recipient_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles"
+      ]
+    },
+    {
+      "table": "notification_events",
+      "fks": [
+        {
+          "column": "actor_profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles"
+      ]
+    },
+    {
+      "table": "offer_letters",
+      "fks": [
+        {
+          "column": "application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        },
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": false,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs",
+        "job_applications"
+      ]
+    },
+    {
+      "table": "placement_eligibility_overrides",
+      "fks": [
+        {
+          "column": "application_id",
+          "parent_table": "job_applications",
+          "parent_column": "id"
+        },
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles",
+        "job_applications"
+      ]
+    },
+    {
+      "table": "placement_eligibility_rules",
+      "fks": [
+        {
+          "column": "placement_drive_id",
+          "parent_table": "placement_drives",
+          "parent_column": "id"
+        },
+        {
+          "column": "created_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "job_id",
+          "parent_table": "jobs",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "jobs",
+        "placement_drives",
+        "profiles"
+      ]
+    },
+    {
+      "table": "profile_approval_audit",
+      "fks": [
+        {
+          "column": "admin_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "admin_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "profile_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles"
+      ]
+    },
+    {
+      "table": "profile_approval_log",
+      "fks": [],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: No FK found",
+      "parents": []
+    },
+    {
+      "table": "support_article_feedback",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "article_id",
+          "parent_table": "support_articles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "support_articles",
+        "profiles"
+      ]
+    },
+    {
+      "table": "support_search_logs",
+      "fks": [
+        {
+          "column": "user_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "clicked_article_id",
+          "parent_table": "support_articles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "support_articles",
+        "profiles"
+      ]
+    },
+    {
+      "table": "support_ticket_messages",
+      "fks": [
+        {
+          "column": "sender_id",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "ticket_id",
+          "parent_table": "support_tickets",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "support_tickets",
+        "profiles"
+      ]
+    },
+    {
+      "table": "support_ticket_status_history",
+      "fks": [
+        {
+          "column": "ticket_id",
+          "parent_table": "support_tickets",
+          "parent_column": "id"
+        },
+        {
+          "column": "changed_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "support_tickets",
+        "profiles"
+      ]
+    },
+    {
+      "table": "template_approvals",
+      "fks": [
+        {
+          "column": "template_id",
+          "parent_table": "email_templates",
+          "parent_column": "id"
+        },
+        {
+          "column": "requested_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        },
+        {
+          "column": "approved_by",
+          "parent_table": "profiles",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": true,
+      "parent_is_profiles": true,
+      "risk": "OK: Parent has tenant_id, use parent join",
+      "parents": [
+        "profiles",
+        "email_templates"
+      ]
+    },
+    {
+      "table": "template_pack_items",
+      "fks": [
+        {
+          "column": "pack_id",
+          "parent_table": "template_packs",
+          "parent_column": "id"
+        }
+      ],
+      "has_own_tenant_id": false,
+      "parent_has_tenant_id": false,
+      "parent_is_profiles": false,
+      "risk": "BLOCKER: Parent has no tenant_id",
+      "parents": [
+        "template_packs"
+      ]
+    }
+  ]
+}

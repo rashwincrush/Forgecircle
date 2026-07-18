@@ -1,0 +1,249 @@
+{
+  "query_section": "Views",
+  "date": "2026-07-20",
+  "project_ref": "sjksibkuxvduuuvakwqx",
+  "source": "ForgeCircle MCP execute_sql (live production)",
+  "count": 60,
+  "results": [
+    {
+      "table_name": "admin_bell_notifications",
+      "view_definition": " SELECT n.id,\n    n.recipient_id,\n    n.type,\n    n.title,\n    n.message,\n    n.link,\n    n.metadata,\n    n.is_read,\n    n.read_at,\n    n.created_at,\n    (n.metadata ->> 'severity'::text) AS severity,\n    (n.metadata ->> 'entity_type'::text) AS entity_type,\n    (n.metadata ->> 'entity_id'::text) AS entity_id,\n    ((n.metadata ->> 'action_required'::text))::boolean AS action_required\n   FROM (notifications n\n     LEFT JOIN notification_preferences p ON (((p.user_id = n.recipient_id) AND (p.notification_type = n.type))))\n  WHERE (((n.metadata ->> 'audience'::text) = 'admin'::text) AND (COALESCE(p.in_app_enabled, true) = true) AND is_bell_worthy(get_user_role(n.recipient_id), n.type, n.metadata) AND (get_user_role(n.recipient_id) = ANY (ARRAY['admin'::text, 'super_admin'::text])))\n  ORDER BY\n        CASE (n.metadata ->> 'severity'::text)\n            WHEN 'critical'::text THEN 1\n            WHEN 'warning'::text THEN 2\n            ELSE 3\n        END, n.created_at DESC;"
+    },
+    {
+      "table_name": "admin_profiles_view",
+      "view_definition": " SELECT id,\n    full_name,\n    email,\n    phone,\n    phone_number,\n    current_job_title,\n    company_name,\n    location\n   FROM profiles;"
+    },
+    {
+      "table_name": "admin_user_logins",
+      "view_definition": " SELECT p.id,\n    p.first_name,\n    p.last_name,\n    u.last_sign_in_at\n   FROM (auth.users u\n     JOIN profiles p ON ((p.id = u.id)));"
+    },
+    {
+      "table_name": "alumni_directory_public",
+      "view_definition": " SELECT id,\n    first_name,\n    last_name,\n    full_name,\n    avatar_url,\n    graduation_year,\n    degree_program,\n    department,\n    current_job_title,\n    company_name,\n    location,\n    location_city,\n    location_country,\n    role,\n    bio,\n    about,\n    headline,\n    linkedin_url,\n    twitter_url,\n    website_url,\n    achievements,\n    interests,\n    skills,\n    social_links,\n    languages,\n    batch_year,\n    batch,\n    is_mentor,\n    is_available_for_mentorship,\n    mentor_topics,\n    mentorship_topics,\n    is_verified,\n    verified,\n    verified_at,\n    created_at,\n    updated_at,\n    last_seen,\n    is_online,\n    privacy_level,\n    plan\n   FROM profiles\n  WHERE ((COALESCE(is_deleted, false) = false) AND (COALESCE(is_active, true) = true) AND (COALESCE(is_hidden, false) = false) AND (COALESCE(show_in_directory, true) = true) AND (COALESCE((approval_status)::text, 'pending'::text) = 'approved'::text));"
+    },
+    {
+      "table_name": "basic_event_metrics",
+      "view_definition": " SELECT e.id,\n    e.title,\n    e.start_date,\n    e.end_date,\n    c.total_attendees\n   FROM (events e\n     LEFT JOIN event_attendance_counts c ON ((c.event_id = e.id)))\n  ORDER BY e.start_date DESC;"
+    },
+    {
+      "table_name": "bell_notifications",
+      "view_definition": " SELECT n.id,\n    n.recipient_id,\n    n.type,\n    n.title,\n    n.message,\n    COALESCE(n.link, derive_notification_link(n.type, n.metadata, n.link)) AS link,\n    n.metadata,\n    n.is_read,\n    n.read_at,\n    n.created_at\n   FROM (notifications n\n     LEFT JOIN notification_preferences p ON (((p.user_id = n.recipient_id) AND (p.notification_type = n.type))))\n  WHERE ((COALESCE(p.in_app_enabled, true) = true) AND (NOT (lower(COALESCE(n.title, ''::text)) ~~ 'rsvp confirmed%'::text)) AND is_bell_worthy(get_user_role(n.recipient_id), n.type, n.metadata))\n  ORDER BY n.created_at DESC;"
+    },
+    {
+      "table_name": "detailed_event_feedback",
+      "view_definition": " SELECT ef.id AS feedback_id,\n    ef.rating,\n    ef.comments,\n    ef.submitted_at AS feedback_submitted_at,\n    ef.event_id,\n    e.title AS event_title,\n    ef.user_id,\n    p.full_name,\n    p.avatar_url\n   FROM ((event_feedback ef\n     JOIN events e ON ((ef.event_id = e.id)))\n     JOIN profiles p ON ((ef.user_id = p.id)));"
+    },
+    {
+      "table_name": "directory_profiles_base",
+      "view_definition": " SELECT id,\n    first_name,\n    last_name,\n    full_name,\n    graduation_year,\n    degree_program,\n    department,\n    current_job_title,\n    company_name,\n    location,\n    location_city,\n    location_country,\n    avatar_url,\n    role,\n    approval_status,\n    is_active,\n    is_deleted,\n    show_in_directory,\n    is_hidden,\n    bio,\n    about,\n    headline,\n    linkedin_url,\n    twitter_url,\n    website_url,\n    achievements,\n    interests,\n    skills,\n    social_links,\n    languages,\n    batch_year,\n    batch,\n    degree,\n    major,\n    major_specialization,\n    specialization,\n    profession,\n    experience,\n    work_experience,\n    education,\n    positions,\n    is_mentor,\n    is_available_for_mentorship,\n    mentor_topics,\n    mentorship_topics,\n    mentor_status,\n    mentee_status,\n    is_verified,\n    verified,\n    verified_at,\n    created_at,\n    updated_at,\n    last_seen,\n    is_online,\n    privacy_level,\n    privacy_settings,\n    expected_graduation_year,\n    plan,\n    onboarding_completed_at,\n    onboarding_skipped\n   FROM profiles\n  WHERE ((COALESCE(is_deleted, false) = false) AND (COALESCE(is_active, true) = true) AND (COALESCE(is_hidden, false) = false) AND (COALESCE(show_in_directory, true) = true) AND (COALESCE((approval_status)::text, 'pending'::text) = 'approved'::text));"
+    },
+    {
+      "table_name": "directory_profiles_public",
+      "view_definition": " SELECT dp.id,\n    dp.first_name,\n    dp.last_name,\n    dp.full_name,\n    dp.graduation_year,\n    dp.degree_program,\n    dp.department,\n    dp.current_job_title,\n    dp.company_name,\n    dp.location,\n    dp.location_city,\n    dp.location_country,\n    dp.avatar_url,\n    dp.role,\n    NULL::profile_approval_status AS approval_status,\n    NULL::boolean AS is_active,\n    NULL::boolean AS is_deleted,\n    NULL::boolean AS show_in_directory,\n    COALESCE(p.graduation_year, p.expected_graduation_year, p.batch_year) AS batch_year,\n    p.about,\n    p.education,\n    p.work_experience,\n    p.skills,\n    p.achievements,\n    p.interests,\n    p.languages,\n    p.degree_code,\n    p.department_id,\n    p.cover_image,\n    p.is_verified,\n    p.created_at,\n    p.updated_at\n   FROM (directory_profiles_base dp\n     JOIN profiles p ON ((p.id = dp.id)))\n  WHERE ((COALESCE(dp.is_deleted, false) = false) AND (COALESCE(dp.is_active, true) = true) AND (COALESCE(dp.show_in_directory, true) = true) AND (dp.approval_status = 'approved'::profile_approval_status) AND (dp.role <> 'employer'::app_role_enum));"
+    },
+    {
+      "table_name": "event_attendance_counts",
+      "view_definition": " SELECT e.id AS event_id,\n    count(*) FILTER (WHERE (ea.attendance_status = ANY (ARRAY['registered'::text, 'going'::text, 'checked_in'::text]))) AS total_attendees\n   FROM (events e\n     LEFT JOIN event_attendees ea ON ((ea.event_id = e.id)))\n  WHERE (e.approval_status = 'approved'::approval_status)\n  GROUP BY e.id;"
+    },
+    {
+      "table_name": "event_attendees_with_profiles",
+      "view_definition": " SELECT ea.id,\n    ea.created_at,\n    ea.event_id,\n    ea.user_id,\n    ea.attendance_status AS status,\n    ea.check_in_time,\n    p.id AS profile_id,\n    p.full_name,\n    p.avatar_url,\n    e.title AS event_title,\n    e.start_date AS event_start_date\n   FROM ((event_attendees ea\n     JOIN profiles p ON ((ea.user_id = p.id)))\n     JOIN events e ON ((ea.event_id = e.id)));"
+    },
+    {
+      "table_name": "event_stats",
+      "view_definition": " SELECT e.id AS event_id,\n    e.title,\n    e.start_date,\n    e.end_date,\n    e.location,\n    e.is_virtual,\n    e.category,\n    e.is_featured,\n    e.is_published,\n    e.max_attendees,\n    e.organizer_id,\n    e.organizer_name,\n    count(ea.*) FILTER (WHERE (ea.attendance_status = ANY (ARRAY['registered'::text, 'confirmed'::text]))) AS attendee_count,\n    GREATEST((0)::bigint, (COALESCE(e.max_attendees, 0) - count(ea.*) FILTER (WHERE (ea.attendance_status = ANY (ARRAY['registered'::text, 'confirmed'::text]))))) AS spots_remaining\n   FROM (events e\n     LEFT JOIN event_attendees ea ON ((ea.event_id = e.id)))\n  GROUP BY e.id;"
+    },
+    {
+      "table_name": "events_count_by_status",
+      "view_definition": " SELECT approval_status,\n    count(*) AS total\n   FROM events\n  GROUP BY approval_status;"
+    },
+    {
+      "table_name": "events_moderation_queue",
+      "view_definition": " SELECT id,\n    created_at,\n    updated_at,\n    title,\n    description,\n    start_date,\n    end_date,\n    venue,\n    is_virtual,\n    virtual_link,\n    organizer_id,\n    featured_image_url,\n    is_featured,\n    category,\n    max_attendees,\n    is_published,\n    tags,\n    slug,\n    agenda,\n    event_type,\n    cost,\n    sponsors,\n    registration_url,\n    registration_deadline,\n    created_by,\n    creator_id,\n    virtual_meeting_link,\n    user_id,\n    is_approved,\n    reminder_sent,\n    address,\n    organizer_email,\n    organizer_name,\n    organizer_phone,\n    price,\n    price_type,\n    long_description,\n    requirements,\n    amenities,\n    gallery,\n    status,\n    additional_info,\n    requires_approval,\n    is_public,\n    registration_required,\n    updated_by,\n    location,\n    rejection_reason,\n    approval_status,\n    reviewed_by,\n    reviewed_at,\n    group_id,\n    short_description,\n    is_rejected,\n    start_at,\n    end_at\n   FROM events e\n  WHERE ((requires_approval IS DISTINCT FROM false) AND (COALESCE(approval_status, 'pending'::approval_status) = 'pending'::approval_status));"
+    },
+    {
+      "table_name": "group_moderation_state",
+      "view_definition": " SELECT id,\n    is_approved,\n    is_rejected,\n    approval_status,\n        CASE\n            WHEN is_rejected THEN 'rejected'::text\n            WHEN is_approved THEN 'approved'::text\n            ELSE 'pending'::text\n        END AS state\n   FROM groups;"
+    },
+    {
+      "table_name": "job_postings",
+      "view_definition": " SELECT id,\n    title,\n    company_name,\n    location,\n    job_type,\n    description,\n    requirements,\n    salary_range,\n    application_url,\n    contact_email,\n    expires_at,\n    posted_by,\n    is_active,\n    created_at,\n    updated_at,\n    education_required,\n    required_skills,\n    deadline,\n    experience_required,\n    education_level,\n    external_url,\n    industry,\n    application_instructions,\n    user_id,\n    is_approved,\n    company_id,\n    apply_url,\n    is_verified,\n    created_by\n   FROM jobs;"
+    },
+    {
+      "table_name": "mentors_directory",
+      "view_definition": " SELECT p.id,\n    p.full_name,\n    COALESCE(p.avatar_url, '/default-avatar.svg'::text) AS avatar_url,\n    COALESCE(NULLIF(p.location, ''::text), NULLIF(TRIM(BOTH FROM ((COALESCE(p.location_city, ''::text) ||\n        CASE\n            WHEN ((p.location_city <> ''::text) AND (p.location_country <> ''::text)) THEN ', '::text\n            ELSE ''::text\n        END) || COALESCE(p.location_country, ''::text))), ''::text)) AS location,\n    p.is_available_for_mentorship,\n    m.status AS mentor_status,\n    m.expertise,\n    m.mentoring_preferences\n   FROM (mentors m\n     JOIN profiles p ON ((p.id = m.user_id)))\n  WHERE ((p.approval_status = 'approved'::profile_approval_status) AND (m.status = 'approved'::text) AND (COALESCE(p.is_deleted, false) = false) AND (COALESCE(p.is_active, true) = true) AND (COALESCE(p.show_in_directory, true) = true) AND (p.role <> 'employer'::app_role_enum));"
+    },
+    {
+      "table_name": "mentorship_stats",
+      "view_definition": " SELECT count(*) FILTER (WHERE (status = 'accepted'::mentorship_request_status)) AS total_approved,\n    count(*) FILTER (WHERE (status = 'pending'::mentorship_request_status)) AS pending_requests,\n    count(*) FILTER (WHERE (status = 'rejected'::mentorship_request_status)) AS rejected_requests\n   FROM mentorship_requests;"
+    },
+    {
+      "table_name": "notification_stats",
+      "view_definition": " SELECT type,\n    count(*) AS total_sent,\n    count(*) FILTER (WHERE (is_read = true)) AS read_count,\n    count(*) FILTER (WHERE (is_read = false)) AS unread_count,\n    round(avg(EXTRACT(epoch FROM (read_at - created_at)))) AS avg_read_time_seconds,\n    max(created_at) AS last_sent_at\n   FROM notifications\n  GROUP BY type;"
+    },
+    {
+      "table_name": "profile_about_view",
+      "view_definition": " SELECT id,\n    COALESCE(bio, ''::text) AS about_display\n   FROM profiles p;"
+    },
+    {
+      "table_name": "profile_achievements_view",
+      "view_definition": " SELECT id,\n    COALESCE(achievements, '[]'::jsonb) AS achievements,\n        CASE\n            WHEN (skills IS NULL) THEN '[]'::jsonb\n            WHEN (jsonb_typeof(skills) = 'array'::text) THEN skills\n            ELSE to_jsonb(skills)\n        END AS skills\n   FROM profiles p;"
+    },
+    {
+      "table_name": "profile_education_view",
+      "view_definition": " SELECT id,\n    COALESCE(\n        CASE\n            WHEN (education IS NULL) THEN '[]'::jsonb\n            WHEN (jsonb_typeof(education) = 'array'::text) THEN education\n            ELSE to_jsonb(education)\n        END, '[]'::jsonb) AS education_display\n   FROM profiles p;"
+    },
+    {
+      "table_name": "profile_experience_view",
+      "view_definition": " SELECT id AS profile_id,\n    years_experience\n   FROM profiles;"
+    },
+    {
+      "table_name": "profile_social_links",
+      "view_definition": " SELECT p.id,\n    jsonb_build_object('linkedin', COALESCE(max(s.url) FILTER (WHERE (s.type = 'linkedin'::social_type)), NULLIF(p.linkedin_url, ''::text)), 'github', COALESCE(max(s.url) FILTER (WHERE (s.type = 'github'::social_type)), NULLIF(p.facebook_id, ''::text)), 'x', COALESCE(max(s.url) FILTER (WHERE (s.type = 'x'::social_type)), NULLIF(p.twitter_url, ''::text)), 'website', COALESCE(max(s.url) FILTER (WHERE (s.type = 'website'::social_type)), NULLIF(p.website_url, ''::text)), 'instagram', max(s.url) FILTER (WHERE (s.type = 'instagram'::social_type)), 'facebook', max(s.url) FILTER (WHERE (s.type = 'facebook'::social_type))) AS social_links\n   FROM (profiles p\n     LEFT JOIN social_links s ON ((s.profile_id = p.id)))\n  GROUP BY p.id;"
+    },
+    {
+      "table_name": "public_profiles_view",
+      "view_definition": " SELECT id,\n    full_name,\n    avatar_url,\n    current_location,\n    company_name,\n    graduation_year\n   FROM profiles\n  WHERE ((COALESCE(is_deleted, false) = false) AND (COALESCE(show_in_directory, true) = true) AND (COALESCE((approval_status)::text, 'pending'::text) = 'approved'::text));"
+    },
+    {
+      "table_name": "public_profiles_view_old",
+      "view_definition": " SELECT id,\n    first_name,\n    last_name,\n    full_name,\n    avatar_url,\n    graduation_year,\n    degree_program,\n    COALESCE(current_job_title, current_position, job_title) AS current_job_title,\n    COALESCE(company_name, current_company, company) AS company_name,\n    COALESCE(current_location, location) AS location,\n    social_links,\n    headline,\n    is_mentor,\n    is_employer\n   FROM profiles p;"
+    },
+    {
+      "table_name": "public_profiles_view_v2",
+      "view_definition": " SELECT id,\n    full_name,\n    avatar_url,\n    current_location,\n    company_name,\n    COALESCE(graduation_year, expected_graduation_year, batch_year) AS graduation_year\n   FROM profiles p\n  WHERE ((COALESCE(is_deleted, false) = false) AND (COALESCE(show_in_directory, true) = true) AND (COALESCE((approval_status)::text, 'pending'::text) = 'approved'::text));"
+    },
+    {
+      "table_name": "user_jobs_with_bookmark",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.company_name,\n    j.location,\n    j.job_type,\n    j.description,\n    j.requirements,\n    j.salary_range,\n    j.application_url,\n    j.contact_email,\n    j.expires_at,\n    j.posted_by,\n    j.is_active,\n    j.created_at,\n    j.updated_at,\n    j.education_required,\n    j.required_skills,\n    j.deadline,\n    j.experience_required,\n    j.education_level,\n    j.external_url,\n    j.industry,\n    j.application_instructions,\n    j.user_id,\n    j.is_approved,\n    j.company_id,\n    j.apply_url,\n    j.is_verified,\n    j.created_by,\n        CASE\n            WHEN (jb.job_id IS NOT NULL) THEN true\n            ELSE false\n        END AS is_bookmarked,\n    jb.created_at AS bookmarked_at,\n    jb.user_id AS bookmarked_by\n   FROM (jobs j\n     LEFT JOIN job_bookmarks jb ON ((j.id = jb.job_id)));"
+    },
+    {
+      "table_name": "v_activity_log_admin",
+      "view_definition": " WITH combined AS (\n         SELECT ae.id,\n            ae.actor_id AS user_id,\n            (ae.category)::text AS category,\n            ae.action_code AS action,\n            ae.action_label,\n            (ae.entity_type)::text AS resource_type,\n            ae.entity_id AS resource_id,\n            ae.entity_name,\n            ae.metadata,\n            ae.old_values,\n            ae.new_values,\n            ae.route,\n            ae.source,\n            ae.impact,\n            ae.ip_address,\n            ae.user_agent,\n            ae.created_at,\n            'activity_events'::text AS log_source\n           FROM activity_events ae\n        UNION ALL\n         SELECT ual.id,\n            ual.user_id,\n            'browse'::text AS category,\n            ual.action,\n            NULL::text AS action_label,\n            ual.resource_type,\n            ual.resource_id,\n            NULL::text AS entity_name,\n            COALESCE(ual.meta, ual.metadata) AS metadata,\n            NULL::jsonb AS old_values,\n            NULL::jsonb AS new_values,\n            ual.route,\n            'frontend'::text AS source,\n            NULL::jsonb AS impact,\n            ual.ip_address,\n            COALESCE(ual.ua, ual.user_agent) AS user_agent,\n            ual.created_at,\n            'user_activity_logs'::text AS log_source\n           FROM user_activity_logs ual\n        )\n SELECT c.id,\n    c.user_id,\n    c.category,\n    c.action,\n    c.action_label,\n    c.resource_type,\n    c.resource_id,\n    c.entity_name,\n    c.metadata,\n    c.old_values,\n    c.new_values,\n    c.route,\n    c.source,\n    c.impact,\n    c.ip_address,\n    c.user_agent,\n    c.created_at,\n    c.log_source,\n    p.first_name,\n    p.last_name,\n    p.full_name,\n    p.email,\n    p.avatar_url,\n    COALESCE(p.full_name, TRIM(BOTH FROM concat(p.first_name, ' ', p.last_name)), p.email, (c.user_id)::text) AS actor_display_name\n   FROM (combined c\n     LEFT JOIN profiles p ON ((c.user_id = p.id)))\n  ORDER BY c.created_at DESC;"
+    },
+    {
+      "table_name": "v_audit_export",
+      "view_definition": " SELECT 'activity_logs'::text AS source_table,\n    (id)::text AS event_id,\n    created_at AS event_time,\n    (profile_id)::text AS user_id,\n    action AS event_type,\n    entity_type AS resource_type,\n    entity_id AS resource_id,\n    details AS metadata\n   FROM activity_logs;"
+    },
+    {
+      "table_name": "v_degree_department_groups",
+      "view_definition": " SELECT g.code AS degree_code,\n    COALESCE(g.label, g.code) AS degree_label,\n    jsonb_agg(jsonb_build_object('id', d.id, 'name', d.name, 'slug', d.slug) ORDER BY d.name) AS departments\n   FROM (degrees g\n     LEFT JOIN departments d ON ((d.degree_code = g.code)))\n  GROUP BY g.code, g.label\n  ORDER BY COALESCE(g.label, g.code);"
+    },
+    {
+      "table_name": "v_degrees",
+      "view_definition": " SELECT code AS degree_code,\n    COALESCE(label, code) AS degree_label\n   FROM degrees\n  ORDER BY COALESCE(label, code);"
+    },
+    {
+      "table_name": "v_departments",
+      "view_definition": " SELECT d.id,\n    d.degree_code,\n    COALESCE(g.label, g.code) AS degree_label,\n    d.name AS department_name,\n    d.slug\n   FROM (departments d\n     JOIN degrees g ON ((g.code = d.degree_code)))\n  ORDER BY COALESCE(g.label, g.code), d.name;"
+    },
+    {
+      "table_name": "v_directory_connection_states",
+      "view_definition": " SELECT id AS other_user_id,\n    ( SELECT c.status\n           FROM connections c\n          WHERE ((LEAST(c.requester_id, c.recipient_id) = LEAST(p.id, auth.uid())) AND (GREATEST(c.requester_id, c.recipient_id) = GREATEST(p.id, auth.uid())))\n          ORDER BY c.updated_at DESC NULLS LAST, c.created_at DESC\n         LIMIT 1) AS status,\n    ( SELECT\n                CASE\n                    WHEN ((c.status = 'pending'::text) AND (c.requester_id = auth.uid())) THEN 'sent'::text\n                    WHEN ((c.status = 'pending'::text) AND (c.recipient_id = auth.uid())) THEN 'received'::text\n                    ELSE NULL::text\n                END AS \"case\"\n           FROM connections c\n          WHERE ((LEAST(c.requester_id, c.recipient_id) = LEAST(p.id, auth.uid())) AND (GREATEST(c.requester_id, c.recipient_id) = GREATEST(p.id, auth.uid())))\n          ORDER BY c.updated_at DESC NULLS LAST, c.created_at DESC\n         LIMIT 1) AS pending_side,\n    ( SELECT COALESCE(c.updated_at, c.created_at) AS \"coalesce\"\n           FROM connections c\n          WHERE ((LEAST(c.requester_id, c.recipient_id) = LEAST(p.id, auth.uid())) AND (GREATEST(c.requester_id, c.recipient_id) = GREATEST(p.id, auth.uid())))\n          ORDER BY COALESCE(c.updated_at, c.created_at) DESC\n         LIMIT 1) AS edge_ts\n   FROM profiles p\n  WHERE (id <> auth.uid());"
+    },
+    {
+      "table_name": "v_event_feedback_detailed",
+      "view_definition": " SELECT ef.event_id,\n    ef.user_id,\n    p.full_name AS attendee_name,\n    p.email AS attendee_email,\n    ef.rating,\n    COALESCE(NULLIF(ef.comment, ''::text), ef.comments) AS comment,\n    ef.created_at\n   FROM (event_feedback ef\n     JOIN profiles p ON ((p.id = ef.user_id)));"
+    },
+    {
+      "table_name": "v_event_organizer",
+      "view_definition": " SELECT e.id AS event_id,\n    COALESCE(e.organizer_id, e.created_by) AS organizer_id,\n    COALESCE(e.organizer_name, pp.full_name) AS name,\n    e.organizer_email AS email,\n    e.organizer_phone AS phone,\n    pp.avatar_url,\n    pp.current_location,\n    pp.company_name,\n    pp.graduation_year\n   FROM (events e\n     LEFT JOIN public_profiles_view pp ON ((pp.id = COALESCE(e.organizer_id, e.created_by))));"
+    },
+    {
+      "table_name": "v_events_with_end_at",
+      "view_definition": " SELECT id,\n    created_at,\n    updated_at,\n    title,\n    description,\n    start_date,\n    end_date,\n    venue,\n    is_virtual,\n    virtual_link,\n    organizer_id,\n    featured_image_url,\n    is_featured,\n    category,\n    max_attendees,\n    is_published,\n    tags,\n    slug,\n    agenda,\n    event_type,\n    cost,\n    sponsors,\n    registration_url,\n    registration_deadline,\n    created_by,\n    creator_id,\n    virtual_meeting_link,\n    user_id,\n    is_approved,\n    reminder_sent,\n    address,\n    organizer_email,\n    organizer_name,\n    organizer_phone,\n    price,\n    price_type,\n    long_description,\n    requirements,\n    amenities,\n    gallery,\n    status,\n    additional_info,\n    requires_approval,\n    is_public,\n    registration_required,\n    updated_by,\n    location,\n    rejection_reason,\n    approval_status,\n    reviewed_by,\n    reviewed_at,\n    group_id,\n    short_description,\n    is_rejected,\n    start_at,\n    end_at,\n    featured_image_path,\n    COALESCE(end_at, start_at) AS computed_end_at\n   FROM events e;"
+    },
+    {
+      "table_name": "v_groups_for_list",
+      "view_definition": " SELECT id,\n    name,\n    description,\n    name_norm,\n    group_avatar_url,\n    tags,\n    is_private,\n    visibility,\n    is_admin_only_posts,\n    is_archived,\n    is_approved,\n    approval_status,\n    created_at,\n    created_by\n   FROM groups g\n  WHERE ((is_archived = false) AND (((is_approved = true) AND (visibility = 'public'::group_visibility_enum)) OR is_member_of_group(id, auth.uid()) OR is_platform_admin(auth.uid())));"
+    },
+    {
+      "table_name": "v_job_error_codes",
+      "view_definition": " SELECT error_code,\n    user_message\n   FROM ( VALUES ('JOB_NOT_FOUND'::text,'The job you are looking for does not exist or has been removed.'::text), ('JOB_EXPIRED'::text,'This job listing has expired and is no longer accepting applications.'::text), ('JOB_PAUSED'::text,'This job listing is currently paused by the employer.'::text), ('JOB_REJECTED'::text,'This job listing has been rejected by administrators.'::text), ('NOT_AUTHORIZED'::text,'You do not have permission to perform this action.'::text), ('RATE_LIMIT_EXCEEDED'::text,'You have exceeded the rate limit. Please try again later.'::text), ('INVALID_URL'::text,'The provided URL is invalid. Please use http://, https://, or mailto: links.'::text), ('INVALID_SALARY'::text,'Invalid salary range. Minimum salary cannot exceed maximum salary.'::text), ('ALREADY_APPLIED'::text,'You have already applied to this job.'::text), ('BLOCKED_USER'::text,'Your account is blocked. Please contact support.'::text)) t(error_code, user_message);"
+    },
+    {
+      "table_name": "v_jobs_feed",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.created_at,\n    j.updated_at,\n    j.location,\n    j.job_type,\n    j.experience_level,\n    j.salary_min,\n    j.salary_max,\n    j.application_deadline,\n    j.is_active,\n    j.is_approved,\n    coalesce_application_url(j.apply_url, j.application_url, j.external_url) AS application_url,\n        CASE\n            WHEN (coalesce_application_url(j.apply_url, j.application_url, j.external_url) IS NOT NULL) THEN 'quick_link'::text\n            ELSE 'in_app'::text\n        END AS source_type,\n    c.id AS company_id,\n    c.name AS company_name,\n    COALESCE(j.logo_url, c.logo_url) AS company_logo_url,\n    ( SELECT count(*) AS count\n           FROM job_applications a\n          WHERE (a.job_id = j.id)) AS applicant_count,\n    j.salary_range,\n    COALESCE(j.salary_range,\n        CASE\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN (((j.salary_min)::text || ' - '::text) || (j.salary_max)::text)\n            WHEN (j.salary_min IS NOT NULL) THEN ((j.salary_min)::text || '+'::text)\n            WHEN (j.salary_max IS NOT NULL) THEN ('Up to '::text || (j.salary_max)::text)\n            ELSE NULL::text\n        END) AS salary_display\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)));"
+    },
+    {
+      "table_name": "v_jobs_feed_all",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.created_at,\n    j.updated_at,\n    j.posted_by,\n    j.location,\n    j.job_type,\n    j.experience_level,\n    j.salary_min,\n    j.salary_max,\n    j.application_deadline,\n    j.is_active,\n    j.is_approved,\n    coalesce_application_url(j.apply_url, j.application_url, j.external_url) AS application_url,\n        CASE\n            WHEN (coalesce_application_url(j.apply_url, j.application_url, j.external_url) IS NOT NULL) THEN 'quick_link'::text\n            ELSE 'in_app'::text\n        END AS source_type,\n    c.id AS company_id,\n    COALESCE(c.name, j.company_name) AS company_name,\n    COALESCE(j.logo_url, c.logo_url) AS company_logo_url,\n    ( SELECT count(*) AS count\n           FROM job_applications a\n          WHERE (a.job_id = j.id)) AS applicant_count\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)));"
+    },
+    {
+      "table_name": "v_jobs_feed_inr",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.created_at,\n    j.updated_at,\n    j.location,\n    j.job_type,\n    j.experience_level,\n    j.salary_min,\n    j.salary_max,\n    COALESCE(j.application_deadline, j.deadline) AS application_deadline,\n    COALESCE(j.is_active, true) AS is_active,\n    j.is_approved,\n    j.application_url,\n    NULL::text AS source_type,\n    j.company_id,\n    COALESCE(c.name, j.company_name) AS company_name,\n    COALESCE(j.logo_url, c.logo_url) AS company_logo_url,\n    COALESCE(a.applicant_count, (0)::bigint) AS applicant_count,\n        CASE\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN ((to_char(j.salary_min, 'FM999,999,999'::text) || ' - '::text) || to_char(j.salary_max, 'FM999,999,999'::text))\n            WHEN (j.salary_min IS NOT NULL) THEN ('From '::text || to_char(j.salary_min, 'FM999,999,999'::text))\n            WHEN (j.salary_max IS NOT NULL) THEN ('Up to '::text || to_char(j.salary_max, 'FM999,999,999'::text))\n            ELSE NULL::text\n        END AS salary_range,\n        CASE\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN ((('\u20b9'::text || to_char(j.salary_min, 'FM999,999,999'::text)) || ' \u2013 \u20b9'::text) || to_char(j.salary_max, 'FM999,999,999'::text))\n            WHEN (j.salary_min IS NOT NULL) THEN ('From \u20b9'::text || to_char(j.salary_min, 'FM999,999,999'::text))\n            WHEN (j.salary_max IS NOT NULL) THEN ('Up to \u20b9'::text || to_char(j.salary_max, 'FM999,999,999'::text))\n            ELSE NULL::text\n        END AS salary_display,\n        CASE\n            WHEN ((j.salary_min IS NOT NULL) AND (j.salary_max IS NOT NULL)) THEN ((('\u20b9'::text || to_char(j.salary_min, 'FM999,999,999'::text)) || ' \u2013 \u20b9'::text) || to_char(j.salary_max, 'FM999,999,999'::text))\n            WHEN (j.salary_min IS NOT NULL) THEN ('From \u20b9'::text || to_char(j.salary_min, 'FM999,999,999'::text))\n            WHEN (j.salary_max IS NOT NULL) THEN ('Up to \u20b9'::text || to_char(j.salary_max, 'FM999,999,999'::text))\n            ELSE NULL::text\n        END AS salary_display_inr,\n    j.description,\n    j.placement_drive_id,\n    pd.title AS placement_drive_title\n   FROM (((jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)))\n     LEFT JOIN placement_drives pd ON ((pd.id = j.placement_drive_id)))\n     LEFT JOIN ( SELECT job_applications.job_id,\n            count(*) AS applicant_count\n           FROM job_applications\n          GROUP BY job_applications.job_id) a ON ((a.job_id = j.id)))\n  WHERE (COALESCE(j.is_active, true) AND ((j.status IS NULL) OR (j.status = 'active'::text)) AND ((j.open_at IS NULL) OR (j.open_at <= now())) AND ((j.close_at IS NULL) OR (j.close_at >= now())) AND ((j.placement_drive_id IS NULL) OR (j.placement_visibility = 'all'::text)));"
+    },
+    {
+      "table_name": "v_jobs_public",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.company_name,\n    j.location,\n    j.job_type,\n    j.description,\n    j.requirements,\n    j.salary_range,\n    j.application_url,\n    j.contact_email,\n    j.expires_at,\n    j.posted_by,\n    j.is_active,\n    j.created_at,\n    j.updated_at,\n    j.education_required,\n    j.required_skills,\n    j.deadline,\n    j.experience_required,\n    j.education_level,\n    j.external_url,\n    j.industry,\n    j.application_instructions,\n    j.user_id,\n    j.is_approved,\n    j.company_id,\n    j.apply_url,\n    j.is_verified,\n    j.created_by,\n    j.primary_role,\n    j.approval_status,\n    j.reviewed_by,\n    j.reviewed_at,\n    j.is_rejected,\n    j.rejection_reason,\n    j.application_deadline,\n    j.department,\n    j.experience_level,\n    j.salary_min,\n    j.salary_max,\n    j.skills,\n    j.status,\n    j.open_at,\n    j.close_at,\n    COALESCE(j.logo_url, c.logo_url) AS company_logo_url\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)))\n  WHERE ((COALESCE(j.is_approved, false) = true) AND (COALESCE(j.is_active, true) = true))\n  ORDER BY j.created_at DESC;"
+    },
+    {
+      "table_name": "v_jobs_public_left",
+      "view_definition": " SELECT j.id,\n    j.title,\n    j.location,\n    j.job_type,\n    j.description,\n    j.requirements,\n    j.salary_range,\n    j.application_url,\n    j.apply_url,\n    j.external_url,\n    j.contact_email,\n    j.expires_at,\n    j.posted_by,\n    j.is_active,\n    j.created_at,\n    j.updated_at,\n    j.education_required,\n    j.required_skills,\n    j.deadline,\n    j.experience_required,\n    j.education_level,\n    j.industry,\n    j.application_instructions,\n    j.user_id,\n    j.is_approved,\n    j.company_id,\n    j.is_verified,\n    j.created_by,\n    j.primary_role,\n    j.approval_status,\n    j.reviewed_by,\n    j.reviewed_at,\n    j.is_rejected,\n    j.rejection_reason,\n    j.application_deadline,\n    j.department,\n    j.experience_level,\n    j.salary_min,\n    j.salary_max,\n    j.skills,\n    j.status,\n    j.open_at,\n    j.close_at,\n    COALESCE(c.name, j.company_name) AS company_name,\n    COALESCE(j.logo_url, c.logo_url) AS company_logo_url\n   FROM (jobs j\n     LEFT JOIN companies c ON ((c.id = j.company_id)))\n  WHERE ((COALESCE(j.is_approved, false) = true) AND (COALESCE(j.is_active, true) = true));"
+    },
+    {
+      "table_name": "v_jobs_public_with_qualification",
+      "view_definition": " SELECT v.id,\n    v.title,\n    v.created_at,\n    v.updated_at,\n    v.location,\n    v.job_type,\n    v.experience_level,\n    v.salary_min,\n    v.salary_max,\n    v.application_deadline,\n    v.is_active,\n    v.is_approved,\n    v.application_url,\n    v.source_type,\n    v.company_id,\n    v.company_name,\n    v.company_logo_url,\n    v.applicant_count,\n    v.salary_range,\n    v.salary_display,\n    j.requirements AS qualification\n   FROM (v_jobs_feed v\n     JOIN jobs j ON ((j.id = v.id)));"
+    },
+    {
+      "table_name": "v_mentors_public",
+      "view_definition": " SELECT m.id,\n    m.user_id,\n    m.status,\n    m.expertise,\n    m.created_at,\n    p.full_name,\n    p.avatar_url,\n    p.location,\n    p.is_available_for_mentorship,\n    p.approval_status,\n    m.mentoring_experience_years,\n    m.max_mentees,\n    m.updated_at,\n    m.mentoring_capacity_hours_per_month,\n    m.mentoring_preferences,\n    m.mentoring_statement,\n    m.mentoring_experience_description,\n    COALESCE(rel.active_mentees_count, (0)::bigint) AS current_mentees_count,\n    p.current_job_title AS title,\n    p.company_name AS organization\n   FROM ((mentors m\n     JOIN profiles p ON ((p.id = m.user_id)))\n     LEFT JOIN ( SELECT mentorship_relationships.mentor_id,\n            count(DISTINCT mentorship_relationships.mentee_id) AS active_mentees_count\n           FROM mentorship_relationships\n          WHERE ((mentorship_relationships.status = 'active'::text) AND (mentorship_relationships.end_date IS NULL))\n          GROUP BY mentorship_relationships.mentor_id) rel ON ((rel.mentor_id = m.user_id)))\n  WHERE ((m.status = 'approved'::text) AND (p.approval_status = 'approved'::profile_approval_status));"
+    },
+    {
+      "table_name": "v_my_applications",
+      "view_definition": " SELECT a.id,\n    a.applicant_id,\n    a.job_id,\n    a.status,\n    a.created_at,\n    a.resume_url,\n    j.title,\n    COALESCE(c.name, j.company_name) AS company_name,\n        CASE\n            WHEN (COALESCE(j.apply_url, j.application_url, j.external_url) IS NOT NULL) THEN 'quick_link'::text\n            ELSE 'in_app'::text\n        END AS source_type\n   FROM ((job_applications a\n     JOIN jobs j ON ((j.id = a.job_id)))\n     LEFT JOIN companies c ON ((c.id = j.company_id)));"
+    },
+    {
+      "table_name": "v_my_dm_threads",
+      "view_definition": " SELECT t.id AS thread_id,\n    t.user_a,\n    t.user_b,\n        CASE\n            WHEN (t.user_a = auth.uid()) THEN t.user_b\n            ELSE t.user_a\n        END AS other_user_id,\n    COALESCE(p.full_name, NULLIF(TRIM(BOTH FROM ((COALESCE(p.first_name, ''::text) || ' '::text) || COALESCE(p.last_name, ''::text))), ''::text), 'User'::text) AS other_user_name,\n    p.avatar_url AS other_user_avatar_url,\n        CASE\n            WHEN (p.role = 'employer'::app_role_enum) THEN p.company_name\n            ELSE p.current_job_title\n        END AS other_user_title,\n        CASE\n            WHEN (p.role = 'employer'::app_role_enum) THEN NULL::text\n            ELSE p.company\n        END AS other_user_company,\n    p.role AS other_user_role,\n    are_connected(auth.uid(),\n        CASE\n            WHEN (t.user_a = auth.uid()) THEN t.user_b\n            ELSE t.user_a\n        END) AS can_send,\n    ( SELECT count(*) AS count\n           FROM dm_messages m\n          WHERE ((m.thread_id = t.id) AND (m.sender_id =\n                CASE\n                    WHEN (t.user_a = auth.uid()) THEN t.user_b\n                    ELSE t.user_a\n                END) AND (m.read_at IS NULL))) AS unread_count,\n    t.created_at,\n    t.last_message_at,\n    t.last_message_excerpt,\n    t.context_type\n   FROM (dm_threads t\n     JOIN profiles p ON ((p.id =\n        CASE\n            WHEN (t.user_a = auth.uid()) THEN t.user_b\n            ELSE t.user_a\n        END)));"
+    },
+    {
+      "table_name": "v_my_event_rsvp",
+      "view_definition": " SELECT ea.event_id,\n    lower(COALESCE(ea.attendance_status, ''::text)) AS attendance_status,\n    ea.is_waitlisted,\n    COALESCE(r.wants_to_volunteer, false) AS wants_to_volunteer\n   FROM (event_attendees ea\n     LEFT JOIN event_rsvps r ON (((r.event_id = ea.event_id) AND (r.user_id = ea.user_id))))\n  WHERE (ea.user_id = auth.uid());"
+    },
+    {
+      "table_name": "v_my_groups",
+      "view_definition": " SELECT g.id,\n    g.name,\n    g.description,\n    g.group_avatar_url,\n    g.tags,\n    g.is_private,\n    g.visibility,\n    g.is_admin_only_posts,\n    g.is_archived,\n    g.is_approved,\n    gm.role AS membership_role,\n    gm.status AS membership_status,\n    gm.joined_at\n   FROM (group_members gm\n     JOIN groups g ON ((g.id = gm.group_id)))\n  WHERE ((gm.user_id = auth.uid()) AND (gm.status = 'active'::text) AND (g.is_archived = false));"
+    },
+    {
+      "table_name": "v_my_mentorship_dashboard",
+      "view_definition": " SELECT r.id,\n    r.mentee_id,\n    r.mentor_id,\n    r.status,\n    r.message,\n    r.goals,\n    r.created_at,\n    r.updated_at,\n    r.responded_at,\n    me.full_name AS mentee_full_name,\n    COALESCE(me.avatar_url, '/default-avatar.svg'::text) AS mentee_avatar,\n    me.location AS mentee_location\n   FROM (mentorship_requests r\n     JOIN profiles me ON ((me.id = r.mentee_id)));"
+    },
+    {
+      "table_name": "v_my_mentorship_relationships",
+      "view_definition": " SELECT r.id,\n    r.program_id,\n    r.mentor_id,\n    r.mentee_id,\n    r.status,\n    r.created_at,\n    r.updated_at,\n    r.start_date,\n    r.end_date,\n    r.dm_thread_id,\n    r.mentorship_request_id,\n    mentor.full_name AS mentor_name,\n    mentee.full_name AS mentee_name,\n    mr.scheduled_start_time,\n    mr.scheduled_end_time,\n    mr.video_meeting_link,\n    mr.is_video_session_scheduled\n   FROM (((mentorship_relationships r\n     LEFT JOIN mentorship_requests mr ON ((mr.id = r.mentorship_request_id)))\n     JOIN profiles mentor ON ((mentor.id = r.mentor_id)))\n     JOIN profiles mentee ON ((mentee.id = r.mentee_id)));"
+    },
+    {
+      "table_name": "v_my_mentorship_requests",
+      "view_definition": " SELECT r.id,\n    r.mentee_id,\n    r.mentor_id,\n    r.status,\n    r.message,\n    r.goals,\n    r.created_at,\n    r.updated_at,\n    r.responded_at,\n    m.full_name AS mentor_full_name,\n    COALESCE(m.avatar_url, '/default-avatar.svg'::text) AS mentor_avatar,\n    m.location AS mentor_location\n   FROM (mentorship_requests r\n     JOIN profiles m ON ((m.id = r.mentor_id)));"
+    },
+    {
+      "table_name": "v_notification_prefs",
+      "view_definition": " SELECT user_id,\n    notification_type AS type,\n    in_app_enabled,\n    email_enabled,\n    push_enabled,\n    updated_at\n   FROM notification_preferences;"
+    },
+    {
+      "table_name": "v_profile_degrees_education",
+      "view_definition": " SELECT profile_id,\n    jsonb_agg(jsonb_build_object('degree', degree_code, 'institution', institution_name, 'department', COALESCE(program_name, institution_name), 'year', graduation_year, 'is_primary', is_primary) ORDER BY is_primary DESC, graduation_year DESC NULLS LAST, created_at DESC) AS education\n   FROM profile_degrees pd\n  GROUP BY profile_id;"
+    },
+    {
+      "table_name": "v_profile_degrees_summary",
+      "view_definition": " SELECT p.id AS profile_id,\n    pd_primary.degree_code AS primary_degree_code,\n    (COALESCE((( SELECT count(*) AS count\n           FROM profile_degrees pd\n          WHERE (pd.profile_id = p.id)) - 1), (0)::bigint))::integer AS extra_degrees_count\n   FROM (profiles p\n     LEFT JOIN profile_degrees pd_primary ON (((pd_primary.profile_id = p.id) AND (pd_primary.is_primary = true))));"
+    },
+    {
+      "table_name": "v_profiles_directory_card",
+      "view_definition": " SELECT p.id,\n    TRIM(BOTH FROM COALESCE(p.full_name, concat_ws(' '::text, p.first_name, p.last_name))) AS full_name,\n    p.graduation_year,\n    COALESCE(NULLIF(p.current_job_title, ''::text), NULLIF(p.job_title, ''::text), ( SELECT (pos.value ->> 'title'::text)\n           FROM jsonb_array_elements(p.positions) pos(value)\n          WHERE (((pos.value ->> 'end_date'::text) IS NULL) OR ((pos.value ->> 'end_date'::text) = ''::text))\n          ORDER BY (pos.value ->> 'start_date'::text) DESC NULLS LAST\n         LIMIT 1), ( SELECT (pos.value ->> 'title'::text)\n           FROM jsonb_array_elements(p.positions) pos(value)\n          ORDER BY (pos.value ->> 'end_date'::text) DESC NULLS LAST, (pos.value ->> 'start_date'::text) DESC NULLS LAST\n         LIMIT 1)) AS current_title,\n    COALESCE(NULLIF(p.company_name, ''::text), NULLIF(p.current_company, ''::text), NULLIF(p.company, ''::text), ( SELECT (pos.value ->> 'company'::text)\n           FROM jsonb_array_elements(p.positions) pos(value)\n          WHERE (((pos.value ->> 'end_date'::text) IS NULL) OR ((pos.value ->> 'end_date'::text) = ''::text))\n          ORDER BY (pos.value ->> 'start_date'::text) DESC NULLS LAST\n         LIMIT 1), ( SELECT (pos.value ->> 'company'::text)\n           FROM jsonb_array_elements(p.positions) pos(value)\n          ORDER BY (pos.value ->> 'end_date'::text) DESC NULLS LAST, (pos.value ->> 'start_date'::text) DESC NULLS LAST\n         LIMIT 1)) AS current_company,\n    NULLIF(p.profession, ''::text) AS profession,\n    COALESCE(NULLIF(p.location, ''::text), NULLIF(TRIM(BOTH FROM ((COALESCE(p.location_city, ''::text) ||\n        CASE\n            WHEN ((p.location_city IS NOT NULL) AND (p.location_country IS NOT NULL) AND (p.location_country <> ''::text)) THEN ', '::text\n            ELSE ''::text\n        END) || COALESCE(p.location_country, ''::text))), ''::text)) AS location_label,\n    NULLIF(TRIM(BOTH FROM ((COALESCE(deg.label, p.degree_program, p.degree, ''::text) ||\n        CASE\n            WHEN ((COALESCE(dept.name, p.department, ''::text) <> ''::text) AND (COALESCE(deg.label, p.degree_program, p.degree, ''::text) <> ''::text)) THEN ' '::text\n            ELSE ''::text\n        END) || COALESCE(dept.name, p.department, ''::text))), ''::text) AS degree_department,\n    COALESCE(p.skills, '[]'::jsonb) AS skills,\n    COALESCE(p.is_approved, false) AS is_approved\n   FROM ((profiles p\n     LEFT JOIN degrees deg ON ((deg.code = p.degree_code)))\n     LEFT JOIN departments dept ON ((dept.id = p.department_id)))\n  WHERE ((p.is_approved = true) AND (COALESCE(p.is_employer, false) = false) AND (COALESCE((p.role)::text, 'alumni'::text) = ANY (ARRAY['alumni'::text, 'student'::text])));"
+    },
+    {
+      "table_name": "v_programs",
+      "view_definition": " SELECT id,\n    name,\n    slug\n   FROM programs\n  ORDER BY name;"
+    },
+    {
+      "table_name": "v_recent_activities",
+      "view_definition": " SELECT user_id,\n    activity_type,\n    activity_text,\n    target_id,\n    created_at\n   FROM ( SELECT ea.user_id,\n            'event_rsvp'::text AS activity_type,\n            e.title AS activity_text,\n            e.id AS target_id,\n            ea.created_at\n           FROM (event_attendees ea\n             JOIN events e ON ((e.id = ea.event_id)))\n        UNION ALL\n         SELECT ja.applicant_id AS user_id,\n            'job_application'::text AS activity_type,\n            j.title AS activity_text,\n            j.id AS target_id,\n            ja.created_at\n           FROM (job_applications ja\n             JOIN jobs j ON ((j.id = ja.job_id)))\n        UNION ALL\n         SELECT c.requester_id AS user_id,\n            'connection_request'::text AS activity_type,\n            p.full_name AS activity_text,\n            c.recipient_id AS target_id,\n            c.created_at\n           FROM (connections c\n             JOIN profiles p ON ((p.id = c.recipient_id)))\n          WHERE (c.status = 'pending'::text)\n        UNION ALL\n         SELECT gm.user_id,\n            'group_joined'::text AS activity_type,\n            g.name AS activity_text,\n            g.id AS target_id,\n            gm.created_at\n           FROM (group_members gm\n             JOIN groups g ON ((g.id = gm.group_id)))\n          WHERE (g.is_approved = true)\n        UNION ALL\n         SELECT m.mentee_id AS user_id,\n            'mentorship_accepted'::text AS activity_type,\n            p.full_name AS activity_text,\n            m.mentor_id AS target_id,\n            m.created_at\n           FROM (mentorships m\n             JOIN profiles p ON ((p.id = m.mentor_id)))\n          WHERE (m.status = 'accepted'::text)) x\n  WHERE (user_id = auth.uid())\n  ORDER BY created_at DESC\n LIMIT 10;"
+    },
+    {
+      "table_name": "vw_job_alerts",
+      "view_definition": " SELECT id,\n    user_id,\n    alert_name,\n    keywords,\n    location,\n    job_type,\n    experience_level,\n    min_salary,\n    max_salary,\n    frequency,\n    is_active,\n    created_at,\n    updated_at,\n    last_sent_at\n   FROM job_alerts;"
+    }
+  ]
+}
