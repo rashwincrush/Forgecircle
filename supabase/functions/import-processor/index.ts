@@ -1,11 +1,12 @@
 // Deno Edge Function: import-processor
 // Processes CSV uploads for the ForgeCircle admin importer.
 // Supports actions: dry-run, execute, rollback.
+// V2 schema aligned: import_batches is the job root; csv_import_history is the user log.
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { addCorsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
-import type { CsvImportHistory, ImportRequest } from './types.ts';
+import type { CsvImportHistory, ImportBatch, ImportBatchMetadata, ImportRequest } from './types.ts';
 import { findCsvPath, processImport, rollbackBatch } from './processor.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
@@ -78,12 +79,45 @@ async function resolveTenantId(userId: string): Promise<string> {
   return data?.[0]?.tenant_id || DEFAULT_TENANT_ID;
 }
 
+async function checkModuleEnabled(tenantId: string): Promise<void> {
+  const { data, error } = await supabaseAdmin.rpc('fc_tenant_module_enabled', {
+    p_tenant_id: tenantId,
+    p_module_key: 'imports',
+  });
+  if (error) {
+    throw new Error(`module check failed: ${error.message}`);
+  }
+  if (!data) {
+    throw new Error('imports module is not enabled for this tenant');
+  }
+}
+
 async function parseJsonBody(req: Request): Promise<ImportRequest> {
   try {
     return (await req.json()) as ImportRequest;
   } catch {
     throw new Error('invalid JSON body');
   }
+}
+
+function fileNameFromPath(filePath: string): string {
+  return filePath.split('/').pop() || filePath;
+}
+
+function buildBatchMetadata(
+  targetTable: string,
+  validationMode: string,
+  duplicateStrategy: string,
+  columnMapping: Record<string, string> | undefined,
+  filePath: string
+): ImportBatchMetadata {
+  return {
+    targetTable: targetTable === 'job_postings' ? 'jobs' : targetTable,
+    validationMode: validationMode as 'strict' | 'lenient' | 'preview',
+    duplicateStrategy: duplicateStrategy as 'skip' | 'update' | 'error',
+    columnMapping: columnMapping || {},
+    filePath,
+  };
 }
 
 serve(async (req) => {
@@ -104,6 +138,7 @@ serve(async (req) => {
     }
 
     const tenantId = await resolveTenantId(user.id);
+    await checkModuleEnabled(tenantId);
 
     if (body.action === 'rollback') {
       if (!body.batchId || typeof body.batchId !== 'string') {
@@ -122,70 +157,121 @@ serve(async (req) => {
     }
 
     let history: CsvImportHistory;
+    let batch: ImportBatch;
     let filePath = body.filePath;
+    const targetTable = body.targetTable === 'job_postings' ? 'jobs' : body.targetTable;
+    const validationMode = body.validationMode || 'strict';
+    const duplicateStrategy = body.duplicateStrategy || 'skip';
 
     if (body.csvImportHistoryId && typeof body.csvImportHistoryId === 'string') {
-      const { data: fetched, error: historyError } = await supabaseAdmin
+      const { data: fetchedHistory, error: historyError } = await supabaseAdmin
         .from('csv_import_history')
-        .select('*')
+        .select('*, import_batches(*)')
         .eq('id', body.csvImportHistoryId)
         .single();
 
-      if (historyError || !fetched) {
+      if (historyError || !fetchedHistory) {
         return errorResponse('csv import history not found', 404, req);
       }
 
-      if (fetched.tenant_id && fetched.tenant_id !== tenantId) {
+      if (fetchedHistory.tenant_id && fetchedHistory.tenant_id !== tenantId) {
         return errorResponse('csv import history belongs to a different tenant', 403, req);
       }
 
-      history = {
-        ...fetched,
-        target_table: body.targetTable || fetched.target_table,
-        validation_mode: body.validationMode || fetched.validation_mode,
-        duplicate_strategy: body.duplicateStrategy || fetched.duplicate_strategy,
-        mapping_config: body.columnMapping ?? fetched.mapping_config,
-      } as CsvImportHistory;
+      history = fetchedHistory as CsvImportHistory;
+      batch = (fetchedHistory as Record<string, unknown>).import_batches as ImportBatch;
 
-      // Fall back to storage lookup only when the legacy historyId path is used
-      // without an explicit filePath.
+      if (!batch) {
+        return errorResponse('import batch not found for this history record', 404, req);
+      }
+
+      // Refresh job settings from request body when resuming a previous import.
+      const metadata: ImportBatchMetadata = (batch.metadata as ImportBatchMetadata) || {};
+      metadata.targetTable = targetTable;
+      metadata.validationMode = validationMode as 'strict' | 'lenient' | 'preview';
+      metadata.duplicateStrategy = duplicateStrategy as 'skip' | 'update' | 'error';
+      if (body.columnMapping) metadata.columnMapping = body.columnMapping;
+
+      const { data: updatedBatch, error: updateError } = await supabaseAdmin
+        .from('import_batches')
+        .update({ metadata })
+        .eq('id', batch.id)
+        .select()
+        .single();
+
+      if (updateError || !updatedBatch) {
+        return errorResponse(`failed to update import batch: ${updateError?.message || 'unknown'}`, 500, req);
+      }
+      batch = updatedBatch as ImportBatch;
+
       if (!body.filePath) {
-        const resolved = await findCsvPath(supabaseAdmin, history.filename, tenantId);
+        const resolved = await findCsvPath(supabaseAdmin, history.file_name || '', tenantId);
         if (!resolved) {
           return errorResponse('CSV file not found in storage', 404, req);
         }
         filePath = resolved;
       }
     } else {
-      const fileName = filePath.split('/').pop() || filePath;
-      const targetTable = body.targetTable === 'job_postings' ? 'jobs' : body.targetTable;
+      const fileName = fileNameFromPath(filePath);
 
-      const { data: inserted, error: insertError } = await supabaseAdmin
+      // 1. Create the job root in import_batches.
+      const metadata = buildBatchMetadata(
+        targetTable,
+        validationMode,
+        duplicateStrategy,
+        body.columnMapping,
+        filePath
+      );
+
+      const { data: insertedBatch, error: batchError } = await supabaseAdmin
+        .from('import_batches')
+        .insert({
+          tenant_id: tenantId,
+          module_key: 'imports',
+          source: 'csv',
+          original_filename: fileName,
+          file_url: filePath,
+          status: 'pending',
+          row_count: null,
+          processed_count: 0,
+          success_count: 0,
+          error_count: 0,
+          metadata: metadata as Record<string, unknown>,
+          initiated_by: user.id,
+          started_at: new Date().toISOString(),
+        })
+        .select()
+        .single();
+
+      if (batchError || !insertedBatch) {
+        return errorResponse(`failed to create import batch: ${batchError?.message || 'unknown'}`, 500, req);
+      }
+      batch = insertedBatch as ImportBatch;
+
+      // 2. Create the user-visible log entry.
+      const { data: insertedHistory, error: historyError } = await supabaseAdmin
         .from('csv_import_history')
         .insert({
           user_id: user.id,
-          filename: fileName,
-          target_table: targetTable,
-          validation_mode: body.validationMode || 'strict',
-          duplicate_strategy: body.duplicateStrategy || 'skip',
-          mapping_config: body.columnMapping || null,
           tenant_id: tenantId,
+          file_name: fileName,
           status: 'pending',
+          import_batch_id: batch.id,
         })
-        .select('*')
+        .select()
         .single();
 
-      if (insertError || !inserted) {
-        return errorResponse(`failed to create import history: ${insertError?.message || 'unknown'}`, 500, req);
+      if (historyError || !insertedHistory) {
+        return errorResponse(`failed to create import history: ${historyError?.message || 'unknown'}`, 500, req);
       }
-
-      history = inserted as CsvImportHistory;
+      history = insertedHistory as CsvImportHistory;
     }
 
     const result = await processImport(
       supabaseAdmin,
       user,
       tenantId,
+      batch,
       history,
       body.action as 'dry-run' | 'execute',
       filePath

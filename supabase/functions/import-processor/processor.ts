@@ -1,10 +1,13 @@
 // CSV import processing logic: parse, validate, detect duplicates, write target rows.
+// Aligned with the V2 schema: import_batches is the job root; csv_import_history is the log.
 
 import Papa from 'https://esm.sh/papaparse@5.4.1';
 import type {
   CsvImportHistory,
   DuplicateStrategy,
   ErrorItem,
+  ImportBatch,
+  ImportBatchMetadata,
   PreviewRow,
   ProcessResult,
   RowResult,
@@ -27,8 +30,6 @@ type SupabaseClient = any;
 interface AuthUser {
   id: string;
 }
-
-const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
 
 export async function downloadCsv(
   supabase: SupabaseClient,
@@ -159,22 +160,39 @@ async function loadCompanyMaps(
   return { byId, byName };
 }
 
+function readBatchMetadata(batch: ImportBatch): Required<ImportBatchMetadata> {
+  const metadata = (batch.metadata || {}) as ImportBatchMetadata;
+  return {
+    targetTable: metadata.targetTable || batch.metadata?.target_table as string || '',
+    validationMode: metadata.validationMode || 'strict',
+    duplicateStrategy: metadata.duplicateStrategy || 'skip',
+    columnMapping: metadata.columnMapping || {},
+    filePath: metadata.filePath || batch.file_url || '',
+  };
+}
+
 export async function processImport(
   supabase: SupabaseClient,
   user: AuthUser,
   tenantId: string,
+  batch: ImportBatch,
   history: CsvImportHistory,
   action: 'dry-run' | 'execute',
   filePath: string
 ): Promise<ProcessResult> {
-  const targetTable = history.target_table === 'job_postings' ? 'jobs' : history.target_table;
-  const validationMode: ValidationMode = history.validation_mode || 'strict';
-  const duplicateStrategy: DuplicateStrategy = history.duplicate_strategy || 'skip';
+  const metadata = readBatchMetadata(batch);
+  const targetTable = metadata.targetTable;
+  if (!targetTable) {
+    throw new Error('target table is not set in batch metadata');
+  }
+  const validationMode: ValidationMode = metadata.validationMode;
+  const duplicateStrategy: DuplicateStrategy = metadata.duplicateStrategy;
+  const columnMapping = metadata.columnMapping;
 
   const text = await downloadCsv(supabase, filePath);
   const { fields, data } = parseCsv(text);
 
-  const fieldMap = buildColumnMapping(targetTable, fields, history.mapping_config);
+  const fieldMap = buildColumnMapping(targetTable, fields, columnMapping);
   const existingMap = await loadExistingMap(supabase, targetTable, tenantId);
   const companyMaps = targetTable === 'jobs' ? await loadCompanyMaps(supabase, tenantId) : null;
 
@@ -359,7 +377,7 @@ export async function processImport(
     }
   }
 
-  // Persist batch and rows.
+  // Persist batch rows.
   const batchStatus = validationMode === 'preview'
     ? 'preview'
     : action === 'dry-run'
@@ -368,30 +386,17 @@ export async function processImport(
     ? 'failed'
     : 'completed';
 
-  const { data: batch, error: batchError } = await supabase
-    .from('import_batches')
-    .insert({
-      csv_import_history_id: history.id,
-      tenant_id: tenantId,
-      created_by: user.id,
-      status: batchStatus === 'completed' ? 'pending' : batchStatus,
-      summary: {},
-    })
-    .select('id')
-    .single();
-  if (batchError || !batch) {
-    throw new Error(`failed to create import batch: ${batchError?.message || 'unknown'}`);
-  }
-
   const batchRows = rowResults.map((row) => ({
-    batch_id: batch.id,
-    tenant_id: tenantId,
-    source_row_index: row.sourceRowIndex,
+    import_batch_id: batch.id,
+    row_number: row.sourceRowIndex,
     raw_data: row.raw,
+    normalized_data: {
+      target_table: targetTable,
+      target_id: row.targetId,
+      mapped: row.mapped,
+    } as Record<string, unknown>,
     status: row.finalStatus,
-    error_message: row.errorMessage || null,
-    target_table: targetTable,
-    target_id: row.targetId,
+    error_messages: row.errorMessage ? [row.errorMessage] : [],
   }));
 
   if (batchRows.length > 0) {
@@ -399,27 +404,40 @@ export async function processImport(
     if (rowsError) throw rowsError;
   }
 
+  // Update batch counts and status.
+  const processedCount = rowResults.length;
+  const successCount = rowResults.filter((r) => r.finalStatus === 'inserted' || r.finalStatus === 'updated').length;
+  const errorCount = rowResults.filter((r) => r.finalStatus === 'error').length;
+
+  const updatedMetadata = {
+    ...batch.metadata,
+    validationSummary: summary,
+    errorDetails: shouldFail ? 'batch failed strict validation or target write' : undefined,
+  } as Record<string, unknown>;
+
   const { error: batchUpdateError } = await supabase
     .from('import_batches')
-    .update({ status: batchStatus, summary: summary as unknown as Record<string, unknown> })
+    .update({
+      status: batchStatus,
+      row_count: data.length,
+      processed_count: processedCount,
+      success_count: successCount,
+      error_count: errorCount,
+      metadata: updatedMetadata,
+      completed_at: batchStatus !== 'pending' && batchStatus !== 'validating' && batchStatus !== 'processing'
+        ? new Date().toISOString()
+        : undefined,
+    })
     .eq('id', batch.id);
   if (batchUpdateError) throw batchUpdateError;
 
-  const csvStatus = validationMode === 'preview'
-    ? 'preview'
-    : action === 'dry-run'
-    ? 'dry_run'
-    : shouldFail
-    ? 'failed'
-    : 'completed';
-
+  // Update the user-visible import log.
+  const csvStatus = batchStatus;
   const { error: historyUpdateError } = await supabase
     .from('csv_import_history')
     .update({
-      batch_id: batch.id,
-      tenant_id: tenantId,
       status: csvStatus,
-      validation_summary: summary as unknown as Record<string, unknown>,
+      row_count: data.length,
     })
     .eq('id', history.id);
   if (historyUpdateError) throw historyUpdateError;
@@ -468,7 +486,7 @@ export async function rollbackBatch(
 ): Promise<{ success: boolean; batchId: string }> {
   const { data: batch, error: batchError } = await supabase
     .from('import_batches')
-    .select('id,tenant_id,created_by,status')
+    .select('id,tenant_id,initiated_by,status')
     .eq('id', batchId)
     .single();
   if (batchError || !batch) {
@@ -477,7 +495,7 @@ export async function rollbackBatch(
   if (batch.tenant_id && batch.tenant_id !== tenantId) {
     throw new Error('batch belongs to a different tenant');
   }
-  if (batch.created_by !== user.id) {
+  if (batch.initiated_by !== user.id) {
     // Admin may rollback any batch; otherwise only creator.
     const { data: profile } = await supabase
       .from('profiles')
@@ -492,18 +510,21 @@ export async function rollbackBatch(
 
   const { data: rows, error: rowsError } = await supabase
     .from('import_batch_rows')
-    .select('id,target_table,target_id,status')
-    .eq('batch_id', batchId)
-    .in('status', ['inserted', 'updated'])
-    .not('target_id', 'is', null)
-    .not('target_table', 'is', null);
+    .select('id,normalized_data,status')
+    .eq('import_batch_id', batchId)
+    .in('status', ['inserted', 'updated']);
   if (rowsError) throw rowsError;
 
   const byTable = new Map<string, string[]>();
+  const rowIds: string[] = [];
   for (const row of rows || []) {
-    const list = byTable.get(row.target_table) || [];
-    list.push(row.target_id);
-    byTable.set(row.target_table, list);
+    const targetTable = row.normalized_data?.target_table as string | undefined;
+    const targetId = row.normalized_data?.target_id as string | undefined;
+    if (!targetTable || !targetId) continue;
+    const list = byTable.get(targetTable) || [];
+    list.push(targetId);
+    byTable.set(targetTable, list);
+    rowIds.push(row.id);
   }
 
   for (const [table, ids] of byTable.entries()) {
@@ -511,7 +532,6 @@ export async function rollbackBatch(
     if (error) throw error;
   }
 
-  const rowIds = (rows || []).map((r: { id: string }) => r.id);
   if (rowIds.length > 0) {
     const { error: updateRowsError } = await supabase
       .from('import_batch_rows')
@@ -525,6 +545,12 @@ export async function rollbackBatch(
     .update({ status: 'rolled_back' })
     .eq('id', batchId);
   if (batchUpdateError) throw batchUpdateError;
+
+  const { error: historyUpdateError } = await supabase
+    .from('csv_import_history')
+    .update({ status: 'rolled_back' })
+    .eq('import_batch_id', batchId);
+  if (historyUpdateError) throw historyUpdateError;
 
   return { success: true, batchId };
 }
