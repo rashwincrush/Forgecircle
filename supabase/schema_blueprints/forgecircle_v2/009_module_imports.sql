@@ -26,6 +26,31 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 
+-- Expand the enum so the importer processor and legacy status values can be stored.
+-- This must run after the type exists; it is idempotent and safe to re-run.
+do $$
+declare
+  v_values text[] := array[
+    'dry_run', 'preview', 'rolled_back',
+    'inserted', 'updated', 'skipped', 'duplicate', 'error'
+  ];
+  v_val text;
+  v_exists boolean;
+begin
+  foreach v_val in array v_values loop
+    select exists(
+      select 1
+      from pg_enum e
+      join pg_type t on e.enumtypid = t.oid
+      where t.typname = 'import_status_enum'
+        and e.enumlabel = v_val
+    ) into v_exists;
+    if not v_exists then
+      execute format('alter type public.import_status_enum add value %L', v_val);
+    end if;
+  end loop;
+end $$;
+
 -- ---------------------------------------------------------------------------
 -- 2. import_batches (Tier 1 tenant root)
 -- ---------------------------------------------------------------------------
@@ -252,6 +277,106 @@ create policy csv_import_history_insert_own on public.csv_import_history
     and user_id = (select auth.uid() as uid)
     and tenant_id = public.current_tenant_id()
   );
+
+-- ---------------------------------------------------------------------------
+-- 6. Helper RPC for column mapping in the import UI
+-- ---------------------------------------------------------------------------
+
+create or replace function public.get_table_columns(p_table_name text)
+returns table (
+  column_name text,
+  data_type text,
+  is_nullable boolean,
+  column_default text
+)
+language plpgsql
+stable
+security definer
+set search_path = 'public', 'pg_temp'
+as $$
+declare
+  v_allowed_tables text[] := array[
+    'profiles', 'events', 'companies', 'jobs',
+    'mentee_profiles', 'mentor_profiles', 'student_placement_profiles'
+  ];
+begin
+  if not public.is_tenant_admin(public.current_tenant_id()) then
+    raise exception 'Admin access required' using errcode = '42501';
+  end if;
+
+  if p_table_name is null or not (p_table_name = any(v_allowed_tables)) then
+    raise exception 'Table % is not importable', p_table_name using errcode = '22023';
+  end if;
+
+  return query
+  select
+    c.column_name::text,
+    c.data_type::text,
+    (c.is_nullable = 'YES')::boolean,
+    c.column_default::text
+  from information_schema.columns c
+  where c.table_schema = 'public'
+    and c.table_name = p_table_name
+  order by c.ordinal_position;
+end;
+$$;
+
+revoke all on function public.get_table_columns(text) from anon, public;
+grant execute on function public.get_table_columns(text) to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- 7. Storage bucket for uploaded CSV files
+-- ---------------------------------------------------------------------------
+
+-- Storage schema is managed by Supabase; only create the bucket/policies if the
+-- storage tables exist. This keeps the blueprint safe when run outside Supabase.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.schemata where schema_name = 'storage'
+  ) then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values (
+      'csv_files',
+      'csv_files',
+      false,
+      10485760,
+      array[
+        'text/csv',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ]
+    )
+    on conflict (id) do update set
+      public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+    drop policy if exists "csv_files_upload_admin" on storage.objects;
+    create policy "csv_files_upload_admin" on storage.objects
+      for insert to authenticated
+      with check (
+        bucket_id = 'csv_files'
+        and public.is_tenant_admin(public.current_tenant_id())
+      );
+
+    drop policy if exists "csv_files_select_admin" on storage.objects;
+    create policy "csv_files_select_admin" on storage.objects
+      for select to authenticated
+      using (
+        bucket_id = 'csv_files'
+        and public.is_tenant_admin(public.current_tenant_id())
+      );
+
+    drop policy if exists "csv_files_delete_admin" on storage.objects;
+    create policy "csv_files_delete_admin" on storage.objects
+      for delete to authenticated
+      using (
+        bucket_id = 'csv_files'
+        and public.is_tenant_admin(public.current_tenant_id())
+      );
+  end if;
+end $$;
 
 -- =============================================================================
 -- End of module 009: Imports

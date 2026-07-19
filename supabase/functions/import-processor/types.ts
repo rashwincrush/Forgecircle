@@ -16,15 +16,50 @@ export interface ImportRequest {
   batchId?: string;
 }
 
+// V2 csv_import_history is a user-visible log; the job details live on import_batches.
 export interface CsvImportHistory {
   id: string;
-  target_table: string;
-  filename: string;
-  validation_mode: ValidationMode;
-  duplicate_strategy: DuplicateStrategy;
-  mapping_config: Record<string, string> | null;
-  tenant_id: string | null;
   user_id: string;
+  tenant_id: string;
+  file_name: string | null;
+  file_size_bytes: number | null;
+  row_count: number | null;
+  status: string;
+  import_batch_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// V2 import_batches is the job root. Processor settings and summary are stored in metadata.
+export interface ImportBatch {
+  id: string;
+  tenant_id: string;
+  module_key: string;
+  source: string;
+  original_filename: string | null;
+  file_url: string | null;
+  status: string;
+  row_count: number | null;
+  processed_count: number;
+  success_count: number;
+  error_count: number;
+  metadata: Record<string, unknown>;
+  initiated_by: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// Convenience shape for metadata the processor reads/writes.
+export interface ImportBatchMetadata {
+  targetTable?: string;
+  validationMode?: ValidationMode;
+  duplicateStrategy?: DuplicateStrategy;
+  columnMapping?: Record<string, string>;
+  filePath?: string;
+  validationSummary?: Summary;
+  errorDetails?: string;
 }
 
 export interface RowResult {
