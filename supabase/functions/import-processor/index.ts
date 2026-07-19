@@ -118,6 +118,15 @@ function fileNameFromPath(filePath: string): string {
   return filePath.split('/').pop() || filePath;
 }
 
+function isPathForTenant(filePath: string, tenantId: string): boolean {
+  // Enforce the storage path convention: csv_files/{tenantId}/{fileName}
+  // filePath is the object name within the bucket, so it must begin with "{tenantId}/".
+  return (
+    filePath === tenantId ||
+    filePath.startsWith(`${tenantId}/`)
+  );
+}
+
 function buildBatchMetadata(
   targetTable: string,
   validationMode: string,
@@ -181,6 +190,11 @@ serve(async (req) => {
     const targetTable = body.targetTable === 'job_postings' ? 'jobs' : body.targetTable;
     const validationMode = body.validationMode || 'strict';
     const duplicateStrategy = body.duplicateStrategy || 'skip';
+
+    // Reject cross-tenant file paths before any storage access.
+    if (!isPathForTenant(filePath, tenantId)) {
+      return errorResponse('filePath does not belong to the resolved tenant', 403, req);
+    }
 
     if (body.csvImportHistoryId && typeof body.csvImportHistoryId === 'string') {
       const { data: fetchedHistory, error: historyError } = await supabaseAdmin

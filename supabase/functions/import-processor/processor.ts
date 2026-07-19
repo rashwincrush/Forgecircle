@@ -50,18 +50,16 @@ export async function findCsvPath(
   fileName: string,
   tenantId: string
 ): Promise<string | null> {
-  const candidates = [
-    `${tenantId}/${fileName}`,
-    fileName,
-  ];
+  // Only ever resolve files under the caller's tenant prefix.
+  // This prevents a tenant admin from discovering or importing files
+  // owned by another tenant.
+  const path = `${tenantId}/${fileName}`;
 
-  for (const path of candidates) {
-    try {
-      const { error } = await supabase.storage.from('csv_files').download(path);
-      if (!error) return path;
-    } catch {
-      // try next candidate
-    }
+  try {
+    const { error } = await supabase.storage.from('csv_files').download(path);
+    if (!error) return path;
+  } catch {
+    // file not found or not accessible
   }
 
   return null;
