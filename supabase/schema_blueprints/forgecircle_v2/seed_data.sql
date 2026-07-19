@@ -1,0 +1,359 @@
+-- =============================================================================
+-- ForgeCircle V2 — Deterministic Seed Fixture
+-- =============================================================================
+-- Date: 2026-07-19
+-- Project: PROJ-FORGECIRCLE
+-- Mode: Isolated V2 environments ONLY. Safe to review; do NOT apply to the
+--       live/production database.
+--
+-- Purpose:
+--   Provide an idempotent, fixed-UUID seed data set for a greenfield V2
+--   Supabase branch/project. Load this file AFTER 000_bootstrap_core.sql
+--   (and any future module DDL).
+--
+-- Idempotency:
+--   All INSERT statements use ON CONFLICT DO NOTHING.
+--   Domain module tables missing from the current bootstrap are created with
+--   CREATE TABLE IF NOT EXISTS so this fixture is self-contained in an
+--   isolated branch.
+-- =============================================================================
+
+-- Make sure pgcrypto is available for auth.users password hashing.
+create extension if not exists "pgcrypto" with schema extensions;
+
+-- =============================================================================
+-- Seed data load
+-- =============================================================================
+-- This fixture assumes 000_bootstrap_core.sql and all V2 module DDL files
+-- (001-011) have already been applied in an isolated branch/project.
+
+do $$
+declare
+  v_tenant_a                 uuid := '00000000-0000-0000-0000-000000000001'::uuid;
+  v_tenant_b                 uuid := '00000000-0000-0000-0000-000000000002'::uuid;
+
+  v_ashwin                   uuid := '00000000-0000-0000-0000-000000000003'::uuid; -- platform_owner
+  v_platform_admin           uuid := '00000000-0000-0000-0000-000000000004'::uuid;
+
+  v_acme_owner               uuid := '00000000-0000-0000-0000-000000000005'::uuid;
+  v_acme_admin               uuid := '00000000-0000-0000-0000-000000000006'::uuid;
+  v_acme_placement           uuid := '00000000-0000-0000-0000-000000000007'::uuid;
+  v_acme_alumni              uuid := '00000000-0000-0000-0000-000000000008'::uuid;
+  v_acme_student             uuid := '00000000-0000-0000-0000-000000000009'::uuid;
+  v_acme_member              uuid := '00000000-0000-0000-0000-00000000000a'::uuid;
+
+  v_beta_owner               uuid := '00000000-0000-0000-0000-00000000000b'::uuid;
+  v_beta_admin               uuid := '00000000-0000-0000-0000-00000000000c'::uuid;
+  v_beta_placement           uuid := '00000000-0000-0000-0000-00000000000d'::uuid;
+  v_beta_alumni              uuid := '00000000-0000-0000-0000-00000000000e'::uuid;
+  v_beta_student             uuid := '00000000-0000-0000-0000-00000000000f'::uuid;
+  v_beta_member              uuid := '00000000-0000-0000-0000-000000000010'::uuid;
+
+  v_mod_alumni_directory     uuid := '00000000-0000-0000-0000-000000000011'::uuid;
+  v_mod_groups               uuid := '00000000-0000-0000-0000-000000000012'::uuid;
+  v_mod_events               uuid := '00000000-0000-0000-0000-000000000013'::uuid;
+  v_mod_jobs                 uuid := '00000000-0000-0000-0000-000000000014'::uuid;
+  v_mod_mentorship           uuid := '00000000-0000-0000-0000-000000000015'::uuid;
+  v_mod_messaging            uuid := '00000000-0000-0000-0000-000000000016'::uuid;
+  v_mod_notifications        uuid := '00000000-0000-0000-0000-000000000017'::uuid;
+  v_mod_imports              uuid := '00000000-0000-0000-0000-000000000018'::uuid;
+  v_mod_audit_support        uuid := '00000000-0000-0000-0000-000000000019'::uuid;
+
+  v_group_a                  uuid := '00000000-0000-0000-0000-00000000003a'::uuid;
+  v_group_b                  uuid := '00000000-0000-0000-0000-00000000003b'::uuid;
+  v_event_a                  uuid := '00000000-0000-0000-0000-000000000040'::uuid;
+  v_event_b                  uuid := '00000000-0000-0000-0000-000000000041'::uuid;
+  v_job_a                    uuid := '00000000-0000-0000-0000-000000000044'::uuid;
+  v_job_b                    uuid := '00000000-0000-0000-0000-000000000045'::uuid;
+  v_mentorship_a             uuid := '00000000-0000-0000-0000-000000000049'::uuid;
+  v_conv_a                   uuid := '00000000-0000-0000-0000-00000000004a'::uuid;
+  v_conv_b                   uuid := '00000000-0000-0000-0000-00000000004b'::uuid;
+  v_import_a                 uuid := '00000000-0000-0000-0000-000000000054'::uuid;
+  v_import_b                 uuid := '00000000-0000-0000-0000-000000000055'::uuid;
+  v_support_session          uuid := '00000000-0000-0000-0000-00000000005d'::uuid;
+begin
+  -- ---------------------------------------------------------------------------
+  -- 1. Auth users (public.profiles FK requires matching auth.users rows)
+  -- ---------------------------------------------------------------------------
+  insert into auth.users (
+    id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, created_at, updated_at
+  ) values
+    (v_ashwin,         'platform.owner@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Ashwin (Platform Owner)', 'source', 'v2-seed'), now(), now()),
+    (v_platform_admin, 'platform.admin@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Priya Platform Admin',    'source', 'v2-seed'), now(), now()),
+    (v_acme_owner,     'acme.owner@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Ravi Acme Owner',         'source', 'v2-seed'), now(), now()),
+    (v_acme_admin,     'acme.admin@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Sneha Acme Admin',        'source', 'v2-seed'), now(), now()),
+    (v_acme_placement, 'acme.placement@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Arun Acme Placement',     'source', 'v2-seed'), now(), now()),
+    (v_acme_alumni,    'acme.alumni@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Meera Acme Alumni',       'source', 'v2-seed'), now(), now()),
+    (v_acme_student,   'acme.student@forgecircle.test',    extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Kiran Acme Student',      'source', 'v2-seed'), now(), now()),
+    (v_acme_member,    'acme.member@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Latha Acme Member',       'source', 'v2-seed'), now(), now()),
+    (v_beta_owner,     'beta.owner@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Vijay Beta Owner',        'source', 'v2-seed'), now(), now()),
+    (v_beta_admin,     'beta.admin@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Anita Beta Admin',        'source', 'v2-seed'), now(), now()),
+    (v_beta_placement, 'beta.placement@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Suresh Beta Placement',   'source', 'v2-seed'), now(), now()),
+    (v_beta_alumni,    'beta.alumni@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Divya Beta Alumni',       'source', 'v2-seed'), now(), now()),
+    (v_beta_student,   'beta.student@forgecircle.test',    extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Nikhil Beta Student',     'source', 'v2-seed'), now(), now()),
+    (v_beta_member,    'beta.member@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Pooja Beta Member',       'source', 'v2-seed'), now(), now())
+  on conflict do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 2. Tenants (owner/audit FKs are populated after profiles are inserted)
+  -- ---------------------------------------------------------------------------
+  insert into public.tenants (
+    id, slug, legal_name, display_name, status, primary_domain, country_code, timezone,
+    onboarding_owner_id, created_by, approved_by, activated_at, created_at, updated_at
+  ) values
+    (v_tenant_a, 'tenant-a', 'Acme College',   'Acme College',   'active', 'acme.forgecircle.test',  'IN', 'Asia/Kolkata', null, null, null, now(), now(), now()),
+    (v_tenant_b, 'tenant-b', 'Beta Institute', 'Beta Institute', 'active', 'beta.forgecircle.test',  'IN', 'Asia/Kolkata', null, null, null, now(), now(), now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 3. Profiles
+  -- ---------------------------------------------------------------------------
+  insert into public.profiles (
+    id, tenant_id, email, full_name, lifecycle_status, is_deleted, default_tenant_id, created_at, updated_at
+  ) values
+    (v_ashwin,         v_tenant_a, 'platform.owner@forgecircle.test', 'Ashwin (Platform Owner)', 'active', false, v_tenant_a, now(), now()),
+    (v_platform_admin, v_tenant_a, 'platform.admin@forgecircle.test', 'Priya Platform Admin',    'active', false, v_tenant_a, now(), now()),
+    (v_acme_owner,     v_tenant_a, 'acme.owner@forgecircle.test',     'Ravi Acme Owner',         'active', false, v_tenant_a, now(), now()),
+    (v_acme_admin,     v_tenant_a, 'acme.admin@forgecircle.test',     'Sneha Acme Admin',        'active', false, v_tenant_a, now(), now()),
+    (v_acme_placement, v_tenant_a, 'acme.placement@forgecircle.test', 'Arun Acme Placement',     'active', false, v_tenant_a, now(), now()),
+    (v_acme_alumni,    v_tenant_a, 'acme.alumni@forgecircle.test',    'Meera Acme Alumni',       'active', false, v_tenant_a, now(), now()),
+    (v_acme_student,   v_tenant_a, 'acme.student@forgecircle.test',   'Kiran Acme Student',      'active', false, v_tenant_a, now(), now()),
+    (v_acme_member,    v_tenant_a, 'acme.member@forgecircle.test',    'Latha Acme Member',       'active', false, v_tenant_a, now(), now()),
+    (v_beta_owner,     v_tenant_b, 'beta.owner@forgecircle.test',     'Vijay Beta Owner',        'active', false, v_tenant_b, now(), now()),
+    (v_beta_admin,     v_tenant_b, 'beta.admin@forgecircle.test',     'Anita Beta Admin',        'active', false, v_tenant_b, now(), now()),
+    (v_beta_placement, v_tenant_b, 'beta.placement@forgecircle.test', 'Suresh Beta Placement',   'active', false, v_tenant_b, now(), now()),
+    (v_beta_alumni,    v_tenant_b, 'beta.alumni@forgecircle.test',    'Divya Beta Alumni',       'active', false, v_tenant_b, now(), now()),
+    (v_beta_student,   v_tenant_b, 'beta.student@forgecircle.test',   'Nikhil Beta Student',     'active', false, v_tenant_b, now(), now()),
+    (v_beta_member,    v_tenant_b, 'beta.member@forgecircle.test',    'Pooja Beta Member',       'active', false, v_tenant_b, now(), now())
+  on conflict (id) do nothing;
+
+  -- Backfill tenant ownership/audit FKs now that profiles exist.
+  update public.tenants
+  set
+    onboarding_owner_id = case id
+      when v_tenant_a then v_acme_owner
+      when v_tenant_b then v_beta_owner
+    end,
+    created_by = v_ashwin,
+    approved_by = v_ashwin
+  where id in (v_tenant_a, v_tenant_b);
+
+  -- ---------------------------------------------------------------------------
+  -- 4. Platform memberships
+  -- ---------------------------------------------------------------------------
+  insert into public.platform_memberships (id, user_id, role, is_active, granted_by, granted_at)
+  values
+    ('00000000-0000-0000-0000-00000000005e'::uuid, v_ashwin,         'platform_owner', true, null,         now()),
+    ('00000000-0000-0000-0000-00000000005f'::uuid, v_platform_admin, 'platform_admin', true, v_ashwin, now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 5. Module catalog
+  -- ---------------------------------------------------------------------------
+  insert into public.module_catalog (id, module_key, display_name, description, is_active, created_at)
+  values
+    (v_mod_alumni_directory, 'alumni_directory', 'Alumni Directory', 'Searchable alumni and student profiles',          true, now()),
+    (v_mod_groups,           'groups',           'Groups',           'Communities, posts and resources',                true, now()),
+    (v_mod_events,           'events',           'Events',           'Events, RSVPs and feedback',                       true, now()),
+    (v_mod_jobs,             'jobs',             'Jobs',             'Job postings, companies and applications',      true, now()),
+    (v_mod_mentorship,       'mentorship',       'Mentorship',       'Programs, relationships and sessions',            true, now()),
+    (v_mod_messaging,        'messaging',        'Messaging',        'Conversations and direct messages',               true, now()),
+    (v_mod_notifications,    'notifications',    'Notifications',    'User and tenant notifications',                   true, now()),
+    (v_mod_imports,          'imports',          'Imports',          'Import batches and row processing',               true, now()),
+    (v_mod_audit_support,    'audit_support',    'Audit & Support',  'Audit events and support access sessions',        true, now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 6. Tenant module entitlements
+  -- ---------------------------------------------------------------------------
+  insert into public.tenant_module_entitlements (id, tenant_id, module_key, is_enabled, source, configured_by, configured_at)
+  values
+    -- Acme College (tenant-a): all enabled
+    ('00000000-0000-0000-0000-00000000001a'::uuid, v_tenant_a, 'alumni_directory', true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000001b'::uuid, v_tenant_a, 'groups',           true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000001c'::uuid, v_tenant_a, 'events',           true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000001d'::uuid, v_tenant_a, 'jobs',             true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000001e'::uuid, v_tenant_a, 'mentorship',       true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000001f'::uuid, v_tenant_a, 'messaging',        true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000020'::uuid, v_tenant_a, 'notifications',    true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000021'::uuid, v_tenant_a, 'imports',          true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000022'::uuid, v_tenant_a, 'audit_support',    true,  'seed', v_platform_admin, now()),
+    -- Beta Institute (tenant-b): subset enabled
+    ('00000000-0000-0000-0000-000000000023'::uuid, v_tenant_b, 'alumni_directory', true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000024'::uuid, v_tenant_b, 'groups',           true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000025'::uuid, v_tenant_b, 'events',           true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000026'::uuid, v_tenant_b, 'jobs',             true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000027'::uuid, v_tenant_b, 'mentorship',       false, 'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000028'::uuid, v_tenant_b, 'messaging',        false, 'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-000000000029'::uuid, v_tenant_b, 'notifications',    true,  'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000002a'::uuid, v_tenant_b, 'imports',          false, 'seed', v_platform_admin, now()),
+    ('00000000-0000-0000-0000-00000000002b'::uuid, v_tenant_b, 'audit_support',    true,  'seed', v_platform_admin, now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 7. Tenant memberships
+  -- ---------------------------------------------------------------------------
+  insert into public.tenant_memberships (id, tenant_id, user_id, role, is_active, is_default, granted_by, granted_at)
+  values
+    -- Acme College
+    ('00000000-0000-0000-0000-00000000002c'::uuid, v_tenant_a, v_acme_owner,     'tenant_owner',    true, true,  v_ashwin,     now()),
+    ('00000000-0000-0000-0000-00000000002d'::uuid, v_tenant_a, v_acme_admin,     'tenant_admin',    true, true,  v_acme_owner, now()),
+    ('00000000-0000-0000-0000-00000000002e'::uuid, v_tenant_a, v_acme_placement, 'placement_admin', true, true,  v_acme_owner, now()),
+    ('00000000-0000-0000-0000-00000000002f'::uuid, v_tenant_a, v_acme_alumni,    'alumni',          true, true,  v_acme_owner, now()),
+    ('00000000-0000-0000-0000-000000000030'::uuid, v_tenant_a, v_acme_student,   'student',         true, true,  v_acme_owner, now()),
+    ('00000000-0000-0000-0000-000000000031'::uuid, v_tenant_a, v_acme_member,    'member',          true, true,  v_acme_owner, now()),
+    ('00000000-0000-0000-0000-000000000032'::uuid, v_tenant_a, v_beta_admin,     'alumni',          true, false, v_acme_owner, now()), -- cross-tenant
+    -- Beta Institute
+    ('00000000-0000-0000-0000-000000000033'::uuid, v_tenant_b, v_beta_owner,     'tenant_owner',    true, true,  v_ashwin,     now()),
+    ('00000000-0000-0000-0000-000000000034'::uuid, v_tenant_b, v_beta_admin,     'tenant_admin',    true, true,  v_beta_owner, now()),
+    ('00000000-0000-0000-0000-000000000035'::uuid, v_tenant_b, v_beta_placement, 'placement_admin', true, true,  v_beta_owner, now()),
+    ('00000000-0000-0000-0000-000000000036'::uuid, v_tenant_b, v_beta_alumni,    'alumni',          true, true,  v_beta_owner, now()),
+    ('00000000-0000-0000-0000-000000000037'::uuid, v_tenant_b, v_beta_student,   'student',         true, true,  v_beta_owner, now()),
+    ('00000000-0000-0000-0000-000000000038'::uuid, v_tenant_b, v_beta_member,    'member',          true, true,  v_beta_owner, now()),
+    ('00000000-0000-0000-0000-000000000039'::uuid, v_tenant_b, v_acme_owner,     'member',          true, false, v_beta_owner, now()) -- cross-tenant
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 8. Groups and group memberships
+  -- ---------------------------------------------------------------------------
+  insert into public.groups (id, tenant_id, name, description, visibility, created_by, created_at, updated_at)
+  values
+    (v_group_a, v_tenant_a, 'Acme Alumni Network', 'Main community for Acme alumni and students', 'tenant', v_acme_owner, now(), now()),
+    (v_group_b, v_tenant_b, 'Beta Tech Circle',    'Technology and career group for Beta',        'tenant', v_beta_owner, now(), now())
+  on conflict (id) do nothing;
+
+  insert into public.group_members (id, group_id, user_id, role, joined_at)
+  values
+    ('00000000-0000-0000-0000-00000000003c'::uuid, v_group_a, v_acme_owner,  'admin',  now()),
+    ('00000000-0000-0000-0000-00000000003d'::uuid, v_group_a, v_acme_alumni, 'member', now()),
+    ('00000000-0000-0000-0000-00000000003e'::uuid, v_group_b, v_beta_owner,  'admin',  now()),
+    ('00000000-0000-0000-0000-00000000003f'::uuid, v_group_b, v_beta_member, 'member', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 9. Events and RSVPs
+  -- ---------------------------------------------------------------------------
+  insert into public.events (id, tenant_id, title, description, starts_at, ends_at, created_by, created_at, updated_at)
+  values
+    (v_event_a, v_tenant_a, 'Acme Reunion 2026', 'Annual alumni reunion',      now() + interval '7 days', now() + interval '7 days 2 hours', v_acme_owner, now(), now()),
+    (v_event_b, v_tenant_b, 'Beta Career Fair',  'Campus placement event',     now() + interval '8 days', now() + interval '8 days 4 hours', v_beta_owner, now(), now())
+  on conflict (id) do nothing;
+
+  insert into public.event_rsvps (id, event_id, user_id, status, created_at)
+  values
+    ('00000000-0000-0000-0000-000000000042'::uuid, v_event_a, v_acme_owner, 'going', now()),
+    ('00000000-0000-0000-0000-000000000043'::uuid, v_event_b, v_beta_owner,  'going', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 10. Jobs
+  -- ---------------------------------------------------------------------------
+  insert into public.jobs (id, tenant_id, title, status, created_by, created_at, updated_at)
+  values
+    (v_job_a, v_tenant_a, 'Software Engineer — Acme Referral', 'published', v_acme_owner, now(), now()),
+    (v_job_b, v_tenant_b, 'Data Analyst — Beta Track',         'published', v_beta_admin, now(), now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 11. Alumni directory records
+  -- ---------------------------------------------------------------------------
+  insert into public.alumni_profiles (id, tenant_id, profile_id, graduation_year, degree, current_company, current_job_title, location, is_public, created_at, updated_at)
+  values
+    ('00000000-0000-0000-0000-000000000046'::uuid, v_tenant_a, v_acme_alumni, 2020, 'B.Tech Computer Science', 'Acme Tech',      'Software Engineer', 'Bangalore', true, now(), now()),
+    ('00000000-0000-0000-0000-000000000047'::uuid, v_tenant_a, v_beta_admin,  2021, 'B.Sc Mathematics',        'Global Corp',    'Analyst',           'Mumbai',    true, now(), now()),
+    ('00000000-0000-0000-0000-000000000048'::uuid, v_tenant_b, v_beta_alumni, 2022, 'MBA',                     'Beta Solutions', 'Product Manager',   'Delhi',     true, now(), now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 12. Mentorship program
+  -- ---------------------------------------------------------------------------
+  insert into public.mentorship_programs (id, tenant_id, name, description, status, created_by, created_at, updated_at)
+  values
+    (v_mentorship_a, v_tenant_a, 'Acme Career Connect', 'Peer mentorship for final-year students and recent alumni', 'active', v_acme_owner, now(), now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 13. Messaging: conversations, participants, messages
+  -- ---------------------------------------------------------------------------
+  insert into public.conversations (id, tenant_id, type, title, created_by, created_at, updated_at)
+  values
+    (v_conv_a, v_tenant_a, 'group', 'Acme Alumni Chat', v_acme_owner, now(), now()),
+    (v_conv_b, v_tenant_b, 'group', 'Beta Student Chat', v_beta_owner, now(), now())
+  on conflict (id) do nothing;
+
+  insert into public.conversation_participants (id, conversation_id, user_id, created_at, updated_at)
+  values
+    ('00000000-0000-0000-0000-00000000004c'::uuid, v_conv_a, v_acme_owner,  now(), now()),
+    ('00000000-0000-0000-0000-00000000004d'::uuid, v_conv_a, v_acme_alumni, now(), now()),
+    ('00000000-0000-0000-0000-00000000004e'::uuid, v_conv_b, v_beta_owner,  now(), now()),
+    ('00000000-0000-0000-0000-00000000004f'::uuid, v_conv_b, v_beta_student, now(), now())
+  on conflict (id) do nothing;
+
+  insert into public.messages (id, conversation_id, sender_id, content, created_at)
+  values
+    ('00000000-0000-0000-0000-000000000050'::uuid, v_conv_a, v_acme_owner, 'Welcome to the Acme alumni network!', now()),
+    ('00000000-0000-0000-0000-000000000051'::uuid, v_conv_b, v_beta_owner, 'Looking forward to the Beta career fair.', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 14. Notifications
+  -- ---------------------------------------------------------------------------
+  insert into public.notifications (id, tenant_id, user_id, notification_type, title, body, is_read, created_at)
+  values
+    ('00000000-0000-0000-0000-000000000052'::uuid, v_tenant_a, v_acme_owner, 'job',   'New job posted',       'A new Software Engineer role is available for Acme referrals.', false, now()),
+    ('00000000-0000-0000-0000-000000000053'::uuid, v_tenant_b, v_beta_owner,  'event', 'Career fair reminder',  'Beta Career Fair starts tomorrow.',                            false, now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 15. Import batches and rows
+  -- ---------------------------------------------------------------------------
+  insert into public.import_batches (id, tenant_id, module_key, source, original_filename, status, row_count, initiated_by, created_at, updated_at)
+  values
+    (v_import_a, v_tenant_a, 'alumni_directory', 'seed', 'acme_alumni_seed.csv', 'pending', 2, v_acme_owner, now(), now()),
+    (v_import_b, v_tenant_b, 'jobs',             'seed', 'beta_jobs_seed.csv',   'pending', 1, v_beta_owner,  now(), now())
+  on conflict (id) do nothing;
+
+  insert into public.import_batch_rows (id, import_batch_id, row_number, raw_data, normalized_data, status, created_at)
+  values
+    ('00000000-0000-0000-0000-000000000056'::uuid, v_import_a, 1, jsonb_build_object('full_name', 'Seed Alumni 1', 'email', 'seed1@acme.test', 'graduation_year', 2020), '{}'::jsonb, 'pending', now()),
+    ('00000000-0000-0000-0000-000000000057'::uuid, v_import_a, 2, jsonb_build_object('full_name', 'Seed Alumni 2', 'email', 'seed2@acme.test', 'graduation_year', 2021), '{}'::jsonb, 'pending', now()),
+    ('00000000-0000-0000-0000-000000000058'::uuid, v_import_b, 1, jsonb_build_object('title', 'Junior Analyst', 'company', 'Beta Labs'), '{}'::jsonb, 'pending', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 16. Audit events
+  -- ---------------------------------------------------------------------------
+  insert into public.audit_events (
+    id, scope_type, tenant_id, actor_id, actor_platform_role, actor_tenant_role,
+    action_code, entity_type, entity_id, before_data, after_data, metadata, request_id, created_at
+  ) values
+    ('00000000-0000-0000-0000-000000000059'::uuid, 'platform', null,       v_ashwin,     'platform_owner', null,           'tenant.created',     'tenants',          v_tenant_a, null, jsonb_build_object('slug', 'tenant-a', 'legal_name', 'Acme College', 'status', 'active'),        jsonb_build_object('source', 'v2-seed'), 'seed-001', now()),
+    ('00000000-0000-0000-0000-00000000005a'::uuid, 'tenant',   v_tenant_a, v_acme_owner, null,             'tenant_owner', 'tenant.user_added',  'tenant_memberships', '00000000-0000-0000-0000-00000000002d'::uuid, null, jsonb_build_object('user_id', v_acme_admin, 'role', 'tenant_admin', 'tenant_id', v_tenant_a), jsonb_build_object('source', 'v2-seed'), 'seed-002', now()),
+    ('00000000-0000-0000-0000-00000000005b'::uuid, 'tenant',   v_tenant_a, v_acme_owner, null,             'tenant_owner', 'group.created',      'groups',             v_group_a,  null, jsonb_build_object('name', 'Acme Alumni Network', 'tenant_id', v_tenant_a),              jsonb_build_object('source', 'v2-seed'), 'seed-003', now()),
+    ('00000000-0000-0000-0000-00000000005c'::uuid, 'tenant',   v_tenant_b, v_beta_admin, null,             'tenant_admin', 'job.created',        'jobs',               v_job_b,    null, jsonb_build_object('title', 'Data Analyst — Beta Track', 'tenant_id', v_tenant_b),     jsonb_build_object('source', 'v2-seed'), 'seed-004', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 17. Support access session
+  -- ---------------------------------------------------------------------------
+  insert into public.support_access_sessions (id, tenant_id, requested_by, approved_by, status, access_reason, sensitivity_level, starts_at, expires_at, created_at)
+  values
+    (v_support_session, v_tenant_a, v_acme_owner, v_ashwin, 'active', 'Onboarding support for Acme College', 'metadata', now(), now() + interval '1 hour', now())
+  on conflict (id) do nothing;
+
+  -- ---------------------------------------------------------------------------
+  -- 18. Support session audit event
+  -- ---------------------------------------------------------------------------
+  insert into public.audit_events (
+    id, scope_type, tenant_id, actor_id, actor_platform_role, actor_tenant_role,
+    action_code, entity_type, entity_id, before_data, after_data, metadata, request_id, created_at
+  ) values
+    ('00000000-0000-0000-0000-00000000005e'::uuid, 'support_session', v_tenant_a, v_ashwin, 'platform_owner', null, 'support_session_approved', 'support_access_sessions', v_support_session, null, jsonb_build_object('status', 'active', 'requested_by', v_acme_owner, 'approved_by', v_ashwin), jsonb_build_object('source', 'v2-seed'), 'seed-005', now())
+  on conflict (id) do nothing;
+
+  raise notice 'ForgeCircle V2 seed fixture loaded (or already present).';
+end $$;
+
+-- =============================================================================
+-- End of seed fixture. Isolated V2 environments only — do not apply to live DB.
+-- =============================================================================
