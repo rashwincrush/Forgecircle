@@ -338,7 +338,7 @@ begin
   -- ---------------------------------------------------------------------------
   insert into public.support_access_sessions (id, tenant_id, requested_by, approved_by, status, access_reason, sensitivity_level, starts_at, expires_at, created_at)
   values
-    (v_support_session, v_tenant_a, v_acme_owner, v_ashwin, 'active', 'Onboarding support for Acme College', 'metadata', now(), now() + interval '1 hour', now())
+    (v_support_session, v_tenant_a, v_acme_owner, v_ashwin, 'active', 'Onboarding support for Acme College', 'metadata', now(), now() + interval '10 years', now())
   on conflict (id) do nothing;
 
   -- ---------------------------------------------------------------------------
