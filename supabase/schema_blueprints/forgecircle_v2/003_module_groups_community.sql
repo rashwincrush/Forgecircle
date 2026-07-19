@@ -293,16 +293,19 @@ drop policy if exists groups_select_public_tenant on public.groups;
 create policy groups_select_public_tenant on public.groups
   for select to authenticated
   using (
-    public.is_platform_admin()
-    or public.is_tenant_admin(tenant_id)
-    or (
-      visibility in ('public','tenant')
-      and public.fc_tenant_visible(tenant_id)
-    )
-    or (
-      visibility = 'private'
-      and public.fc_tenant_visible(tenant_id)
-      and public._is_group_member(id)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.fc_has_active_support_access(tenant_id, 'metadata')
+      or public.is_tenant_admin(tenant_id)
+      or (
+        visibility in ('public','tenant')
+        and public.fc_tenant_visible(tenant_id)
+      )
+      or (
+        visibility = 'private'
+        and public.fc_tenant_visible(tenant_id)
+        and public._is_group_member(id)
+      )
     )
   );
 
@@ -310,26 +313,34 @@ drop policy if exists groups_insert_tenant_admin on public.groups;
 create policy groups_insert_tenant_admin on public.groups
   for insert to authenticated
   with check (
-    public.is_tenant_admin(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and public.is_tenant_admin(tenant_id)
   );
 
 drop policy if exists groups_update_tenant_admin_or_creator on public.groups;
 create policy groups_update_tenant_admin_or_creator on public.groups
   for update to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+    )
   )
   with check (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+    )
   );
 
 drop policy if exists groups_delete_tenant_admin on public.groups;
 create policy groups_delete_tenant_admin on public.groups
   for delete to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and public.is_tenant_admin(tenant_id)
   );
 
 
@@ -338,16 +349,19 @@ drop policy if exists networking_groups_select on public.networking_groups;
 create policy networking_groups_select on public.networking_groups
   for select to authenticated
   using (
-    public.is_platform_admin()
-    or public.is_tenant_admin(tenant_id)
-    or (
-      visibility in ('public','tenant')
-      and public.fc_tenant_visible(tenant_id)
-    )
-    or (
-      visibility = 'private'
-      and public.fc_tenant_visible(tenant_id)
-      and public._is_networking_group_member(id)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.fc_has_active_support_access(tenant_id, 'metadata')
+      or public.is_tenant_admin(tenant_id)
+      or (
+        visibility in ('public','tenant')
+        and public.fc_tenant_visible(tenant_id)
+      )
+      or (
+        visibility = 'private'
+        and public.fc_tenant_visible(tenant_id)
+        and public._is_networking_group_member(id)
+      )
     )
   );
 
@@ -355,30 +369,42 @@ drop policy if exists networking_groups_insert on public.networking_groups;
 create policy networking_groups_insert on public.networking_groups
   for insert to authenticated
   with check (
-    public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 drop policy if exists networking_groups_update on public.networking_groups;
 create policy networking_groups_update on public.networking_groups
   for update to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   )
   with check (
-    public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
-    or created_by = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+      or created_by = (select auth.uid() as uid)
+    )
   );
 
 drop policy if exists networking_groups_delete on public.networking_groups;
 create policy networking_groups_delete on public.networking_groups
   for delete to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'groups')
+    and (
+      public.is_tenant_admin(tenant_id)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 
@@ -418,7 +444,7 @@ create policy group_members_insert on public.group_members
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or (
             user_id = (select auth.uid() as uid)
             and g.visibility in ('public','tenant')
@@ -438,7 +464,7 @@ create policy group_members_update on public.group_members
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or user_id = (select auth.uid() as uid)
         )
     )
@@ -451,7 +477,7 @@ create policy group_members_update on public.group_members
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or user_id = (select auth.uid() as uid)
         )
     )
@@ -468,7 +494,7 @@ create policy group_members_delete on public.group_members
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or user_id = (select auth.uid() as uid)
         )
     )
@@ -519,7 +545,7 @@ create policy group_posts_update on public.group_posts
         and (
           author_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   )
@@ -532,7 +558,7 @@ create policy group_posts_update on public.group_posts
         and (
           author_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -549,7 +575,7 @@ create policy group_posts_delete on public.group_posts
         and (
           author_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -586,7 +612,7 @@ create policy group_comments_write on public.group_comments
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or (
             author_id = (select auth.uid() as uid)
             and (g.visibility in ('public','tenant') or public._is_group_member(g.id))
@@ -603,7 +629,7 @@ create policy group_comments_write on public.group_comments
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or (
             author_id = (select auth.uid() as uid)
             and (g.visibility in ('public','tenant') or public._is_group_member(g.id))
@@ -642,7 +668,7 @@ create policy group_polls_write on public.group_polls
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or (
             author_id = (select auth.uid() as uid)
             and (g.visibility in ('public','tenant') or public._is_group_member(g.id))
@@ -658,7 +684,7 @@ create policy group_polls_write on public.group_polls
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or (
             author_id = (select auth.uid() as uid)
             and (g.visibility in ('public','tenant') or public._is_group_member(g.id))
@@ -699,7 +725,7 @@ create policy group_poll_options_write on public.group_poll_options
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or gp.author_id = (select auth.uid() as uid)
         )
     )
@@ -713,7 +739,7 @@ create policy group_poll_options_write on public.group_poll_options
         and public.fc_tenant_visible(g.tenant_id)
         and (
           public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
           or gp.author_id = (select auth.uid() as uid)
         )
     )
@@ -727,7 +753,7 @@ create policy group_poll_votes_select on public.group_poll_votes
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin((select g.tenant_id from public.group_poll_options gpo join public.group_polls gp on gp.id = gpo.poll_id join public.groups g on g.id = gp.group_id where gpo.id = group_poll_votes.option_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((select g.tenant_id from public.group_poll_options gpo join public.group_polls gp on gp.id = gpo.poll_id join public.groups g on g.id = gp.group_id where gpo.id = group_poll_votes.option_id), 'metadata')
   );
 
 drop policy if exists group_poll_votes_write on public.group_poll_votes;
@@ -757,7 +783,7 @@ create policy group_post_reactions_select on public.group_post_reactions
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin((select g.tenant_id from public.group_posts gp join public.groups g on g.id = gp.group_id where gp.id = group_post_reactions.post_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((select g.tenant_id from public.group_posts gp join public.groups g on g.id = gp.group_id where gp.id = group_post_reactions.post_id), 'metadata')
   );
 
 drop policy if exists group_post_reactions_write on public.group_post_reactions;
@@ -809,7 +835,7 @@ create policy group_resources_write on public.group_resources
         and (
           created_by = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   )
@@ -822,7 +848,7 @@ create policy group_resources_write on public.group_resources
         and (
           created_by = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -858,7 +884,7 @@ create policy group_documents_write on public.group_documents
         and (
           created_by = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   )
@@ -871,7 +897,7 @@ create policy group_documents_write on public.group_documents
         and (
           created_by = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -890,7 +916,7 @@ create policy group_invitations_select on public.group_invitations
         and (
           invited_by = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'metadata')
         )
     )
   );
@@ -904,7 +930,7 @@ create policy group_invitations_write on public.group_invitations
       from public.groups g
       where g.id = group_invitations.group_id
         and public.fc_tenant_visible(g.tenant_id)
-        and (public.is_tenant_admin(g.tenant_id) or public.is_platform_admin())
+        and (public.is_tenant_admin(g.tenant_id) or public.fc_has_active_support_access(g.tenant_id, 'sensitive'))
     )
   )
   with check (
@@ -913,7 +939,7 @@ create policy group_invitations_write on public.group_invitations
       from public.groups g
       where g.id = group_invitations.group_id
         and public.fc_tenant_visible(g.tenant_id)
-        and (public.is_tenant_admin(g.tenant_id) or public.is_platform_admin())
+        and (public.is_tenant_admin(g.tenant_id) or public.fc_has_active_support_access(g.tenant_id, 'sensitive'))
     )
   );
 
@@ -931,7 +957,7 @@ create policy group_memberships_select on public.group_memberships
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'metadata')
         )
     )
   );
@@ -948,7 +974,7 @@ create policy group_memberships_insert on public.group_memberships
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -965,7 +991,7 @@ create policy group_memberships_update on public.group_memberships
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   )
@@ -978,7 +1004,7 @@ create policy group_memberships_update on public.group_memberships
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -995,7 +1021,7 @@ create policy group_memberships_delete on public.group_memberships
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(g.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(g.tenant_id, 'sensitive')
         )
     )
   );
@@ -1015,7 +1041,7 @@ create policy networking_group_members_select on public.networking_group_members
           user_id = (select auth.uid() as uid)
           or public._is_networking_group_member(ng.id)
           or public.is_tenant_admin(ng.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(ng.tenant_id, 'metadata')
         )
     )
   );
@@ -1032,7 +1058,7 @@ create policy networking_group_members_write on public.networking_group_members
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(ng.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(ng.tenant_id, 'sensitive')
         )
     )
   )
@@ -1045,7 +1071,7 @@ create policy networking_group_members_write on public.networking_group_members
         and (
           user_id = (select auth.uid() as uid)
           or public.is_tenant_admin(ng.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(ng.tenant_id, 'sensitive')
         )
     )
   );

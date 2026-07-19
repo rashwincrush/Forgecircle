@@ -121,7 +121,9 @@ Each test:
 | 5.2 | Read all `tenant_module_entitlements` | `platform_admin` | `count = A + B entitlements |
 | 5.3 | Read all `tenant_memberships` | `platform_admin` | `count = A + B memberships |
 | 5.4 | Read platform-scoped audit events | `platform_admin` | `count = platform_audit_count` |
-| 5.5 | Read approved `support_access_sessions` | `platform_admin` | `count >= 1` once the RLS policy is added; skipped with `RAISE NOTICE` until then |
+| 5.5 | Platform admin cannot read tenant groups without support session | `platform_admin` | `count = 0` for total, tenant A, and tenant B groups |
+| 5.5b | Platform admin with active approved support session can read tenant groups | `platform_admin` | Sees tenant A group count after creating an active `support_access_sessions` row |
+| 5.5c | Module entitlement blocks tenant data when module disabled | `tenant_b_member` | `count = 0` for tenant B groups after `tenant_module_entitlements` disables `groups` for tenant B |
 | 5.6 | Platform owner can read `platform_memberships` | `platform_owner` | `count >= 1` |
 | 5.7 | Platform admin cannot write tenant groups | `platform_admin` | `INSERT`/`UPDATE` into `groups` denied or `row_count = 0` |
 
@@ -145,12 +147,11 @@ Each test:
 
 ## Known V2 core findings
 
-1. **`fc_tenant_visible` grants platform admin read on Tier 1/2 domain tables.**  
-   The helper `fc_tenant_visible(tenant_id)` returns `TRUE` for any `is_platform_admin()` caller. Domain modules (e.g. `003_module_groups_community.sql`) use it in `groups_select_public_tenant` and `group_members_select`, so a `platform_admin` can read all tenant groups without an approved support session.  
-   **Recommendation:** Remove `is_platform_admin()` from `fc_tenant_visible` for Tier 1/2 domain tables, or replace it with a support-session-aware check (`support_access_sessions` approved, active, and time-bound for the target tenant). Use `is_platform_admin()` only on explicit admin/surfaces (`tenant_memberships`, `tenant_module_entitlements`, `audit_events`, `support_access_sessions`).
+1. **Support-session-aware tenant data access is now enforced in the RLS helpers.**
+   `fc_tenant_visible(tenant_id)` no longer grants access to `platform_admin()`. Instead, it returns `TRUE` when the caller is an active member of the tenant or has an approved, active, non-expired `support_access_sessions` row with sufficient sensitivity. `is_platform_admin()` remains on explicit admin surfaces only (`tenant_memberships`, `tenant_module_entitlements`, `audit_events`, `support_access_sessions`).
 
-2. **Missing RLS policies in `000_bootstrap_core.sql`.**  
-   The core file intentionally leaves `tenants` and `support_access_sessions` without policies. Module files supply policies for `events`, `jobs`, and `event_rsvps`. The test script guards the missing core policies with `pg_policies` checks and `RAISE NOTICE` rather than failing.
+2. **Module entitlements are enforced at RLS boundaries for root tables.**
+   `fc_tenant_module_enabled(tenant_id, module_key)` is checked by each module's root policies, so a tenant with a disabled module cannot read or write that module's data through the API.
 
 3. **`platform_memberships` is owner-only.**  
    `platform_memberships_owner_all` uses `is_platform_owner()`, not `is_platform_admin()`. This enforces that `platform_admin` cannot create or view platform memberships. The suite tests this as role isolation.

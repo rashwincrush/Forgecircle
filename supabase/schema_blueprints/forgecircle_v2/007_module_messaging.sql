@@ -251,12 +251,13 @@ drop policy if exists conversations_select on public.conversations;
 create policy conversations_select on public.conversations
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and public.fc_tenant_visible(tenant_id)
     and (
       is_public = true
       or public.fc_is_conversation_participant(id)
       or public.is_tenant_admin(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
     )
   );
 
@@ -264,7 +265,8 @@ drop policy if exists conversations_insert on public.conversations;
 create policy conversations_insert on public.conversations
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and tenant_id = public.current_tenant_id()
     and created_by = (select auth.uid() as uid)
   );
 
@@ -272,7 +274,8 @@ drop policy if exists conversations_update on public.conversations;
 create policy conversations_update on public.conversations
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and tenant_id = public.current_tenant_id()
     and (
       created_by = (select auth.uid() as uid)
       or public.fc_is_conversation_admin(id)
@@ -280,7 +283,8 @@ create policy conversations_update on public.conversations
     )
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and tenant_id = public.current_tenant_id()
     and (
       created_by = (select auth.uid() as uid)
       or public.fc_is_conversation_admin(id)
@@ -292,7 +296,8 @@ drop policy if exists conversations_delete on public.conversations;
 create policy conversations_delete on public.conversations
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and tenant_id = public.current_tenant_id()
     and (
       created_by = (select auth.uid() as uid)
       or public.fc_is_conversation_admin(id)
@@ -314,7 +319,7 @@ create policy conversation_members_select on public.conversation_members
           c.is_public = true
           or public.fc_is_conversation_participant(c.id)
           or public.is_tenant_admin(c.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(c.tenant_id, 'metadata')
         )
     )
   );
@@ -391,7 +396,7 @@ create policy conversation_participants_select on public.conversation_participan
           c.is_public = true
           or public.fc_is_conversation_participant(c.id)
           or public.is_tenant_admin(c.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(c.tenant_id, 'metadata')
         )
     )
   );
@@ -483,7 +488,7 @@ create policy messages_select on public.messages
         and (
           public.fc_is_conversation_participant(c.id)
           or public.is_tenant_admin(c.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(c.tenant_id, 'metadata')
         )
     )
   );
@@ -530,10 +535,13 @@ drop policy if exists dm_threads_select on public.dm_threads;
 create policy dm_threads_select on public.dm_threads
   for select to authenticated
   using (
-    public.fc_is_dm_participant(id)
-    or (
-      public.fc_support_can_read_messages(tenant_id)
-      and (public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and (
+      public.fc_is_dm_participant(id)
+      or (
+        public.fc_support_can_read_messages(tenant_id)
+        and (public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'metadata'))
+      )
     )
   );
 
@@ -541,7 +549,8 @@ drop policy if exists dm_threads_insert on public.dm_threads;
 create policy dm_threads_insert on public.dm_threads
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and tenant_id = public.current_tenant_id()
     and created_by = (select auth.uid() as uid)
   );
 
@@ -549,17 +558,23 @@ drop policy if exists dm_threads_update on public.dm_threads;
 create policy dm_threads_update on public.dm_threads
   for update to authenticated
   using (
-    public.fc_is_dm_participant(id)
-    or (
-      public.fc_support_can_read_messages(tenant_id)
-      and (public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and (
+      public.fc_is_dm_participant(id)
+      or (
+        public.fc_support_can_read_messages(tenant_id)
+        and (public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'sensitive'))
+      )
     )
   )
   with check (
-    public.fc_is_dm_participant(id)
-    or (
-      public.fc_support_can_read_messages(tenant_id)
-      and (public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and (
+      public.fc_is_dm_participant(id)
+      or (
+        public.fc_support_can_read_messages(tenant_id)
+        and (public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'sensitive'))
+      )
     )
   );
 
@@ -567,10 +582,13 @@ drop policy if exists dm_threads_delete on public.dm_threads;
 create policy dm_threads_delete on public.dm_threads
   for delete to authenticated
   using (
-    public.fc_is_dm_participant(id)
-    or (
-      public.fc_support_can_read_messages(tenant_id)
-      and (public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'messaging')
+    and (
+      public.fc_is_dm_participant(id)
+      or (
+        public.fc_support_can_read_messages(tenant_id)
+        and (public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'sensitive'))
+      )
     )
   );
 
@@ -587,7 +605,7 @@ create policy dm_participants_select on public.dm_participants
           public.fc_is_dm_participant(dt.id)
           or (
             public.fc_support_can_read_messages(dt.tenant_id)
-            and (public.is_tenant_admin(dt.tenant_id) or public.is_platform_admin())
+            and (public.is_tenant_admin(dt.tenant_id) or public.fc_has_active_support_access(dt.tenant_id, 'metadata'))
           )
         )
     )
@@ -630,7 +648,7 @@ create policy dm_messages_select on public.dm_messages
           public.fc_is_dm_participant(dt.id)
           or (
             public.fc_support_can_read_messages(dt.tenant_id)
-            and (public.is_tenant_admin(dt.tenant_id) or public.is_platform_admin())
+            and (public.is_tenant_admin(dt.tenant_id) or public.fc_has_active_support_access(dt.tenant_id, 'metadata'))
           )
         )
     )

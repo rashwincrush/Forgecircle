@@ -42,7 +42,9 @@ Exit gate: no P0/P1 tenant-boundary findings.
 6. Run `two_tenant_tests.sql`.
 7. Run `supabase/scripts/db_health_check.sql`.
 
-Exit gate: two-tenant isolation proven in isolated environment and all health checks pass.
+**Local validation note:** if testing in a stock Postgres container rather than a Supabase branch, the `authenticated` and `service_role` defaults differ and a stock `auth.users` table may be missing Supabase-managed columns. Apply the local role/grant and `auth.users` column caveats from `README.md` before running the RLS tests.
+
+Exit gate: two-tenant isolation proven in isolated environment, platform staff cannot read or write tenant data without an approved `support_access_sessions` row, module-disabled tenants are blocked, and all health checks pass.
 
 ## Phase C — Mapping from current DB to V2
 

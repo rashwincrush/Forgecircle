@@ -27,8 +27,8 @@ ForgeCircle V2 uses:
 - `profiles.tenant_id` only as identity/default-tenant anchor, not as a global admin escape hatch;
 - separate platform roles (`platform_memberships`) and tenant roles (`tenant_memberships`);
 - canonical `audit_events` for every tenant/platform/support action;
-- explicit `support_access_sessions` for break-glass support access;
-- module/package entitlement tables (`module_catalog`, `tenant_module_entitlements`) separated from data isolation;
+- explicit `support_access_sessions` for break-glass support access — platform staff can read or write tenant data only with an approved, active, non-expired support session;
+- module/package entitlement tables (`module_catalog`, `tenant_module_entitlements`) enforced at RLS boundaries so a disabled module blocks tenant data access;
 - global catalogs separated from tenant overrides.
 
 ## Files
@@ -75,6 +75,28 @@ ForgeCircle V2 uses:
 6. Run `two_tenant_tests.sql` with `psql -v ON_ERROR_STOP=1`.
 7. Run `supabase/scripts/db_health_check.sql`.
 8. Verify no cross-tenant reads/writes under authenticated context.
+
+### Local Docker/Postgres validation caveats
+
+Supabase-managed roles and the `auth` schema differ from a stock Postgres container. If you validate the blueprint in a local Docker instance, run these environment-specific grants once after applying the schema:
+
+```sql
+ALTER ROLE service_role WITH BYPASSRLS;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public, auth, extensions TO authenticated, service_role;
+GRANT USAGE ON SCHEMA public, auth, extensions TO authenticated, service_role;
+```
+
+A stock `auth.users` table may also be missing columns that Supabase manages (`encrypted_password`, `email_confirmed_at`, `raw_user_meta_data`, `updated_at`). For local validation only, add them before running `seed_data.sql`:
+
+```sql
+ALTER TABLE auth.users
+  ADD COLUMN IF NOT EXISTS encrypted_password text,
+  ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz,
+  ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb,
+  ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+```
+
+These are Supabase defaults in the hosted platform and are not included in the blueprint SQL.
 
 ## Non-negotiable gates before applying anywhere
 

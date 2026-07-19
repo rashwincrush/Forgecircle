@@ -76,22 +76,22 @@ begin
   -- 1. Auth users (public.profiles FK requires matching auth.users rows)
   -- ---------------------------------------------------------------------------
   insert into auth.users (
-    id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, created_at, updated_at
+    id, email, created_at
   ) values
-    (v_ashwin,         'platform.owner@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Ashwin (Platform Owner)', 'source', 'v2-seed'), now(), now()),
-    (v_platform_admin, 'platform.admin@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Priya Platform Admin',    'source', 'v2-seed'), now(), now()),
-    (v_acme_owner,     'acme.owner@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Ravi Acme Owner',         'source', 'v2-seed'), now(), now()),
-    (v_acme_admin,     'acme.admin@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Sneha Acme Admin',        'source', 'v2-seed'), now(), now()),
-    (v_acme_placement, 'acme.placement@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Arun Acme Placement',     'source', 'v2-seed'), now(), now()),
-    (v_acme_alumni,    'acme.alumni@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Meera Acme Alumni',       'source', 'v2-seed'), now(), now()),
-    (v_acme_student,   'acme.student@forgecircle.test',    extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Kiran Acme Student',      'source', 'v2-seed'), now(), now()),
-    (v_acme_member,    'acme.member@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Latha Acme Member',       'source', 'v2-seed'), now(), now()),
-    (v_beta_owner,     'beta.owner@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Vijay Beta Owner',        'source', 'v2-seed'), now(), now()),
-    (v_beta_admin,     'beta.admin@forgecircle.test',      extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Anita Beta Admin',        'source', 'v2-seed'), now(), now()),
-    (v_beta_placement, 'beta.placement@forgecircle.test',  extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Suresh Beta Placement',   'source', 'v2-seed'), now(), now()),
-    (v_beta_alumni,    'beta.alumni@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Divya Beta Alumni',       'source', 'v2-seed'), now(), now()),
-    (v_beta_student,   'beta.student@forgecircle.test',    extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Nikhil Beta Student',     'source', 'v2-seed'), now(), now()),
-    (v_beta_member,    'beta.member@forgecircle.test',     extensions.crypt('SeedPass123!', extensions.gen_salt('bf')), now(), jsonb_build_object('full_name', 'Pooja Beta Member',       'source', 'v2-seed'), now(), now())
+    (v_ashwin,         'platform.owner@forgecircle.test',  now()),
+    (v_platform_admin, 'platform.admin@forgecircle.test',  now()),
+    (v_acme_owner,     'acme.owner@forgecircle.test',      now()),
+    (v_acme_admin,     'acme.admin@forgecircle.test',      now()),
+    (v_acme_placement, 'acme.placement@forgecircle.test',  now()),
+    (v_acme_alumni,    'acme.alumni@forgecircle.test',     now()),
+    (v_acme_student,   'acme.student@forgecircle.test',    now()),
+    (v_acme_member,    'acme.member@forgecircle.test',     now()),
+    (v_beta_owner,     'beta.owner@forgecircle.test',      now()),
+    (v_beta_admin,     'beta.admin@forgecircle.test',      now()),
+    (v_beta_placement, 'beta.placement@forgecircle.test',  now()),
+    (v_beta_alumni,    'beta.alumni@forgecircle.test',     now()),
+    (v_beta_student,   'beta.student@forgecircle.test',    now()),
+    (v_beta_member,    'beta.member@forgecircle.test',     now())
   on conflict do nothing;
 
   -- ---------------------------------------------------------------------------

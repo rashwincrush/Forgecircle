@@ -513,15 +513,17 @@ drop policy if exists programs_select on public.programs;
 create policy programs_select on public.programs
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
-    and (status = 'active' or public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and public.fc_tenant_visible(tenant_id)
+    and (status = 'active' or public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'metadata'))
   );
 
 drop policy if exists programs_insert on public.programs;
 create policy programs_insert on public.programs
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -529,11 +531,13 @@ drop policy if exists programs_update on public.programs;
 create policy programs_update on public.programs
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -541,7 +545,8 @@ drop policy if exists programs_delete on public.programs;
 create policy programs_delete on public.programs
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -551,15 +556,17 @@ drop policy if exists mentorship_programs_select on public.mentorship_programs;
 create policy mentorship_programs_select on public.mentorship_programs
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
-    and (status = 'active' or public.is_tenant_admin(tenant_id) or public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and public.fc_tenant_visible(tenant_id)
+    and (status = 'active' or public.is_tenant_admin(tenant_id) or public.fc_has_active_support_access(tenant_id, 'metadata'))
   );
 
 drop policy if exists mentorship_programs_insert on public.mentorship_programs;
 create policy mentorship_programs_insert on public.mentorship_programs
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -567,11 +574,13 @@ drop policy if exists mentorship_programs_update on public.mentorship_programs;
 create policy mentorship_programs_update on public.mentorship_programs
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -579,7 +588,8 @@ drop policy if exists mentorship_programs_delete on public.mentorship_programs;
 create policy mentorship_programs_delete on public.mentorship_programs
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -588,13 +598,17 @@ create policy mentorship_programs_delete on public.mentorship_programs
 drop policy if exists mentor_profiles_select on public.mentor_profiles;
 create policy mentor_profiles_select on public.mentor_profiles
   for select to authenticated
-  using (public.fc_tenant_visible(tenant_id));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and public.fc_tenant_visible(tenant_id)
+  );
 
 drop policy if exists mentor_profiles_insert on public.mentor_profiles;
 create policy mentor_profiles_insert on public.mentor_profiles
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -602,11 +616,13 @@ drop policy if exists mentor_profiles_update on public.mentor_profiles;
 create policy mentor_profiles_update on public.mentor_profiles
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -614,7 +630,8 @@ drop policy if exists mentor_profiles_delete on public.mentor_profiles;
 create policy mentor_profiles_delete on public.mentor_profiles
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -623,13 +640,17 @@ create policy mentor_profiles_delete on public.mentor_profiles
 drop policy if exists mentee_profiles_select on public.mentee_profiles;
 create policy mentee_profiles_select on public.mentee_profiles
   for select to authenticated
-  using (public.fc_tenant_visible(tenant_id));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and public.fc_tenant_visible(tenant_id)
+  );
 
 drop policy if exists mentee_profiles_insert on public.mentee_profiles;
 create policy mentee_profiles_insert on public.mentee_profiles
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -637,11 +658,13 @@ drop policy if exists mentee_profiles_update on public.mentee_profiles;
 create policy mentee_profiles_update on public.mentee_profiles
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -649,7 +672,8 @@ drop policy if exists mentee_profiles_delete on public.mentee_profiles;
 create policy mentee_profiles_delete on public.mentee_profiles
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'mentorship')
+    and tenant_id = public.current_tenant_id()
     and (user_id = (select auth.uid() as uid) or public.is_tenant_admin(tenant_id))
   );
 
@@ -667,7 +691,7 @@ create policy mentorship_requests_select on public.mentorship_requests
     and (
       public.fc_mentorship_request_user(id)
       or public.is_tenant_admin((select mp.tenant_id from public.mentorship_programs mp where mp.id = mentorship_requests.mentorship_program_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select mp.tenant_id from public.mentorship_programs mp where mp.id = mentorship_requests.mentorship_program_id), 'metadata')
     )
   );
 
@@ -739,7 +763,7 @@ create policy mentorships_select on public.mentorships
     and (
       public.fc_is_mentorship_participant(id)
       or public.is_tenant_admin((select mp.tenant_id from public.mentorship_programs mp where mp.id = mentorships.mentorship_program_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select mp.tenant_id from public.mentorship_programs mp where mp.id = mentorships.mentorship_program_id), 'metadata')
     )
   );
 
@@ -806,62 +830,107 @@ drop policy if exists mentorship_relationships_select on public.mentorship_relat
 create policy mentorship_relationships_select on public.mentorship_relationships
   for select to authenticated
   using (
-    public.fc_is_relationship_participant(id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       where m.id = mentorship_relationships.mentorship_id
-    ))
-    or public.is_platform_admin()
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ))
+      or public.fc_has_active_support_access((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ), 'metadata')
+    )
   );
 
 drop policy if exists mentorship_relationships_insert on public.mentorship_relationships;
 create policy mentorship_relationships_insert on public.mentorship_relationships
   for insert to authenticated
   with check (
-    public.fc_is_mentorship_participant(mentorship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       where m.id = mentorship_relationships.mentorship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_mentorship_participant(mentorship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_relationships_update on public.mentorship_relationships;
 create policy mentorship_relationships_update on public.mentorship_relationships
   for update to authenticated
   using (
-    public.fc_is_relationship_participant(id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       where m.id = mentorship_relationships.mentorship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ))
+    )
   )
   with check (
-    public.fc_is_relationship_participant(id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       where m.id = mentorship_relationships.mentorship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_relationships_delete on public.mentorship_relationships;
 create policy mentorship_relationships_delete on public.mentorship_relationships
   for delete to authenticated
   using (
-    public.fc_is_relationship_participant(id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       where m.id = mentorship_relationships.mentorship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        where m.id = mentorship_relationships.mentorship_id
+      ))
+    )
   );
 
 -- mentorship_sessions
@@ -870,67 +939,118 @@ drop policy if exists mentorship_sessions_select on public.mentorship_sessions;
 create policy mentorship_sessions_select on public.mentorship_sessions
   for select to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_sessions.relationship_id
-    ))
-    or public.is_platform_admin()
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ))
+      or public.fc_has_active_support_access((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ), 'metadata')
+    )
   );
 
 drop policy if exists mentorship_sessions_insert on public.mentorship_sessions;
 create policy mentorship_sessions_insert on public.mentorship_sessions
   for insert to authenticated
   with check (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_sessions.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_sessions_update on public.mentorship_sessions;
 create policy mentorship_sessions_update on public.mentorship_sessions
   for update to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_sessions.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ))
+    )
   )
   with check (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_sessions.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_sessions_delete on public.mentorship_sessions;
 create policy mentorship_sessions_delete on public.mentorship_sessions
   for delete to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_sessions.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_sessions.relationship_id
+      ))
+    )
   );
 
 -- mentorship_appointments
@@ -947,7 +1067,13 @@ create policy mentorship_appointments_select on public.mentorship_appointments
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_appointments.relationship_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      where mr.id = mentorship_appointments.relationship_id
+    ), 'metadata')
   );
 
 drop policy if exists mentorship_appointments_insert on public.mentorship_appointments;
@@ -1008,24 +1134,46 @@ drop policy if exists mentorship_feedback_select on public.mentorship_feedback;
 create policy mentorship_feedback_select on public.mentorship_feedback
   for select to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or from_user_id = (select auth.uid() as uid)
-    or to_user_id = (select auth.uid() as uid)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_feedback.relationship_id
-    ))
-    or public.is_platform_admin()
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or from_user_id = (select auth.uid() as uid)
+      or to_user_id = (select auth.uid() as uid)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_feedback.relationship_id
+      ))
+      or public.fc_has_active_support_access((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_feedback.relationship_id
+      ), 'metadata')
+    )
   );
 
 drop policy if exists mentorship_feedback_insert on public.mentorship_feedback;
 create policy mentorship_feedback_insert on public.mentorship_feedback
   for insert to authenticated
   with check (
-    from_user_id = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      where mr.id = mentorship_feedback.relationship_id
+    ), 'mentorship')
+    and from_user_id = (select auth.uid() as uid)
     and public.fc_is_relationship_participant(relationship_id)
   );
 
@@ -1033,14 +1181,23 @@ drop policy if exists mentorship_feedback_delete on public.mentorship_feedback;
 create policy mentorship_feedback_delete on public.mentorship_feedback
   for delete to authenticated
   using (
-    from_user_id = (select auth.uid() as uid)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_feedback.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      from_user_id = (select auth.uid() as uid)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_feedback.relationship_id
+      ))
+    )
   );
 
 -- mentorship_goals
@@ -1049,67 +1206,118 @@ drop policy if exists mentorship_goals_select on public.mentorship_goals;
 create policy mentorship_goals_select on public.mentorship_goals
   for select to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_goals.relationship_id
-    ))
-    or public.is_platform_admin()
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ))
+      or public.fc_has_active_support_access((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ), 'metadata')
+    )
   );
 
 drop policy if exists mentorship_goals_insert on public.mentorship_goals;
 create policy mentorship_goals_insert on public.mentorship_goals
   for insert to authenticated
   with check (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_goals.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_goals_update on public.mentorship_goals;
 create policy mentorship_goals_update on public.mentorship_goals
   for update to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_goals.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ))
+    )
   )
   with check (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_goals.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ))
+    )
   );
 
 drop policy if exists mentorship_goals_delete on public.mentorship_goals;
 create policy mentorship_goals_delete on public.mentorship_goals
   for delete to authenticated
   using (
-    public.fc_is_relationship_participant(relationship_id)
-    or public.is_tenant_admin((
+    public.fc_tenant_module_enabled((
       select mp.tenant_id
       from public.mentorship_programs mp
       join public.mentorships m on m.mentorship_program_id = mp.id
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_goals.relationship_id
-    ))
+    ), 'mentorship')
+    and (
+      public.fc_is_relationship_participant(relationship_id)
+      or public.is_tenant_admin((
+        select mp.tenant_id
+        from public.mentorship_programs mp
+        join public.mentorships m on m.mentorship_program_id = mp.id
+        join public.mentorship_relationships mr on mr.mentorship_id = m.id
+        where mr.id = mentorship_goals.relationship_id
+      ))
+    )
   );
 
 -- mentorship_messages
@@ -1126,7 +1334,13 @@ create policy mentorship_messages_select on public.mentorship_messages
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_messages.relationship_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      where mr.id = mentorship_messages.relationship_id
+    ), 'metadata')
   );
 
 drop policy if exists mentorship_messages_insert on public.mentorship_messages;
@@ -1176,7 +1390,13 @@ create policy mentorship_plans_select on public.mentorship_plans
       join public.mentorship_relationships mr on mr.mentorship_id = m.id
       where mr.id = mentorship_plans.relationship_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      where mr.id = mentorship_plans.relationship_id
+    ), 'metadata')
   );
 
 drop policy if exists mentorship_plans_insert on public.mentorship_plans;
@@ -1250,7 +1470,14 @@ create policy mentorship_progress_select on public.mentorship_progress
       join public.mentorship_goals g on g.relationship_id = mr.id
       where g.id = mentorship_progress.goal_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      join public.mentorship_goals g on g.relationship_id = mr.id
+      where g.id = mentorship_progress.goal_id
+    ), 'metadata')
   );
 
 drop policy if exists mentorship_progress_insert on public.mentorship_progress;
@@ -1344,7 +1571,14 @@ create policy mentorship_session_feedback_select on public.mentorship_session_fe
       join public.mentorship_sessions s on s.relationship_id = mr.id
       where s.id = mentorship_session_feedback.session_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentorship_programs mp
+      join public.mentorships m on m.mentorship_program_id = mp.id
+      join public.mentorship_relationships mr on mr.mentorship_id = m.id
+      join public.mentorship_sessions s on s.relationship_id = mr.id
+      where s.id = mentorship_session_feedback.session_id
+    ), 'metadata')
   );
 
 drop policy if exists mentorship_session_feedback_insert on public.mentorship_session_feedback;
@@ -1386,7 +1620,11 @@ create policy mentor_availability_select on public.mentor_availability
       from public.mentor_profiles mp
       where mp.id = mentor_availability.mentor_profile_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentor_profiles mp
+      where mp.id = mentor_availability.mentor_profile_id
+    ), 'metadata')
   );
 
 drop policy if exists mentor_availability_insert on public.mentor_availability;
@@ -1445,7 +1683,11 @@ create policy mentor_calendar_auth_select on public.mentor_calendar_auth
       from public.mentor_profiles mp
       where mp.id = mentor_calendar_auth.mentor_profile_id
     ))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access((
+      select mp.tenant_id
+      from public.mentor_profiles mp
+      where mp.id = mentor_calendar_auth.mentor_profile_id
+    ), 'metadata')
   );
 
 drop policy if exists mentor_calendar_auth_insert on public.mentor_calendar_auth;

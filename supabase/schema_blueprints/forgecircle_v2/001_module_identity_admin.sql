@@ -179,7 +179,7 @@ create policy profiles_baseline_restrictive on public.profiles
   );
 
 comment on policy profiles_baseline_restrictive on public.profiles is
-'Restrictive baseline: a profile row is only reachable if it belongs to the caller current tenant or the caller is a platform admin.';
+'Restrictive baseline: a profile row is only reachable if the caller is an active member of the tenant or has an approved support session.';
 
 drop policy if exists profiles_select_own_or_admin on public.profiles;
 create policy profiles_select_own_or_admin on public.profiles
@@ -187,7 +187,7 @@ create policy profiles_select_own_or_admin on public.profiles
   using (
     id = (select auth.uid() as uid)
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists profiles_insert_tenant_admin on public.profiles;
@@ -195,7 +195,7 @@ create policy profiles_insert_tenant_admin on public.profiles
   for insert to authenticated
   with check (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 drop policy if exists profiles_update_own_or_admin on public.profiles;
@@ -204,12 +204,12 @@ create policy profiles_update_own_or_admin on public.profiles
   using (
     id = (select auth.uid() as uid)
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_visible(tenant_id)
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 drop policy if exists profiles_delete_tenant_admin on public.profiles;
@@ -217,7 +217,7 @@ create policy profiles_delete_tenant_admin on public.profiles
   for delete to authenticated
   using (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 
@@ -395,7 +395,7 @@ create policy profile_approval_workflow_select on public.profile_approval_workfl
   using (
     requested_by = (select auth.uid() as uid)
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists profile_approval_workflow_insert on public.profile_approval_workflow;
@@ -404,7 +404,7 @@ create policy profile_approval_workflow_insert on public.profile_approval_workfl
   with check (
     (requested_by = (select auth.uid() as uid) and public.fc_tenant_visible(tenant_id))
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 drop policy if exists profile_approval_workflow_update on public.profile_approval_workflow;
@@ -413,11 +413,11 @@ create policy profile_approval_workflow_update on public.profile_approval_workfl
   using (
     (requested_by = (select auth.uid() as uid) and status = 'pending')
     or public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   )
   with check (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
     or (requested_by = (select auth.uid() as uid) and status in ('pending','cancelled'))
   );
 
@@ -426,7 +426,7 @@ create policy profile_approval_workflow_delete on public.profile_approval_workfl
   for delete to authenticated
   using (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 

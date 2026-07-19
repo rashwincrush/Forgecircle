@@ -278,6 +278,85 @@ as $$
   or public.is_platform_owner(p_user_id)
 $$;
 
+create or replace function public.fc_is_tenant_member(p_tenant_id uuid, p_user_id uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+    from public.tenant_memberships tm
+    where tm.user_id = p_user_id
+      and tm.tenant_id = p_tenant_id
+      and tm.is_active = true
+  )
+$$;
+
+create or replace function public.fc_support_sensitivity_permits(p_required text, p_granted text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select
+    case
+      when p_granted is null then false
+      when p_granted = 'critical' then true
+      when p_granted = 'sensitive' and p_required in ('metadata','read_only','sensitive') then true
+      when p_granted = 'read_only' and p_required in ('metadata','read_only') then true
+      when p_granted = 'metadata' and p_required = 'metadata' then true
+      else false
+    end
+$$;
+
+create or replace function public.fc_has_active_support_access(
+  p_tenant_id uuid,
+  p_required_sensitivity text default 'metadata',
+  p_user_id uuid default auth.uid()
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  return exists (
+    select 1
+    from public.support_access_sessions s
+    where s.tenant_id = p_tenant_id
+      and (s.requested_by = p_user_id or s.approved_by = p_user_id)
+      and s.status in ('approved','active')
+      and (s.starts_at is null or s.starts_at <= now())
+      and (s.expires_at is null or s.expires_at > now())
+      and public.fc_support_sensitivity_permits(p_required_sensitivity, s.sensitivity_level)
+  );
+end
+$$;
+
+create or replace function public.fc_tenant_module_enabled(p_tenant_id uuid, p_module_key text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  return exists (
+    select 1
+    from public.tenant_module_entitlements te
+    join public.module_catalog mc on mc.module_key = te.module_key
+    where te.tenant_id = p_tenant_id
+      and te.module_key = p_module_key
+      and te.is_enabled = true
+      and mc.is_active = true
+  );
+end
+$$;
+
 create or replace function public.fc_tenant_visible(p_tenant_id uuid)
 returns boolean
 language sql
@@ -286,8 +365,8 @@ security definer
 set search_path = public, pg_temp
 as $$
   select
-    p_tenant_id = public.current_tenant_id()
-    or public.is_platform_admin()
+    public.fc_is_tenant_member(p_tenant_id)
+    or public.fc_has_active_support_access(p_tenant_id, 'metadata')
 $$;
 
 -- Security hygiene: do not leave SECURITY DEFINER functions executable by anon.
@@ -296,6 +375,10 @@ revoke all on function public.is_platform_admin(uuid) from public, anon;
 revoke all on function public.is_platform_owner(uuid) from public, anon;
 revoke all on function public.is_tenant_admin(uuid) from public, anon;
 revoke all on function public.fc_tenant_visible(uuid) from public, anon;
+revoke all on function public.fc_is_tenant_member(uuid, uuid) from public, anon;
+revoke all on function public.fc_support_sensitivity_permits(text, text) from public, anon;
+revoke all on function public.fc_has_active_support_access(uuid, text, uuid) from public, anon;
+revoke all on function public.fc_tenant_module_enabled(uuid, text) from public, anon;
 revoke all on function public.is_admin_like(uuid) from public, anon;
 
 grant execute on function public.current_tenant_id() to authenticated, service_role;
@@ -303,6 +386,10 @@ grant execute on function public.is_platform_admin(uuid) to authenticated, servi
 grant execute on function public.is_platform_owner(uuid) to authenticated, service_role;
 grant execute on function public.is_tenant_admin(uuid) to authenticated, service_role;
 grant execute on function public.fc_tenant_visible(uuid) to authenticated, service_role;
+grant execute on function public.fc_is_tenant_member(uuid, uuid) to authenticated, service_role;
+grant execute on function public.fc_support_sensitivity_permits(text, text) to authenticated, service_role;
+grant execute on function public.fc_has_active_support_access(uuid, text, uuid) to authenticated, service_role;
+grant execute on function public.fc_tenant_module_enabled(uuid, text) to authenticated, service_role;
 grant execute on function public.is_admin_like(uuid) to authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
@@ -512,8 +599,8 @@ create policy group_members_tenant_insert on public.group_members
 create policy profiles_tenant_scope_restrictive on public.profiles
   as restrictive
   for all to authenticated
-  using (tenant_id = public.current_tenant_id() or public.is_platform_admin())
-  with check (tenant_id = public.current_tenant_id() or public.is_platform_admin());
+  using (public.fc_is_tenant_member(tenant_id) or public.fc_has_active_support_access(tenant_id, 'metadata'))
+  with check (public.fc_is_tenant_member(tenant_id) or public.fc_has_active_support_access(tenant_id, 'sensitive'));
 
 create policy profiles_select_own on public.profiles
   for select to authenticated

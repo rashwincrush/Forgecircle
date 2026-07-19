@@ -132,13 +132,17 @@ alter table public.csv_import_history enable row level security;
 drop policy if exists import_batches_select_tenant on public.import_batches;
 create policy import_batches_select_tenant on public.import_batches
   for select to authenticated
-  using (public.fc_tenant_visible(tenant_id));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and public.fc_tenant_visible(tenant_id)
+  );
 
 drop policy if exists import_batches_insert_admin on public.import_batches;
 create policy import_batches_insert_admin on public.import_batches
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -146,11 +150,13 @@ drop policy if exists import_batches_update_admin on public.import_batches;
 create policy import_batches_update_admin on public.import_batches
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -158,7 +164,8 @@ drop policy if exists import_batches_delete_admin on public.import_batches;
 create policy import_batches_delete_admin on public.import_batches
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
 
@@ -229,16 +236,20 @@ drop policy if exists csv_import_history_select_own_or_admin on public.csv_impor
 create policy csv_import_history_select_own_or_admin on public.csv_import_history
   for select to authenticated
   using (
-    user_id = (select auth.uid() as uid)
-    or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and (
+      user_id = (select auth.uid() as uid)
+      or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
+    )
   );
 
 drop policy if exists csv_import_history_insert_own on public.csv_import_history;
 create policy csv_import_history_insert_own on public.csv_import_history
   for insert to authenticated
   with check (
-    user_id = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled(tenant_id, 'imports')
+    and user_id = (select auth.uid() as uid)
     and tenant_id = public.current_tenant_id()
   );
 

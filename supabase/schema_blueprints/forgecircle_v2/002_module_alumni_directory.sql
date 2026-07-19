@@ -245,12 +245,12 @@ create policy education_history_write on public.education_history
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   )
   with check (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   );
 
 
@@ -273,12 +273,12 @@ create policy profile_degrees_write on public.profile_degrees
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   )
   with check (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   );
 
 
@@ -301,12 +301,12 @@ create policy user_resumes_write on public.user_resumes
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(user_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(user_id), 'sensitive')
   )
   with check (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(user_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(user_id), 'sensitive')
   );
 
 
@@ -329,12 +329,12 @@ create policy profile_achievements_write on public.profile_achievements
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   )
   with check (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   );
 
 
@@ -357,12 +357,12 @@ create policy social_links_write on public.social_links
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   )
   with check (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   );
 
 
@@ -373,7 +373,7 @@ create policy profile_bookmarks_select on public.profile_bookmarks
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'metadata')
   );
 
 drop policy if exists profile_bookmarks_insert on public.profile_bookmarks;
@@ -390,7 +390,7 @@ create policy profile_bookmarks_update on public.profile_bookmarks
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   )
   with check (
     profile_id = (select auth.uid() as uid)
@@ -403,7 +403,7 @@ create policy profile_bookmarks_delete on public.profile_bookmarks
   using (
     profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(profile_id), 'sensitive')
   );
 
 
@@ -415,7 +415,7 @@ create policy profile_views_select on public.profile_views
     viewer_profile_id = (select auth.uid() as uid)
     or viewed_profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(viewer_profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(viewer_profile_id), 'metadata')
   );
 
 drop policy if exists profile_views_insert on public.profile_views;
@@ -432,7 +432,7 @@ create policy profile_views_delete on public.profile_views
   using (
     viewer_profile_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(viewer_profile_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(viewer_profile_id), 'sensitive')
   );
 
 
@@ -455,12 +455,12 @@ create policy resume_profiles_write on public.resume_profiles
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(user_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(user_id), 'sensitive')
   )
   with check (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._profile_tenant_id(user_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._profile_tenant_id(user_id), 'sensitive')
   );
 
 
@@ -469,27 +469,36 @@ drop policy if exists alumni_profiles_select on public.alumni_profiles;
 create policy alumni_profiles_select on public.alumni_profiles
   for select to authenticated
   using (
-    profile_id = (select auth.uid() as uid)
-    or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or (
-      is_public = true
-      and public.fc_tenant_visible(public._profile_tenant_id(profile_id))
+    public.fc_tenant_module_enabled(tenant_id, 'alumni_directory')
+    and (
+      profile_id = (select auth.uid() as uid)
+      or public.is_tenant_admin(public._profile_tenant_id(profile_id))
+      or (
+        is_public = true
+        and public.fc_tenant_visible(public._profile_tenant_id(profile_id))
+      )
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
     )
-    or public.is_platform_admin()
   );
 
 drop policy if exists alumni_profiles_write on public.alumni_profiles;
 create policy alumni_profiles_write on public.alumni_profiles
   for all to authenticated
   using (
-    profile_id = (select auth.uid() as uid)
-    or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'alumni_directory')
+    and (
+      profile_id = (select auth.uid() as uid)
+      or public.is_tenant_admin(public._profile_tenant_id(profile_id))
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   )
   with check (
-    profile_id = (select auth.uid() as uid)
-    or public.is_tenant_admin(public._profile_tenant_id(profile_id))
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'alumni_directory')
+    and (
+      profile_id = (select auth.uid() as uid)
+      or public.is_tenant_admin(public._profile_tenant_id(profile_id))
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 

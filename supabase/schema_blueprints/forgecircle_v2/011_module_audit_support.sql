@@ -103,10 +103,13 @@ drop policy if exists support_tickets_select_visible on public.support_tickets;
 create policy support_tickets_select_visible on public.support_tickets
   for select to authenticated
   using (
-    requester_id = (select auth.uid() as uid)
-    or assignee_id = (select auth.uid() as uid)
-    or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or (tenant_id is not null and public.is_platform_admin())
+    public.fc_tenant_module_enabled(tenant_id, 'audit_support')
+    and (
+      requester_id = (select auth.uid() as uid)
+      or assignee_id = (select auth.uid() as uid)
+      or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
+      or (tenant_id is not null and public.fc_has_active_support_access(tenant_id, 'metadata'))
+    )
   );
 
 drop policy if exists support_tickets_insert_own_or_admin on public.support_tickets;
@@ -114,10 +117,11 @@ create policy support_tickets_insert_own_or_admin on public.support_tickets
   for insert to authenticated
   with check (
     tenant_id is not null
+    and public.fc_tenant_module_enabled(tenant_id, 'audit_support')
     and (
       (requester_id = (select auth.uid() as uid) and tenant_id = public.current_tenant_id())
       or public.is_tenant_admin(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
     )
   );
 
@@ -125,15 +129,19 @@ drop policy if exists support_tickets_update_tenant_admin_or_platform on public.
 create policy support_tickets_update_tenant_admin_or_platform on public.support_tickets
   for update to authenticated
   using (
-    (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or (tenant_id is not null and public.is_platform_admin())
-    or (requester_id = (select auth.uid() as uid) and status = 'open')
+    public.fc_tenant_module_enabled(tenant_id, 'audit_support')
+    and (
+      (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
+      or (tenant_id is not null and public.fc_has_active_support_access(tenant_id, 'metadata'))
+      or (requester_id = (select auth.uid() as uid) and status = 'open')
+    )
   )
   with check (
     tenant_id is not null
+    and public.fc_tenant_module_enabled(tenant_id, 'audit_support')
     and (
       (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
       or (requester_id = (select auth.uid() as uid) and status = 'open')
     )
   );
@@ -148,11 +156,12 @@ create policy support_ticket_messages_select_join on public.support_ticket_messa
       select 1
       from public.support_tickets t
       where t.id = support_ticket_messages.support_ticket_id
+        and public.fc_tenant_module_enabled(t.tenant_id, 'audit_support')
         and (
           t.requester_id = (select auth.uid() as uid)
           or t.assignee_id = (select auth.uid() as uid)
           or (t.tenant_id = public.current_tenant_id() and public.is_tenant_admin(t.tenant_id))
-          or (t.tenant_id is not null and public.is_platform_admin())
+          or (t.tenant_id is not null and public.fc_has_active_support_access(t.tenant_id, 'metadata'))
         )
     )
     and (
@@ -161,10 +170,11 @@ create policy support_ticket_messages_select_join on public.support_ticket_messa
         select 1
         from public.support_tickets t
         where t.id = support_ticket_messages.support_ticket_id
+          and public.fc_tenant_module_enabled(t.tenant_id, 'audit_support')
           and (
             t.assignee_id = (select auth.uid() as uid)
             or (t.tenant_id = public.current_tenant_id() and public.is_tenant_admin(t.tenant_id))
-            or (t.tenant_id is not null and public.is_platform_admin())
+            or (t.tenant_id is not null and public.fc_has_active_support_access(t.tenant_id, 'metadata'))
           )
       )
     )
@@ -183,11 +193,12 @@ create policy support_ticket_messages_insert_public_reply on public.support_tick
       select 1
       from public.support_tickets t
       where t.id = support_ticket_messages.support_ticket_id
+        and public.fc_tenant_module_enabled(t.tenant_id, 'audit_support')
         and (
           t.requester_id = (select auth.uid() as uid)
           or t.assignee_id = (select auth.uid() as uid)
           or (t.tenant_id = public.current_tenant_id() and public.is_tenant_admin(t.tenant_id))
-          or (t.tenant_id is not null and public.is_platform_admin())
+          or (t.tenant_id is not null and public.fc_has_active_support_access(t.tenant_id, 'metadata'))
         )
     )
   );
@@ -202,9 +213,10 @@ create policy support_ticket_messages_insert_internal_note on public.support_tic
       select 1
       from public.support_tickets t
       where t.id = support_ticket_messages.support_ticket_id
+        and public.fc_tenant_module_enabled(t.tenant_id, 'audit_support')
         and (
           (t.tenant_id = public.current_tenant_id() and public.is_tenant_admin(t.tenant_id))
-          or (t.tenant_id is not null and public.is_platform_admin())
+          or (t.tenant_id is not null and public.fc_has_active_support_access(t.tenant_id, 'metadata'))
           or t.assignee_id = (select auth.uid() as uid)
         )
     )

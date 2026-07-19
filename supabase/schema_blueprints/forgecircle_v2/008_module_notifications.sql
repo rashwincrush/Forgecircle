@@ -274,15 +274,18 @@ drop policy if exists notifications_select_own_or_tenant_admin on public.notific
 create policy notifications_select_own_or_tenant_admin on public.notifications
   for select to authenticated
   using (
-    user_id = (select auth.uid() as uid)
-    or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and (
+      user_id = (select auth.uid() as uid)
+      or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
+    )
   );
 
 drop policy if exists notifications_insert_tenant_admin on public.notifications;
 create policy notifications_insert_tenant_admin on public.notifications
   for insert to authenticated
   with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
@@ -291,10 +294,12 @@ drop policy if exists notifications_update_tenant_admin on public.notifications;
 create policy notifications_update_tenant_admin on public.notifications
   for update to authenticated
   using (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   )
   with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
@@ -304,9 +309,11 @@ drop policy if exists notifications_update_own_read on public.notifications;
 create policy notifications_update_own_read on public.notifications
   for update to authenticated
   using (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     user_id = (select auth.uid() as uid)
   )
   with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     user_id = (select auth.uid() as uid)
     and tenant_id = public.current_tenant_id()
   );
@@ -315,12 +322,16 @@ create policy notifications_update_own_read on public.notifications
 drop policy if exists notification_preferences_select_own on public.notification_preferences;
 create policy notification_preferences_select_own on public.notification_preferences
   for select to authenticated
-  using (user_id = (select auth.uid() as uid));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
+    user_id = (select auth.uid() as uid)
+  );
 
 drop policy if exists notification_preferences_insert_own on public.notification_preferences;
 create policy notification_preferences_insert_own on public.notification_preferences
   for insert to authenticated
   with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     user_id = (select auth.uid() as uid)
     and (tenant_id is null or tenant_id = public.current_tenant_id())
   );
@@ -328,15 +339,21 @@ create policy notification_preferences_insert_own on public.notification_prefere
 drop policy if exists notification_preferences_update_own on public.notification_preferences;
 create policy notification_preferences_update_own on public.notification_preferences
   for update to authenticated
-  using (user_id = (select auth.uid() as uid))
-  with check (user_id = (select auth.uid() as uid));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
+    user_id = (select auth.uid() as uid)
+  )
+  with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
+    user_id = (select auth.uid() as uid)
+  );
 
 -- notification_events: tenant admin can see tenant-level events.
 drop policy if exists notification_events_select_tenant_admin on public.notification_events;
 create policy notification_events_select_tenant_admin on public.notification_events
   for select to authenticated
   using (
-    public.is_platform_admin()
+    public.fc_has_active_support_access(tenant_id, 'metadata')
     or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
   );
 
@@ -360,7 +377,7 @@ create policy notification_delivery_log_select_join on public.notification_deliv
         and (
           n.user_id = (select auth.uid() as uid)
           or (n.tenant_id = public.current_tenant_id() and public.is_tenant_admin(n.tenant_id))
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(n.tenant_id, 'metadata')
         )
     )
   );
@@ -383,15 +400,18 @@ drop policy if exists notification_digest_queue_select_user_or_admin on public.n
 create policy notification_digest_queue_select_user_or_admin on public.notification_digest_queue
   for select to authenticated
   using (
-    user_id = (select auth.uid() as uid)
-    or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and (
+      user_id = (select auth.uid() as uid)
+      or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
+    )
   );
 
 drop policy if exists notification_digest_queue_insert_admin on public.notification_digest_queue;
 create policy notification_digest_queue_insert_admin on public.notification_digest_queue
   for insert to authenticated
   with check (
+    public.fc_tenant_module_enabled(tenant_id, 'notifications') and
     tenant_id = public.current_tenant_id()
     and public.is_tenant_admin(tenant_id)
   );
@@ -403,7 +423,7 @@ create policy notification_digests_select_user_or_admin on public.notification_d
   using (
     user_id = (select auth.uid() as uid)
     or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists notification_digests_insert_admin on public.notification_digests;
@@ -420,7 +440,7 @@ create policy notification_provider_configs_select_admin on public.notification_
   for select to authenticated
   using (
     (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists notification_provider_configs_write_admin on public.notification_provider_configs;
@@ -430,14 +450,14 @@ create policy notification_provider_configs_write_admin on public.notification_p
     tenant_id is not null
     and (
       public.is_tenant_admin(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
     )
   )
   with check (
     tenant_id is not null
     and (
       public.is_tenant_admin(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
     )
   );
 

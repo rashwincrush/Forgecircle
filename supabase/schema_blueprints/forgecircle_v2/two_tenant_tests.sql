@@ -666,12 +666,7 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- 5.5 Platform admin read visibility on tenant groups.
--- NOTE: fc_tenant_visible(tenant_id) currently returns TRUE for is_platform_admin(),
--- so this role can read all tenant groups. This test documents the behaviour.
--- If V2 intends "approved support/admin surfaces only", replace is_platform_admin()
--- in fc_tenant_visible with a support-session-aware check and convert the NOTICEs
--- to ASSERTs.
+-- 5.5 Platform admin cannot read tenant groups without an approved support session.
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', current_setting('test.platform_admin_claims', true), true);
@@ -685,8 +680,59 @@ BEGIN
   SELECT count(*) INTO v_a_count FROM public.groups WHERE tenant_id = current_setting('test.tenant_a_id', true)::uuid;
   SELECT count(*) INTO v_b_count FROM public.groups WHERE tenant_id = current_setting('test.tenant_b_id', true)::uuid;
 
-  RAISE NOTICE 'Platform admin sees % total groups (A: %, B: %)', v_total, v_a_count, v_b_count;
-  RAISE NOTICE 'If V2 requires support sessions for platform admin tenant content read access, this should be 0 for tenant B groups.';
+  ASSERT v_total = 0, 'Platform admin without support session must not see any tenant groups';
+  ASSERT v_a_count = 0, 'Platform admin without support session must not see tenant A groups';
+  ASSERT v_b_count = 0, 'Platform admin without support session must not see tenant B groups';
+END $$;
+ROLLBACK;
+
+-- 5.5b Platform admin with an approved active support session can read tenant groups.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', current_setting('test.platform_admin_claims', true), true);
+DO $$
+DECLARE
+  v_session_id uuid;
+  v_total bigint;
+BEGIN
+  -- Create an active, non-expired support session for tenant A approved by the platform admin.
+  INSERT INTO public.support_access_sessions (
+    tenant_id, requested_by, approved_by, status, access_reason, sensitivity_level, starts_at, expires_at
+  )
+  VALUES (
+    current_setting('test.tenant_a_id', true)::uuid,
+    current_setting('test.platform_admin_id', true)::uuid,
+    current_setting('test.platform_admin_id', true)::uuid,
+    'active',
+    'RLS test support session',
+    'metadata',
+    now() - interval '1 minute',
+    now() + interval '1 hour'
+  )
+  RETURNING id INTO v_session_id;
+
+  SELECT count(*) INTO v_total FROM public.groups WHERE tenant_id = current_setting('test.tenant_a_id', true)::uuid;
+  ASSERT v_total = current_setting('test.tenant_a_group_count', true)::bigint,
+    'Platform admin with an active approved support session should see tenant A groups';
+END $$;
+ROLLBACK;
+
+-- 5.5c Tenant B groups are inaccessible when the groups module is disabled for tenant B.
+BEGIN;
+SET LOCAL ROLE service_role;
+UPDATE public.tenant_module_entitlements
+SET is_enabled = false
+WHERE tenant_id = current_setting('test.tenant_b_id', true)::uuid
+  AND module_key = 'groups';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', current_setting('test.b_member_claims', true), true);
+DO $$
+DECLARE
+  v_count bigint;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.groups WHERE tenant_id = current_setting('test.tenant_b_id', true)::uuid;
+  ASSERT v_count = 0, 'Tenant B member must not see groups when the groups module is disabled';
 END $$;
 ROLLBACK;
 

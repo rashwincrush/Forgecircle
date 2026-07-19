@@ -158,16 +158,18 @@ drop policy if exists events_select on public.events;
 create policy events_select on public.events
   for select to authenticated
   using (
-    public.is_platform_admin()
-    or public.is_tenant_admin(tenant_id)
-    or (
-      public.fc_tenant_visible(tenant_id)
-      and visibility in ('public','tenant')
-    )
-    or (
-      public.fc_tenant_visible(tenant_id)
-      and visibility = 'private'
-      and created_by = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled(tenant_id, 'events') and (
+      public.fc_has_active_support_access(tenant_id, 'metadata')
+      or public.is_tenant_admin(tenant_id)
+      or (
+        public.fc_tenant_visible(tenant_id)
+        and visibility in ('public','tenant')
+      )
+      or (
+        public.fc_tenant_visible(tenant_id)
+        and visibility = 'private'
+        and created_by = (select auth.uid() as uid)
+      )
     )
   );
 
@@ -175,31 +177,39 @@ drop policy if exists events_insert on public.events;
 create policy events_insert on public.events
   for insert to authenticated
   with check (
-    public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'events') and (
+      public.is_tenant_admin(tenant_id)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 drop policy if exists events_update on public.events;
 create policy events_update on public.events
   for update to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'events') and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   )
   with check (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'events') and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 drop policy if exists events_delete on public.events;
 create policy events_delete on public.events
   for delete to authenticated
   using (
-    public.is_tenant_admin(tenant_id)
-    or created_by = (select auth.uid() as uid)
-    or public.is_platform_admin()
+    public.fc_tenant_module_enabled(tenant_id, 'events') and (
+      public.is_tenant_admin(tenant_id)
+      or created_by = (select auth.uid() as uid)
+      or public.fc_has_active_support_access(tenant_id, 'sensitive')
+    )
   );
 
 
@@ -213,7 +223,7 @@ create policy event_rsvps_select on public.event_rsvps
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'metadata')
     or public.fc_tenant_visible(public._event_tenant_id(event_id))
   );
 
@@ -226,7 +236,7 @@ create policy event_rsvps_insert on public.event_rsvps
   with check (
     (user_id = (select auth.uid() as uid) and public.fc_tenant_visible(public._event_tenant_id(event_id)))
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 drop policy if exists event_rsvps_update on public.event_rsvps;
@@ -235,12 +245,12 @@ create policy event_rsvps_update on public.event_rsvps
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   )
   with check (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 drop policy if exists event_rsvps_delete on public.event_rsvps;
@@ -249,7 +259,7 @@ create policy event_rsvps_delete on public.event_rsvps
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 
@@ -264,7 +274,7 @@ create policy event_attendees_select on public.event_attendees
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'metadata')
     or public.fc_tenant_visible(public._event_tenant_id(event_id))
   );
 
@@ -273,7 +283,7 @@ create policy event_attendees_write on public.event_attendees
   for all to authenticated
   using (
     public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
     or (
       exists (
         select 1
@@ -285,7 +295,7 @@ create policy event_attendees_write on public.event_attendees
   )
   with check (
     public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
     or (
       exists (
         select 1
@@ -304,7 +314,7 @@ create policy event_feedback_select on public.event_feedback
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'metadata')
     or (
       is_public = true
       and public.fc_tenant_visible(public._event_tenant_id(event_id))
@@ -317,7 +327,7 @@ create policy event_feedback_insert on public.event_feedback
   with check (
     (user_id = (select auth.uid() as uid) and public.fc_tenant_visible(public._event_tenant_id(event_id)))
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 drop policy if exists event_feedback_update on public.event_feedback;
@@ -326,12 +336,12 @@ create policy event_feedback_update on public.event_feedback
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   )
   with check (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 drop policy if exists event_feedback_delete on public.event_feedback;
@@ -340,7 +350,7 @@ create policy event_feedback_delete on public.event_feedback
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
   );
 
 
@@ -351,7 +361,7 @@ create policy event_payment_records_select on public.event_payment_records
   using (
     user_id = (select auth.uid() as uid)
     or public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'metadata')
   );
 
 drop policy if exists event_payment_records_write on public.event_payment_records;
@@ -359,7 +369,7 @@ create policy event_payment_records_write on public.event_payment_records
   for all to authenticated
   using (
     public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
     or (
       exists (
         select 1
@@ -371,7 +381,7 @@ create policy event_payment_records_write on public.event_payment_records
   )
   with check (
     public.is_tenant_admin(public._event_tenant_id(event_id))
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(public._event_tenant_id(event_id), 'sensitive')
     or (
       exists (
         select 1
@@ -389,7 +399,7 @@ create policy event_payment_settings_select on public.event_payment_settings
   for select to authenticated
   using (
     public.fc_tenant_visible(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists event_payment_settings_write on public.event_payment_settings;
@@ -397,11 +407,11 @@ create policy event_payment_settings_write on public.event_payment_settings
   for all to authenticated
   using (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   )
   with check (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
   );
 
 
@@ -411,7 +421,7 @@ create policy event_groups_select on public.event_groups
   for select to authenticated
   using (
     public.fc_tenant_visible(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'metadata')
   );
 
 drop policy if exists event_groups_insert on public.event_groups;
@@ -419,7 +429,7 @@ create policy event_groups_insert on public.event_groups
   for insert to authenticated
   with check (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
     or (
       exists (
         select 1
@@ -435,7 +445,7 @@ create policy event_groups_update on public.event_groups
   for update to authenticated
   using (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
     or (
       exists (
         select 1
@@ -447,7 +457,7 @@ create policy event_groups_update on public.event_groups
   )
   with check (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
     or (
       exists (
         select 1
@@ -463,7 +473,7 @@ create policy event_groups_delete on public.event_groups
   for delete to authenticated
   using (
     public.is_tenant_admin(tenant_id)
-    or public.is_platform_admin()
+    or public.fc_has_active_support_access(tenant_id, 'sensitive')
     or (
       exists (
         select 1

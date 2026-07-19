@@ -663,12 +663,12 @@ create policy api_versions_write_platform_admin on public.api_versions
   using (public.is_platform_admin())
   with check (public.is_platform_admin());
 
--- tenant_customizations: tenant admin for own tenant; platform admin.
+-- tenant_customizations: tenant admin for own tenant; platform admin with active support session.
 drop policy if exists tenant_customizations_select_tenant_admin on public.tenant_customizations;
 create policy tenant_customizations_select_tenant_admin on public.tenant_customizations
   for select to authenticated
   using (
-    public.is_platform_admin()
+    (tenant_id is not null and public.fc_has_active_support_access(tenant_id, 'metadata'))
     or (tenant_id = public.current_tenant_id() and public.is_tenant_admin(tenant_id))
   );
 
@@ -678,14 +678,14 @@ create policy tenant_customizations_write_tenant_admin on public.tenant_customiz
   using (
     tenant_id is not null
     and (
-      public.is_platform_admin()
+      public.fc_has_active_support_access(tenant_id, 'metadata')
       or public.is_tenant_admin(tenant_id)
     )
   )
   with check (
     tenant_id is not null
     and (
-      public.is_platform_admin()
+      public.fc_has_active_support_access(tenant_id, 'metadata')
       or public.is_tenant_admin(tenant_id)
     )
   );

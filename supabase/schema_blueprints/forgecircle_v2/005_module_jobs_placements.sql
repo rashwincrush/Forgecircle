@@ -408,11 +408,12 @@ drop policy if exists companies_select on public.companies;
 create policy companies_select on public.companies
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and public.fc_tenant_visible(tenant_id)
     and (
       status = 'active'
       or public.fc_is_placement_staff(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
       or exists (
         select 1 from public.company_team_members ctm
         where ctm.company_id = companies.id
@@ -426,7 +427,8 @@ drop policy if exists companies_insert on public.companies;
 create policy companies_insert on public.companies
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -434,11 +436,13 @@ drop policy if exists companies_update on public.companies;
 create policy companies_update on public.companies
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -446,7 +450,8 @@ drop policy if exists companies_delete on public.companies;
 create policy companies_delete on public.companies
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -456,11 +461,12 @@ drop policy if exists placement_drives_select on public.placement_drives;
 create policy placement_drives_select on public.placement_drives
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and public.fc_tenant_visible(tenant_id)
     and (
       status = 'active'
       or public.fc_is_placement_staff(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
     )
   );
 
@@ -468,7 +474,8 @@ drop policy if exists placement_drives_insert on public.placement_drives;
 create policy placement_drives_insert on public.placement_drives
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -476,11 +483,13 @@ drop policy if exists placement_drives_update on public.placement_drives;
 create policy placement_drives_update on public.placement_drives
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -488,7 +497,8 @@ drop policy if exists placement_drives_delete on public.placement_drives;
 create policy placement_drives_delete on public.placement_drives
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -532,13 +542,17 @@ create policy employer_pipeline_stages_delete on public.employer_pipeline_stages
 drop policy if exists placement_eligibility_rules_select on public.placement_eligibility_rules;
 create policy placement_eligibility_rules_select on public.placement_eligibility_rules
   for select to authenticated
-  using (public.fc_tenant_visible(tenant_id));
+  using (
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and public.fc_tenant_visible(tenant_id)
+  );
 
 drop policy if exists placement_eligibility_rules_insert on public.placement_eligibility_rules;
 create policy placement_eligibility_rules_insert on public.placement_eligibility_rules
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -546,11 +560,13 @@ drop policy if exists placement_eligibility_rules_update on public.placement_eli
 create policy placement_eligibility_rules_update on public.placement_eligibility_rules
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -558,7 +574,8 @@ drop policy if exists placement_eligibility_rules_delete on public.placement_eli
 create policy placement_eligibility_rules_delete on public.placement_eligibility_rules
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -572,7 +589,7 @@ create policy student_placement_profiles_select on public.student_placement_prof
     and (
       user_id = (select auth.uid() as uid)
       or public.fc_is_placement_staff(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
     )
   );
 
@@ -619,11 +636,12 @@ drop policy if exists jobs_select on public.jobs;
 create policy jobs_select on public.jobs
   for select to authenticated
   using (
-    public.fc_tenant_visible(tenant_id)
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and public.fc_tenant_visible(tenant_id)
     and (
       status = 'published'
       or public.fc_is_placement_staff(tenant_id)
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access(tenant_id, 'metadata')
       or exists (
         select 1 from public.company_team_members ctm
         where ctm.company_id = jobs.company_id
@@ -637,7 +655,8 @@ drop policy if exists jobs_insert on public.jobs;
 create policy jobs_insert on public.jobs
   for insert to authenticated
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
     and (company_id is null or exists (
       select 1 from public.companies c
@@ -653,11 +672,13 @@ drop policy if exists jobs_update on public.jobs;
 create policy jobs_update on public.jobs
   for update to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   )
   with check (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
     and (company_id is null or exists (
       select 1 from public.companies c
@@ -673,7 +694,8 @@ drop policy if exists jobs_delete on public.jobs;
 create policy jobs_delete on public.jobs
   for delete to authenticated
   using (
-    tenant_id = public.current_tenant_id()
+    public.fc_tenant_module_enabled(tenant_id, 'jobs')
+    and tenant_id = public.current_tenant_id()
     and public.fc_is_placement_staff(tenant_id)
   );
 
@@ -691,7 +713,7 @@ create policy company_team_members_select on public.company_team_members
     and (
       user_id = (select auth.uid() as uid)
       or public.fc_is_placement_staff((select c.tenant_id from public.companies c where c.id = company_team_members.company_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select c.tenant_id from public.companies c where c.id = company_team_members.company_id), 'metadata')
     )
   );
 
@@ -753,7 +775,7 @@ create policy job_applications_select on public.job_applications
     and (
       user_id = (select auth.uid() as uid)
       or public.fc_is_placement_staff((select j.tenant_id from public.jobs j where j.id = job_applications.job_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select j.tenant_id from public.jobs j where j.id = job_applications.job_id), 'metadata')
     )
   );
 
@@ -865,7 +887,8 @@ drop policy if exists job_alerts_select on public.job_alerts;
 create policy job_alerts_select on public.job_alerts
   for select to authenticated
   using (
-    exists (
+    public.fc_tenant_module_enabled((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'jobs')
+    and exists (
       select 1 from public.student_placement_profiles sp
       where sp.id = job_alerts.student_placement_profile_id
         and public.fc_tenant_visible(sp.tenant_id)
@@ -873,7 +896,7 @@ create policy job_alerts_select on public.job_alerts
     and (
       (select auth.uid() as uid) = (select sp.user_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id)
       or public.fc_is_placement_staff((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'metadata')
     )
   );
 
@@ -881,20 +904,24 @@ drop policy if exists job_alerts_insert on public.job_alerts;
 create policy job_alerts_insert on public.job_alerts
   for insert to authenticated
   with check (
-    exists (
-      select 1 from public.student_placement_profiles sp
-      where sp.id = job_alerts.student_placement_profile_id
-        and sp.tenant_id = public.current_tenant_id()
-        and sp.user_id = (select auth.uid() as uid)
+    public.fc_tenant_module_enabled((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'jobs')
+    and (
+      exists (
+        select 1 from public.student_placement_profiles sp
+        where sp.id = job_alerts.student_placement_profile_id
+          and sp.tenant_id = public.current_tenant_id()
+          and sp.user_id = (select auth.uid() as uid)
+      )
+      or public.fc_is_placement_staff(public.current_tenant_id())
     )
-    or public.fc_is_placement_staff(public.current_tenant_id())
   );
 
 drop policy if exists job_alerts_update on public.job_alerts;
 create policy job_alerts_update on public.job_alerts
   for update to authenticated
   using (
-    exists (
+    public.fc_tenant_module_enabled((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'jobs')
+    and exists (
       select 1 from public.student_placement_profiles sp
       where sp.id = job_alerts.student_placement_profile_id
         and sp.tenant_id = public.current_tenant_id()
@@ -902,7 +929,8 @@ create policy job_alerts_update on public.job_alerts
     )
   )
   with check (
-    exists (
+    public.fc_tenant_module_enabled((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'jobs')
+    and exists (
       select 1 from public.student_placement_profiles sp
       where sp.id = job_alerts.student_placement_profile_id
         and sp.tenant_id = public.current_tenant_id()
@@ -914,7 +942,8 @@ drop policy if exists job_alerts_delete on public.job_alerts;
 create policy job_alerts_delete on public.job_alerts
   for delete to authenticated
   using (
-    exists (
+    public.fc_tenant_module_enabled((select sp.tenant_id from public.student_placement_profiles sp where sp.id = job_alerts.student_placement_profile_id), 'jobs')
+    and exists (
       select 1 from public.student_placement_profiles sp
       where sp.id = job_alerts.student_placement_profile_id
         and sp.tenant_id = public.current_tenant_id()
@@ -936,7 +965,7 @@ create policy job_alert_matches_select on public.job_alert_matches
         and (
           sp.user_id = (select auth.uid() as uid)
           or public.fc_is_placement_staff(sp.tenant_id)
-          or public.is_platform_admin()
+          or public.fc_has_active_support_access(sp.tenant_id, 'metadata')
         )
     )
   );
@@ -987,7 +1016,7 @@ create policy offer_letters_select on public.offer_letters
     and (
       (select auth.uid() as uid) = (select ja.user_id from public.job_applications ja where ja.id = offer_letters.job_application_id)
       or public.fc_is_placement_staff((select j.tenant_id from public.job_applications ja join public.jobs j on j.id = ja.job_id where ja.id = offer_letters.job_application_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select j.tenant_id from public.job_applications ja join public.jobs j on j.id = ja.job_id where ja.id = offer_letters.job_application_id), 'metadata')
     )
   );
 
@@ -1059,7 +1088,7 @@ create policy job_offer_responses_select on public.job_offer_responses
         where ol.id = job_offer_responses.offer_letter_id
       )
       or public.fc_is_placement_staff((select j.tenant_id from public.offer_letters ol join public.job_applications ja on ja.id = ol.job_application_id join public.jobs j on j.id = ja.job_id where ol.id = job_offer_responses.offer_letter_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select j.tenant_id from public.offer_letters ol join public.job_applications ja on ja.id = ol.job_application_id join public.jobs j on j.id = ja.job_id where ol.id = job_offer_responses.offer_letter_id), 'metadata')
     )
   );
 
@@ -1136,7 +1165,7 @@ create policy placement_eligibility_overrides_select on public.placement_eligibi
     and (
       (select auth.uid() as uid) = (select sp.user_id from public.student_placement_profiles sp where sp.id = placement_eligibility_overrides.student_placement_profile_id)
       or public.fc_is_placement_staff((select er.tenant_id from public.placement_eligibility_rules er where er.id = placement_eligibility_overrides.placement_eligibility_rule_id))
-      or public.is_platform_admin()
+      or public.fc_has_active_support_access((select er.tenant_id from public.placement_eligibility_rules er where er.id = placement_eligibility_overrides.placement_eligibility_rule_id), 'metadata')
     )
   );
 
