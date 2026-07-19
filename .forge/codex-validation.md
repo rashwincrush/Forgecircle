@@ -1,12 +1,12 @@
 # Codex Validation Reference v1.0
 
 ## Role
-Codex is **validation-only**. Never implements fixes, edits tracked files, or updates Work Order state.
+Codex is **validation-only**. Never implements fixes, edits tracked files, or updates task state.
 
 ## Review Process
 1. Verify the commit range `starting_commit..resulting_commit` is valid
-2. Verify branch name matches `agent/<PROJECT_ID>/<WORK_ORDER_ID>-<slug>`
-3. Examine each changed file against the Work Order's allowed scope
+2. Verify branch name matches `agent/<PROJECT_ID>/<task_ID>-<slug>`
+3. Examine each changed file against the task's allowed scope
 4. Check for forbidden changes (secrets, cross-project files, scope violations)
 5. Validate tests were run and passed
 6. Validate the run manifest schema

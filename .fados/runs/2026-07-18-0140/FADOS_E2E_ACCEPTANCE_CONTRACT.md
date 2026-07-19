@@ -2,7 +2,7 @@
 
 **Run ID:** `2026-07-18-0140`  
 **Scope:** ForgeCircle Gate 3 — spreadsheet-based importer for alumni, students, and employers.  
-**Work order capabilities:** spreadsheet templates, field mapping, dry-run validation, error preview, duplicate handling, import batches, rollback, audit history.  
+**task capabilities:** spreadsheet templates, field mapping, dry-run validation, error preview, duplicate handling, import batches, rollback, audit history.  
 **Method:** Source review + non-secret local validation (`pnpm lint`, `pnpm build`, `npx playwright test --list`) from the `fados-e2e-proof` skill. No live E2E test execution was performed.  
 **Verifier persona council:** `@QAEngineer + @DebugDeep + @SecurityAudit + @ClaimSafety`
 
@@ -39,7 +39,7 @@
 
 ## Verdict
 
-**Gate 3 cannot be accepted from an E2E perspective.** The UI shell renders and can upload a file, but none of the work-order capabilities (dry-run, error preview, duplicate execution, batches, rollback) have a backend implementation. Additionally, the UI's `validation_mode` and `duplicate_strategy` options are inconsistent with the database `CHECK` constraints, which will cause insert failures when non-default options are selected.
+**Gate 3 cannot be accepted from an E2E perspective.** The UI shell renders and can upload a file, but none of the task capabilities (dry-run, error preview, duplicate execution, batches, rollback) have a backend implementation. Additionally, the UI's `validation_mode` and `duplicate_strategy` options are inconsistent with the database `CHECK` constraints, which will cause insert failures when non-default options are selected.
 
 ---
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
+import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useNotification } from '../../hooks/useNotification';
 import { BuildingOfficeIcon, GlobeAltIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import EmployerGuard from '../Auth/EmployerGuard';
@@ -94,18 +95,20 @@ const EditCompanyProfileContent = ({ user }) => {
       let logoUrl = company.logo_url;
 
       if (logoFile) {
+        const tenantId = company?.tenant_id;
+        if (!tenantId) throw new Error('Tenant not resolved for company logo upload');
         const fileExt = logoFile.name.split('.').pop();
-        const fileName = `${company.id}-${Date.now()}.${fileExt}`;
-        const filePath = `company-logos/${fileName}`;
+        const fileName = `${Date.now()}.${fileExt}`;
+        const filePath = buildCompanyLogoPath(tenantId, company.id, fileName);
 
         const { error: uploadError } = await supabase.storage
-          .from('logos')
+          .from('company-logos')
           .upload(filePath, logoFile);
 
         if (uploadError) throw uploadError;
 
         const { data: publicUrlData } = supabase.storage
-          .from('logos')
+          .from('company-logos')
           .getPublicUrl(filePath);
 
         logoUrl = publicUrlData.publicUrl;

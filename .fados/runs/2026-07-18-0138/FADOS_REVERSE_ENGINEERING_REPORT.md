@@ -1,7 +1,7 @@
 # FADOS Reverse Engineering Report — ForgeCircle Gate 3 Core Data Importer
 
 **Run ID:** 2026-07-18-0138  
-**Scope:** ForgeCircle Gate 3 — spreadsheet-based importer for alumni, students, and employers. Required capabilities per the work order: spreadsheet templates, field mapping, dry-run validation, error preview, duplicate handling, import batches, rollback, and audit history.  
+**Scope:** ForgeCircle Gate 3 — spreadsheet-based importer for alumni, students, and employers. Required capabilities per the task: spreadsheet templates, field mapping, dry-run validation, error preview, duplicate handling, import batches, rollback, and audit history.  
 **Method:** Source-only reverse engineering following the `fados-reverse-engineering` skill. Read UI code, route/auth layers, Supabase baseline schema, the `20260720_003000_fc039_040_p0_batch_fix.sql` migration, `config.toml`, `README_ACTIVE_CHAIN.md`, CI, archived E2E spec, and the previous FADOS run artifacts. No source files were edited; no live database queries were executed.  
 **Verifier persona council:** `@DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer`  
 

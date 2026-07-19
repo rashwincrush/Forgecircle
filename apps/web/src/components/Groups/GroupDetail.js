@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { validateImageFile } from '../../utils/fileValidation';
+import { buildGroupAvatarPath } from '../../utils/storagePath';
 import {
   fetchGroupDetails,
   fetchGroupPosts,
@@ -874,14 +875,16 @@ const GroupDetail = () => {
     if (!isMountedRef.current) return;
     setUploadingAvatar(true);
     try {
-      const path = `${id}/avatar.jpg`;
+      const tenantId = group?.tenant_id;
+      if (!tenantId) throw new Error('Tenant not resolved for group avatar upload');
+      const path = buildGroupAvatarPath(tenantId, id, 'avatar.jpg');
       const { error: uploadError } = await supabase.storage
-        .from('group_avatars')
+        .from('group-avatars')
         .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg', cacheControl: '3600' });
       if (uploadError) throw uploadError;
 
       // Persist URL on the group via RPC so RLS and helper enforce permissions
-      const { data: pub } = supabase.storage.from('group_avatars').getPublicUrl(path);
+      const { data: pub } = supabase.storage.from('group-avatars').getPublicUrl(path);
       const publicUrl = pub?.publicUrl || '';
       try {
         await updateGroupAvatarRpc(id, publicUrl || null);

@@ -238,11 +238,20 @@ serve(async (req) => {
       batch = updatedBatch as ImportBatch;
 
       if (!body.filePath) {
-        const resolved = await findCsvPath(supabaseAdmin, history.file_name || '', tenantId);
-        if (!resolved) {
-          return errorResponse('CSV file not found in storage', 404, req);
+        // Prefer the canonical path stored on the batch; fall back to a search.
+        const batchFileUrl = batch.file_url || undefined;
+        const metadataFilePath = batch.metadata?.filePath as string | undefined;
+        if (batchFileUrl && isPathForTenant(batchFileUrl, tenantId)) {
+          filePath = batchFileUrl;
+        } else if (metadataFilePath && isPathForTenant(metadataFilePath, tenantId)) {
+          filePath = metadataFilePath;
+        } else {
+          const resolved = await findCsvPath(supabaseAdmin, history.file_name || '', tenantId, batch.id);
+          if (!resolved) {
+            return errorResponse('CSV file not found in storage', 404, req);
+          }
+          filePath = resolved;
         }
-        filePath = resolved;
       }
     } else {
       const fileName = fileNameFromPath(filePath);
@@ -298,6 +307,31 @@ serve(async (req) => {
         return errorResponse(`failed to create import history: ${historyError?.message || 'unknown'}`, 500, req);
       }
       history = insertedHistory as CsvImportHistory;
+
+      // 3. Relocate uploaded file to the canonical tenant-prefixed path:
+      //    csv_files/{tenant_id}/imports/{batch_id}/{file_name}
+      const canonicalPath = `${tenantId}/imports/${batch.id}/${fileName}`;
+      try {
+        const { error: moveError } = await supabaseAdmin.storage
+          .from('csv_files')
+          .move(filePath, canonicalPath);
+        if (!moveError) {
+          filePath = canonicalPath;
+          const updatedMetadata = buildBatchMetadata(
+            targetTable,
+            validationMode,
+            duplicateStrategy,
+            body.columnMapping,
+            filePath
+          );
+          await supabaseAdmin
+            .from('import_batches')
+            .update({ file_url: filePath, metadata: updatedMetadata as Record<string, unknown> })
+            .eq('id', batch.id);
+        }
+      } catch (moveErr) {
+        console.warn('csv_files move failed, continuing with original path:', moveErr);
+      }
     }
 
     const result = await processImport(

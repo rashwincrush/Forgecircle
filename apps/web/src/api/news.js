@@ -1,6 +1,7 @@
 import { supabase } from '../utils/supabase';
 import DOMPurify from 'dompurify';
 import { withRetry } from '../utils/withRetry';
+import { buildNewsImagePath } from '../utils/storagePath';
 
 /**
  * Client-side guard for admin-only news management functions.
@@ -523,8 +524,15 @@ export async function uploadNewsImage(file, newsId, userId) {
   const validation = validateNewsImage(file);
   if (!validation.valid) throw new Error(validation.error);
 
+  const { data: profileData, error: profileError } = await supabase.rpc('get_my_profile_full');
+  const profile = Array.isArray(profileData) ? profileData[0] : profileData;
+  if (profileError || !profile?.tenant_id) {
+    throw new Error('Unable to resolve tenant for news image upload');
+  }
+  const tenantId = profile.tenant_id;
+
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-  const objectPath = `${userId}/${newsId}/${Date.now()}.${ext}`;
+  const objectPath = buildNewsImagePath(tenantId, newsId, `${userId}-${Date.now()}.${ext}`);
 
   const { error: uploadError } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, file, {
     upsert: true,

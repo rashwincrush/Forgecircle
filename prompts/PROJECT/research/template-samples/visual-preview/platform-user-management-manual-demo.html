@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeCircle — Manual Step-Through Demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --sidebar: #111b2e;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: var(--text); overflow: hidden; }
+
+    .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 1rem; }
+    .screen { display: none; width: 100%; max-width: 1200px; height: calc(100vh - 180px); background: var(--bg); border-radius: 0.75rem; box-shadow: 0 20px 60px rgba(0,0,0,0.35); overflow: hidden; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    .app { display: flex; height: 100%; }
+    .sidebar { width: 220px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; }
+    .brand { padding: 1rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav { flex: 1; padding: 0.5rem 0; }
+    .nav-item { padding: 0.6rem 1rem; font-size: 0.8rem; color: #cbd5e1; }
+    .nav-item.active { background: #1c2a47; border-left: 3px solid var(--primary); color: #fff; }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 50px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 1rem; justify-content: space-between; font-size: 0.8rem; }
+    .content { flex: 1; padding: 1.25rem; overflow-y: auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; }
+    h2 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+    p.sub { margin: 0 0 0.75rem; font-size: 0.75rem; color: var(--muted); }
+    .badge { display: inline-block; padding: 0.12rem 0.4rem; border-radius: 0.2rem; font-size: 0.65rem; background: #e5e7eb; color: #374151; }
+    .badge.locked { background: #dcfce7; color: #166534; }
+    .badge.draft { background: #fef3c7; color: #92400e; }
+    .btn { padding: 0.35rem 0.7rem; border-radius: 0.25rem; border: 1px solid var(--border); background: #fff; font-size: 0.75rem; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.45rem; text-align: left; }
+    th { background: #f9fafb; }
+
+    .info-panel { width: 100%; max-width: 1200px; background: #0f172a; border: 1px solid #1e293b; border-radius: 0.5rem; padding: 0.75rem 1rem; margin-top: 0.75rem; color: #e2e8f0; }
+    .info-row { display: flex; gap: 1rem; align-items: flex-start; font-size: 0.8rem; margin-bottom: 0.5rem; }
+    .info-label { color: #94a3b8; min-width: 90px; font-weight: 600; }
+    .info-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: #1e293b; padding: 0.5rem; border-radius: 0.25rem; white-space: pre-wrap; font-size: 0.7rem; color: #e2e8f0; flex: 1; max-height: 60px; overflow-y: auto; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+    .controls button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 0.35rem 0.7rem; border-radius: 0.25rem; font-size: 0.75rem; cursor: pointer; }
+    .controls button:hover { background: #334155; }
+    .controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { color: #94a3b8; font-size: 0.75rem; margin-left: auto; }
+
+    .persona-bar { position: fixed; top: 0; left: 0; right: 0; background: #0f172a; color: #e2e8f0; padding: 0.5rem 1rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; font-size: 0.8rem; border-bottom: 1px solid #1e293b; z-index: 50; }
+    .persona { display: flex; align-items: center; gap: 0.35rem; background: #1e293b; padding: 0.2rem 0.5rem; border-radius: 0.2rem; border: 1px solid #334155; }
+    .persona-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  </style>
+</head>
+<body>
+  <div class="persona-bar" id="personaBar">Loading slides...</div>
+
+  <div class="stage">
+    <div id="screensContainer"></div>
+
+    <div class="info-panel">
+      <div class="info-row"><div class="info-label">Backend:</div><div class="info-code" id="backendCode">Loading...</div></div>
+      <div class="info-row"><div class="info-label">Caption:</div><div id="caption" style="color:#e2e8f0">Loading...</div></div>
+      <div class="controls">
+        <button onclick="prev()" id="prevBtn">← Prev</button>
+        <button onclick="next()" id="nextBtn">Next →</button>
+        <span class="status" id="counter">1 / 11</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let slides = [];
+    let current = 0;
+
+    async function loadSlides() {
+      try {
+        const res = await fetch('/api/slides');
+        slides = await res.json();
+        renderScreens();
+        show(0);
+      } catch (e) {
+        document.getElementById('caption').textContent = 'Failed to load slides from backend.';
+      }
+    }
+
+    function renderScreens() {
+      const container = document.getElementById('screensContainer');
+      const screenHTML = slides.map((slide, idx) => {
+        let content = '';
+        if (idx === 0) {
+          content = `<div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg)"><div class="card" style="width:320px"><h2>Platform Login</h2><p class="sub">Sign in as super admin</p><div style="margin:0.5rem 0"><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="ashwin@forgecircle.com" /></div><div style="margin:0.5rem 0"><input type="password" style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="••••••••" /></div><button class="btn btn-primary" style="width:100%;margin-top:0.5rem">Sign In</button></div></div>`;
+        } else if (idx === 1) {
+          content = `<div class="app"><aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside><div class="main"><header class="topbar"><div>Platform Admin / Tenants</div><div class="badge">4 tenants</div></header><div class="content"><div class="card"><h2>Tenant Directory</h2><p class="sub">Select a tenant to configure</p><table><thead><tr><th>Tenant</th><th>Discipline</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><td><strong>SRM Engineering</strong></td><td>engineering</td><td>growth</td><td><span class="badge draft">configuring</span></td></tr><tr><td><strong>Stanley Medical</strong></td><td>medical</td><td>starter</td><td><span class="badge">draft</span></td></tr><tr><td><strong>Symbiosis Law</strong></td><td>law</td><td>enterprise</td><td><span class="badge locked">live</span></td></tr></tbody></table></div></div></div></div>`;
+        } else if (idx === 2) {
+          content = `<div class="app"><aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside><div class="main"><header class="topbar"><div>Platform Admin / Users & Roles</div></header><div class="content"><div class="card"><h2>Platform Users & Roles</h2><p class="sub">Manage implementation team, support staff, and tenant memberships.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-top:0.75rem"><div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">3</div><div style="font-size:0.75rem;color:var(--muted)">Super Admins</div></div><div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">2</div><div style="font-size:0.75rem;color:var(--muted)">Implementation</div></div><div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">1</div><div style="font-size:0.75rem;color:var(--muted)">Support</div></div></div></div></div></div></div>`;
+        } else if (idx === 3) {
+          content = `<div class="app"><aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside><div class="main"><header class="topbar"><div>Platform Admin / Users & Roles</div></header><div class="content"><div class="card"><h2>Add or Update Platform User</h2><p class="sub">Find user by email and assign a platform role.</p><div style="display:flex;gap:0.5rem;align-items:flex-end"><div style="flex:1"><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="ravi@forgecircle.com" /></div><div style="width:140px"><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Admin</option><option>Super Admin</option></select></div><div><button class="btn">Find</button><button class="btn btn-primary">Assign</button></div></div><div class="card" style="margin-top:0.75rem;background:#f9fafb"><strong>Ravi Kumar</strong> <span style="font-size:0.75rem;color:var(--muted)">ravi@forgecircle.com</span> <span class="badge">alumni</span></div></div></div></div></div>`;
+        } else if (idx === 4) {
+          content = `<div class="app"><aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside><div class="main"><header class="topbar"><div>Platform Admin / Users & Roles</div></header><div class="content"><div class="card" style="background:#eff6ff;border-left:4px solid var(--primary);border-radius:0 0.4rem 0.4rem 0"><h2>Role Assigned</h2><p class="sub">Ravi Kumar is now Admin. The backend uses a safe RPC with guards.</p></div></div></div></div>`;
+        } else if (idx === 5) {
+          content = `<div class="app"><aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside><div class="main"><header class="topbar"><div>Platform Admin / Users & Roles</div></header><div class="content"><div class="card"><h2>Assign Tenant Membership</h2><p class="sub">Add Ravi to SRM Engineering as Tenant Admin.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0.5rem;align-items:end"><div><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Ravi Kumar (admin)</option></select></div><div><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>SRM Engineering</option></select></div><div><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Tenant Admin</option></select></div><button class="btn btn-primary">Add to Tenant</button></div></div><div class="card"><h2>User Card</h2><div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border)"><div><strong>Ravi Kumar</strong><div style="font-size:0.75rem;color:var(--muted)">ravi@forgecircle.com</div></div><span class="badge" style="background:var(--primary-soft);color:var(--primary)">admin</span></div><div style="margin-top:0.5rem"><strong style="font-size:0.75rem">Tenant memberships</strong><ul style="font-size:0.75rem;color:var(--muted);margin:0.25rem 0 0 1rem"><li>SRM Engineering — admin</li></ul></div></div></div></div></div>`;
+        } else {
+          content = `<div class="app"><div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg)"><div class="card" style="text-align:center"><h2>Step ${idx + 1}</h2><p class="sub">${slide.caption}</p></div></div></div>`;
+        }
+        return `<div class="screen" data-slide="${idx}">${content}</div>`;
+      }).join('');
+      container.innerHTML = screenHTML;
+    }
+
+    function show(i) {
+      const screens = document.querySelectorAll('.screen');
+      screens.forEach((s, idx) => s.classList.toggle('active', idx === i));
+      current = i;
+      document.getElementById('counter').textContent = `${i + 1} / ${slides.length}`;
+      document.getElementById('caption').textContent = slides[i].caption;
+      document.getElementById('backendCode').textContent = slides[i].code;
+      document.getElementById('personaBar').innerHTML = `<div class="persona"><span class="persona-dot"></span>${slides[i].persona}</div><div>${slides[i].backend}</div>`;
+      document.getElementById('prevBtn').disabled = i === 0;
+      document.getElementById('nextBtn').disabled = i === slides.length - 1;
+    }
+
+    function next() { if (current < slides.length - 1) show(current + 1); }
+    function prev() { if (current > 0) show(current - 1); }
+
+    loadSlides();
+  </script>
+</body>
+</html>

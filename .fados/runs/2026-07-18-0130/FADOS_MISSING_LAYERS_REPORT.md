@@ -109,7 +109,7 @@ The importer UI shell exists (`CSVImportExport.js`), but the **actual data-impor
 | Finding | Evidence | Risk |
 |---------|----------|------|
 | The importer is gated only by the global `admin_console_enabled` flag. There is no dedicated `csv_import_enabled`, `bulk_import_enabled`, or per-tenant kill switch. | `AdminRoutes.jsx:87`, `useFeatureFlag.js`, `sidebarNav.js:267` | **P2**: Cannot disable just the importer if it fails in production. |
-| The work-order catalog lists the self-serve Excel importer as P0 with a dedicated feature set (`import_jobs`, `import_mappings`, etc.), but none of those objects exist in the active schema. | `apps/reports/2026-07-16_pvos_workorder_catalog/02_new_modules.md:166-186` | **P1**: Planned feature infrastructure is absent. |
+| The task catalog lists the self-serve Excel importer as P0 with a dedicated feature set (`import_jobs`, `import_mappings`, etc.), but none of those objects exist in the active schema. | `apps/reports/2026-07-16_pvos_task_catalog/02_new_modules.md:166-186` | **P1**: Planned feature infrastructure is absent. |
 
 ---
 

@@ -9,6 +9,7 @@ import { createGroup, updateGroupAvatarRpc, approveGroupRpc } from '../../api/gr
 import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { validateImageFile } from '../../utils/fileValidation';
+import { buildGroupAvatarPath } from '../../utils/storagePath';
 
 const CreateGroup = () => {
   const [name, setName] = useState('');
@@ -19,7 +20,7 @@ const CreateGroup = () => {
   const [avatarFile, setAvatarFile] = useState(null);
   const [adminOnlyPosts, setAdminOnlyPosts] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { user, userRole } = useAuth();
+  const { user, profile, userRole } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -82,9 +83,11 @@ const CreateGroup = () => {
             setLoading(false);
             return;
           }
-          const filePath = `${id}/avatar.jpg`;
+          const tenantId = profile?.tenant_id;
+          if (!tenantId) throw new Error('Tenant not resolved for group avatar upload');
+          const filePath = buildGroupAvatarPath(tenantId, id, 'avatar.jpg');
           const { error: uploadError } = await supabase.storage
-            .from('group_avatars')
+            .from('group-avatars')
             .upload(filePath, avatarFile, {
               cacheControl: '3600',
               upsert: true,
@@ -97,7 +100,7 @@ const CreateGroup = () => {
           } else {
             // Persist URL via RPC so RLS and helper enforce permissions
             const { data: pub } = supabase.storage
-              .from('group_avatars')
+              .from('group-avatars')
               .getPublicUrl(filePath);
             try {
               await updateGroupAvatarRpc(id, pub?.publicUrl || null);

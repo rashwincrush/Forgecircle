@@ -194,7 +194,7 @@ Returns only rows where auth.uid() = user_id
 
 ## 5. Missing Architectural Elements
 
-The following elements are required by the Gate 3 work order but are **not present** in source:
+The following elements are required by the Gate 3 task but are **not present** in source:
 
 | Required Element | Why It Is Missing | Evidence of Absence |
 |------------------|-------------------|---------------------|

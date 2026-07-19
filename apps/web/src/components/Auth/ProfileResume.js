@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
+import { buildResumePath } from '../../utils/storagePath';
 import {
   DocumentIcon,
   ArrowUpTrayIcon,
@@ -30,7 +31,7 @@ const getResumePathFromValue = (value) => {
 };
 
 const ProfileResume = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
   const [resumes, setResumes] = useState([]);
   const [uploadingResume, setUploadingResume] = useState(false);
@@ -116,7 +117,13 @@ const ProfileResume = () => {
 
       // Upload file to Supabase storage
       const fileExt = file.name.split('.').pop();
-      const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const tenantId = profile?.tenant_id;
+      if (!tenantId) throw new Error('Tenant not resolved for resume upload');
+      const filePath = buildResumePath(
+        tenantId,
+        user.id,
+        `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
+      );
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('resumes')

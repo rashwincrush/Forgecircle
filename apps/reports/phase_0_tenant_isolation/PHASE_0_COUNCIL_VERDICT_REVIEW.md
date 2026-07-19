@@ -710,7 +710,7 @@ CREATE POLICY achievements_tenant_select ON achievements
 
 **Date range:** 2026-07-18
 **Mode:** Implementation (approved by Ashwin across multiple sessions)
-**Branch:** `agent/PROJ-FORGECIRCLE/WO-FORGECIRCLE-001-self-serve-template`
+**Branch:** `agent/PROJ-FORGECIRCLE/TASK-FORGECIRCLE-001-self-serve-template`
 **Commits:** `e6686716` (Phase 1A-1G), `0ff9cbeb` (Phase 1H fixes)
 
 This section records the full implementation of Phase 1 multi-tenant isolation, the reverse engineering verification that found 3 issues, and the fixes that resolved them. All migrations were applied via Supabase MCP `apply_migration`, verified via `execute_sql` (not `get_advisors`), archived to `supabase/migrations_legacy_archived/`, and logged in `supabase/applied_migrations_log.sql`.
@@ -1580,4 +1580,637 @@ Forbidden claim:
   "No existing app functionality will break."
 
 Gate tag: [PLANNING ONLY — Gate 2 must pass before Phase 2 execution]
+```
+
+---
+
+## Phase 2 Implementation + Gate 2 Results (2026-07-18)
+
+### Gate 2: Two-Tenant Isolation Test — Baseline + Fix
+
+**Test environment:** 2 tenants (Tenant A: `00000000-...0001`, Tenant B: `00000000-...0002`), 5 Tenant B users with memberships, 1 Tenant B group, 229 Tenant A groups, 81 Tenant A profiles, 5 Tenant B profiles. `multi_tenant_enabled` feature flag = true.
+
+#### Baseline Failures (before Phase 2)
+
+| Test | Issue | Root Cause |
+|---|---|---|
+| 2.1 SELECT | Tenant A admin could see 1 Tenant B group | `block_rejected_on_groups` FOR ALL policy bypassed tenant check |
+| 3.2 SELECT | Platform admin could not see Tenant B profiles | `profiles_tenant_scope` FOR ALL policy didn't include `is_platform_admin()` |
+| 5.4 INSERT | Tenant B admin could insert into Tenant A groups | Multiple INSERT policies OR'd, bypassing tenant check |
+| 6.8 Role | `is_platform_admin()` returned true for 'admin' role | Function checked `IN ('admin','super_admin')` — should be `= 'super_admin'` only |
+
+#### Fixes Applied
+
+| Fix | Migration | Impact |
+|---|---|---|
+| `is_platform_admin()` → super_admin only | `fix_is_platform_admin_super_admin_only` | 78 policies affected — tenant admins no longer bypass tenant checks |
+| `block_rejected_on_*` FOR ALL → INSERT/UPDATE only | `fix_block_rejected_policies_to_insert_update_only` | 11 tables — SELECT no longer bypassed by `NOT app_profile_is_rejected()` |
+| Consolidate INSERT/UPDATE policies with AND logic | `phase2a_consolidate_policies` | 9 Wave 2A tables — block checks merged into single policy per command |
+| `fc_tenant_visible()` → use `is_platform_admin()` | `fix_fc_tenant_visible_super_admin_only` | profiles RLS — consistent platform admin check |
+| Remove FORCE RLS from lookup tables | `remove_force_rls_from_lookup_tables` | `user_roles`, `roles` — SECURITY DEFINER functions can query them |
+| Remove FORCE RLS from profiles | `remove_force_rls_from_profiles` | `profiles` — `current_role_text()` can query role without recursion |
+| Add `row_security=off` to SECURITY DEFINER functions | `fix_security_definer_functions_row_security` | `is_platform_admin`, `fc_tenant_visible`, `is_tenant_admin`, `current_role_text`, `app_is_admin_of` |
+| `profiles_tenant_scope` → include `is_platform_admin()` | `fix_profiles_tenant_scope_add_platform_admin` | Super admin can now see all tenants' profiles |
+
+### Phase 2: Tenant-Scoped RLS Rollout (52 tables)
+
+#### Wave Summary
+
+| Wave | Tables | Migration | Status |
+|---|---|---|---|
+| 2A | 9 core business roots | `phase2a_tenant_rls_core_business` + `phase2a_consolidate_policies` | PASS |
+| 2B | 6 messaging roots | `phase2b_tenant_rls_messaging` | PASS |
+| 2C | 25 audit/report/admin roots | `phase2c_tenant_rls_audit_admin` | PASS |
+| 2D | 4 config/catalog roots | `phase2d_tenant_rls_config_catalog` | PASS |
+| 2E | 8 legacy/other roots | `phase2e_tenant_rls_legacy` | PASS |
+| **Total** | **52 tables** | **208 policies created** | **ALL PASS** |
+
+#### Wave 2A Tables (9)
+
+groups, events, jobs, companies, job_applications, mentorships, mentorship_relationships, mentorship_sessions, placement_drives
+
+- Block checks (`is_user_blocked`, `app_profile_is_rejected`) consolidated into INSERT/UPDATE WITH CHECK using AND logic
+- `mentorship_sessions` (deprecated): `prevent_inserts_on_deprecated_sessions` preserved with `WITH CHECK (false)`
+
+#### Wave 2B Tables (6)
+
+conversations, dm_threads, messages, notifications, notification_preferences, email_queue
+
+- `conversations` and `messages`: block checks included in INSERT/UPDATE
+- `dm_threads`, `notifications`, `notification_preferences`, `email_queue`: simple tenant_id check
+
+#### Wave 2C Tables (25)
+
+activity_log, activity_logs, admin_actions, admin_analytics_audit_log, admin_deletion_audit_log, admin_impersonation_sessions, admin_narratives, admin_notifications, ai_usage_logs, directory_audit_logs, email_logs, export_audit_logs, export_requests, feature_access_audit, group_audit_log, job_portal_audit_log, mentorship_audit_log, mentorship_schedule_audit, news_audit_log, news_comment_audit_log, notification_audit, notification_audit_log, reports, support_tickets, system_alerts
+
+- All 25 tables: simple tenant_id check (no block_* policies needed)
+
+#### Wave 2D Tables (4)
+
+departments, job_portal_config, mentorship_programs, programs
+
+#### Wave 2E Tables (8)
+
+alumni_giving_items, content_approvals, networking_groups, resources, system_analytics, tenant_invitations, group_posts, news
+
+- `group_posts`: enhanced template with block checks
+- `news`: standard template (no block policies)
+
+### 4-Stage Validation Results
+
+| Stage | Check | Expected | Actual | Result |
+|---|---|---|---|---|
+| 1 | Schema: all 52 tables have `tenant_id` column | 52/52 | 52/52 | **PASS** |
+| 2 | Constraints: all 52 `tenant_id` columns NOT NULL | 52/52 | 52/52 (5 fixed) | **PASS** |
+| 3 | RLS: all 52 tables have 4 tenant-scoped policies + RLS enabled | 52/52 | 52/52 | **PASS** |
+| 4 | Data: cross-tenant isolation (15 tests) | 15/15 PASS | 15/15 PASS | **PASS** |
+
+#### Stage 2 Fix
+
+5 tables had nullable `tenant_id` (mentorship_sessions, job_applications, group_posts, messages, notification_preferences). All had 0 NULL rows. NOT NULL constraints added via `phase2_add_not_null_constraints`.
+
+#### Stage 4 Cross-Tenant Isolation Tests
+
+**Tenant A admin context (should see 0 Tenant B rows):**
+
+| Table | Tenant B rows visible | Result |
+|---|---|---|
+| groups | 0 | PASS |
+| events | 0 | PASS |
+| jobs | 0 | PASS |
+| companies | 0 | PASS |
+| conversations | 0 | PASS |
+| messages | 0 | PASS |
+| notifications | 0 | PASS |
+| reports | 0 | PASS |
+| support_tickets | 0 | PASS |
+| news | 0 | PASS |
+| group_posts | 0 | PASS |
+| departments | 0 | PASS |
+| profiles | 0 | PASS |
+
+**Super admin context (should see both tenants):**
+
+| Table | Tenant A | Tenant B | Result |
+|---|---|---|---|
+| groups | 229 | 1 | PASS |
+| profiles | 81 | 5 | PASS |
+
+**Cross-tenant INSERT test:**
+
+| Test | Result |
+|---|---|
+| Tenant B admin inserts into Tenant A groups | BLOCKED by RLS |
+
+### Updated ClaimSafety Checkpoint
+
+```
+PROVEN: 52 Tier 1 tables have tenant-scoped RLS policies (SELECT, INSERT, UPDATE, DELETE)
+PROVEN: All 52 tables have NOT NULL tenant_id constraint
+PROVEN: Cross-tenant SELECT isolation works (13 tables tested, 0 leaks)
+PROVEN: Cross-tenant INSERT isolation works (groups tested, blocked)
+PROVEN: Super admin can see both tenants (groups + profiles verified)
+PROVEN: Tenant admin cannot see other tenants (all 13 tables verified)
+PROVEN: is_platform_admin() returns true only for super_admin role
+PROVEN: block_rejected_on_* policies no longer bypass tenant isolation on SELECT
+
+NOT TESTED: Cross-tenant UPDATE/DELETE isolation (should work by policy design)
+NOT TESTED: App-level functionality (frontend may break if it relied on cross-tenant access)
+NOT TESTED: Tier 2/3/4 tables (66+57+50 = 173 tables still need tenant-scoped RLS)
+
+Allowed claim:
+  "Phase 2 is implemented and verified for 52 Tier 1 root tables.
+   Cross-tenant SELECT and INSERT isolation is proven via two-tenant tests.
+   Super admin access is proven for both tenants.
+   4-stage validation passes (Schema, Constraints, RLS, Data)."
+
+Forbidden claim:
+  "Tenant isolation is complete for all 222 tables."
+  "No app functionality will break."
+  "Tier 2/3/4 tables are tenant-isolated."
+
+Gate tag: [PHASE 2 COMPLETE — 52 Tier 1 tables verified. Tier 2-4 rollout pending.]
+```
+
+### Migrations Applied (Phase 2)
+
+| # | Migration Name | Type |
+|---|---|---|
+| 1 | `phase2a_tenant_rls_core_business` | DDL — 9 tables, 36 policies |
+| 2 | `fix_block_rejected_policies_to_insert_update_only` | DDL — 11 tables, policy fix |
+| 3 | `fix_is_platform_admin_super_admin_only` | Function fix |
+| 4 | `phase2a_consolidate_policies` | DDL — 9 tables, consolidated INSERT/UPDATE |
+| 5 | `phase2_add_not_null_constraints` | DDL — 5 tables, NOT NULL |
+| 6 | `fix_fc_tenant_visible_super_admin_only` | Function fix |
+| 7 | `remove_force_rls_from_lookup_tables` | DDL — user_roles, roles |
+| 8 | `remove_force_rls_from_profiles` | DDL — profiles |
+| 9 | `fix_security_definer_functions_row_security` | Function fixes — 4 functions |
+| 10 | `fix_profiles_tenant_scope_add_platform_admin` | DDL — profiles policy fix |
+| 11 | `phase2b_tenant_rls_messaging` | DDL — 6 tables, 24 policies |
+| 12 | `phase2c_tenant_rls_audit_admin` | DDL — 25 tables, 100 policies |
+| 13 | `phase2d_tenant_rls_config_catalog` | DDL — 4 tables, 16 policies |
+| 14 | `phase2e_tenant_rls_legacy` | DDL — 8 tables, 32 policies |
+| 15 | `recreate_functions_after_force_rls_removal` | Function recreation |
+| 16 | `cleanup_profiles_select_platform_admin` | DDL — policy cleanup |
+
+### Next Steps
+
+| Priority | Task | Dependency |
+|---|---|---|
+| 1 | Archive migration files to `supabase/migrations_legacy_archived/` | None |
+| 2 | Append migrations to `supabase/applied_migrations_log.sql` | None |
+| 3 | Commit all changes | None |
+| 4 | Tier 2 RLS rollout (child tables with parent-join tenant checks) | Phase 2 verified |
+| 5 | Tier 3 RLS rollout (tables that derive tenant from profiles) | Tier 2 complete |
+| 6 | Tier 4 decision (global/catalog tables — may not need tenant scope) | Tier 3 complete |
+| 7 | App-level testing (frontend may break if it relied on cross-tenant access) | Phase 2 committed |
+
+---
+
+## COMPLETE HANDOFF PACKET FOR NEW CHAT
+
+> **Copy this entire section into the new chat as your first message.**
+> **It contains everything needed to continue the tenant isolation work.**
+
+### 1. Project Context
+
+| Field | Value |
+|---|---|
+| Project | ForgeCircle (PROJ-FORGECIRCLE) |
+| Repo | `/Users/ashwin/Desktop/AI Projects/ForgeCircle` |
+| Supabase MCP | `ForgeCircle` |
+| Git Origin | `https://github.com/forgeashtechnologies-wq/Forgecircle.git` |
+| Report file | `apps/reports/phase_0_tenant_isolation/PHASE_0_COUNCIL_VERDICT_REVIEW.md` |
+| Discovery file | `apps/reports/phase_0_tenant_isolation/LIVE_TENANT_ISOLATION_DISCOVERY.md` |
+| Matrix file | `apps/reports/phase_0_tenant_isolation/PHASE_0_TENANT_ISOLATION_MATRIX.md` |
+| Raw JSON evidence | `apps/reports/phase_0_tenant_isolation/raw_json/` (13 files) |
+
+### 2. What Was Completed
+
+| Phase | Status | Details |
+|---|---|---|
+| Phase 0 | DONE | Discovery, matrix, 222-table tier classification |
+| Phase 1A-1H | DONE | Schema migrations (tenant_id columns, helper functions, feature flags) |
+| Gate 2 (baseline) | DONE | Two-tenant test environment created, 4 baseline failures found |
+| Gate 2 (fix) | DONE | All 4 baseline failures fixed |
+| Phase 2A | DONE | 9 core business root tables — tenant-scoped RLS |
+| Phase 2B | DONE | 6 messaging root tables — tenant-scoped RLS |
+| Phase 2C | DONE | 25 audit/report/admin root tables — tenant-scoped RLS |
+| Phase 2D | DONE | 4 config/catalog root tables — tenant-scoped RLS |
+| Phase 2E | DONE | 8 legacy root tables — tenant-scoped RLS |
+| 4-Stage Validation | DONE | All 4 stages PASS (Schema, Constraints, RLS, Data) |
+
+**Total: 52 Tier 1 root tables now have tenant-scoped RLS with 208 policies.**
+
+### 3. Test Environment (Still Live)
+
+Two tenants with test users exist in the database. **Do NOT delete them.**
+
+#### Tenant A (Existing/Production-like)
+
+| UUID | Email | Role | Tenant Role |
+|---|---|---|---|
+| `8072df2b-6d7e-4b36-83b9-771c29ae2e40` | `test+admin@forgecircle.dev` | admin | admin |
+| `a34d916f-7ae7-4a29-b2ff-700c2aa71ede` | `test+student@forgecircle.dev` | student | student |
+| `66174c7c-dd30-405c-9f42-b9b9546eabcc` | `test+alumni@forgecircle.dev` | alumni | alumni |
+| `42a60af4-5cdd-44a6-a067-98128327562b` | `test+employer@forgecircle.dev` | employer | employer |
+| `8d5a4b1f-67bc-4e4d-815d-ca49855befb7` | `test+placement@forgecircle.dev` | placement_officer | placement_officer |
+| `57e2ddf4-a465-429c-be03-0e6105b96705` | `test+superadmin@forgecircle.dev` | super_admin | super_admin |
+| `60028072-9fcb-4e1c-8094-8bccd276bcc4` | `test+pending-employer@forgecircle.dev` | employer (pending) | employer |
+| `ee6b179a-d00e-47cb-93a9-324751568b36` | `test+rejected-student@forgecircle.dev` | student (rejected) | student |
+
+**Tenant A ID:** `00000000-0000-0000-0000-000000000001`
+**Data:** 229 groups, 81 profiles
+
+#### Tenant B (Gate 2 Test Tenant)
+
+| UUID | Email | Role | Tenant Role |
+|---|---|---|---|
+| `a0000000-0000-0000-0000-000000000002` | `gate2.admin.b@test-tenant-b.local` | admin | admin |
+| `a0000000-0000-0000-0000-000000000001` | `gate2.student.b@test-tenant-b.local` | student | student |
+| `a0000000-0000-0000-0000-000000000003` | `gate2.alumni.b@test-tenant-b.local` | alumni | alumni |
+| `a0000000-0000-0000-0000-000000000004` | `gate2.employer.b@test-tenant-b.local` | employer | employer |
+| `a0000000-0000-0000-0000-000000000005` | `gate2.superadmin.b@test-tenant-b.local` | super_admin | super_admin |
+
+**Tenant B ID:** `00000000-0000-0000-0000-000000000002`
+**Data:** 1 group, 5 profiles
+
+#### How to Run Cross-Tenant Tests
+
+```sql
+-- Tenant A admin context (should see ONLY Tenant A data)
+BEGIN;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"8072df2b-6d7e-4b36-83b9-771c29ae2e40","role":"authenticated"}';
+SELECT count(*) FROM public.profiles WHERE tenant_id = '00000000-0000-0000-0000-000000000002';
+-- Expected: 0
+ROLLBACK;
+
+-- Super admin context (should see BOTH tenants)
+BEGIN;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims TO '{"sub":"57e2ddf4-a465-429c-be03-0e6105b96705","role":"authenticated"}';
+SELECT count(*) FILTER (WHERE tenant_id = '00000000-0000-0000-0000-000000000001') AS tenant_a,
+       count(*) FILTER (WHERE tenant_id = '00000000-0000-0000-0000-000000000002') AS tenant_b
+FROM public.profiles;
+-- Expected: tenant_a > 0, tenant_b > 0
+ROLLBACK;
+```
+
+### 4. Helper Functions (Current State)
+
+| Function | Behavior | Notes |
+|---|---|---|
+| `current_tenant_id()` | Returns tenant_id from JWT or tenant_memberships | SECURITY DEFINER, `row_security=off` |
+| `is_tenant_admin()` | Returns true if user is admin/super_admin of current tenant | SECURITY DEFINER, `row_security=off` |
+| `is_platform_admin()` | Returns true ONLY for `super_admin` role | SECURITY DEFINER, `row_security=off`. Fixed in Phase 2. |
+| `fc_tenant_visible(tenant_id)` | Returns true if tenant matches OR is_platform_admin() | SECURITY DEFINER, `row_security=off` |
+| `fc_is_admin()` | Checks if user is admin of current tenant | SECURITY DEFINER |
+| `app_is_admin_of(role_text)` | Checks user role against tenant_memberships | SECURITY DEFINER |
+| `current_role_text()` | Returns user's role text | SECURITY DEFINER, `row_security=off` |
+
+### 5. RLS Policy Template (Applied to 52 Tier 1 Tables)
+
+```sql
+-- SELECT
+CREATE POLICY {table}_tenant_select ON public.{table}
+  FOR SELECT TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- INSERT
+CREATE POLICY {table}_tenant_insert ON public.{table}
+  FOR INSERT TO authenticated
+  WITH CHECK (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- UPDATE
+CREATE POLICY {table}_tenant_update ON public.{table}
+  FOR UPDATE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin())
+  WITH CHECK (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+
+-- DELETE
+CREATE POLICY {table}_tenant_delete ON public.{table}
+  FOR DELETE TO authenticated
+  USING (tenant_id = public.current_tenant_id() OR public.is_platform_admin());
+```
+
+**For tables with block checks (groups, group_posts, conversations, messages):**
+Block checks (`is_user_blocked`, `app_profile_is_rejected`) are AND'd into INSERT/UPDATE WITH CHECK.
+
+### 6. Critical Fixes Applied (Must Know)
+
+| Issue | Fix | Why It Matters |
+|---|---|---|
+| `is_platform_admin()` returned true for 'admin' | Changed to `= 'super_admin'` only | Tenant admins were bypassing tenant isolation |
+| `block_rejected_on_groups` FOR ALL bypassed SELECT | Split to INSERT/UPDATE only | SELECT was using `NOT app_profile_is_rejected()` without tenant check |
+| `profiles_tenant_scope` FOR ALL didn't include platform_admin | Added `OR is_platform_admin()` | Super admin couldn't see Tenant B profiles |
+| FORCE RLS on `profiles`, `user_roles`, `roles` | Removed FORCE RLS | SECURITY DEFINER functions couldn't query these tables (recursion) |
+| 5 tables had nullable `tenant_id` | Added NOT NULL | `mentorship_sessions`, `job_applications`, `group_posts`, `messages`, `notification_preferences` |
+
+### 7. What Remains (169 tables)
+
+#### Tier 2: Child Tables with Parent Joins (estimated 60-70 tables)
+
+These tables do NOT have `tenant_id` but join to Tier 1 parents that do. RLS must use EXISTS subqueries:
+
+```sql
+-- Example: event_rsvps joins to events
+CREATE POLICY event_rsvps_tenant_select ON public.event_rsvps
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (SELECT 1 FROM public.events e 
+            WHERE e.id = event_rsvps.event_id 
+            AND (e.tenant_id = public.current_tenant_id() OR public.is_platform_admin()))
+  );
+```
+
+**Key Tier 2 tables (high priority — user-facing):**
+
+| Table | Parent | Join Column |
+|---|---|---|
+| group_members | groups | group_id |
+| group_comments | group_posts | post_id → group_id |
+| group_documents | groups | group_id |
+| group_invitations | groups | group_id |
+| group_polls | groups | group_id |
+| group_poll_options | group_polls | poll_id |
+| group_poll_votes | group_poll_options | option_id |
+| group_post_reactions | group_posts | post_id |
+| event_attendees | events | event_id |
+| event_rsvps | events | event_id |
+| event_feedback | events | event_id |
+| event_groups | events + groups | event_id + group_id (dual-parent!) |
+| conversation_participants | conversations | conversation_id |
+| conversation_members | conversations | conversation_id |
+| connections | profiles (both) | requester_id + recipient_id |
+| profile_bookmarks | profiles | profile_id |
+| profile_views | profiles | viewed_profile_id |
+| profile_achievements | profiles | profile_id |
+| profile_degrees | profiles | profile_id |
+| mentorship_requests | mentorships | mentorship_id |
+| mentorship_appointments | mentorship_sessions | session_id |
+| mentorship_feedback | mentorship_sessions | session_id |
+| mentorship_goals | mentorships | mentorship_id |
+| mentorship_messages | mentorships | mentorship_id |
+| mentorship_plans | mentorships | mentorship_id |
+| mentorship_progress | mentorships | mentorship_id |
+| job_application_audit | job_applications | application_id |
+| job_bookmarks | jobs | job_id |
+| job_alerts | profiles | user_id |
+| news_comments | news | news_id |
+| news_views | news | news_id |
+| support_ticket_messages | support_tickets | ticket_id |
+| support_ticket_status_history | support_tickets | ticket_id |
+| company_team_members | companies | company_id |
+| employer_pipeline_stages | companies | company_id |
+
+**Dual-parent tables (same-tenant check on BOTH parents):**
+- `event_groups` — joins to both `events` and `groups` (must verify both have same tenant_id)
+
+#### Tier 3: Derive Tenant from Profiles (estimated 50-60 tables)
+
+These tables reference `profiles.id` (user_id) but have no direct parent. Tenant must be derived:
+
+```sql
+-- Example: education_history references profiles via user_id
+CREATE POLICY education_history_tenant_select ON public.education_history
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (SELECT 1 FROM public.profiles p 
+            WHERE p.id = education_history.user_id 
+            AND (p.tenant_id = public.current_tenant_id() OR public.is_platform_admin()))
+  );
+```
+
+**Key Tier 3 tables:**
+
+| Table | FK to profiles |
+|---|---|
+| education_history | user_id |
+| social_links | user_id |
+| mentee_profiles | user_id |
+| mentor_profiles | user_id |
+| mentees | user_id |
+| mentors | user_id |
+| mentor_availability | mentor_id (→ profiles) |
+| mentor_calendar_auth | user_id |
+| user_resumes | user_id |
+| resume_profiles | user_id |
+| student_placement_profiles | user_id |
+| profile_approval_log | user_id |
+| profile_approval_audit | user_id |
+| email_preferences | user_id |
+| push_tokens | user_id |
+| dashboard_preferences | user_id |
+| user_2fa_settings | user_id |
+| user_activity_logs | user_id |
+| user_data_exports | user_id |
+| user_data_deletion_requests | user_id |
+| user_warnings | user_id |
+| user_invitations | invited_by |
+| user_rate_limits | user_id |
+| achievements | user_id |
+| privacy_consents | user_id |
+| consent_versions | user_id |
+| data_subject_requests | user_id |
+| account_deletion_requests | user_id |
+| sessions_history | user_id |
+| revoked_sessions | user_id |
+| security_questions | user_id |
+| security_question_attempts | user_id |
+| avatar_upload_log | user_id |
+| avatar_oauth_backup | user_id |
+| offer_letters | user_id |
+| alumni_referrals | referrer_id |
+| alumni_giving_contributions | user_id |
+| campaign_contributions | user_id |
+
+#### Tier 4: Global/Catalog Tables (estimated 40-50 tables — may NOT need tenant scope)
+
+These are global lookup/config tables that should NOT be tenant-scoped:
+
+| Table | Why Global |
+|---|---|
+| degrees | Global academic degree catalog |
+| degree_programs | Global degree program catalog |
+| roles | Global role definitions |
+| role_permissions | Global role-permission mapping |
+| permissions | Global permission definitions |
+| feature_catalog | Global feature catalog |
+| feature_dependencies | Global feature dependency graph |
+| feature_flags | Global feature flags |
+| feature_role_permissions | Global feature-role mapping |
+| packages | Global subscription packages |
+| package_features | Global package-feature mapping |
+| tenants | Tenant registry itself |
+| tenants (the table) | Root tenant table — special handling |
+| email_templates | Global email templates |
+| email_template_versions | Global email template versions |
+| module_templates | Global module templates |
+| template_packs | Global template packs |
+| template_pack_items | Global template pack items |
+| template_approvals | Global template approvals |
+| news_categories | Global news categories |
+| api_versions | Global API version registry |
+| environment_marker | Global environment marker |
+| retention_policies | Global retention policies |
+| sub_processors | Global sub-processor registry |
+| smtp_settings | Global SMTP settings |
+| sso_provider_configs | Global SSO config |
+| auth_config | Global auth config |
+| payment_settings | Global payment settings |
+| notification_provider_configs | Global notification config |
+| support_articles | Global support articles |
+| support_article_feedback | May need Tier 3 (user_id) |
+| support_search_logs | May need Tier 3 (user_id) |
+
+**Founder decision needed:** Which Tier 4 tables should stay global vs. become tenant-scoped?
+
+#### Tables with `tenant_id` NOT in Tier 1 (9 tables — need policy audit)
+
+| Table | Current Policies | Action Needed |
+|---|---|---|
+| profiles | 10 policies (complex — directory, connections, mentors, etc.) | Already has tenant checks via `fc_tenant_visible()`. Verify all policies. |
+| tenant_memberships | 2 policies | Core tenant table — verify policies are correct |
+| tenant_customizations | 2 policies | Tenant-specific config — verify |
+| tenant_entitlements | 2 policies | Tenant billing — verify |
+| tenant_feature_flags | 2 policies | Tenant feature overrides — verify |
+| activity_events | 7 policies | Audit table — may need Phase 2-style policies |
+| csv_import_history | 2 policies | Import tracking — verify |
+| import_batches | 1 policy | Import tracking — verify |
+| import_batch_rows | 1 policy | Import tracking — verify |
+
+#### Rate Limit / Internal Tables (may need service_role-only access)
+
+| Table | Notes |
+|---|---|
+| ai_rate_limit_windows | Internal — service_role only |
+| rate_limit_buckets | Internal — service_role only |
+| ip_rate_limits | Internal — service_role only |
+| email_rate_limits | Internal — service_role only |
+| payment_rate_limits | Internal — service_role only |
+| registration_rate_limits | Internal — service_role only |
+| group_rate_limits | Internal — service_role only |
+| mentorship_rate_limits | Internal — service_role only |
+| dashboard_rate_limits | Internal — service_role only |
+| user_rate_limits | Internal — service_role only |
+| cron_execution_log | Internal — service_role only |
+| blocked_user_actions_log | Internal — service_role only |
+| data_validation_runs | Internal — service_role only |
+| deletion_queue | Internal — service_role only |
+| auth_deletion_queue | Internal — service_role only |
+| email_action_tokens | Internal — service_role only |
+| email_webhook_events | Internal — service_role only |
+| email_suppression | Internal — service_role only |
+| push_mock_outbox | Internal — service_role only |
+| whatsapp_mock_outbox | Internal — service_role only |
+| telegram_verification_tokens | Internal — service_role only |
+| password_reset_tokens | Internal — service_role only |
+| push_tokens | User-facing — Tier 3 |
+
+### 8. Migrations Applied (16 total — need archiving)
+
+These migrations were applied via Supabase MCP `apply_migration`. Per the migration workflow in AGENTS.md, they need to be:
+
+1. Written as files in `supabase/migrations/YYYYMMDD_HHMMSS_name.sql`
+2. Archived to `supabase/migrations_legacy_archived/`
+3. Appended to `supabase/applied_migrations_log.sql`
+4. Committed
+
+| # | Migration Name | Type |
+|---|---|---|
+| 1 | `phase2a_tenant_rls_core_business` | DDL — 9 tables, 36 policies |
+| 2 | `fix_block_rejected_policies_to_insert_update_only` | DDL — 11 tables, policy fix |
+| 3 | `fix_is_platform_admin_super_admin_only` | Function fix |
+| 4 | `phase2a_consolidate_policies` | DDL — 9 tables, consolidated INSERT/UPDATE |
+| 5 | `phase2_add_not_null_constraints` | DDL — 5 tables, NOT NULL |
+| 6 | `fix_fc_tenant_visible_super_admin_only` | Function fix |
+| 7 | `remove_force_rls_from_lookup_tables` | DDL — user_roles, roles |
+| 8 | `remove_force_rls_from_profiles` | DDL — profiles |
+| 9 | `fix_security_definer_functions_row_security` | Function fixes — 4 functions |
+| 10 | `fix_profiles_tenant_scope_add_platform_admin` | DDL — profiles policy fix |
+| 11 | `phase2b_tenant_rls_messaging` | DDL — 6 tables, 24 policies |
+| 12 | `phase2c_tenant_rls_audit_admin` | DDL — 25 tables, 100 policies |
+| 13 | `phase2d_tenant_rls_config_catalog` | DDL — 4 tables, 16 policies |
+| 14 | `phase2e_tenant_rls_legacy` | DDL — 8 tables, 32 policies |
+| 15 | `recreate_functions_after_force_rls_removal` | Function recreation |
+| 16 | `cleanup_profiles_select_platform_admin` | DDL — policy cleanup |
+
+### 9. Recommended Approach for New Chat
+
+```
+Step 1: Archive + commit Phase 2 migrations
+  - Write 16 migration files to supabase/migrations/
+  - Archive to supabase/migrations_legacy_archived/
+  - Append to supabase/applied_migrations_log.sql
+  - Commit
+
+Step 2: Audit 9 tables with tenant_id that are NOT Tier 1
+  - profiles (10 policies — complex, needs careful review)
+  - tenant_memberships, tenant_customizations, tenant_entitlements, tenant_feature_flags
+  - activity_events, csv_import_history, import_batches, import_batch_rows
+
+Step 3: Tier 2 RLS rollout (child tables with parent joins)
+  - Start with high-priority user-facing tables (group_members, event_rsvps, etc.)
+  - Use EXISTS subquery pattern joining to Tier 1 parent
+  - Special care for dual-parent tables (event_groups)
+  - Run cross-tenant tests after each batch
+
+Step 4: Tier 3 RLS rollout (derive tenant from profiles)
+  - Use EXISTS subquery pattern joining to profiles via user_id
+  - Batch by domain (mentorship, jobs, privacy, etc.)
+
+Step 5: Tier 4 decision
+  - Ashwin decides which tables stay global vs tenant-scoped
+  - Global tables: ensure service_role-only access or public read
+  - Tenant-scoped tables: apply standard template
+
+Step 6: Rate limit / internal tables
+  - Revoke authenticated access
+  - Grant service_role only
+
+Step 7: App-level testing
+  - Run frontend in dev mode
+  - Test with Tenant A admin login
+  - Test with Tenant B admin login
+  - Verify no cross-tenant data appears in UI
+  - Verify super admin can see both tenants
+```
+
+### 10. Key Files to Read in New Chat
+
+| File | Purpose |
+|---|---|
+| `apps/reports/phase_0_tenant_isolation/PHASE_0_COUNCIL_VERDICT_REVIEW.md` | This file — complete history |
+| `apps/reports/phase_0_tenant_isolation/LIVE_TENANT_ISOLATION_DISCOVERY.md` | Discovery findings |
+| `apps/reports/phase_0_tenant_isolation/PHASE_0_TENANT_ISOLATION_MATRIX.md` | 222-table tier classification |
+| `AGENTS.md` | Project rules, migration workflow |
+| `supabase/applied_migrations_log.sql` | Applied migration history |
+| `supabase/scripts/db_health_check.sql` | 9-invariant health check script |
+
+### 11. Copy-Paste Prompt for New Chat
+
+```
+I'm continuing tenant isolation RLS work on ForgeCircle from a previous chat.
+
+Read these files first:
+1. apps/reports/phase_0_tenant_isolation/PHASE_0_COUNCIL_VERDICT_REVIEW.md
+   (scroll to "COMPLETE HANDOFF PACKET FOR NEW CHAT" section at the bottom)
+2. AGENTS.md (for migration workflow rules)
+
+Phase 2 is complete: 52 Tier 1 root tables have tenant-scoped RLS, 
+4-stage validation passed, cross-tenant isolation proven.
+
+Next tasks in order:
+1. Archive 16 Phase 2 migrations to supabase/migrations_legacy_archived/
+2. Append to supabase/applied_migrations_log.sql
+3. Commit
+4. Audit 9 tables with tenant_id that are NOT Tier 1 (profiles, tenant_memberships, etc.)
+5. Start Tier 2 RLS rollout (child tables with parent-join tenant checks)
+
+Use ForgeCircle Supabase MCP for all database operations.
+Test environment is live: Tenant A (00000000-...0001) and Tenant B (00000000-...0002).
+Do NOT delete test users or Tenant B data.
+
+Start with Step 1: archive migrations and commit.
 ```

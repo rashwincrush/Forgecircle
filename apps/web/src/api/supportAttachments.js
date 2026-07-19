@@ -4,8 +4,9 @@
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { withRetry } from '../utils/withRetry';
+import { buildSupportAttachmentPath } from '../utils/storagePath';
 
-const BUCKET = 'support_attachments';
+const BUCKET = 'support-attachments';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const ALLOWED_MIME_TYPES = [
@@ -62,19 +63,22 @@ export function validateSupportAttachment(file) {
 
 /**
  * Upload a support attachment to the private bucket.
- * Path: tickets/{ticketId}/{random_filename}
- * @param {{ ticketId: string, file: File }}
+ * Path: {tenant_id}/support/{ticketId}/{random_filename}
+ * @param {{ ticketId: string, tenantId: string, file: File }}
  * @returns {{ path: string, error?: string }}
  */
-export async function uploadSupportAttachment({ ticketId, file }) {
+export async function uploadSupportAttachment({ ticketId, tenantId, file }) {
   const validation = validateSupportAttachment(file);
   if (!validation.valid) {
     return { path: '', error: validation.error };
   }
+  if (!tenantId) {
+    return { path: '', error: 'Tenant not provided for support attachment upload.' };
+  }
 
   const ext = getSafeExtension(file);
   const fileName = generateRandomFileName(ext);
-  const objectPath = `tickets/${ticketId}/${fileName}`;
+  const objectPath = buildSupportAttachmentPath(tenantId, ticketId, fileName);
 
   const { error: uploadError } = await withRetry(
     () => supabase.storage

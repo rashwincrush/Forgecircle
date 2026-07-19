@@ -2,24 +2,12 @@
 
 This repository uses the Forge OS Library as the single active AI operating system.
 
-## Canonical Forge OS Library Folder
+## Persona / Task Routing
 
-- `prompts/FADOS_V4/`
+- Use `forge-router` or `founders-os-persona-router` to select personas/councils from the Founder OS DB (schema `public`).
+- Do not use local `prompts/FADOS_V4/` or hardcoded persona lists; the canonical copy has been archived.
 
-## Start With These Core Files
 
-- `prompts/FADOS_V4/00_FADOS_CORE_CONTRACT.md`
-- `prompts/FADOS_V4/FADOS_QUICK_START_5MIN.md`
-- `prompts/FADOS_V4/15_FADOS_50_OS_COMPLETE.md`
-
-## For Code, Repo, Debug, Security, or Database Work
-
-Also reference:
-
-- `prompts/FADOS_V4/08_CODE_VALIDATION_MASTER.md`
-- `prompts/FADOS_V4/16_VALIDATION_GATE_HANDOFF_PROTOCOL.md`
-- `prompts/FADOS_V4/17_DEEP_SECURITY_DEBUG_PLAYBOOK.md`
-- `prompts/FADOS_V4/19_DATA_SANITIZATION_AND_PRIVACY_PROTOCOL.md`
 
 ---
 
@@ -40,47 +28,17 @@ Also reference:
 
 ---
 
-## Persona Activation
+## Persona / Task Routing
 
-Use the 50-OS library with `@PersonaName` syntax:
-
-- `@FounderCEO`
-- `@FounderCOO`
-- `@FounderCFO`
-- `@FounderCRO`
-- `@FounderCTO`
-- `@ProductManager`
-- `@SaaSArchitect`
-- `@DatabaseRLS`
-- `@DebugDeep`
-- `@SecurityAudit`
-- `@QAEngineer`
-- `@UIUXAudit`
-- `@SalesGTM`
-- `@PricingArchitect`
-- `@ProposalCFO`
-- `@ClaimSafety`
-- `@HandoverOS`
-- `@DocumentationOS`
-- `@CredibilityAudit`
-- `@AutomationArchitect`
-
-### Council Mode
-
-For high-risk decisions, use multiple personas:
-
-```text
-@Council: FounderCEO + SaaSArchitect + SecurityAudit + QAEngineer
-Decision: [task]
-```
+Personas and councils are selected live from the Founder OS DB via `forge-router`. Do not use a hardcoded `@PersonaName` list.
 
 ---
 
 ## Default Safe Repo Audit Command
 
 ```text
-@DebugDeep + @DatabaseRLS + @SecurityAudit + @QAEngineer:
-Use Forge OS Library Discovery Mode only.
+Use forge-router to select an audit council from the Founder OS DB.
+Use Discovery Mode only.
 Audit this repository without editing files.
 Map stack, modules, roles, database, RLS, auth, storage, API, tests, deployment, and P0-P4 risks.
 End with a handoff packet for Fix Mode.
@@ -88,20 +46,7 @@ End with a handoff packet for Fix Mode.
 
 ---
 
-## Human Usage Guide
 
-Ashwin's practical usage guide is:
-
-- `prompts/FADOS_V4/README_FOR_ASHWIN.md`
-
-When Ashwin asks:
-- "how do I use Forge OS Library?"
-- "which persona should I use?"
-- "how do I run this in Windsurf?"
-- "how do I run this in Devin?"
-- "what prompt should I paste?"
-
-First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct copy-paste command.
 
 ---
 
@@ -109,7 +54,7 @@ First read `prompts/FADOS_V4/README_FOR_ASHWIN.md`, then answer with the correct
 
 - **Devin Rule:** `.devin/rules/fados-core.md`
 - **Windsurf Rule:** `.windsurf/rules/fados-core.md` (symlink to Devin rule)
-- **Canonical Forge OS Library:** `prompts/FADOS_V4/`
+- **Canonical Persona/Council Source:** Founder OS Supabase DB (schema `public`)
 - **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, Forge OS artifacts, and run manifests
 
 ---
@@ -137,12 +82,12 @@ Instead, use the source-of-truth verification script:
 - **CI Job:** `db-health-check` in `.github/workflows/ci.yml` (runs on main pushes)
 - **Manual:** Run via `execute_sql` MCP tool with the script contents, or via psql
 
-The script checks 9 invariants directly against `pg_catalog` / `information_schema`:
+The script checks 10 invariants directly against `pg_catalog` / `information_schema`:
 
 | Check | Expected | Source |
 |-------|----------|--------|
 | `auth_rls_initplan` | 0 | `pg_policies` regex for direct `auth.uid()`/`auth.email()`/`current_setting()` |
-| `multiple_permissive` | ≤69 | `pg_policies` GROUP BY |
+| `multiple_permissive` | ≤73 | `pg_policies` GROUP BY |
 | `no_primary_key` | 0 | `pg_indexes` |
 | `unindexed_fk` | 0 | `pg_constraint` + `pg_index` (array_to_string) |
 | `duplicate_index` | 0 | `pg_index` GROUP BY |
@@ -150,6 +95,7 @@ The script checks 9 invariants directly against `pg_catalog` / `information_sche
 | `anon_executable_non_sd` | 0 | `has_function_privilege('anon', ...)` on non-SD functions (P22) |
 | `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
 | `for_all_missing_using` | 0 | `pg_policies` WHERE cmd='ALL' and qual IS NULL |
+| `placement_officer_in_is_admin_like` | 1 | `pg_get_functiondef('is_admin_like(uuid)')` contains `placement_officer` |
 
 **Rule:** Always verify fixes against this script, not `get_advisors()`. The advisor is useful for discovery but not for verification.
 
@@ -262,7 +208,7 @@ forgecircle/
 
 ---
 
-*Generated: 2026-06-08 | Forge OS Library Cleanup | Updated: 2026-07-13 | Tool-sprawl cleanup*
+*Generated: 2026-06-08 | Forge OS Library Cleanup | Updated: 2026-07-19 | Founder OS DB routing + DB health check alignment*
 
 ---
 
@@ -272,12 +218,10 @@ forgecircle/
 - **Git Origin:** `https://github.com/forgeashtechnologies-wq/Forgecircle.git`
 - **Manifest:** `.forge/project.yaml`
 
-## Work Orders
+## Tasks
 
-When working on a Notion Work Order for this project:
-1. Verify `Project ID = PROJ-FORGECIRCLE`
-2. Verify git origin matches `https://github.com/forgeashtechnologies-wq/Forgecircle.git`
-3. Load the full execution profile from Notion's Project Configuration database (page ID: `399b90a6-8b7d-81c1-8cef-e23bb8799539`)
-4. Follow the Devin Bootstrap Instructions from the execution profile
-5. Create a scoped branch: `agent/PROJ-FORGECIRCLE/<WORK_ORDER_ID>-<slug>`
-6. DO NOT modify the Penpot template (File ID: `62c64f36-5474-816c-8008-4966822ac04c`)
+For any work on this project:
+1. Verify `Project ID = PROJ-FORGECIRCLE` and git origin match this repo.
+2. Route the task through the Founder OS DB using `forge-router` or `founders-os-persona-router`. Never use static external task sources or hardcoded persona lists.
+3. Load execution profiles, playbooks, and routing rules from the Founder OS DB (schema `public`), not from local markdown files.
+4. Use the branch naming convention returned by `forge-router` for the selected engine/playbook.

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeCircle — Tenant Discovery & Configuration</title>
+  <style>
+    :root {
+      --fc-bg: #f8fafc;
+      --fc-surface: #ffffff;
+      --fc-surface-soft: #f1f5f9;
+      --fc-border: #e2e8f0;
+      --fc-text-heading: #0f172a;
+      --fc-text-body: #334155;
+      --fc-text-muted: #64748b;
+      --fc-primary: #1d4ed8;
+      --fc-primary-soft: #dbeafe;
+      --fc-error: #dc2626;
+      --fc-success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--fc-bg);
+      color: var(--fc-text-body);
+    }
+    header {
+      background: var(--fc-surface);
+      border-bottom: 1px solid var(--fc-border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.1rem; color: var(--fc-text-heading); margin: 0; }
+    .container { display: flex; height: calc(100vh - 65px); }
+    .sidebar {
+      width: 260px;
+      background: var(--fc-surface);
+      border-right: 1px solid var(--fc-border);
+      padding: 1.5rem;
+    }
+    .stepper { display: flex; flex-direction: column; gap: 0.75rem; }
+    .step {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--fc-text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .step.active { background: var(--fc-primary-soft); color: var(--fc-primary); border-color: var(--fc-primary); font-weight: 600; }
+    .step.done { color: var(--fc-success); }
+    .main { flex: 1; padding: 1.5rem 2rem; overflow-y: auto; }
+    .preview-panel {
+      width: 360px;
+      background: var(--fc-surface);
+      border-left: 1px solid var(--fc-border);
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    .preview-panel h3 { margin-top: 0; font-size: 0.95rem; color: var(--fc-text-heading); }
+    .card {
+      background: var(--fc-surface);
+      border: 1px solid var(--fc-border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; color: var(--fc-text-heading); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--fc-text-heading); }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid var(--fc-border);
+      border-radius: 0.4rem;
+      background: var(--fc-surface-soft);
+      color: var(--fc-text-body);
+    }
+    .discipline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    .discipline-card {
+      border: 2px solid var(--fc-border);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      cursor: pointer;
+      background: var(--fc-surface);
+    }
+    .discipline-card.selected { border-color: var(--fc-primary); background: var(--fc-primary-soft); }
+    .discipline-card h4 { margin: 0; font-size: 0.9rem; }
+    .discipline-card p { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--fc-text-muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.6rem; font-size: 0.8rem; border-bottom: 1px solid var(--fc-border); }
+    th { background: var(--fc-surface-soft); color: var(--fc-text-heading); }
+    td input[type="text"] { width: 140px; }
+    td input[type="number"] { width: 60px; }
+    .toggle { display: flex; align-items: center; gap: 0.5rem; }
+    .btn-bar { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+    button {
+      padding: 0.55rem 1.1rem;
+      border: none;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-primary { background: var(--fc-primary); color: #fff; }
+    .btn-secondary { background: var(--fc-surface-soft); color: var(--fc-text-body); border: 1px solid var(--fc-border); }
+    .btn-success { background: var(--fc-success); color: #fff; }
+    .hidden { display: none !important; }
+    .field-row { margin-bottom: 0.75rem; }
+    .field-label { font-size: 0.8rem; font-weight: 600; color: var(--fc-text-heading); }
+    .field-input {
+      width: 100%;
+      padding: 0.45rem;
+      border: 1px solid var(--fc-border);
+      border-radius: 0.35rem;
+      background: #fff;
+      margin-top: 0.25rem;
+    }
+    .review-section { margin-bottom: 1rem; }
+    .review-section h4 { margin: 0 0 0.4rem; color: var(--fc-text-heading); }
+    .review-section ul { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; background: var(--fc-primary-soft); color: var(--fc-primary); margin-left: 0.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ForgeCircle — Tenant Discovery & Configuration Wizard</h1>
+    <span style="font-size:0.8rem;color:var(--fc-text-muted)">Mockup for college implementation workflow</span>
+  </header>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="stepper" id="stepper"></div>
+    </aside>
+    <main class="main" id="main">
+      <!-- dynamic -->
+    </main>
+    <aside class="preview-panel">
+      <h3>Live Preview</h3>
+      <div id="preview" style="font-size:0.8rem;">
+        <p style="color:var(--fc-text-muted)">Select a discipline and toggle fields to see the resulting form.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const steps = [
+      { id: 'institution', label: '1. Institution Discovery' },
+      { id: 'discipline', label: '2. Choose Discipline Pack' },
+      { id: 'fields', label: '3. Field Catalog' },
+      { id: 'placement', label: '4. Placement Portfolio' },
+      { id: 'modules', label: '5. Modules & Flags' },
+      { id: 'review', label: '6. Review & Lock' },
+    ];
+
+    const disciplines = {
+      generic: { label: 'Generic', fields: ['full_name','email','phone','graduation_year','degree','major','location','linkedin_url','bio'] },
+      engineering: { label: 'Engineering', fields: ['full_name','email','phone','usn','graduation_year','branch','cgpa','backlogs','skills','github_url','projects','linkedin_url','location','placement_status'] },
+      medical: { label: 'Medical', fields: ['full_name','email','phone','license_number','specialization','hospital','degree','graduation_year','registration_state','verified','linkedin_url','location'] },
+      law: { label: 'Law', fields: ['full_name','email','phone','bar_number','bar_state','practice_area','law_firm','court','degree','graduation_year','linkedin_url','location'] },
+      management: { label: 'Management', fields: ['full_name','email','phone','company','job_title','seniority','industry','mba_specialization','graduation_year','linkedin_url','location'] },
+      marine: { label: 'Marine', fields: ['full_name','email','phone','cadet_rank','license_grade','vessel_type','sea_experience','company','certifications','graduation_year','linkedin_url','location'] },
+    };
+
+    const fieldMeta = {
+      full_name: { label: 'Full Name', type: 'text', required: true },
+      email: { label: 'Email', type: 'email', required: true },
+      phone: { label: 'Phone', type: 'phone', required: true },
+      usn: { label: 'USN / Roll No', type: 'text', required: true },
+      graduation_year: { label: 'Graduation Year', type: 'number', required: true },
+      degree: { label: 'Degree / Programme', type: 'text', required: true },
+      major: { label: 'Major', type: 'text', required: false },
+      branch: { label: 'Branch', type: 'select', options: 'CSE, ECE, MECH, CIVIL, EEE, IT', required: true },
+      cgpa: { label: 'CGPA', type: 'number', required: false },
+      backlogs: { label: 'Backlogs', type: 'number', required: false },
+      skills: { label: 'Technical Skills', type: 'text', required: false },
+      github_url: { label: 'GitHub URL', type: 'url', required: false },
+      projects: { label: 'Projects', type: 'textarea', required: false },
+      linkedin_url: { label: 'LinkedIn URL', type: 'url', required: false },
+      location: { label: 'Current Location', type: 'text', required: false },
+      bio: { label: 'Bio', type: 'textarea', required: false },
+      license_number: { label: 'Medical License Number', type: 'text', required: true },
+      specialization: { label: 'Specialization', type: 'text', required: false },
+      hospital: { label: 'Hospital', type: 'text', required: false },
+      registration_state: { label: 'Registration State', type: 'text', required: false },
+      verified: { label: 'Verified', type: 'checkbox', required: false },
+      bar_number: { label: 'Bar Council Number', type: 'text', required: true },
+      bar_state: { label: 'Bar State', type: 'text', required: false },
+      practice_area: { label: 'Practice Area', type: 'text', required: false },
+      law_firm: { label: 'Law Firm / Chamber', type: 'text', required: false },
+      court: { label: 'Court', type: 'text', required: false },
+      company: { label: 'Company', type: 'text', required: false },
+      job_title: { label: 'Job Title', type: 'text', required: false },
+      seniority: { label: 'Seniority', type: 'select', options: 'Junior, Mid, Senior, Executive, C-Suite', required: false },
+      industry: { label: 'Industry', type: 'text', required: false },
+      mba_specialization: { label: 'MBA Specialization', type: 'text', required: false },
+      cadet_rank: { label: 'Cadet / Rank', type: 'text', required: false },
+      license_grade: { label: 'License Grade', type: 'text', required: false },
+      vessel_type: { label: 'Vessel Type', type: 'text', required: false },
+      sea_experience: { label: 'Sea Experience (months)', type: 'number', required: false },
+      certifications: { label: 'Certifications', type: 'textarea', required: false },
+      placement_status: { label: 'Placement Status', type: 'select', options: 'Placed, Not Placed, Higher Studies, Entrepreneur', required: false },
+    };
+
+    const placementSections = [
+      { id: 'academics', label: 'Academics', default: true },
+      { id: 'skills', label: 'Skills', default: true },
+      { id: 'projects', label: 'Projects', default: true },
+      { id: 'internships', label: 'Internships', default: true },
+      { id: 'work_experience', label: 'Work Experience', default: true },
+      { id: 'certifications', label: 'Certifications', default: false },
+      { id: 'achievements', label: 'Achievements', default: false },
+      { id: 'resume', label: 'Resume / Documents', default: true },
+      { id: 'ctc', label: 'IPRS CTC Breakdown', default: false },
+    ];
+
+    const moduleCatalog = [
+      { id: 'directory', label: 'Alumni Directory', default: true },
+      { id: 'jobs', label: 'Jobs Board', default: true },
+      { id: 'placement', label: 'Placement Cell', default: false },
+      { id: 'events', label: 'Events', default: true },
+      { id: 'mentorship', label: 'Mentorship', default: false },
+      { id: 'groups', label: 'Groups', default: false },
+      { id: 'news', label: 'News', default: false },
+    ];
+
+    let state = {
+      currentStep: 0,
+      institution: { name: '', type: '', erp: '', students: '', dataFormat: '' },
+      discipline: 'engineering',
+      fieldOverrides: {}, // key -> {label, active, required, order}
+      placementActive: {},
+      modules: {},
+    };
+
+    // init placement and modules
+    placementSections.forEach(s => state.placementActive[s.id] = s.default);
+    moduleCatalog.forEach(m => state.modules[m.id] = m.default);
+
+    function initFieldOverrides() {
+      Object.keys(disciplines).forEach(d => {
+        state.fieldOverrides[d] = {};
+        disciplines[d].fields.forEach((key, idx) => {
+          const m = fieldMeta[key];
+          state.fieldOverrides[d][key] = { label: m.label, active: true, required: m.required, order: idx };
+        });
+      });
+    }
+    initFieldOverrides();
+
+    function renderStepper() {
+      const el = document.getElementById('stepper');
+      el.innerHTML = steps.map((s, i) => {
+        let cls = 'step';
+        if (i === state.currentStep) cls += ' active';
+        else if (i < state.currentStep) cls += ' done';
+        return `<div class="${cls}" onclick="goTo(${i})">${s.label}</div>`;
+      }).join('');
+    }
+
+    function renderMain() {
+      const main = document.getElementById('main');
+      const step = steps[state.currentStep].id;
+      let html = '';
+      if (step === 'institution') html = renderInstitution();
+      else if (step === 'discipline') html = renderDiscipline();
+      else if (step === 'fields') html = renderFields();
+      else if (step === 'placement') html = renderPlacement();
+      else if (step === 'modules') html = renderModules();
+      else if (step === 'review') html = renderReview();
+      main.innerHTML = html;
+      updatePreview();
+    }
+
+    function renderInstitution() {
+      return `
+        <div class="card">
+          <h2>1. Institution Discovery</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">Capture the basics before any configuration. This is run once per college in a kickoff call.</p>
+          <div class="grid-2" style="margin-top:1rem">
+            <div><label>College / University Name</label><input id="i-name" value="${state.institution.name}" placeholder="e.g. SRM University" oninput="setInst('name',this.value)"></div>
+            <div><label>Institution Type</label>
+              <select id="i-type" onchange="setInst('type',this.value)">
+                <option ${state.institution.type===''?'selected':''}>Select type</option>
+                <option ${state.institution.type==='engineering'?'selected':''}>Engineering / Tech</option>
+                <option ${state.institution.type==='medical'?'selected':''}>Medical / Nursing</option>
+                <option ${state.institution.type==='law'?'selected':''}>Law</option>
+                <option ${state.institution.type==='management'?'selected':''}>Management / B-School</option>
+                <option ${state.institution.type==='marine'?'selected':''}>Marine</option>
+                <option ${state.institution.type==='generic'?'selected':''}>Arts / Science / General</option>
+              </select>
+            </div>
+            <div><label>Current ERP</label><input id="i-erp" value="${state.institution.erp}" placeholder="e.g. TCS iON, ERPNext, MasterSoft, Excel" oninput="setInst('erp',this.value)"></div>
+            <div><label>Approx. Student / Alumni Count</label><input id="i-students" value="${state.institution.students}" placeholder="e.g. 5000" oninput="setInst('students',this.value)"></div>
+            <div class="grid-2" style="grid-column:span 2">
+              <div><label>Sample Data Format</label>
+                <select id="i-format" onchange="setInst('dataFormat',this.value)">
+                  <option ${state.institution.dataFormat===''?'selected':''}>Select</option>
+                  <option ${state.institution.dataFormat==='csv'?'selected':''}>CSV export from ERP</option>
+                  <option ${state.institution.dataFormat==='excel'?'selected':''}>Excel sheet</option>
+                  <option ${state.institution.dataFormat==='none'?'selected':''}>No existing data</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="background:#f8fafc">
+          <h2 style="font-size:1rem">Discovery Workbook Questions</h2>
+          <ul style="font-size:0.82rem;color:var(--fc-text-body);line-height:1.6">
+            <li>What is your student/alumni ID called and what is its format?</li>
+            <li>Do you use "Batch", "Class Of", or "Passing Year"?</li>
+            <li>Do you use "Branch", "Department", "Stream", or "Major"?</li>
+            <li>Which placement process fields are mandatory for eligibility?</li>
+            <li>Do you need IPRS-compliant CTC breakdown reporting?</li>
+            <li>Which modules are you launching with? (jobs, events, mentorship, placement?)</li>
+            <li>Can you share a 10-row sample CSV/Excel export?</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderDiscipline() {
+      const cards = Object.keys(disciplines).map(d => {
+        const sel = d === state.discipline ? 'selected' : '';
+        return `
+          <div class="discipline-card ${sel}" onclick="setDiscipline('${d}')">
+            <h4>${disciplines[d].label}</h4>
+            <p>${disciplines[d].fields.length} profile fields</p>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="card">
+          <h2>2. Choose Discipline Pack</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">Select the closest starting pack. Labels and required flags can be tuned in the next step.</p>
+          <div class="discipline-grid" style="margin-top:1rem">${cards}</div>
+        </div>
+        <div class="card" style="background:#f8fafc">
+          <h2 style="font-size:1rem">What the pack controls</h2>
+          <p style="font-size:0.82rem">The discipline pack pre-selects the core profile fields. It does not lock you out of enabling placement portfolio sections or modules later.</p>
+        </div>
+      `;
+    }
+
+    function renderFields() {
+      const d = state.discipline;
+      const overrides = state.fieldOverrides[d];
+      const rows = disciplines[d].fields.map(key => {
+        const o = overrides[key];
+        return `
+          <tr>
+            <td>${fieldMeta[key].type}</td>
+            <td><input type="text" value="${o.label}" onchange="setFieldLabel('${key}',this.value)"></td>
+            <td><input type="checkbox" ${o.active?'checked':''} onchange="setFieldActive('${key}',this.checked)"></td>
+            <td><input type="checkbox" ${o.required?'checked':''} onchange="setFieldRequired('${key}',this.checked)"></td>
+            <td><input type="number" value="${o.order}" onchange="setFieldOrder('${key}',this.value)"></td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div class="card">
+          <h2>3. Field Catalog</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">For ${disciplines[d].label}: toggle fields, rename labels, set required, reorder.</p>
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Label</th><th>Active</th><th>Required</th><th>Order</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <p style="font-size:0.75rem;color:var(--fc-text-muted);margin-top:0.75rem">Only active fields appear in the live preview.</p>
+        </div>
+      `;
+    }
+
+    function renderPlacement() {
+      const rows = placementSections.map(s => {
+        const checked = state.placementActive[s.id] ? 'checked' : '';
+        return `
+          <tr>
+            <td><input type="checkbox" ${checked} onchange="setPlacement('${s.id}',this.checked)"></td>
+            <td>${s.label}</td>
+            <td style="font-size:0.75rem;color:var(--fc-text-muted)">${placementDescription(s.id)}</td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div class="card">
+          <h2>4. Placement Portfolio Sections</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">Choose which portfolio sections the placement cell needs. Toggle off sections that do not apply.</p>
+          <table style="margin-top:0.75rem">
+            <thead><tr><th>Active</th><th>Section</th><th>What it collects</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function placementDescription(id) {
+      const map = {
+        academics: 'CGPA, backlogs, graduation year, programme',
+        skills: 'Technical/languages/soft skills',
+        projects: 'Title, description, links, tech stack',
+        internships: 'Company, role, duration, description',
+        work_experience: 'Company, role, start/end, description',
+        certifications: 'Name, issuer, date, link',
+        achievements: 'Competitions, awards, leadership',
+        resume: 'Resume URL, transcript, ID documents',
+        ctc: 'Fixed base, variable, ESOP, bonus (IPRS)'
+      };
+      return map[id] || '';
+    }
+
+    function renderModules() {
+      const rows = moduleCatalog.map(m => {
+        const checked = state.modules[m.id] ? 'checked' : '';
+        return `
+          <tr>
+            <td><input type="checkbox" ${checked} onchange="setModule('${m.id}',this.checked)"></td>
+            <td>${m.label}</td>
+            <td style="font-size:0.75rem;color:var(--fc-text-muted)">${moduleDescription(m.id)}</td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div class="card">
+          <h2>5. Modules & Feature Flags</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">Switch modules on/off. Only active modules appear in the alumni portal.</p>
+          <table style="margin-top:0.75rem">
+            <thead><tr><th>Active</th><th>Module</th><th>Purpose</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function moduleDescription(id) {
+      const map = {
+        directory: 'Search/filter alumni by batch, branch, company, city',
+        jobs: 'Alumni and recruiter job postings',
+        placement: 'Campus recruitment, drives, eligibility, offers',
+        events: 'Reunions, webinars, meetups with RSVP',
+        mentorship: 'Alumni-student mentor matching',
+        groups: 'Interest or batch-based communities',
+        news: 'Institution updates and announcements'
+      };
+      return map[id] || '';
+    }
+
+    function renderReview() {
+      const d = state.discipline;
+      const activeFields = disciplines[d].fields.filter(k => state.fieldOverrides[d][k].active);
+      const activePlacement = placementSections.filter(s => state.placementActive[s.id]);
+      const activeModules = moduleCatalog.filter(m => state.modules[m.id]);
+      return `
+        <div class="card">
+          <h2>6. Review & Lock Configuration</h2>
+          <p style="font-size:0.85rem;color:var(--fc-text-muted)">Once the college signs off, this configuration is committed and changes require a formal request.</p>
+          <div class="review-section">
+            <h4>Institution</h4>
+            <ul>
+              <li>Name: ${state.institution.name || '—'}</li>
+              <li>Type: ${state.institution.type || '—'}</li>
+              <li>ERP: ${state.institution.erp || '—'}</li>
+              <li>Data format: ${state.institution.dataFormat || '—'}</li>
+            </ul>
+          </div>
+          <div class="review-section">
+            <h4>Discipline Pack</h4>
+            <ul><li>${disciplines[d].label} <span class="badge">${activeFields.length} fields</span></li></ul>
+          </div>
+          <div class="review-section">
+            <h4>Active Profile Fields</h4>
+            <ul>
+              ${activeFields.map(k => `<li>${state.fieldOverrides[d][k].label}${state.fieldOverrides[d][k].required?' <span class="badge">required</span>':''}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="review-section">
+            <h4>Active Placement Sections</h4>
+            <ul>${activePlacement.map(s => `<li>${s.label}</li>`).join('')}</ul>
+          </div>
+          <div class="review-section">
+            <h4>Active Modules</h4>
+            <ul>${activeModules.map(m => `<li>${m.label}</li>`).join('')}</ul>
+          </div>
+          <div style="background:#fef3c7;border:1px solid #fde68a;padding:0.75rem;border-radius:0.4rem;font-size:0.8rem;margin-top:1rem">
+            <strong>Lock-in note:</strong> After the college signs off, the configuration becomes read-only. Any later change needs a change-request ticket and a re-import plan.
+          </div>
+          <div class="btn-bar" style="margin-top:1.25rem">
+            <button class="btn-secondary" onclick="prevStep()">Back</button>
+            <button class="btn-success" onclick="lockConfig()">Lock & Export Configuration</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePreview() {
+      const d = state.discipline;
+      const overrides = state.fieldOverrides[d];
+      const activeFields = disciplines[d].fields
+        .filter(k => overrides[k].active)
+        .sort((a,b) => overrides[a].order - overrides[b].order);
+
+      let html = `<div style="margin-bottom:0.75rem"><strong>${state.institution.name || 'College Name'}</strong><br><span style="color:var(--fc-text-muted)">${disciplines[d].label} profile form</span></div>`;
+
+      if (activeFields.length === 0) {
+        html += '<p style="color:var(--fc-text-muted)">No fields active.</p>';
+      } else {
+        activeFields.forEach(key => {
+          const o = overrides[key];
+          const m = fieldMeta[key];
+          html += `<div class="field-row"><div class="field-label">${o.label}${o.required?' <span style="color:var(--fc-error)">*</span>':''}</div>`;
+          if (m.type === 'textarea') html += `<textarea class="field-input" rows="2"></textarea>`;
+          else if (m.type === 'select') html += `<select class="field-input"><option>Select ${o.label}</option></select>`;
+          else if (m.type === 'checkbox') html += `<label><input type="checkbox"> Yes</label>`;
+          else html += `<input class="field-input" type="${m.type}" placeholder="${m.type === 'url' ? 'https://...' : ''}">`;
+          html += `</div>`;
+        });
+      }
+
+      const activePlacement = placementSections.filter(s => state.placementActive[s.id]);
+      if (activePlacement.length > 0) {
+        html += `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--fc-border)"><strong>Placement Portfolio</strong>`;
+        activePlacement.forEach(s => {
+          html += `<div style="font-size:0.75rem;margin-top:0.4rem;color:var(--fc-text-muted)">+ ${s.label}</div>`;
+        });
+        html += '</div>';
+      }
+
+      const activeModules = moduleCatalog.filter(m => state.modules[m.id]);
+      if (activeModules.length > 0) {
+        html += `<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--fc-border)"><strong>Active Modules</strong>`;
+        activeModules.forEach(m => {
+          html += `<div style="font-size:0.75rem;margin-top:0.4rem;color:var(--fc-text-muted)">✓ ${m.label}</div>`;
+        });
+        html += '</div>';
+      }
+
+      html += '<button class="btn-primary" style="width:100%;margin-top:1rem;background:var(--fc-primary)">Save Profile</button>';
+      document.getElementById('preview').innerHTML = html;
+    }
+
+    function setInst(key, val) { state.institution[key] = val; }
+    function setDiscipline(d) { state.discipline = d; renderMain(); renderStepper(); }
+    function setFieldLabel(key, val) { state.fieldOverrides[state.discipline][key].label = val; updatePreview(); }
+    function setFieldActive(key, val) { state.fieldOverrides[state.discipline][key].active = val; updatePreview(); }
+    function setFieldRequired(key, val) { state.fieldOverrides[state.discipline][key].required = val; updatePreview(); }
+    function setFieldOrder(key, val) { state.fieldOverrides[state.discipline][key].order = parseInt(val) || 0; updatePreview(); }
+    function setPlacement(id, val) { state.placementActive[id] = val; updatePreview(); }
+    function setModule(id, val) { state.modules[id] = val; updatePreview(); }
+
+    function goTo(i) { if (i <= state.currentStep + 1) { state.currentStep = i; renderStepper(); renderMain(); } }
+    function nextStep() { if (state.currentStep < steps.length - 1) { state.currentStep++; renderStepper(); renderMain(); } }
+    function prevStep() { if (state.currentStep > 0) { state.currentStep--; renderStepper(); renderMain(); } }
+    function lockConfig() { alert('Configuration locked and exported as JSON for the implementation team.'); }
+
+    function renderButtons() {
+      const html = `<div class="btn-bar">
+        ${state.currentStep > 0 ? '<button class="btn-secondary" onclick="prevStep()">Back</button>' : '<span></span>'}
+        ${state.currentStep < steps.length - 1 ? '<button class="btn-primary" onclick="nextStep()">Next</button>' : ''}
+      </div>`;
+      const existing = document.querySelector('.btn-bar');
+      if (!existing && state.currentStep !== steps.length - 1) {
+        document.getElementById('main').insertAdjacentHTML('beforeend', html);
+      } else if (existing && state.currentStep === steps.length - 1) {
+        existing.remove();
+      } else if (!existing && state.currentStep !== steps.length - 1) {
+        document.getElementById('main').insertAdjacentHTML('beforeend', html);
+      }
+    }
+
+    // Override renderMain to inject buttons except last step
+    const originalRenderMain = renderMain;
+    renderMain = function() {
+      originalRenderMain();
+      if (state.currentStep !== steps.length - 1) {
+        const main = document.getElementById('main');
+        let html = `<div class="btn-bar">
+          ${state.currentStep > 0 ? '<button class="btn-secondary" onclick="prevStep()">Back</button>' : '<span></span>'}
+          <button class="btn-primary" onclick="nextStep()">Next</button>
+        </div>`;
+        main.insertAdjacentHTML('beforeend', html);
+      }
+    };
+
+    renderStepper();
+    renderMain();
+  </script>
+</body>
+</html>

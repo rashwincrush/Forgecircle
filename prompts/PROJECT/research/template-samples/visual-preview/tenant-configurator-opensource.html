@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeCircle Platform — Tenant Configuration (Open Source Pattern)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --sidebar: #111b2e;
+      --sidebar-hover: #1c2a47;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .app { display: flex; height: 100vh; }
+    .sidebar { width: 230px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; }
+    .brand { padding: 1.1rem; font-weight: 700; font-size: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav { flex: 1; padding: 0.75rem 0; }
+    .nav-item { padding: 0.7rem 1.1rem; font-size: 0.85rem; color: #cbd5e1; cursor: pointer; }
+    .nav-item:hover { background: var(--sidebar-hover); }
+    .nav-item.active { background: var(--sidebar-hover); color: #fff; border-left: 3px solid var(--primary); }
+    .tenant-switch { padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+    .tenant-switch select { width: 100%; padding: 0.4rem; border: none; border-radius: 0.25rem; background: #27354f; color: #fff; }
+    .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 1.25rem; justify-content: space-between; }
+    .breadcrumbs { font-size: 0.85rem; color: var(--muted); }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .tab { padding: 0.75rem 1.25rem; font-size: 0.85rem; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+    .main { flex: 1; display: flex; overflow: hidden; }
+    .panel { flex: 1; padding: 1.25rem; overflow-y: auto; }
+    .preview { width: 360px; background: var(--surface); border-left: 1px solid var(--border); padding: 1.25rem; overflow-y: auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+    h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    p.sub { margin: 0 0 0.75rem; font-size: 0.8rem; color: var(--muted); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .btn { padding: 0.45rem 0.85rem; border-radius: 0.35rem; border: 1px solid var(--border); background: #fff; font-size: 0.8rem; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.6rem; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    input[type="text"], input[type="number"], select { padding: 0.35rem; border: 1px solid var(--border); border-radius: 0.25rem; width: 100%; }
+    .col-small { width: 60px; }
+    .col-mid { width: 140px; }
+    .badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 0.2rem; font-size: 0.7rem; background: #e5e7eb; color: #374151; }
+    .badge.locked { background: #dcfce7; color: #166534; }
+    .badge.draft { background: #fef3c7; color: #92400e; }
+    .module-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem; border-bottom: 1px solid var(--border); }
+    .module-info { font-size: 0.85rem; }
+    .module-name { font-weight: 600; }
+    .module-desc { font-size: 0.75rem; color: var(--muted); }
+    .switch { display: inline-flex; align-items: center; cursor: pointer; }
+    .switch input { margin-right: 0.4rem; }
+    .form-row { margin-bottom: 0.6rem; }
+    .form-row label { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .preview-field { margin-bottom: 0.6rem; }
+    .preview-label { font-size: 0.75rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .preview-input { width: 100%; padding: 0.4rem; border: 1px solid var(--border); border-radius: 0.25rem; background: #fff; }
+    .hidden { display: none !important; }
+    .status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+    .dot.draft { background: var(--warning); }
+    .hint { background: #eff6ff; border-left: 4px solid var(--primary); padding: 0.75rem; font-size: 0.8rem; color: #1e3a8a; border-radius: 0 0.35rem 0.35rem 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ForgeCircle Platform</div>
+      <nav class="nav">
+        <div class="nav-item active">Tenants</div>
+        <div class="nav-item">Users & Roles</div>
+        <div class="nav-item">Feature Flags</div>
+        <div class="nav-item">Audit Logs</div>
+        <div class="nav-item">Settings</div>
+      </nav>
+      <div class="tenant-switch">
+        <label style="font-size:0.75rem;color:#94a3b8;display:block;margin-bottom:0.35rem">Selected Tenant</label>
+        <select id="tenantSelect" onchange="changeTenant(this.value)">
+          <option value="srm-eng">SRM Engineering</option>
+          <option value="stanley-med">Stanley Medical</option>
+          <option value="symbi-law">Symbiosis Law</option>
+          <option value="iim-mgmt">IIM Management</option>
+        </select>
+      </div>
+    </aside>
+    <div class="content">
+      <header class="topbar">
+        <div class="breadcrumbs">Platform Admin / Tenants / <span id="tenantName">SRM Engineering</span></div>
+        <div class="status"><span class="dot" id="statusDot"></span> <span id="statusText">Configuration unlocked</span></div>
+      </header>
+      <nav class="tabs" id="tabs">
+        <div class="tab active" data-tab="overview">Overview</div>
+        <div class="tab" data-tab="fields">Fields</div>
+        <div class="tab" data-tab="placement">Placement Portfolio</div>
+        <div class="tab" data-tab="modules">Modules</div>
+        <div class="tab" data-tab="users">Users</div>
+        <div class="tab" data-tab="import">Import</div>
+        <div class="tab" data-tab="audit">Audit</div>
+      </nav>
+      <div class="main">
+        <section class="panel" id="panel"></section>
+        <aside class="preview" id="preview"></aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Open-source patterns modelled: Frappe/ERPNext "Customize Form" + ABP "Tenant Feature Flags"
+    const tenants = {
+      'srm-eng': { name: 'SRM Engineering', discipline: 'engineering', status: 'draft' },
+      'stanley-med': { name: 'Stanley Medical', discipline: 'medical', status: 'draft' },
+      'symbi-law': { name: 'Symbiosis Law', discipline: 'law', status: 'draft' },
+      'iim-mgmt': { name: 'IIM Management', discipline: 'management', status: 'draft' },
+    };
+
+    const fieldMeta = {
+      full_name: { label: 'Full Name', type: 'text' },
+      email: { label: 'Email', type: 'email' },
+      phone: { label: 'Phone', type: 'text' },
+      student_id: { label: 'USN / Roll No', type: 'text' },
+      graduation_year: { label: 'Graduation Year', type: 'number' },
+      branch: { label: 'Branch', type: 'select' },
+      cgpa: { label: 'CGPA', type: 'number' },
+      backlogs: { label: 'Backlogs', type: 'number' },
+      skills: { label: 'Technical Skills', type: 'text' },
+      github_url: { label: 'GitHub URL', type: 'text' },
+      linkedin_url: { label: 'LinkedIn URL', type: 'text' },
+      location: { label: 'Current Location', type: 'text' },
+      bio: { label: 'Bio', type: 'textarea' },
+      license_number: { label: 'Medical License', type: 'text' },
+      specialization: { label: 'Specialization', type: 'text' },
+      hospital: { label: 'Hospital', type: 'text' },
+      bar_number: { label: 'Bar Council No', type: 'text' },
+      practice_area: { label: 'Practice Area', type: 'text' },
+      law_firm: { label: 'Law Firm', type: 'text' },
+      company: { label: 'Company', type: 'text' },
+      job_title: { label: 'Job Title', type: 'text' },
+      industry: { label: 'Industry', type: 'text' },
+    };
+
+    const disciplinePacks = {
+      engineering: ['full_name','email','phone','student_id','graduation_year','branch','cgpa','backlogs','skills','github_url','linkedin_url','location'],
+      medical: ['full_name','email','phone','student_id','graduation_year','license_number','specialization','hospital','linkedin_url','location'],
+      law: ['full_name','email','phone','student_id','graduation_year','bar_number','practice_area','law_firm','linkedin_url','location'],
+      management: ['full_name','email','phone','student_id','graduation_year','company','job_title','industry','linkedin_url','location'],
+    };
+
+    const modules = [
+      { id: 'directory', name: 'Alumni Directory', desc: 'Search and filter alumni profiles', default: true },
+      { id: 'jobs', name: 'Jobs Board', desc: 'Alumni and recruiter job postings', default: true },
+      { id: 'placement', name: 'Placement Cell', desc: 'Campus recruitment and drives', default: true },
+      { id: 'events', name: 'Events', desc: 'Reunions, webinars, meetups', default: true },
+      { id: 'mentorship', name: 'Mentorship', desc: 'Alumni-student matching', default: false },
+      { id: 'groups', name: 'Groups', desc: 'Interest or batch communities', default: false },
+      { id: 'news', name: 'News', desc: 'Institution announcements', default: false },
+      { id: 'giving', name: 'Giving', desc: 'Donations and campaigns', default: false, planLocked: true },
+    ];
+
+    const placementSections = [
+      { id: 'academics', name: 'Academics', default: true },
+      { id: 'skills', name: 'Skills', default: true },
+      { id: 'projects', name: 'Projects', default: true },
+      { id: 'internships', name: 'Internships', default: true },
+      { id: 'work_experience', name: 'Work Experience', default: false },
+      { id: 'certifications', name: 'Certifications', default: false },
+      { id: 'achievements', name: 'Achievements', default: false },
+      { id: 'resume', name: 'Resume / Documents', default: true },
+      { id: 'ctc', name: 'IPRS CTC Breakdown', default: false },
+    ];
+
+    let state = {
+      tenantId: 'srm-eng',
+      tab: 'overview',
+      config: {}
+    };
+
+    function initConfig() {
+      Object.keys(tenants).forEach(tid => {
+        const d = tenants[tid].discipline;
+        const fields = {};
+        disciplinePacks[d].forEach((key, i) => {
+          fields[key] = { active: true, required: ['full_name','email','phone','student_id','graduation_year'].includes(key), label: fieldMeta[key].label, order: i };
+        });
+        const mods = {};
+        modules.forEach(m => mods[m.id] = m.default);
+        const place = {};
+        placementSections.forEach(s => place[s.id] = s.default);
+        state.config[tid] = { fields, modules: mods, placement: place, locked: false };
+      });
+    }
+    initConfig();
+
+    function changeTenant(tid) {
+      state.tenantId = tid;
+      document.getElementById('tenantName').textContent = tenants[tid].name;
+      render();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      render();
+    }
+
+    function render() {
+      const c = state.config[state.tenantId];
+      document.getElementById('statusDot').className = 'dot' + (c.locked ? '' : ' draft');
+      document.getElementById('statusText').textContent = c.locked ? 'Configuration locked' : 'Configuration unlocked';
+      document.getElementById('panel').innerHTML = renderPanel();
+      document.getElementById('preview').innerHTML = renderPreview();
+    }
+
+    function renderPanel() {
+      if (state.tab === 'overview') return renderOverview();
+      if (state.tab === 'fields') return renderFields();
+      if (state.tab === 'placement') return renderPlacement();
+      if (state.tab === 'modules') return renderModules();
+      if (state.tab === 'users') return renderUsers();
+      if (state.tab === 'import') return renderImport();
+      if (state.tab === 'audit') return renderAudit();
+      return '';
+    }
+
+    function renderOverview() {
+      const t = tenants[state.tenantId];
+      const c = state.config[state.tenantId];
+      const activeFields = Object.values(c.fields).filter(f => f.active).length;
+      const activeModules = Object.keys(c.modules).filter(k => c.modules[k]).length;
+      return `
+        <div class="card">
+          <div class="toolbar">
+            <h2>Tenant Overview</h2>
+            <button class="btn ${c.locked ? 'btn-warning' : 'btn-success'}" onclick="toggleLock()">
+              ${c.locked ? 'Unlock Configuration' : 'Lock Configuration'}
+            </button>
+          </div>
+          <p class="sub">Pattern: Frappe "Customize Form" + ABP "Tenant Feature Management"</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1rem">
+            <div class="card" style="margin-bottom:0">
+              <div class="badge ${c.locked ? 'locked' : 'draft'}">${c.locked ? 'LOCKED' : 'DRAFT'}</div>
+              <div style="font-size:1.25rem;font-weight:700;margin-top:0.5rem">${activeFields}</div>
+              <div style="font-size:0.8rem;color:var(--muted)">Active profile fields</div>
+            </div>
+            <div class="card" style="margin-bottom:0">
+              <div class="badge">${t.discipline.toUpperCase()}</div>
+              <div style="font-size:1.25rem;font-weight:700;margin-top:0.5rem">${activeModules}</div>
+              <div style="font-size:0.8rem;color:var(--muted)">Active modules</div>
+            </div>
+            <div class="card" style="margin-bottom:0">
+              <div class="badge">SINGLE-DB</div>
+              <div style="font-size:1.25rem;font-weight:700;margin-top:0.5rem">RLS</div>
+              <div style="font-size:0.8rem;color:var(--muted)">Tenant isolation</div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:1rem">
+            <strong>Implementation workflow:</strong> The implementation engineer selects the discipline pack, overrides labels and required flags, toggles placement sections and modules, runs an import dry-run, and then locks the tenant configuration. The college admin cannot edit fields — only branding and content.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFields() {
+      const c = state.config[state.tenantId];
+      const t = tenants[state.tenantId];
+      const fieldKeys = Object.keys(c.fields).sort((a,b) => c.fields[a].order - c.fields[b].order);
+      const rows = fieldKeys.map(key => {
+        const f = c.fields[key];
+        const type = fieldMeta[key].type;
+        return `
+          <tr>
+            <td><code>${key}</code></td>
+            <td class="col-mid"><input type="text" value="${f.label}" onchange="setFieldLabel('${key}',this.value)" ${c.locked ? 'disabled' : ''}></td>
+            <td>${type}</td>
+            <td class="col-small"><input type="checkbox" ${f.active ? 'checked' : ''} onchange="setFieldActive('${key}',this.checked)" ${c.locked ? 'disabled' : ''}></td>
+            <td class="col-small"><input type="checkbox" ${f.required ? 'checked' : ''} onchange="setFieldRequired('${key}',this.checked)" ${c.locked ? 'disabled' : ''}></td>
+            <td class="col-small"><input type="number" value="${f.order}" onchange="setFieldOrder('${key}',this.value)" ${c.locked ? 'disabled' : ''}></td>
+            <td><button class="btn" ${c.locked ? 'disabled' : ''}>Reset</button></td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2>Customize Form — ${t.name}</h2>
+              <p class="sub">Frappe-style field override table. Active discipline: <strong>${t.discipline}</strong></p>
+            </div>
+            <button class="btn" ${c.locked ? 'disabled' : ''} onclick="resetFields()">Reset to Pack Defaults</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Field Key</th><th>Label</th><th>Type</th><th>Active</th><th>Required</th><th>Order</th><th></th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPlacement() {
+      const c = state.config[state.tenantId];
+      const rows = placementSections.map(s => `
+        <div class="module-row">
+          <div class="module-info">
+            <div class="module-name">${s.name}</div>
+            <div class="module-desc">${placementDescription(s.id)}</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" ${c.placement[s.id] ? 'checked' : ''} onchange="setPlacement('${s.id}',this.checked)" ${c.locked ? 'disabled' : ''}>
+            Active
+          </label>
+        </div>
+      `).join('');
+      return `
+        <div class="card">
+          <h2>Placement Portfolio Sections</h2>
+          <p class="sub">ABP-style feature toggle per tenant. Each section adds a portfolio card to the student profile.</p>
+          ${rows}
+        </div>
+      `;
+    }
+
+    function placementDescription(id) {
+      const map = {
+        academics: 'CGPA, backlogs, graduation year, programme',
+        skills: 'Technical, languages, soft skills',
+        projects: 'Title, description, links, tech stack',
+        internships: 'Company, role, duration, description',
+        work_experience: 'Company, role, start/end, description',
+        certifications: 'Name, issuer, date, link',
+        achievements: 'Competitions, awards, leadership',
+        resume: 'Resume URL, transcript, ID documents',
+        ctc: 'Fixed base, variable, ESOP, bonus (IPRS)'
+      };
+      return map[id] || '';
+    }
+
+    function renderModules() {
+      const c = state.config[state.tenantId];
+      const rows = modules.map(m => `
+        <div class="module-row">
+          <div class="module-info">
+            <div class="module-name">${m.name} ${m.planLocked ? '<span class="badge" style="background:#fee2e2;color:#991b1b">PLAN LOCKED</span>' : ''}</div>
+            <div class="module-desc">${m.desc}</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" ${c.modules[m.id] ? 'checked' : ''} onchange="setModule('${m.id}',this.checked)" ${m.planLocked || c.locked ? 'disabled' : ''}>
+            ${c.modules[m.id] ? 'Enabled' : 'Disabled'}
+          </label>
+        </div>
+      `).join('');
+      return `
+        <div class="card">
+          <h2>Modules & Feature Flags</h2>
+          <p class="sub">Tenant-scoped feature flags. Defaults are inherited from the discipline pack; per-tenant overrides are saved as metadata.</p>
+          ${rows}
+        </div>
+      `;
+    }
+
+    function renderUsers() {
+      return `
+        <div class="card">
+          <h2>Tenant Users</h2>
+          <p class="sub">RBAC assignment for this tenant. Platform-level users can be scoped to multiple tenants with different roles.</p>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Platform Role</th><th>Tenant Role</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Ashwin</td><td>ashwin@forgecircle.com</td><td>Super Admin</td><td>Owner</td><td><button class="btn">Edit</button></td></tr>
+              <tr><td>Ravi</td><td>ravi@forgecircle.com</td><td>Implementation</td><td>Config Editor</td><td><button class="btn">Edit</button></td></tr>
+              <tr><td>Priya</td><td>priya@forgecircle.com</td><td>Support</td><td>Read Only</td><td><button class="btn">Edit</button></td></tr>
+              <tr><td>Dr. Kumar</td><td>kumar@srm.edu</td><td>Tenant User</td><td>Tenant Admin</td><td><button class="btn">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderImport() {
+      return `
+        <div class="card">
+          <h2>Data Import Dry-Run</h2>
+          <p class="sub">Upload a sample CSV/Excel from the college ERP. The system maps columns to the active field catalog. No live data is written until the import is confirmed and the tenant is locked.</p>
+          <div class="form-row"><label>Choose file</label><input type="file" class="btn"></div>
+          <table style="margin-top:0.75rem">
+            <thead>
+              <tr><th>CSV Column</th><th>Mapped Catalog Field</th><th>Matched By</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Student Name</td><td>full_name</td><td>Header alias</td><td><span class="badge" style="background:#dcfce7;color:#166534">OK</span></td></tr>
+              <tr><td>Reg. No</td><td>student_id</td><td>Field key</td><td><span class="badge" style="background:#dcfce7;color:#166534">OK</span></td></tr>
+              <tr><td>Batch</td><td>graduation_year</td><td>Alias</td><td><span class="badge" style="background:#fef3c7;color:#92400e">REVIEW</span></td></tr>
+              <tr><td>Dept</td><td>branch</td><td>Manual mapping</td><td><span class="badge" style="background:#dcfce7;color:#166534">OK</span></td></tr>
+            </tbody>
+          </table>
+          <div class="toolbar" style="margin-top:0.75rem">
+            <button class="btn">Validate</button>
+            <button class="btn btn-primary">Run Dry-Run</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAudit() {
+      return `
+        <div class="card">
+          <h2>Configuration Audit Log</h2>
+          <p class="sub">Every change to field labels, active flags, modules, and lock state is recorded with user and timestamp.</p>
+          <table>
+            <thead>
+              <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2026-07-18 09:12</td><td>ravi@forgecircle.com</td><td>Changed label</td><td>usn → "USN / Roll No"</td></tr>
+              <tr><td>2026-07-18 09:15</td><td>ravi@forgecircle.com</td><td>Toggled module</td><td>mentorship → enabled</td></tr>
+              <tr><td>2026-07-18 09:45</td><td>ashwin@forgecircle.com</td><td>Locked config</td><td>Tenant configuration locked</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPreview() {
+      const c = state.config[state.tenantId];
+      const t = tenants[state.tenantId];
+      const fieldKeys = Object.keys(c.fields).filter(k => c.fields[k].active).sort((a,b) => c.fields[a].order - c.fields[b].order);
+      let html = `<h3>Profile Preview</h3><div class="preview-field"><div class="preview-label">Tenant</div><div class="preview-input" style="color:var(--muted)">${t.name}</div></div>`;
+      fieldKeys.forEach(key => {
+        const f = c.fields[key];
+        const type = fieldMeta[key].type;
+        html += `<div class="preview-field"><div class="preview-label">${f.label}${f.required ? ' *' : ''}</div>`;
+        if (type === 'textarea') html += `<textarea class="preview-input" rows="2"></textarea>`;
+        else if (type === 'select') html += `<select class="preview-input"><option>Select ${f.label}</option></select>`;
+        else html += `<input class="preview-input" type="${type === 'email' ? 'email' : type === 'number' ? 'number' : 'text'}" placeholder="${f.label}">`;
+        html += `</div>`;
+      });
+      const activePlacement = placementSections.filter(s => c.placement[s.id]).map(s => s.name);
+      if (activePlacement.length) {
+        html += `<div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:0.75rem"><strong style="font-size:0.8rem">Placement Portfolio</strong><ul style="font-size:0.75rem;color:var(--muted);padding-left:1.2rem">${activePlacement.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+      }
+      const activeModules = modules.filter(m => c.modules[m.id]).map(m => m.name);
+      if (activeModules.length) {
+        html += `<div style="margin-top:0.75rem;border-top:1px solid var(--border);padding-top:0.75rem"><strong style="font-size:0.8rem">Active Modules</strong><div style="font-size:0.75rem;color:var(--muted)">${activeModules.join(', ')}</div></div>`;
+      }
+      html += `<button class="btn btn-primary" style="width:100%;margin-top:1rem" ${c.locked ? 'disabled' : ''}>${c.locked ? 'Locked — Read Only' : 'Save Preview'}</button>`;
+      return html;
+    }
+
+    function setFieldLabel(key, val) { state.config[state.tenantId].fields[key].label = val; render(); }
+    function setFieldActive(key, val) { state.config[state.tenantId].fields[key].active = val; render(); }
+    function setFieldRequired(key, val) { state.config[state.tenantId].fields[key].required = val; render(); }
+    function setFieldOrder(key, val) { state.config[state.tenantId].fields[key].order = parseInt(val) || 0; render(); }
+    function setPlacement(id, val) { state.config[state.tenantId].placement[id] = val; render(); }
+    function setModule(id, val) { state.config[state.tenantId].modules[id] = val; render(); }
+
+    function toggleLock() {
+      const c = state.config[state.tenantId];
+      c.locked = !c.locked;
+      if (c.locked) {
+        alert('Configuration locked. The tenant is now read-only for field and module changes.');
+      } else {
+        alert('Configuration unlocked. Edits are now allowed.');
+      }
+      render();
+    }
+
+    function resetFields() {
+      if (confirm('Reset field overrides to discipline pack defaults?')) {
+        initConfig(); // simplistic: resets all tenants
+        render();
+      }
+    }
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      if (e.target.classList.contains('tab')) setTab(e.target.dataset.tab);
+    });
+
+    render();
+  </script>
+</body>
+</html>

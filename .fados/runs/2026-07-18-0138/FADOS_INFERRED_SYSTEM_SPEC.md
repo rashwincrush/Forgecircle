@@ -1,7 +1,7 @@
 # FADOS Inferred System Spec — ForgeCircle Gate 3 Core Data Importer
 
 **Run ID:** 2026-07-18-0138  
-**Scope:** Infer the functional, security, and data specifications of the Gate 3 importer purely from source code, schema, migrations, config, and tests. Compare inferred spec to the work-order requirements.  
+**Scope:** Infer the functional, security, and data specifications of the Gate 3 importer purely from source code, schema, migrations, config, and tests. Compare inferred spec to the task requirements.  
 **Method:** Source-only reverse engineering. No live DB queries.  
 **Verifier persona council:** `@ProductManager + @SaaSArchitect + @DatabaseRLS + @QAEngineer`  
 
@@ -11,7 +11,7 @@
 
 - **Inferred spec:** All sections below labeled "Inferred" are deductions from source code and are not guaranteed to match product intent.
 - **Proven spec:** Sections labeled "Proven" are direct quotations or close paraphrases of source code with line citations.
-- **Missing spec:** Sections labeled "Missing" describe work-order requirements that have no corresponding implementation in source.
+- **Missing spec:** Sections labeled "Missing" describe task requirements that have no corresponding implementation in source.
 - **Unverified:** Runtime feature-flag values, live migration state, and production storage bucket state were not verified.
 
 ---
@@ -184,9 +184,9 @@ For export:
 
 ---
 
-## 5. Gaps vs. Gate 3 Work Order Requirements
+## 5. Gaps vs. Gate 3 task Requirements
 
-| Work-Order Requirement | Status in Source | Evidence of Gap |
+| task Requirement | Status in Source | Evidence of Gap |
 |------------------------|------------------|-----------------|
 | Spreadsheet templates for alumni/students/employers | **Missing** | No template registry or persona-specific column templates. UI uses generic `get_table_columns` for any selected table. |
 | Field mapping | **Partial** | UI supports mapping CSV columns to DB columns (`CSVImportExport.js:184-223,559-585`), but no saved templates or validation of mapping correctness. |
@@ -201,7 +201,7 @@ For export:
 
 ## 6. Recommended Minimal Spec to Satisfy Gate 3
 
-Based on the inferred spec and work-order requirements, the following would be needed:
+Based on the inferred spec and task requirements, the following would be needed:
 
 1. **Backend processor** (Edge Function or `SECURITY DEFINER` RPC) that reads `storage.csv_files`, parses CSV robustly, applies `mapping_config`, validates rows, resolves duplicates, and inserts/updates target tables in idempotent batches.
 2. **Batch schema** (`import_batches`, `import_batch_rows`, `import_errors`) linked to `csv_import_history` by `batch_id`.

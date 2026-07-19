@@ -1,12 +1,12 @@
 # FADOS Four-Step Validation — ForgeCircle Gate 3 Core Data Importer
 
 **Run ID:** 2026-07-18-0138  
-**Scope:** Apply the Notion QA Pipeline four-step validation criteria to every Gate 3 work-order task/artifact and every FADOS run artifact produced so far.  
-**Criteria (from Notion QA Pipeline):**
+**Scope:** Apply the REMOVED QA Pipeline four-step validation criteria to every Gate 3 task task/artifact and every FADOS run artifact produced so far.  
+**Criteria (from REMOVED QA Pipeline):**
 
 1. **Source credibility (SC)** — Is the claim/implementation backed by authoritative source (code, schema, migrations, tests, CI, config)?
 2. **Data accuracy (DA)** — Does the implementation or artifact match the actual data model and code behavior?
-3. **Alignment with purpose (AP)** — Does it satisfy the Gate 3 work-order intent for that capability?
+3. **Alignment with purpose (AP)** — Does it satisfy the Gate 3 task intent for that capability?
 4. **Alignment with overall system (AS)** — Does it fit the auth/RLS/feature-flag/multi-tenant/CI architecture without creating conflicts?
 
 **Pass threshold:** ≥ 70% average across the four criteria.  
@@ -24,7 +24,7 @@
 
 ---
 
-## Part A — Gate 3 Work-Order Tasks
+## Part A — Gate 3 task Tasks
 
 | # | Task / Capability | SC | DA | AP | AS | Overall | Verdict | Evidence / Notes |
 |---|-------------------|----|----|----|----|---------|---------|------------------|
@@ -42,7 +42,7 @@
 - **Passed:** 1 / 8 (Field mapping only)
 - **Failed:** 7 / 8
 - **Average overall score:** `(48 + 86 + 25 + 35 + 36 + 13 + 10 + 65) / 8 = 318 / 8 = 39.75%`
-- **Verdict:** The Gate 3 importer module **does not meet** the 70% four-step validation threshold. It is an upload-only UI shell lacking the backend engine, dry-run, duplicate resolution, batches, rollback, and complete audit capabilities required by the work order.
+- **Verdict:** The Gate 3 importer module **does not meet** the 70% four-step validation threshold. It is an upload-only UI shell lacking the backend engine, dry-run, duplicate resolution, batches, rollback, and complete audit capabilities required by the task.
 
 ---
 
@@ -85,7 +85,7 @@
 
 | Item | Average Score | Verdict |
 |------|---------------|---------|
-| Gate 3 work-order tasks | **39.8%** | ❌ FAIL — module is not functionally complete. |
+| Gate 3 task tasks | **39.8%** | ❌ FAIL — module is not functionally complete. |
 | FADOS run artifacts | **87.6%** | ✅ PASS — documentation is accurate and useful. |
 | Cross-cutting areas | **58.5%** | ❌ FAIL — auth gating and CI exist, but storage, parsing, target-table, and privacy areas fail. |
 

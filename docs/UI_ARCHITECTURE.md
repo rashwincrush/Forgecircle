@@ -75,7 +75,7 @@ Canonical z-index source of truth is defined in `src/styles/brand-tokens.css`:
 
 ## 4. Migration rule
 
-Until a future atomic work order explicitly migrates a module:
+Until a future atomic task explicitly migrates a module:
 
 - **Do not** add new MUI screens or new MUI component usage.
 - **Do not** add new `auth-v2-*` classes.
@@ -110,7 +110,7 @@ It ignores existing code and approved token/theme files, so it only blocks *new*
 
 ---
 
-## 6. Related work orders
+## 6. Related tasks
 
 - **FC-UI-04** — Shared Shell and Auth Surface Migration (sidebar/header/message-notification profile area + one auth surface at a time).
 - Future atomic orders: Jobs, Events, Mentorship, Profile MUI migration.

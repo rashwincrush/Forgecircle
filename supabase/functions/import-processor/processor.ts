@@ -48,18 +48,43 @@ export async function downloadCsv(
 export async function findCsvPath(
   supabase: SupabaseClient,
   fileName: string,
-  tenantId: string
+  tenantId: string,
+  batchId?: string
 ): Promise<string | null> {
   // Only ever resolve files under the caller's tenant prefix.
   // This prevents a tenant admin from discovering or importing files
   // owned by another tenant.
-  const path = `${tenantId}/${fileName}`;
+  const candidates: string[] = [];
+  if (batchId) {
+    candidates.push(`${tenantId}/imports/${batchId}/${fileName}`);
+  }
+  candidates.push(`${tenantId}/imports/staging/${fileName}`);
+  candidates.push(`${tenantId}/${fileName}`);
 
+  for (const path of candidates) {
+    try {
+      const { error } = await supabase.storage.from('csv_files').download(path);
+      if (!error) return path;
+    } catch {
+      // file not found or not accessible
+    }
+  }
+
+  // Last resort: list objects under the tenant's import prefix and match by name.
   try {
-    const { error } = await supabase.storage.from('csv_files').download(path);
-    if (!error) return path;
+    const { data: objects, error: listError } = await supabase.storage
+      .from('csv_files')
+      .list(`${tenantId}/imports`, { limit: 1000 });
+    if (!listError && objects) {
+      const match = objects.find((o: { name?: string; id?: string }) =>
+        o.name === fileName || o.name?.endsWith(`/${fileName}`)
+      );
+      if (match?.name) {
+        return `${tenantId}/imports/${match.name}`;
+      }
+    }
   } catch {
-    // file not found or not accessible
+    // ignore list failures
   }
 
   return null;

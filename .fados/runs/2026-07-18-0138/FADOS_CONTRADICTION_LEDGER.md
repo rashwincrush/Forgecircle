@@ -9,7 +9,7 @@
 
 ## ClaimSafety Checkpoint
 
-- **Contradictions** are claims from prior FADOS artifacts or the current work-order prompt that are directly refuted by source code.
+- **Contradictions** are claims from prior FADOS artifacts or the current task prompt that are directly refuted by source code.
 - **Partial / unverified** are claims that cannot be fully confirmed from source alone (e.g., live DB state, migration applied status).
 - **Confirmed** are prior findings that this reverse-engineering pass reproduced from source.
 - All entries cite the **exact source file and line number** that supports the rebuttal or confirmation.
@@ -23,7 +23,7 @@
 | C-01 | The `csv_files` storage policies use `public.is_admin(auth.uid())` as the admin guard. | `supabase/applied_migrations_log.sql:1112` — "Storage policies: admin-only upload/read/delete via `is_admin(auth.uid())`" | `supabase/migrations/20260720_003000_fc039_040_p0_batch_fix.sql:49,59,69` contains `public.is_site_admin(auth.uid())` | **CONTRADICTED** | The remediation log describes a different function name than the migration source. The one-argument function that exists is `public.is_admin(uuid)` (`baseline_schema.sql:22000`), not `is_site_admin(uuid)`. | P1 |
 | C-02 | `public.is_site_admin()` is the admin guard used in `csv_files` policies. | `supabase/migrations/20260720_003000_fc039_040_p0_batch_fix.sql:49,59,69` | `supabase/migrations/20241207_000000_baseline_schema.sql:22586-22597` defines `is_site_admin()` with **zero** parameters. | **CONTRADICTED** | The migration calls `is_site_admin(auth.uid())` with one argument, but the baseline schema only registers a zero-argument variant. A one-argument `is_admin(uuid)` exists, but no one-argument `is_site_admin(uuid)` is present in source. | P1 |
 | C-03 | `csv_import_history` RLS has only `SELECT` and `INSERT` policies, but `20260720` grants `UPDATE`/`DELETE` to `authenticated`. | `FADOS_DISCOVERY_REPORT.md` finding 9; `FADOS_INVARIANT_LEDGER.md` DB-07 | `baseline_schema.sql:57697-57906` lists only `SELECT` and `INSERT` policies. `20260720:78` says `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated`. | **PARTIAL CONTRADICTION** | The grant exists, but the lack of `UPDATE`/`DELETE` RLS policies means `authenticated` cannot actually update or delete rows (RLS default deny without a permissive policy). This is a mismatch between grants and policies, not a functional capability. | P1 |
-| C-04 | The relevant `AdminGate.js` is located at `apps/web/src/components/Auth/AdminGate.js`. | Current work-order prompt; `FADOS_MISSING_LAYERS_REPORT.md` context list | The file does **not** exist at that path. The actual file is `apps/web/src/components/Admin/AdminGate.js` (`AdminGate.js:1-21`). | **CONTRADICTED (path error)** | The prompt and some prior context cite the wrong directory. The `Auth/` directory does not contain `AdminGate.js`. | Low / Documentation |
+| C-04 | The relevant `AdminGate.js` is located at `apps/web/src/components/Auth/AdminGate.js`. | Current task prompt; `FADOS_MISSING_LAYERS_REPORT.md` context list | The file does **not** exist at that path. The actual file is `apps/web/src/components/Admin/AdminGate.js` (`AdminGate.js:1-21`). | **CONTRADICTED (path error)** | The prompt and some prior context cite the wrong directory. The `Auth/` directory does not contain `AdminGate.js`. | Low / Documentation |
 | C-05 | `20260720` migration revoked `anon` privileges on `csv_import_history` and now grants `SELECT/INSERT/UPDATE/DELETE` to `authenticated`. | `supabase/applied_migrations_log.sql:1114-1116` | `baseline_schema.sql:71525-71527` already grants `ALL` on `csv_import_history` to `authenticated` and `service_role`, and `SELECT` to `anon`. | **PARTIAL CONTRADICTION** | The baseline grants already gave `authenticated` full table privileges. The `20260720` migration's `REVOKE ALL ... FROM anon` and `GRANT SELECT, INSERT, UPDATE, DELETE` to `authenticated` is a narrowing only if the baseline has not been re-run afterwards; the two files create a potential ordering/drift issue. | P2 |
 
 ---
@@ -58,7 +58,7 @@
 | U-03 | `multi_tenant_enabled` is `false` in production. | `README_ACTIVE_CHAIN.md:64` | We did not query `feature_flags` or the live DB. | Medium — tenant-scoping assumptions depend on this flag. |
 | U-04 | `csv_import_history` grants after `20260720` are exactly `SELECT/INSERT/UPDATE/DELETE` for `authenticated` and `ALL` for `service_role`. | `20260720:76-79` | The baseline already grants `ALL` to `authenticated`. The actual effective grants depend on apply order and whether `baseline_schema.sql` was re-run. | Medium |
 | U-05 | `admin_console_enabled` feature flag is currently enabled in production. | `AdminRoutes.jsx:87` | Feature flags are runtime data; source only shows the check, not the value. | Low/Medium — route may be disabled in prod if flag is off. |
-| U-06 | The archived E2E spec path (`tests_archive/...`) still reflects the current test location. | Current work-order prompt | `tests_archive` is an archived directory; active tests may live elsewhere. We used the path as given. | Low |
+| U-06 | The archived E2E spec path (`tests_archive/...`) still reflects the current test location. | Current task prompt | `tests_archive` is an archived directory; active tests may live elsewhere. We used the path as given. | Low |
 
 ---
 

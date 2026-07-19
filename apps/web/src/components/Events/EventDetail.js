@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { buildEventImagePath } from '../../utils/storagePath';
 import { format, parseISO } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
 import { ArrowLeft, Edit, Trash2, Calendar, Clock, MapPin, Tag, Users, CheckCircle, BarChart2, Star } from 'lucide-react';
@@ -659,8 +660,10 @@ const EventDetail = () => {
           const { data: authData } = await supabase.auth.getUser();
           const authUserId = authData?.user?.id;
           if (!authUserId) throw new Error('Could not resolve user identity for upload.');
+          const tenantId = event?.tenant_id;
+          if (!tenantId) throw new Error('Could not resolve tenant for upload.');
           const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'bin';
-          const objectPath = `${authUserId}/${id}-proof-${Date.now()}.${ext}`;
+          const objectPath = buildEventImagePath(tenantId, id, `proof-${authUserId}-${Date.now()}.${ext}`);
           const { error: upErr } = await supabase.storage
             .from('event-images')
             .upload(objectPath, proofFile, {

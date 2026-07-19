@@ -1,7 +1,5 @@
 # ForgeAsh Project Manifest v1.0
 # Authoritative routing identity for this repository.
-# The global Notion Project Registry is informational.
-# A mismatch between this file and Notion blocks execution.
 
 version: "1.0"
 
@@ -19,17 +17,10 @@ repository:
   baseline_commit: "9ff7a372eeb129dd9a3f4a9445c2c6cfb3c084bd"
   last_synced_commit: "9ff7a372eeb129dd9a3f4a9445c2c6cfb3c084bd"
 
-notion:
-  registry_page_id: "399b90a6-8b7d-81a0-a2e0-e3b8-18feebbe"
-  configuration_page_id: ""
-  project_pod_id: "399b90a6-8b7d-8154-b7a9-d6365a35863f"
-  primary_page_id: "398b90a6-8b7d-81ee-8ad6-d5b5-a12f54c6"
-  sellable_product_id: "398b90a6-8b7d-81ee-8ad6-d5b5-a12f54c6"
-
 governance:
   mcp_profile: null
   secrets_profile: null
-  supabase_project_ref: null
+  supabase_project_ref: "sjksibkuxvduuuvakwqx"
   deployment_provider: null
   deployment_project_id: null
   slack_route: null
@@ -41,11 +32,6 @@ pilot:
   baseline_status: "ACTIVE"
 
 scope:
-  allowed_notion_destinations:
-    - "collection://945f1b46-a970-4816-a87c-176af79db785"
-    - "collection://89d395d1-4d86-435e-b7aa-9307ebe35fab"
-    - "collection://3508879b-5496-484d-adbb-2bed496d9a44"
-    - "collection://b12c21a8-88a9-49c3-93f2-8046a5f02469"
   forbidden_actions:
     - "cross_project_writes"
     - "production_deployment"

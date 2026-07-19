@@ -129,6 +129,17 @@ create table if not exists public.profiles (
   avatar_url text,
   lifecycle_status text not null default 'active',
   is_deleted boolean not null default false,
+  -- PILOT COMPATIBILITY: legacy role/status fields for the current frontend.
+  -- Long-term authority remains in platform_memberships / tenant_memberships.
+  role text,
+  is_active boolean not null default true,
+  is_approved boolean not null default true,
+  approval_status text not null default 'approved',
+  alumni_verification_status text,
+  blocked_at timestamptz,
+  blocked_reason text,
+  warned_until timestamptz,
+  warning_reason text,
   default_tenant_id uuid references public.tenants(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -142,7 +153,7 @@ create index if not exists idx_profiles_tenant_id on public.profiles(tenant_id);
 create index if not exists idx_profiles_email on public.profiles(email);
 
 comment on table public.profiles is
-'User identity record. tenant_id anchors default tenant. Do not use profiles.role for platform authorization in V2.';
+'User identity record. tenant_id anchors default tenant. Profiles.role is a PILOT COMPATIBILITY denormalization of platform_memberships/tenant_memberships; long-term authority remains in those tables.';
 
 -- -----------------------------------------------------------------------------
 -- 4. Platform roles and tenant roles are separate
@@ -277,6 +288,129 @@ as $$
   or public.is_platform_admin(p_user_id)
   or public.is_platform_owner(p_user_id)
 $$;
+
+-- PILOT COMPATIBILITY: derive a legacy role string from platform/tenant memberships.
+-- Used to populate profiles.role for the current frontend. Long-term authority remains
+-- in platform_memberships and tenant_memberships.
+create or replace function public.derive_legacy_role(p_user_id uuid)
+returns text
+language sql
+stable security definer
+set search_path = public, pg_temp
+as $$
+  select COALESCE(
+    (
+      select case pm.role::text
+        when 'platform_owner' then 'super_admin'
+        when 'platform_admin' then 'super_admin'
+        when 'implementation_admin' then 'admin'
+        when 'support_admin' then 'admin'
+        when 'billing_admin' then 'admin'
+        when 'auditor' then 'admin'
+      end
+      from public.platform_memberships pm
+      where pm.user_id = p_user_id
+        and pm.is_active = true
+      order by array_position(
+        array['platform_owner','platform_admin','implementation_admin','support_admin','billing_admin','auditor']::text[],
+        pm.role::text
+      )
+      limit 1
+    ),
+    (
+      select case tm.role::text
+        when 'tenant_owner' then 'admin'
+        when 'tenant_admin' then 'admin'
+        when 'alumni_admin' then 'admin'
+        when 'content_moderator' then 'admin'
+        when 'placement_admin' then 'placement_officer'
+        when 'placement_officer' then 'placement_officer'
+        when 'employer' then 'employer'
+        when 'mentor' then 'alumni'
+        when 'alumni' then 'alumni'
+        when 'student' then 'student'
+        when 'member' then 'alumni'
+      end
+      from public.tenant_memberships tm
+      where tm.user_id = p_user_id
+        and tm.is_active = true
+      order by array_position(
+        array['tenant_owner','tenant_admin','alumni_admin','content_moderator','placement_admin','placement_officer','employer','mentor','alumni','student','member']::text[],
+        tm.role::text
+      )
+      limit 1
+    )
+  );
+$$;
+
+create or replace function public.sync_profile_role(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  update public.profiles
+  set role = public.derive_legacy_role(p_user_id),
+      updated_at = now()
+  where id = p_user_id;
+end;
+$$;
+
+create or replace function public.trg_sync_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_user_id uuid;
+begin
+  if TG_OP = 'DELETE' then
+    v_user_id := OLD.user_id;
+  else
+    v_user_id := NEW.user_id;
+  end if;
+
+  perform public.sync_profile_role(v_user_id);
+  return null;
+end;
+$$;
+
+drop trigger if exists trg_platform_memberships_sync_role on public.platform_memberships;
+create trigger trg_platform_memberships_sync_role
+  after insert or update or delete on public.platform_memberships
+  for each row execute function public.trg_sync_profile_role();
+
+drop trigger if exists trg_tenant_memberships_sync_role on public.tenant_memberships;
+create trigger trg_tenant_memberships_sync_role
+  after insert or update or delete on public.tenant_memberships
+  for each row execute function public.trg_sync_profile_role();
+
+-- PILOT COMPATIBILITY: replacement for legacy get_my_profile_full() used by the frontend.
+create or replace function public.get_my_profile_full()
+returns setof public.profiles
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  perform public.sync_profile_role(auth.uid());
+  return query
+  select *
+  from public.profiles
+  where id = auth.uid();
+end;
+$$;
+
+-- Restrict execute so only authenticated/service_role can call it.
+revoke all on function public.get_my_profile_full() from public, anon;
+grant execute on function public.get_my_profile_full() to authenticated, service_role;
+
+revoke all on function public.derive_legacy_role(uuid) from public, anon, authenticated;
+revoke all on function public.sync_profile_role(uuid) from public, anon, authenticated;
+grant execute on function public.derive_legacy_role(uuid) to service_role;
+grant execute on function public.sync_profile_role(uuid) to service_role;
 
 create or replace function public.fc_is_tenant_member(p_tenant_id uuid, p_user_id uuid default auth.uid())
 returns boolean

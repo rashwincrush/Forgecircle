@@ -4,6 +4,7 @@ import { CheckIcon, PaperClipIcon, FlagIcon } from '@heroicons/react/24/outline'
 import DOMPurify from 'dompurify';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
+import useSignedImage from '../../hooks/useSignedImage';
 import ReportModal from '../common/ReportModal';
 
 const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt = null }) => {
@@ -12,6 +13,12 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt =
   const [showReportModal, setShowReportModal] = useState(false);
   const canReport = contentReportsEnabled && isFullyApproved && !isBlocked && !isWarned && !isOwn;
   const senderId = message.sender_id;
+  // Private buckets require a signed URL; generate one for file attachments.
+  const signedAttachmentUrl = useSignedImage(
+    'message-attachments',
+    message.file_path || null,
+    3600
+  );
   // Helper function to determine if a URL is an image
   const isImageUrl = (url) => {
     if (!url) return false;
@@ -37,7 +44,7 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt =
   // Max file size: 10MB
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
   const isFileMessage = message.message_type === 'file';
-  const fileUrl = message.attachment_url || message.file_url;
+  const fileUrl = signedAttachmentUrl || message.attachment_url || message.file_url;
   const fileSize = message.file_size || message.attachment_size;
   const isOversized = fileSize && fileSize > MAX_FILE_SIZE;
 
@@ -166,6 +173,7 @@ MessageBubble.propTypes = {
     content: PropTypes.string,
     message_type: PropTypes.string,
     attachment_url: PropTypes.string,
+    file_path: PropTypes.string,
     file_url: PropTypes.string,
     file_size: PropTypes.number,
     attachment_size: PropTypes.number,

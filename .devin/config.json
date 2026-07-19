@@ -2,8 +2,7 @@
   "mcpServers": {},
   "permissions": {
     "allow": [
-      "mcp__ForgeCircle__*",
-      "mcp__notion__*"
+      "mcp__ForgeCircle__*"
     ],
     "deny": [
       "mcp__ForgeEvents MCP__*",

@@ -289,7 +289,9 @@ const CSVImportExport = () => {
   const uploadFileToStorage = async () => {
     const fileExt = selectedFile.name.split('.').pop();
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
-    const path = `${tenantId}/${fileName}`;
+    // Stage uploads under a temporary prefix; import-processor moves the file
+    // to csv_files/{tenant_id}/imports/{batch_id}/{file_name} when it creates the batch.
+    const path = `${tenantId}/imports/staging/${fileName}`;
 
     const { error: uploadError } = await supabase
       .storage

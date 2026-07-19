@@ -59,7 +59,7 @@ const SENDER_ROLE_COLORS = {
 };
 
 function AttachmentItem({ path, label }) {
-  const signedUrl = useSignedImage('support_attachments', path, 300);
+  const signedUrl = useSignedImage('support-attachments', path, 300);
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(path || '');
 
   if (isImage && signedUrl) {
@@ -149,6 +149,7 @@ export default function SupportTicketDetail({ ticketId, onBack }) {
     if (attachmentFile && !attachmentError) {
       const { path: uploadPath, error: uploadErr } = await uploadSupportAttachment({
         ticketId,
+        tenantId: data?.ticket?.tenant_id,
         file: attachmentFile,
       });
       if (uploadErr) {

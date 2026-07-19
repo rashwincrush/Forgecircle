@@ -523,7 +523,7 @@ GROUP BY p.department, p.graduation_year
 
 **RPC:** `export_nirf_placement_report(p_batch_year int) RETURNS jsonb`
 
-> **Note:** Requires the `higher_studies_records` table from PVOS Work Order 046.
+> **Note:** Requires the `higher_studies_records` table from PVOS task 046.
 
 ---
 

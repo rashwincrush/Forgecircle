@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import EmployerGuard from '../Auth/EmployerGuard';
 import logger from '../../utils/logger';
+import { buildCompanyLogoPath } from '../../utils/storagePath';
 import toast from 'react-hot-toast';
 import { toFriendlyToast, getFriendlyErrorMessage } from '../../utils/errors';
 import {
@@ -28,7 +29,7 @@ const EditJob = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
 
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(false); // fetch loading
@@ -230,8 +231,15 @@ const EditJob = () => {
     let uploadedLogoUrl = formData?.logo_url || null;
     if (logoFile) {
       try {
+        const tenantId = profile?.tenant_id;
+        if (!tenantId) throw new Error('Tenant not resolved for logo upload');
         const cleanFileName = logoFile.name.replace(/[^a-zA-Z0-9.]/g, '_');
-        const fileName = `${user.id}/${Date.now()}_${cleanFileName}`;
+        const companyIdForPath = formData?.company_id || user.id;
+        const fileName = buildCompanyLogoPath(
+          tenantId,
+          companyIdForPath,
+          `${user.id}-${Date.now()}_${cleanFileName}`
+        );
 
         const { error: uploadError } = await supabase.storage
           .from('company-logos')

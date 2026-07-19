@@ -27,6 +27,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
+import { buildMessageAttachmentPath } from '../../utils/storagePath';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (aligned with MessageBubble.js)
 const ALLOWED_FILE_TYPES = [
@@ -505,7 +506,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     try {
       // P0 fix (FE-002): Sanitize filename before using in storage path
       const safeExt = fileExt || 'bin';
-      const fileName = `${currentUser.id}/${activeThread.thread_id}/${Date.now()}.${safeExt}`;
+      const tenantId = currentUser?.tenant_id;
+      if (!tenantId) throw new Error('Tenant not resolved for attachment upload');
+      const fileName = buildMessageAttachmentPath(
+        tenantId,
+        activeThread.thread_id,
+        `${Date.now()}.${safeExt}`
+      );
 
       // eslint-disable-next-line no-unused-vars
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -517,16 +524,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('message-attachments')
-        .getPublicUrl(fileName);
-
-      // P0 fix (FE-002): Use sanitized filename in message metadata
+      // P0 fix (FE-002): Use sanitized filename in message metadata.
+      // The message-attachments bucket is private, so the client renders it via
+      // a signed URL using the stored file_path.
       const safeDisplayName = sanitizeFileName(file.name);
       await sendDmMessage(activeThread.thread_id, `Sent: ${safeDisplayName}`, {
         message_type: 'file',
-        attachment_url: publicUrl,
+        file_path: fileName,
         file_name: safeDisplayName,
         file_size: file.size,
         mime_type: file.type

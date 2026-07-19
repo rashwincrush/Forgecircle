@@ -93,7 +93,7 @@ ForgeCircle is a **pnpm monorepo** containing three frontends, one Supabase back
 | 25 | L_BILLING | SaaS Billing & Subscription | Partial | Plan upgrade page, payment settings, alumni giving payments | Pricing/admin | Payment record |
 | 26 | L_I18N | Internationalization & Localization | Partial | `react-i18next` init, i18n folder, but limited locale coverage | App load | Localized UI |
 | 27 | L_EMBEDDED | Embedded / IoT / Firmware | Absent | No embedded/IoT modules | — | — |
-| 28 | L_PM | Project & Program Management | Partial | Notion work order integration described, automation loop, but no in-app PM | Work orders | Status update |
+| 28 | L_PM | Project & Program Management | Partial | REMOVED task integration described, automation loop, but no in-app PM | tasks | Status update |
 | 29 | L_MKTG | Content & Marketing | Partial | Landing page, news module, email templates, campaigns | Landing/news | Published content |
 | 30 | L_HALLUCINATION | AI Hallucination Prevention | Partial | PII redaction, AI output validation, prompt regression skills available, but no dedicated runtime guard | AI function | Validated output |
 
@@ -352,10 +352,10 @@ ForgeCircle is a **pnpm monorepo** containing three frontends, one Supabase back
 | L_HALLUCINATION | Partial | P2 | AI output guardrails exist at function level, but no systematic prompt regression | Add prompt regression tests for AI functions |
 | L_I18N | Partial | P2 | i18n init exists, but limited locale coverage | Add locale files and i18n tests |
 | L_MKTG | Partial | P2 | Landing/news exist, but no SEO/content calendar | Add SEO meta, CMS integration if needed |
-| L_PM | Partial | P2 | Notion/Work Order integration described, but no in-app PM | Notion automation is already present; consider in-app PM only if needed |
+| L_PM | Partial | P2 | REMOVED/task integration described, but no in-app PM | REMOVED automation is already present; consider in-app PM only if needed |
 | L_RESEARCH | Partial | P2 | Outcome evidence center exists, but no formal research ops | Add research ops / user feedback loops |
 | L_VERTICAL | Partial | P2 | EdTech domain is strong, but no healthcare/vertical-specific modules | N/A unless vertical expansion |
-| L_FOUNDER | Partial | P2 | Founder cockpit exists, but no formal decision ledger | Add decision log in Notion/repo |
+| L_FOUNDER | Partial | P2 | Founder cockpit exists, but no formal decision ledger | Add decision log in REMOVED/repo |
 | L_UIUX_TIGHT | Partial | P2 | Sidebar audit found P0-P2 issues; visual regression tests exist | Close sidebar audit findings, add UI contract to CI |
 | L_UIUX_PRODUCT | Partial | P2 | Design system exists but MUI legacy remains | Continue MUI migration per UI_ARCHITECTURE.md |
 | L_SECURITY | Partial | P0 | Security controls strong but no formal pen test / SOC 2 evidence | Run formal security audit, close P0/P1 gaps |

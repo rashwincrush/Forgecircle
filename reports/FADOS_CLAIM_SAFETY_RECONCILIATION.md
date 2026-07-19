@@ -59,7 +59,7 @@ Gate 1 is **not ready to enable `multi_tenant_enabled`**. Multiple P0/P1 gaps re
 | `can_access_feature` combines global flag + tenant entitlement + role permission | Partial: global flag and tenant entitlement are checked; role permission is checked but uses `profiles.role`, not `tenant_memberships.role` | **Contradicted** (see P1 gap) |
 | `profiles_tenant_scope` allows `tenant_id IS NULL` "during the transition" | The policy text still contains `OR tenant_id IS NULL` | **Proven** (but creates a P0 security gap) |
 
-### 3.2 `README_ACTIVE_CHAIN.md` / Notion-aligned claims
+### 3.2 `README_ACTIVE_CHAIN.md` / REMOVED-aligned claims
 
 | Claim | Evidence | Verdict |
 |---|---|---|

@@ -23,7 +23,7 @@
 
 | # | Claim | Evidence Level | Source / Runtime | Status | Notes |
 |---|-------|----------------|------------------|--------|-------|
-| 1 | Gate 3 importer has a backend processor that validates, inserts, and updates target table rows. | **Proven negative** | Source: `CSVImportExport.js:225-271` performs upload + `csv_import_history` insert only. No `supabase/functions/*` file implements `process_csv`, `execute_import`, etc. | **FALSE** | The work order requires a processor; none exists. |
+| 1 | Gate 3 importer has a backend processor that validates, inserts, and updates target table rows. | **Proven negative** | Source: `CSVImportExport.js:225-271` performs upload + `csv_import_history` insert only. No `supabase/functions/*` file implements `process_csv`, `execute_import`, etc. | **FALSE** | The task requires a processor; none exists. |
 | 2 | The importer UI supports three validation modes (`strict`, `lenient`, `preview`) and three duplicate strategies (`skip`, `update`, `error`). | **Proven from source (UI)** | `CSVImportExport.js:52-63` defines these options. | **PARTIALLY TRUE** | UI exposes them, but `baseline_schema.sql:42003-42004` rejects `lenient`, `preview`, and `error`. |
 | 3 | The database will accept all UI-selected validation and duplicate options. | **Proven negative** | `baseline_schema.sql:42003-42004` `CHECK` constraints allow only `validation_mode IN ('strict','skip_invalid')` and `duplicate_strategy IN ('skip','update','insert_anyway')`. | **FALSE** | Non-default UI selections will fail at insert time. |
 | 4 | The `/admin/csv` route is restricted to admin/super_admin. | **Proven from source** | `AdminRoutes.jsx:95` uses `ProtectedRoute allowRoles=['admin','super_admin']` + `AdminGate`; `CSVImportExport.js:347-355` checks `isAdmin`. | **TRUE** | Multiple layers enforce admin access. |
@@ -62,4 +62,4 @@
 
 ## Final ClaimSafety Verdict
 
-**Gate 3 is not safe to accept.** The UI shell passes lint/build and the test harness loads, but the work-order functionality (dry-run, error preview, duplicate execution, batches, rollback) is not implemented. Claims that the importer is "working" or "ready" would be unsafe and unsupported by evidence. The next step is backend implementation, followed by a full E2E re-run in an isolated environment.
+**Gate 3 is not safe to accept.** The UI shell passes lint/build and the test harness loads, but the task functionality (dry-run, error preview, duplicate execution, batches, rollback) is not implemented. Claims that the importer is "working" or "ready" would be unsafe and unsupported by evidence. The next step is backend implementation, followed by a full E2E re-run in an isolated environment.

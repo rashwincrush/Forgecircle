@@ -1,5 +1,6 @@
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { buildAvatarPath } from '../utils/storagePath';
 
 class AvatarService {
   // Get avatar URL for a single user (optionally via RPC)
@@ -134,7 +135,16 @@ class AvatarService {
 
     const originalName = file.name || 'avatar';
     const ext = (originalName.split('.').pop() || 'jpg').toLowerCase();
-    const filePath = `${userId}/${Date.now()}.${ext}`;
+
+    // Resolve default tenant for tenant-prefixed storage path.
+    const { data: profileData, error: profileError } = await supabase.rpc('get_my_profile_full');
+    const profile = Array.isArray(profileData) ? profileData[0] : profileData;
+    if (profileError || !profile?.tenant_id) {
+      logger.error('[AvatarService] uploadAvatar tenant resolve error', profileError);
+      throw new Error('Unable to resolve tenant for avatar upload');
+    }
+    const tenantId = profile.tenant_id;
+    const filePath = buildAvatarPath(tenantId, userId, `${Date.now()}.${ext}`);
 
     logger.info(`[AvatarService] Uploading avatar to avatars/${filePath}`);
 
@@ -150,8 +160,14 @@ class AvatarService {
       throw new Error(uploadError.message || 'Failed to upload avatar');
     }
 
+    const { data: publicData } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(filePath);
+    const publicUrl = publicData?.publicUrl || null;
+
     const { error: rpcError } = await supabase.rpc('update_user_avatar', {
       p_file_path: filePath,
+      p_avatar_url: publicUrl,
     });
 
     if (rpcError) {
@@ -163,12 +179,6 @@ class AvatarService {
       }
       throw new Error(rpcError.message || 'Failed to update avatar metadata');
     }
-
-    const { data: publicData } = supabase.storage
-      .from('avatars')
-      .getPublicUrl(filePath);
-
-    const publicUrl = publicData?.publicUrl || null;
 
     return { filePath, publicUrl };
   }

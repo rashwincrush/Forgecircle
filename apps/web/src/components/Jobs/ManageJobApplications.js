@@ -7,6 +7,7 @@ import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
+import { buildOfferLetterPath } from '../../utils/storagePath';
 
 import { isQuickLink } from '../../utils/jobs';
 import { jobAnalytics } from '../../utils/jobAnalytics';
@@ -129,7 +130,7 @@ const srOnlyStyles = {
 const ManageJobApplications = () => {
   const { jobId, id } = useParams();
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
   const offerLettersEnabled = useFeatureFlag('offer_letters_enabled');
   const [applications, setApplications] = useState([]);
   const [savingIds, setSavingIds] = useState(new Set());
@@ -555,11 +556,13 @@ const ManageJobApplications = () => {
         return;
       }
 
-      // Generate file path: {employerId}/{applicationId}/{filename}
+      // Generate file path: {tenant_id}/applications/{applicationId}/offer-letter/{filename}
       // eslint-disable-next-line no-unused-vars
       const fileExt = offerFile.name.split('.').pop();
       const cleanFileName = offerFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-      const filePath = `${user.id}/${applicationId}/${Date.now()}_${cleanFileName}`;
+      const tenantId = profile?.tenant_id;
+      if (!tenantId) throw new Error('Tenant not resolved for offer letter upload');
+      const filePath = buildOfferLetterPath(tenantId, applicationId, `${user.id}-${Date.now()}_${cleanFileName}`);
 
       // Upload file to offer-letters bucket
       const { error: uploadError } = await supabase.storage

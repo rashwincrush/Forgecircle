@@ -17,6 +17,7 @@ import {
 } from '../../../api/placementApi';
 import { logActivity } from '../../../utils/activityLogger';
 import { useNotification } from '../../../hooks/useNotification';
+import { buildOfferLetterPath } from '../../../utils/storagePath';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import OfferDetailsForm from '../../Placement/OfferDetailsForm';
 import OfferLetterView from '../../Jobs/OfferLetterView';
@@ -79,7 +80,12 @@ export default function AdminDriveOffersPage({ embedded = false }) {
     let fileName = null;
 
     if (file) {
-      const uploadPath = `offer-letters/${id}/${offerModal.application_id}/${Date.now()}-${file.name}`;
+      const tenantId = drive?.tenant_id;
+      if (!tenantId) {
+        showError('Drive tenant is not available');
+        return;
+      }
+      const uploadPath = buildOfferLetterPath(tenantId, offerModal.application_id, `${Date.now()}-${file.name}`);
       const { error: uploadError } = await supabase.storage
         .from('offer-letters')
         .upload(uploadPath, file);

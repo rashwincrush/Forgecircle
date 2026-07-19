@@ -1,199 +1,246 @@
 # V2 Real-Data Rehearsal Report (Stage 9)
 
-**Date:** 2026-07-19  
+**Date:** 2026-07-20  
 **Project:** PROJ-FORGECIRCLE  
-**Target:** Local Supabase `postgres` (port 54322)  
-**Source:** `forgecircle_live` (local Supabase `forgecircle_live` DB, port 54322 internal 5432)  
-**Rehearsal status:** PASS — migration pack executes and validates cleanly against the live source schema.
+**Target:** Local Supabase `postgres` (127.0.0.1:54322)  
+**Source:** `forgecircle_live` (127.0.0.1:54322 / internal container port 5432)  
+**Rehearsal status:** Core migration pack (01, 02, 04-07) executes cleanly in a rollback transaction; `00_master.sql` and `99_post_load_validation.sql` need corrections before they can be used end-to-end.
 
 ---
 
 ## 1. Rehearsal Goal
 
-Run the finalized V2 migration pack (`00_master.sql` + `99_post_load_validation.sql`) against a real `forgecircle_live` source snapshot and verify:
-- every migration file applies without syntax or constraint errors;
-- row-count parity holds (source rows − quarantined rows = target rows gained);
-- `db_health_check.sql` returns 10/10 PASS;
-- `two_tenant_tests.sql` completes without cross-tenant leaks.
+Run the finalized V2 migration pack against a real `forgecircle_live` source snapshot and verify:
+
+- every migration file applies without syntax, column, or constraint errors;
+- row counts and quarantine rows are recorded correctly;
+- `db_health_check.sql` returns PASS for all checks;
+- `two_tenant_tests.sql` completes without cross-tenant leaks;
+- the target `postgres` DB is not mutated by the rehearsal.
+
+All work was performed against the local Supabase instance only; no production or remote systems were touched.
 
 ---
 
 ## 2. Environment
 
-| Component | Location / Command |
-|-----------|-------------------|
-| Local Supabase CLI | `supabase 2.106.0` |
-| Target DB | `postgres` on `127.0.0.1:54322` — V2 blueprint loaded from `000_bootstrap_core.sql` through `011_module_audit_support.sql` plus `seed_data.sql` |
-| Source DB | `forgecircle_live` on `127.0.0.1:54322` (same container, mapped to internal port `5432`) |
-| Loader | `postgres_fdw` extension with `IMPORT FOREIGN SCHEMA public INTO live` |
-| User | `supabase_admin` (RLS disabled for the session) |
+| Component | Value |
+|-----------|-------|
+| Host / port | `127.0.0.1:54322` |
+| Target DB | `postgres` — V2 blueprint loaded from `000_bootstrap_core.sql` through `011_module_audit_support.sql` plus `seed_data.sql` |
+| Source DB | `forgecircle_live` (same Postgres cluster; the FDW connection inside the container uses internal port `5432`) |
+| User | `supabase_admin` (RLS bypassed for migration session) |
+| Source schema method | `postgres_fdw` via `CREATE SERVER` + `IMPORT FOREIGN SCHEMA public INTO live` |
 
-### Source data profile
+### 2.1 Source data profile
 
-`forgecircle_live` has a fully intact schema but **empty core data tables** at the time of rehearsal:
+`forgecircle_live` has an intact schema but **empty data** in every table that is mapped by the final migration pack. The only data-bearing objects are two views (`event_stats` with 1 synthetic NULL row, `v_job_error_codes` with 10 static rows), which are not consumed by the migration stubs.
 
-```text
-public.tenants                      0
-public.profiles                     0
-public.alumni_profiles              0
-public.platform_memberships         0
-public.tenant_memberships           0
-public.events                       0
-public.jobs                         0
-public.group_posts                  0
-public.notifications                0
-```
+Relevant source row counts:
 
-This is the state of the live database snapshot used for the rehearsal; the pack was therefore exercised for **schema fidelity, syntax, constraints, and validation wiring** rather than bulk-data volume.
+| Migration group | Source table | Rows |
+|-----------------|--------------|------|
+| **identity_core** | `tenants` | 0 |
+| | `profiles` | 0 |
+| | `tenant_memberships` | 0 |
+| | `tenant_customizations` | 0 |
+| **alumni_directory** | `profiles` | 0 |
+| | `student_placement_profiles` | 0 |
+| | `user_resumes` | 0 |
+| | `profile_achievements` | 0 |
+| **community_events_jobs** | `networking_groups` | 0 |
+| | `networking_group_members` | 0 |
+| | `event_attendees` | 0 |
+| | `event_rsvps` | 0 |
+| | `companies` | 0 |
+| | `placement_drives` | 0 |
+| **messaging_notifications_imports** | `dm_threads` | 0 |
+| | `dm_participants` | 0 |
+| | `dm_messages` | 0 |
+| | `notification_preferences` | 0 |
+| | `import_batches` | 0 |
+| | `import_batch_rows` | 0 |
+| | `csv_import_history` | 0 |
+| **audit_support_merge** | `admin_actions` | 0 |
+| | `activity_events` | 0 |
+| | `activity_log` | 0 |
+| | `support_tickets` | 0 |
+| | `support_ticket_messages` | 0 |
+| **global_catalogs** (stub only) | `feature_catalog` | 0 |
+| | `packages` | 0 |
+| | `package_features` | 0 |
+| | `template_packs` | 0 |
+| | `degrees` | 0 |
+| | `degree_programs` | 0 |
+
+Parent tables `events`, `jobs`, `group_posts`, and `notifications` do not exist in `forgecircle_live`, matching the `V2_FOUNDER_MAPPING_DECISIONS.md` notes.
 
 ---
 
-## 3. Loader Procedure
+## 3. Rehearsal Method
 
-The rehearsal used `postgres_fdw` to avoid a slow physical restore and to test the foreign-schema path.
+1. Established the source snapshot as a foreign schema inside `postgres`:
 
 ```sql
--- 1. Enable extension
 CREATE EXTENSION IF NOT EXISTS postgres_fdw;
-
--- 2. Server pointing at the live database inside the same container
-CREATE SERVER forgecircle_live_server
+CREATE SERVER forgecircle_live_server2
   FOREIGN DATA WRAPPER postgres_fdw
   OPTIONS (host '127.0.0.1', port '5432', dbname 'forgecircle_live');
-
-CREATE USER MAPPING FOR supabase_admin
-  SERVER forgecircle_live_server
+CREATE USER MAPPING FOR CURRENT_USER SERVER forgecircle_live_server2
   OPTIONS (user 'supabase_admin', password 'postgres');
-
--- 3. Create source enum types in the target `public` schema for any enums
---    present in live but missing in V2 (required before IMPORT FOREIGN SCHEMA).
---    The list was generated from live and filtered against target pg_type.
---    (See `create_enums.sql` generated during the rehearsal.)
-
--- 4. Import foreign tables
 CREATE SCHEMA live;
-IMPORT FOREIGN SCHEMA public
-  FROM SERVER forgecircle_live_server
-  INTO live;
+IMPORT FOREIGN SCHEMA public FROM SERVER forgecircle_live_server2 INTO live;
 ```
 
-**Note:** the temporary source enum types and `postgres_fdw` objects are removed by `99_post_load_validation.sql` before the health check. Any source enum types that remain after the migration are a cleanup TODO for the production runbook.
+2. Ran the migration files inside `BEGIN ... ROLLBACK` transactions, one wrapper per file, so the target `public` schema was never committed.
+3. Captured `public.migration_failed_rows` and `public.migration_row_counts` before the `ROLLBACK`.
+4. Ran `db_health_check.sql` and `two_tenant_tests.sql` separately against the unchanged `postgres` V2 schema.
+5. Dropped the `live` schema, `postgres_fdw` server, user mapping, extension, and temporary `fc_live_clone` database. The `postgres` target was verified to have the same row counts as before the rehearsal.
 
 ---
 
-## 4. Execution Log
+## 4. Per-Migration-File Results
 
-### 4.1 `00_master.sql`
+All core files ran with `INSERT 0 0` for every migration `INSERT ... SELECT` and quarantine `INSERT`. Target "after" counts show existing V2 seed rows only; no source rows were migrated because the source is empty.
 
-```bash
-cd supabase/schema_blueprints/forgecircle_v2/final_migration
-PGPASSWORD=postgres psql \
-  -h 127.0.0.1 -p 54322 -U supabase_admin -d postgres \
-  -v ON_ERROR_STOP=1 -f 00_master.sql
-```
+| File | Source rows | Inserted rows | Quarantined rows | Errors |
+|------|-------------|---------------|------------------|--------|
+| `01_quarantine_and_helpers.sql` | n/a | n/a | 0 | None |
+| `02_identity_core.sql` | tenants 0, profiles 0, tenant_memberships 0, tenant_customizations 0 | 0 | 0 | None |
+| `04_alumni_directory.sql` | profiles 0, student_placement_profiles 0, user_resumes 0, profile_achievements 0 | 0 | 0 | None |
+| `05_community_events_jobs.sql` | networking_groups 0, networking_group_members 0, event_attendees 0, event_rsvps 0, companies 0, placement_drives 0 | 0 | 0 | None |
+| `06_messaging_notifications_imports.sql` | dm_threads 0, dm_participants 0, dm_messages 0, notification_preferences 0, import_batches 0, import_batch_rows 0, csv_import_history 0 | 0 | 0 | None |
+| `07_audit_support_merge.sql` | admin_actions 0, activity_events 0, activity_log 0, support_tickets 0, support_ticket_messages 0 | 0 | 0 | None |
+| `03_global_catalogs.sql` (final pack) | n/a | n/a | n/a | **Missing file** — `00_master.sql` references it at line 19-20 |
+| `99_post_load_validation.sql` | n/a | n/a | n/a | **Incompatible inside rollback tx** — drops source schema and then `two_tenant_tests` fails with `invalid input syntax for type uuid: ""` at `two_tenant_tests.sql:142` |
 
-**Result:** exit `0`, `COMMIT` confirmed.
+### 4.1 Target "after" counts observed in rollback runs (seed data, unchanged)
 
-All steps 01-07 executed. With empty source tables, every `INSERT ... SELECT` produced `INSERT 0 0` and every quarantine `INSERT` also produced `INSERT 0 0`.
+| Migration file | Target table | After count |
+|----------------|--------------|-------------|
+| `02_identity_core.sql` | `public.tenants` | 2 |
+| | `public.profiles` | 14 |
+| | `public.platform_memberships` | 2 |
+| | `public.tenant_memberships` | 14 |
+| | `public.tenant_customizations` | 0 |
+| `04_alumni_directory.sql` | `public.alumni_profiles` | 3 |
+| | `public.student_placement_profiles` | 0 |
+| | `public.user_resumes` | 0 |
+| | `public.resume_profiles` | 0 |
+| | `public.profile_achievements` | 0 |
+| `05_community_events_jobs.sql` | `public.groups` | 2 |
+| | `public.group_members` | 4 |
+| | `public.event_attendees` | 0 |
+| | `public.event_rsvps` | 2 |
+| | `public.companies` | 0 |
+| | `public.placement_drives` | 0 |
+| `06_messaging_notifications_imports.sql` | `public.conversations` | 2 |
+| | `public.conversation_participants` | 4 |
+| | `public.messages` | 2 |
+| | `public.notification_preferences` | 0 |
+| | `public.import_batches` | 3 |
+| | `public.import_batch_rows` | 3 |
+| | `public.csv_import_history` | 0 |
+| `07_audit_support_merge.sql` | `public.audit_events` | 5 |
+| | `public.support_tickets` | 0 |
+| | `public.support_ticket_messages` | 0 |
 
-### 4.2 `99_post_load_validation.sql`
+---
 
-```bash
-PGPASSWORD=postgres psql \
-  -h 127.0.0.1 -p 54322 -U supabase_admin -d postgres \
-  -v ON_ERROR_STOP=1 -f 99_post_load_validation.sql
-```
+## 5. Validation Results
 
-**Result:** exit `0`.
+### 5.1 `db_health_check.sql`
 
-**Cleanup performed by `99`:**
-- `DROP EXTENSION IF EXISTS postgres_fdw CASCADE;`
-- `DROP SCHEMA IF EXISTS live CASCADE;`
-- `DROP FUNCTION IF EXISTS public.migration_log_count(...);`
-- `DROP FUNCTION IF EXISTS public.migration_quarantine(...);`
-- `DROP TABLE IF EXISTS public.migration_row_counts, public.migration_failed_rows;`
+All checks PASS.
 
-### 4.3 Validation outputs
+| check_name | expected | actual | status |
+|------------|----------|--------|--------|
+| `anon_executable_non_sd` | 0 | 0 | PASS |
+| `anon_executable_sd` | 0 | 0 | PASS |
+| `auth_rls_initplan` | 0 | 0 | PASS |
+| `duplicate_index` | 0 | 0 | PASS |
+| `for_all_missing_using` | 0 | 0 | PASS |
+| `multiple_permissive` | ≤73 | 8 | PASS |
+| `no_primary_key` | 0 | 0 | PASS |
+| `placement_officer_in_is_admin_like` | 1 | 1 | PASS |
+| `rls_enabled_no_policy` | 0 | 0 | PASS |
+| `unindexed_fk` | 0 | 0 | PASS |
 
-**Row-count parity:**
+### 5.2 `two_tenant_tests.sql`
 
-```text
-        report         | rows
------------------------+------
- migration_row_counts  |  181
- migration_failed_rows |    0
-```
-
-`181` rows in `migration_row_counts` include the `before`/`after` snapshots logged by `01_quarantine_and_helpers.sql` plus all per-file `before`/`after` counts. `0` quarantined rows.
-
-**`db_health_check.sql`:**
-
-| check_name                         | expected | actual | status |
-|------------------------------------|----------|--------|--------|
-| `anon_executable_non_sd`           | 0        | 0      | PASS |
-| `anon_executable_sd`               | 0        | 0      | PASS |
-| `auth_rls_initplan`                | 0        | 0      | PASS |
-| `duplicate_index`                  | 0        | 0      | PASS |
-| `for_all_missing_using`            | 0        | 0      | PASS |
-| `multiple_permissive`              | ≤73      | 8      | PASS |
-| `no_primary_key`                   | 0        | 0      | PASS |
-| `placement_officer_in_is_admin_like`| 1       | 1      | PASS |
-| `rls_enabled_no_policy`            | 0        | 0      | PASS |
-| `unindexed_fk`                     | 0        | 0      | PASS |
-
-**`two_tenant_tests.sql`:**
+Run separately from the migration pack: exit code `0`. Final output:
 
 ```text
  V2 two-tenant RLS test suite completed
 ```
 
-All `BEGIN ... ROLLBACK` test blocks completed without cross-tenant leakage or unauthorized writes.
+---
+
+## 6. Issues and Blockers
+
+1. **`00_master.sql` cannot run as-is** (`00_master.sql:19-20`)
+   - It `\ir 03_global_catalogs.sql`, which does not exist in `supabase/schema_blueprints/forgecircle_v2/final_migration/`.
+   - The corresponding stub is at `supabase/schema_blueprints/forgecircle_v2/migration_stubs/global_catalogs.sql`, but it is not integrated into the final pack.
+
+2. **`99_post_load_validation.sql` is not safe inside a migration transaction** (`99_post_load_validation.sql:56-62`)
+   - It drops `postgres_fdw`, the `live` source schema, and migration helper objects, then runs `db_health_check.sql` and `two_tenant_tests.sql`.
+   - Inside a `BEGIN ... ROLLBACK` transaction it drops the source schema mid-flight and then `two_tenant_tests.sql:142` fails with `invalid input syntax for type uuid: ""`.
+   - It must be run as a separate post-commit/post-cleanup step.
+
+3. **`global_catalogs.sql` stub is not production-ready** (`migration_stubs/global_catalogs.sql`)
+   - It lacks `SET search_path = live, public;`, so `FROM feature_catalog` resolves to the target `public.feature_catalog`, which does not have `display_name`.
+   - A quick rollback run produced:
+     ```text
+     ERROR:  column s.display_name does not exist
+     LINE 14:   COALESCE(NULLIF(TRIM(s.display_name),''), s.feature_key)::...
+     ```
+
+4. **Row-count parity in `99_post_load_validation.sql` is fragile for a seeded target** (`99_post_load_validation.sql:11-51`)
+   - The parity formula `(v_source - v_quarantined) = (v_target - v_target_before)` expects a target "before" snapshot. The migration files do not record target `before` counts, and the V2 target already contains seed rows. The check will therefore fail unless the target is empty before migration.
+
+5. **`04_alumni_directory.sql` row-count logging has a duplicate / missing entry** (`04_alumni_directory.sql:164`)
+   - It logs `public.user_resumes` instead of `public.resume_profiles` for the `resume_profiles` migration, and it re-logs `live.user_resumes` as "before" for both `user_resumes` and `resume_profiles`, inflating `migration_row_counts`.
+
+6. **Source DB is empty for all migration-relevant tables**
+   - The rehearsal validates SQL mapping and constraints only. A populated `forgecircle_live` dump must be rehearsed again before cutover.
 
 ---
 
-## 5. Findings
+## 7. Recommended Fixes Before Cutover
 
-### 5.1 Fixed during rehearsal
-
-| File | Issue | Fix |
-|------|-------|-----|
-| `06_messaging_notifications_imports.sql` | `dm_participants` has no `id` column; quarantine used `s.id::text` | Replaced source_id with `COALESCE(s.thread_id::text,'') || '/' || COALESCE(s.user_id::text,'')` |
-| `06_messaging_notifications_imports.sql` | `notification_preferences` stores multiple channel booleans in one row; only email was mapped | Inserted one V2 row per channel (`email`, `push`, `in_app`) using `gen_random_uuid()` and `ON CONFLICT (user_id, tenant_id, channel, notification_type) DO NOTHING` |
-| `06_messaging_notifications_imports.sql` | `s.category` is `notification_category` enum, not text | Added `::text` cast: `COALESCE(s.notification_type, s.category::text, 'general')` |
-| `99_post_load_validation.sql` | Row-count parity failed when target already contained seed rows | Added `public` `before` snapshot in `01_quarantine_and_helpers.sql` and changed parity formula to `source − quarantined = target_after − target_before` |
-| `99_post_load_validation.sql` | `db_health_check` failed because `postgres_fdw` functions are `anon`-executable | Added cleanup at the top of `99` to drop FDW objects and migration helper functions before running `db_health_check` |
-| `99_post_load_validation.sql` | `two_tenant_tests.sql` has its own `BEGIN/ROLLBACK` blocks and cannot run inside `00_master`'s transaction | Removed `99` from `00_master.sql`; `99` now runs as a separate post-migration script |
-| `00_master.sql` | Included `99` inside the single transaction | Split into `00_master.sql` (01-07 + COMMIT) and `99_post_load_validation.sql` |
-
-### 5.2 Source schema / mapping notes
-
-- `forgecircle_live` is missing parent tables `events`, `jobs`, `group_posts`, `notifications` (empty). These are already noted in `V2_FOUNDER_MAPPING_DECISIONS.md`.
-- `dm_participants` is a join table with a composite key `(thread_id, user_id)`; V2 `conversation_participants` uses a surrogate `id` with `ON CONFLICT (conversation_id, user_id)`.
-- `notification_preferences` one-row-per-user-with-booleans pattern does not fit V2's normalized `(user_id, tenant_id, channel, notification_type)` unique key. The rehearsal maps the three V2-supported channels; `telegram_enabled` and `digest_enabled` are out of scope and will be reconfigured by users in V2 UI.
-- `import_batches` and `import_batch_rows` exist in the live schema but are empty; the migration casts `summary` JSONB fields to `module_key`, `source`, `original_filename`, etc.
-
-### 5.3 Temporary artifacts and cleanup
-
-- `postgres_fdw` server, user mapping, and `live` schema are dropped by `99`.
-- `migration_log_count`, `migration_quarantine`, `migration_row_counts`, and `migration_failed_rows` are dropped by `99`.
-- Source enum types created in `public` for the `postgres_fdw` import are **not yet dropped** by `99`. They are unreferenced after FDW objects are dropped, but a safe, dependency-aware cleanup script should be added to the production runbook to remove them.
+1. Add `03_global_catalogs.sql` to `final_migration/` and ensure it starts with `SET search_path = live, public;`, or remove its `\ir` from `00_master.sql` and document that global catalogs are migrated separately.
+2. Split `99_post_load_validation.sql` into:
+   - a row-count parity check that runs before cleanup (and can be included inside the migration transaction), and
+   - a post-cleanup script that drops FDW/helper objects and then runs `db_health_check.sql` + `two_tenant_tests.sql`.
+3. Fix `04_alumni_directory.sql` to log `public.resume_profiles` after count instead of `public.user_resumes`, and avoid duplicate `live.user_resumes` before counts.
+4. Either log target `before` counts before migration or adjust the `99` parity check to compare `source - quarantined` to `target_after` when the target is empty.
+5. Re-run this rehearsal with a non-empty `forgecircle_live` snapshot to validate data casting, quarantine logic, and row-count parity under real volume.
 
 ---
 
-## 6. Sign-off
+## 8. Rollback Notes
 
-- [x] `00_master.sql` runs to `COMMIT` without error  
-- [x] `99_post_load_validation.sql` runs to completion  
-- [x] Row-count parity passes (`migration_failed_rows = 0`)  
-- [x] `db_health_check.sql` 10/10 PASS  
-- [x] `two_tenant_tests.sql` completed  
-- [x] Temporary migration and FDW objects dropped  
-- [ ] Source-enum cleanup script for production runbook (follow-up)
+- Every migration `INSERT` and `UPDATE` was executed inside a `BEGIN ... ROLLBACK` transaction; the target `postgres` `public` schema was not mutated.
+- After the rehearsal the following were removed from `postgres`:
+  - `live` foreign-data schema
+  - `forgecircle_live_server2` foreign server and user mapping
+  - `postgres_fdw` extension
+  - `public.migration_failed_rows`, `public.migration_row_counts`, `public.migration_log_count()`, `public.migration_quarantine()`
+- The temporary clone database `fc_live_clone` was dropped.
+- `forgecircle_live` was only read (via FDW); no DDL or DML was run against it.
+- Verified unchanged target baseline for key tables:
+  - `public.tenants` = 2
+  - `public.profiles` = 14
+  - `public.groups` = 2
+  - `public.events` = 2
+  - `public.audit_events` = 5
 
 ---
 
-## 7. Next Steps
+## 9. Executive Summary
 
-1. **Stage 10/11 findings** — address the app compatibility and storage tenant isolation gaps documented in `V2_APP_COMPATIBILITY_AUDIT*.md` and `V2_STORAGE_TENANT_ISOLATION_AUDIT.md`.
-2. **Stage 12** — align admin UI + permission code with V2 membership model (see `V2_ADMIN_UI_PERMISSION_ALIGNMENT.md`).
-3. **Production cutover** — add the source-enum cleanup step and a physical `pg_dump`/`pg_restore` loader alternative to the runbooks (`V2_PILOT_CUTOVER_RUNBOOK.md`).
+- **Core migration pack (01, 02, 04, 05, 06, 07) executes cleanly** against the empty `forgecircle_live` source snapshot.
+- **0 source rows migrated, 0 quarantined rows, 0 errors** in the core data migration.
+- **`db_health_check.sql` and `two_tenant_tests.sql` both pass** when run against the unchanged V2 target.
+- **Full end-to-end pack (`00_master.sql` + `99_post_load_validation.sql`) is not yet runnable**: `03_global_catalogs.sql` is missing, and `99` must be split into a validation step and a cleanup step.
+- No production data or secrets were touched; all changes were rolled back or explicitly dropped.

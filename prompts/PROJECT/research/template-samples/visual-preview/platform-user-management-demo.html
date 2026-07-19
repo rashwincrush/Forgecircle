@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeCircle — Platform Users & Tenant Configurator Demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --sidebar: #111b2e;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: var(--text); overflow: hidden; }
+
+    .stage { display: flex; align-items: center; justify-content: center; height: 100vh; padding: 2rem; }
+    .screen { display: none; width: 100%; max-width: 1200px; height: 85vh; background: var(--bg); border-radius: 0.75rem; box-shadow: 0 20px 60px rgba(0,0,0,0.35); overflow: hidden; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    .app { display: flex; height: 100%; }
+    .sidebar { width: 220px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; }
+    .brand { padding: 1rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav { flex: 1; padding: 0.5rem 0; }
+    .nav-item { padding: 0.6rem 1rem; font-size: 0.8rem; color: #cbd5e1; }
+    .nav-item.active { background: #1c2a47; border-left: 3px solid var(--primary); color: #fff; }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 50px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 1rem; justify-content: space-between; font-size: 0.8rem; }
+    .content { flex: 1; padding: 1.25rem; overflow-y: auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; }
+    h2 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+    p.sub { margin: 0 0 0.75rem; font-size: 0.75rem; color: var(--muted); }
+    .badge { display: inline-block; padding: 0.12rem 0.4rem; border-radius: 0.2rem; font-size: 0.65rem; background: #e5e7eb; color: #374151; }
+    .badge.locked { background: #dcfce7; color: #166534; }
+    .badge.draft { background: #fef3c7; color: #92400e; }
+    .btn { padding: 0.35rem 0.7rem; border-radius: 0.25rem; border: 1px solid var(--border); background: #fff; font-size: 0.75rem; cursor: default; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.45rem; text-align: left; }
+    th { background: #f9fafb; }
+
+    /* Demo chrome */
+    .demo-chrome { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: #e2e8f0; padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #1e293b; z-index: 50; }
+    .demo-title { font-weight: 600; font-size: 0.9rem; }
+    .demo-caption { font-size: 0.8rem; color: #94a3b8; max-width: 50%; text-align: center; }
+    .demo-controls { display: flex; gap: 0.5rem; align-items: center; }
+    .demo-controls button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 0.35rem 0.7rem; border-radius: 0.25rem; font-size: 0.75rem; cursor: pointer; }
+    .demo-controls button:hover { background: #334155; }
+    .progress { width: 100%; height: 4px; background: #1e293b; position: absolute; top: 0; left: 0; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; }
+
+    .persona-bar { position: fixed; top: 0; left: 0; right: 0; background: #0f172a; color: #e2e8f0; padding: 0.5rem 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; font-size: 0.75rem; border-bottom: 1px solid #1e293b; z-index: 50; }
+    .persona { display: flex; align-items: center; gap: 0.35rem; background: #1e293b; padding: 0.2rem 0.5rem; border-radius: 0.2rem; border: 1px solid #334155; }
+    .persona-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+    .intro { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #e2e8f0; padding: 2rem; }
+    .intro h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .intro p { font-size: 1rem; color: #94a3b8; max-width: 600px; }
+    .intro button { margin-top: 1.5rem; padding: 0.6rem 1.25rem; font-size: 0.9rem; background: var(--primary); color: #fff; border: none; border-radius: 0.4rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="persona-bar" id="personaBar"></div>
+
+  <div class="stage" id="stage">
+    <!-- Intro -->
+    <div class="intro active" data-slide="0" data-caption="Welcome. This demo walks through the platform user, role, and tenant configuration flow screen by screen.">
+      <h1>ForgeCircle Platform Demo</h1>
+      <p>Users & Roles → Tenant Configurator<br>4 seconds per screen. Use the controls to pause or skip.</p>
+      <button onclick="startDemo()">Start Demo</button>
+    </div>
+
+    <!-- Slide 1: Login -->
+    <div class="screen" data-slide="1" data-persona="FounderCEO" data-caption="The product owner logs into the platform admin dashboard.">
+      <div class="app">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg)">
+          <div class="card" style="width:320px">
+            <h2>Platform Login</h2>
+            <p class="sub">Sign in as super admin</p>
+            <div style="margin:0.5rem 0"><label style="font-size:0.75rem">Email</label><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="ashwin@forgecircle.com" /></div>
+            <div style="margin:0.5rem 0"><label style="font-size:0.75rem">Password</label><input type="password" style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="••••••••" /></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:0.5rem">Sign In</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Tenant Directory -->
+    <div class="screen" data-slide="2" data-persona="ProductManager" data-caption="From the platform dashboard, the owner sees all tenants and their status.">
+      <div class="app">
+        <aside class="sidebar">
+          <div class="brand">ForgeCircle</div>
+          <div class="nav">
+            <div class="nav-item active">Tenants</div>
+            <div class="nav-item">Users & Roles</div>
+            <div class="nav-item">Feature Flags</div>
+            <div class="nav-item">Audit Logs</div>
+          </div>
+        </aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants</div><div class="badge">4 tenants</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Tenant Directory</h2>
+              <p class="sub">Select a tenant to configure</p>
+              <table>
+                <thead><tr><th>Tenant</th><th>Discipline</th><th>Plan</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>SRM Engineering</strong></td><td>engineering</td><td>growth</td><td><span class="badge draft">configuring</span></td></tr>
+                  <tr><td><strong>Stanley Medical</strong></td><td>medical</td><td>starter</td><td><span class="badge">draft</span></td></tr>
+                  <tr><td><strong>Symbiosis Law</strong></td><td>law</td><td>enterprise</td><td><span class="badge locked">live</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Users & Roles overview -->
+    <div class="screen" data-slide="3" data-persona="SecurityAudit" data-caption="The owner opens Users & Roles to manage implementation and support access.">
+      <div class="app">
+        <aside class="sidebar">
+          <div class="brand">ForgeCircle</div>
+          <div class="nav">
+            <div class="nav-item">Tenants</div>
+            <div class="nav-item active">Users & Roles</div>
+            <div class="nav-item">Feature Flags</div>
+            <div class="nav-item">Audit Logs</div>
+          </div>
+        </aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Users & Roles</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Platform Users & Roles</h2>
+              <p class="sub">Manage implementation team, support staff, and tenant memberships.</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-top:0.75rem">
+                <div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">3</div><div style="font-size:0.75rem;color:var(--muted)">Super Admins</div></div>
+                <div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">2</div><div style="font-size:0.75rem;color:var(--muted)">Implementation</div></div>
+                <div class="card" style="margin-bottom:0"><div style="font-size:1.25rem;font-weight:700">1</div><div style="font-size:0.75rem;color:var(--muted)">Support</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Find user by email -->
+    <div class="screen" data-slide="4" data-persona="AdminBurdenPersona" data-caption="The owner finds a new implementation engineer by email.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Users & Roles</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Add or Update Platform User</h2>
+              <p class="sub">Find user by email and assign a platform role.</p>
+              <div style="display:flex;gap:0.5rem;align-items:flex-end">
+                <div style="flex:1"><label style="font-size:0.7rem">Email</label><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" value="ravi@forgecircle.com" /></div>
+                <div style="width:140px"><label style="font-size:0.7rem">Role</label><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Admin</option><option>Super Admin</option></select></div>
+                <div><button class="btn">Find</button><button class="btn btn-primary">Assign</button></div>
+              </div>
+              <div class="card" style="margin-top:0.75rem;background:#f9fafb">
+                <strong>Ravi Kumar</strong> <span style="font-size:0.75rem;color:var(--muted)">ravi@forgecircle.com</span> <span class="badge">alumni</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Assign platform role -->
+    <div class="screen" data-slide="5" data-persona="FounderCTO" data-caption="Role assignment is enforced by the existing safe_change_user_role RPC with last-super-admin guard.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Users & Roles</div></header>
+          <div class="content">
+            <div class="card" style="background:#eff6ff;border-left:4px solid var(--primary);border-radius:0 0.4rem 0.4rem 0">
+              <h2>Role Assigned</h2>
+              <p class="sub">Ravi Kumar is now Admin. This is a platform-level role, not a tenant role.</p>
+              <div style="font-family:monospace;font-size:0.7rem;background:#1e293b;color:#e2e8f0;padding:0.75rem;border-radius:0.25rem">
+                safe_change_user_role(<br>
+                &nbsp;&nbsp;p_user_id := 'ravi-uuid',<br>
+                &nbsp;&nbsp;p_new_role := 'admin'<br>
+                )
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Add to tenant -->
+    <div class="screen" data-slide="6" data-persona="DatabaseRLS" data-caption="The new admin is scoped to a tenant with a specific tenant role.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item">Tenants</div><div class="nav-item active">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Users & Roles</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Assign Tenant Membership</h2>
+              <p class="sub">Add Ravi to SRM Engineering as Tenant Admin.</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0.5rem;align-items:end">
+                <div><label style="font-size:0.7rem">User</label><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Ravi Kumar (admin)</option></select></div>
+                <div><label style="font-size:0.7rem">Tenant</label><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>SRM Engineering</option></select></div>
+                <div><label style="font-size:0.7rem">Tenant Role</label><select style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem"><option>Tenant Admin</option></select></div>
+                <button class="btn btn-primary">Add to Tenant</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>User Card</h2>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border)">
+                <div><strong>Ravi Kumar</strong><div style="font-size:0.75rem;color:var(--muted)">ravi@forgecircle.com</div></div>
+                <div><span class="badge" style="background:var(--primary-soft);color:var(--primary)">admin</span></div>
+              </div>
+              <div style="margin-top:0.5rem"><strong style="font-size:0.75rem">Tenant memberships</strong>
+                <ul style="font-size:0.75rem;color:var(--muted);margin:0.25rem 0 0 1rem">
+                  <li>SRM Engineering — admin <span style="color:var(--danger);cursor:pointer">Remove</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Tenant Configurator — Fields -->
+    <div class="screen" data-slide="7" data-persona="ProductManager" data-caption="The implementation engineer opens SRM Engineering and begins field catalog configuration.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants / SRM Engineering</div><div class="badge draft">configuring</div></header>
+          <div class="main">
+            <section class="content" style="flex:1">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><h2>Customize Form — SRM Engineering</h2><button class="btn">Reset to Pack Defaults</button></div>
+                <p class="sub">Active discipline: <strong>engineering</strong></p>
+                <table>
+                  <thead><tr><th>Field Key</th><th>Label</th><th>Type</th><th>Active</th><th>Required</th><th>Order</th></tr></thead>
+                  <tbody>
+                    <tr><td>full_name</td><td><input value="Full Name" style="width:100%" /></td><td>text</td><td style="text-align:center">✓</td><td style="text-align:center">✓</td><td>0</td></tr>
+                    <tr><td>student_id</td><td><input value="USN / Roll No" style="width:100%" /></td><td>text</td><td style="text-align:center">✓</td><td style="text-align:center">✓</td><td>3</td></tr>
+                    <tr><td>github_url</td><td><input value="GitHub URL" style="width:100%" /></td><td>text</td><td style="text-align:center">✓</td><td style="text-align:center">—</td><td>8</td></tr>
+                    <tr><td>license_number</td><td><input value="Medical License" style="width:100%" disabled /></td><td>text</td><td style="text-align:center">—</td><td style="text-align:center">—</td><td>—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <aside style="width:280px;background:var(--surface);border-left:1px solid var(--border);padding:1rem;overflow-y:auto">
+              <h3>Profile Preview</h3>
+              <div style="font-size:0.75rem;margin:0.5rem 0"><strong>Full Name *</strong><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" placeholder="Full Name" /></div>
+              <div style="font-size:0.75rem;margin:0.5rem 0"><strong>USN / Roll No *</strong><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" placeholder="USN / Roll No" /></div>
+              <div style="font-size:0.75rem;margin:0.5rem 0"><strong>GitHub URL</strong><input style="width:100%;padding:0.35rem;border:1px solid var(--border);border-radius:0.25rem" placeholder="GitHub URL" /></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Placement Portfolio -->
+    <div class="screen" data-slide="8" data-persona="FounderCEO" data-caption="The engineer toggles placement portfolio sections relevant to engineering placements.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants / SRM Engineering</div><div class="badge draft">configuring</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Placement Portfolio Sections</h2>
+              <p class="sub">Toggle sections that appear on the student placement profile.</p>
+              <div style="font-size:0.8rem">
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Academics</span><span>✓ Active</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Skills</span><span>✓ Active</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Projects</span><span>✓ Active</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Internships</span><span>✓ Active</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Certifications</span><span>— Inactive</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0"><span>IPRS CTC Breakdown</span><span>— Inactive</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Modules -->
+    <div class="screen" data-slide="9" data-persona="FounderCFO" data-caption="Modules and feature flags are enabled per tenant, tied to the plan.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants / SRM Engineering</div><div class="badge draft">configuring</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Modules & Feature Flags</h2>
+              <p class="sub">Tenant-scoped feature flags. Plan-locked modules are greyed out.</p>
+              <div style="font-size:0.8rem">
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Alumni Directory</span><span>✓ Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Jobs Board</span><span>✓ Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Placement Cell</span><span>✓ Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Events</span><span>✓ Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)"><span>Mentorship</span><span>✓ Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:0.5rem 0"><span>Giving</span><span style="color:var(--danger)">PLAN LOCKED</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Import -->
+    <div class="screen" data-slide="10" data-persona="SupportOps" data-caption="Before go-live, a CSV dry-run maps college columns to the active field catalog.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants / SRM Engineering</div><div class="badge draft">configuring</div></header>
+          <div class="content">
+            <div class="card">
+              <h2>Data Import Dry-Run</h2>
+              <p class="sub">Upload a sample CSV. No live data is written until confirmed.</p>
+              <button class="btn" style="margin-bottom:0.75rem">Choose file</button>
+              <table>
+                <thead><tr><th>CSV Column</th><th>Mapped Catalog Field</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Student Name</td><td>full_name</td><td><span class="badge" style="background:#dcfce7;color:#166534">OK</span></td></tr>
+                  <tr><td>Reg. No</td><td>student_id</td><td><span class="badge" style="background:#dcfce7;color:#166534">OK</span></td></tr>
+                  <tr><td>Batch</td><td>graduation_year</td><td><span class="badge" style="background:#fef3c7;color:#92400e">REVIEW</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 11: Lock -->
+    <div class="screen" data-slide="11" data-persona="DataGovernanceEngineer" data-caption="When everything is reviewed, the configuration is locked and an audit trail is generated.">
+      <div class="app">
+        <aside class="sidebar"><div class="brand">ForgeCircle</div><div class="nav"><div class="nav-item active">Tenants</div><div class="nav-item">Users & Roles</div><div class="nav-item">Feature Flags</div><div class="nav-item">Audit Logs</div></div></aside>
+        <div class="main">
+          <header class="topbar"><div>Platform Admin / Tenants / SRM Engineering</div><div class="badge locked">locked</div></header>
+          <div class="content">
+            <div class="card" style="background:#eff6ff;border-left:4px solid var(--primary)">
+              <h2>Tenant Configuration Locked</h2>
+              <p class="sub">SRM Engineering is now read-only for field and module changes. College admins can still edit branding and content.</p>
+              <button class="btn btn-primary" disabled>Locked — Read Only</button>
+            </div>
+            <div class="card">
+              <h2>Configuration Audit Log</h2>
+              <table>
+                <thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>09:12</td><td>ravi@forgecircle.com</td><td>Changed label: usn → USN / Roll No</td></tr>
+                  <tr><td>09:15</td><td>ravi@forgecircle.com</td><td>Toggled: mentorship → enabled</td></tr>
+                  <tr><td>09:45</td><td>ashwin@forgecircle.com</td><td>Locked configuration</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-chrome" id="demoChrome" style="display:none">
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="demo-title" id="demoTitle">ForgeCircle Demo</div>
+    <div class="demo-caption" id="demoCaption"></div>
+    <div class="demo-controls">
+      <button onclick="prev()">← Prev</button>
+      <button onclick="togglePlay()" id="playBtn">Pause</button>
+      <button onclick="next()">Next →</button>
+      <span id="counter" style="font-size:0.75rem;color:#94a3b8">1 / 11</span>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('[data-slide]');
+    const intro = document.querySelector('.intro');
+    let current = 0;
+    let playing = false;
+    let interval = null;
+    const stepMs = 4000;
+
+    const personas = {
+      FounderCEO: 'Strategic fit — keeps college self-serve limited to branding.',
+      FounderCTO: 'Role changes use safe RPCs with last-super-admin guard.',
+      ProductManager: 'Unblocks implementation team with a clear workflow.',
+      SecurityAudit: 'RBAC is the foundation of tenant isolation.',
+      DatabaseRLS: 'Tenant memberships drive current_tenant_id() and RLS.',
+      QAEngineer: 'Auth/RBAC is tested as the first foundation.',
+      DataGovernanceEngineer: 'Every config change is attributed and locked.',
+      AdminBurdenPersona: 'Find-by-email and bulk actions reduce manual work.',
+      SupportOps: 'Support read-only tenant access is possible.',
+      FounderCFO: 'Tight scope: only 4 platform roles + 3 tenant roles.',
+      MultiTenantNoiseComplainer: 'Isolation starts with identity and role scoping.'
+    };
+
+    function renderPersonaBar(persona) {
+      const bar = document.getElementById('personaBar');
+      const text = personas[persona] || 'Council approved this step.';
+      bar.innerHTML = `<div class="persona"><span class="persona-dot"></span><strong>${persona}</strong></div><div style="color:#94a3b8">${text}</div>`;
+    }
+
+    function show(i) {
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx === i);
+      });
+      const active = slides[i];
+      const persona = active.dataset.persona;
+      const caption = active.dataset.caption;
+      document.getElementById('demoCaption').textContent = caption;
+      document.getElementById('counter').textContent = `${i + 1} / ${slides.length}`;
+      if (persona) renderPersonaBar(persona);
+      resetProgress();
+      if (playing) animateProgress();
+    }
+
+    function next() {
+      current = (current + 1) % slides.length;
+      show(current);
+    }
+
+    function prev() {
+      current = (current - 1 + slides.length) % slides.length;
+      show(current);
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      const btn = document.getElementById('playBtn');
+      btn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) {
+        interval = setInterval(next, stepMs);
+        animateProgress();
+      } else {
+        clearInterval(interval);
+        document.getElementById('progressBar').style.transition = 'none';
+        document.getElementById('progressBar').style.width = '0%';
+      }
+    }
+
+    function startDemo() {
+      intro.classList.remove('active');
+      document.getElementById('demoChrome').style.display = 'flex';
+      slides[0].classList.add('active');
+      current = 0;
+      playing = true;
+      document.getElementById('playBtn').textContent = 'Pause';
+      show(current);
+      interval = setInterval(next, stepMs);
+      renderPersonaBar(slides[0].dataset.persona);
+    }
+
+    function resetProgress() {
+      const bar = document.getElementById('progressBar');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      void bar.offsetWidth;
+    }
+
+    function animateProgress() {
+      const bar = document.getElementById('progressBar');
+      bar.style.transition = `width ${stepMs}ms linear`;
+      bar.style.width = '100%';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+  </script>
+</body>
+</html>

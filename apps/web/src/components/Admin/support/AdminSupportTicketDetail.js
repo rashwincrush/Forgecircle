@@ -74,7 +74,7 @@ const SENDER_ROLE_COLORS = {
 };
 
 function MessageAttachment({ path }) {
-  const signedUrl = useSignedImage('support_attachments', path, 300);
+  const signedUrl = useSignedImage('support-attachments', path, 300);
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(path || '');
   const label = path?.split('/').pop() || 'Attachment';
 
@@ -219,7 +219,7 @@ export default function AdminSupportTicketDetail() {
         setReplyError(v.error);
         return;
       }
-      const { path, error: upErr } = await uploadSupportAttachment({ ticketId, file: replyAttachment });
+      const { path, error: upErr } = await uploadSupportAttachment({ ticketId, tenantId: ticket?.tenant_id, file: replyAttachment });
       if (upErr) {
         setReplyError(upErr);
         return;
@@ -261,7 +261,7 @@ export default function AdminSupportTicketDetail() {
         setNoteError(v.error);
         return;
       }
-      const { path, error: upErr } = await uploadSupportAttachment({ ticketId, file: noteAttachment });
+      const { path, error: upErr } = await uploadSupportAttachment({ ticketId, tenantId: ticket?.tenant_id, file: noteAttachment });
       if (upErr) {
         setNoteError(upErr);
         return;

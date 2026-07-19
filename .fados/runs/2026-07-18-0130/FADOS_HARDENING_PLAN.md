@@ -82,7 +82,7 @@
 | **H** | Full interaction E2E | Test dropzone upload, file type/size rejection, column mapping, preview, validation mode, duplicate strategy, review step, history list, and view details. | **Entry:** Stage G done. **Exit:** all UI interaction specs green. | IMP-004, IMP-005, IMP-006, IMP-007, IMP-009, IMP-015, IMP-021, UI-02, UI-05 |
 | **I** | Lifecycle E2E | Test full import lifecycle: upload → dry-run → validate errors → confirm → process → verify target rows → duplicate handling → rollback/undo → audit history. | **Entry:** Stage H done. **Exit:** end-to-end 100-row import, rollback, and audit specs green. | IMP-001, IMP-002, DISC-P0-2, DISC-P0-3, DISC-P0-4, DISC-P1-6, DISC-P1-7, DISC-P1-8 |
 | **J** | DB/view/RPC cleanup | Create `import_batches`, `import_batch_rows`, `import_errors`; align `csv_import_history` CHECKs with UI; add `user_id` FK and `target_table` CHECK; resolve `job_postings`→`jobs` target; add `csv_files` to `config.toml`; update `README_ACTIVE_CHAIN`. | **Entry:** Stage I lifecycle proven. **Exit:** migration applied and verified; `db_health_check.sql` passes. | IMP-004, IMP-005, IMP-018, IMP-019, IMP-022, DISC-P0-3, DISC-P1-7, DB-02, DB-03 |
-| **K** | Merge gate | Confirm branch, clean dirty tree, env files ignored, secrets grep clean, reports/migrations committed, build/tests pass. | **Entry:** Stages A–J done. **Exit:** PR merged to target branch; verdict `MODULE_MERGED_TO_TARGET_BRANCH_READY_FOR_STAGING_ACCEPTANCE`. | All |
+| **K** | Merge gate | Confirm branch, clean dirty tree, env files ignored, secrets grep clean, reports/migrations committed, build/tests pass. | **Entry:** Stages A–J done. **Exit:** PR merged to target branch; verdict `MODULE_MERGED_TO_TARGET_BRANCH_DB_ROUTED`. | All |
 | **L** | Staging acceptance | Build, E2E, manual role verification, feature checklist, DB verification, network privacy spot-check, rollback plan. | **Entry:** Stage K done. **Exit:** staging acceptance report signed; verdict `MODULE_STAGING_ACCEPTANCE_SIGNED_OFF_PRODUCTION_MAINTENANCE_READY`. | All |
 | **M** | Production Phase 0 | Explicit approval, maintenance window, rollback owner, production project identity, migration file confirmed, staging report confirmed. **STOP if any missing.** | **Entry:** Stage L done. **Exit:** all Phase 0 gates met. | All |
 | **N** | Production smoke verification | Read-only/smoke checks: DB state, route access, role access, network/API health, core import lifecycle if safe, logs/monitoring, 401/403/500 errors. | **Entry:** Stage M done. **Exit:** production smoke closure report; verdict `MODULE_PRODUCTION_SMOKE_VERIFIED_MONITORING_CLEAN`. | All |
@@ -97,10 +97,10 @@
 | 2 | `MODULE_HAS_P0_SECURITY_RISK` | **Active** — tenant-scope gaps (`csv_import_history`/`csv_files`/target tables), PII preview exposure, and invalid `csv_files` storage-policy expression create security/tenant-isolation risk. |
 | 3 | `MODULE_HAS_P1_WORKFLOW_RISK` | **Active** — no import engine, DB/UI enum mismatches, no rollback, and invalid policy call break workflow. |
 | 4 | `MODULE_P0_FIXED_TESTS_PENDING` | Not reached — no fixes implemented. |
-| 5 | `MODULE_SECURITY_FIXED_READY_FOR_STAGING_QA` | Not reached. |
+| 5 | `MODULE_SECURITY_FIXED_DB_ROUTED` | Not reached. |
 | 6 | `MODULE_E2E_CREDENTIALS_READY` | Not reached. |
-| 7 | `MODULE_E2E_AND_PRIVACY_SPOTCHECK_PASSED_READY_FOR_MERGE` | Not reached. |
-| 8 | `MODULE_MERGED_TO_TARGET_BRANCH_READY_FOR_STAGING_ACCEPTANCE` | Not reached. |
+| 7 | `MODULE_E2E_AND_PRIVACY_SPOTCHECK_PASSED_DB_ROUTED` | Not reached. |
+| 8 | `MODULE_MERGED_TO_TARGET_BRANCH_DB_ROUTED` | Not reached. |
 | 9 | `MODULE_FULL_INTERACTION_QA_PASSED_STAGING_READY` | Not reached. |
 | 10 | `MODULE_LIFECYCLE_CLOSED_STAGING_READY` | Not reached. |
 | 11 | `MODULE_DB_CLEANUP_PASSED_STAGING_READY` | Not reached. |

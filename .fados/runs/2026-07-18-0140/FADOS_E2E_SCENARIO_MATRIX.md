@@ -1,7 +1,7 @@
 # FADOS E2E Scenario Matrix — ForgeCircle Gate 3 Core Data Importer
 
 **Run ID:** `2026-07-18-0140`  
-**Scope:** End-to-end scenario mapping for the Gate 3 work order: login → navigate → upload → preview → dry-run → execute → verify → rollback.  
+**Scope:** End-to-end scenario mapping for the Gate 3 task: login → navigate → upload → preview → dry-run → execute → verify → rollback.  
 **Method:** Source-only reverse engineering and local non-secret runtime checks. No live E2E scenario execution performed.  
 **Verifier persona council:** `@QAEngineer + @DebugDeep + @SecurityAudit + @ClaimSafety`
 
@@ -51,7 +51,7 @@ S1 (login) → S2 (navigate) → S3 (upload) → S4 (preview) → S5 (mapping)
                         S11 (audit) → PARTIAL
 ```
 
-**Critical path status:** The user can complete S1-S5, but the work-order requirements begin at S6 (dry-run) and none of those pass.
+**Critical path status:** The user can complete S1-S5, but the task requirements begin at S6 (dry-run) and none of those pass.
 
 ---
 

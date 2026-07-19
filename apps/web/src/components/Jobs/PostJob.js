@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
+import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useApproval } from '../../hooks/useApproval';
 import { mapSupabaseErrorToToast } from '../../utils/mapSupabaseErrorToToast';
 import { buildJobPayload } from '../../utils/jobPayloadBuilder';
@@ -1027,17 +1028,24 @@ const PostJob = () => {
       let logoUrl = null;
       const companyNameTrim = String(formData.company_name || '').trim();
 
-      // Optional job logo upload (job-specific, not tied to any company)
+      // Optional job logo upload (company-logos bucket with tenant-prefixed path)
       if (logoFile) {
         try {
           setLogoUploading(true); // P2-96: show upload progress
+          const tenantId = profile?.tenant_id;
+          if (!tenantId) throw new Error('Tenant not resolved for logo upload');
           const cleanFileName = sanitizeFileName(logoFile.name);
           // P2-85: Add UUID to filename to prevent collision
           const fileId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          const fileName = `${session.user.id}/${fileId}_${cleanFileName}`;
+          const companyIdForPath = employerCompanyId || session.user.id;
+          const fileName = buildCompanyLogoPath(
+            tenantId,
+            companyIdForPath,
+            `${session.user.id}-${fileId}_${cleanFileName}`
+          );
 
           const { error: uploadError } = await supabase.storage
-            .from('logos')
+            .from('company-logos')
             .upload(fileName, logoFile, {
               cacheControl: '3600',
               upsert: false,
@@ -1049,7 +1057,7 @@ const PostJob = () => {
           }
 
           const { data: urlData } = supabase.storage
-            .from('logos')
+            .from('company-logos')
             .getPublicUrl(fileName);
           logoUrl = urlData.publicUrl;
         } catch (err) {
@@ -1293,18 +1301,25 @@ const PostJob = () => {
       // P1: Sanitize user text fields before building payload
       const cleanData = sanitizeFormData(formData);
 
-      // Optional job-specific logo upload (job-level only)
+      // Optional job-specific logo upload (company-logos bucket with tenant-prefixed path)
       let jobLogoUrl = cleanData.logo_url || null;
       if (logoFile) {
         try {
           setLogoUploading(true); // P2-96: show upload progress
+          const tenantId = profile?.tenant_id;
+          if (!tenantId) throw new Error('Tenant not resolved for logo upload');
           const cleanFileName = sanitizeFileName(logoFile.name);
           // P2-85: Add UUID to filename to prevent collision
           const fileId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          const fileName = `${session.user.id}/${fileId}_${cleanFileName}`;
+          const companyIdForPath = formEmployerCompanyId || session.user.id;
+          const fileName = buildCompanyLogoPath(
+            tenantId,
+            companyIdForPath,
+            `${session.user.id}-${fileId}_${cleanFileName}`
+          );
 
           const { error: uploadError } = await supabase.storage
-            .from('logos')
+            .from('company-logos')
             .upload(fileName, logoFile, {
               cacheControl: '3600',
               upsert: false,
@@ -1316,7 +1331,7 @@ const PostJob = () => {
           }
 
           const { data: urlData } = supabase.storage
-            .from('logos')
+            .from('company-logos')
             .getPublicUrl(fileName);
           jobLogoUrl = urlData.publicUrl;
         } catch (err) {
