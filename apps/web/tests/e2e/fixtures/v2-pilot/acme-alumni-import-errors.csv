@@ -1,0 +1,4 @@
+full_name,email,graduation_year,department,role
+Valid Alumni,valid@acme.test,2020,Computer Science,alumni
+Missing Email,,2021,Electronics,alumni
+Bad Year, badyear@acme.test,not-a-year,Mechanical,alumni

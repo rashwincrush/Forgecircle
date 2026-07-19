@@ -76,23 +76,37 @@ begin
   -- 1. Auth users (public.profiles FK requires matching auth.users rows)
   -- ---------------------------------------------------------------------------
   insert into auth.users (
-    id, email, created_at
+    id, instance_id, aud, role, email, email_confirmed_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change_token_current, reauthentication_token,
+    email_change, created_at, updated_at
   ) values
-    (v_ashwin,         'platform.owner@forgecircle.test',  now()),
-    (v_platform_admin, 'platform.admin@forgecircle.test',  now()),
-    (v_acme_owner,     'acme.owner@forgecircle.test',      now()),
-    (v_acme_admin,     'acme.admin@forgecircle.test',      now()),
-    (v_acme_placement, 'acme.placement@forgecircle.test',  now()),
-    (v_acme_alumni,    'acme.alumni@forgecircle.test',     now()),
-    (v_acme_student,   'acme.student@forgecircle.test',    now()),
-    (v_acme_member,    'acme.member@forgecircle.test',     now()),
-    (v_beta_owner,     'beta.owner@forgecircle.test',      now()),
-    (v_beta_admin,     'beta.admin@forgecircle.test',      now()),
-    (v_beta_placement, 'beta.placement@forgecircle.test',  now()),
-    (v_beta_alumni,    'beta.alumni@forgecircle.test',     now()),
-    (v_beta_student,   'beta.student@forgecircle.test',    now()),
-    (v_beta_member,    'beta.member@forgecircle.test',     now())
-  on conflict do nothing;
+    (v_ashwin,         '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'platform.owner@forgecircle.test',  now(), '', '', '', '', '', '', now(), now()),
+    (v_platform_admin, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'platform.admin@forgecircle.test',  now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_owner,     '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.owner@forgecircle.test',      now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_admin,     '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.admin@forgecircle.test',      now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_placement, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.placement@forgecircle.test',  now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_alumni,    '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.alumni@forgecircle.test',     now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_student,   '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.student@forgecircle.test',    now(), '', '', '', '', '', '', now(), now()),
+    (v_acme_member,    '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'acme.member@forgecircle.test',     now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_owner,     '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.owner@forgecircle.test',      now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_admin,     '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.admin@forgecircle.test',      now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_placement, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.placement@forgecircle.test',  now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_alumni,    '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.alumni@forgecircle.test',     now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_student,   '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.student@forgecircle.test',    now(), '', '', '', '', '', '', now(), now()),
+    (v_beta_member,    '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'beta.member@forgecircle.test',     now(), '', '', '', '', '', '', now(), now())
+  on conflict (id) do update set
+    instance_id = EXCLUDED.instance_id,
+    aud = EXCLUDED.aud,
+    role = EXCLUDED.role,
+    email = EXCLUDED.email,
+    email_confirmed_at = EXCLUDED.email_confirmed_at,
+    confirmation_token = EXCLUDED.confirmation_token,
+    recovery_token = EXCLUDED.recovery_token,
+    email_change_token_new = EXCLUDED.email_change_token_new,
+    email_change_token_current = EXCLUDED.email_change_token_current,
+    reauthentication_token = EXCLUDED.reauthentication_token,
+    email_change = EXCLUDED.email_change,
+    updated_at = EXCLUDED.updated_at;
 
   -- ---------------------------------------------------------------------------
   -- 2. Tenants (owner/audit FKs are populated after profiles are inserted)
