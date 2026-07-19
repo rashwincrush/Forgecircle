@@ -53,10 +53,10 @@ A single Notion reference page titled **All things Forgecircle** that maps:
 
 ## Pending / follow-up
 
-- Background subagent `a681e851` (workflow / logic-flow deep-dive) was still running at handoff. When it completes, review `apps/reports/agent2_workflows_logic_flows.md` and append relevant findings to the Notion page.
+- Background subagent `a681e851` (workflow / logic-flow deep-dive) completed, but its output could not be read due to a message-rate limit and no local report file was produced. The Notion page already contains a workflow / logic-flow section (Section 8). If the subagent report is recovered, append any additional flows.
 - Consider whether the access gaps in Section 9.7 and Section 14.5 require Fix Mode remediation.
 
 ## Rollback
 
-- No git changes were made; no rollback is required.
+- The report files and handoff update are in the last two commits on this branch. Revert in reverse order from HEAD if needed.
 - The Notion page can be reverted through Notion history if needed.
