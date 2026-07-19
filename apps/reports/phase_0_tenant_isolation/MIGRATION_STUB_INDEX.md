@@ -22,3 +22,21 @@ Run the stubs in the order listed above. Each stub is idempotent via `ON CONFLIC
 - Use `service_role` or disable RLS during load.
 - Re-enable RLS and run `db_health_check.sql` + `two_tenant_tests.sql` after data load.
 - Resolve every item in `UNRESOLVED_MAPPING_DECISIONS.md` before cutover.
+
+## Validation
+
+Validated on 2026-07-19 in an isolated local Postgres environment.
+See `V2_MIGRATION_STUBS_FOUR_STEP_VALIDATION_AND_REVERSE_ENGINEERING.md` for full evidence.
+
+| Stub | Status |
+|------|--------|
+| `identity_core.sql` | PASS (after column/enum fixes) |
+| `global_catalogs.sql` | PASS (after column fixes) |
+| `alumni_directory.sql` | PASS (after column fixes) |
+| `community_events_jobs.sql` | PASS (after column fixes) |
+| `messaging_notifications_imports.sql` | PASS (after column fixes) |
+| `audit_support_merge.sql` | PASS (after column fixes) |
+
+- `db_health_check.sql`: 10/10 PASS after migration load and cleanup.
+- `two_tenant_tests.sql`: PASS after migration load and cleanup.
+- Synthetic tenant + profile migrated end-to-end into V2.

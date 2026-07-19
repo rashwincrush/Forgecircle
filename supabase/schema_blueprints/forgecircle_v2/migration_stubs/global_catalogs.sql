@@ -34,7 +34,7 @@ FROM feature_catalog s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, is_active=EXCLUDED.is_active, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.feature_catalog' AS source, COUNT(*) AS source_rows FROM public.feature_catalog;
+SELECT 'live.feature_catalog' AS source, COUNT(*) AS source_rows FROM live.feature_catalog;
 SELECT 'v2.feature_catalog' AS target, COUNT(*) AS target_rows FROM public.feature_catalog;
 
 -- RLS / load note:
@@ -59,8 +59,8 @@ INSERT INTO public.packages (
 )
 SELECT
   s.id,
-  COALESCE(s.package_key, s.name)::text,
-  COALESCE(NULLIF(TRIM(s.display_name),''), s.name)::text,
+  COALESCE(s.package_key, s.display_name)::text,
+  COALESCE(NULLIF(TRIM(s.display_name),''), s.package_key)::text,
   s.description,
   s.is_active,
   false,
@@ -70,7 +70,7 @@ FROM packages s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, is_public=EXCLUDED.is_public, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.packages' AS source, COUNT(*) AS source_rows FROM public.packages;
+SELECT 'live.packages' AS source, COUNT(*) AS source_rows FROM live.packages;
 SELECT 'v2.packages' AS target, COUNT(*) AS target_rows FROM public.packages;
 
 -- RLS / load note:
@@ -106,7 +106,7 @@ FROM package_features s
 ON CONFLICT (package_id, feature_id) DO UPDATE SET is_active=EXCLUDED.is_active, is_included=EXCLUDED.is_included, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.package_features' AS source, COUNT(*) AS source_rows FROM public.package_features;
+SELECT 'live.package_features' AS source, COUNT(*) AS source_rows FROM live.package_features;
 SELECT 'v2.package_features' AS target, COUNT(*) AS target_rows FROM public.package_features;
 
 -- RLS / load note:
@@ -131,7 +131,7 @@ INSERT INTO public.template_packs (
 SELECT
   s.id,
   s.pack_key::text,
-  COALESCE(NULLIF(TRIM(s.display_name),''), s.name)::text,
+  COALESCE(NULLIF(TRIM(s.display_name),''), s.pack_key)::text,
   s.description,
   s.is_active,
   false,
@@ -141,7 +141,7 @@ FROM template_packs s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, is_public=EXCLUDED.is_public, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.template_packs' AS source, COUNT(*) AS source_rows FROM public.template_packs;
+SELECT 'live.template_packs' AS source, COUNT(*) AS source_rows FROM live.template_packs;
 SELECT 'v2.template_packs' AS target, COUNT(*) AS target_rows FROM public.template_packs;
 
 -- RLS / load note:
@@ -176,7 +176,7 @@ FROM degrees s
 ON CONFLICT (code) DO UPDATE SET name=EXCLUDED.name, is_active=EXCLUDED.is_active, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.degrees' AS source, COUNT(*) AS source_rows FROM public.degrees;
+SELECT 'live.degrees' AS source, COUNT(*) AS source_rows FROM live.degrees;
 SELECT 'v2.degrees' AS target, COUNT(*) AS target_rows FROM public.degrees;
 
 -- RLS / load note:
@@ -202,7 +202,7 @@ INSERT INTO public.degree_programs (
 )
 SELECT
   gen_random_uuid(),
-  (SELECT d.id FROM degrees d WHERE d.code = s.code LIMIT 1),
+  (SELECT d.id FROM public.degrees d WHERE d.code = s.code LIMIT 1),
   s.code::text,
   COALESCE(s.label, s.code)::text,
   true,
@@ -212,7 +212,7 @@ FROM degree_programs s
 ON CONFLICT (degree_id, code) DO UPDATE SET name=EXCLUDED.name, is_active=EXCLUDED.is_active, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.degree_programs' AS source, COUNT(*) AS source_rows FROM public.degree_programs;
+SELECT 'live.degree_programs' AS source, COUNT(*) AS source_rows FROM live.degree_programs;
 SELECT 'v2.degree_programs' AS target, COUNT(*) AS target_rows FROM public.degree_programs;
 
 -- RLS / load note:

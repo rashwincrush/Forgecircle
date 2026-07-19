@@ -47,7 +47,7 @@ FROM admin_actions s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.admin_actions' AS source, COUNT(*) AS source_rows FROM public.admin_actions;
+SELECT 'live.admin_actions' AS source, COUNT(*) AS source_rows FROM live.admin_actions;
 SELECT 'v2.audit_events' AS target, COUNT(*) AS target_rows FROM public.audit_events;
 
 -- RLS / load note:
@@ -96,7 +96,7 @@ FROM activity_events s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.activity_events' AS source, COUNT(*) AS source_rows FROM public.activity_events;
+SELECT 'live.activity_events' AS source, COUNT(*) AS source_rows FROM live.activity_events;
 SELECT 'v2.audit_events' AS target, COUNT(*) AS target_rows FROM public.audit_events;
 
 -- RLS / load note:
@@ -143,7 +143,7 @@ FROM activity_log s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.activity_log' AS source, COUNT(*) AS source_rows FROM public.activity_log;
+SELECT 'live.activity_log' AS source, COUNT(*) AS source_rows FROM live.activity_log;
 SELECT 'v2.audit_events' AS target, COUNT(*) AS target_rows FROM public.audit_events;
 
 -- RLS / load note:
@@ -181,8 +181,8 @@ SELECT
   COALESCE(s.severity::support_ticket_priority_enum, 'medium'::support_ticket_priority_enum),
   s.subject::text,
   s.description::text,
-  s.category::text,
-  s.source::text,
+  COALESCE(s.ticket_type, s.module)::text,
+  'legacy'::text,
   s.resolved_at,
   COALESCE(s.resolved_at, s.updated_at),
   s.created_at,
@@ -191,7 +191,7 @@ FROM support_tickets s
 ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, assignee_id=EXCLUDED.assignee_id, closed_at=EXCLUDED.closed_at, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.support_tickets' AS source, COUNT(*) AS source_rows FROM public.support_tickets;
+SELECT 'live.support_tickets' AS source, COUNT(*) AS source_rows FROM live.support_tickets;
 SELECT 'v2.support_tickets' AS target, COUNT(*) AS target_rows FROM public.support_tickets;
 
 -- RLS / load note:
@@ -224,7 +224,7 @@ FROM support_ticket_messages s
 ON CONFLICT (id) DO UPDATE SET body=EXCLUDED.body, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.support_ticket_messages' AS source, COUNT(*) AS source_rows FROM public.support_ticket_messages;
+SELECT 'live.support_ticket_messages' AS source, COUNT(*) AS source_rows FROM live.support_ticket_messages;
 SELECT 'v2.support_ticket_messages' AS target, COUNT(*) AS target_rows FROM public.support_ticket_messages;
 
 -- RLS / load note:

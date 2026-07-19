@@ -36,7 +36,7 @@ FROM dm_threads s
 ON CONFLICT (id) DO UPDATE SET updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.dm_threads' AS source, COUNT(*) AS source_rows FROM public.dm_threads;
+SELECT 'live.dm_threads' AS source, COUNT(*) AS source_rows FROM live.dm_threads;
 SELECT 'v2.conversations' AS target, COUNT(*) AS target_rows FROM public.conversations;
 
 -- RLS / load note:
@@ -70,7 +70,7 @@ FROM dm_participants s
 ON CONFLICT (conversation_id, user_id) DO UPDATE SET last_read_at=EXCLUDED.last_read_at, is_muted=EXCLUDED.is_muted, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.dm_participants' AS source, COUNT(*) AS source_rows FROM public.dm_participants;
+SELECT 'live.dm_participants' AS source, COUNT(*) AS source_rows FROM live.dm_participants;
 SELECT 'v2.conversation_participants' AS target, COUNT(*) AS target_rows FROM public.conversation_participants;
 
 -- RLS / load note:
@@ -99,10 +99,10 @@ SELECT
   m.created_at,
   m.created_at
 FROM dm_messages m, dm_threads t WHERE m.thread_id = t.id
-ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content, sent_at=EXCLUDED.sent_at, updated_at=now();
+ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content, sent_at=EXCLUDED.sent_at;
 
 -- Validation: compare migrated row counts
-SELECT 'live.dm_messages' AS source, COUNT(*) AS source_rows FROM public.dm_messages;
+SELECT 'live.dm_messages' AS source, COUNT(*) AS source_rows FROM live.dm_messages;
 SELECT 'v2.messages' AS target, COUNT(*) AS target_rows FROM public.messages;
 
 -- RLS / load note:
@@ -134,15 +134,15 @@ SELECT
   'email'::notification_channel_enum,
   s.notification_type::text,
   s.email_enabled,
-  s.quiet_hours_start,
-  s.quiet_hours_end,
+  NULL::time without time zone,
+  NULL::time without time zone,
   s.created_at,
   s.updated_at
 FROM notification_preferences s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.notification_preferences' AS source, COUNT(*) AS source_rows FROM public.notification_preferences;
+SELECT 'live.notification_preferences' AS source, COUNT(*) AS source_rows FROM live.notification_preferences;
 SELECT 'v2.notification_preferences' AS target, COUNT(*) AS target_rows FROM public.notification_preferences;
 
 -- RLS / load note:
@@ -196,7 +196,7 @@ FROM import_batches s
 ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, metadata=EXCLUDED.metadata, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.import_batches' AS source, COUNT(*) AS source_rows FROM public.import_batches;
+SELECT 'live.import_batches' AS source, COUNT(*) AS source_rows FROM live.import_batches;
 SELECT 'v2.import_batches' AS target, COUNT(*) AS target_rows FROM public.import_batches;
 
 -- RLS / load note:
@@ -234,7 +234,7 @@ FROM import_batch_rows s
 ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, error_messages=EXCLUDED.error_messages, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.import_batch_rows' AS source, COUNT(*) AS source_rows FROM public.import_batch_rows;
+SELECT 'live.import_batch_rows' AS source, COUNT(*) AS source_rows FROM live.import_batch_rows;
 SELECT 'v2.import_batch_rows' AS target, COUNT(*) AS target_rows FROM public.import_batch_rows;
 
 -- RLS / load note:
@@ -273,7 +273,7 @@ FROM csv_import_history s
 ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, row_count=EXCLUDED.row_count, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.csv_import_history' AS source, COUNT(*) AS source_rows FROM public.csv_import_history;
+SELECT 'live.csv_import_history' AS source, COUNT(*) AS source_rows FROM live.csv_import_history;
 SELECT 'v2.csv_import_history' AS target, COUNT(*) AS target_rows FROM public.csv_import_history;
 
 -- RLS / load note:

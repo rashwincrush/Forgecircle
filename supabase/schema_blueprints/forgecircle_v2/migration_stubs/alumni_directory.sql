@@ -41,7 +41,7 @@ FROM profiles s
 ON CONFLICT (tenant_id, profile_id) DO UPDATE SET current_company=EXCLUDED.current_company, current_job_title=EXCLUDED.current_job_title, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM public.profiles;
+SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM live.profiles;
 SELECT 'v2.alumni_profiles' AS target, COUNT(*) AS target_rows FROM public.alumni_profiles;
 
 -- RLS / load note:
@@ -79,7 +79,7 @@ FROM student_placement_profiles s
 ON CONFLICT (tenant_id, user_id) DO UPDATE SET cgpa=EXCLUDED.cgpa, is_active=EXCLUDED.is_active, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.student_placement_profiles' AS source, COUNT(*) AS source_rows FROM public.student_placement_profiles;
+SELECT 'live.student_placement_profiles' AS source, COUNT(*) AS source_rows FROM live.student_placement_profiles;
 SELECT 'v2.student_placement_profiles' AS target, COUNT(*) AS target_rows FROM public.student_placement_profiles;
 
 -- RLS / load note:
@@ -108,7 +108,7 @@ SELECT
   gen_random_uuid(),
   s.user_id,
   s.id,
-  s.parsed_text,
+  COALESCE(s.filename, s.file_url, '')::text,
   '[]'::jsonb,
   '[]'::jsonb,
   '[]'::jsonb,
@@ -119,7 +119,7 @@ FROM user_resumes s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.user_resumes' AS source, COUNT(*) AS source_rows FROM public.user_resumes;
+SELECT 'live.user_resumes' AS source, COUNT(*) AS source_rows FROM live.user_resumes;
 SELECT 'v2.resume_profiles' AS target, COUNT(*) AS target_rows FROM public.resume_profiles;
 
 -- RLS / load note:
@@ -159,7 +159,7 @@ FROM profile_achievements s
 ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title, date_achieved=EXCLUDED.date_achieved, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.profile_achievements' AS source, COUNT(*) AS source_rows FROM public.profile_achievements;
+SELECT 'live.profile_achievements' AS source, COUNT(*) AS source_rows FROM live.profile_achievements;
 SELECT 'v2.profile_achievements' AS target, COUNT(*) AS target_rows FROM public.profile_achievements;
 
 -- RLS / load note:

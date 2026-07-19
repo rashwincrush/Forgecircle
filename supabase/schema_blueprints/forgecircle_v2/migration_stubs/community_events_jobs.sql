@@ -27,13 +27,13 @@ SELECT
   s.name,
   s.description,
   COALESCE(s.visibility, 'tenant')::text,
-  s.created_by,
+  s.admin_user_ids[1],
   s.created_at
 FROM networking_groups s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, visibility=EXCLUDED.visibility, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.networking_groups' AS source, COUNT(*) AS source_rows FROM public.networking_groups;
+SELECT 'live.networking_groups' AS source, COUNT(*) AS source_rows FROM live.networking_groups;
 SELECT 'v2.groups' AS target, COUNT(*) AS target_rows FROM public.groups;
 
 -- RLS / load note:
@@ -55,16 +55,16 @@ INSERT INTO public.group_members (
 )
 SELECT
   s.id,
-  s.networking_group_id,
+  s.group_id,
   s.user_id,
   COALESCE(s.role, 'member')::text,
-  COALESCE(s.created_at, now()),
-  COALESCE(s.updated_at, s.created_at, now())
+  COALESCE(s.joined_at, now()),
+  COALESCE(s.joined_at, now())
 FROM networking_group_members s
 ON CONFLICT (id) DO UPDATE SET role=EXCLUDED.role, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.networking_group_members' AS source, COUNT(*) AS source_rows FROM public.networking_group_members;
+SELECT 'live.networking_group_members' AS source, COUNT(*) AS source_rows FROM live.networking_group_members;
 SELECT 'v2.group_members' AS target, COUNT(*) AS target_rows FROM public.group_members;
 
 -- RLS / load note:
@@ -82,6 +82,7 @@ INSERT INTO public.event_attendees (
   id,
   event_id,
   user_id,
+  status,
   attended_at,
   checked_in_by,
   created_at,
@@ -91,15 +92,16 @@ SELECT
   s.id,
   s.event_id,
   s.user_id,
-  s.attended_at,
-  s.checked_in_by,
+  COALESCE(s.attendance_status, 'registered')::text,
+  s.check_in_time,
+  s.attendee_id,
   s.created_at,
-  s.updated_at
+  COALESCE(s.updated_at, s.created_at, now())
 FROM event_attendees s
-ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, attended_at=EXCLUDED.attended_at, updated_at=now();
+ON CONFLICT (event_id, user_id) DO UPDATE SET status=EXCLUDED.status, attended_at=EXCLUDED.attended_at, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.event_attendees' AS source, COUNT(*) AS source_rows FROM public.event_attendees;
+SELECT 'live.event_attendees' AS source, COUNT(*) AS source_rows FROM live.event_attendees;
 SELECT 'v2.event_attendees' AS target, COUNT(*) AS target_rows FROM public.event_attendees;
 
 -- RLS / load note:
@@ -129,7 +131,7 @@ FROM event_rsvps s
 ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.event_rsvps' AS source, COUNT(*) AS source_rows FROM public.event_rsvps;
+SELECT 'live.event_rsvps' AS source, COUNT(*) AS source_rows FROM live.event_rsvps;
 SELECT 'v2.event_rsvps' AS target, COUNT(*) AS target_rows FROM public.event_rsvps;
 
 -- RLS / load note:
@@ -160,7 +162,7 @@ SELECT
   s.tenant_id,
   s.name,
   s.website,
-  COALESCE(s.description, s.notes)::text,
+  COALESCE(s.notes, '')::text,
   s.logo_url,
   CASE WHEN s.is_deleted THEN 'archived'::text WHEN s.verification_status = 'verified' THEN 'verified'::text ELSE 'pending'::text END,
   false,
@@ -171,7 +173,7 @@ FROM companies s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, status=EXCLUDED.status, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.companies' AS source, COUNT(*) AS source_rows FROM public.companies;
+SELECT 'live.companies' AS source, COUNT(*) AS source_rows FROM live.companies;
 SELECT 'v2.companies' AS target, COUNT(*) AS target_rows FROM public.companies;
 
 -- RLS / load note:
@@ -211,7 +213,7 @@ FROM placement_drives s
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, status=EXCLUDED.status, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.placement_drives' AS source, COUNT(*) AS source_rows FROM public.placement_drives;
+SELECT 'live.placement_drives' AS source, COUNT(*) AS source_rows FROM live.placement_drives;
 SELECT 'v2.placement_drives' AS target, COUNT(*) AS target_rows FROM public.placement_drives;
 
 -- RLS / load note:

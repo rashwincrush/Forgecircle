@@ -46,7 +46,7 @@ FROM tenants s
 ON CONFLICT (id) DO UPDATE SET legal_name=EXCLUDED.legal_name, display_name=EXCLUDED.display_name, status=EXCLUDED.status, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.tenants' AS source, COUNT(*) AS source_rows FROM public.tenants;
+SELECT 'live.tenants' AS source, COUNT(*) AS source_rows FROM live.tenants;
 SELECT 'v2.tenants' AS target, COUNT(*) AS target_rows FROM public.tenants;
 
 -- RLS / load note:
@@ -86,7 +86,7 @@ FROM profiles s
 ON CONFLICT (id) DO UPDATE SET full_name=EXCLUDED.full_name, lifecycle_status=EXCLUDED.lifecycle_status, updated_at=now();
 
 -- Validation: compare migrated row counts
-SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM public.profiles;
+SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM live.profiles;
 SELECT 'v2.profiles' AS target, COUNT(*) AS target_rows FROM public.profiles;
 
 -- RLS / load note:
@@ -116,11 +116,11 @@ SELECT
   CASE WHEN s.is_admin THEN 'platform_admin'::platform_role_enum ELSE 'platform_admin'::platform_role_enum END,
   COALESCE(s.is_active, true),
   COALESCE(s.created_at, now())
-FROM profiles s WHERE s.is_admin = true OR s.role IN ('super_admin','platform_admin','admin')
-ON CONFLICT (user_id, role) DO UPDATE SET is_active=EXCLUDED.is_active, granted_at=EXCLUDED.granted_at, updated_at=now();
+FROM profiles s WHERE s.is_admin = true OR s.role::text IN ('super_admin','platform_admin','admin')
+ON CONFLICT (user_id, role) DO UPDATE SET is_active=EXCLUDED.is_active, granted_at=EXCLUDED.granted_at;
 
 -- Validation: compare migrated row counts
-SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM public.profiles;
+SELECT 'live.profiles' AS source, COUNT(*) AS source_rows FROM live.profiles;
 SELECT 'v2.platform_memberships' AS target, COUNT(*) AS target_rows FROM public.platform_memberships;
 
 -- RLS / load note:
@@ -153,12 +153,12 @@ SELECT
   s.is_active,
   s.is_default,
   COALESCE(s.created_at, now()),
-  CASE WHEN s.is_active = false THEN COALESCE(s.updated_at, now()) END
+  CASE WHEN s.is_active = false THEN COALESCE(s.created_at, now()) END
 FROM tenant_memberships s
-ON CONFLICT (id) DO UPDATE SET role=EXCLUDED.role, is_active=EXCLUDED.is_active, revoked_at=EXCLUDED.revoked_at, updated_at=now();
+ON CONFLICT (id) DO UPDATE SET role=EXCLUDED.role, is_active=EXCLUDED.is_active, revoked_at=EXCLUDED.revoked_at;
 
 -- Validation: compare migrated row counts
-SELECT 'live.tenant_memberships' AS source, COUNT(*) AS source_rows FROM public.tenant_memberships;
+SELECT 'live.tenant_memberships' AS source, COUNT(*) AS source_rows FROM live.tenant_memberships;
 SELECT 'v2.tenant_memberships' AS target, COUNT(*) AS target_rows FROM public.tenant_memberships;
 
 -- RLS / load note:
@@ -196,7 +196,7 @@ FROM tenant_customizations s
 ON CONFLICT (id) DO NOTHING;
 
 -- Validation: compare migrated row counts
-SELECT 'live.tenant_customizations' AS source, COUNT(*) AS source_rows FROM public.tenant_customizations;
+SELECT 'live.tenant_customizations' AS source, COUNT(*) AS source_rows FROM live.tenant_customizations;
 SELECT 'v2.tenant_customizations' AS target, COUNT(*) AS target_rows FROM public.tenant_customizations;
 
 -- RLS / load note:
