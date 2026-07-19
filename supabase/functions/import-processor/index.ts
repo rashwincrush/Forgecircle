@@ -38,7 +38,7 @@ function errorResponse(message: string, status = 400, req?: Request): Response {
   return jsonResponse({ error: message }, status, req);
 }
 
-async function getAuthenticatedAdmin(req: Request): Promise<AuthUser> {
+async function getAuthenticatedUser(req: Request): Promise<AuthUser> {
   const authHeader = req.headers.get('authorization') || req.headers.get('Authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     throw new Error('unauthorized: missing bearer token');
@@ -50,17 +50,31 @@ async function getAuthenticatedAdmin(req: Request): Promise<AuthUser> {
     throw new Error('unauthorized: invalid token');
   }
 
-  const { data: profile, error: profileError } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
-    throw new Error('forbidden: admin role required');
-  }
-
   return { id: user.id };
+}
+
+async function isTenantAdmin(userId: string, tenantId: string): Promise<boolean> {
+  const { data: membership } = await supabaseAdmin
+    .from('tenant_memberships')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('tenant_id', tenantId)
+    .eq('is_active', true)
+    .in('role', ['tenant_owner', 'tenant_admin', 'placement_admin'])
+    .maybeSingle();
+
+  if (membership) return true;
+
+  // Platform admins may also act as tenant admins for support.
+  const { data: platform } = await supabaseAdmin
+    .from('platform_memberships')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .in('role', ['platform_owner', 'platform_admin'])
+    .maybeSingle();
+
+  return !!platform;
 }
 
 async function resolveTenantId(userId: string): Promise<string> {
@@ -130,7 +144,7 @@ serve(async (req) => {
   }
 
   try {
-    const user = await getAuthenticatedAdmin(req);
+    const user = await getAuthenticatedUser(req);
     const body = await parseJsonBody(req);
 
     if (!body.action || !['dry-run', 'execute', 'rollback'].includes(body.action)) {
@@ -146,6 +160,11 @@ serve(async (req) => {
       }
       const result = await rollbackBatch(supabaseAdmin, user, tenantId, body.batchId);
       return jsonResponse(result, 200, req);
+    }
+
+    // dry-run / execute require tenant admin or platform admin.
+    if (!(await isTenantAdmin(user.id, tenantId))) {
+      return errorResponse('forbidden: admin role required', 403, req);
     }
 
     // dry-run / execute

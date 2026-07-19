@@ -497,14 +497,28 @@ export async function rollbackBatch(
   }
   if (batch.initiated_by !== user.id) {
     // Admin may rollback any batch; otherwise only creator.
-    const { data: profile } = await supabase
-      .from('profiles')
+    const adminRoles = ['tenant_owner', 'tenant_admin', 'placement_admin'];
+    const { data: membership } = await supabase
+      .from('tenant_memberships')
       .select('role')
-      .eq('id', user.id)
-      .single();
-    const role = profile?.role;
-    if (role !== 'admin' && role !== 'super_admin') {
-      throw new Error('not authorized to rollback this batch');
+      .eq('user_id', user.id)
+      .eq('tenant_id', tenantId)
+      .eq('is_active', true)
+      .in('role', adminRoles)
+      .maybeSingle();
+
+    if (!membership) {
+      const { data: platform } = await supabase
+        .from('platform_memberships')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .in('role', ['platform_owner', 'platform_admin'])
+        .maybeSingle();
+
+      if (!platform) {
+        throw new Error('not authorized to rollback this batch');
+      }
     }
   }
 
