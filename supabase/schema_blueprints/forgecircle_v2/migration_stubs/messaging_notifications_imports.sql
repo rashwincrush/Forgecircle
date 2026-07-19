@@ -178,10 +178,14 @@ SELECT
   s.id,
   s.tenant_id,
   COALESCE(s.summary->>'module_key', 'unknown')::text,
-  COALESCE(s.summary->>'source', s.csv_import_history_id::text)::text,
+  COALESCE(s.summary->>'source', 'csv')::text,
   COALESCE(s.summary->>'filename', 'unknown')::text,
   s.summary->>'file_url'::text,
-  s.status::import_status_enum,
+  CASE s.status
+    WHEN 'success' THEN 'completed'::import_status_enum
+    WHEN 'done' THEN 'completed'::import_status_enum
+    ELSE COALESCE(s.status::import_status_enum, 'pending'::import_status_enum)
+  END,
   COALESCE((s.summary->>'row_count')::integer, 0),
   0,
   0,
@@ -226,7 +230,11 @@ SELECT
   s.source_row_index,
   s.raw_data,
   jsonb_build_object('target_table', s.target_table, 'target_id', s.target_id),
-  s.status::import_status_enum,
+  CASE s.status
+    WHEN 'success' THEN 'completed'::import_status_enum
+    WHEN 'done' THEN 'completed'::import_status_enum
+    ELSE COALESCE(s.status::import_status_enum, 'pending'::import_status_enum)
+  END,
   CASE WHEN s.error_message IS NOT NULL THEN ARRAY[s.error_message] ELSE ARRAY[]::text[] END,
   s.created_at,
   COALESCE(s.created_at, now())
@@ -265,7 +273,11 @@ SELECT
   s.tenant_id,
   s.filename::text,
   s.record_count,
-  s.status::import_status_enum,
+  CASE s.status
+    WHEN 'success' THEN 'completed'::import_status_enum
+    WHEN 'done' THEN 'completed'::import_status_enum
+    ELSE COALESCE(s.status::import_status_enum, 'pending'::import_status_enum)
+  END,
   s.batch_id,
   s.created_at,
   s.updated_at
@@ -275,6 +287,19 @@ ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, row_count=EXCLUDED.row_co
 -- Validation: compare migrated row counts
 SELECT 'live.csv_import_history' AS source, COUNT(*) AS source_rows FROM live.csv_import_history;
 SELECT 'v2.csv_import_history' AS target, COUNT(*) AS target_rows FROM public.csv_import_history;
+
+-- Backfill import_batches.metadata with settings that live only on csv_import_history.
+UPDATE public.import_batches b
+SET metadata = COALESCE(b.metadata, '{}'::jsonb) || jsonb_build_object(
+  'targetTable', s.target_table,
+  'validationMode', s.validation_mode,
+  'duplicateStrategy', s.duplicate_strategy,
+  'columnMapping', s.mapping_config,
+  'validationSummary', s.validation_summary,
+  'errorDetails', s.error_details
+)
+FROM csv_import_history s
+WHERE s.batch_id = b.id;
 
 -- RLS / load note:
 -- Run this migration as service_role or with RLS disabled on the target DB.
