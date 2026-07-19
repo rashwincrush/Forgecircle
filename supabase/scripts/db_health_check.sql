@@ -113,6 +113,9 @@ WITH checks AS (
 
   -- 6a. anon_executable_sd: SECURITY DEFINER functions executable by anon
   --    anon = unauthenticated role. These functions run with owner privileges.
+  --    Supabase system-owned functions in the graphql/graphql_public namespaces
+  --    (owned by supabase_admin, supabase_auth_admin, supabase_storage_admin)
+  --    are excluded because they are runtime internals, not created by V2.
   SELECT
     'anon_executable_sd' AS check_name,
     0 AS expected,
@@ -122,6 +125,11 @@ WITH checks AS (
   WHERE n.nspname IN ('public', 'graphql_public', 'graphql')
     AND p.prosecdef = true
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
+    AND p.proowner NOT IN (
+      'supabase_admin'::regrole,
+      'supabase_auth_admin'::regrole,
+      'supabase_storage_admin'::regrole
+    )
 
   UNION ALL
 

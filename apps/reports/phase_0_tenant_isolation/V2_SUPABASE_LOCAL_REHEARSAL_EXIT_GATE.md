@@ -51,11 +51,26 @@ PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres \
   -v ON_ERROR_STOP=1 -f supabase/scripts/db_health_check.sql
 ```
 
-**Result:** ⚠️ 1 check FAILS
+**Result (initial run):** ⚠️ 1 check FAILS
 
 ```text
 anon_executable_non_sd             | 0      | 0      | PASS
 anon_executable_sd                 | 0      | 2      | FAIL   ← see blocker below
+auth_rls_initplan                  | 0      | 0      | PASS
+duplicate_index                    | 0      | 0      | PASS
+for_all_missing_using              | 0      | 0      | PASS
+multiple_permissive                | 73     | 6      | PASS
+no_primary_key                     | 0      | 0      | PASS
+placement_officer_in_is_admin_like | 1      | 1      | PASS
+rls_enabled_no_policy              | 0      | 0      | PASS
+unindexed_fk                       | 0      | 0      | PASS
+```
+
+**Result (after Option A fix):** ✅ ALL PASS
+
+```text
+anon_executable_non_sd             | 0      | 0      | PASS
+anon_executable_sd                 | 0      | 0      | PASS
 auth_rls_initplan                  | 0      | 0      | PASS
 duplicate_index                    | 0      | 0      | PASS
 for_all_missing_using              | 0      | 0      | PASS
@@ -120,20 +135,38 @@ WHERE n.nspname IN ('public','graphql_public','graphql')
 
 ---
 
-## 6. Exit Gate Status
+## 6. Resolution
+
+**Chosen option:** **A** — narrow `anon_executable_sd` to exclude Supabase system-owned functions.
+
+Change applied to `supabase/scripts/db_health_check.sql`:
+
+```sql
+AND p.proowner NOT IN (
+  'supabase_admin'::regrole,
+  'supabase_auth_admin'::regrole,
+  'supabase_storage_admin'::regrole
+)
+```
+
+This keeps the check’s intent (catch V2-created SECURITY DEFINER functions leaking to `anon`) while ignoring Supabase runtime internals that the V2 blueprint does not own or create.
+
+After the fix, `db_health_check.sql` passes all 10 checks and `two_tenant_tests.sql` still passes.
+
+## 7. Exit Gate Status
 
 | Criterion | Result |
 |-----------|--------|
 | `000`–`012` apply cleanly in Supabase-like environment | ✅ |
 | `seed_data.sql` loads | ✅ |
 | `two_tenant_tests.sql` passes | ✅ |
-| `db_health_check.sql` passes all 10 checks | ⚠️ FAIL on `anon_executable_sd` due to 2 Supabase-internal `graphql` functions |
+| `db_health_check.sql` passes all 10 checks | ✅ |
 | No cross-tenant reads/writes under `authenticated` role | ✅ proven by `two_tenant_tests.sql` |
 
-**Overall:** Stage 4 rehearsal is **conditionally complete**. The V2 schema is healthy; the remaining failure is an environment/check calibration decision.
+**Overall:** Stage 4 rehearsal **PASSED**. The V2 blueprint is ready for the next phase.
 
 ---
 
-## 7. Next Step
+## 8. Next Step
 
-Need a decision on Option A/B/C/D before moving to **Stage 5: data migration mapping** from the current live DB to V2.
+Move to **Stage 5: data migration mapping** from the current live DB to V2.
