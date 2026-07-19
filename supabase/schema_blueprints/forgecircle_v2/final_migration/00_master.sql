@@ -31,7 +31,7 @@ BEGIN;
 -- 7. Audit events and support tickets
 \ir 07_audit_support_merge.sql
 
--- 8. Post-load validation
-\ir 99_post_load_validation.sql
-
 COMMIT;
+
+-- 8. Post-load validation is run separately after temporary FDW/source objects are
+--    removed. See 99_post_load_validation.sql.

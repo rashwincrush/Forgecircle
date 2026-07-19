@@ -44,6 +44,22 @@ BEGIN
 END;
 $$;
 
+-- Snapshot pre-migration public table counts so row-count parity can account
+-- for seed data or pre-existing target rows.
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public'
+      AND tablename NOT LIKE 'pg_%'
+      AND tablename NOT LIKE 'sqlglot_%'
+  LOOP
+    PERFORM public.migration_log_count('pre_migration', 'public', r.tablename, 'before');
+  END LOOP;
+END $$;
+
 -- Helper to quarantine an orphan/failed row
 CREATE OR REPLACE FUNCTION public.migration_quarantine(
   p_migration_file text,

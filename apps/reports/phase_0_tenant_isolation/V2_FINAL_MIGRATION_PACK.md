@@ -10,15 +10,15 @@
 
 | # | File | Purpose | Status |
 |---|------|---------|--------|
-| 00 | `00_master.sql` | Sets `search_path`, runs the ordered pack in one transaction | Draft |
+| 00 | `00_master.sql` | Sets `search_path`, runs the ordered pack in one transaction | Final |
 | 01 | `01_quarantine_and_helpers.sql` | Creates `migration_failed_rows`, `migration_row_counts`, helper functions | Final |
-| 02 | `02_identity_core.sql` | Tenants, profiles, platform/tenant memberships, customizations | In progress |
-| 03 | `03_global_catalogs.sql` | Feature catalog, packages, package features, tenant entitlements | In progress |
-| 04 | `04_alumni_directory.sql` | Profiles, education, companies, placement/mentor/mentee records | In progress |
-| 05 | `05_community_events_jobs.sql` | Groups, events, jobs, companies, placement drives | In progress |
+| 02 | `02_identity_core.sql` | Tenants, profiles, platform/tenant memberships, customizations | Final |
+| 03 | `03_global_catalogs.sql` | Feature catalog, packages, package features, tenant entitlements | Final |
+| 04 | `04_alumni_directory.sql` | Profiles, education, companies, placement/mentor/mentee records | Final |
+| 05 | `05_community_events_jobs.sql` | Groups, events, jobs, companies, placement drives | Final |
 | 06 | `06_messaging_notifications_imports.sql` | Conversations, messages, notification prefs, imports | Final |
 | 07 | `07_audit_support_merge.sql` | Audit events, support tickets, support messages | Final |
-| 99 | `99_post_load_validation.sql` | Row-count parity, `db_health_check`, `two_tenant_tests` | Draft |
+| 99 | `99_post_load_validation.sql` | Row-count parity, `db_health_check`, `two_tenant_tests` | Final |
 
 ---
 
@@ -41,12 +41,13 @@
 
 ### Pre-requisites
 
-1. A fresh or backup-restore copy of `postgres` with V2 schema and seed data.
+1. A fresh or backup-restore copy of `postgres` with V2 schema.
 2. The `live` schema loaded with the `forgecircle_live` snapshot. Do **not** use a global `sed` rename; use one of:
    - `pg_dump --schema-only` + `pg_restore --schema=...` into a new `live` schema, or
-   - `CREATE SCHEMA live; IMPORT FOREIGN SCHEMA public FROM SERVER forgecircle_live_server INTO live;` after setting up `postgres_fdw`, or
+   - `postgres_fdw` with `CREATE SCHEMA live; IMPORT FOREIGN SCHEMA public FROM SERVER forgecircle_live_server INTO live;` (temporary source enum types may need to be created in `public` for the import to succeed; see `V2_REAL_DATA_REHEARSAL_REPORT.md` for the exact procedure), or
    - a purpose-built loader script that correctly renames schema references.
 3. Run as `service_role` or with RLS disabled.
+4. Seed data (e.g. `seed_data.sql`) may be loaded after `00_master.sql` and before/after `99_post_load_validation.sql` as required by QA.
 
 ### Execution
 
@@ -57,18 +58,25 @@ PGPASSWORD=postgres psql \
   -U supabase_admin \
   -d postgres \
   -v ON_ERROR_STOP=1 \
-  -1 \
   -f /path/to/supabase/schema_blueprints/forgecircle_v2/final_migration/00_master.sql
+
+PGPASSWORD=postgres psql \
+  -h 127.0.0.1 \
+  -p 54322 \
+  -U supabase_admin \
+  -d postgres \
+  -v ON_ERROR_STOP=1 \
+  -f /path/to/supabase/schema_blueprints/forgecircle_v2/final_migration/99_post_load_validation.sql
 ```
 
-- `-1` runs the entire file in a single transaction.
-- `99_post_load_validation.sql` raises exceptions if row counts do not match or health checks fail.
+- `00_master.sql` wraps steps 01-07 in `BEGIN ... COMMIT`.
+- `99_post_load_validation.sql` runs after the migration commits; it drops temporary FDW objects, runs `db_health_check.sql`, `two_tenant_tests.sql`, and row-count parity, then drops the migration-only audit tables.
 
 ### Rollback
 
-If `99_post_load_validation.sql` or any intermediate step raises an exception, the single transaction rolls back automatically.
+If `00_master.sql` raises an exception, the transaction rolls back automatically.
 
-To roll back after `COMMIT`:
+To roll back after `00_master.sql` has committed:
 1. Restore the pre-migration backup.
 2. Or manually truncate the target tables populated by the pack and re-run.
 

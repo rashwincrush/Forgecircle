@@ -13,6 +13,7 @@ DECLARE
   r RECORD;
   v_source bigint;
   v_target bigint;
+  v_target_before bigint;
   v_quarantined bigint;
 BEGIN
   FOR r IN
@@ -29,24 +30,39 @@ BEGIN
 
     SELECT COALESCE(MAX(row_count), 0) INTO v_target
       FROM public.migration_row_counts
-     WHERE migration_file = r.migration_file
-       AND table_name = replace(r.table_name, 'live.', 'public.')
+     WHERE table_name = replace(r.table_name, 'live.', 'public.')
        AND phase = 'after';
+
+    SELECT COALESCE(MAX(row_count), 0) INTO v_target_before
+      FROM public.migration_row_counts
+     WHERE table_name = replace(r.table_name, 'live.', 'public.')
+       AND phase = 'before';
 
     SELECT COUNT(*) INTO v_quarantined
       FROM public.migration_failed_rows
      WHERE migration_file = r.migration_file
        AND source_table = replace(r.table_name, 'live.', '');
 
-    IF (v_source - v_target) <> v_quarantined THEN
-      RAISE EXCEPTION 'Migration %: source % has % rows, target public.% has % rows, but % rows are quarantined. Delta unaccounted: %',
-        r.migration_file, r.table_name, v_source, replace(r.table_name,'live.',''), v_target, v_quarantined, (v_source - v_target - v_quarantined);
+    IF (v_source - v_quarantined) <> (v_target - v_target_before) THEN
+      RAISE EXCEPTION 'Migration %: source % has % rows, target public.% gained % rows (before %, after %), but % rows are quarantined. Delta unaccounted: %',
+        r.migration_file, r.table_name, v_source, replace(r.table_name,'live.',''), (v_target - v_target_before), v_target_before, v_target, v_quarantined, (v_source - v_quarantined - (v_target - v_target_before));
     END IF;
   END LOOP;
 END $$;
 
 -- ---------------------------------------------------------------------------
--- 2. Global database health check
+-- 2. Remove temporary migration/FDW artifacts before health check
+-- ---------------------------------------------------------------------------
+DROP EXTENSION IF EXISTS postgres_fdw CASCADE;
+DROP SCHEMA IF EXISTS live CASCADE;
+DROP SCHEMA IF EXISTS live_test_fdw CASCADE;
+DROP SCHEMA IF EXISTS live2 CASCADE;
+
+DROP FUNCTION IF EXISTS public.migration_log_count(text,text,text,text);
+DROP FUNCTION IF EXISTS public.migration_quarantine(text,text,text,text,jsonb);
+
+-- ---------------------------------------------------------------------------
+-- 3. Global database health check
 -- ---------------------------------------------------------------------------
 \ir ../../../scripts/db_health_check.sql
 
@@ -83,3 +99,8 @@ UNION ALL
 SELECT 'failed_by_source_table', COUNT(*)
   FROM public.migration_failed_rows
  GROUP BY source_table;
+
+-- ---------------------------------------------------------------------------
+-- 6. Drop migration-only audit tables
+-- ---------------------------------------------------------------------------
+DROP TABLE IF EXISTS public.migration_row_counts, public.migration_failed_rows;

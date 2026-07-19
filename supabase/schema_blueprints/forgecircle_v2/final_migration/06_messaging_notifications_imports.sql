@@ -75,7 +75,7 @@ INSERT INTO public.migration_failed_rows (migration_file, source_table, source_i
 SELECT
   '06_messaging_notifications_imports.sql',
   'dm_participants',
-  s.id::text,
+  COALESCE(s.thread_id::text, '') || '/' || COALESCE(s.user_id::text, ''),
   'missing conversation_id in public.conversations or user_id in public.profiles',
   to_jsonb(s)
 FROM dm_participants s
@@ -129,28 +129,32 @@ INSERT INTO public.notification_preferences (
   quiet_hours_start, quiet_hours_end, created_at, updated_at
 )
 SELECT
-  s.id,
+  gen_random_uuid(),
   s.user_id,
   s.tenant_id,
-  'email'::public.notification_channel_enum,
-  s.notification_type::text,
-  s.email_enabled,
+  ch.channel::public.notification_channel_enum,
+  COALESCE(s.notification_type, s.category::text, 'general')::text,
+  ch.is_enabled,
   NULL::time without time zone,
   NULL::time without time zone,
   s.created_at,
   s.updated_at
 FROM notification_preferences s
+CROSS JOIN LATERAL (
+  VALUES
+    ('email', s.email_enabled),
+    ('push',  s.push_enabled),
+    ('in_app', s.in_app_enabled)
+) AS ch(channel, is_enabled)
 WHERE s.tenant_id IS NOT NULL
   AND EXISTS (SELECT 1 FROM public.tenants t WHERE t.id = s.tenant_id)
   AND (s.user_id IS NULL OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = s.user_id))
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (user_id, tenant_id, channel, notification_type) DO NOTHING;
 
 -- NOTE: live.notification_preferences stores boolean flags per channel in one row.
--- V2 normalizes one row per (user, tenant, channel). Only the email channel is
--- backfilled here because the live schema has email_enabled. Additional channels
--- (push, in_app, telegram, digest) are left disabled by default and should be set
--- through the V2 notification preferences UI or a follow-up migration if historical
--- per-channel data is discovered.
+-- V2 normalizes one row per (user, tenant, channel). email, push, and in_app are
+-- backfilled here. telegram and digest are not V2 channels; users will reconfigure
+-- those through the V2 notification preferences UI.
 
 INSERT INTO public.migration_failed_rows (migration_file, source_table, source_id, reason, payload)
 SELECT
