@@ -160,7 +160,7 @@ async function loadCompanyMaps(
   return { byId, byName };
 }
 
-function readBatchMetadata(batch: ImportBatch): Required<ImportBatchMetadata> {
+function readBatchMetadata(batch: ImportBatch): ImportBatchMetadata {
   const metadata = (batch.metadata || {}) as ImportBatchMetadata;
   return {
     targetTable: metadata.targetTable || batch.metadata?.target_table as string || '',
@@ -185,9 +185,9 @@ export async function processImport(
   if (!targetTable) {
     throw new Error('target table is not set in batch metadata');
   }
-  const validationMode: ValidationMode = metadata.validationMode;
-  const duplicateStrategy: DuplicateStrategy = metadata.duplicateStrategy;
-  const columnMapping = metadata.columnMapping;
+  const validationMode: ValidationMode = metadata.validationMode || 'strict';
+  const duplicateStrategy: DuplicateStrategy = metadata.duplicateStrategy || 'skip';
+  const columnMapping = metadata.columnMapping || {};
 
   const text = await downloadCsv(supabase, filePath);
   const { fields, data } = parseCsv(text);
@@ -350,7 +350,7 @@ export async function processImport(
         row.finalStatus = row.predictedAction === 'updated' ? 'updated' : 'inserted';
         if (targetId !== null && row.key !== null) resolvedKeyMap.set(row.key, targetId);
       } catch (err) {
-        const message = err instanceof Error ? err.message : (err?.message || JSON.stringify(err));
+        const message = err instanceof Error ? err.message : String(err);
         row.valid = false;
         row.errorMessage = `target write failed: ${message}`;
         row.finalStatus = 'error';
@@ -424,9 +424,7 @@ export async function processImport(
       success_count: successCount,
       error_count: errorCount,
       metadata: updatedMetadata,
-      completed_at: batchStatus !== 'pending' && batchStatus !== 'validating' && batchStatus !== 'processing'
-        ? new Date().toISOString()
-        : undefined,
+      completed_at: new Date().toISOString(),
     })
     .eq('id', batch.id);
   if (batchUpdateError) throw batchUpdateError;
