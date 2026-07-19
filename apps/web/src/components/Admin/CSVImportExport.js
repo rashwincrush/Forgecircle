@@ -126,28 +126,17 @@ const CSVImportExport = () => {
     setHistoryLoading(true);
     setError('');
     try {
-      const { data, error: batchError } = await supabase
-        .from('import_batches')
-        .select('*, csv_import_history(id, filename, target_table, status, created_at)')
+      // V2 schema: csv_import_history is a child log of import_batches.
+      const { data, error: historyError } = await supabase
+        .from('csv_import_history')
+        .select('*, import_batches(*)')
         .order('created_at', { ascending: false });
 
-      if (batchError) throw batchError;
+      if (historyError) throw historyError;
       setImportHistory(data || []);
     } catch (err) {
-      logger.error('Error fetching import batches:', err);
-      // Fallback to legacy history table if import_batches is unavailable
-      try {
-        const { data, error: historyError } = await supabase
-          .from('csv_import_history')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (historyError) throw historyError;
-        setImportHistory(data || []);
-      } catch (fallbackErr) {
-        logger.error('Error fetching import history fallback:', fallbackErr);
-        setError('Failed to load import history');
-      }
+      logger.error('Error fetching import history:', err);
+      setError('Failed to load import history');
     } finally {
       setHistoryLoading(false);
     }
@@ -521,19 +510,19 @@ const CSVImportExport = () => {
   };
 
   const getHistoryFilename = (item) => {
-    return item.csv_import_history?.filename || item.filename || '-';
+    return item.file_name || item.import_batches?.original_filename || '-';
   };
 
   const getHistoryTarget = (item) => {
-    return item.csv_import_history?.target_table || item.target_table || '-';
+    return item.import_batches?.metadata?.targetTable || item.import_batches?.metadata?.target_table || '-';
   };
 
   const getHistoryStatus = (item) => {
-    return item.csv_import_history?.status || item.status;
+    return item.import_batches?.status || item.status;
   };
 
   const getHistoryBatchId = (item) => {
-    return item.id;
+    return item.import_batch_id || item.import_batches?.id;
   };
 
   const isHistoryRollbackable = (item) => {
@@ -644,8 +633,8 @@ const CSVImportExport = () => {
                       <TableCell>{getHistoryTarget(item)}</TableCell>
                       <TableCell>{new Date(item.created_at).toLocaleString()}</TableCell>
                       <TableCell>{getStatusChip(getHistoryStatus(item))}</TableCell>
-                      <TableCell>{item.record_count || item.summary?.total || '-'}</TableCell>
-                      <TableCell>{renderSummary(item.summary)}</TableCell>
+                      <TableCell>{item.row_count || item.import_batches?.row_count || item.import_batches?.metadata?.validationSummary?.total || '-'}</TableCell>
+                      <TableCell>{renderSummary(item.import_batches?.metadata?.validationSummary)}</TableCell>
                       <TableCell>
                         {isHistoryRollbackable(item) && (
                           <Button
