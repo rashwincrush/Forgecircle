@@ -449,7 +449,8 @@ export async function processImport(
       metadata: updatedMetadata,
       completed_at: new Date().toISOString(),
     })
-    .eq('id', batch.id);
+    .eq('id', batch.id)
+    .eq('tenant_id', tenantId);
   if (batchUpdateError) throw batchUpdateError;
 
   // Update the user-visible import log.
@@ -460,7 +461,8 @@ export async function processImport(
       status: csvStatus,
       row_count: data.length,
     })
-    .eq('id', history.id);
+    .eq('id', history.id)
+    .eq('tenant_id', tenantId);
   if (historyUpdateError) throw historyUpdateError;
 
   const errors: ErrorItem[] = [];
@@ -509,6 +511,7 @@ export async function rollbackBatch(
     .from('import_batches')
     .select('id,tenant_id,initiated_by,status')
     .eq('id', batchId)
+    .eq('tenant_id', tenantId)
     .single();
   if (batchError || !batch) {
     throw new Error('batch not found');
@@ -578,13 +581,15 @@ export async function rollbackBatch(
   const { error: batchUpdateError } = await supabase
     .from('import_batches')
     .update({ status: 'rolled_back' })
-    .eq('id', batchId);
+    .eq('id', batchId)
+    .eq('tenant_id', tenantId);
   if (batchUpdateError) throw batchUpdateError;
 
   const { error: historyUpdateError } = await supabase
     .from('csv_import_history')
     .update({ status: 'rolled_back' })
-    .eq('import_batch_id', batchId);
+    .eq('import_batch_id', batchId)
+    .eq('tenant_id', tenantId);
   if (historyUpdateError) throw historyUpdateError;
 
   return { success: true, batchId };

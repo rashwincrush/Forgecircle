@@ -201,6 +201,7 @@ serve(async (req) => {
         .from('csv_import_history')
         .select('*, import_batches(*)')
         .eq('id', body.csvImportHistoryId)
+        .eq('tenant_id', tenantId)
         .single();
 
       if (historyError || !fetchedHistory) {

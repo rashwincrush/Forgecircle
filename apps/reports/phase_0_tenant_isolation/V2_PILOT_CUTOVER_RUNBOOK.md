@@ -1,8 +1,9 @@
 # V2 Pilot Cutover Runbook
 
-**Date:** 2026-07-19  
+**Date:** 2026-07-20  
 **Scope:** Exact process for cutting over 1–2 pilot institutions to ForgeCircle V2  
 **Audience:** Platform owner, platform admin, implementation admin, DBA, pilot tenant owners  
+**Final review status:** Pre-cutover checklist items 1–8 validated against local Supabase; full UI smoke tests require staging environment with seeded pilot tenants and canonical accounts.  
 
 ---
 
@@ -16,8 +17,8 @@
 | 4 | Validate final migration pack syntax in a rollback transaction | DBA/Platform admin | No errors against minimal `live` schema |
 | 5 | Confirm `csv_files`, `avatars`, `resumes` storage buckets and policies are in place | Platform admin | `storage.buckets` + `storage.policies` |
 | 6 | Confirm all Edge Functions (`import-processor`, auth, notifications) are deployed and type-checked | Platform admin | `deno check` pass, deployed functions list |
-| 7 | Confirm web app build and lint pass | Frontend lead | `pnpm build` + `pnpm lint` pass |
-| 8 | Confirm two-tenant RLS test suite passes | DBA | `two_tenant_tests.sql` PASS |
+| 7 | Confirm web app build and lint pass | Frontend lead | `pnpm build` PASS; `pnpm lint` PASS (0 errors, 42 pre-existing warnings) |
+| 8 | Confirm two-tenant RLS test suite passes | DBA | `two_tenant_tests.sql` PASS; `db_health_check.sql` 10/10 PASS |
 
 ---
 
