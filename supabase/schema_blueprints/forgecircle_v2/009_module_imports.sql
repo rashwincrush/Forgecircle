@@ -282,7 +282,7 @@ create policy csv_import_history_insert_own on public.csv_import_history
 -- 6. Helper RPC for column mapping in the import UI
 -- ---------------------------------------------------------------------------
 
-create or replace function public.get_table_columns(p_table_name text)
+create or replace function public.get_table_columns(table_name text)
 returns table (
   column_name text,
   data_type text,
@@ -304,8 +304,8 @@ begin
     raise exception 'Admin access required' using errcode = '42501';
   end if;
 
-  if p_table_name is null or not (p_table_name = any(v_allowed_tables)) then
-    raise exception 'Table % is not importable', p_table_name using errcode = '22023';
+  if $1 is null or not ($1 = any(v_allowed_tables)) then
+    raise exception 'Table % is not importable', $1 using errcode = '22023';
   end if;
 
   return query
@@ -316,7 +316,7 @@ begin
     c.column_default::text
   from information_schema.columns c
   where c.table_schema = 'public'
-    and c.table_name = p_table_name
+    and c.table_name = $1
   order by c.ordinal_position;
 end;
 $$;

@@ -27,6 +27,7 @@ create table if not exists public.group_posts (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups(id) on delete cascade,
   author_id uuid not null references public.profiles(id) on delete cascade,
+  parent_post_id uuid references public.group_posts(id) on delete cascade,
   title text not null,
   content text,
   visibility text not null default 'tenant',
@@ -40,6 +41,7 @@ create table if not exists public.group_posts (
 
 create index if not exists idx_group_posts_group_id on public.group_posts(group_id);
 create index if not exists idx_group_posts_author_id on public.group_posts(author_id);
+create index if not exists idx_group_posts_parent_id on public.group_posts(parent_post_id);
 create index if not exists idx_group_posts_group_created on public.group_posts(group_id, created_at desc);
 
 

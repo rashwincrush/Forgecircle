@@ -2903,22 +2903,26 @@ ALTER FUNCTION "public"."admin_list_reports"("p_status" "text", "p_source" "text
 
 
 CREATE OR REPLACE FUNCTION "public"."admin_list_support_tickets"("p_status" "text" DEFAULT NULL::"text", "p_module" "text" DEFAULT NULL::"text", "p_severity" "text" DEFAULT NULL::"text", "p_assigned_to" "uuid" DEFAULT NULL::"uuid", "p_search" "text" DEFAULT NULL::"text", "p_limit" integer DEFAULT 50, "p_offset" integer DEFAULT 0) RETURNS SETOF "public"."support_tickets"
-    LANGUAGE "plpgsql" SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
-  v_is_admin boolean;
+  v_support_enabled boolean;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'unauthenticated' USING ERRCODE = '28000';
   END IF;
 
-  v_is_admin := public.app_is_admin();
-  IF NOT v_is_admin THEN
-    RAISE EXCEPTION 'forbidden: admin only' USING ERRCODE = '42501';
+  IF NOT public.is_platform_admin() THEN
+    RAISE EXCEPTION 'forbidden: platform admin only' USING ERRCODE = '42501';
   END IF;
 
-  PERFORM public.require_feature_flag('admin_console_enabled');
+  SELECT enabled INTO v_support_enabled
+  FROM public.feature_flags
+  WHERE key = 'support_assistant_enabled';
+  IF NOT COALESCE(v_support_enabled, false) THEN
+    RAISE EXCEPTION 'feature disabled' USING ERRCODE = '42501';
+  END IF;
 
   IF p_limit > 100 THEN p_limit := 100; END IF;
   IF p_limit < 1 THEN p_limit := 1; END IF;
@@ -2927,16 +2931,13 @@ BEGIN
   RETURN QUERY
     SELECT t.*
     FROM public.support_tickets t
-    WHERE (p_status IS NULL OR t.status = p_status)
-      AND (p_module IS NULL OR t.module = p_module)
-      AND (p_severity IS NULL OR t.severity = p_severity)
-      AND (p_assigned_to IS NULL OR t.assigned_to = p_assigned_to)
+    WHERE (p_status IS NULL OR t.status::text = p_status)
+      AND (p_module IS NULL OR t.category = p_module)
+      AND (p_severity IS NULL OR t.priority::text = p_severity)
+      AND (p_assigned_to IS NULL OR t.assignee_id = p_assigned_to)
       AND (p_search IS NULL OR
-           t.ticket_number ILIKE '%' || p_search || '%' OR
            t.subject ILIKE '%' || p_search || '%' OR
-           t.description ILIKE '%' || p_search || '%' OR
-           t.page ILIKE '%' || p_search || '%' OR
-           t.module ILIKE '%' || p_search || '%')
+           t.description ILIKE '%' || p_search || '%')
     ORDER BY t.created_at DESC
     LIMIT p_limit OFFSET p_offset;
 END;

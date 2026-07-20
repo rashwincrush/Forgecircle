@@ -172,14 +172,16 @@ create policy profiles_baseline_restrictive on public.profiles
   using (
     public.fc_tenant_visible(tenant_id)
     or public.is_tenant_admin(tenant_id)
+    or public.is_platform_admin()
   )
   with check (
     public.fc_tenant_visible(tenant_id)
     or public.is_tenant_admin(tenant_id)
+    or public.is_platform_admin()
   );
 
 comment on policy profiles_baseline_restrictive on public.profiles is
-'Restrictive baseline: a profile row is only reachable if the caller is an active member of the tenant or has an approved support session.';
+'Restrictive baseline: a profile row is only reachable if the caller is an active member of the tenant, has an approved support session, or is a platform admin.';
 
 drop policy if exists profiles_select_own_or_admin on public.profiles;
 create policy profiles_select_own_or_admin on public.profiles
@@ -188,6 +190,7 @@ create policy profiles_select_own_or_admin on public.profiles
     id = (select auth.uid() as uid)
     or public.is_tenant_admin(tenant_id)
     or public.fc_has_active_support_access(tenant_id, 'metadata')
+    or public.is_platform_admin()
   );
 
 drop policy if exists profiles_insert_tenant_admin on public.profiles;

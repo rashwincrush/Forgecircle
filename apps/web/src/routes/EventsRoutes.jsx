@@ -35,7 +35,6 @@ export default function EventsRoutes() {
     <>
       {isEnabled('events_enabled') && (
         <>
-          <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
           <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
           {/* Employer: hosted events management */}
           <Route path="/events/hosted" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
@@ -46,6 +45,8 @@ export default function EventsRoutes() {
           {/* FC-UI-08: Legacy feedback routes redirect to event workspace ?tab=feedback */}
           <Route path="/events/:id/feedback" element={<EventTabRedirect tab="feedback" />} />
           <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
+          {/* Catch-all: must come after specific /events sub-routes */}
+          <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('events_enabled') && (

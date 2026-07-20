@@ -19,6 +19,7 @@ const AdminPlacementDriveLinkJobsPage = lazy(() => import('../components/Admin/p
 const AdminPlacementReportsPage = lazy(() => import('../components/Admin/placement/AdminPlacementReportsPage'));
 const AdminReferralImpactPage = lazy(() => import('../components/Admin/placement/AdminReferralImpactPage'));
 const AdminPlacementAuditTrailPage = lazy(() => import('../components/Admin/placement/AdminPlacementAuditTrailPage'));
+const AdminJobApplicationEditPage = lazy(() => import('../components/Admin/placement/AdminJobApplicationEditPage'));
 const OutcomeEvidenceCenterPage = lazy(() => import('../components/Admin/OutcomeEvidenceCenterPage'));
 
 // Student / Alumni placement portal components
@@ -68,6 +69,7 @@ export default function PlacementRoutes() {
       <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-drives/:id/jobs/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreateJobPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/jobs/applications/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminJobApplicationEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-reports/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
       {/* FC-UI-05: Scattered drive sub-routes now redirect to the tabbed workspace */}

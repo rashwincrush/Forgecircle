@@ -132,20 +132,18 @@ export async function getTemplatePackItems(packId) {
 /**
  * Fetch published profile field templates for a discipline, ordered by display_order.
  */
-export async function getProfileFieldTemplates(discipline) {
+export async function getProfileFieldTemplates() {
   try {
     const { data, error } = await supabase
       .from('profile_field_templates')
       .select('*')
-      .eq('discipline', discipline)
-      .eq('status', 'published')
       .eq('is_active', true)
-      .order('display_order', { ascending: true });
+      .order('sort_order', { ascending: true });
 
     if (error) throw error;
     return data || [];
   } catch (err) {
-    logger.error('Failed to fetch profile field templates', { discipline, err });
+    logger.error('Failed to fetch profile field templates', { err });
     return [];
   }
 }
@@ -234,7 +232,7 @@ export const HEADER_ALIASES = {
  * Enhanced column mapping that includes known aliases for the generic fields plus
  * discipline-specific templates.
  */
-export function buildColumnMappingWithAliases(fieldTemplates, csvHeaders) {
+export function buildColumnMappingWithAliases(fieldTemplates, csvHeaders, tableColumns = []) {
   const mapping = {};
   const templateKeyToAliases = {};
 
@@ -245,10 +243,17 @@ export function buildColumnMappingWithAliases(fieldTemplates, csvHeaders) {
     templateKeyToAliases[field.field_key] = base.concat(extra);
   });
 
+  // Build a list of fallback DB column names for exact-header matches
+  const normalizedDbColumns = tableColumns.map((col) => ({
+    original: col.column_name,
+    normalized: normalizeForMatching(col.column_name),
+  })).filter((c) => c.normalized);
+
   csvHeaders.forEach((header) => {
     const normalizedHeader = normalizeForMatching(header);
     if (!normalizedHeader) return;
 
+    let matched = false;
     for (const [fieldKey, aliases] of Object.entries(templateKeyToAliases)) {
       const normalizedAliases = aliases.map(normalizeForMatching).filter(Boolean);
       const hit = normalizedAliases.some(
@@ -256,7 +261,18 @@ export function buildColumnMappingWithAliases(fieldTemplates, csvHeaders) {
       );
       if (hit) {
         mapping[header] = fieldKey;
+        matched = true;
         break;
+      }
+    }
+
+    if (!matched) {
+      // Fall back to an exact (case-insensitive) DB column name match
+      const dbMatch = normalizedDbColumns.find(
+        (col) => col.normalized === normalizedHeader
+      );
+      if (dbMatch) {
+        mapping[header] = dbMatch.original;
       }
     }
   });

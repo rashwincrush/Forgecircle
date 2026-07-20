@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import Papa from 'papaparse';
@@ -98,6 +98,11 @@ const CSVImportExport = () => {
   const [piiRevealed, setPiiRevealed] = useState(false);
   const [executed, setExecuted] = useState(false);
   const [profileFieldTemplates, setProfileFieldTemplates] = useState([]);
+  const selectedFileRef = useRef(null);
+
+  useEffect(() => {
+    selectedFileRef.current = selectedFile;
+  }, [selectedFile]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -169,15 +174,16 @@ const CSVImportExport = () => {
     }
 
     setSelectedFile(file);
+    selectedFileRef.current = file;
     if (selectedTable === 'profiles') {
       const fields = await loadProfileFieldTemplates();
-      parseCSVPreview(file, fields);
+      parseCSVPreview(file, fields, tableColumns);
     } else {
-      parseCSVPreview(file, []);
+      parseCSVPreview(file, [], tableColumns);
     }
   };
 
-  const parseCSVPreview = (file, fieldTemplates = profileFieldTemplates) => {
+  const parseCSVPreview = (file, fieldTemplates = profileFieldTemplates, columns = tableColumns) => {
     setLoading(true);
     setError('');
 
@@ -200,7 +206,8 @@ const CSVImportExport = () => {
           setPreviewData({ header, dataRows, allRows });
           setRecordCount(allRows.length);
 
-          const suggested = buildColumnMappingWithAliases(fieldTemplates, header);
+          const suggested = buildColumnMappingWithAliases(fieldTemplates, header, columns);
+
           const initialMapping = {};
           header.forEach((col, index) => {
             initialMapping[index] = suggested[col] || '';
@@ -236,9 +243,11 @@ const CSVImportExport = () => {
       );
 
       setTableColumns(filteredColumns);
+      return filteredColumns;
     } catch (err) {
       logger.error('Error fetching table columns:', err);
       setError(`Failed to fetch columns for table ${tableName}`);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -255,13 +264,14 @@ const CSVImportExport = () => {
     setSelectedTable(tableName);
     resetDryRun();
     if (tableName) {
-      fetchTableColumns(tableName);
+      const columns = await fetchTableColumns(tableName);
+      const file = selectedFileRef.current;
       if (tableName === 'profiles') {
         const fields = await loadProfileFieldTemplates();
-        if (selectedFile) parseCSVPreview(selectedFile, fields);
+        if (file) parseCSVPreview(file, fields, columns);
       } else {
         setProfileFieldTemplates([]);
-        if (selectedFile) parseCSVPreview(selectedFile, []);
+        if (file) parseCSVPreview(file, [], columns);
       }
     } else {
       setTableColumns([]);

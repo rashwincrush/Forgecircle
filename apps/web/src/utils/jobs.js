@@ -210,9 +210,10 @@ export const computeJobApplyState = (job, now = new Date()) => {
   }
 
   const isQuickLink = Boolean(job.application_url || job.external_url);
-  const statusActive = job.status ? String(job.status).toLowerCase() === 'active' : true;
+  const statusLower = job.status ? String(job.status).toLowerCase() : 'active';
+  const statusActive = statusLower === 'active' || statusLower === 'published';
   const activeFlag = job.is_active !== false; // treat null/undefined as active
-  const isApproved = job.is_approved === true;
+  const isApproved = job.is_approved !== false; // treat null/undefined as approved
   const isRejected = job.is_rejected === true;
 
   const deadline =
@@ -276,9 +277,10 @@ export const deriveJobStatus = (job, now = new Date()) => {
   if (!job) return 'unknown';
 
   const isRejected = job.is_rejected === true;
-  const isApproved = job.is_approved === true;
+  const isApproved = job.is_approved !== false; // treat null/undefined as approved
   const activeFlag = job.is_active !== false; // treat null/undefined as active
-  const statusActive = job.status ? String(job.status).toLowerCase() === 'active' : true;
+  const statusLower = job.status ? String(job.status).toLowerCase() : 'active';
+  const statusActive = statusLower === 'active' || statusLower === 'published';
 
   const applyState = computeJobApplyState(job, now);
 

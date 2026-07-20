@@ -55,8 +55,9 @@ export default function JobsRoutes() {
           <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
-          {/* Legacy create route now redirects to canonical PostJob */}
-          <Route path="/jobs/create" element={<Navigate to="/jobs/post" replace />} />
+          {/* Legacy create routes now redirect to canonical PostJob form mode */}
+          <Route path="/jobs/create" element={<Navigate to="/jobs/post?mode=form" replace />} />
+          <Route path="/jobs/new" element={<Navigate to="/jobs/post?mode=form" replace />} />
           {/* Canonical manage route for alumni and employers */}
           <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Employer: Kanban candidate pipeline across all jobs */}

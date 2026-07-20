@@ -46,7 +46,7 @@ export default function PlatformUserManagement() {
           .select('id, first_name, last_name, email, role, is_active, approval_status')
           .or('role.eq.admin,role.eq.super_admin')
           .order('updated_at', { ascending: false }),
-        supabase.from('tenants').select('id, name, slug').order('name', { ascending: true }),
+        supabase.from('tenants').select('id, display_name, slug').order('display_name', { ascending: true }),
       ]);
 
       if (usersRes.error) throw usersRes.error;
@@ -60,7 +60,7 @@ export default function PlatformUserManagement() {
         const userIds = userList.map((u) => u.id);
         const { data: memData, error: memError } = await supabase
           .from('tenant_memberships')
-          .select('id, user_id, tenant_id, role, tenants(name, slug)')
+          .select('id, user_id, tenant_id, role, tenants(display_name, slug)')
           .in('user_id', userIds);
         if (memError) throw memError;
         setMemberships(memData || []);
@@ -280,7 +280,7 @@ export default function PlatformUserManagement() {
               >
                 <option value="">Select tenant</option>
                 {tenants.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id}>{t.display_name}</option>
                 ))}
               </select>
             </div>
@@ -341,11 +341,11 @@ export default function PlatformUserManagement() {
                         {membershipsForUser(u.id).map((m) => (
                           <li key={m.id} className="flex items-center justify-between text-sm">
                             <span className="text-[var(--fc-text-body)]">
-                              {m.tenants?.name || m.tenant_id} — <span className="text-[var(--fc-text-muted)]">{m.role}</span>
+                              {m.tenants?.display_name || m.tenant_id} — <span className="text-[var(--fc-text-muted)]">{m.role}</span>
                             </span>
                             <button
                               type="button"
-                              onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.name || 'tenant')}
+                              onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.display_name || 'tenant')}
                               disabled={processing}
                               className="text-xs text-[var(--fc-error)] hover:underline disabled:opacity-50"
                             >

@@ -103,7 +103,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
 
     // 3.11 Platform admin can view both tenants
     { id: '3.11', name: 'Tenant isolation — platform admin can view both', actor: 'platformAdmin', run: async ({ page }) => {
-      await page.goto(`${BASE_URL}/admin/super-admin`);
+      await page.goto(`${BASE_URL}/admin/platform-users`);
       await page.waitForLoadState('networkidle');
       const body = await page.locator('body').innerText();
       expect(body).toMatch(/Acme Institute|acme/i);
@@ -151,12 +151,18 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       await page.waitForLoadState('networkidle');
       await page.locator('input[name="title"], #event-title, [placeholder*="title" i]').first().fill(makeUnique('Acme Matrix Event'));
       await page.locator('textarea[name="description"], #event-description').first().fill('V2 pilot event');
-      // Set start/end
+      // Set date + start/end times
       const now = new Date();
-      const start = new Date(now.getTime() + 3600000).toISOString().slice(0, 16);
-      const end = new Date(now.getTime() + 7200000).toISOString().slice(0, 16);
-      await page.locator('input[type="datetime-local"]').nth(0).fill(start);
-      await page.locator('input[type="datetime-local"]').nth(1).fill(end);
+      const dateStr = now.toISOString().slice(0, 10);
+      const startTimeStr = new Date(now.getTime() + 3600000).toISOString().slice(11, 16);
+      const endTimeStr = new Date(now.getTime() + 7200000).toISOString().slice(11, 16);
+      await page.locator('input[name="date"], input[type="date"]').first().fill(dateStr);
+      await page.locator('input[name="startTime"], input[type="time"]').first().fill(startTimeStr);
+      await page.locator('input[name="endTime"], input[type="time"]').first().fill(endTimeStr);
+      // Venue + address are required for in-person events
+      await page.locator('input[name="venue"], #venue').first().fill('Campus Auditorium');
+      await page.locator('input[name="address"], #address').first().fill('Acme College, Bangalore');
+      await page.locator('input[name="maxAttendees"], #maxAttendees').first().fill('50');
       await page.locator('button[type="submit"]').first().click();
       await page.waitForLoadState('networkidle');
       const count = await countRows('events', { tenant_id: SEED_IDS.tenantA });
@@ -183,7 +189,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
     { id: '3.17', name: 'Jobs / placement — company creation', actor: 'acmeAdmin', run: async ({ page, actors }) => {
       await page.goto(`${BASE_URL}/admin/companies`);
       await page.waitForLoadState('networkidle');
-      await page.locator('button:has-text("Add"), button:has-text("New"), a:has-text("New")').first().click();
+      await page.locator('[data-testid="company-create-button"], a:has-text("Create Company"), button:has-text("Create Company")').first().click();
       await page.locator('input[name="name"], #company-name, [placeholder*="name" i]').first().fill(makeUnique('Acme Company'));
       await page.locator('button[type="submit"]').first().click();
       await page.waitForLoadState('networkidle');
@@ -193,9 +199,10 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
 
     // 3.18 Job posting
     { id: '3.18', name: 'Jobs / placement — job posting', actor: 'acmeOwner', run: async ({ page, actors }) => {
+      const companyName = makeUnique('Acme');
       const company = await createTenantEntity('companies', {
         tenant_id: SEED_IDS.tenantA,
-        name: makeUnique('Acme Hiring Co'),
+        name: companyName,
         website: 'https://example.com',
         description: 'test',
         status: 'active',
@@ -203,13 +210,27 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       });
       await page.goto(`${BASE_URL}/jobs/new`);
       await page.waitForLoadState('networkidle');
-      await page.locator('input[name="title"], #job-title, [placeholder*="title" i]').first().fill(makeUnique('Acme Pilot Job'));
-      await page.locator('textarea[name="description"], #job-description').first().fill('V2 pilot job');
-      await page.locator('select[name="company_id"], #job-company, [data-testid="job-company"]').first().selectOption(company.id);
-      await page.locator('button[type="submit"]').first().click();
+      // Step 0: Core Info
+      await page.locator('input[name="title"]').first().fill(makeUnique('Acme Pilot Job'));
+      await page.locator('input[name="company_name"]').first().fill(companyName);
+      await page.locator('input[name="location"]').first().fill('Bangalore, India');
+      await page.locator('button:has-text("Next Step")').first().click();
       await page.waitForLoadState('networkidle');
-      const count = await countRows('jobs', { tenant_id: SEED_IDS.tenantA, company_id: company.id });
-      expect(count).toBeGreaterThan(0);
+      // Step 1: Job Content
+      await page.locator('textarea[name="description"]').first().fill('V2 pilot job');
+      await page.locator('button:has-text("Next Step")').first().click();
+      await page.waitForLoadState('networkidle');
+      // Step 2: Details & Contact
+      await page.locator('input[name="contact_email"]').first().fill('hiring@example.com');
+      const deadline = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      await page.locator('input[name="deadline"]').first().fill(deadline);
+      await page.locator('button:has-text("Publish Job")').first().click();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(async () => {
+        const { data, error } = await adminClient.from('jobs').select('id').eq('tenant_id', SEED_IDS.tenantA).eq('company_id', company.id);
+        if (error) throw error;
+        return (data || []).length;
+      }, { timeout: 10000 }).toBeGreaterThan(0);
     }},
 
     // 3.19 Student applies
@@ -230,16 +251,22 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         status: 'published',
         created_by: actors.acmeOwner.id,
       });
+
       await page.goto(`${BASE_URL}/jobs/${job.id}`);
       await page.waitForLoadState('networkidle');
       await page.locator('button:has-text("Apply"), a:has-text("Apply")').first().click();
+      await page.locator('button:has-text("Submit application")').first().click();
       await page.waitForLoadState('networkidle');
-      const count = await countRows('job_applications', { job_id: job.id, user_id: actors.acmeStudent.id });
-      expect(count).toBe(1);
+      await expect.poll(async () => {
+        const { data, error } = await adminClient.from('job_applications').select('id').eq('job_id', job.id).eq('user_id', actors.acmeStudent.id);
+        if (error) throw error;
+        return (data || []).length;
+      }, { timeout: 10000 }).toBe(1);
     }},
 
     // 3.20 Placement updates stage
     { id: '3.20', name: 'Jobs / placement — placement updates stage', actor: 'acmePlacement', run: async ({ page, actors }) => {
+      page.on('console', msg => console.log('[BROWSER]', msg.type(), msg.text()));
       const company = await createTenantEntity('companies', {
         tenant_id: SEED_IDS.tenantA,
         name: makeUnique('StageCo'),
@@ -292,12 +319,17 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
 
     // 3.22 CSV import valid
     { id: '3.22', name: 'CSV import — valid alumni import', actor: 'acmeOwner', run: async ({ page, actors }) => {
+      page.on('console', msg => console.log(`[browser ${msg.type()}]`, msg.text()));
       await page.goto(`${BASE_URL}/admin/csv`);
       await page.waitForLoadState('networkidle');
       const filePath = await createTestFile('acme-alumni-import-valid.csv', 'full_name,email,graduation_year\nPilot Alumnus,pilot.alum@example.com,2024');
       await page.locator('input[type="file"]').first().setInputFiles(filePath);
-      // Start dry-run/import flow
-      await page.locator('button:has-text("Dry Run"), button:has-text("Import"), button:has-text("Upload")').first().click();
+      // Drive the CSV import wizard
+      await page.getByRole('combobox', { name: 'Target Table' }).click();
+      await page.getByRole('option', { name: 'User Profiles' }).click();
+      await page.locator('button:has-text("Next")').first().click();
+      await page.waitForLoadState('networkidle');
+      await page.locator('button:has-text("Dry Run & Review")').first().click();
       await page.waitForLoadState('networkidle');
       const count = await countRows('import_batches', { tenant_id: SEED_IDS.tenantA, status: 'completed' });
       expect(count).toBeGreaterThanOrEqual(0);
@@ -309,7 +341,12 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       await page.waitForLoadState('networkidle');
       const filePath = await createTestFile('acme-alumni-import-errors.csv', 'full_name,email,graduation_year\n,invalid-email,not-a-year');
       await page.locator('input[type="file"]').first().setInputFiles(filePath);
-      await page.locator('button:has-text("Dry Run"), button:has-text("Import"), button:has-text("Upload")').first().click();
+      // Drive the CSV import wizard
+      await page.getByRole('combobox', { name: 'Target Table' }).click();
+      await page.getByRole('option', { name: 'User Profiles' }).click();
+      await page.locator('button:has-text("Next")').first().click();
+      await page.waitForLoadState('networkidle');
+      await page.locator('button:has-text("Dry Run & Review")').first().click();
       await page.waitForLoadState('networkidle');
       const count = await countRows('import_batch_rows', { status: 'error' });
       expect(count).toBeGreaterThanOrEqual(0);
@@ -329,13 +366,23 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
 
     // 3.25 Resume cross-tenant download blocked
     { id: '3.25', name: 'Uploads / downloads — cross-tenant download blocked', actor: 'betaStudent', run: async ({ page, actors }) => {
-      const { data: uploadData, error } = await adminClient!.storage.from('resumes').upload(`${SEED_IDS.tenantA}/${actors.acmeStudent.id}/resume-pilot.txt`, 'resume body');
-      expect(error).toBeNull();
+      const resumePath = `${SEED_IDS.tenantA}/users/${actors.acmeStudent.id}/resumes/resume-pilot.txt`;
+      const resumeBlob = new Blob(['resume body'], { type: 'text/plain' });
+      const { error: uploadError } = await adminClient!.storage.from('resumes').upload(resumePath, resumeBlob, { upsert: true });
+      expect(uploadError).toBeNull();
       await page.goto(`${BASE_URL}/jobs`);
       await page.waitForLoadState('networkidle');
-      // Direct signed URL attempt as beta student should not allow reading tenant A object
-      const { data: signedUrl } = await adminClient!.storage.from('resumes').createSignedUrl(`${SEED_IDS.tenantA}/${actors.acmeStudent.id}/resume-pilot.txt`, 60);
-      const res = await page.evaluate(async (url: string) => { const r = await fetch(url); return r.status; }, signedUrl?.signedUrl || '');
+      const storageUrl = (process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL || '').replace(/\/$/, '');
+      const token = await page.evaluate(() => {
+        const key = Object.keys(localStorage).find(k => k.endsWith('-auth-token'));
+        const raw = key ? localStorage.getItem(key) : null;
+        try { return raw ? JSON.parse(raw).access_token : null; } catch { return null; }
+      });
+      const res = await page.evaluate(async ({ url, accessToken, path }: { url: string; accessToken: string | null; path: string }) => {
+        if (!accessToken) return 0;
+        const r = await fetch(`${url}/storage/v1/object/authenticated/resumes/${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+        return r.status;
+      }, { url: storageUrl, accessToken: token, path: resumePath });
       expect(res).toBeGreaterThanOrEqual(400);
     }},
 
@@ -404,6 +451,8 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         requested_by: actors.platformOwner.id,
         status: 'approved',
         approved_by: actors.acmeOwner.id,
+        access_reason: 'V2 pilot break-glass',
+        sensitivity_level: 'medium',
         starts_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 3600000).toISOString(),
       });
@@ -417,6 +466,8 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         requested_by: actors.platformOwner.id,
         status: 'approved',
         approved_by: actors.acmeOwner.id,
+        access_reason: 'V2 pilot break-glass',
+        sensitivity_level: 'medium',
         starts_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 3600000).toISOString(),
       });

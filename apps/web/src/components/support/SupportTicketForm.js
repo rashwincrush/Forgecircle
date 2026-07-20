@@ -163,6 +163,7 @@ export default function SupportTicketForm({ onSuccess, initialType, initialSubje
             <label htmlFor="ticket-subject" className="block text-sm font-medium text-gray-700">Subject</label>
             <input
               id="ticket-subject"
+              name="subject"
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
@@ -176,6 +177,7 @@ export default function SupportTicketForm({ onSuccess, initialType, initialSubje
             <label htmlFor="ticket-description" className="block text-sm font-medium text-gray-700">Description</label>
             <textarea
               id="ticket-description"
+              name="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe what happened, what you expected, and steps to reproduce."

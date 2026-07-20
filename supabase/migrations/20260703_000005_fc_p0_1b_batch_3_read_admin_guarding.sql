@@ -1427,23 +1427,27 @@ CREATE OR REPLACE FUNCTION public.admin_list_support_tickets(
 )
 RETURNS SETOF support_tickets
 LANGUAGE plpgsql
-SECURITY DEFINER
+STABLE SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $$
 DECLARE
-  v_is_admin boolean;
+  v_support_enabled boolean;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'unauthenticated' USING ERRCODE = '28000';
   END IF;
 
-  v_is_admin := public.app_is_admin();
-  IF NOT v_is_admin THEN
-    RAISE EXCEPTION 'forbidden: admin only' USING ERRCODE = '42501';
+  IF NOT public.is_platform_admin() THEN
+    RAISE EXCEPTION 'forbidden: platform admin only' USING ERRCODE = '42501';
   END IF;
 
-  -- FC-P0-1B: admin console flag guard (support tickets are part of admin console)
-  PERFORM public.require_feature_flag('admin_console_enabled');
+  -- FC-P0-1B: support assistant feature flag guard
+  SELECT enabled INTO v_support_enabled
+  FROM public.feature_flags
+  WHERE key = 'support_assistant_enabled';
+  IF NOT COALESCE(v_support_enabled, false) THEN
+    RAISE EXCEPTION 'feature disabled' USING ERRCODE = '42501';
+  END IF;
 
   IF p_limit > 100 THEN p_limit := 100; END IF;
   IF p_limit < 1 THEN p_limit := 1; END IF;
@@ -1452,16 +1456,13 @@ BEGIN
   RETURN QUERY
     SELECT t.*
     FROM public.support_tickets t
-    WHERE (p_status IS NULL OR t.status = p_status)
-      AND (p_module IS NULL OR t.module = p_module)
-      AND (p_severity IS NULL OR t.severity = p_severity)
-      AND (p_assigned_to IS NULL OR t.assigned_to = p_assigned_to)
+    WHERE (p_status IS NULL OR t.status::text = p_status)
+      AND (p_module IS NULL OR t.category = p_module)
+      AND (p_severity IS NULL OR t.priority::text = p_severity)
+      AND (p_assigned_to IS NULL OR t.assignee_id = p_assigned_to)
       AND (p_search IS NULL OR
-           t.ticket_number ILIKE '%' || p_search || '%' OR
            t.subject ILIKE '%' || p_search || '%' OR
-           t.description ILIKE '%' || p_search || '%' OR
-           t.page ILIKE '%' || p_search || '%' OR
-           t.module ILIKE '%' || p_search || '%')
+           t.description ILIKE '%' || p_search || '%')
     ORDER BY t.created_at DESC
     LIMIT p_limit OFFSET p_offset;
 END;

@@ -482,7 +482,7 @@ export async function getGroupReports(groupId, status) {
       reason,
       status,
       created_at,
-      group_posts!inner ( id, group_id, content, user_id, status, profiles!group_posts_user_id_fkey ( id, first_name, last_name, full_name ) ),
+      group_posts!inner ( id, group_id, content, author_id, status, profiles!group_posts_author_id_fkey ( id, first_name, last_name, full_name ) ),
       profiles!group_post_reports_reporter_id_fkey ( id, first_name, last_name, full_name )
     `)
     .eq('group_posts.group_id', groupId)

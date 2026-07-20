@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
@@ -49,12 +49,17 @@ const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit')
  * admin users from being redirected before the admin routes have a chance to render.
  */
 function AdminCatchAll() {
-  const { loading: authLoading, userRole } = useAuth();
-  const { data: featureFlags, isLoading: flagsLoading } = useFeatureFlags();
+  const { loading: authLoading } = useAuth();
+  const { isLoading: flagsLoading } = useFeatureFlags();
   const { isLoading: entLoading } = useEntitledFeatures();
 
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
   // Wait for auth, feature flags, and entitlements to resolve
-  const isResolving = authLoading || flagsLoading || entLoading;
+  const isResolving = authLoading || flagsLoading || entLoading || !ready;
 
   if (isResolving) {
     return (

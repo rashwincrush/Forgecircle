@@ -36,8 +36,8 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  const coalescedDeadline = job?.deadline || job?.application_deadline || null;
-  const applyState = computeJobApplyState(job);
+  const coalescedDeadline = job?.closes_at || job?.deadline || job?.application_deadline || null;
+  const applyState = computeJobApplyState({ ...job, deadline: coalescedDeadline });
   const { canApplyInApp, isClosed, disabledReason } = applyState;
   const formatKolkata = (iso) => {
     try {

@@ -1336,7 +1336,7 @@ export const fetchGroupPosts = async (groupId, options = {}) => {
     .from('group_posts')
     .select(`
       *,
-      author:profiles!group_posts_user_id_fkey(id, full_name, avatar_url, headline)
+      author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)
     `)
     .eq('group_id', groupId)
     .is('parent_post_id', null)
@@ -1355,7 +1355,7 @@ export const fetchPostComments = async (postId) => {
     .from('group_posts')
     .select(`
       *,
-      author:profiles!group_posts_user_id_fkey(id, full_name, avatar_url, headline)
+      author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)
     `)
     .eq('parent_post_id', postId)
     .order('created_at', { ascending: true });
@@ -1368,7 +1368,7 @@ export const createGroupPost = async (postData) => {
   const { data, error } = await supabase
     .from('group_posts')
     .insert([postData])
-    .select('*, author:profiles!group_posts_user_id_fkey(id, full_name, avatar_url, headline)')
+    .select('*, author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)')
     .single();
   return { data, error };
 };
@@ -1390,7 +1390,7 @@ export const updateGroupPost = async (postId, updates) => {
     .from('group_posts')
     .update(updates)
     .eq('id', postId)
-    .select('*, author:profiles!group_posts_user_id_fkey(id, full_name, avatar_url, headline)')
+    .select('*, author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)')
     .single();
   return { data, error };
 };

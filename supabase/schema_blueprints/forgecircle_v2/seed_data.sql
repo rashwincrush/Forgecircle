@@ -27,6 +27,62 @@ create extension if not exists "pgcrypto" with schema extensions;
 -- This fixture assumes 000_bootstrap_core.sql and all V2 module DDL files
 -- (001-011) have already been applied in an isolated branch/project.
 
+-- Pilot compatibility: ensure the legacy onboarding/profile-completion columns
+-- the frontend expects exist on the V2 profiles table. These are idempotent and
+-- safe to skip if 000_bootstrap_core.sql already defined them.
+alter table public.profiles
+  add column if not exists first_name text,
+  add column if not exists last_name text,
+  add column if not exists graduation_year integer,
+  add column if not exists expected_graduation_year integer,
+  add column if not exists degree_program text,
+  add column if not exists degree_code text,
+  add column if not exists department_id uuid,
+  add column if not exists company_name text,
+  add column if not exists current_job_title text,
+  add column if not exists current_position text,
+  add column if not exists company_size text,
+  add column if not exists industry text,
+  add column if not exists location text,
+  add column if not exists linkedin_url text,
+  add column if not exists twitter_url text,
+  add column if not exists website_url text,
+  add column if not exists company_website text,
+  add column if not exists resume_url text,
+  add column if not exists about text,
+  add column if not exists bio text,
+  add column if not exists headline text,
+  add column if not exists phone text,
+  add column if not exists phone_number text,
+  add column if not exists is_profile_complete boolean,
+  add column if not exists onboarding_completed_at timestamptz,
+  add column if not exists onboarding_skipped boolean not null default false,
+  add column if not exists onboarding_completed boolean not null default false,
+  add column if not exists show_in_directory boolean not null default true,
+  add column if not exists is_available_for_mentorship boolean not null default false,
+  add column if not exists is_private boolean not null default false,
+  add column if not exists show_email boolean not null default true,
+  add column if not exists show_phone boolean not null default true,
+  add column if not exists show_contact_info boolean not null default true,
+  add column if not exists searchable_in_directory boolean not null default true,
+  add column if not exists profile_visibility text not null default 'all_alumni',
+  add column if not exists wants_job_alerts boolean not null default false,
+  add column if not exists mentorship_topics text[];
+
+-- Pilot compatibility: legacy group display/moderation fields.
+alter table public.groups
+  add column if not exists is_private boolean not null default false,
+  add column if not exists is_approved boolean not null default true,
+  add column if not exists is_archived boolean not null default false,
+  add column if not exists is_admin_only_posts boolean not null default false,
+  add column if not exists alumni_only boolean not null default false,
+  add column if not exists tags text[] default '{}',
+  add column if not exists group_avatar_url text;
+
+-- Pilot compatibility: group_posts needs a parent_post_id for comments/replies.
+alter table public.group_posts
+  add column if not exists parent_post_id uuid references public.group_posts(id) on delete cascade;
+
 do $$
 declare
   v_tenant_a                 uuid := '00000000-0000-0000-0000-000000000001'::uuid;
@@ -152,6 +208,22 @@ begin
     approved_by = v_ashwin
   where id in (v_tenant_a, v_tenant_b);
 
+  -- Pilot compatibility: mark all canonical seed users as profile-complete so the
+  -- frontend's ProtectedRoute does not redirect them to /onboarding.
+  update public.profiles
+  set
+    first_name = coalesce(full_name, email),
+    last_name = '',
+    is_profile_complete = true,
+    onboarding_completed_at = now(),
+    onboarding_completed = true,
+    graduation_year = 2020,
+    expected_graduation_year = 2025,
+    degree_program = 'B.Tech',
+    company_name = 'ForgeCircle',
+    current_job_title = 'Member'
+  where lifecycle_status = 'active';
+
   -- ---------------------------------------------------------------------------
   -- 4. Platform memberships
   -- ---------------------------------------------------------------------------
@@ -267,6 +339,17 @@ begin
     ('00000000-0000-0000-0000-00000000003e'::uuid, v_group_b, v_beta_owner,  'admin',  now()),
     ('00000000-0000-0000-0000-00000000003f'::uuid, v_group_b, v_beta_member, 'member', now())
   on conflict (id) do nothing;
+
+  -- Backfill legacy group display flags from the V2 visibility column.
+  update public.groups
+  set
+    is_private = case when visibility = 'private' then true else false end,
+    is_approved = true,
+    is_archived = false,
+    is_admin_only_posts = false,
+    alumni_only = false,
+    tags = '{}'
+  where true;
 
   -- ---------------------------------------------------------------------------
   -- 9. Events and RSVPs
@@ -563,8 +646,8 @@ begin
     raise exception 'Groups module is not enabled for this tenant';
   end if;
 
-  insert into public.groups (tenant_id, name, description, visibility, created_by)
-  values (v_tenant_id, group_name, group_description, v_visibility, v_user_id)
+  insert into public.groups (tenant_id, name, description, visibility, is_private, is_approved, is_archived, is_admin_only_posts, alumni_only, tags, created_by)
+  values (v_tenant_id, group_name, group_description, v_visibility, group_is_private, true, false, false, false, coalesce(group_tags, '{}'::text[]), v_user_id)
   returning id into v_group_id;
 
   insert into public.group_members (group_id, user_id, role)
@@ -576,6 +659,125 @@ $$;
 
 revoke all on function public.create_group_and_add_admin(text, text, boolean, text[]) from public, anon;
 grant execute on function public.create_group_and_add_admin(text, text, boolean, text[]) to authenticated, service_role;
+
+-- Group detail / membership RPCs used by GroupDetail.js
+-- (recreate here so the V2 fixture is self-contained in isolated branches)
+create or replace function public.get_group_details_secure(p_group_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_group public.groups%rowtype;
+  v_is_member boolean := false;
+  v_is_platform_admin boolean := public.is_platform_admin();
+  v_current_tenant uuid := public.current_tenant_id();
+begin
+  select * into v_group from public.groups where id = p_group_id;
+  if not found then
+    return jsonb_build_object('status', 'not_found');
+  end if;
+
+  -- Tenant isolation: only platform admins may view groups outside their tenant.
+  if not v_is_platform_admin and v_current_tenant is distinct from v_group.tenant_id then
+    return jsonb_build_object('status', 'not_found');
+  end if;
+
+  if auth.uid() is not null then
+    select exists(
+      select 1 from public.group_members
+      where group_id = p_group_id and user_id = auth.uid()
+    ) into v_is_member;
+  end if;
+
+  if v_group.is_private and not v_is_member then
+    return jsonb_build_object(
+      'status', 'restricted',
+      'group', jsonb_build_object(
+        'id', v_group.id,
+        'name', v_group.name,
+        'description', v_group.description,
+        'alumni_only', v_group.alumni_only,
+        'is_private', true,
+        'visibility', v_group.visibility
+      )
+    );
+  end if;
+
+  return jsonb_build_object(
+    'status', 'ok',
+    'group', to_jsonb(v_group)
+  );
+end;
+$$;
+
+revoke all on function public.get_group_details_secure(uuid) from public, anon;
+grant execute on function public.get_group_details_secure(uuid) to authenticated, service_role;
+
+create or replace function public.list_group_members_paged(
+  p_group_id uuid,
+  p_limit integer default 50,
+  p_offset integer default 0
+)
+returns table (
+  user_id uuid,
+  full_name text,
+  avatar_url text,
+  headline text,
+  role text,
+  joined_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  return query
+    select
+      gm.user_id,
+      coalesce(p.full_name, 'Unknown') as full_name,
+      p.avatar_url,
+      p.headline,
+      gm.role,
+      gm.joined_at
+    from public.group_members gm
+    left join public.profiles p on p.id = gm.user_id
+    where gm.group_id = p_group_id
+    order by
+      case gm.role
+        when 'owner' then 1
+        when 'admin' then 2
+        when 'moderator' then 3
+        else 4
+      end,
+      gm.joined_at desc
+    limit p_limit
+    offset p_offset;
+end;
+$$;
+
+revoke all on function public.list_group_members_paged(uuid, integer, integer) from public, anon;
+grant execute on function public.list_group_members_paged(uuid, integer, integer) to authenticated, service_role;
+
+create or replace function public.count_group_members(p_group_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count
+  from public.group_members
+  where group_id = p_group_id;
+  return v_count;
+end;
+$$;
+
+revoke all on function public.count_group_members(uuid) from public, anon;
+grant execute on function public.count_group_members(uuid) to authenticated, service_role;
 
 -- =============================================================================
 -- End of seed fixture. Isolated V2 environments only — do not apply to live DB.

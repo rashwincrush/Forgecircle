@@ -1373,8 +1373,7 @@ const PostJob = () => {
       };
       logger.log("Submitting In-App job with payload:", insertPayload);
       const { data: newJob, error: jobError } = await supabase
-        .from('jobs')
-        .insert(insertPayload, { returning: 'representation' });
+        .rpc('create_job_safe', { p_job_data: insertPayload });
 
       if (jobError) {
         logger.error("Error creating job:", jobError);

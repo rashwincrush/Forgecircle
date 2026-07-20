@@ -5,12 +5,14 @@
 
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../../../contexts/AuthContext';
 import { createCompanyCrm } from '../../../api/placementApi';
 import { validateCompanyCrm, VERIFICATION_STATUS, RELATIONSHIP_STATUS } from '../../../utils/placementValidation';
 import { useNotification } from '../../../hooks/useNotification';
 
 export default function AdminCompanyCreatePage() {
   const navigate = useNavigate();
+  const { user, profile } = useAuth();
   const { showSuccess, showError } = useNotification();
   const [formData, setFormData] = useState({
     name: '',
@@ -43,6 +45,8 @@ export default function AdminCompanyCreatePage() {
     setSaving(true);
     const payload = {
       name: formData.name,
+      tenant_id: profile?.tenant_id,
+      created_by: user?.id,
       industry: formData.industry || null,
       website: formData.website || null,
       linkedin_url: formData.linkedin_url || null,

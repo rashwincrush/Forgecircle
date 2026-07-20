@@ -95,19 +95,23 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
     }
 
     // Guard against quick-link or closed jobs using latest job state
+    let jobRow = null;
     try {
-      const { data: jobRow, error: jobErr } = await supabase
-        .from('jobs')
-        .select('application_url, external_url, status, is_active, is_approved, is_rejected, deadline, application_deadline, expires_at')
-        .eq('id', jobId)
-        .single();
+      const { data, error: jobErr } = await supabase.rpc('get_job_details', { p_id: jobId });
 
-      if (jobErr || !jobRow) {
+      if (jobErr || !data) {
         toast.error('This opportunity is no longer available.');
         return;
       }
+      jobRow = data;
 
-      const applyState = computeJobApplyState(jobRow);
+      const coalescedDeadline = deadline || jobRow.closes_at || null;
+      const applyState = computeJobApplyState({
+        ...jobRow,
+        deadline: coalescedDeadline,
+        application_deadline: null,
+        expires_at: null,
+      });
       if (applyState.isQuickLink) {
         toast.error('This role only accepts applications on the external site. Please use "Apply on employer site" from the job page.');
         return;
@@ -125,43 +129,44 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
       toast.error('Applications are closed for this role.');
       return;
     }
-    if (!file) {
-      toast.error('Please upload your resume to continue.');
-      return;
-    }
-    // Enforce MIME type (PDF/DOC/DOCX)
-    if (!/(pdf|msword|officedocument\.wordprocessingml\.document)$/i.test(file.type || '')) {
-      toast.error('Only PDF, DOC, or DOCX files are allowed.');
-      return;
-    }
-    if (file.size > MAX_SIZE) {
-      toast.error('Your file is too large (max 3 MB). Please upload a smaller resume.');
-      return;
-    }
-    const allowedExt = ['pdf','doc','docx'];
-    const ext = (file.name.split('.').pop() || '').toLowerCase();
-    if (!allowedExt.includes(ext)) {
-      toast.error('Unsupported file type. Upload a PDF, DOC, or DOCX resume.');
-      return;
+    // Enforce MIME type (PDF/DOC/DOCX) when a resume is provided
+    if (file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const allowedExt = ['pdf','doc','docx'];
+      if (!allowedExt.includes(ext)) {
+        toast.error('Unsupported file type. Upload a PDF, DOC, or DOCX resume.');
+        return;
+      }
+      const effectiveType = file.type || (ext === 'pdf' ? 'application/pdf' : ext === 'doc' ? 'application/msword' : ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : '');
+      if (effectiveType && !/(pdf|msword|officedocument\.wordprocessingml\.document)$/i.test(effectiveType)) {
+        toast.error('Only PDF, DOC, or DOCX files are allowed.');
+        return;
+      }
+      if (file.size > MAX_SIZE) {
+        toast.error('Your file is too large (max 3 MB). Please upload a smaller resume.');
+        return;
+      }
     }
 
     setSubmitting(true);
     const toastId = toast.loading('Submitting your application...');
     try {
-      // Upload resume to storage: resumes/{userId}/{uuid}-{safeName}
-      const uid = user.id;
-      const uuid = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      const key = `${uid}/${uuid}-${safeObjectName(file.name)}`;
-      const { data: uploadData, error: uploadErr } = await supabase.storage
-        .from('resumes')
-        .upload(key, file, {
-          upsert: true,
-          cacheControl: '3600',
-          contentType: file?.type || 'application/pdf',
-        });
-      if (uploadErr) throw uploadErr;
-
-      const storagePath = uploadData?.path || key;
+      let storagePath = null;
+      if (file) {
+        // Upload resume to storage using the RLS-compatible path: {tenant_id}/users/{userId}/resumes/{jobId}/{uuid}-{safeName}
+        const uid = user.id;
+        const uuid = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const key = `${jobRow.tenant_id}/users/${uid}/resumes/${jobId}/${uuid}-${safeObjectName(file.name)}`;
+        const { data: uploadData, error: uploadErr } = await supabase.storage
+          .from('resumes')
+          .upload(key, file, {
+            upsert: true,
+            cacheControl: '3600',
+            contentType: file?.type || 'application/pdf',
+          });
+        if (uploadErr) throw uploadErr;
+        storagePath = uploadData?.path || key;
+      }
 
       // Create application via canonical RPC so all server-side rules apply
       const { error: applyError } = await supabase.rpc('job_apply', {
@@ -221,11 +226,11 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
                 if (f.size > MAX_SIZE) { toast.error('Your file is too large (max 3 MB). Please upload a smaller resume.'); e.target.value=''; setFile(null); return; }
                 const ext = (f.name.split('.').pop() || '').toLowerCase();
                 if (!['pdf','doc','docx'].includes(ext)) { toast.error('Unsupported file type. Upload a PDF, DOC, or DOCX resume.'); e.target.value=''; setFile(null); return; }
-                if (!/(pdf|msword|officedocument\.wordprocessingml\.document)$/i.test(f.type || '')) { toast.error('Only PDF, DOC, or DOCX files are allowed.'); e.target.value=''; setFile(null); return; }
+                const effectiveType = f.type || (ext === 'pdf' ? 'application/pdf' : ext === 'doc' ? 'application/msword' : ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : '');
+                if (effectiveType && !/(pdf|msword|officedocument\.wordprocessingml\.document)$/i.test(effectiveType)) { toast.error('Only PDF, DOC, or DOCX files are allowed.'); e.target.value=''; setFile(null); return; }
                 setFile(f);
               }}
               className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-              required
             />
             {submitting && (
               <div className="mt-2 text-xs text-gray-500" aria-live="polite">Uploading and submitting…</div>

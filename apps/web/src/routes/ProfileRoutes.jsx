@@ -33,6 +33,8 @@ export default function ProfileRoutes() {
       <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
       {/* Allow password update page for logged-in users too (e.g., via header button) */}
       <Route path="/update-password" element={<UpdatePassword />} />
+      {/* Legacy company creation path */}
+      <Route path="/companies/new" element={<Navigate to="/admin/companies/new" replace />} />
       <Route path="/companies/:id" element={<PublicCompanyProfile />} />
       <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
       {/* Employer company details — single page with hiring team section inline */}
