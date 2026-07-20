@@ -110,7 +110,9 @@ All child flow subtasks and functional stories were rolled from `To Do` to test-
   *(Skipped = no automated coverage in this pass.)*
 
 #### Implementation subtasks
-`CIRCLE-6` through `CIRCLE-13` remain `To Do`; they are dev-build tasks and require separate dev-completion sign-off before QA roll-up.
+| `CIRCLE-6` Frontend: Job Discovery UI | **Done** | Verified routes/components exist and E2E coverage passes |
+| `CIRCLE-7` Backend: Job Discovery APIs & RLS | **Done** | Verified `jobs`/`job_alerts`/`job_bookmarks` tables, RLS policies, and `get_jobs_public_v5` RPC |
+| `CIRCLE-8` through `CIRCLE-13` | **To Do** | Remaining dev-build subtasks not audited in this pass; require separate dev-completion sign-off |
 
 ---
 
