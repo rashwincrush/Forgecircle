@@ -26,18 +26,22 @@ import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { getRoleHomePath } from './utils/roles';
 
-// Route modules (each owns its own lazy imports and feature-flag gating)
+// Route modules (each owns its own lazy imports and feature-flag gating).
+// React Router v7 requires <Routes> children to be <Route> or <React.Fragment>.
+// These modules return route fragments, so AppContent invokes them during render
+// and inserts the returned route elements directly instead of rendering custom
+// route components as <Routes> children.
 import PublicRoutes from './routes/PublicRoutes';
-import DashboardRoutes from './routes/DashboardRoutes';
-import AlumniRoutes from './routes/AlumniRoutes';
-import JobsRoutes from './routes/JobsRoutes';
-import EventsRoutes from './routes/EventsRoutes';
-import GroupsRoutes from './routes/GroupsRoutes';
-import MessagingRoutes from './routes/MessagingRoutes';
-import AdminRoutes from './routes/AdminRoutes';
-import PlacementRoutes from './routes/PlacementRoutes';
-import ProfileRoutes from './routes/ProfileRoutes';
-import SupportRoutes from './routes/SupportRoutes';
+import useDashboardRoutes from './routes/DashboardRoutes';
+import useAlumniRoutes from './routes/AlumniRoutes';
+import useJobsRoutes from './routes/JobsRoutes';
+import useEventsRoutes from './routes/EventsRoutes';
+import useGroupsRoutes from './routes/GroupsRoutes';
+import useMessagingRoutes from './routes/MessagingRoutes';
+import useAdminRoutes from './routes/AdminRoutes';
+import usePlacementRoutes from './routes/PlacementRoutes';
+import useProfileRoutes from './routes/ProfileRoutes';
+import useSupportRoutes from './routes/SupportRoutes';
 
 // Misc lazy imports for routes that stay inline in App.js (auth flow + public pages)
 const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));
@@ -75,8 +79,54 @@ const PageSuspense = ({ children }) => (
   </Suspense>
 );
 
+function AuthenticatedRoutesTree({ roleHomePath }) {
+  const dashboardRoutes = useDashboardRoutes();
+  const profileRoutes = useProfileRoutes();
+  const eventsRoutes = useEventsRoutes();
+  const jobsRoutes = useJobsRoutes();
+  const alumniRoutes = useAlumniRoutes();
+  const groupsRoutes = useGroupsRoutes();
+  const messagingRoutes = useMessagingRoutes();
+  const placementRoutes = usePlacementRoutes();
+  const adminRoutes = useAdminRoutes();
+  const supportRoutes = useSupportRoutes();
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={roleHomePath} replace />} />
+      <Route path="/approval-pending" element={<ApprovalPendingScreen />} />
+      <Route path="/onboarding" element={<ProtectedRoute skipOnboardingCheck><OnboardingWizard /></ProtectedRoute>} />
+      <Route path="/terms-of-service" element={<TermsOfService />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/help" element={<HelpCenter />} />
+      <Route path="/contact" element={<ContactUs />} />
+      {/* Gate 2: self-serve institution flows */}
+      <Route path="/institution/signup" element={<InstitutionSignupPage />} />
+      <Route path="/institution/setup" element={<InstitutionSetupPage />} />
+      <Route path="/admin/institution" element={<InstitutionAdminPage />} />
+      {/* Route modules — inserted as real Route fragments for React Router v7 */}
+      {dashboardRoutes}
+      {profileRoutes}
+      {eventsRoutes}
+      {jobsRoutes}
+      {alumniRoutes}
+      {groupsRoutes}
+      {messagingRoutes}
+      {placementRoutes}
+      {adminRoutes}
+      {supportRoutes}
+      <Route path="/rejection" element={<RejectionPage />} />
+      {/* Legacy /pending-approval route redirects to canonical /approval-pending */}
+      <Route path="/pending-approval" element={<Navigate to="/approval-pending" replace />} />
+      {/* Note: /complete-profile is the canonical route, defined in ProfileRoutes */}
+      <Route path="/access-denied" element={<AccessDenied />} />
+      <Route path="*" element={<Navigate to="/dashboard" />} />
+    </Routes>
+  );
+}
+
 function AppContent() {
-  const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked, isWarned } = useAuth();
+  const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -151,36 +201,7 @@ function AppContent() {
           </div>
         )}
         <PageSuspense>
-          <Routes>
-            <Route path="/" element={<Navigate to={roleHomePath} replace />} />
-            <Route path="/approval-pending" element={<ApprovalPendingScreen />} />
-            <Route path="/onboarding" element={<ProtectedRoute skipOnboardingCheck><OnboardingWizard /></ProtectedRoute>} />
-            <Route path="/terms-of-service" element={<TermsOfService />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/help" element={<HelpCenter />} />
-            <Route path="/contact" element={<ContactUs />} />
-            {/* Gate 2: self-serve institution flows */}
-            <Route path="/institution/signup" element={<InstitutionSignupPage />} />
-            <Route path="/institution/setup" element={<InstitutionSetupPage />} />
-            <Route path="/admin/institution" element={<InstitutionAdminPage />} />
-            {/* Route modules — each owns its lazy imports and feature-flag gating */}
-            <DashboardRoutes />
-            <ProfileRoutes />
-            <EventsRoutes />
-            <JobsRoutes />
-            <AlumniRoutes />
-            <GroupsRoutes />
-            <MessagingRoutes />
-            <PlacementRoutes />
-            <AdminRoutes />
-            <SupportRoutes />
-            <Route path="/rejection" element={<RejectionPage />} />
-            {/* Legacy /pending-approval route redirects to canonical /approval-pending */}
-            <Route path="/pending-approval" element={<Navigate to="/approval-pending" replace />} />
-            {/* Note: /complete-profile is the canonical route, defined in ProfileRoutes */}
-            <Route path="/access-denied" element={<AccessDenied />} />
-            <Route path="*" element={<Navigate to="/dashboard" />} />
-          </Routes>
+          <AuthenticatedRoutesTree roleHomePath={roleHomePath} />
         </PageSuspense>
       </V3DashboardShell>
     </>
