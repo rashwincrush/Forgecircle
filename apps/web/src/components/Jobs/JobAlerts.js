@@ -185,12 +185,14 @@ const JobAlerts = () => {
     } catch (error) {
       logger.error('Error fetching job alerts:', error);
       setFetchError(error?.message || 'Could not fetch job alerts.');
-      showError(`Could not fetch your job alerts: ${error.message || 'Unknown error'}`);
+      // Toast omitted from fetchAlerts to avoid a dependency loop: showError is
+      // recreated each NotificationProvider render, so including it would rerun
+      // this effect continuously. The UI already displays fetchError.
     } finally {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, showError]); // intentionally omitting fetchAlertStats — defined in component body
+  }, [user]); // intentionally omitting fetchAlertStats and showError — defined in component body
 
   // Fetch alert performance stats from Supabase
   const fetchAlertStats = async () => {

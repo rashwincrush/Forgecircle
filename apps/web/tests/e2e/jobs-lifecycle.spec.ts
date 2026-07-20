@@ -55,4 +55,12 @@ test.describe('Jobs lifecycle smoke', () => {
     await expect(page.locator('body')).toBeVisible();
     await expect(page).not.toHaveURL(/\/login/);
   });
+
+  test('job alerts page is accessible', async ({ page }) => {
+    await loginAs(page, 'alumni');
+    await page.goto(`${BASE_URL}/jobs/alerts`);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('body')).toBeVisible();
+    await expect(page).not.toHaveURL(/\/login/);
+  });
 });

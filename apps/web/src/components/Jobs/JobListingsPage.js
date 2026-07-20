@@ -12,6 +12,7 @@ import {
   ShareIcon,
   PlusIcon,
   BellIcon,
+  BookmarkIcon,
   DocumentTextIcon,
   CurrencyDollarIcon,
   CalendarIcon,
@@ -1677,6 +1678,12 @@ const JobListingsPage = () => {
             <BellIcon className="w-4 h-4 mr-2" />
             My Job Alerts
           </Link>
+          {['alumni','student'].includes(userRole) && (
+            <Link to="/jobs/saved" className="btn-secondary-outline text-sm">
+              <BookmarkIcon className="w-4 h-4 mr-2" />
+              Saved Jobs
+            </Link>
+          )}
           {canPostJob && (
             <div className="relative group">
               <button
