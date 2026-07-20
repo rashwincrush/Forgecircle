@@ -11,16 +11,22 @@
  * Personas: @QAEngineer + @ProductManager
  */
 import { test, expect } from '@playwright/test';
-import { loginAs, logout, BASE_URL, CanonicalAccountKey } from '../_lifecycle-helpers';
+import { BASE_URL, loginV2, resolveActors, ActorMap } from '../_v2-pilot-helpers';
 
 test.describe('Education Matching — SQL RPC', () => {
   test.describe.configure({ mode: 'serial' });
 
+  let actors: ActorMap;
+
+  test.beforeAll(async () => {
+    actors = await resolveActors();
+  });
+
   test('student can toggle "Match my education" and see match badges', async ({ page }) => {
     test.skip(!process.env.CANONICAL_TEST_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
-    // Login as student (canonical account)
-    await loginAs(page, 'student');
+    // Login as student (V2 canonical actor with profile/tenant)
+    await loginV2(page, actors.acmeStudent.email);
     await page.goto(`${BASE_URL}/jobs`);
     await page.waitForLoadState('domcontentloaded');
 
@@ -67,18 +73,17 @@ test.describe('Education Matching — SQL RPC', () => {
     await expect(page).not.toHaveURL(/matchEducation=true/);
   });
 
-  test('employer does not see "Match my education" toggle', async ({ page }) => {
+  test('admin does not see "Match my education" toggle', async ({ page }) => {
     test.skip(!process.env.CANONICAL_TEST_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
-    await loginAs(page, 'employer');
+    // Use a V2 actor that is not student/alumni (admin)
+    await loginV2(page, actors.acmeAdmin.email);
     await page.goto(`${BASE_URL}/jobs`);
     await page.waitForLoadState('domcontentloaded');
 
-    // The toggle should NOT be visible for employers
+    // The toggle should NOT be visible for non-student/non-alumni roles
     const matchCheckbox = page.locator('input[aria-label="Match my education"]');
     await expect(matchCheckbox).not.toBeVisible({ timeout: 5000 });
-
-    await logout(page);
   });
 
   test('unauthenticated user cannot call search_jobs_with_education RPC directly', async ({ page }) => {
