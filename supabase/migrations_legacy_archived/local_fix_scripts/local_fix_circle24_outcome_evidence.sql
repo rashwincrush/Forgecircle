@@ -1,0 +1,18 @@
+-- =============================================================================
+-- Local-only compatibility patch: CIRCLE-24 Outcome Evidence Center
+-- =============================================================================
+-- Date: 2026-07-20
+-- Status: NO CHANGES REQUIRED
+--
+-- Verification performed against postgresql://postgres:postgres@127.0.0.1:54322/postgres
+--   - get_outcome_leadership_summary() exists, returns json, and is granted to authenticated
+--   - get_placement_outcome_summary(text, text, text) exists, returns json, and is granted to authenticated
+--   - outcome_evidence_profiles view exists and is tenant-aware (current_tenant_id())
+--   - outcome_evidence_applications view exists and is tenant-aware (current_tenant_id())
+--   - Both RPCs were executed as an authenticated admin/placement user and returned valid JSON with expected keys
+--   - db_health_check.sql: 10/10 PASS
+--
+-- No missing objects or grants were found, so this file is intentionally a no-op.
+-- =============================================================================
+
+-- Nothing to apply. Verification-only run.
