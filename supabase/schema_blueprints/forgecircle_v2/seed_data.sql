@@ -228,6 +228,18 @@ begin
   on conflict (id) do nothing;
 
   -- ---------------------------------------------------------------------------
+  -- 7b. Denormalize legacy role into profiles for current frontend compatibility
+  -- ---------------------------------------------------------------------------
+  update public.profiles
+  set role = public.derive_legacy_role(id),
+      updated_at = now()
+  where id in (
+    v_ashwin, v_platform_admin,
+    v_acme_owner, v_acme_admin, v_acme_placement, v_acme_alumni, v_acme_student, v_acme_member,
+    v_beta_owner, v_beta_admin, v_beta_placement, v_beta_alumni, v_beta_student, v_beta_member
+  );
+
+  -- ---------------------------------------------------------------------------
   -- 8. Groups and group memberships
   -- ---------------------------------------------------------------------------
   insert into public.groups (id, tenant_id, name, description, visibility, created_by, created_at, updated_at)
