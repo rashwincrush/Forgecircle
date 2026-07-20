@@ -87,3 +87,39 @@ pg_restore -h <host> -p <port> -U <user> -d postgres --clean --create /backups/p
 | 6.3 | Confirm no orphan rows in child tables. | DBA |
 | 6.4 | Re-enable background jobs after smoke tests. | Platform admin |
 | 6.5 | Schedule decommission of legacy read-only environment. | Platform owner |
+
+---
+
+## 7. QA Pilot Status Flow (Jobs & Opportunities)
+
+The Jobs & Opportunities module (Epic `CIRCLE-1`) now uses three QA grouping Stories and two module-specific workflows to track the QA pilot end-to-end.
+
+### QA Grouping Stories
+
+| Story | Name | Label | Children |
+|-------|------|-------|----------|
+| `CIRCLE-228` | Jobs: Logic Flows | `qa:grouping`, `test:group:logic-flows` | 8 Sub-tasks (LF-1 ... LF-8) |
+| `CIRCLE-243` | Jobs: Workflows | `qa:grouping`, `test:group:workflows` | 6 Sub-tasks (WF-1 ... WF-6) |
+| `CIRCLE-244` | Jobs: Cross-functional Flows | `qa:grouping`, `test:group:cross-functional` | 4 Sub-tasks (CF-1 ... CF-4) |
+
+### Flow-step Sub-tasks
+
+Each Sub-task contains a markdown checklist for the test types it owns (unit, integration, API, E2E, accessibility, visual regression, smoke/sanity, RLS/RBAC, security, performance, audit, regression, data migration).
+
+### Status workflows
+
+- **QA Group Workflow** (Story): `To Do` → `Tests In Progress` → `Tests Completed` → `Manual Testing In Progress` → `Manual Testing Completed` → `Done` (+ `Blocked`, `In Review`).
+- **Flow Test Workflow** (Sub-task): `To Do` → `In Progress` / `In QA` → `Passed` / `Failed` / `Blocked` / `Skipped` / `Done`.
+
+### Roll-up automation (pending UI creation)
+
+Four Jira Automation rules should be added in Project Settings → Automation:
+
+1. **Sub-task In Progress / In QA → Story Tests In Progress**: when any child Sub-task moves to `In Progress` or `In QA`, set the parent Story to `Tests In Progress`.
+2. **All Sub-tasks Passed / Skipped → Story Tests Completed**: when all children are `Passed` or `Skipped`, set the parent Story to `Tests Completed`.
+3. **Any Sub-task Failed / Blocked → Story Blocked**: when any child Sub-task moves to `Failed` or `Blocked`, set the parent Story to `Blocked`.
+4. **All three grouping Stories Done → Epic Done**: when `CIRCLE-228`, `CIRCLE-243`, and `CIRCLE-244` are all `Done`, transition Epic `CIRCLE-1` to `Done`.
+
+### Next pilot roll-out
+
+After the Jobs pilot is validated, the same `Logic Flows / Workflows / Cross-functional Flows` split and the two QA workflows should be applied to the remaining 16 module Epics.
