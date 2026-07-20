@@ -182,3 +182,49 @@ CANONICAL_TEST_PASSWORD=dummy npx playwright test tests/e2e/check-login.spec.ts 
 ## 6. Rollback
 
 If the local seed needs to be reset, use the scoped `DELETE` script in `V2_PILOT_STAGING_SEED_RUNBOOK.md` section 6. It removes only deterministic V2 seed UUIDs.
+
+---
+
+## 7. Full V2 pilot matrix run (current session)
+
+**Date:** 2026-07-20  
+**Run ID:** v2-pilot-002  
+**Command:**
+
+```bash
+cd apps/web
+CANONICAL_TEST_PASSWORD='P1lotT3st!' npx playwright test tests/e2e/v2-pilot-matrix.spec.ts --reporter=line --workers=1
+```
+
+**Result:** 20 / 38 rows passed; 18 failed (`.last-run.json` lists 18 failed test hashes). Login, dashboard-tile, and pure-DB/audit rows are green; feature-gated UI workflows are blocked.
+
+### 7.1 Green rows (summary)
+
+3.1–3.6 (login per role), 3.7 (role-appropriate dashboard tiles), 3.8 (tenant switching), 3.9 (cross-tenant group read block), 3.10 (admin cannot manage other tenant), 3.14 (group cross-tenant block), 3.16 (event cross-tenant block), 3.21 (job cross-tenant block), 3.28–3.31 (support session lifecycle), 3.32–3.36 (audit logging) — all pass at the DB/redirect level.
+
+### 7.2 Red rows (18)
+
+3.11, 3.12, 3.13, 3.15, 3.17, 3.18, 3.19, 3.20, 3.22, 3.23, 3.24, 3.25, 3.26, 3.27, 3.30, 3.31, 3.37, 3.38. See `apps/web/test-results/v2-pilot-matrix-*` for per-row `error-context.md` and screenshots.
+
+### 7.3 First blocker: 3.11 — Platform admin can view both tenants
+
+- **Failure:** `body` text does not match `/Acme Institute|acme/i` or `/Beta Tech|beta/i`.
+- **Evidence:** `/admin/super-admin` renders the `SuperAdminPanel` (super-admin role assignment UI), not a tenant list. The page shows the platform admin sidebar plus admin-user management controls; the tenant names `Acme College` and `Beta Tech` are not present.
+- **Implication:** The matrix assertion expects a tenant-management view that does not exist at `/admin/super-admin`. The test expectation or route needs to be aligned with the actual platform admin UI (e.g., `/admin/platform-users` or a dedicated tenant list).
+
+### 7.4 Next systemic blocker: missing `get_entitled_features()` RPC
+
+- **Failure:** `3.12` (`/groups/new`), `3.15` (`/events/new`), `3.17` (`/admin/companies`), `3.18` (`/jobs/new`), `3.22` (`/admin/csv`), `3.24` (`/profile/resume`), `3.26` (`/support/new`), `3.27` (`/admin/support`) and others all land on the `Feature Unavailable` screen for an authenticated admin/owner.
+- **Evidence (network):** `GET /rest/v1/rpc/get_entitled_features` returns `404 PGRST202` — the function is not in the schema cache. `GET /rest/v1/rpc/get_feature_flags` returns all flags with `groups_enabled`, `events_enabled`, `jobs_enabled`, etc. set to `true`. `GET /rest/v1/rpc/can_access_feature` returns `true`.
+- **Root cause:** `apps/web/src/hooks/useFeatureFlagChecker.ts` consumes `useEntitledFeatures()`. When the `get_entitled_features()` RPC returns a 404, `entError` is truthy, so the hook’s `isEnabled()` short-circuits to `false` for every route-gated flag. The sidebar uses direct `can_access_feature()` calls, which is why the `Events`/`Groups`/etc. links remain visible even though the routes render `FeatureUnavailable`.
+- **Additional finding:** `GET /rest/v1/feature_dependencies` returns `400` (`column feature_dependencies.feature_key does not exist`). The current table uses UUID columns `parent_feature_id`/`child_feature_id`; the frontend query expects text columns `feature_key`/`depends_on_feature_key`/`dependency_type`. This does not block route gating but will break `useFeatureDependencies` (single-feature `useFeatureFlag()` checks).
+- **Implication:** The V2 seed fixture / active chain is missing `get_entitled_features()` (and the expected `feature_dependencies` shape). Until it is restored or the frontend fails open on `useEntitledFeatures` errors, the feature-gated UI matrix cannot progress.
+
+### 7.5 Other row-specific notes
+
+- **3.12 / 3.13 / 3.15 / 3.17–3.20:** Will likely pass once the feature gate resolves.
+- **3.22 / 3.23 (CSV import):** Depends on `/admin/csv` feature gate, then the CSV upload mapping and `import_batches` schema.
+- **3.24 (resume upload):** Depends on `/profile/resume` route existence and storage RLS; currently `FeatureUnavailable`.
+- **3.25 (cross-tenant download):** Pure storage/RLS assertion may pass; blocked by preceding upload path.
+- **3.26 / 3.27 (support tickets):** Frontend route `/support/new` does not exist; support ticket creation likely lives in `SupportWidget`. `/admin/support` is gated by `support_assistant_enabled`, which is enabled but unreachable due to the `get_entitled_features` 404.
+- **3.37 / 3.38 (admin route overexposure):** Tests fail because `/admin/users` and `/admin/invites` remain reachable for an `alumni` user during the `networkidle` window; the `ProtectedRoute` redirect appears to be asynchronous and the assertion does not wait for it. This may be a timing issue rather than a security bypass, but needs confirmation after the feature gate is fixed.

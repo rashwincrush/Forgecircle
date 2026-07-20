@@ -66,8 +66,19 @@ async function dbQuery(table, action, options = {}) {
     },
     body: action !== 'select' && action !== 'delete' && options.body ? JSON.stringify(options.body) : undefined,
   });
-  const data = await res.json().catch(() => null);
+  let data;
+  try {
+    const text = await res.text();
+    data = text ? JSON.parse(text) : null;
+  } catch (_) {
+    data = null;
+  }
   return { ok: res.ok, status: res.status, data };
+}
+
+async function isLegacyMentorshipSchemaPresent() {
+  const { ok } = await dbQuery('mentors', 'select', { limit: 0 });
+  return ok;
 }
 
 async function createAuthUser(email, metadata = {}) {
@@ -147,7 +158,8 @@ async function createMentorshipRequest(menteeId, mentorId, status = 'pending', o
     eq: { col: 'mentee_id', val: menteeId },
     select: '*',
   });
-  const already = existing.data?.find(r => r.mentor_id === mentorId && r.status === status);
+  const existingRows = Array.isArray(existing.data) ? existing.data : [];
+  const already = existingRows.find(r => r.mentor_id === mentorId && r.status === status);
   if (already) {
     // Silently skip — idempotent seeding
     return already;
@@ -173,7 +185,8 @@ async function createRelationship(menteeId, mentorId, status = 'active', overrid
     eq: { col: 'mentee_id', val: menteeId },
     select: '*',
   });
-  const already = existing.data?.find(r => r.mentor_id === mentorId);
+  const existingRows = Array.isArray(existing.data) ? existing.data : [];
+  const already = existingRows.find(r => r.mentor_id === mentorId);
   if (already) {
     return already;
   }
@@ -266,6 +279,12 @@ async function cleanupExistingTestData() {
 
 async function seed() {
   console.log('=== Seeding Mentorship E2E Test Data ===\n');
+
+  const hasLegacySchema = await isLegacyMentorshipSchemaPresent();
+  if (!hasLegacySchema) {
+    console.log('[seed-mentorship-e2e] Legacy mentorship tables (mentors, mentorship_requests, etc.) not found — skipping seed for V2 schema.');
+    return;
+  }
 
   await cleanupExistingTestData();
 

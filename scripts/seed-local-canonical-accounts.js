@@ -176,6 +176,7 @@ async function dbQuery(table, action, options = {}) {
   let url = `${SUPABASE_URL}/rest/v1/${table}`;
   const params = new URLSearchParams();
   if (options.eq) params.set(options.eq.col, `eq.${options.eq.val}`);
+  if (options.select) params.set('select', options.select);
   if (options.limit) params.set('limit', String(options.limit));
   const query = params.toString();
   if (query) url += `?${query}`;
@@ -254,6 +255,36 @@ async function ensureProfile(userId, fields) {
   return ok;
 }
 
+async function isV2ProfilesSchema() {
+  // Probe for a legacy-only column. If `batch` does not exist, assume V2 schema.
+  const { ok, data } = await dbQuery('profiles', 'select', {
+    select: 'batch',
+    limit: 1,
+  });
+  if (!ok) {
+    const msg = JSON.stringify(data) || '';
+    if (/batch/i.test(msg)) return true;
+    console.warn('[seed-local-canonical-accounts] profiles schema probe failed, assuming V2:', msg);
+    return true;
+  }
+  return false;
+}
+
+function buildLegacyProfileFields(account) {
+  return {
+    email: account.email,
+    role: account.role,
+    approval_status: account.approval_status,
+    is_active: account.is_active,
+    is_approved: account.is_approved,
+    first_name: account.first_name,
+    last_name: account.last_name,
+    full_name: account.full_name,
+    batch: account.batch,
+    department: account.department,
+  };
+}
+
 async function ensureFeatureFlags() {
   const flags = [
     { key: 'admin_console_enabled', enabled: true },
@@ -282,24 +313,23 @@ async function ensureFeatureFlags() {
 async function main() {
   console.log(`[seed-local-canonical-accounts] RUN_ID=${result.runId}. Creating ${ACCOUNTS.length} accounts...`);
   await ensureFeatureFlags();
+
+  const isV2Schema = await isV2ProfilesSchema();
+  if (isV2Schema) {
+    console.log('[seed-local-canonical-accounts] V2 profiles schema detected (no `batch` column). Skipping Stage-1 profile inserts; auth passwords will still be updated.');
+  }
+
   for (const account of ACCOUNTS) {
     const userId = await createAuthUser(account.email);
     if (!userId) {
       console.error(`[seed-local-canonical-accounts] Skipping profile for ${account.email} due to auth user creation failure.`);
       continue;
     }
-    const profileFields = {
-      email: account.email,
-      role: account.role,
-      approval_status: account.approval_status,
-      is_active: account.is_active,
-      is_approved: account.is_approved,
-      first_name: account.first_name,
-      last_name: account.last_name,
-      full_name: account.full_name,
-      batch: account.batch,
-      department: account.department,
-    };
+    if (isV2Schema) {
+      console.log(`[seed-local-canonical-accounts] Auth user ready (no profile created): ${account.email}`);
+      continue;
+    }
+    const profileFields = buildLegacyProfileFields(account);
     const ok = await ensureProfile(userId, profileFields);
     if (ok) {
       console.log(`[seed-local-canonical-accounts] Ensured ${account.email} (role=${account.role}, approval_status=${account.approval_status}).`);
