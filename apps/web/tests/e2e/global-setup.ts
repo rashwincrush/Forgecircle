@@ -43,6 +43,7 @@ export default async function globalSetup() {
   };
 
   const mentorshipSeed = path.resolve(__dirname, '../../../../scripts/seed-mentorship-e2e.js');
+  const mentorshipDeepSeed = path.resolve(__dirname, '../../../../scripts/seed-mentorship-deep.js');
   const canonicalSeed = path.resolve(__dirname, '../../../../scripts/seed-local-canonical-accounts.js');
 
   try {
@@ -55,6 +56,18 @@ export default async function globalSetup() {
   } catch (err) {
     console.error('[globalSetup] Mentorship seed failed:', err);
     // Continue so canonical seed can still run; tests will decide if data is missing.
+  }
+
+  try {
+    console.log('[globalSetup] Running deep mentorship child-workflow seed...');
+    execSync(`node "${mentorshipDeepSeed}"`, {
+      stdio: 'inherit',
+      env,
+      timeout: 120000,
+    });
+  } catch (err) {
+    console.error('[globalSetup] Deep mentorship seed failed:', err);
+    // Tests can still pass with base mentorship data only.
   }
 
   try {

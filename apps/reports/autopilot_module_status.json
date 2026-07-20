@@ -1,0 +1,607 @@
+[
+  {
+    "module": "admin_console",
+    "feature_key": "admin_console_enabled",
+    "routes_count": 27,
+    "route_file": null,
+    "expected_tables": [
+      "admin_actions",
+      "admin_analytics_audit_log",
+      "admin_deletion_audit_log",
+      "admin_impersonation_sessions",
+      "admin_narratives",
+      "profiles",
+      "user_invitations",
+      "email_templates",
+      "email_template_versions",
+      "reports"
+    ],
+    "missing_tables": [
+      "admin_actions",
+      "admin_analytics_audit_log",
+      "admin_deletion_audit_log",
+      "admin_impersonation_sessions",
+      "admin_narratives",
+      "user_invitations",
+      "reports"
+    ],
+    "expected_rpcs": [
+      "admin_update_profile_approval",
+      "admin_list_profiles_for_approval",
+      "admin_count_profiles_for_approval",
+      "admin_list_users_with_last_login",
+      "admin_toggle_active",
+      "admin_soft_delete_user",
+      "admin_purge_user_data",
+      "admin_create_invitation",
+      "admin_list_invitations",
+      "admin_warn_user",
+      "admin_block_user",
+      "admin_list_reports",
+      "admin_resolve_report",
+      "get_activity_logs"
+    ],
+    "missing_rpcs": [
+      "admin_update_profile_approval",
+      "admin_list_profiles_for_approval",
+      "admin_count_profiles_for_approval",
+      "admin_list_users_with_last_login",
+      "admin_toggle_active",
+      "admin_soft_delete_user",
+      "admin_purge_user_data",
+      "admin_create_invitation",
+      "admin_list_invitations",
+      "admin_warn_user",
+      "admin_block_user",
+      "admin_list_reports",
+      "admin_resolve_report",
+      "get_activity_logs"
+    ],
+    "present_pct": 12,
+    "status": "partial"
+  },
+  {
+    "module": "alumni_giving",
+    "feature_key": "alumni_giving_enabled",
+    "routes_count": 7,
+    "route_file": null,
+    "expected_tables": [
+      "alumni_giving_items",
+      "alumni_giving_item_links",
+      "alumni_giving_contributions",
+      "alumni_giving_audit_events",
+      "alumni_giving_recurring_schedules",
+      "institution_settings"
+    ],
+    "missing_tables": [
+      "alumni_giving_items",
+      "alumni_giving_item_links",
+      "alumni_giving_contributions",
+      "alumni_giving_audit_events",
+      "alumni_giving_recurring_schedules",
+      "institution_settings"
+    ],
+    "expected_rpcs": [
+      "create_alumni_giving_item",
+      "submit_alumni_giving_contribution",
+      "verify_alumni_giving_contribution",
+      "confirm_alumni_giving_contribution",
+      "get_alumni_giving_leaderboard",
+      "create_recurring_schedule",
+      "cancel_recurring_schedule",
+      "export_alumni_giving_audit_events"
+    ],
+    "missing_rpcs": [
+      "create_alumni_giving_item",
+      "submit_alumni_giving_contribution",
+      "verify_alumni_giving_contribution",
+      "confirm_alumni_giving_contribution",
+      "get_alumni_giving_leaderboard",
+      "create_recurring_schedule",
+      "cancel_recurring_schedule",
+      "export_alumni_giving_audit_events"
+    ],
+    "present_pct": 0,
+    "status": "missing"
+  },
+  {
+    "module": "companies",
+    "feature_key": "companies_enabled",
+    "routes_count": 4,
+    "route_file": null,
+    "expected_tables": [
+      "companies"
+    ],
+    "missing_tables": [],
+    "expected_rpcs": [
+      "ensure_employer_company"
+    ],
+    "missing_rpcs": [
+      "ensure_employer_company"
+    ],
+    "present_pct": 50,
+    "status": "partial"
+  },
+  {
+    "module": "directory",
+    "feature_key": "directory_enabled",
+    "routes_count": 3,
+    "route_file": null,
+    "expected_tables": [
+      "profiles",
+      "profile_bookmarks",
+      "profile_connections"
+    ],
+    "missing_tables": [],
+    "expected_rpcs": [
+      "search_alumni",
+      "get_profile_by_id",
+      "toggle_profile_bookmark",
+      "get_profile_bookmarks",
+      "is_profile_bookmarked"
+    ],
+    "missing_rpcs": [
+      "search_alumni",
+      "get_profile_by_id",
+      "toggle_profile_bookmark",
+      "get_profile_bookmarks",
+      "is_profile_bookmarked"
+    ],
+    "present_pct": 38,
+    "status": "partial"
+  },
+  {
+    "module": "events",
+    "feature_key": "events_enabled",
+    "routes_count": 8,
+    "route_file": "apps/web/src/routes/EventsRoutes.jsx",
+    "expected_tables": [
+      "events",
+      "event_attendees",
+      "event_rsvps",
+      "event_feedback",
+      "event_groups",
+      "event_payment_settings",
+      "event_payment_records"
+    ],
+    "missing_tables": [],
+    "expected_rpcs": [
+      "create_event_safe",
+      "update_event_safe",
+      "delete_event_safe",
+      "get_event_attendance_counts",
+      "admin_approve_event",
+      "admin_reject_event",
+      "admin_get_event_feedback_csv",
+      "admin_delete_event",
+      "confirm_event_payment",
+      "can_submit_event_feedback"
+    ],
+    "missing_rpcs": [
+      "update_event_safe",
+      "delete_event_safe",
+      "get_event_attendance_counts",
+      "admin_approve_event",
+      "admin_reject_event",
+      "admin_get_event_feedback_csv",
+      "admin_delete_event",
+      "confirm_event_payment",
+      "can_submit_event_feedback"
+    ],
+    "present_pct": 47,
+    "status": "partial"
+  },
+  {
+    "module": "groups",
+    "feature_key": "groups_enabled",
+    "routes_count": 2,
+    "route_file": "apps/web/src/routes/GroupsRoutes.jsx",
+    "expected_tables": [
+      "groups",
+      "group_members",
+      "group_posts",
+      "group_comments",
+      "group_post_reactions",
+      "group_post_reports",
+      "group_invitations",
+      "group_audit_log",
+      "group_polls",
+      "group_poll_options",
+      "group_poll_votes",
+      "group_resources",
+      "group_documents",
+      "group_campaigns"
+    ],
+    "missing_tables": [
+      "group_post_reports",
+      "group_audit_log",
+      "group_campaigns"
+    ],
+    "expected_rpcs": [
+      "create_group_and_add_admin",
+      "list_groups_for_current_user",
+      "join_group",
+      "leave_group",
+      "invite_member_by_email",
+      "approve_group_member",
+      "reject_group_member",
+      "set_member_role",
+      "remove_member",
+      "approve_group",
+      "reject_group",
+      "archive_group",
+      "delete_group_secure"
+    ],
+    "missing_rpcs": [
+      "list_groups_for_current_user",
+      "join_group",
+      "leave_group",
+      "invite_member_by_email",
+      "approve_group_member",
+      "reject_group_member",
+      "set_member_role",
+      "remove_member",
+      "approve_group",
+      "reject_group",
+      "archive_group",
+      "delete_group_secure"
+    ],
+    "present_pct": 44,
+    "status": "partial"
+  },
+  {
+    "module": "jobs",
+    "feature_key": "jobs_enabled",
+    "routes_count": 16,
+    "route_file": "apps/web/src/routes/JobsRoutes.jsx",
+    "expected_tables": [
+      "jobs",
+      "job_applications",
+      "job_alerts"
+    ],
+    "missing_tables": [],
+    "expected_rpcs": [
+      "get_jobs",
+      "apply_to_job",
+      "post_job"
+    ],
+    "missing_rpcs": [
+      "get_jobs",
+      "apply_to_job"
+    ],
+    "present_pct": 67,
+    "status": "partial"
+  },
+  {
+    "module": "mentorship",
+    "feature_key": "mentorship_enabled",
+    "routes_count": 12,
+    "route_file": null,
+    "expected_tables": [
+      "mentorship_relationships",
+      "mentorship_sessions",
+      "mentorship_plans"
+    ],
+    "missing_tables": [],
+    "expected_rpcs": [
+      "request_mentor",
+      "accept_mentorship",
+      "schedule_session"
+    ],
+    "missing_rpcs": [
+      "request_mentor",
+      "accept_mentorship",
+      "schedule_session"
+    ],
+    "present_pct": 50,
+    "status": "partial"
+  },
+  {
+    "module": "messaging",
+    "feature_key": "messaging_enabled",
+    "routes_count": 1,
+    "route_file": "apps/web/src/routes/MessagingRoutes.jsx",
+    "expected_tables": [
+      "dm_threads",
+      "dm_messages",
+      "dm_participants",
+      "connections",
+      "profiles"
+    ],
+    "missing_tables": [
+      "connections"
+    ],
+    "expected_rpcs": [
+      "ensure_dm_thread_with",
+      "send_dm_message",
+      "dm_mark_thread_read",
+      "dm_export_user_data",
+      "are_users_connected"
+    ],
+    "missing_rpcs": [
+      "ensure_dm_thread_with",
+      "send_dm_message",
+      "dm_mark_thread_read",
+      "dm_export_user_data",
+      "are_users_connected"
+    ],
+    "present_pct": 40,
+    "status": "partial"
+  },
+  {
+    "module": "news",
+    "feature_key": "news_enabled",
+    "routes_count": 3,
+    "route_file": null,
+    "expected_tables": [
+      "news",
+      "news_categories",
+      "news_views",
+      "news_comments"
+    ],
+    "missing_tables": [
+      "news",
+      "news_categories",
+      "news_views",
+      "news_comments"
+    ],
+    "expected_rpcs": [
+      "publish_scheduled_news",
+      "check_news_comment_rate_limit",
+      "get_news_views_over_time",
+      "get_popular_news",
+      "get_news_category_stats",
+      "get_news_admin_stats",
+      "export_news_analytics"
+    ],
+    "missing_rpcs": [
+      "publish_scheduled_news",
+      "check_news_comment_rate_limit",
+      "get_news_views_over_time",
+      "get_popular_news",
+      "get_news_category_stats",
+      "get_news_admin_stats",
+      "export_news_analytics"
+    ],
+    "present_pct": 0,
+    "status": "missing"
+  },
+  {
+    "module": "notifications",
+    "feature_key": "notifications_enabled",
+    "routes_count": 3,
+    "route_file": null,
+    "expected_tables": [
+      "notifications",
+      "notification_preferences",
+      "admin_notifications",
+      "profiles"
+    ],
+    "missing_tables": [
+      "admin_notifications"
+    ],
+    "expected_rpcs": [
+      "get_notifications_paginated",
+      "mark_notification_read",
+      "mark_notification_unread",
+      "mark_all_notifications_read",
+      "get_unread_notification_count",
+      "get_admin_unread_count"
+    ],
+    "missing_rpcs": [
+      "get_notifications_paginated",
+      "mark_notification_read",
+      "mark_notification_unread",
+      "mark_all_notifications_read",
+      "get_unread_notification_count",
+      "get_admin_unread_count"
+    ],
+    "present_pct": 30,
+    "status": "partial"
+  },
+  {
+    "module": "outcome_evidence",
+    "feature_key": "outcome_evidence_center_enabled",
+    "routes_count": 1,
+    "route_file": null,
+    "expected_tables": [
+      "profiles",
+      "mentorship_relationships",
+      "mentorship_sessions",
+      "jobs",
+      "events",
+      "alumni_giving_contributions",
+      "placement_drives",
+      "job_applications"
+    ],
+    "missing_tables": [
+      "alumni_giving_contributions"
+    ],
+    "expected_rpcs": [
+      "get_outcome_leadership_summary",
+      "get_placement_outcome_summary"
+    ],
+    "missing_rpcs": [
+      "get_outcome_leadership_summary",
+      "get_placement_outcome_summary"
+    ],
+    "present_pct": 70,
+    "status": "partial"
+  },
+  {
+    "module": "placement",
+    "feature_key": "placements_enabled",
+    "routes_count": 23,
+    "route_file": "apps/web/src/routes/PlacementRoutes.jsx",
+    "expected_tables": [
+      "placement_drives",
+      "placement_eligibility_rules",
+      "placement_eligibility_overrides",
+      "student_placement_profiles",
+      "companies",
+      "company_team_members",
+      "alumni_referrals",
+      "offer_letters"
+    ],
+    "missing_tables": [
+      "alumni_referrals"
+    ],
+    "expected_rpcs": [
+      "apply_to_placement_drive_secure",
+      "check_student_eligibility",
+      "get_eligible_students_for_drive",
+      "update_placement_drive_status",
+      "get_placement_drive_summary",
+      "get_drive_applicants",
+      "update_application_pipeline_status",
+      "schedule_interview",
+      "record_interview_feedback",
+      "create_placement_offer",
+      "respond_to_placement_offer",
+      "get_placement_outcome_summary",
+      "get_my_referral_impact"
+    ],
+    "missing_rpcs": [
+      "apply_to_placement_drive_secure",
+      "check_student_eligibility",
+      "get_eligible_students_for_drive",
+      "update_placement_drive_status",
+      "get_placement_drive_summary",
+      "get_drive_applicants",
+      "update_application_pipeline_status",
+      "schedule_interview",
+      "record_interview_feedback",
+      "get_placement_outcome_summary",
+      "get_my_referral_impact"
+    ],
+    "present_pct": 43,
+    "status": "partial"
+  },
+  {
+    "module": "privacy_center",
+    "feature_key": "privacy_center_enabled",
+    "routes_count": 2,
+    "route_file": null,
+    "expected_tables": [
+      "export_requests",
+      "export_audit_logs",
+      "cookie_consent_logs",
+      "data_subject_requests",
+      "privacy_consents",
+      "consent_versions",
+      "sub_processors",
+      "retention_policies",
+      "privacy_incidents",
+      "account_deletion_requests"
+    ],
+    "missing_tables": [
+      "export_requests",
+      "export_audit_logs",
+      "cookie_consent_logs",
+      "data_subject_requests",
+      "privacy_consents",
+      "retention_policies",
+      "privacy_incidents",
+      "account_deletion_requests"
+    ],
+    "expected_rpcs": [
+      "log_cookie_consent",
+      "get_my_cookie_consent_history",
+      "submit_data_subject_request",
+      "get_my_data_subject_requests",
+      "get_data_subject_requests_for_admin",
+      "update_data_subject_request",
+      "request_my_data_export",
+      "get_my_export_download_url"
+    ],
+    "missing_rpcs": [
+      "log_cookie_consent",
+      "get_my_cookie_consent_history",
+      "submit_data_subject_request",
+      "get_my_data_subject_requests",
+      "get_data_subject_requests_for_admin",
+      "update_data_subject_request",
+      "request_my_data_export",
+      "get_my_export_download_url"
+    ],
+    "present_pct": 11,
+    "status": "partial"
+  },
+  {
+    "module": "profile",
+    "feature_key": "profiles_enabled",
+    "routes_count": 6,
+    "route_file": "apps/web/src/routes/ProfileRoutes.jsx",
+    "expected_tables": [
+      "profiles",
+      "profile_achievements",
+      "profile_degrees",
+      "profile_views",
+      "profile_approval_log",
+      "resume_profiles",
+      "mentor_profiles",
+      "mentee_profiles"
+    ],
+    "missing_tables": [
+      "profile_approval_log"
+    ],
+    "expected_rpcs": [
+      "admin_update_profile_approval",
+      "admin_list_profiles_for_approval",
+      "get_directory_profile",
+      "get_directory_profiles_secure",
+      "can_employer_view_profile"
+    ],
+    "missing_rpcs": [
+      "admin_update_profile_approval",
+      "admin_list_profiles_for_approval",
+      "get_directory_profile",
+      "get_directory_profiles_secure",
+      "can_employer_view_profile"
+    ],
+    "present_pct": 54,
+    "status": "partial"
+  },
+  {
+    "module": "support",
+    "feature_key": "support_assistant_enabled",
+    "routes_count": 2,
+    "route_file": "apps/web/src/routes/SupportRoutes.jsx",
+    "expected_tables": [
+      "support_tickets",
+      "support_ticket_messages",
+      "support_ticket_status_history",
+      "support_articles",
+      "support_search_logs",
+      "support_article_feedback"
+    ],
+    "missing_tables": [
+      "support_ticket_status_history",
+      "support_articles",
+      "support_search_logs",
+      "support_article_feedback"
+    ],
+    "expected_rpcs": [
+      "create_support_ticket",
+      "list_my_support_tickets",
+      "get_support_ticket_detail",
+      "add_support_ticket_message",
+      "search_support_articles",
+      "record_support_search",
+      "admin_list_support_tickets",
+      "admin_update_support_ticket_status",
+      "admin_assign_support_ticket"
+    ],
+    "missing_rpcs": [
+      "list_my_support_tickets",
+      "get_support_ticket_detail",
+      "add_support_ticket_message",
+      "search_support_articles",
+      "record_support_search",
+      "admin_update_support_ticket_status",
+      "admin_assign_support_ticket"
+    ],
+    "present_pct": 27,
+    "status": "partial"
+  }
+]
