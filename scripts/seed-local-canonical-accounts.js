@@ -131,6 +131,7 @@ const ACCOUNTS = [
     full_name: 'Employer User',
     batch: '2020',
     department: 'Engineering',
+    company_name: 'Test Employer Company',
   },
   {
     email: 'forgeashtech924@gmail.com',
@@ -282,6 +283,7 @@ function buildLegacyProfileFields(account) {
     full_name: account.full_name,
     batch: account.batch,
     department: account.department,
+    onboarding_completed_at: account.is_approved ? new Date().toISOString() : null,
   };
 }
 

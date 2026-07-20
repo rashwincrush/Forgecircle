@@ -4963,3 +4963,1102 @@ CREATE POLICY profiles_tenant_scope ON public.profiles
 -- Remove the temporary USING(true) policy since profiles_tenant_scope now handles platform_admin
 DROP POLICY IF EXISTS profiles_select_platform_admin ON public.profiles;
 
+
+-- ============================================================================
+-- Migration name: 20260721_000000_batch_3_rls_fixes
+-- Version: 20260721000000
+-- Date: 2026-07-21 00:00:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260721_000000_batch_3_rls_fixes.sql
+-- ============================================================================
+
+-- =============================================================================
+-- Batch 3 RLS Fixes: Groups, Events, Mentorship, Placement
+-- =============================================================================
+-- Migration: 20260721_000000
+-- Purpose: Fix 22 RLS policy gaps identified in BATCH_3_RLS_AUDIT_FINDINGS.md
+-- Scope: ForgeCircle (PROJ-FORGECIRCLE) only
+--
+-- Issues Fixed:
+--   P0 (Critical): 5 missing INSERT policies blocking core workflows
+--   P1 (High): 5 missing policies degrading functionality
+--   P2 (Moderate): 7 incomplete policy sets
+--   P3 (Low): 5 code quality improvements
+--
+-- Verification: Run db_health_check.sql after applying
+-- =============================================================================
+
+BEGIN;
+
+-- ============================================================================
+-- PART 1: EVENT RSVP FIXES (Issue #8, #9)
+-- ============================================================================
+
+-- Issue #8, #9: Add INSERT policy to event_rsvps
+-- Current: Only SELECT and UPDATE/DELETE exist
+-- Impact: Users cannot RSVP to events
+DROP POLICY IF EXISTS "event_rsvps_insert_self" ON "public"."event_rsvps";
+CREATE POLICY "event_rsvps_insert_self" ON "public"."event_rsvps" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    AND (NOT "public"."app_profile_is_rejected"())
+    AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid")))
+  );
+
+-- ============================================================================
+-- PART 2: EVENT FEEDBACK FIXES (Issue #6, #7)
+-- ============================================================================
+
+-- Issue #6: Add INSERT policy to event_feedback
+-- Current: Only SELECT and DELETE exist
+-- Impact: Attendees cannot submit feedback
+DROP POLICY IF EXISTS "event_feedback_insert_self" ON "public"."event_feedback";
+CREATE POLICY "event_feedback_insert_self" ON "public"."event_feedback" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid")))
+    AND (NOT "public"."app_profile_is_rejected"())
+  );
+
+-- Issue #7: Add SELECT policy for feedback submitter
+-- Current: Only admins and organizers can see feedback
+-- Impact: Attendees cannot see their own feedback
+DROP POLICY IF EXISTS "event_feedback_select_own" ON "public"."event_feedback";
+CREATE POLICY "event_feedback_select_own" ON "public"."event_feedback" 
+  FOR SELECT TO "authenticated" 
+  USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+-- ============================================================================
+-- PART 3: MENTORSHIP REQUEST FIXES (Issue #12, #13)
+-- ============================================================================
+
+-- Issue #12: Add INSERT policy for mentors
+-- Current: Only mentee can insert
+-- Impact: Mentors cannot initiate mentorship requests
+DROP POLICY IF EXISTS "mentorship_requests_mentor_insert" ON "public"."mentorship_requests";
+CREATE POLICY "mentorship_requests_mentor_insert" ON "public"."mentorship_requests" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    (("mentor_id" = ( SELECT "auth"."uid"() AS "uid")) 
+      AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid"))))
+  );
+
+-- Issue #13: Add UPDATE policy
+-- Current: Only SELECT and INSERT exist
+-- Impact: Cannot accept/decline requests or change status
+DROP POLICY IF EXISTS "mentorship_requests_update_own" ON "public"."mentorship_requests";
+CREATE POLICY "mentorship_requests_update_own" ON "public"."mentorship_requests" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "mentee_id")
+    OR (( SELECT "auth"."uid"() AS "uid") = "mentor_id")
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    (( SELECT "auth"."uid"() AS "uid") = "mentee_id")
+    OR (( SELECT "auth"."uid"() AS "uid") = "mentor_id")
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- PART 4: MENTORSHIP SESSION FIXES (Issue #14)
+-- ============================================================================
+
+-- Issue #14: Add INSERT policy to mentorship_sessions
+-- Current: Only SELECT, UPDATE, DELETE exist
+-- Impact: Sessions cannot be created
+DROP POLICY IF EXISTS "mentorship_sessions_insert" ON "public"."mentorship_sessions";
+CREATE POLICY "mentorship_sessions_insert" ON "public"."mentorship_sessions" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("tenant_id" = "public"."current_tenant_id"())
+    AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid")))
+  );
+
+-- ============================================================================
+-- PART 5: MENTORSHIP FEEDBACK FIXES (Issue #18)
+-- ============================================================================
+
+-- Issue #18: Create complete RLS policy set for mentorship_feedback
+-- Current: Table has FORCE ROW LEVEL SECURITY but no policies
+-- Impact: Silent deny-all on all operations
+ALTER TABLE "public"."mentorship_feedback" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Participants and admins
+DROP POLICY IF EXISTS "mentorship_feedback_select" ON "public"."mentorship_feedback";
+CREATE POLICY "mentorship_feedback_select" ON "public"."mentorship_feedback" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "submitted_by")
+    OR (EXISTS (
+      SELECT 1 FROM "public"."mentorship_requests" mr
+      WHERE mr.id = "mentorship_feedback"."mentorship_request_id"
+        AND (mr.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR mr.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    ))
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- INSERT: Submitter only
+DROP POLICY IF EXISTS "mentorship_feedback_insert" ON "public"."mentorship_feedback";
+CREATE POLICY "mentorship_feedback_insert" ON "public"."mentorship_feedback" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("submitted_by" = ( SELECT "auth"."uid"() AS "uid"))
+    AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid")))
+  );
+
+-- UPDATE: Submitter and admins
+DROP POLICY IF EXISTS "mentorship_feedback_update" ON "public"."mentorship_feedback";
+CREATE POLICY "mentorship_feedback_update" ON "public"."mentorship_feedback" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "submitted_by")
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    (( SELECT "auth"."uid"() AS "uid") = "submitted_by")
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- DELETE: Submitter and admins
+DROP POLICY IF EXISTS "mentorship_feedback_delete" ON "public"."mentorship_feedback";
+CREATE POLICY "mentorship_feedback_delete" ON "public"."mentorship_feedback" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "submitted_by")
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- PART 6: MENTORSHIP SESSION FEEDBACK FIXES (Issue #18)
+-- ============================================================================
+
+-- Issue #18: Create complete RLS policy set for mentorship_session_feedback
+-- Current: Table has FORCE ROW LEVEL SECURITY but no policies
+-- Impact: Silent deny-all on all operations
+ALTER TABLE "public"."mentorship_session_feedback" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Participants and admins
+DROP POLICY IF EXISTS "mentorship_session_feedback_select" ON "public"."mentorship_session_feedback";
+CREATE POLICY "mentorship_session_feedback_select" ON "public"."mentorship_session_feedback" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    (EXISTS (
+      SELECT 1 FROM "public"."sessions_history" sh
+      WHERE sh.id = "mentorship_session_feedback"."session_id"
+        AND (sh.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR sh.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    ))
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- INSERT: Session participants only
+DROP POLICY IF EXISTS "mentorship_session_feedback_insert" ON "public"."mentorship_session_feedback";
+CREATE POLICY "mentorship_session_feedback_insert" ON "public"."mentorship_session_feedback" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    (EXISTS (
+      SELECT 1 FROM "public"."sessions_history" sh
+      WHERE sh.id = "mentorship_session_feedback"."session_id"
+        AND (sh.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR sh.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    ))
+    AND (NOT "public"."is_user_blocked"(( SELECT "auth"."uid"() AS "uid")))
+  );
+
+-- UPDATE: Submitter and admins
+DROP POLICY IF EXISTS "mentorship_session_feedback_update" ON "public"."mentorship_session_feedback";
+CREATE POLICY "mentorship_session_feedback_update" ON "public"."mentorship_session_feedback" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    (EXISTS (
+      SELECT 1 FROM "public"."sessions_history" sh
+      WHERE sh.id = "mentorship_session_feedback"."session_id"
+        AND (sh.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR sh.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    ))
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    (EXISTS (
+      SELECT 1 FROM "public"."sessions_history" sh
+      WHERE sh.id = "mentorship_session_feedback"."session_id"
+        AND (sh.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR sh.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    ))
+    OR "public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- DELETE: Admins only
+DROP POLICY IF EXISTS "mentorship_session_feedback_delete" ON "public"."mentorship_session_feedback";
+CREATE POLICY "mentorship_session_feedback_delete" ON "public"."mentorship_session_feedback" 
+  FOR DELETE TO "authenticated" 
+  USING ("public"."is_user_admin"(( SELECT "auth"."uid"() AS "uid")));
+
+-- ============================================================================
+-- PART 7: PLACEMENT DRIVE FIXES (Issue #19)
+-- ============================================================================
+
+-- Issue #19: Add INSERT policy to placement_drives
+-- Current: Only SELECT, UPDATE, DELETE exist
+-- Impact: Placement officers cannot create drives
+DROP POLICY IF EXISTS "placement_drives_insert" ON "public"."placement_drives";
+CREATE POLICY "placement_drives_insert" ON "public"."placement_drives" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("tenant_id" = "public"."current_tenant_id"())
+    AND (
+      "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+      OR EXISTS (
+        SELECT 1 FROM "public"."profiles" p
+        WHERE p.id = ( SELECT "auth"."uid"() AS "uid")
+          AND p.role::"public"."app_role_enum" = 'placement_officer'::"public"."app_role_enum"
+      )
+    )
+  );
+
+-- ============================================================================
+-- PART 8: PLACEMENT ELIGIBILITY RULES FIXES (Issue #20)
+-- ============================================================================
+
+-- Issue #20: Add explicit INSERT policy to placement_eligibility_rules
+-- Current: Only USING/WITH CHECK for admin access
+-- Impact: Cannot create eligibility rules
+DROP POLICY IF EXISTS "placement_rules_insert" ON "public"."placement_eligibility_rules";
+CREATE POLICY "placement_rules_insert" ON "public"."placement_eligibility_rules" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    (( SELECT "auth"."uid"() AS "uid") IN (
+      SELECT "profiles"."id"
+      FROM "public"."profiles"
+      WHERE (("profiles"."role")::"public"."app_role_enum" = ANY (ARRAY['admin'::"public"."app_role_enum", 'super_admin'::"public"."app_role_enum", 'placement_officer'::"public"."app_role_enum"]))
+    ))
+  );
+
+-- ============================================================================
+-- PART 9: PLACEMENT ELIGIBILITY OVERRIDES FIXES (Issue #21)
+-- ============================================================================
+
+-- Issue #21: Add explicit INSERT policy to placement_eligibility_overrides
+-- Current: Only USING/WITH CHECK for admin access
+-- Impact: Cannot create overrides
+DROP POLICY IF EXISTS "placement_overrides_insert" ON "public"."placement_eligibility_overrides";
+CREATE POLICY "placement_overrides_insert" ON "public"."placement_eligibility_overrides" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    (( SELECT "auth"."uid"() AS "uid") IN (
+      SELECT "profiles"."id"
+      FROM "public"."profiles"
+      WHERE (("profiles"."role")::"public"."app_role_enum" = ANY (ARRAY['admin'::"public"."app_role_enum", 'super_admin'::"public"."app_role_enum", 'placement_officer'::"public"."app_role_enum"]))
+    ))
+  );
+
+-- ============================================================================
+-- PART 10: GROUP POLLS FIXES (Issue #5)
+-- ============================================================================
+
+-- Issue #5: Create complete RLS policy set for group_polls
+-- Current: Table has FORCE ROW LEVEL SECURITY but no policies
+-- Impact: Silent deny-all on all operations
+ALTER TABLE "public"."group_polls" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Group members and admins
+DROP POLICY IF EXISTS "group_polls_select" ON "public"."group_polls";
+CREATE POLICY "group_polls_select" ON "public"."group_polls" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    "public"."is_member_of_group"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- INSERT: Group admins only
+DROP POLICY IF EXISTS "group_polls_insert" ON "public"."group_polls";
+CREATE POLICY "group_polls_insert" ON "public"."group_polls" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- UPDATE: Creator and group admins
+DROP POLICY IF EXISTS "group_polls_update" ON "public"."group_polls";
+CREATE POLICY "group_polls_update" ON "public"."group_polls" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "created_by")
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    (( SELECT "auth"."uid"() AS "uid") = "created_by")
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- DELETE: Creator and group admins
+DROP POLICY IF EXISTS "group_polls_delete" ON "public"."group_polls";
+CREATE POLICY "group_polls_delete" ON "public"."group_polls" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    (( SELECT "auth"."uid"() AS "uid") = "created_by")
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- PART 11: GROUP POLL OPTIONS FIXES (Issue #5)
+-- ============================================================================
+
+-- Issue #5: Create complete RLS policy set for group_poll_options
+ALTER TABLE "public"."group_poll_options" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Group members and admins
+DROP POLICY IF EXISTS "group_poll_options_select" ON "public"."group_poll_options";
+CREATE POLICY "group_poll_options_select" ON "public"."group_poll_options" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_options"."poll_id"
+        AND (
+          "public"."is_member_of_group"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+          OR "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+          OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid"))
+        )
+    )
+  );
+
+-- INSERT: Group admins only
+DROP POLICY IF EXISTS "group_poll_options_insert" ON "public"."group_poll_options";
+CREATE POLICY "group_poll_options_insert" ON "public"."group_poll_options" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_options"."poll_id"
+        AND "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- UPDATE: Group admins only
+DROP POLICY IF EXISTS "group_poll_options_update" ON "public"."group_poll_options";
+CREATE POLICY "group_poll_options_update" ON "public"."group_poll_options" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_options"."poll_id"
+        AND "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_options"."poll_id"
+        AND "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- DELETE: Group admins only
+DROP POLICY IF EXISTS "group_poll_options_delete" ON "public"."group_poll_options";
+CREATE POLICY "group_poll_options_delete" ON "public"."group_poll_options" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_options"."poll_id"
+        AND "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- ============================================================================
+-- PART 12: GROUP POLL VOTES FIXES (Issue #5)
+-- ============================================================================
+
+-- Issue #5: Create complete RLS policy set for group_poll_votes
+ALTER TABLE "public"."group_poll_votes" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Group members and admins
+DROP POLICY IF EXISTS "group_poll_votes_select" ON "public"."group_poll_votes";
+CREATE POLICY "group_poll_votes_select" ON "public"."group_poll_votes" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_votes"."poll_id"
+        AND (
+          "public"."is_member_of_group"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+          OR "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+          OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid"))
+        )
+    )
+  );
+
+-- INSERT: Group members only (one vote per user per poll)
+DROP POLICY IF EXISTS "group_poll_votes_insert" ON "public"."group_poll_votes";
+CREATE POLICY "group_poll_votes_insert" ON "public"."group_poll_votes" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    AND EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_votes"."poll_id"
+        AND "public"."is_member_of_group"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM "public"."group_poll_votes" gpv
+      WHERE gpv.poll_id = "group_poll_votes"."poll_id"
+        AND gpv.user_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+  );
+
+-- UPDATE: User's own votes
+DROP POLICY IF EXISTS "group_poll_votes_update" ON "public"."group_poll_votes";
+CREATE POLICY "group_poll_votes_update" ON "public"."group_poll_votes" 
+  FOR UPDATE TO "authenticated" 
+  USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")))
+  WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+-- DELETE: User's own votes and admins
+DROP POLICY IF EXISTS "group_poll_votes_delete" ON "public"."group_poll_votes";
+CREATE POLICY "group_poll_votes_delete" ON "public"."group_poll_votes" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."group_polls" gp
+      WHERE gp.id = "group_poll_votes"."poll_id"
+        AND "public"."is_group_admin"(gp."group_id", ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- ============================================================================
+-- PART 13: GROUP INVITATIONS FIXES (Issue #3)
+-- ============================================================================
+
+-- Issue #3: Add DELETE policy to group_invitations
+-- Current: Only INSERT and UPDATE exist
+-- Impact: Invitations cannot be deleted/revoked
+DROP POLICY IF EXISTS "group_invitations_delete" ON "public"."group_invitations";
+CREATE POLICY "group_invitations_delete" ON "public"."group_invitations" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    ("public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+      OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid")))
+  );
+
+-- ============================================================================
+-- PART 14: GROUP MEMBERSHIPS FIXES (Issue #4)
+-- ============================================================================
+
+-- Issue #4: Add UPDATE policy to group_memberships
+-- Current: Has SELECT, INSERT, DELETE but no UPDATE
+-- Impact: Cannot update membership status (e.g., role changes)
+DROP POLICY IF EXISTS "gms_update_self_or_admin" ON "public"."group_memberships";
+CREATE POLICY "gms_update_self_or_admin" ON "public"."group_memberships" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_platform_admin"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- PART 15: MENTORSHIP GOALS FIXES (Issue #16)
+-- ============================================================================
+
+-- Issue #16: Add DELETE policy to mentorship_goals
+-- Current: Only SELECT, INSERT, UPDATE exist
+-- Impact: Cannot remove goals
+DROP POLICY IF EXISTS "mentorship_goals_delete" ON "public"."mentorship_goals";
+CREATE POLICY "mentorship_goals_delete" ON "public"."mentorship_goals" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."mentorship_relationships" mr
+      WHERE mr.id = "mentorship_goals"."mentorship_id"
+        AND (mr.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR mr.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- ============================================================================
+-- PART 16: MENTORSHIP PROGRESS FIXES (Issue #17)
+-- ============================================================================
+
+-- Issue #17: Add DELETE policy to mentorship_progress
+-- Current: Only SELECT, INSERT, UPDATE exist
+-- Impact: Cannot remove progress entries
+DROP POLICY IF EXISTS "mentorship_progress_delete" ON "public"."mentorship_progress";
+CREATE POLICY "mentorship_progress_delete" ON "public"."mentorship_progress" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    EXISTS (
+      SELECT 1 FROM "public"."mentorship_relationships" mr
+      WHERE mr.id = "mentorship_progress"."mentorship_id"
+        AND (mr.mentor_id = ( SELECT "auth"."uid"() AS "uid")
+          OR mr.mentee_id = ( SELECT "auth"."uid"() AS "uid"))
+    )
+  );
+
+-- ============================================================================
+-- PART 17: EVENT ATTENDEES FIXES (Issue #10)
+-- ============================================================================
+
+-- Issue #10: Add complete RLS policies to event_attendees
+-- Current: Only one INSERT policy exists
+-- Impact: Incomplete access control
+ALTER TABLE "public"."event_attendees" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Attendees and event organizers
+DROP POLICY IF EXISTS "event_attendees_select" ON "public"."event_attendees";
+CREATE POLICY "event_attendees_select" ON "public"."event_attendees" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_attendees"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- UPDATE: Attendee and organizers
+DROP POLICY IF EXISTS "event_attendees_update" ON "public"."event_attendees";
+CREATE POLICY "event_attendees_update" ON "public"."event_attendees" 
+  FOR UPDATE TO "authenticated" 
+  USING (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_attendees"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  )
+  WITH CHECK (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_attendees"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- DELETE: Attendee and organizers
+DROP POLICY IF EXISTS "event_attendees_delete" ON "public"."event_attendees";
+CREATE POLICY "event_attendees_delete" ON "public"."event_attendees" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    ("user_id" = ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_attendees"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- PART 18: EVENT GROUPS FIXES (Issue #11)
+-- ============================================================================
+
+-- Issue #11: Add complete RLS policies to event_groups
+-- Current: Table exists but has no RLS policies
+-- Impact: No access control on group-event associations
+ALTER TABLE "public"."event_groups" ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: Group members and event organizers
+DROP POLICY IF EXISTS "event_groups_select" ON "public"."event_groups";
+CREATE POLICY "event_groups_select" ON "public"."event_groups" 
+  FOR SELECT TO "authenticated" 
+  USING (
+    "public"."is_member_of_group"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_groups"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    )
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- INSERT: Event organizers and group admins
+DROP POLICY IF EXISTS "event_groups_insert" ON "public"."event_groups";
+CREATE POLICY "event_groups_insert" ON "public"."event_groups" 
+  FOR INSERT TO "authenticated" 
+  WITH CHECK (
+    (EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_groups"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    ))
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- DELETE: Event organizers and group admins
+DROP POLICY IF EXISTS "event_groups_delete" ON "public"."event_groups";
+CREATE POLICY "event_groups_delete" ON "public"."event_groups" 
+  FOR DELETE TO "authenticated" 
+  USING (
+    (EXISTS (
+      SELECT 1 FROM "public"."events" e
+      WHERE e.id = "event_groups"."event_id"
+        AND e.organizer_id = ( SELECT "auth"."uid"() AS "uid")
+    ))
+    OR "public"."is_group_admin"("group_id", ( SELECT "auth"."uid"() AS "uid"))
+    OR "public"."is_admin_like"(( SELECT "auth"."uid"() AS "uid"))
+  );
+
+-- ============================================================================
+-- VERIFICATION
+-- ============================================================================
+
+-- Verify all policies were created
+SELECT COUNT(*) as total_policies FROM pg_policies WHERE schemaname = 'public';
+
+-- Verify no tables with RLS but no policies (should be 0 after fixes)
+SELECT tablename FROM pg_tables t
+WHERE t.schemaname = 'public'
+  AND t.rowsecurity = true
+  AND NOT EXISTS (
+    SELECT 1 FROM pg_policies p
+    WHERE p.schemaname = 'public'
+      AND p.tablename = t.tablename
+  )
+ORDER BY tablename;
+
+COMMIT;
+
+-- =============================================================================
+-- ROLLBACK NOTES
+-- =============================================================================
+-- To rollback, run the corresponding _rollback.sql file or manually:
+--   DROP POLICY IF EXISTS "event_rsvps_insert_self" ON "public"."event_rsvps";
+--   DROP POLICY IF EXISTS "event_feedback_insert_self" ON "public"."event_feedback";
+--   ... (repeat for all policies created above)
+-- =============================================================================
+
+
+-- ============================================================================
+-- Migration name: 20260721_000001_fc_p0_enable_rls_admin_impersonation_sessions
+-- Version: 20260721000001
+-- Date: 2026-07-21 00:00:01
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260721_000001_fc_p0_enable_rls_admin_impersonation_sessions.sql
+-- ============================================================================
+
+-- =============================================================================
+-- FC-P0: Enable RLS on admin_impersonation_sessions
+-- =============================================================================
+-- Root Cause: admin_impersonation_sessions table had RLS policies created
+--             but RLS was never enabled on the table. This meant policies
+--             were silently ignored and any authenticated user could access
+--             all rows.
+--
+-- Impact: Any authenticated user could read/write admin impersonation sessions
+--         belonging to other admins, compromising admin-only debugging features.
+--
+-- Fix: Enable RLS on the table. Existing policies will then be enforced.
+--
+-- Verification: 
+--   SELECT tablename, rowsecurity FROM pg_tables 
+--   WHERE schemaname = 'public' AND tablename = 'admin_impersonation_sessions';
+--   Expected: rowsecurity = true
+--
+-- CI Gate: db_health_check.sql check #7 (rls_enabled_no_policy) must PASS
+-- =============================================================================
+
+ALTER TABLE "public"."admin_impersonation_sessions" ENABLE ROW LEVEL SECURITY;
+
+-- Verify RLS is now enabled
+-- SELECT tablename, rowsecurity FROM pg_tables 
+-- WHERE schemaname = 'public' AND tablename = 'admin_impersonation_sessions';
+
+
+-- ============================================================================
+-- Migration name: 20260721_000002_fc_p1_consolidate_duplicate_job_policies
+-- Version: 20260721000002
+-- Date: 2026-07-21 00:00:02
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260721_000002_fc_p1_consolidate_duplicate_job_policies.sql
+-- ============================================================================
+
+-- =============================================================================
+-- FC-P1: Consolidate duplicate admin SELECT policies on jobs table
+-- =============================================================================
+-- Root Cause: Two policies were created for admin SELECT on jobs:
+--   1. "Admins can view all jobs" (baseline schema, line 57509)
+--      USING ((EXISTS (SELECT 1 FROM profiles WHERE profiles.id = auth.uid() 
+--              AND profiles.role = ANY (ARRAY['admin', 'super_admin']))))
+--   2. "admin_select_all_jobs" (P0 batch, line 58331)
+--      USING (public.fc_is_admin())
+--
+-- Both policies do the same thing (allow admins to view all jobs).
+-- The second policy is newer and uses a cleaner function-based approach.
+--
+-- Fix: Drop the older policy. The newer one will continue to enforce access.
+--
+-- Verification:
+--   SELECT policyname, cmd FROM pg_policies 
+--   WHERE schemaname = 'public' AND tablename = 'jobs' 
+--   AND cmd = 'SELECT' AND policyname LIKE '%admin%';
+--   Expected: Only "admin_select_all_jobs" should appear
+-- =============================================================================
+
+DROP POLICY IF EXISTS "Admins can view all jobs" ON "public"."jobs";
+
+-- Verify only one admin SELECT policy remains
+-- SELECT policyname, cmd FROM pg_policies 
+-- WHERE schemaname = 'public' AND tablename = 'jobs' 
+-- AND cmd = 'SELECT' AND policyname LIKE '%admin%';
+
+
+-- ============================================================================
+-- Migration name: 20260721_010000_circle64_news_broadcasts
+-- Version: 20260721010000
+-- Date: 2026-07-21 01:00:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260721_010000_circle64_news_broadcasts.sql
+-- ============================================================================
+
+-- =============================================================================
+-- CIRCLE-64: News broadcasts and scheduling
+-- Date: 2026-07-21
+-- Purpose:
+--   1. Create news_broadcasts table for admin-targeted broadcast messages.
+--   2. Add RLS policies restricting create/publish to admins within tenant.
+--   3. Add publish_news_broadcast() and publish_scheduled_news_broadcasts() RPCs.
+--   4. Extend notifications type constraint to accept 'news_broadcast'.
+-- =============================================================================
+
+BEGIN;
+
+-- -----------------------------------------------------------------------------
+-- 1. Extend notifications type constraint
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.notifications
+  DROP CONSTRAINT IF EXISTS "chk_notifications_type";
+
+ALTER TABLE public.notifications
+  ADD CONSTRAINT "chk_notifications_type"
+  CHECK (("type" = ANY (ARRAY[
+    'system'::"text", 'message'::"text", 'new_message'::"text",
+    'connection'::"text", 'connection_request'::"text", 'connection_accepted'::"text",
+    'event'::"text", 'event_created'::"text", 'event_published'::"text", 'event_updated'::"text", 'event_reminder'::"text",
+    'job'::"text", 'job_posted'::"text", 'job_approved'::"text", 'job_applied'::"text", 'job_application'::"text",
+    'job_application_status_change'::"text", 'job_delete_request'::"text", 'job_approval'::"text", 'job_disabled'::"text",
+    'job_reactivated'::"text", 'application'::"text", 'application_status'::"text", 'application_withdrawn'::"text",
+    'offer_letter_received'::"text", 'offer_withdrawn'::"text", 'job_offer_response'::"text", 'offer_expired'::"text",
+    'mentorship'::"text", 'mentorship_request'::"text", 'mentorship_accepted'::"text", 'mentorship_request_accepted'::"text",
+    'mentorship_request_rejected'::"text", 'mentorship_request_expired'::"text", 'mentorship_request_created'::"text",
+    'mentorship_request_confirmation'::"text", 'mentorship_request_cancelled_by_user'::"text", 'mentorship_relationship_started'::"text",
+    'mentorship_relationship_completed'::"text", 'mentorship_relationship_terminated'::"text", 'mentorship_capacity_full'::"text",
+    'group'::"text", 'group_join_request'::"text", 'group_join_approved'::"text", 'group_join_rejected'::"text",
+    'group_membership_approved'::"text", 'group_membership_rejected'::"text", 'group_admin_risk'::"text",
+    'group_invite_received'::"text", 'group_invite_accepted'::"text", 'group_approved'::"text", 'group_rejected'::"text", 'group_deleted'::"text",
+    'content_approved'::"text", 'content_rejected'::"text", 'resume'::"text", 'alert'::"text", 'interview_scheduled'::"text",
+    'referral_received'::"text", 'alumni_referral'::"text", 'alumni_giving_contribution'::"text", 'support_ticket_reply'::"text",
+    'support_ticket_status'::"text", 'placement_drive_published'::"text", 'mentor_approved'::"text", 'mentor_rejected'::"text",
+    'news_published'::"text", 'news_broadcast'::"text", 'profile_approved'::"text", 'profile_rejected'::"text",
+    'batch_chapter_auto_add'::"text", 'batch_chapter_suggestion'::"text", 'reunion_reminder'::"text", 'job_deadline_alert'::"text"
+  ])));
+
+-- -----------------------------------------------------------------------------
+-- 2. news_broadcasts table
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.news_broadcasts (
+  "id" "uuid" DEFAULT gen_random_uuid() NOT NULL,
+  "title" "text" NOT NULL,
+  "content" "text" NOT NULL,
+  "link" "text",
+  "scheduled_at" timestamp with time zone,
+  "published_at" timestamp with time zone,
+  "status" "text" DEFAULT 'draft'::"text" NOT NULL,
+  "target_roles" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+  "sent_count" integer DEFAULT 0,
+  "created_by" "uuid",
+  "tenant_id" "uuid" DEFAULT public.current_tenant_id() NOT NULL,
+  "created_at" timestamp with time zone DEFAULT now(),
+  "updated_at" timestamp with time zone DEFAULT now(),
+  CONSTRAINT "news_broadcasts_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "chk_news_broadcasts_status" CHECK (("status" = ANY (ARRAY['draft'::"text", 'scheduled'::"text", 'published'::"text", 'cancelled'::"text"]))),
+  CONSTRAINT "chk_news_broadcasts_link" CHECK (("link" IS NULL) OR ("link" ~ '^/[A-Za-z0-9_./?&=%:-]*$'::"text"))
+);
+
+ALTER TABLE "public"."news_broadcasts" OWNER TO "postgres";
+
+ALTER TABLE ONLY "public"."news_broadcasts"
+  ADD CONSTRAINT "news_broadcasts_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."profiles"("id") ON DELETE SET NULL;
+
+-- -----------------------------------------------------------------------------
+-- 3. Indexes
+-- -----------------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS "idx_news_broadcasts_tenant_status" ON "public"."news_broadcasts" USING btree ("tenant_id", "status");
+CREATE INDEX IF NOT EXISTS "idx_news_broadcasts_scheduled" ON "public"."news_broadcasts" USING btree ("scheduled_at") WHERE "status" = 'scheduled'::"text";
+
+-- -----------------------------------------------------------------------------
+-- 4. Row-level security
+-- -----------------------------------------------------------------------------
+ALTER TABLE "public"."news_broadcasts" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "news_broadcasts_select" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_select" ON "public"."news_broadcasts" FOR SELECT TO "authenticated"
+  USING ("public"."is_platform_admin"("auth"."uid"()) AND ("tenant_id" = "public"."current_tenant_id"()));
+
+DROP POLICY IF EXISTS "news_broadcasts_insert" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_insert" ON "public"."news_broadcasts" FOR INSERT TO "authenticated"
+  WITH CHECK ("public"."is_platform_admin"("auth"."uid"()) AND ("tenant_id" = "public"."current_tenant_id"()) AND ("created_by" = "auth"."uid"()));
+
+DROP POLICY IF EXISTS "news_broadcasts_update" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_update" ON "public"."news_broadcasts" FOR UPDATE TO "authenticated"
+  USING ("public"."is_platform_admin"("auth"."uid"()) AND ("tenant_id" = "public"."current_tenant_id"()))
+  WITH CHECK ("public"."is_platform_admin"("auth"."uid"()) AND ("tenant_id" = "public"."current_tenant_id"()));
+
+DROP POLICY IF EXISTS "news_broadcasts_delete" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_delete" ON "public"."news_broadcasts" FOR DELETE TO "authenticated"
+  USING ("public"."is_platform_admin"("auth"."uid"()) AND ("tenant_id" = "public"."current_tenant_id"()));
+
+-- -----------------------------------------------------------------------------
+-- 5. Trigger: update updated_at
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION "public"."trg_news_broadcasts_touch"() RETURNS trigger
+    LANGUAGE plpgsql
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+ALTER FUNCTION "public"."trg_news_broadcasts_touch"() OWNER TO "postgres";
+
+DROP TRIGGER IF EXISTS "trg_news_broadcasts_touch" ON "public"."news_broadcasts";
+CREATE TRIGGER "trg_news_broadcasts_touch"
+  BEFORE UPDATE ON "public"."news_broadcasts"
+  FOR EACH ROW EXECUTE FUNCTION "public"."trg_news_broadcasts_touch"();
+
+-- -----------------------------------------------------------------------------
+-- 6. RPC: publish a single broadcast (admin only)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION "public"."publish_news_broadcast"("p_broadcast_id" "uuid")
+  RETURNS integer
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET "search_path" TO 'public', 'pg_temp'
+  AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_broadcast public.news_broadcasts;
+  v_tenant_id uuid;
+  v_count integer := 0;
+  v_rec record;
+BEGIN
+  IF NOT public.is_platform_admin(v_user_id) THEN
+    RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
+  END IF;
+
+  v_tenant_id := public.current_tenant_id();
+
+  SELECT * INTO v_broadcast
+  FROM public.news_broadcasts
+  WHERE id = p_broadcast_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Broadcast not found' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF v_broadcast.tenant_id <> v_tenant_id THEN
+    RAISE EXCEPTION 'Tenant mismatch' USING ERRCODE = '42501';
+  END IF;
+
+  IF v_broadcast.status IN ('published', 'cancelled') THEN
+    RETURN v_broadcast.sent_count;
+  END IF;
+
+  UPDATE public.news_broadcasts
+    SET status = 'published',
+        published_at = now(),
+        scheduled_at = NULL,
+        updated_at = now()
+  WHERE id = p_broadcast_id;
+
+  FOR v_rec IN
+    SELECT p.id
+    FROM public.profiles p
+    WHERE p.tenant_id = v_tenant_id
+      AND COALESCE(p.is_deleted, false) = false
+      AND COALESCE(p.is_active, true) = true
+      AND (
+        COALESCE(p.is_approved, false) = true
+        OR p.approval_status = 'approved'::public.profile_approval_status
+      )
+      AND (
+        array_length(v_broadcast.target_roles, 1) IS NULL
+        OR array_length(v_broadcast.target_roles, 1) = 0
+        OR p.role::text = ANY(v_broadcast.target_roles)
+      )
+  LOOP
+    INSERT INTO public.notifications (
+      recipient_id,
+      type,
+      title,
+      message,
+      link,
+      metadata,
+      tenant_id,
+      is_read
+    ) VALUES (
+      v_rec.id,
+      'news_broadcast',
+      v_broadcast.title,
+      v_broadcast.content,
+      v_broadcast.link,
+      jsonb_build_object(
+        'entity_type', 'news_broadcast',
+        'entity_id', p_broadcast_id,
+        'audience', 'user'
+      ),
+      v_tenant_id,
+      false
+    );
+
+    v_count := v_count + 1;
+  END LOOP;
+
+  UPDATE public.news_broadcasts
+    SET sent_count = v_count,
+        updated_at = now()
+  WHERE id = p_broadcast_id;
+
+  RETURN v_count;
+END;
+$$;
+
+ALTER FUNCTION "public"."publish_news_broadcast"("p_broadcast_id" "uuid") OWNER TO "postgres";
+
+-- -----------------------------------------------------------------------------
+-- 7. RPC: publish all due scheduled broadcasts (admin/cron)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION "public"."publish_scheduled_news_broadcasts"()
+  RETURNS integer
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET "search_path" TO 'public', 'pg_temp'
+  AS $$
+DECLARE
+  v_rec record;
+  v_total integer := 0;
+BEGIN
+  IF NOT public.is_platform_admin(auth.uid()) THEN
+    RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
+  END IF;
+
+  FOR v_rec IN
+    SELECT id
+    FROM public.news_broadcasts
+    WHERE status = 'scheduled'::"text"
+      AND scheduled_at <= now()
+      AND tenant_id = public.current_tenant_id()
+    ORDER BY scheduled_at ASC
+    FOR UPDATE SKIP LOCKED
+  LOOP
+    v_total := v_total + public.publish_news_broadcast(v_rec.id);
+  END LOOP;
+
+  RETURN v_total;
+END;
+$$;
+
+ALTER FUNCTION "public"."publish_scheduled_news_broadcasts"() OWNER TO "postgres";
+
+-- -----------------------------------------------------------------------------
+-- 8. Grants
+-- -----------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION "public"."trg_news_broadcasts_touch"() FROM PUBLIC, anon;
+GRANT ALL ON FUNCTION "public"."trg_news_broadcasts_touch"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."trg_news_broadcasts_touch"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."publish_news_broadcast"("p_broadcast_id" "uuid") FROM PUBLIC, anon;
+GRANT ALL ON FUNCTION "public"."publish_news_broadcast"("p_broadcast_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."publish_news_broadcast"("p_broadcast_id" "uuid") TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."publish_scheduled_news_broadcasts"() FROM PUBLIC, anon;
+GRANT ALL ON FUNCTION "public"."publish_scheduled_news_broadcasts"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."publish_scheduled_news_broadcasts"() TO "service_role";
+
+GRANT ALL ON TABLE "public"."news_broadcasts" TO "authenticated";
+GRANT ALL ON TABLE "public"."news_broadcasts" TO "service_role";
+GRANT SELECT ON TABLE "public"."news_broadcasts" TO "anon";
+
+NOTIFY pgrst, 'reload schema';
+
+COMMIT;
+
+
+-- ============================================================================
+-- Migration name: 20260721_010001_circle64_health_check_fixes
+-- Version: 20260721010001
+-- Date: 2026-07-21 01:00:01
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260721_010001_circle64_health_check_fixes.sql
+-- ============================================================================
+
+-- =============================================================================
+-- CIRCLE-64 follow-up: health check fixes for news_broadcasts
+-- Date: 2026-07-21
+-- Purpose:
+--   1. Add missing index on news_broadcasts.created_by (unindexed_fk check).
+--   2. Rewrite news_broadcasts RLS policies to use (SELECT auth.uid() AS uid)
+--      init-plan pattern (auth_rls_initplan check).
+-- =============================================================================
+
+BEGIN;
+
+-- Index on the created_by foreign key
+CREATE INDEX IF NOT EXISTS "idx_news_broadcasts_created_by" ON "public"."news_broadcasts" USING btree ("created_by");
+
+-- Recreate policies with init-plan auth subquery
+DROP POLICY IF EXISTS "news_broadcasts_select" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_select" ON "public"."news_broadcasts" FOR SELECT TO "authenticated"
+  USING (
+    "public"."is_platform_admin"((SELECT "auth"."uid"() AS uid))
+    AND ("tenant_id" = "public"."current_tenant_id"())
+  );
+
+DROP POLICY IF EXISTS "news_broadcasts_insert" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_insert" ON "public"."news_broadcasts" FOR INSERT TO "authenticated"
+  WITH CHECK (
+    "public"."is_platform_admin"((SELECT "auth"."uid"() AS uid))
+    AND ("tenant_id" = "public"."current_tenant_id"())
+    AND ("created_by" = (SELECT "auth"."uid"() AS uid))
+  );
+
+DROP POLICY IF EXISTS "news_broadcasts_update" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_update" ON "public"."news_broadcasts" FOR UPDATE TO "authenticated"
+  USING (
+    "public"."is_platform_admin"((SELECT "auth"."uid"() AS uid))
+    AND ("tenant_id" = "public"."current_tenant_id"())
+  )
+  WITH CHECK (
+    "public"."is_platform_admin"((SELECT "auth"."uid"() AS uid))
+    AND ("tenant_id" = "public"."current_tenant_id"())
+  );
+
+DROP POLICY IF EXISTS "news_broadcasts_delete" ON "public"."news_broadcasts";
+CREATE POLICY "news_broadcasts_delete" ON "public"."news_broadcasts" FOR DELETE TO "authenticated"
+  USING (
+    "public"."is_platform_admin"((SELECT "auth"."uid"() AS uid))
+    AND ("tenant_id" = "public"."current_tenant_id"())
+  );
+
+COMMIT;
+

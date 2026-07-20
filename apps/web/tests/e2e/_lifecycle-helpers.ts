@@ -18,7 +18,7 @@ export async function loginAs(page: any, accountKey: CanonicalAccountKey): Promi
   test.skip(!CANONICAL_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
   const { email } = CANONICAL_ACCOUNTS[accountKey];
   await page.goto(`${BASE_URL}/login?test-mode=1`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(CANONICAL_PASSWORD);
   await page.locator('button[type="submit"]').first().click();
@@ -40,7 +40,7 @@ export async function logout(page: any): Promise<void> {
     });
   });
   await page.goto(`${BASE_URL}/login`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
 }
 
 export async function expectRouteAllowed(page: any, route: string): Promise<void> {

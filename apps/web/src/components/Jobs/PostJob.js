@@ -195,6 +195,7 @@ const PostJob = () => {
   const { isLoading: aiFlagLoading } = useFeatureFlags(); // Finding 30: flag hydration loading state
   const [jobText, setJobText] = useState('');
   const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
+  const [aiSuggestionsError, setAiSuggestionsError] = useState(null);
   const [showAiCard, setShowAiCard] = useState(false); // Finding 1,9: collapsed by default, expand on click
   const [aiSuggestions, setAiSuggestions] = useState(null);
 
@@ -500,21 +501,31 @@ const PostJob = () => {
     const { data: { session } } = await supabase.auth.getSession();
     const token = session?.access_token;
 
-    const result = await callJobPostAI(sanitizedJobText, token, abortController.signal);
-    if (abortController.signal.aborted) return; // Ignore if cancelled
+    try {
+      const result = await callJobPostAI(sanitizedJobText, token, abortController.signal);
+      if (abortController.signal.aborted) return; // Ignore if cancelled
 
-    if (result.success && result.suggestions) {
-      const suggestions = result.suggestions;
+      if (result.success && result.suggestions) {
+        const suggestions = result.suggestions;
 
-      // Store the full AI response for preview panel
-      setAiSuggestions(suggestions);
-      setShowAiCard(true);
+        // Store the full AI response for preview panel
+        setAiSuggestions(suggestions);
+        setAiSuggestionsError(null);
+        setShowAiCard(true);
 
-      toast.success('AI analysis complete! Review the suggestions below.');
-    } else {
-      toast.error(result.error || 'Failed to analyze job description');
+        toast.success('AI analysis complete! Review the suggestions below.');
+      } else {
+        const errorMsg = result.error || 'Failed to analyze job description';
+        setAiSuggestionsError(errorMsg);
+        toast.error(errorMsg);
+      }
+    } catch (err) {
+      const errorMsg = err?.message || 'Failed to analyze job description';
+      setAiSuggestionsError(errorMsg);
+      toast.error(errorMsg);
+    } finally {
+      setLoadingAiSuggestions(false);
     }
-    setLoadingAiSuggestions(false);
   };
 
   // Finding 17: Session-scoped salt to prevent cross-account draft leak on shared computers.
@@ -2018,6 +2029,13 @@ const PostJob = () => {
                   </Box>
                   {showAiCard && (
                   <>
+                  {aiSuggestionsError && (
+                    <Box sx={{ mb: 2, p: 2, bgcolor: '#ffebee', border: '1px solid #ef5350', borderRadius: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#c62828' }}>
+                        {aiSuggestionsError}
+                      </Typography>
+                    </Box>
+                  )}
                   <Typography variant="body2" sx={{ mb: 2 }}>
                     Paste any job description, hiring email, LinkedIn post, or rough notes. AI extracts, improves, and structures it for your review.
                   </Typography>

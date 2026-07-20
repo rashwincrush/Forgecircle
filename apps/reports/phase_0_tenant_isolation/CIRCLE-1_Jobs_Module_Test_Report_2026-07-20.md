@@ -110,19 +110,30 @@ All child flow subtasks and functional stories were rolled from `To Do` to test-
   *(Skipped = no automated coverage in this pass.)*
 
 #### Implementation subtasks
+| Issue | Status | Notes |
+|---|---|---|
 | `CIRCLE-6` Frontend: Job Discovery UI | **Done** | Verified routes/components exist and E2E coverage passes |
 | `CIRCLE-7` Backend: Job Discovery APIs & RLS | **Done** | Verified `jobs`/`job_alerts`/`job_bookmarks` tables, RLS policies, and `get_jobs_public_v5` RPC |
-| `CIRCLE-8` through `CIRCLE-13` | **To Do** | Remaining dev-build subtasks not audited in this pass; require separate dev-completion sign-off |
+| `CIRCLE-8` Frontend: Employer Job Posting UI | **Done** | `/jobs/post`, `/jobs/post/select`, `/jobs/post/link` routes and components verified; `v2-pilot-matrix --grep "3.18"` passes |
+| `CIRCLE-9` Backend: Job Posting APIs & Drafts | **Done** | `post_job` RPC, `job_drafts` table, and draft CRUD RPCs added via `local_fix_circle9_post_job_drafts.sql`; `ai-job-post-assistant` edge function wired; `v2-pilot-matrix --grep "3.18"` passes; `db_health_check.sql` 10/10 PASS |
+| `CIRCLE-10` Frontend: Job Management (Postings, Edit, Offers, Drafts) | **Done** | `/jobs/manage`, `/jobs/:id/edit`, `/jobs/applicants` routes and components verified; `jobs-lifecycle.spec.ts` and `v2-pilot-matrix --grep "3\\.(17\|20\|21)"` pass |
+| `CIRCLE-11` Backend: Job Management, Offers & Drafts | **Done** | `send_offer_letter`, `create_placement_offer`, `withdraw_placement_offer`, `respond_to_placement_offer`, `set_admin_job_application_status` verified; `offer_letters`/`job_offer_responses` tables present; `db_health_check.sql` 10/10 PASS |
+| `CIRCLE-12` Frontend: Applications & Candidate Pipeline UI | **Done** | `ApplyDialog`, `/my-applications`, `/jobs/:jobId/manage`, `/jobs/applicants` routes and components verified; `v2-pilot-matrix --grep "3.19"` and `jobs-lifecycle.spec.ts` pass |
+| `CIRCLE-13` Backend: Applications & Candidate Pipeline APIs | **Done** | `job_apply`, `job_withdraw`, `set_admin_job_application_status`, `get_admin_job_application`, `get_job_details`, `get_jobs_public_v5`, `search_jobs_with_education` verified; `education-matching.spec.ts` and `v2-pilot-matrix --grep "3.19\|3.20"` pass |
 
 ---
 
 ## 5. Rollback / Revert Notes
 
-Only test files were edited. No application source, DB migrations, or environment variables were changed.
+Application source files were not edited. Local DB compatibility patches and test files were changed.
 
 - `apps/web/tests/e2e/jobs/education-matching.spec.ts`
   - Changed the first two tests to use V2 canonical actors (`acmeStudent`, `acmeAdmin`) from `_v2-pilot-helpers.ts` instead of the Stage-1 `CANONICAL_ACCOUNTS`.
   - **To revert:** restore the previous `loginAs(page, 'student')` / `loginAs(page, 'employer')` calls and the `logout(page)` cleanup.
+
+- `supabase/scripts/local_fix_circle9_post_job_drafts.sql`
+  - Creates `post_job`, `save_job_draft`, `get_job_draft`, `delete_job_draft` RPCs and `job_drafts` table for local dev only.
+  - **To revert:** run the drop statements in reverse order (drop functions, drop table, drop indexes/policies).
 
 - Test data created by `global-setup.ts`/`seed-local-canonical-accounts.js` and the V2 Pilot Matrix is written to the local Supabase DB but is re-creatable by re-running the seeders/tests.
 

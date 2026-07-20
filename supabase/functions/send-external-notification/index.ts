@@ -66,23 +66,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const body: DispatchPayload = await req.json();
-
-    // Security: verify caller role from DB (not JWT metadata) before allowing cross-user dispatch
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: callerProfile } = await supabaseAdmin
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    const callerRole = callerProfile?.role || '';
-    const isAdmin = callerRole === 'admin' || callerRole === 'super_admin';
-
-    if (user.id !== user_id && !isAdmin) {
-      return new Response(JSON.stringify({ error: 'Forbidden: cannot send notifications to other users' }), {
-        status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
     const {
       user_id,
       category,
@@ -100,12 +83,37 @@ Deno.serve(async (req: Request) => {
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Fetch recipient profile (includes tenant context for RLS-safe inserts)
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('email, whatsapp_phone, role, tenant_id')
+      .eq('id', user_id)
+      .maybeSingle();
+
+    // Security: verify caller role from DB (not JWT metadata) before allowing cross-user dispatch
+    const { data: callerProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    const callerRole = callerProfile?.role || '';
+    const isAdmin = callerRole === 'admin' || callerRole === 'super_admin';
+
+    if (user.id !== user_id && !isAdmin) {
+      return new Response(JSON.stringify({ error: 'Forbidden: cannot send notifications to other users' }), {
+        status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
     const results: any[] = [];
 
     // 1. In-app is always source of truth
     if (channels.includes('in_app')) {
       const { error: notifError } = await supabase.from('notifications').insert({
         recipient_id: user_id,
+        tenant_id: profile?.tenant_id || context?.tenant_id,
         type: context?.notification_type || category,
         title: context?.title || 'New notification',
         message: context?.message || 'You have a new notification.',
@@ -121,13 +129,6 @@ Deno.serve(async (req: Request) => {
       .from('notification_provider_configs')
       .select('key, enabled, is_mock');
     const configMap = new Map(providerConfigs?.map(c => [c.key, c]) || []);
-
-    // Fetch user profile
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('email, whatsapp_phone, role')
-      .eq('id', user_id)
-      .maybeSingle();
 
     // 2. Process each external channel
     for (const channel of channels) {

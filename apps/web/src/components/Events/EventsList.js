@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, laz
 import { useNavigate } from 'react-router-dom';
 import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import ErrorBoundary from '../shared/ErrorBoundary';
 import {
   Box,
   Button,
@@ -736,4 +737,11 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
   );
 };
 
-export default EventsList;
+// Wrap with ErrorBoundary to catch filtering/search errors (FC-UI-03)
+export default function EventsListWithErrorBoundary(props) {
+  return (
+    <ErrorBoundary>
+      <EventsList {...props} />
+    </ErrorBoundary>
+  );
+}

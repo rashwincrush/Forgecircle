@@ -19,6 +19,7 @@ import {
   checkStudentEligibilityForDrive,
 } from '../../api/placementApi';
 import { useNotification } from '../../hooks/useNotification';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 const ELIGIBILITY_TIMEOUT_MS = 5000;
 
@@ -32,7 +33,7 @@ function checkEligibilityWithTimeout(driveId) {
   ]);
 }
 
-export default function StudentPlacementDriveDetail() {
+function StudentPlacementDriveDetailContent() {
   const { id } = useParams();
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
@@ -248,5 +249,14 @@ export default function StudentPlacementDriveDetail() {
         </Link>
       </div>
     </div>
+  );
+}
+
+// Wrap with ErrorBoundary to catch data fetch errors (FC-UI-05)
+export default function StudentPlacementDriveDetail(props) {
+  return (
+    <ErrorBoundary>
+      <StudentPlacementDriveDetailContent {...props} />
+    </ErrorBoundary>
   );
 }

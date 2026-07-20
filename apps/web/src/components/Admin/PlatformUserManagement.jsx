@@ -40,30 +40,48 @@ export default function PlatformUserManagement() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [usersRes, tenantsRes] = await Promise.all([
-        supabase
+      // Fetch users with individual error handling
+      let userList = [];
+      try {
+        const usersRes = await supabase
           .from('profiles')
           .select('id, first_name, last_name, email, role, is_active, approval_status')
           .or('role.eq.admin,role.eq.super_admin')
-          .order('updated_at', { ascending: false }),
-        supabase.from('tenants').select('id, display_name, slug').order('display_name', { ascending: true }),
-      ]);
+          .order('updated_at', { ascending: false });
+        if (usersRes.error) throw usersRes.error;
+        userList = usersRes.data || [];
+        setUsers(userList);
+      } catch (err) {
+        logger.error('Failed to fetch users:', err);
+        setUsers([]);
+        toast.error('Failed to load platform users.');
+      }
 
-      if (usersRes.error) throw usersRes.error;
-      if (tenantsRes.error) throw tenantsRes.error;
+      // Fetch tenants with individual error handling
+      try {
+        const tenantsRes = await supabase.from('tenants').select('id, display_name, slug').order('display_name', { ascending: true });
+        if (tenantsRes.error) throw tenantsRes.error;
+        setTenants(tenantsRes.data || []);
+      } catch (err) {
+        logger.error('Failed to fetch tenants:', err);
+        setTenants([]);
+        toast.error('Failed to load tenants.');
+      }
 
-      const userList = usersRes.data || [];
-      setUsers(userList);
-      setTenants(tenantsRes.data || []);
-
+      // Fetch memberships with individual error handling
       if (userList.length > 0) {
-        const userIds = userList.map((u) => u.id);
-        const { data: memData, error: memError } = await supabase
-          .from('tenant_memberships')
-          .select('id, user_id, tenant_id, role, tenants(display_name, slug)')
-          .in('user_id', userIds);
-        if (memError) throw memError;
-        setMemberships(memData || []);
+        try {
+          const userIds = userList.map((u) => u.id);
+          const { data: memData, error: memError } = await supabase
+            .from('tenant_memberships')
+            .select('id, user_id, tenant_id, role, tenants(display_name, slug)')
+            .in('user_id', userIds);
+          if (memError) throw memError;
+          setMemberships(memData || []);
+        } catch (err) {
+          logger.error('Failed to fetch memberships:', err);
+          setMemberships([]);
+        }
       } else {
         setMemberships([]);
       }
@@ -309,7 +327,18 @@ export default function PlatformUserManagement() {
         <div className="fc-card p-6 md:p-8">
           <h2 className="text-lg font-bold text-[var(--fc-text-heading)] mb-4">Platform Users</h2>
           {loading ? (
-            <p className="text-[var(--fc-text-muted)]">Loading…</p>
+            <div className="space-y-4">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="py-4 border-b border-[var(--fc-border)] animate-pulse">
+                  <div className="h-4 bg-[var(--fc-border-soft)] rounded w-48 mb-2"></div>
+                  <div className="h-3 bg-[var(--fc-border-soft)] rounded w-64 mb-2"></div>
+                  <div className="flex gap-2">
+                    <div className="h-6 bg-[var(--fc-border-soft)] rounded w-20"></div>
+                    <div className="h-6 bg-[var(--fc-border-soft)] rounded w-20"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : users.length === 0 ? (
             <p className="text-[var(--fc-text-muted)]">No platform users found.</p>
           ) : (

@@ -12,6 +12,7 @@ import ImageWithFallback from '../common/ImageWithFallback';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import logger from '../../utils/logger';
 import { logActivity } from '../../utils/activityLogger';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 // Minimal loading spinner for smooth transitions
 const GroupsLoadingSpinner = () => (
@@ -838,4 +839,11 @@ const GroupsList = () => {
   );
 };
 
-export default GroupsList;
+// Wrap with ErrorBoundary to catch rendering errors (FC-UI-01)
+export default function GroupsListWithErrorBoundary(props) {
+  return (
+    <ErrorBoundary>
+      <GroupsList {...props} />
+    </ErrorBoundary>
+  );
+}

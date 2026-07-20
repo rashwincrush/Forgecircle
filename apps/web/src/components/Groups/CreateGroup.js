@@ -10,6 +10,7 @@ import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { validateImageFile } from '../../utils/fileValidation';
 import { buildGroupAvatarPath } from '../../utils/storagePath';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 const CreateGroup = () => {
   const [name, setName] = useState('');
@@ -313,4 +314,11 @@ const CreateGroup = () => {
 
 
 
-export default CreateGroup;
+// Wrap with ErrorBoundary to catch form submission errors (FC-UI-02)
+export default function CreateGroupWithErrorBoundary(props) {
+  return (
+    <ErrorBoundary>
+      <CreateGroup {...props} />
+    </ErrorBoundary>
+  );
+}

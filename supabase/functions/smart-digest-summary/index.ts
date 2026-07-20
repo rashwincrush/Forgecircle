@@ -54,7 +54,7 @@ serve(async (req) => {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data: notifications, error: notifErr } = await supabase
       .from('notifications')
-      .select('type, title, body, created_at, read')
+      .select('type, title, body, created_at, is_read')
       .eq('user_id', userId)
       .gte('created_at', oneDayAgo)
       .order('created_at', { ascending: false })
@@ -75,13 +75,13 @@ serve(async (req) => {
       }), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
-    const unreadCount = notifications.filter(n => !n.read).length;
+    const unreadCount = notifications.filter(n => !n.is_read).length;
 
     // Build a compact representation for the LLM — redact PII from notification content
     const compactNotifs = notifications.map(n => redactObject({
       type: n.type,
       title: n.title,
-      read: n.read,
+      read: n.is_read,
       time: n.created_at,
     }));
 

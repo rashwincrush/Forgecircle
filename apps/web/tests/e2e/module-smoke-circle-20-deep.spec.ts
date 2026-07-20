@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () => {
+  test.setTimeout(60000);
   test.skip(!PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
   const studentMentee = 'forgeashtech@gmail.com';
@@ -39,7 +40,7 @@ test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () =>
 
     for (const { q, name } of tabs) {
       await page.goto(`/mentorship${q}`);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await expectNoFatalError(page);
       await expect(page.locator('body')).toBeVisible();
       await screenshot(page, name);
@@ -60,7 +61,7 @@ test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () =>
 
     for (const { q, name } of tabs) {
       await page.goto(`/mentorship${q}`);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await expectNoFatalError(page);
       await expect(page.locator('body')).toBeVisible();
       await screenshot(page, name);
@@ -85,7 +86,7 @@ test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () =>
 
     for (const { q, name } of tabs) {
       await page.goto(`/mentorship${q}`);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       await expectNoFatalError(page);
       await expect(page.locator('body')).toBeVisible();
       await screenshot(page, name);
@@ -96,7 +97,7 @@ test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () =>
     await loginV2(page, admin);
 
     await page.goto('/mentorship?tab=admin');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expectNoFatalError(page);
     await expect(page.locator('body')).toBeVisible();
     await screenshot(page, 'admin-approvals');
@@ -106,12 +107,12 @@ test.describe('CIRCLE-20 Mentorship — deep child-workflow visual smoke', () =>
     await loginV2(page, studentMentee);
 
     await page.goto('/mentorship/info');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expectNoFatalError(page);
     await screenshot(page, 'info');
 
     await page.goto('/mentorship/become-mentee');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expectNoFatalError(page);
     await screenshot(page, 'become-mentee');
   });

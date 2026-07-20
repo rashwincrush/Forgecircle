@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext.js';
 import { useFeatureFlags } from '../../hooks/usePayments.js';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
 import { FeatureUnavailable } from '../common/FeatureUnavailable';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 // Panel imports
 import FindMentorsPanel from './panels/FindMentorsPanel';
@@ -29,7 +30,7 @@ import AdminMentorApprovals from './AdminMentorApprovals.js';
  * null on first render, causing an incorrect redirect. profile.is_mentor
  * and profile.mentor_status are synchronous and authoritative.
  */
-export default function MentorshipHub() {
+function MentorshipHubContent() {
   const [searchParams, setSearchParams] = useSearchParams();
   const roleContext = useMentorshipRoleContext();
   const auth = useAuth();
@@ -292,5 +293,14 @@ export default function MentorshipHub() {
     <div className="mentorship-hub">
       {renderPanel()}
     </div>
+  );
+}
+
+// Wrap with ErrorBoundary to catch role-based logic errors (FC-UI-04)
+export default function MentorshipHub(props) {
+  return (
+    <ErrorBoundary>
+      <MentorshipHubContent {...props} />
+    </ErrorBoundary>
   );
 }

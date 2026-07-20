@@ -37,10 +37,12 @@ const Reports = () => {
   const userRole = getUserRole();
   const isSuperAdmin = userRole === 'super_admin';
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(null);
 
   const handleExportMetrics = async () => {
     try {
       setExporting(true);
+      setExportError(null);
       const { data, error } = await supabase.rpc('export_admin_metrics', { p_format: 'json' });
       if (error) throw error;
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -52,7 +54,9 @@ const Reports = () => {
       URL.revokeObjectURL(url);
       toast.success('Metrics exported successfully');
     } catch (err) {
-      toast.error(`Export failed: ${err.message || 'Unknown error'}`);
+      const errorMsg = err.message || 'Unknown error';
+      setExportError(errorMsg);
+      toast.error(`Export failed: ${errorMsg}`);
     } finally {
       setExporting(false);
     }
@@ -88,6 +92,11 @@ const Reports = () => {
         <p className="mb-4 text-sm text-[var(--fc-text-body)]">
           Download a JSON snapshot of current platform metrics for offline analysis or support tickets.
         </p>
+        {exportError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+            <p className="text-sm text-red-700">{exportError}</p>
+          </div>
+        )}
         <button
           onClick={handleExportMetrics}
           disabled={exporting}
@@ -276,7 +285,22 @@ const SystemAdministration = () => {
 
         <div>
           <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Current Admins & Super Admins</h3>
-          {loading && <p className="text-[var(--fc-text-muted)] italic">Loading administrators...</p>}
+          {loading && (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="border-b border-[var(--fc-border-soft)] py-3 flex justify-between items-center animate-pulse">
+                  <div className="flex-1">
+                    <div className="h-4 bg-[var(--fc-border-soft)] rounded w-32 mb-2"></div>
+                    <div className="h-3 bg-[var(--fc-border-soft)] rounded w-48"></div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-6 bg-[var(--fc-border-soft)] rounded w-20"></div>
+                    <div className="h-6 bg-[var(--fc-border-soft)] rounded w-24"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           {!loading && adminUsers.length === 0 && (
             <p className="text-[var(--fc-text-muted)]">No administrators found.</p>
           )}
@@ -493,11 +517,12 @@ const AdminSettings = () => {
                 className="flex items-center gap-1 overflow-x-auto rounded-lg bg-ocean-50/60 p-1"
                 role="tablist"
               >
-                {availableTabs.map((tab) => {
+                {availableTabs.map((tab, tabIdx) => {
                   const Icon = tab.icon;
                   return (
                     <Tab
                       key={tab.name}
+                      id={`tab-${tabIdx}`}
                       className={({ selected }) =>
                         `flex-shrink-0 inline-flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
                           selected
@@ -570,6 +595,7 @@ const AdminSettings = () => {
                   key={idx}
                   className="rounded-lg bg-[var(--fc-surface)] p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500"
                   role="tabpanel"
+                  aria-labelledby={`tab-${idx}`}
                 >
                   {panelContent}
                 </Tab.Panel>

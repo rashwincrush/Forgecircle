@@ -60,40 +60,64 @@ const ContentApproval = () => {
   const fetchPendingContent = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, email), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
-      if (statusFilter === 'pending') jq = applyPendingFilters(jq);
-      else if (statusFilter === 'approved') jq = jq.eq('is_approved', true);
-      else if (statusFilter === 'rejected') jq = jq.eq('is_rejected', true);
-      const { data: jobs, error: je } = await jq.order('created_at', { ascending: false });
-      if (je) throw je;
-      setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
+      // Fetch jobs with individual error handling
+      try {
+        let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, email), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
+        if (statusFilter === 'pending') jq = applyPendingFilters(jq);
+        else if (statusFilter === 'approved') jq = jq.eq('is_approved', true);
+        else if (statusFilter === 'rejected') jq = jq.eq('is_rejected', true);
+        const { data: jobs, error: je } = await jq.order('created_at', { ascending: false });
+        if (je) throw je;
+        setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
+      } catch (err) {
+        logger.error('Failed to fetch jobs:', err);
+        setPendingJobs([]);
+      }
 
-      let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, email)');
-      if (statusFilter === 'pending') eq = eq.eq('approval_status', 'pending');
-      else if (statusFilter === 'approved') eq = eq.eq('approval_status', 'approved');
-      else if (statusFilter === 'rejected') eq = eq.eq('approval_status', 'rejected');
-      const { data: events, error: ee } = await eq.order('created_at', { ascending: false });
-      if (ee) throw ee;
-      setPendingEvents((events || []).map(i => ({ ...i, type: 'Event', content_type: 'event', creator: i.profiles })));
+      // Fetch events with individual error handling
+      try {
+        let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, email)');
+        if (statusFilter === 'pending') eq = eq.eq('approval_status', 'pending');
+        else if (statusFilter === 'approved') eq = eq.eq('approval_status', 'approved');
+        else if (statusFilter === 'rejected') eq = eq.eq('approval_status', 'rejected');
+        const { data: events, error: ee } = await eq.order('created_at', { ascending: false });
+        if (ee) throw ee;
+        setPendingEvents((events || []).map(i => ({ ...i, type: 'Event', content_type: 'event', creator: i.profiles })));
+      } catch (err) {
+        logger.error('Failed to fetch events:', err);
+        setPendingEvents([]);
+      }
 
-      let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
-      if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
-      else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
-      else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
-      const { data: groups, error: ge } = await gq
-        .order('created_at', { ascending: false })
-        .range(0, GROUPS_PAGE_SIZE - 1);
-      if (ge) throw ge;
-      setPendingGroups((groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles })));
-      setHasMoreGroups((groups || []).length === GROUPS_PAGE_SIZE);
+      // Fetch groups with individual error handling
+      try {
+        let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
+        if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
+        else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
+        else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
+        const { data: groups, error: ge } = await gq
+          .order('created_at', { ascending: false })
+          .range(0, GROUPS_PAGE_SIZE - 1);
+        if (ge) throw ge;
+        setPendingGroups((groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles })));
+        setHasMoreGroups((groups || []).length === GROUPS_PAGE_SIZE);
+      } catch (err) {
+        logger.error('Failed to fetch groups:', err);
+        setPendingGroups([]);
+      }
 
-      let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, email)');
-      if (statusFilter === 'pending') oc = oc.eq('status', 'pending');
-      else if (statusFilter === 'approved') oc = oc.eq('status', 'approved');
-      else if (statusFilter === 'rejected') oc = oc.eq('status', 'rejected');
-      const { data: other, error: oe } = await oc.order('created_at', { ascending: false });
-      if (oe) throw oe;
-      setPendingOtherContent((other || []).map(i => ({ ...i, type: 'Content', content_type: i.content_type || 'content', creator: i.profiles })));
+      // Fetch other content with individual error handling
+      try {
+        let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, email)');
+        if (statusFilter === 'pending') oc = oc.eq('status', 'pending');
+        else if (statusFilter === 'approved') oc = oc.eq('status', 'approved');
+        else if (statusFilter === 'rejected') oc = oc.eq('status', 'rejected');
+        const { data: other, error: oe } = await oc.order('created_at', { ascending: false });
+        if (oe) throw oe;
+        setPendingOtherContent((other || []).map(i => ({ ...i, type: 'Content', content_type: i.content_type || 'content', creator: i.profiles })));
+      } catch (err) {
+        logger.error('Failed to fetch other content:', err);
+        setPendingOtherContent([]);
+      }
     } catch (err) {
       setError(getFriendlyErrorMessage(err, 'Unable to load content'));
       logger.error('ContentApproval fetch error:', err);
@@ -411,7 +435,15 @@ const ContentApproval = () => {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-ocean-600"></div></div>
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4' : 'space-y-2'}>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className={`${viewMode === 'grid' ? 'rounded-lg border border-[var(--fc-border-soft)] p-4' : 'border-b border-[var(--fc-border-soft)] py-3'} animate-pulse`}>
+              <div className="h-4 bg-[var(--fc-border-soft)] rounded w-3/4 mb-2"></div>
+              <div className="h-3 bg-[var(--fc-border-soft)] rounded w-full mb-2"></div>
+              <div className="h-3 bg-[var(--fc-border-soft)] rounded w-2/3"></div>
+            </div>
+          ))}
+        </div>
       ) : error ? (
         <div className="bg-red-50 p-4 rounded-md">
           <div className="flex">
@@ -429,7 +461,7 @@ const ContentApproval = () => {
           <p className="mt-1 text-sm text-gray-500">There is no content awaiting moderation.</p>
         </div>
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" role="grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" role="grid" aria-label="Content approval grid">
           {filteredContent.map(renderGridItem)}
         </div>
       ) : (

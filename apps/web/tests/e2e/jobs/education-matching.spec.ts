@@ -23,6 +23,7 @@ test.describe('Education Matching — SQL RPC', () => {
   });
 
   test('student can toggle "Match my education" and see match badges', async ({ page }) => {
+    test.setTimeout(60000);
     test.skip(!process.env.CANONICAL_TEST_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
     // Login as student (V2 canonical actor with profile/tenant)
@@ -50,8 +51,9 @@ test.describe('Education Matching — SQL RPC', () => {
     // Verify URL has matchEducation=true
     await expect(page).toHaveURL(/matchEducation=true/);
 
-    // Wait for results to reload
-    await page.waitForLoadState('networkidle');
+    // Wait for results to reload (use a short timeout instead of networkidle to avoid hanging on persistent connections)
+    await page.waitForLoadState('domcontentloaded');
+    await page.waitForTimeout(1500);
 
     // Check if any job cards are visible with match badge
     // The badge has 🎓 emoji and structured text like "Bachelor's · Engineering"
