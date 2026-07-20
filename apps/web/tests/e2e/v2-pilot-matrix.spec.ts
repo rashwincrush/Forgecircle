@@ -114,9 +114,9 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
     { id: '3.12', name: 'Groups — create and post', actor: 'acmeOwner', run: async ({ page, actors }) => {
       await page.goto(`${BASE_URL}/groups/new`);
       await page.waitForLoadState('networkidle');
-      await page.locator('input[name="name"], #group-name, [placeholder*="name" i]').first().fill(makeUnique('Acme Matrix Group'));
-      await page.locator('textarea[name="description"], #group-description').first().fill('Created by V2 pilot matrix');
-      await page.locator('button[type="submit"]').first().click();
+      await page.locator('[data-testid="group-name-input"]').first().fill(makeUnique('Acme Matrix Group'));
+      await page.locator('[data-testid="group-description-input"]').first().fill('Created by V2 pilot matrix');
+      await page.locator('[data-testid="create-group-submit-button"]').first().click();
       await page.waitForLoadState('networkidle');
       // Verify group exists in tenant A
       const count = await countRows('groups', { tenant_id: SEED_IDS.tenantA });

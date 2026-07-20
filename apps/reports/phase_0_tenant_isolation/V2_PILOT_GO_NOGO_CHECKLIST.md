@@ -44,7 +44,7 @@ Start with **one** institution first.
 | **NO-GO** | Any of gates 2.1–2.6 fail, or any P0 cross-tenant/role/data-leak issue is open. |
 | **CONDITIONAL GO** | Only gates 2.8–2.10 have minor issues with an accepted workaround and a fix date. |
 
-**Current decision (this session):** **NO-GO** — the `get_entitled_features()` RPC is missing from the local V2 schema, so `useFeatureFlagChecker` fails closed and all feature-gated UI routes render `Feature Unavailable`. This blocks validation of the role/tenant matrix rows `3.12–3.38` until the function is restored or the frontend fails open on `useEntitledFeatures` errors.
+**Current decision (this session):** **NO-GO** — the `get_entitled_features()` and `create_group_and_add_admin()` RPCs have been added and `3.12` now passes, but 17/38 matrix rows still fail. The next systemic blocker is `profiles` table schema drift: the local V2 seed is missing `first_name`, `last_name`, `is_profile_complete`, `onboarding_completed_at`, `graduation_year`, `degree_program`, etc., causing `ProtectedRoute` to redirect alumni/student users to `/onboarding` instead of their dashboards. This cascades into group posts, jobs, support sessions, and admin overexposure tests.
 
 ---
 

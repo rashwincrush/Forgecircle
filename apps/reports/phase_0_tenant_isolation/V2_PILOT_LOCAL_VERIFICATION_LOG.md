@@ -228,3 +228,44 @@ CANONICAL_TEST_PASSWORD='P1lotT3st!' npx playwright test tests/e2e/v2-pilot-matr
 - **3.25 (cross-tenant download):** Pure storage/RLS assertion may pass; blocked by preceding upload path.
 - **3.26 / 3.27 (support tickets):** Frontend route `/support/new` does not exist; support ticket creation likely lives in `SupportWidget`. `/admin/support` is gated by `support_assistant_enabled`, which is enabled but unreachable due to the `get_entitled_features` 404.
 - **3.37 / 3.38 (admin route overexposure):** Tests fail because `/admin/users` and `/admin/invites` remain reachable for an `alumni` user during the `networkidle` window; the `ProtectedRoute` redirect appears to be asynchronous and the assertion does not wait for it. This may be a timing issue rather than a security bypass, but needs confirmation after the feature gate is fixed.
+
+---
+
+## 8. Re-run after fixing feature gate and group creation RPC
+
+**Date:** 2026-07-20  
+**Run ID:** v2-pilot-003  
+**Command:**
+
+```bash
+cd apps/web
+CANONICAL_TEST_PASSWORD='P1lotT3st!' npx playwright test tests/e2e/v2-pilot-matrix.spec.ts --reporter=line --workers=1
+```
+
+**Result:** 21 / 38 rows passed; 17 failed (10.2m). `3.12` now passes.
+
+### 8.1 Fixes applied
+
+- Added `get_entitled_features()` RPC to `seed_data.sql` and the local DB, mapping `tenant_module_entitlements` to frontend feature-flag keys.
+- Added `create_group_and_add_admin()` RPC to create a group and add the creator as an admin.
+- Fixed `CreateGroup.js` to destructure the `{ data, error }` envelope returned by the `withErrorHandler` wrapper.
+
+### 8.2 Remaining blockers (17 failures)
+
+1. **3.5 / 3.6 — Login alumni/student:** Both users are redirected to `/onboarding` instead of their role dashboards. `ProtectedRoute` expects `is_profile_complete`, `first_name`, `last_name`, `graduation_year`, `expected_graduation_year`, etc. The local `profiles` table is missing these columns (only `full_name` exists). This is schema drift against the baseline `profiles` definition.
+2. **3.11 — Platform admin tenant view:** Same as before; `/admin/super-admin` renders `SuperAdminPanel`, not a tenant list.
+3. **3.13 — Group member post/comment:** The alumni user lands on `/onboarding` before reaching the group, so the post content is never rendered. Depends on fixing `profiles` schema/seed.
+4. **3.15 — Events create:** `input[type="datetime-local"]` not found on `/events/new`; the event creation form likely has different inputs or the route/component is not the one the test expects.
+5. **3.17 — Company creation:** Submit button click times out; the company form/flow does not match the test's generic selectors.
+6. **3.18 / 3.19 / 3.20 — Jobs flow:** Depends on company creation (3.17) plus missing job form selectors/RPCs.
+7. **3.22 / 3.23 — CSV import:** `/admin/csv` UI does not expose the expected `Dry Run` / `Import` / `Upload` button.
+8. **3.24 — Resume upload:** `/profile/resume` does not contain an `input[type="file"]`.
+9. **3.25 — Cross-tenant download:** `adminClient.storage.upload` fails with `text/plain` MIME not supported for the `resumes` bucket.
+10. **3.26 — Support ticket creation:** `/support/new` has no ticket form; route may not exist.
+11. **3.27 — Support admin views:** `/admin/support` loads a "Bugs & Issues Tracker" that fails to load and never shows the ticket subject.
+12. **3.30 / 3.31 — Support session lifecycle:** `support_access_sessions.access_reason` column has a `NOT NULL` constraint and the insert does not provide a value.
+13. **3.37 / 3.38 — Admin route overexposure:** Alumni/student briefly see `/admin/users` and `/admin/invites` before `ProtectedRoute` redirects.
+
+### 8.3 Next systemic blocker
+
+The `profiles` table in the local V2 seed is missing the baseline columns that `ProtectedRoute` and the onboarding wizard require (`first_name`, `last_name`, `is_profile_complete`, `onboarding_completed_at`, `onboarding_skipped`, `graduation_year`, `degree_program`, `expected_graduation_year`, `company_name`). Until the `profiles` schema and seed data are aligned with the baseline migration, alumni/student logins and all downstream alumni/student flows cannot progress.

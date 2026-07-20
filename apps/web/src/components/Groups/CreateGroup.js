@@ -43,13 +43,14 @@ const CreateGroup = () => {
     try {
       const nameToCheck = name.trim();
       const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
-      const id = await createGroup({
+      const { data: id, error: createError } = await createGroup({
         name: nameToCheck,
         description: description.trim(),
         category: category || null,
         isPrivate,
         tags,
       });
+      if (createError) throw createError;
 
       // Set admin-only posts if requested
       if (adminOnlyPosts && id) {

@@ -56,6 +56,9 @@ export async function loginV2(page: Page, email: string) {
   await page.locator('input[type="password"]').first().fill(PASSWORD);
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL(/dashboard|admin|placement|alumni|student|super-admin/, { timeout: 20000 });
+  // Wait for the V3 sidebar to render; this also ensures feature flags have
+  // loaded and been cached before subsequent goto() calls in the matrix.
+  await page.waitForSelector('[data-testid="nav-home"]', { timeout: 15000 });
 }
 
 export async function screenshot(page: Page, name: string) {

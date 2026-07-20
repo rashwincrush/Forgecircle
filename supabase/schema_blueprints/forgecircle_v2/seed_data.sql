@@ -492,6 +492,91 @@ grant execute on function public.is_internal_feature_flag(text) to authenticated
 revoke all on function public.can_access_feature(text, text) from public, anon;
 grant execute on function public.can_access_feature(text, text) to authenticated, service_role;
 
+-- get_entitled_features: tenant-aware entitlement bridge.
+-- Maps tenant_module_entitlements rows to the frontend feature-flag keys
+-- used by useFeatureFlagChecker. Missing keys fall back to global feature_flags.
+create or replace function public.get_entitled_features()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tenant_id uuid;
+  v_result jsonb := '{}'::jsonb;
+begin
+  v_tenant_id := public.current_tenant_id();
+
+  if v_tenant_id is null then
+    return v_result;
+  end if;
+
+  select coalesce(jsonb_object_agg(
+    case tme.module_key
+      when 'alumni_directory' then 'directory_enabled'
+      when 'events'           then 'events_enabled'
+      when 'groups'           then 'groups_enabled'
+      when 'jobs'             then 'jobs_enabled'
+      when 'mentorship'       then 'mentorship_enabled'
+      when 'messaging'        then 'messaging_enabled'
+      when 'notifications'    then 'notifications_enabled'
+      when 'imports'          then 'directory_enabled'
+      when 'audit_support'    then 'support_assistant_enabled'
+      else tme.module_key || '_enabled'
+    end,
+    tme.is_enabled
+  ), '{}'::jsonb)
+  into v_result
+  from public.tenant_module_entitlements tme
+  where tme.tenant_id = v_tenant_id;
+
+  return v_result;
+end;
+$$;
+
+revoke all on function public.get_entitled_features() from public, anon;
+grant execute on function public.get_entitled_features() to authenticated, service_role;
+
+create or replace function public.create_group_and_add_admin(
+  group_name text,
+  group_description text default '',
+  group_is_private boolean default false,
+  group_tags text[] default '{}'::text[]
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tenant_id uuid := public.current_tenant_id();
+  v_user_id uuid := auth.uid();
+  v_group_id uuid;
+  v_visibility text := case when group_is_private then 'private' else 'tenant' end;
+begin
+  if v_tenant_id is null then
+    raise exception 'Tenant not resolved';
+  end if;
+
+  if not public.is_tenant_admin(v_tenant_id) and not public.fc_tenant_module_enabled(v_tenant_id, 'groups') then
+    raise exception 'Groups module is not enabled for this tenant';
+  end if;
+
+  insert into public.groups (tenant_id, name, description, visibility, created_by)
+  values (v_tenant_id, group_name, group_description, v_visibility, v_user_id)
+  returning id into v_group_id;
+
+  insert into public.group_members (group_id, user_id, role)
+  values (v_group_id, v_user_id, 'admin');
+
+  return v_group_id;
+end;
+$$;
+
+revoke all on function public.create_group_and_add_admin(text, text, boolean, text[]) from public, anon;
+grant execute on function public.create_group_and_add_admin(text, text, boolean, text[]) to authenticated, service_role;
+
 -- =============================================================================
 -- End of seed fixture. Isolated V2 environments only — do not apply to live DB.
 -- =============================================================================
