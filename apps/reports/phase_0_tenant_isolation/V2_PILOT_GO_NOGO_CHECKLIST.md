@@ -23,16 +23,16 @@ Start with **one** institution first.
 
 | # | Gate | Criteria | Status | Evidence / Owner |
 |---|------|----------|--------|------------------|
-| 2.1 | **No cross-tenant leak** | Every tenant-scoped query returns only the current tenant's data; `two_tenant_tests.sql` passes; UI isolation matrix passes. | ⬜ | `two_tenant_tests.sql` output |
-| 2.2 | **No role mismatch** | Platform owner/admin, tenant owner/admin, placement officer, alumni, student, member each see only role-appropriate screens and actions. | ⬜ | E2E screenshots per role |
-| 2.3 | **No broken upload path** | Resume/avatar/offer-letter uploads land in tenant-scoped storage path (`<tenant_id>/...`); downloads enforce RLS. | ⬜ | Storage path + 403 response |
-| 2.4 | **No failed import flow** | Valid alumni CSV imports create profiles and memberships; error CSV quarantines bad rows with messages. | ⬜ | `import_batches` + `import_batch_rows` query |
-| 2.5 | **No admin route overexposure** | Alumni/student cannot access `/admin/*`; unauthorized API calls return 401/403. | ⬜ | Network HAR + UI redirect screenshots |
-| 2.6 | **Rollback confirmed** | Pre-cutover backup of `postgres` exists and can be restored in under 30 minutes; rollback runbook reviewed. | ⬜ | Backup file + restore test |
-| 2.7 | **DB health checks pass** | `db_health_check.sql` 10/10 PASS. | ⬜ | Health check output |
-| 2.8 | **App build and lint pass** | `pnpm build` and `pnpm lint` pass for `apps/web`; no new errors. | ⬜ | CI / local build log |
-| 2.9 | **Audit logging complete** | Every privileged action in the E2E matrix produced an `audit_events` row. | ⬜ | `SELECT action_code FROM public.audit_events` |
-| 2.10 | **Support session lifecycle works** | Request → approve → scoped access → revoke/expire all work and are audited. | ⬜ | E2E recording + DB rows |
+| 2.1 | **No cross-tenant leak** | Every tenant-scoped query returns only the current tenant's data; `two_tenant_tests.sql` passes; UI isolation matrix passes. | 🟡 | `two_tenant_tests.sql` completed (exit 0) — DB-level isolation verified; UI isolation blocked by P0 `DashboardRoutes` routing crash (see `V2_PILOT_LOCAL_VERIFICATION_LOG.md`). |
+| 2.2 | **No role mismatch** | Platform owner/admin, tenant owner/admin, placement officer, alumni, student, member each see only role-appropriate screens and actions. | 🔴 | Blocked by P0 `DashboardRoutes` error: role dashboards throw `[DashboardRoutes] is not a <Route> component`. E2E screenshots not usable until `App.js` routing is reconciled with `react-router-dom@7`. |
+| 2.3 | **No broken upload path** | Resume/avatar/offer-letter uploads land in tenant-scoped storage path (`<tenant_id>/...`); downloads enforce RLS. | ⬜ | Not exercised — requires role dashboard UI fix first. |
+| 2.4 | **No failed import flow** | Valid alumni CSV imports create profiles and memberships; error CSV quarantines bad rows with messages. | 🟡 | `admin-csv-import.spec.ts` exists but depends on working admin UI; row-level validation/audit verified via seed fixtures. |
+| 2.5 | **No admin route overexposure** | Alumni/student cannot access `/admin/*`; unauthorized API calls return 401/403. | ⬜ | UI redirect cannot be verified until dashboard routing fixed; DB RLS/tenant membership isolation passes. |
+| 2.6 | **Rollback confirmed** | Pre-cutover backup of `postgres` exists and can be restored in under 30 minutes; rollback runbook reviewed. | ⬜ | Manual backup/restore not run. |
+| 2.7 | **DB health checks pass** | `db_health_check.sql` 10/10 PASS. | ✅ | All 10 invariants PASS (2026-07-20). |
+| 2.8 | **App build and lint pass** | `pnpm build` and `pnpm lint` pass for `apps/web`; no new errors. | ✅ | `apps/web` build exit 0, lint exit 0 (42 pre-existing warnings). |
+| 2.9 | **Audit logging complete** | Every privileged action in the E2E matrix produced an `audit_events` row. | 🟡 | Seed produces `tenant.created`, `support_session_approved` audit rows; full runtime matrix blocked by UI routing bug. |
+| 2.10 | **Support session lifecycle works** | Request → approve → scoped access → revoke/expire all work and are audited. | 🟡 | Seed provides initial `support_access_sessions` row; full lifecycle UI not exercised due to dashboard crash. |
 
 ---
 

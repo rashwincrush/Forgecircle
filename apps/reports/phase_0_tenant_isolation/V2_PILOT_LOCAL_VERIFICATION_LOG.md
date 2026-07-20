@@ -114,6 +114,55 @@ For the pilot E2E, target the local Supabase (already verified) or a dedicated V
 
 1. Update `.env.e2e.local` and `apps/web/.env.e2e.local` to the local Supabase URL/keys (or a true V2 staging project).
 2. Run the 38-row E2E matrix from `V2_PILOT_E2E_RUNBOOK.md`.
+
+---
+
+## 5. E2E matrix progress and blocker (2026-07-20)
+
+### 5.1 Infrastructure / env fixes completed
+
+| File | Change | Reason |
+|------|--------|--------|
+| `.env.e2e.local` / `apps/web/.env.e2e.local` | Pointed `REACT_APP_SUPABASE_URL`, `SUPABASE_URL`, etc. to `http://127.0.0.1:54321` / `postgresql://...:54322/postgres` | Playwright was hitting a live project URL (`sjksibkuxvduuuvakwqx.supabase.co`) and failing with login timeouts. |
+| `supabase/schema_blueprints/forgecircle_v2/seed_data.sql` | Added legacy feature-flag compatibility bridge: `public.feature_flags` table, `get_feature_flags()`, `can_access_feature()`, `is_internal_feature_flag()` | The V2 schema exposes `module_catalog` / `tenant_module_entitlements`, but the current frontend still reads `get_feature_flags()` and `can_access_feature()`. Without this bridge, all feature-gated routes (`/groups`, `/events`, `/jobs`, `/admin/*`, etc.) were unreachable. |
+| `apps/web/tests/e2e/_v2-pilot-helpers.ts` | Shared login + admin-client helpers for V2 pilot matrix specs. | Avoid duplicating env and Supabase setup across matrix files. |
+
+### 5.2 Verified green
+
+- **DB health check** (`supabase/scripts/db_health_check.sql`): 10/10 PASS.
+- **Two-tenant RLS test suite** (`supabase/schema_blueprints/forgecircle_v2/two_tenant_tests.sql`): completed without error.
+- **`v2-pilot-login.spec.ts` URL-level smoke**: all 6 canonical V2 accounts reach their role-appropriate dashboard URL.
+- **Build + lint**: `apps/web` build exits 0; lint exits 0 with 42 pre-existing warnings.
+
+### 5.3 P0 blocker discovered
+
+The **dashboard pages crash on render** after login with the runtime error:
+
+```
+Error: [DashboardRoutes] is not a <Route> component.
+All component children of <Routes> must be a <Route> or <React.Fragment>
+```
+
+Evidence: `apps/web/test-results/v2-pilot-tenant-isolation--a8bd9-alumni-sees-no-admin-tiles--chromium/test-failed-1.png` and `error-context.md`.
+
+**Root cause:** `apps/web/src/App.js` renders `<DashboardRoutes />`, `<AdminRoutes />`, etc. directly as children of `<Routes>`. `react-router-dom@7.18.1` requires `Routes` children to be `<Route>` or `<React.Fragment>` elements. The current JSX produced by each route module (`*Routes.jsx`) is a component element, not a `Route` element, so `createRoutesFromChildren` throws for any authenticated URL that resolves to one of these modules.
+
+**Impact:**
+- Login still succeeds and the URL updates to `/admin-dashboard`, `/alumni-dashboard`, `/placement-dashboard`, etc. (so the URL-only `v2-pilot-login.spec.ts` passes), but the actual dashboard content is replaced by the `ErrorBoundary` "Something went wrong" fallback.
+- Any UI assertion on dashboard content fails.
+- The remaining 38-row matrix cannot be exercised until the React Router v7 route module pattern is reconciled.
+
+**Options to resolve:**
+1. Refactor `App.js` and all `*Routes.jsx` modules to use `useRoutes` with a flat/merged route config, or
+2. Inline the `Route` definitions from each module into a single `Routes` tree in `App.js`.
+
+This is a code-structure change beyond the seed/env scope of the V2 pilot setup. It should be treated as a dedicated frontend routing cleanup task before the full matrix can run.
+
+### 5.4 Go / no-go implication
+
+- **NO-GO** for full pilot launch until the dashboard rendering blocker is fixed.
+- DB-level tenant isolation, health checks, and login redirects are green.
+- Role/feature matrix rows 3.7–3.38 and CSV/jobs/groups/events support flows are blocked until `App.js` routing is repaired.
 3. Capture screenshots, HARs, and DB query evidence per row.
 4. Fill the go/no-go checklist.
 
