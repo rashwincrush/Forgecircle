@@ -42,7 +42,10 @@ if (typeof global.WebSocket === 'undefined') {
 }
 
 const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
-const SERVICE_ROLE_KEY = ROOT_SERVICE_KEY || process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
+const SERVICE_ROLE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.E2E_SUPABASE_SERVICE_ROLE_KEY ||
+  ROOT_SERVICE_KEY;
 
 const adminClient = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -210,11 +213,14 @@ test.describe('Blocked User — /jobs/:id Hook-Order Fix', () => {
     // If no job links found, try navigating directly to a known approved job
     if (!jobId) {
       console.log('[test1] No job links found, querying DB for an approved job');
-      const { data: jobs } = await adminClient
+      const { data: jobs, error } = await adminClient
         .from('jobs')
         .select('id')
         .eq('is_approved', true)
         .limit(1);
+      if (error) {
+        console.log('[test1] DB query error:', error.message, error.code, error.details);
+      }
       if (jobs && jobs.length > 0) {
         jobId = jobs[0].id;
         console.log('[test1] Using job from DB:', jobId);
