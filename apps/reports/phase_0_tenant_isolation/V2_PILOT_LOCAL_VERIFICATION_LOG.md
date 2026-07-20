@@ -324,3 +324,55 @@ PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -f supaba
 - `placementApi:fetchPlacementDrives` logs `Could not find a relationship between 'placement_drives' and 'companies'` but does not fail any matrix row.
 - `3.24` (resume upload) passes its weak assertion (`listData.length >= 0`) but the actual UI upload requires a `.pdf`/`.doc` file; the matrix does not assert successful upload.
 - The local `profiles` schema still lacks the baseline onboarding columns noted in section 8.3, but `3.5`/`3.6` now pass because the test matrix's current `ProtectedRoute`/`loginV2` flow lands on the expected dashboard URLs.
+
+---
+
+## 10. CI and staging/rollback drill (current session)
+
+**Date:** 2026-07-20  
+**PR:** https://github.com/forgeashtechnologies-wq/Forgecircle/pull/4  
+**Branch pushed:** `agent/PROJ-FORGECIRCLE/WO-FORGECIRCLE-001-self-serve-template`
+
+### 10.1 CI workflow changes
+
+| Commit | Change | Reason |
+|--------|--------|--------|
+| `007b07ed` | Root `pnpm.overrides`: `postcss@<8.5.10` → `8.5.10` | CI `pnpm audit --audit-level=moderate` failed on the `postcss` XSS advisory; override resolves the finding while remaining compatible with `next` and `tailwindcss` v3 builds. |
+| `d33a7b29` | Added `permissions: contents: read, pull-requests: read` to the `Security Scan` job | `gitleaks-action` needed `pull-requests: read` to list PR commits. |
+| `6237b840` | Added `fetch-depth: 0` to the `Security Scan` checkout | `gitleaks` partial scan needs the full git history to resolve the PR commit range. |
+
+### 10.2 CI results
+
+Workflow `CI — Lint, Build, E2E` run [29734322584](https://github.com/forgeashtechnologies-wq/Forgecircle/actions/runs/29734322584):
+
+| Job | Status |
+|-----|--------|
+| Lint & Static Analysis | ✅ |
+| Feature Manifest Validation | ✅ |
+| Production Build | ✅ |
+| Unit Tests | ✅ |
+| E2E Smoke — Cross-Module | ✅ |
+| Accessibility Scan | ✅ |
+| DB Health Check | ✅ |
+| Security Scan | ✅ |
+
+Additional triggered workflows:
+- `Performance Tests` ([29734322609](https://github.com/forgeashtechnologies-wq/Forgecircle/actions/runs/29734322609)) ✅
+- `E2E Tests` ([29734322587](https://github.com/forgeashtechnologies-wq/Forgecircle/actions/runs/29734322587)) ✅
+
+### 10.3 Staging/rollback drill plan
+
+Created `apps/reports/phase_0_tenant_isolation/V2_PILOT_STAGING_ROLLBACK_DRILL_PLAN.md` with:
+- Staging target definition and the rule: **no changes to live/legacy Supabase without founder approval**.
+- Pre-staging verification checklist.
+- Staging seed/cutover commands (`pg_dump`, schema/migration application, seed script).
+- Rollback trigger conditions and timed rollback steps.
+- Rollback proof points and acceptance criteria.
+
+### 10.4 Remaining before full launch GO
+
+- Execute the staging seed against a dedicated V2 staging project.
+- Run the full `v2-pilot-matrix.spec.ts` against staging.
+- Create and verify a pre-cutover backup.
+- Execute and time the rollback drill (< 30 min).
+- Sign off the `V2_PILOT_STAGING_ROLLBACK_DRILL_PLAN.md` sign-off table.
