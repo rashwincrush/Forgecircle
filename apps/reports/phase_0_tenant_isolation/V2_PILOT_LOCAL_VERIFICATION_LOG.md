@@ -376,3 +376,48 @@ Created `apps/reports/phase_0_tenant_isolation/V2_PILOT_STAGING_ROLLBACK_DRILL_P
 - Create and verify a pre-cutover backup.
 - Execute and time the rollback drill (< 30 min).
 - Sign off the `V2_PILOT_STAGING_ROLLBACK_DRILL_PLAN.md` sign-off table.
+
+---
+
+## 11. Local rollback drill execution (2026-07-20)
+
+Because a dedicated V2 staging project was not supplied, the rollback drill was run non-destructively against the local Supabase DB.
+
+**Commands:**
+
+```bash
+# Backup source DB
+pg_dump "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres" \
+  --clean --if-exists -Fc -f backups/drill_postgres_pre_20260720_102947.dump
+
+# Restore into a temporary test DB
+createdb -h 127.0.0.1 -p 54322 -U supabase_admin -O supabase_admin postgres_rollback_test
+pg_restore -h 127.0.0.1 -p 54322 -U supabase_admin -d postgres_rollback_test \
+  --clean --if-exists backups/drill_postgres_pre_20260720_102947.dump
+
+# Verify
+psql "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres_rollback_test" -c "..."
+psql "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres_rollback_test" \
+  -f supabase/scripts/db_health_check.sql
+
+# Cleanup
+dropdb -h 127.0.0.1 -p 54322 -U supabase_admin postgres_rollback_test
+```
+
+**Elapsed time:** 43 seconds.
+
+**Proof points:**
+
+| Table / check | Source `postgres` | Rollback `postgres_rollback_test` | Match |
+|---------------|--------------------|-----------------------------------|-------|
+| `auth.users` | 24 | 24 | ✅ |
+| `public.tenants` | 2 | 2 | ✅ |
+| `public.profiles` | 14 | 14 | ✅ |
+| `public.tenant_memberships` | 14 | 14 | ✅ |
+| `db_health_check.sql` | 10/10 PASS | 10/10 PASS | ✅ |
+
+**Notes:**
+
+- `pg_restore` produced 20 expected warnings about missing Supabase system schemas (`cron`, `extensions`, `realtime`, etc.) because the empty test DB lacked those extensions. All `public` schema data and objects restored successfully.
+- Login smoke was not run against the temporary DB because the local Supabase API stack is bound to the single `postgres` database; this should be tested in the dedicated V2 staging project.
+- Backup file `backups/drill_postgres_pre_20260720_102947.dump` (1.6 MB) retained as the drill artifact.
