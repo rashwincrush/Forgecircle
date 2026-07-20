@@ -393,5 +393,105 @@ begin
 end $$;
 
 -- =============================================================================
+-- Legacy frontend compatibility bridge
+-- The current frontend still reads feature flags via get_feature_flags() and
+-- can_access_feature(). The V2 schema uses module_catalog/tenant_module_entitlements,
+-- but until the frontend is migrated we expose a feature_flags compatibility table
+-- and helper functions that return all known feature keys as enabled for pilots.
+-- =============================================================================
+create table if not exists public.feature_flags (
+  key text primary key,
+  enabled boolean not null default true,
+  description text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Ensure all feature keys referenced by the current frontend are present.
+insert into public.feature_flags (key, enabled)
+values
+  ('admin_console_enabled', true),
+  ('ai_features_enabled', true),
+  ('alumni_giving_analytics_export_enabled', true),
+  ('alumni_giving_audit_siem_export_enabled', true),
+  ('alumni_giving_enabled', true),
+  ('alumni_giving_recurring_enabled', true),
+  ('alumni_job_leads_enabled', true),
+  ('breach_workflow_enabled', true),
+  ('career_fit_enabled', true),
+  ('content_reports_enabled', true),
+  ('cookie_consent_enabled', true),
+  ('directory_enabled', true),
+  ('employer_jobs_enabled', true),
+  ('event_payments_enabled', true),
+  ('events_enabled', true),
+  ('gdpr_rights_enabled', true),
+  ('group_campaigns_enabled', true),
+  ('groups_enabled', true),
+  ('job_alerts_enabled', true),
+  ('job_applications_enabled', true),
+  ('jobs_enabled', true),
+  ('mentor_match_ai_enabled', true),
+  ('mentorship_enabled', true),
+  ('message_search_enabled', true),
+  ('messaging_enabled', true),
+  ('mock_payments_enabled', true),
+  ('news_enabled', true),
+  ('notifications_enabled', true),
+  ('offer_letters_enabled', true),
+  ('payments_mock_mode_enabled', true),
+  ('placements_enabled', true),
+  ('priority_job_alerts_enabled', true),
+  ('privacy_center_enabled', true),
+  ('profile_genie_enabled', true),
+  ('support_assistant_enabled', true),
+  ('user_warnings_enabled', true),
+  ('viewProfileAsPreview', true)
+on conflict (key) do update set enabled = true;
+
+create or replace function public.get_feature_flags()
+returns table (key text, enabled boolean)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select ff.key, ff.enabled
+  from public.feature_flags ff
+  order by ff.key;
+$$;
+
+create or replace function public.is_internal_feature_flag(p_key text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select false;
+$$;
+
+create or replace function public.can_access_feature(p_feature_key text, p_action text default 'read')
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(
+    (select ff.enabled from public.feature_flags ff where ff.key = p_feature_key),
+    true
+  );
+$$;
+
+grant select, insert, update, delete on public.feature_flags to authenticated, service_role;
+revoke all on function public.get_feature_flags() from public, anon;
+grant execute on function public.get_feature_flags() to authenticated, service_role;
+revoke all on function public.is_internal_feature_flag(text) from public, anon;
+grant execute on function public.is_internal_feature_flag(text) to authenticated, service_role;
+revoke all on function public.can_access_feature(text, text) from public, anon;
+grant execute on function public.can_access_feature(text, text) to authenticated, service_role;
+
+-- =============================================================================
 -- End of seed fixture. Isolated V2 environments only — do not apply to live DB.
 -- =============================================================================
