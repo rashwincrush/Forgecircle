@@ -23,16 +23,16 @@ Start with **one** institution first.
 
 | # | Gate | Criteria | Status | Evidence / Owner |
 |---|------|----------|--------|------------------|
-| 2.1 | **No cross-tenant leak** | Every tenant-scoped query returns only the current tenant's data; `two_tenant_tests.sql` passes; UI isolation matrix passes. | 🟡 | `two_tenant_tests.sql` completed (exit 0) — DB-level isolation verified. UI matrix partially blocked: `3.11` expects tenant names on `/admin/super-admin` which renders `SuperAdminPanel` (role assignment UI) instead; remaining rows `3.12–3.38` blocked by the `get_entitled_features()` 404 until fixed (see `V2_PILOT_LOCAL_VERIFICATION_LOG.md` section 7). |
-| 2.2 | **No role mismatch** | Platform owner/admin, tenant owner/admin, placement officer, alumni, student, member each see only role-appropriate screens and actions. | � | `3.7` role-appropriate dashboard tiles pass. `3.37–3.38` admin-route overexposure fail/timing issue: alumni/student briefly see `/admin/users`/`/admin/invites` before redirect. Other role-specific rows blocked by `get_entitled_features()` 404. |
-| 2.3 | **No broken upload path** | Resume/avatar/offer-letter uploads land in tenant-scoped storage path (`<tenant_id>/...`); downloads enforce RLS. | ⬜ | Not exercised — `3.24`/`3.25` blocked by `FeatureUnavailable` due to missing `get_entitled_features()`. |
-| 2.4 | **No failed import flow** | Valid alumni CSV imports create profiles and memberships; error CSV quarantines bad rows with messages. | 🟡 | `3.22`/`3.23` blocked by `FeatureUnavailable` on `/admin/csv`; row-level validation/audit verified via seed fixtures. |
-| 2.5 | **No admin route overexposure** | Alumni/student cannot access `/admin/*`; unauthorized API calls return 401/403. | 🟡 | `3.37–3.38` fail because the alumni/student user is still on `/admin/users` or `/admin/invites` at `networkidle` time; the `ProtectedRoute` redirect may be asynchronous. DB RLS/tenant membership isolation passes. |
-| 2.6 | **Rollback confirmed** | Pre-cutover backup of `postgres` exists and can be restored in under 30 minutes; rollback runbook reviewed. | ⬜ | Manual backup/restore not run. |
+| 2.1 | **No cross-tenant leak** | Every tenant-scoped query returns only the current tenant's data; `two_tenant_tests.sql` passes; UI isolation matrix passes. | ✅ | `two_tenant_tests.sql` completed; V2 pilot matrix `38 passed (1.6m)` on local Supabase. Cross-tenant resume download test now uses the tenant-B student's authenticated storage request instead of a service-role signed URL. |
+| 2.2 | **No role mismatch** | Platform owner/admin, tenant owner/admin, placement officer, alumni, student, member each see only role-appropriate screens and actions. | ✅ | V2 pilot matrix `38 passed`; role dashboard and admin overexposure rows are green after feature-flag/RPC/profile compatibility fixes. |
+| 2.3 | **No broken upload path** | Resume/avatar/offer-letter uploads land in tenant-scoped storage path (`<tenant_id>/...`); downloads enforce RLS. | 🟡 | Tenant-prefixed storage policies are fixed and cross-tenant resume download denial is verified. Resume UI upload row passes only a weak assertion; actual upload success with `.pdf`/`.doc` should be strengthened before production cutover. |
+| 2.4 | **No failed import flow** | Valid alumni CSV imports create profiles and memberships; error CSV quarantines bad rows with messages. | ✅ | CSV import rows in the V2 pilot matrix pass; import processor tenant filters are hardened; DB health remains 10/10 PASS. |
+| 2.5 | **No admin route overexposure** | Alumni/student cannot access `/admin/*`; unauthorized API calls return 401/403. | ✅ | Admin overexposure rows `3.37`/`3.38` pass in the final V2 pilot matrix run. |
+| 2.6 | **Rollback confirmed** | Pre-cutover backup of `postgres` exists and can be restored in under 30 minutes; rollback runbook reviewed. | 🟡 | Rollback notes are documented, but a timed backup/restore drill has not been executed in a true staging/cutover environment. |
 | 2.7 | **DB health checks pass** | `db_health_check.sql` 10/10 PASS. | ✅ | All 10 invariants PASS (2026-07-20). |
-| 2.8 | **App build and lint pass** | `pnpm build` and `pnpm lint` pass for `apps/web`; no new errors. | ✅ | `apps/web` build exit 0, lint exit 0 (42 pre-existing warnings). |
+| 2.8 | **App build and lint pass** | `pnpm build` and `pnpm lint` pass for `apps/web`; no new errors. | ✅ | `apps/web` build exit 0; lint exit 0 with 39 warnings. |
 | 2.9 | **Audit logging complete** | Every privileged action in the E2E matrix produced an `audit_events` row. | ✅ | `3.32–3.36` audit logging rows pass. Seed produces `tenant.created`, `support_session_approved` audit rows. |
-| 2.10 | **Support session lifecycle works** | Request → approve → scoped access → revoke/expire all work and are audited. | 🟡 | `3.28–3.29` pass; `3.30–3.31` fail due to `FeatureUnavailable` on support routes caused by missing `get_entitled_features()`. |
+| 2.10 | **Support session lifecycle works** | Request → approve → scoped access → revoke/expire all work and are audited. | ✅ | Support session lifecycle rows pass after `support_access_sessions.access_reason` handling and support-route/RPC fixes. |
 
 ---
 
@@ -44,7 +44,9 @@ Start with **one** institution first.
 | **NO-GO** | Any of gates 2.1–2.6 fail, or any P0 cross-tenant/role/data-leak issue is open. |
 | **CONDITIONAL GO** | Only gates 2.8–2.10 have minor issues with an accepted workaround and a fix date. |
 
-**Current decision (this session):** **NO-GO** — the `get_entitled_features()` and `create_group_and_add_admin()` RPCs have been added and `3.12` now passes, but 17/38 matrix rows still fail. The next systemic blocker is `profiles` table schema drift: the local V2 seed is missing `first_name`, `last_name`, `is_profile_complete`, `onboarding_completed_at`, `graduation_year`, `degree_program`, etc., causing `ProtectedRoute` to redirect alumni/student users to `/onboarding` instead of their dashboards. This cascades into group posts, jobs, support sessions, and admin overexposure tests.
+**Current decision (this session):** **CONDITIONAL GO for local V2 pilot validation; not full live pilot launch yet.** The local Supabase + local Vite matrix is green: `38 passed (1.6m)`, `db_health_check.sql` is 10/10 PASS, and app lint/build are green. Full launch GO still requires a timed backup/restore rollback drill and either a dedicated V2 staging project/branch run or an explicit founder decision to accept local-only validation for the first controlled pilot.
+
+**Non-blocking hardening backlog:** strengthen the resume upload assertion to prove actual `.pdf`/`.doc` UI upload success; create or intentionally suppress missing dashboard summary dependencies (`v_my_dm_threads`, `get_unread_notification_count`) in the V2 pilot environment; review `placement_drives` ↔ `companies` relationship warnings.
 
 ---
 
