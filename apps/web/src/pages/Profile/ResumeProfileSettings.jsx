@@ -160,8 +160,9 @@ export default function ResumeProfileSettings() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Portfolio Link</label>
+            <label htmlFor="portfolioLink" className="block text-sm font-medium text-gray-700">Portfolio Link</label>
             <input
+              id="portfolioLink"
               type="url"
               name="portfolioLink"
               value={formData.portfolioLink}
@@ -171,8 +172,9 @@ export default function ResumeProfileSettings() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">LinkedIn Profile</label>
+            <label htmlFor="linkedinProfile" className="block text-sm font-medium text-gray-700">LinkedIn Profile</label>
             <input
+              id="linkedinProfile"
               type="url"
               name="linkedinProfile"
               value={formData.linkedinProfile}
@@ -185,8 +187,9 @@ export default function ResumeProfileSettings() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Desired Job Titles</label>
+            <label htmlFor="desiredJobTitles" className="block text-sm font-medium text-gray-700">Desired Job Titles</label>
             <input
+              id="desiredJobTitles"
               type="text"
               name="desiredJobTitles"
               value={formData.desiredJobTitles}
@@ -197,8 +200,9 @@ export default function ResumeProfileSettings() {
             <p className="mt-1 text-xs text-gray-500">Comma-separated</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Desired Industries</label>
+            <label htmlFor="desiredIndustries" className="block text-sm font-medium text-gray-700">Desired Industries</label>
             <input
+              id="desiredIndustries"
               type="text"
               name="desiredIndustries"
               value={formData.desiredIndustries}
@@ -212,8 +216,9 @@ export default function ResumeProfileSettings() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Preferred Locations</label>
+            <label htmlFor="preferredLocations" className="block text-sm font-medium text-gray-700">Preferred Locations</label>
             <input
+              id="preferredLocations"
               type="text"
               name="preferredLocations"
               value={formData.preferredLocations}
@@ -224,8 +229,9 @@ export default function ResumeProfileSettings() {
             <p className="mt-1 text-xs text-gray-500">Comma-separated</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Job Alert Keywords</label>
+            <label htmlFor="jobAlertKeywords" className="block text-sm font-medium text-gray-700">Job Alert Keywords</label>
             <input
+              id="jobAlertKeywords"
               type="text"
               name="jobAlertKeywords"
               value={formData.jobAlertKeywords}
@@ -239,8 +245,9 @@ export default function ResumeProfileSettings() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Job Alert Frequency</label>
+            <label htmlFor="jobAlertFrequency" className="block text-sm font-medium text-gray-700">Job Alert Frequency</label>
             <select
+              id="jobAlertFrequency"
               name="jobAlertFrequency"
               value={formData.jobAlertFrequency}
               onChange={handleChange}
@@ -252,8 +259,9 @@ export default function ResumeProfileSettings() {
             </select>
           </div>
           <div className="flex items-end gap-4">
-            <label className="flex items-center gap-2 text-sm">
+            <label htmlFor="willingToRelocate" className="flex items-center gap-2 text-sm">
               <input
+                id="willingToRelocate"
                 type="checkbox"
                 name="willingToRelocate"
                 checked={formData.willingToRelocate}
@@ -262,8 +270,9 @@ export default function ResumeProfileSettings() {
               />
               Willing to relocate
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label htmlFor="jobAlertActive" className="flex items-center gap-2 text-sm">
               <input
+                id="jobAlertActive"
                 type="checkbox"
                 name="jobAlertActive"
                 checked={formData.jobAlertActive}

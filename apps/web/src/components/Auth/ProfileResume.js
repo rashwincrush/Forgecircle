@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
-import { buildResumePath } from '../../utils/storagePath';
+import { buildResumePath, getPathFromPublicUrl } from '../../utils/storagePath';
 import {
   DocumentIcon,
   ArrowUpTrayIcon,
@@ -13,22 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 // Normalize resume value (path or legacy public URL) into a storage path
-const getResumePathFromValue = (value) => {
-  if (!value) return null;
-
-  // New style: plain key/path like "userId/uuid-file.pdf"
-  if (!/^https?:\/\//i.test(value)) {
-    return value;
-  }
-
-  // Legacy style: full public URL containing "/storage/v1/object/public/resumes/<key>"
-  const match = value.match(/\/storage\/v1\/object\/public\/resumes\/(.+)$/);
-  if (match && match[1]) {
-    return match[1];
-  }
-
-  return null;
-};
+const getResumePathFromValue = (value) => getPathFromPublicUrl(value, 'resumes');
 
 const ProfileResume = () => {
   const { user, profile } = useAuth();
