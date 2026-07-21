@@ -36,12 +36,12 @@ See `FADOS_PROFILE_03_recommended_fixes.sql`.
 ### P1
 | # | Issue | Fix | Evidence |
 |---|---|---|---|
-| P1-5 | `/profile` renders two `h1` elements (`Profile Settings` and user's name). | Make user name the single `h1`; downgrade `Profile Settings` to `h2` or use `aria-labelledby`. | `FADOS_PROFILE_TRIANGULATION.md` §1 |
+| P1-5 | `/profile` renders two `h1` elements (`Profile Settings` and user's name). | Make user name the single `h1`; downgrade `Profile Settings` to `h2` or use `aria-labelledby`. | `FADOS_PROFILE_TRIANGULATION.md` §1 | done |
 
 ### P2
 | # | Issue | Fix | Evidence |
 |---|---|---|---|
-| P2-4 | `PublicCompanyProfile.js` filters jobs by `status='active'`; Jobs module posts `status='published'`. | Align filter to `status='published'` or allowed enum. | `FADOS_PROFILE_05_CROSS_MODULE_AUDIT.md` §4 |
+| P2-4 | `PublicCompanyProfile.js` filters jobs by `status='active'`; Jobs module posts `status='published'`. | Align filter to `status='published'` or allowed enum. | `FADOS_PROFILE_05_CROSS_MODULE_AUDIT.md` §4 | done |
 | P2-5 | `/profile/:id` and `/directory/:id` now both render `AlumniProfile`; `UserProfilePage.js` is dead code. | Pick canonical route; delete/repurpose `UserProfilePage.js` and its admin-only RPC. | `FADOS_PROFILE_TRIANGULATION.md` §1 |
 | P2-6 | `ProfileResume.js` hardcodes legacy Supabase storage URL regex and `ResumeProfileSettings.jsx` labels lack `htmlFor`/`id`. | Move regex to env/shared helper; add `id`/`htmlFor` on labels/inputs. | `FADOS_PROFILE_02_FRONTEND_CODE_AUDIT.md` §3 |
 
