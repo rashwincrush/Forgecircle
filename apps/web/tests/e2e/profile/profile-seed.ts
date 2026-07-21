@@ -144,7 +144,7 @@ export async function seedCanonicalProfiles() {
     const fields = CANONICAL_PROFILES[actor.email];
     if (!fields) continue;
 
-    const payload = {
+    const payload: Record<string, any> = {
       ...fields,
       id: actor.id,
       email: actor.email,
