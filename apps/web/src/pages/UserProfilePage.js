@@ -30,20 +30,20 @@ const isValidUUID = (id) => {
 
 const UserProfilePage = () => {
   const { userId } = useParams();
-  // P3 fix (FE-008): Validate UUID before using in queries
-  if (!isValidUUID(userId)) {
-    logger.warn('UserProfilePage: invalid or missing user id param', { userId });
-  }
   const { user: currentUser, role } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isMutating, setIsMutating] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
-  const { avatarUrl } = useAvatar(userId, { useSignedUrl: true, autoFetch: !!userId });
+  const { avatarUrl } = useAvatar(userId, { useSignedUrl: true, autoFetch: isValidUUID(userId) && !!userId });
 
   const fetchProfile = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || !isValidUUID(userId)) {
+      setLoading(false);
+      setError('Invalid user ID.');
+      return;
+    }
 
     setLoading(true);
     setError(null);

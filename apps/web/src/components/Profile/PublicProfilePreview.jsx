@@ -236,7 +236,7 @@ function PublicProfileView({ data, originalData }) {
             {originalData.work_experience && originalData.work_experience.length > 0 ? (
               <div className="space-y-4">
                 {originalData.work_experience.map((exp, index) => (
-                  <div key={index} className="border-l-2 border-ocean-200 pl-4">
+                  <div key={exp.id || `exp-${index}`} className="border-l-2 border-ocean-200 pl-4">
                     <p className="font-medium text-slate-900">{exp.title}</p>
                     <p className="text-slate-600">{exp.company}</p>
                     <p className="text-slate-500 text-sm">{exp.duration}</p>
@@ -254,7 +254,7 @@ function PublicProfileView({ data, originalData }) {
             {originalData.education && originalData.education.length > 0 ? (
               <div className="space-y-4">
                 {originalData.education.map((edu, index) => (
-                  <div key={index} className="flex items-start">
+                  <div key={edu.id || `edu-${index}`} className="flex items-start">
                     <div className="flex-shrink-0">
                       <div className="h-10 w-10 rounded-full bg-ocean-100 flex items-center justify-center">
                         <span className="text-ocean-600 font-semibold">🎓</span>
@@ -328,7 +328,7 @@ function PublicProfileView({ data, originalData }) {
               <div className="flex flex-wrap gap-2">
                 {originalData.skills.map((skill, index) => (
                   <span
-                    key={index}
+                    key={`skill-${index}`}
                     className="px-3 py-1 bg-ocean-100 text-ocean-800 rounded-full text-sm font-medium"
                   >
                     {skill}

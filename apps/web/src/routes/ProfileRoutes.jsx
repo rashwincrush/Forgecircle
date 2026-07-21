@@ -12,7 +12,7 @@ const Security = lazy(() => import('../pages/Profile/Security'));
 const ResumeProfileSettings = lazy(() => import('../pages/Profile/ResumeProfileSettings'));
 const NotificationSettings = lazy(() => import('../pages/Settings/NotificationSettings'));
 const UpdatePassword = lazy(() => import('../components/Auth/UpdatePassword'));
-const UserProfilePage = lazy(() => import('../pages/UserProfilePage'));
+const AlumniProfile = lazy(() => import('../components/Directory/AlumniProfile'));
 const PrivacyCenter = lazy(() => import('../pages/PrivacyCenter'));
 const PublicCompanyProfile = lazy(() => import('../components/Companies/PublicCompanyProfile'));
 const EditCompanyProfile = lazy(() => import('../components/Companies/EditCompanyProfile'));
@@ -26,7 +26,7 @@ export default function ProfileRoutes() {
 
   return (
     <>
-      <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile user={profile || user} /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Profile /></ErrorBoundary></ProtectedRoute>} />
       {/* Security settings and password management */}
       <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/profile/resume" element={<ProtectedRoute allowRoles={['alumni', 'student']} requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
@@ -41,7 +41,7 @@ export default function ProfileRoutes() {
       <Route path="/company" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
       {/* Legacy /company/team route redirects to canonical /company */}
       <Route path="/company/team" element={<Navigate to="/company" replace />} />
-      <Route path="/profile/:userId" element={<ProtectedRoute requiredPermission="view:alumni_directory"><UserProfilePage /></ProtectedRoute>} />
+      <Route path="/profile/:id" element={<ProtectedRoute requiredPermission="view:alumni_directory"><AlumniProfile /></ProtectedRoute>} />
       <Route path="/privacy-center" element={<ProtectedRoute requiredPermission="access:profile_settings"><PrivacyCenter /></ProtectedRoute>} />
       {/* Employer billing placeholder */}
       <Route path="/billing" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><FeatureUnavailable /></ProtectedRoute>} />

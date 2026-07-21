@@ -68,6 +68,11 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
     const commonClass =
       'w-full rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-4 py-2.5 text-sm text-[var(--fc-text-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--fc-primary)]';
     const optionsList = options || (field.validation_rule?.options ? field.validation_rule.options : []);
+    const isRequired = field.is_required;
+    const isInvalid = !!errors[field_key];
+    const errorId = `${field_key}-error`;
+    const inputProps = { required: isRequired, 'aria-invalid': isInvalid, 'aria-describedby': isInvalid ? errorId : undefined };
+    const checkboxProps = { 'aria-required': isRequired, 'aria-invalid': isInvalid, 'aria-describedby': isInvalid ? errorId : undefined };
 
     switch (field_type) {
       case 'email':
@@ -78,6 +83,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -89,6 +95,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -99,6 +106,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             id={field_key}
             checked={!!values[field_key]}
             onChange={(e) => handleChange(field_key, e.target.checked)}
+            {...checkboxProps}
             className="h-5 w-5 rounded border-[var(--fc-border)] text-[var(--fc-primary)]"
           />
         );
@@ -110,6 +118,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -120,6 +129,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             id={field_key}
             value={values[field_key] || ''}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -130,6 +140,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={`${commonClass} min-h-[100px]`}
           />
         );
@@ -139,6 +150,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             id={field_key}
             value={values[field_key] || ''}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           >
             <option value="">Select {label}</option>
@@ -159,6 +171,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
               const selected = Array.from(e.target.selectedOptions).map((o) => o.value);
               handleChange(field_key, selected);
             }}
+            {...inputProps}
             className={`${commonClass} min-h-[100px]`}
           >
             {optionsList.map((opt) => (
@@ -176,6 +189,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -188,6 +202,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             value={values[field_key] || ''}
             placeholder={placeholder}
             onChange={(e) => handleChange(field_key, e.target.value)}
+            {...inputProps}
             className={commonClass}
           />
         );
@@ -216,7 +231,7 @@ export default function DynamicProfileForm({ discipline = 'generic', initialValu
             <p className="mt-1 text-xs text-[var(--fc-text-muted)]">{field.help_text}</p>
           )}
           {errors[field.field_key] && (
-            <p className="mt-1 text-xs text-[var(--fc-error)]">{errors[field.field_key]}</p>
+            <p id={`${field.field_key}-error`} role="alert" className="mt-1 text-xs text-[var(--fc-error)]">{errors[field.field_key]}</p>
           )}
         </div>
       ))}

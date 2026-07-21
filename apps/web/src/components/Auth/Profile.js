@@ -1160,7 +1160,7 @@ const Profile = () => {
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
-      <h1 className="text-3xl font-bold text-gray-800 mb-6">Profile Settings</h1>
+      <h2 className="text-3xl font-bold text-gray-800 mb-6">Profile Settings</h2>
       {/* Profile completion percentage — P3: visual indicator for users */}
       {(() => {
         const fields = ['first_name', 'last_name', 'headline', 'avatar_url', 'bio', 'phone', 'current_job_title', 'company_name'];

@@ -127,12 +127,13 @@ export default function SecurityQuestionForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Question Selection */}
           <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="security-question" className="block text-sm font-medium text-gray-700">
               Security Question <span className="text-red-500">*</span>
             </label>
 
             {!useCustomQuestion ? (
               <select
+                id="security-question"
                 value={selectedQuestion}
                 onChange={(e) => setSelectedQuestion(e.target.value)}
                 className="form-select w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
@@ -144,6 +145,7 @@ export default function SecurityQuestionForm() {
               </select>
             ) : (
               <input
+                id="security-question"
                 type="text"
                 value={customQuestion}
                 onChange={(e) => setCustomQuestion(e.target.value)}
@@ -156,11 +158,12 @@ export default function SecurityQuestionForm() {
 
           {/* Answer Input */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="security-answer" className="block text-sm font-medium text-gray-700">
               Answer <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <input
+                id="security-answer"
                 type={showAnswer ? 'text' : 'password'}
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
@@ -184,10 +187,11 @@ export default function SecurityQuestionForm() {
 
           {/* Confirm Answer */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="security-confirm-answer" className="block text-sm font-medium text-gray-700">
               Confirm Answer <span className="text-red-500">*</span>
             </label>
             <input
+              id="security-confirm-answer"
               type={showAnswer ? 'text' : 'password'}
               value={confirmAnswer}
               onChange={(e) => setConfirmAnswer(e.target.value)}

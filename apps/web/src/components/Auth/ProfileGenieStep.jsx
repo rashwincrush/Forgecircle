@@ -11,39 +11,36 @@ export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
   const [skills, setSkills] = useState([]);
   const [newSkill, setNewSkill] = useState('');
 
-  // Auto-generate on mount (only if feature flag is enabled)
+  // Auto-generate when enabled and user data is available
   useEffect(() => {
-    if (isProfileGenieEnabled && userData?.name && userData?.department) {
-      generate();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // intentionally run only on mount — omitting generate, userData?.department, userData?.name
-
-  const generate = async () => {
-    if (!userData?.name || !userData?.department) {
-      setState('error');
+    if (!isProfileGenieEnabled || !userData?.name || !userData?.department || state !== 'idle') {
       return;
     }
-    setState('loading');
-    try {
-      const { data, error } = await supabase.functions.invoke('generate-profile', {
-        body: {
-          name: userData.name,
-          batchYear: userData.batchYear,
-          department: userData.department,
-        },
-      });
-      if (error) throw error;
-      if (data?.fallback) throw new Error(data.message);
-      setResult(data);
-      setHeadline(data.headline || '');
-      setBio(data.bio || '');
-      setSkills(data.suggestedSkills || []);
-      setState('done');
-    } catch {
-      setState('error');
-    }
-  };
+
+    const generate = async () => {
+      setState('loading');
+      try {
+        const { data, error } = await supabase.functions.invoke('generate-profile', {
+          body: {
+            name: userData.name,
+            batchYear: userData.batchYear,
+            department: userData.department,
+          },
+        });
+        if (error) throw error;
+        if (data?.fallback) throw new Error(data.message);
+        setResult(data);
+        setHeadline(data.headline || '');
+        setBio(data.bio || '');
+        setSkills(data.suggestedSkills || []);
+        setState('done');
+      } catch {
+        setState('error');
+      }
+    };
+
+    generate();
+  }, [isProfileGenieEnabled, state, userData?.batchYear, userData?.department, userData?.name]);
 
   const removeSkill = (skillToRemove) => {
     setSkills(skills.filter((s) => s !== skillToRemove));

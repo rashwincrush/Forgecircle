@@ -134,10 +134,11 @@ export default function AdditionalDegreesForm() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label htmlFor="degree-code" className="block text-sm font-medium text-gray-700">
                 Degree / Qualification <span className="text-red-500">*</span>
               </label>
               <input
+                id="degree-code"
                 type="text"
                 value={newDegree.degree_code}
                 onChange={(e) =>
@@ -150,10 +151,11 @@ export default function AdditionalDegreesForm() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label htmlFor="institution-name" className="block text-sm font-medium text-gray-700">
                 Program / Institution
               </label>
               <input
+                id="institution-name"
                 type="text"
                 value={newDegree.institution_name}
                 onChange={(e) =>
@@ -165,10 +167,11 @@ export default function AdditionalDegreesForm() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label htmlFor="graduation-year" className="block text-sm font-medium text-gray-700">
                 Graduation Year
               </label>
               <input
+                id="graduation-year"
                 type="number"
                 value={newDegree.graduation_year}
                 onChange={(e) =>

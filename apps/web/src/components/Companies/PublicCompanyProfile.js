@@ -53,7 +53,7 @@ const PublicCompanyProfile = () => {
         .from('jobs')
         .select('id, title, location, job_type, skills, status, logo_url')
         .eq('company_id', id)
-        .eq('status', 'active')
+        .eq('status', 'published')
         .order('created_at', { ascending: false });
 
       if (!jobError) {
