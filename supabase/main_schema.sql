@@ -2699,7 +2699,7 @@ END) STORED,
     CONSTRAINT "approval_status_valid" CHECK (("approval_status" = ANY (ARRAY['approved'::"public"."profile_approval_status", 'pending'::"public"."profile_approval_status", 'rejected'::"public"."profile_approval_status"]))),
     CONSTRAINT "avatar_source_valid" CHECK (("avatar_source" = ANY (ARRAY['supabase'::"text", 'oauth'::"text", 'custom_url'::"text"]))),
     CONSTRAINT "chk_alumni_degree_program" CHECK ((("role" <> ALL (ARRAY['alumni'::"public"."app_role_enum", 'student'::"public"."app_role_enum"])) OR ("degree_program" IS NOT NULL))),
-    CONSTRAINT "chk_alumni_graduation_year" CHECK ((("role" <> ALL (ARRAY['alumni'::"public"."app_role_enum", 'student'::"public"."app_role_enum"])) OR ("graduation_year" IS NOT NULL))),
+    CONSTRAINT "chk_alumni_graduation_year" CHECK ((("role" <> ALL (ARRAY['alumni'::"public"."app_role_enum", 'student'::"public"."app_role_enum"])) OR ("role" = 'alumni'::"public"."app_role_enum" AND "graduation_year" IS NOT NULL) OR ("role" = 'student'::"public"."app_role_enum" AND ("graduation_year" IS NOT NULL OR "expected_graduation_year" IS NOT NULL)))),
     CONSTRAINT "chk_avatar_url_format" CHECK ((("avatar_url" IS NULL) OR (("avatar_url" ~ '^https?://.+'::"text") AND ("length"("avatar_url") <= 2048)))),
     CONSTRAINT "chk_email_lower" CHECK (("email" = "lower"("email"))),
     CONSTRAINT "chk_email_lower_no_co" CHECK ((("email" = "lower"("email")) AND ("email" !~* '\.co$'::"text"))),
@@ -37351,7 +37351,7 @@ CREATE OR REPLACE FUNCTION "public"."set_group_creator_as_admin"() RETURNS "trig
     AS $$
 BEGIN
   INSERT INTO public.group_members (group_id, user_id, role, status)
-  VALUES (NEW.id, auth.uid(), 'admin', 'active')
+  VALUES (NEW.id, COALESCE(auth.uid(), NEW.created_by), 'admin', 'active')
   ON CONFLICT (group_id, user_id) DO NOTHING;
 
   RETURN NEW;
@@ -37465,7 +37465,7 @@ ALTER FUNCTION "public"."set_member_role"("p_group_id" "uuid", "p_user_id" "uuid
 
 CREATE OR REPLACE FUNCTION "public"."set_my_security_question"("p_question" "text", "p_answer_plaintext" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_temp'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 declare
   v_profile_id uuid := auth.uid();
@@ -43606,7 +43606,7 @@ ALTER FUNCTION "public"."verify_event_payment"("p_payment_id" "uuid", "p_decisio
 
 CREATE OR REPLACE FUNCTION "public"."verify_my_security_answer"("p_answer_plaintext" "text") RETURNS boolean
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_temp'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 declare
   v_profile_id uuid := auth.uid();
@@ -43638,7 +43638,7 @@ ALTER FUNCTION "public"."verify_my_security_answer"("p_answer_plaintext" "text")
 
 CREATE OR REPLACE FUNCTION "public"."verify_security_answer_for_reset"("p_email" "text", "p_answer" "text", "p_ip_address" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_temp'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 DECLARE
   v_rate_check jsonb;
@@ -69005,6 +69005,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT SELECT ON TABLES TO "anon";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES TO "service_role";
+
+-- Seed a default tenant for local dev resets so tenant_memberships can be auto-created.
+INSERT INTO public.tenants (id, slug, name, plan, is_active, settings, created_at, updated_at)
+VALUES ('00000000-0000-0000-0000-000000000001', 'default', 'Default Tenant', 'starter', true, '{}'::jsonb, now(), now())
+ON CONFLICT (id) DO NOTHING;
 
 
 

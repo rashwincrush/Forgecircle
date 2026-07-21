@@ -12,7 +12,7 @@ export default function SecurityQuestionForm() {
     hasSecurityQuestion,
     isLoading,
     isSaving,
-    setSecurityQuestion,
+    setSecurityQuestionAsync,
   } = useSecurityQuestion();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -37,7 +37,7 @@ export default function SecurityQuestionForm() {
     }
   }, [isEditing]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -60,14 +60,12 @@ export default function SecurityQuestionForm() {
       return;
     }
 
-    setSecurityQuestion(
-      { question, answer: answer.trim() },
-      {
-        onSuccess: () => {
-          setIsEditing(false);
-        },
-      }
-    );
+    try {
+      await setSecurityQuestionAsync({ question, answer: answer.trim() });
+      setIsEditing(false);
+    } catch (err) {
+      setError(err?.message || 'Failed to save security question');
+    }
   };
 
   if (isLoading) {

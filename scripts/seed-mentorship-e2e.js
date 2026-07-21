@@ -76,6 +76,29 @@ async function dbQuery(table, action, options = {}) {
   return { ok: res.ok, status: res.status, data };
 }
 
+async function ensureDegreePrograms() {
+  const defaultPrograms = [
+    { code: 'BE', label: 'B.E' },
+    { code: 'BTECH', label: 'B.Tech' },
+    { code: 'BSC_NS', label: 'B.Sc. Nautical Science' },
+    { code: 'BE_ME', label: 'B.E. Marine Engineering' },
+    { code: 'ME', label: 'M.E' },
+    { code: 'MBA', label: 'MBA' },
+    { code: 'HND', label: 'HND' },
+    { code: 'GME', label: 'Graduate Marine Engineering (GME)' },
+    { code: 'ETO', label: 'Electro Technical Officers (ETO)' },
+  ];
+  const { ok, data } = await dbQuery('degree_programs', 'insert', {
+    body: defaultPrograms,
+  });
+  if (!ok) {
+    // 23505 = unique violation; ignore if already seeded.
+    if (data?.code !== '23505') {
+      console.error('[seed-mentorship-e2e] Failed to ensure degree programs:', JSON.stringify(data));
+    }
+  }
+}
+
 async function isLegacyMentorshipSchemaPresent() {
   const { ok } = await dbQuery('mentors', 'select', { limit: 0 });
   return ok;
@@ -118,18 +141,33 @@ async function createAuthUser(email, metadata = {}) {
   return existing.id;
 }
 
+function withDegreeDefaults(fields) {
+  const { role } = fields;
+  const defaults = {};
+  if (role === 'alumni') {
+    defaults.degree_program = 'BTECH';
+    defaults.graduation_year = 2015;
+  } else if (role === 'student') {
+    defaults.degree_program = 'BTECH';
+    defaults.expected_graduation_year = 2026;
+    defaults.graduation_year = 2026;
+  }
+  return { ...defaults, ...fields };
+}
+
 async function ensureProfile(userId, fields) {
+  const body = withDegreeDefaults(fields);
   const existing = await dbQuery('profiles', 'select', { eq: { col: 'id', val: userId }, limit: 1 });
   if (existing.data?.length) {
     const { ok, data } = await dbQuery('profiles', 'update', {
       eq: { col: 'id', val: userId },
-      body: fields,
+      body,
     });
     if (!ok) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
     return ok;
   }
   const { ok, data } = await dbQuery('profiles', 'insert', {
-    body: { id: userId, ...fields },
+    body: { id: userId, ...body },
   });
   if (!ok) console.error(`Failed to insert profile ${userId}:`, JSON.stringify(data));
   return ok;
@@ -279,6 +317,8 @@ async function cleanupExistingTestData() {
 
 async function seed() {
   console.log('=== Seeding Mentorship E2E Test Data ===\n');
+
+  await ensureDegreePrograms();
 
   const hasLegacySchema = await isLegacyMentorshipSchemaPresent();
   if (!hasLegacySchema) {

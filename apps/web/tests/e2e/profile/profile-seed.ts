@@ -27,13 +27,12 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     is_approved: true,
     is_active: true,
     show_in_directory: true,
-    searchable_in_directory: true,
-    profile_visibility: 'all_alumni',
+    visibility: 'all_alumni',
     graduation_year: 2020,
-    degree_program: 'B.Tech',
-    degree_code: 'BTECH',
+    degree_program: 'BTECH',
+    degree_code: null,
     department: 'Marine Engineering',
-    department_id: '00000000-0000-0000-0000-000000000101',
+    department_id: null,
     company_name: 'Acme Shipping Ltd',
     current_job_title: 'Marine Engineer',
     current_position: 'Marine Engineer',
@@ -56,13 +55,13 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     is_approved: true,
     is_active: true,
     show_in_directory: true,
-    searchable_in_directory: true,
-    profile_visibility: 'all_alumni',
+    visibility: 'all_alumni',
     expected_graduation_year: 2026,
-    degree_program: 'B.E. Marine Engineering',
-    degree_code: 'BE_ME',
+    graduation_year: 2026,
+    degree_program: 'BTECH',
+    degree_code: null,
     department: 'Marine Engineering',
-    department_id: '00000000-0000-0000-0000-000000000101',
+    department_id: null,
     company_name: 'Acme Maritime Internship',
     current_job_title: 'Student Intern',
     current_position: 'Student Intern',
@@ -84,13 +83,12 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     is_approved: true,
     is_active: true,
     show_in_directory: true,
-    searchable_in_directory: true,
-    profile_visibility: 'all_alumni',
+    visibility: 'all_alumni',
     graduation_year: 2019,
-    degree_program: 'B.Sc. Nautical Science',
-    degree_code: 'BSC_NS',
+    degree_program: 'BSC_NS',
+    degree_code: null,
     department: 'Nautical Science',
-    department_id: '00000000-0000-0000-0000-000000000102',
+    department_id: null,
     company_name: 'Beta Marine Services',
     current_job_title: 'Second Officer',
     current_position: 'Second Officer',
@@ -179,10 +177,8 @@ export async function clearStudentCompletionFields() {
     .from('profiles')
     .update({
       last_name: '',
-      degree_program: null,
       department: null,
       expected_graduation_year: null,
-      graduation_year: null,
       company_name: null,
       current_job_title: null,
       current_position: null,
@@ -231,8 +227,7 @@ export async function resetProfileTestData() {
   await seedCanonicalProfiles();
 
   // Clean slate for the flows that write data.
-  // Note: security_questions table is not present in the current local DB,
-  // so we skip clearing it here; the security test will surface that gap.
   await clearResumeProfile(ACCOUNTS.acmeStudent);
   await clearStudentCompletionFields();
+  await clearSecurityQuestion(ACCOUNTS.acmeAlumni);
 }

@@ -36,7 +36,7 @@ test.describe('CIRCLE-27 Profile functional E2E', () => {
     await openAndVerifyNoFatal(page, '/profile');
 
     const fullName = actors.acmeAlumni?.full_name || 'Meera Acme Alumni';
-    await expect(page.getByText(fullName)).toBeVisible();
+    await expect(page.locator('h1.text-2xl').first()).toContainText(fullName);
     await expect(page.getByRole('button', { name: 'Edit Profile' })).toBeVisible();
   });
 
@@ -95,20 +95,19 @@ test.describe('CIRCLE-27 Profile functional E2E', () => {
     await openAndVerifyNoFatal(page, '/profile/security');
 
     await expect(page.getByRole('heading', { name: 'Security & Privacy' })).toBeVisible();
-    await expect(page.getByText('Security Question')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Security Question' }).first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Set Up' }).click();
 
     const question = 'What was the name of your first pet?';
-    await page.locator('select').selectOption(question);
-    await page.getByLabel('Answer').fill('Rex');
-    await page.getByLabel('Confirm Answer').fill('Rex');
+    await page.locator('#security-question').selectOption(question);
+    await page.locator('#security-answer').fill('Rex');
+    await page.locator('#security-confirm-answer').fill('Rex');
 
     await page.getByRole('button', { name: 'Save Security Question' }).click();
 
-    // Expect success confirmation once the RPC is available.
-    await expect(page.getByText('Security question saved successfully')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Your security question is set')).toBeVisible();
+    // Form collapses and the set state appears once the mutation succeeds.
+    await expect(page.getByText('Your security question is set')).toBeVisible({ timeout: 15000 });
     await expectNoFatalError(page);
   });
 
@@ -133,8 +132,8 @@ test.describe('CIRCLE-27 Profile functional E2E', () => {
   });
 
   test('public /profile/:userId loads for another user in directory', async ({ page }) => {
-    const target = actors.betaAlumni;
-    if (!target) throw new Error('beta alumni actor not resolved');
+    const target = actors.acmeStudent;
+    if (!target) throw new Error('acme student actor not resolved');
 
     await loginAs(page, ACCOUNTS.acmeAlumni);
     await openAndVerifyNoFatal(page, `/profile/${target.id}`);

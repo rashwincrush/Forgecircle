@@ -35,6 +35,9 @@ const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
+const TENANT_A = '00000000-0000-0000-0000-000000000001';
+const TENANT_B = '00000000-0000-0000-0000-000000000002';
+
 const ACCOUNTS = [
   {
     email: 'ashwinproject2024@gmail.com',
@@ -157,6 +160,159 @@ const ACCOUNTS = [
     batch: '2024',
     department: 'Engineering',
   },
+  // V2 pilot accounts referenced by profile/module E2E specs.
+  {
+    email: 'platform.owner@forgecircle.test',
+    role: 'super_admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Ashwin',
+    last_name: 'Platform Owner',
+    full_name: 'Ashwin Platform Owner',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
+  {
+    email: 'platform.admin@forgecircle.test',
+    role: 'admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Priya',
+    last_name: 'Platform Admin',
+    full_name: 'Priya Platform Admin',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
+  {
+    email: 'acme.owner@forgecircle.test',
+    role: 'admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Ravi',
+    last_name: 'Acme Owner',
+    full_name: 'Ravi Acme Owner',
+    tenant_id: TENANT_A,
+    department: 'Marine Engineering',
+  },
+  {
+    email: 'acme.admin@forgecircle.test',
+    role: 'admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Sneha',
+    last_name: 'Acme Admin',
+    full_name: 'Sneha Acme Admin',
+    tenant_id: TENANT_A,
+    department: 'Marine Engineering',
+  },
+  {
+    email: 'acme.placement@forgecircle.test',
+    role: 'placement_officer',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Arun',
+    last_name: 'Acme Placement',
+    full_name: 'Arun Acme Placement',
+    tenant_id: TENANT_A,
+    department: 'Marine Engineering',
+  },
+  {
+    email: 'acme.alumni@forgecircle.test',
+    role: 'alumni',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Meera',
+    last_name: 'Acme Alumni',
+    full_name: 'Meera Acme Alumni',
+    tenant_id: TENANT_A,
+    batch: '2020',
+    department: 'Marine Engineering',
+    degree_program: 'BTECH',
+  },
+  {
+    email: 'acme.student@forgecircle.test',
+    role: 'student',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Kiran',
+    last_name: 'Acme Student',
+    full_name: 'Kiran Acme Student',
+    tenant_id: TENANT_A,
+    batch: '2026',
+    department: 'Marine Engineering',
+    degree_program: 'BTECH',
+  },
+  {
+    email: 'beta.owner@forgecircle.test',
+    role: 'admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Vijay',
+    last_name: 'Beta Owner',
+    full_name: 'Vijay Beta Owner',
+    tenant_id: TENANT_B,
+    department: 'Nautical Science',
+  },
+  {
+    email: 'beta.admin@forgecircle.test',
+    role: 'admin',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Anita',
+    last_name: 'Beta Admin',
+    full_name: 'Anita Beta Admin',
+    tenant_id: TENANT_B,
+    department: 'Nautical Science',
+  },
+  {
+    email: 'beta.placement@forgecircle.test',
+    role: 'placement_officer',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Suresh',
+    last_name: 'Beta Placement',
+    full_name: 'Suresh Beta Placement',
+    tenant_id: TENANT_B,
+    department: 'Nautical Science',
+  },
+  {
+    email: 'beta.alumni@forgecircle.test',
+    role: 'alumni',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Divya',
+    last_name: 'Beta Alumni',
+    full_name: 'Divya Beta Alumni',
+    tenant_id: TENANT_B,
+    batch: '2019',
+    department: 'Nautical Science',
+    degree_program: 'BSC_NS',
+  },
+  {
+    email: 'beta.student@forgecircle.test',
+    role: 'student',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Nikhil',
+    last_name: 'Beta Student',
+    full_name: 'Nikhil Beta Student',
+    tenant_id: TENANT_B,
+    batch: '2027',
+    department: 'Nautical Science',
+    degree_program: 'BSC_NS',
+  },
 ];
 
 async function adminApi(path, method, body) {
@@ -198,10 +354,15 @@ async function dbQuery(table, action, options = {}) {
   return { ok: res.ok, data };
 }
 
-async function createAuthUser(email) {
-  const metadata = { run_id: result.runId, source: 'seed-local-canonical-accounts' };
+async function createAuthUser(account) {
+  const metadata = {
+    run_id: result.runId,
+    source: 'seed-local-canonical-accounts',
+    role: account.role,
+    tenant_id: account.tenant_id || TENANT_A,
+  };
   const { data: createData, error: createError } = await adminClient.auth.admin.createUser({
-    email,
+    email: account.email,
     password: TEST_PASSWORD,
     email_confirm: true,
     user_metadata: metadata,
@@ -215,13 +376,13 @@ async function createAuthUser(email) {
     perPage: 1000,
   });
   if (listError) {
-    console.error(`[seed-local-canonical-accounts] Failed to list users for ${email}:`, listError.message);
+    console.error(`[seed-local-canonical-accounts] Failed to list users for ${account.email}:`, listError.message);
     return null;
   }
 
-  const existing = (listData?.users || []).find((user) => user.email === email);
+  const existing = (listData?.users || []).find((user) => user.email === account.email);
   if (!existing) {
-    console.error(`Failed to create ${email}:`, createError?.message || 'User not found after create failure');
+    console.error(`Failed to create ${account.email}:`, createError?.message || 'User not found after create failure');
     return null;
   }
 
@@ -231,11 +392,11 @@ async function createAuthUser(email) {
     user_metadata: metadata,
   });
   if (updateError) {
-    console.error(`[seed-local-canonical-accounts] Failed to update password for ${email}:`, updateError.message);
+    console.error(`[seed-local-canonical-accounts] Failed to update password for ${account.email}:`, updateError.message);
     return null;
   }
 
-  console.log(`[seed-local-canonical-accounts] Updated password for ${email}.`);
+  console.log(`[seed-local-canonical-accounts] Updated password for ${account.email}.`);
   return existing.id;
 }
 
@@ -282,9 +443,36 @@ function buildLegacyProfileFields(account) {
     last_name: account.last_name,
     full_name: account.full_name,
     batch: account.batch,
+    graduation_year: account.batch ? parseInt(account.batch, 10) : null,
     department: account.department,
+    degree_program: account.degree_program || 'BTECH',
+    tenant_id: account.tenant_id || TENANT_A,
     onboarding_completed_at: account.is_approved ? new Date().toISOString() : null,
   };
+}
+
+async function ensureDegreePrograms() {
+  const defaultPrograms = [
+    { code: 'BE', label: 'B.E' },
+    { code: 'BTECH', label: 'B.Tech' },
+    { code: 'BSC_NS', label: 'B.Sc. Nautical Science' },
+    { code: 'BE_ME', label: 'B.E. Marine Engineering' },
+    { code: 'ME', label: 'M.E' },
+    { code: 'MBA', label: 'MBA' },
+    { code: 'HND', label: 'HND' },
+    { code: 'GME', label: 'Graduate Marine Engineering (GME)' },
+    { code: 'ETO', label: 'Electro Technical Officers (ETO)' },
+  ];
+  const { ok, data } = await dbQuery('degree_programs', 'insert', {
+    body: defaultPrograms,
+    prefer: 'resolution=merge-duplicates',
+  });
+  if (!ok) {
+    console.error('[seed-local-canonical-accounts] Failed to ensure degree programs:', JSON.stringify(data));
+    return false;
+  }
+  console.log('[seed-local-canonical-accounts] Ensured degree programs.');
+  return true;
 }
 
 async function ensureFeatureFlags() {
@@ -315,6 +503,7 @@ async function ensureFeatureFlags() {
 async function main() {
   console.log(`[seed-local-canonical-accounts] RUN_ID=${result.runId}. Creating ${ACCOUNTS.length} accounts...`);
   await ensureFeatureFlags();
+  await ensureDegreePrograms();
 
   const isV2Schema = await isV2ProfilesSchema();
   if (isV2Schema) {
@@ -322,7 +511,7 @@ async function main() {
   }
 
   for (const account of ACCOUNTS) {
-    const userId = await createAuthUser(account.email);
+    const userId = await createAuthUser(account);
     if (!userId) {
       console.error(`[seed-local-canonical-accounts] Skipping profile for ${account.email} due to auth user creation failure.`);
       continue;

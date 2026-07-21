@@ -108,6 +108,7 @@ export function useSecurityQuestion() {
 
     // Actions
     setSecurityQuestion: setSecurityQuestionMutation.mutate,
+    setSecurityQuestionAsync: setSecurityQuestionMutation.mutateAsync,
     verifyAnswer,
     refetch,
   };
