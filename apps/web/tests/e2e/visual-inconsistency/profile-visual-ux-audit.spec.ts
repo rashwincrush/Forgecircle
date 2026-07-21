@@ -32,14 +32,24 @@ test.describe('CIRCLE-27 Profile Visual & UX Audit', () => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
     if (adminClient) {
-      // The V2 canonical seed creates auth users but not complete profiles.
-      // Ensure the alumni test profile is complete so ProtectedRoute lands
-      // on the dashboard and the audit can reach /profile, /security, etc.
-      const { data: existing } = await adminClient
-        .from('profiles')
-        .select('id')
-        .eq('email', ALUMNI_EMAIL)
-        .maybeSingle();
+      // Ensure the canonical alumni auth user exists (create if missing) and has a
+      // complete profile so ProtectedRoute lands on the dashboard and the audit can
+      // reach /profile, /security, etc. This makes the spec self-seeding.
+      const { data: userList } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      let user = userList?.users?.find((u) => u.email === ALUMNI_EMAIL);
+
+      if (!user && PASSWORD) {
+        const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+          email: ALUMNI_EMAIL,
+          password: PASSWORD,
+          email_confirm: true,
+        });
+        if (createErr) {
+          console.warn('[profile-visual-ux-audit] Could not create auth user:', createErr.message);
+        } else {
+          user = created?.user;
+        }
+      }
 
       const profilePayload = {
         email: ALUMNI_EMAIL,
@@ -58,26 +68,30 @@ test.describe('CIRCLE-27 Profile Visual & UX Audit', () => {
         updated_at: new Date().toISOString(),
       };
 
-      if (existing?.id) {
-        await adminClient.from('profiles').update(profilePayload).eq('id', existing.id);
-      } else {
-        const { data: authUser } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        const user = authUser?.users?.find((u) => u.email === ALUMNI_EMAIL);
-        if (user?.id) {
+      if (user?.id) {
+        const { data: existing } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('email', ALUMNI_EMAIL)
+          .maybeSingle();
+
+        if (existing?.id) {
+          await adminClient.from('profiles').update(profilePayload).eq('id', existing.id);
+        } else {
           await adminClient.from('profiles').insert({
             id: user.id,
             ...profilePayload,
             created_at: new Date().toISOString(),
           });
         }
-      }
 
-      const { data } = await adminClient
-        .from('profiles')
-        .select('id')
-        .eq('email', ALUMNI_EMAIL)
-        .maybeSingle();
-      if (data?.id) publicProfileId = data.id;
+        const { data } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('email', ALUMNI_EMAIL)
+          .maybeSingle();
+        if (data?.id) publicProfileId = data.id;
+      }
     }
   });
 

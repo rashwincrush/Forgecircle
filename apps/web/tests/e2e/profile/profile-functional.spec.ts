@@ -139,9 +139,9 @@ test.describe('CIRCLE-27 Profile functional E2E', () => {
     await loginAs(page, ACCOUNTS.acmeAlumni);
     await openAndVerifyNoFatal(page, `/profile/${target.id}`);
 
-    // The public profile should render the target user's name.
+    // The public profile should render the target user's name and About section.
     await expect(page.getByRole('heading', { name: target.full_name })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Profile Overview')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'About' })).toBeVisible();
     await expectNoFatalError(page);
   });
 });
