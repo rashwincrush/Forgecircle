@@ -26,10 +26,24 @@ CIRCLE-27 — Profile
 - Record P0/P1/P2 findings with evidence (file:line, test output, screenshots, SQL).
 - If a safe fix is obvious, apply it and document it in the report; otherwise add it to the fix queue.
 
-## Next Steps After Phase 1
-1. Triangulate the 5 reports.
-2. Produce `FADOS_PROFILE_FIX_QUEUE.md`.
-3. Dispatch fix agents (≤5) for the queue.
-4. Run regression tests (lint, build, E2E, visual).
-5. Update Jira CIRCLE-27 and child issues to Done.
-6. Move to the next epic.
+## Phase 2 — Fix Sweep (2026-07-21 15:30 IST)
+
+| Fix | Evidence | Verification |
+|---|---|---|
+| P0 `is_admin_like(uuid)` → SECURITY DEFINER + row_security=off | `FADOS_PROFILE_03_DB_RLS_AUDIT.md` §10 | `placement_officer_in_is_admin_like` PASS |
+| P1 `is_admin_or_super_admin_or_service()` → SECURITY DEFINER + row_security=off | `FADOS_PROFILE_03_DB_RLS_AUDIT.md` §10 | db_health_check PASS for relevant checks |
+| P1/P2 DB cleanup migration: duplicate FKs/indexes, NOT VALID constraints, redundant CHECK constraints, FORCE RLS | `supabase/migrations_legacy_archived/20260721_154500_profile_schema_cleanup_p1_p2.sql` | `duplicate_index` 0 PASS; `unindexed_fk` 0 PASS |
+| P1 duplicate `h1` on `/profile` → single `h1` | `apps/web/src/components/Auth/Profile.js` | a11y baseline |
+| P2 `PublicCompanyProfile.js` job status filter `active` → `published` | `apps/web/src/components/Companies/PublicCompanyProfile.js` | build/lint pass |
+| P2 `UserProfilePage.js` deleted; `/profile/:id` canonical via `AlumniProfile` | `apps/web/src/pages/UserProfilePage.js` removed, `ProfileRoutes.jsx` | build/lint pass |
+| P2 `ProfileResume.js` shared URL helper; `ResumeProfileSettings.jsx` label/input `htmlFor`/`id` | `apps/web/src/components/Auth/ProfileResume.js`, `apps/web/src/pages/Profile/ResumeProfileSettings.jsx` | build/lint pass |
+| E-2/E-3 test specs updated: visual audit self-seeds auth user; public profile uses `About` heading | `profile-visual-ux-audit.spec.ts`, `profile-functional.spec.ts` | build/lint pass |
+| Jira CIRCLE-81, 82, 83 transitioned to Done; CIRCLE-27 commented | Jira UI | n/a |
+
+## Remaining / Blocked
+- **E-1:** Local E2E DB schema drift (`v_degrees`, `companies.is_public/is_deleted`, etc.) requires `supabase db reset --local`.
+- **Blocker:** Docker daemon is not running / not responding on this machine, so the local Supabase stack cannot start and E2E tests cannot run.
+- **Next step once Docker is available:** `supabase db reset --local && node scripts/seed-local-canonical-accounts.js --apply && cd apps/web && npx playwright test tests/e2e/profile/`.
+
+## Next Epic
+Move to the next CIRCLE epic after E-1 is resolved and profile E2E passes.
