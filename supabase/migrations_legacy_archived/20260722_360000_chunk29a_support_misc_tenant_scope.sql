@@ -1,0 +1,14 @@
+-- Chunk 29a: Support/Misc Tables — Tenant Scope (19 tables)
+-- 19 tables got tenant_id + RESTRICTIVE tenant_scope RLS:
+--   alumni_referrals, avatar_oauth_backup, conversation_members,
+--   data_subject_requests, data_validation_runs, employer_pipeline_stages,
+--   group_memberships, networking_group_members, reported_messages_archived,
+--   security_question_attempts, sessions_history, social_links,
+--   support_article_feedback, support_articles, support_search_logs,
+--   template_approvals, user_feedback_archived, user_invitations, user_warnings
+-- Platform-level (no tenant_id): contact_submissions, email_webhook_events,
+--   sso_provider_configs, admin_invalid_degree_programs_audit, cron_execution_log
+-- Jira: CIRCLE-330
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

@@ -13853,3 +13853,25 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- submit_alumni_giving_contribution: added tenant_id to INSERT + tenant filter on SELECT
 -- create_recurring_schedule: added tenant_id to INSERT into schedules + audit_events
 -- (Full function bodies applied via MCP — see migration file for details)
+
+-- ============================================================================
+-- Chunk 29a: Support/Misc Tables — Tenant Scope (19 tables)
+-- Date: 2026-07-22
+-- Migration: chunk29a_support_misc_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-330
+-- 19 tables got tenant_id + RESTRICTIVE tenant_scope RLS:
+--   alumni_referrals, avatar_oauth_backup, conversation_members,
+--   data_subject_requests, data_validation_runs, employer_pipeline_stages,
+--   group_memberships, networking_group_members, reported_messages_archived,
+--   security_question_attempts, sessions_history, social_links,
+--   support_article_feedback, support_articles, support_search_logs,
+--   template_approvals, user_feedback_archived, user_invitations, user_warnings
+-- Platform-level (no tenant_id): contact_submissions, email_webhook_events,
+--   sso_provider_configs, admin_invalid_degree_programs_audit, cron_execution_log
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 19 tables + backfill from profiles/companies + NOT NULL + DEFAULT + indexes
+-- Part 2: RESTRICTIVE tenant_scope RLS policies (19 tables)
+-- (All policies: AS RESTRICTIVE FOR ALL USING + WITH CHECK)
+-- (See migration file for full details)
