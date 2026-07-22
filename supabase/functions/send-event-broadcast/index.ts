@@ -1,24 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
-
-const ALLOWED_ORIGINS = [
-  'https://circle.forgeash.in',
-  'https://app.forgecircle.com',
-  'http://localhost:3000',
-  'http://localhost:5173',
-];
-
-function getCors(req) {
-  const origin = req?.headers.get('origin') || '';
-  return {
-    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS'
-  };
-}
+import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { corsHeaders } from '../_shared/cors.ts';
 
 export default async function handler(req) {
-  const cors = getCors(req);
+  const cors = corsHeaders(req);
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: cors });
@@ -61,6 +47,15 @@ export default async function handler(req) {
       return new Response(
         JSON.stringify({ error: 'Invalid or expired session' }),
         { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Rate limit: 1 broadcast per admin per minute
+    const limit = await checkRateLimit('send-event-broadcast', user.id, 1);
+    if (!limit.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }),
+        { status: 429, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
 

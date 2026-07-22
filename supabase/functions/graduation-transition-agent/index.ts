@@ -3,6 +3,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const GROQ_API_KEY = Deno.env.get('GROQ_API_KEY');
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -67,6 +68,15 @@ Deno.serve(async (req: Request) => {
   if (!isSupabaseCron && (!cronSecret || reqSecret !== cronSecret)) {
     return new Response(JSON.stringify({ error: 'Forbidden: cron-only endpoint' }), {
       status: 403,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // Rate limit: 1 batch per minute (cron function, no user ID — use fixed key)
+  const limit = await checkRateLimit('graduation-transition-agent', 'cron-batch', 1);
+  if (!limit.allowed) {
+    return new Response(JSON.stringify({ error: 'Rate limit exceeded. Only one batch run per minute.' }), {
+      status: 429,
       headers: { 'Content-Type': 'application/json' }
     });
   }

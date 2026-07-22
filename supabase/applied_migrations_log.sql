@@ -14374,3 +14374,46 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Verification: db_health_check.sql 10/10 PASS
 -- Remaining SD functions without tenant_id/auth checks: 0
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: payment_settings RLS fix + audit triggers for sensitive tables
+-- Date: 2026-07-23
+-- Migrations: security_p4_payment_settings_rls_fix,
+--   security_p4_audit_triggers_sensitive_tables, security_p4_revoke_audit_trigger_fns
+-- Actions:
+--   1. Replaced overly permissive payment_settings SELECT policy (was: any
+--      authenticated user could read ALL payment settings) with admin-only policy
+--   2. Added audit triggers for sensitive config tables: smtp_settings,
+--      payment_settings, sso_provider_configs (logs all INSERT/UPDATE/DELETE
+--      to admin_actions)
+--   3. Added audit triggers for RBAC tables: roles, role_permissions,
+--      permissions, user_roles
+--   4. Added audit triggers for offer_letters (logs CTC and status changes)
+--   5. Revoked audit trigger functions from anon/PUBLIC/authenticated
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Security P4: Edge function rate limiting + CORS standardization
+-- Date: 2026-07-23
+-- Files: 15 edge functions modified
+-- Rate limiting added to 10 functions:
+--   admin-invite-user (10/admin/min), configure-smtp (5/admin/min),
+--   founder-roleplay-swap (10/super_admin/min), import-processor (5/tenant/min),
+--   send-event-broadcast (1/admin/min), send-job-notification (20/user/min),
+--   send-mentorship-notification (20/user/min), send-templated-email (50/admin/min),
+--   set-role (5/user/min), graduation-transition-agent (1/min)
+-- CORS standardized in 5 functions:
+--   send-event-broadcast, send-external-notification, send-whatsapp-notification
+--   (replaced custom CORS with shared cors.ts)
+--   email-unsubscribe, email-webhook (added shared CORS headers)
+-- ============================================================================
+
+-- ============================================================================
+-- Security P4: AcceptInvitePageNew password policy fix
+-- Date: 2026-07-23
+-- File: AcceptInvitePageNew.jsx
+-- Action: Replaced weak 8-char minimum check with shared validatePassword()
+--   utility (12 chars, mixed case, digits, symbols, common word check)
+-- Build: pnpm build passes
+-- ============================================================================

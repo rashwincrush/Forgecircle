@@ -6,6 +6,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { addCorsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 import type { CsvImportHistory, ImportBatch, ImportBatchMetadata, ImportRequest } from './types.ts';
 import { findCsvPath, processImport, rollbackBatch } from './processor.ts';
 
@@ -162,6 +163,12 @@ serve(async (req) => {
 
     const tenantId = await resolveTenantId(user.id);
     await checkModuleEnabled(tenantId);
+
+    // Rate limit: 5 imports per tenant per minute
+    const limit = await checkRateLimit('import-processor', tenantId, 5);
+    if (!limit.allowed) {
+      return errorResponse('Rate limit exceeded. Please try again in a moment.', 429, req);
+    }
 
     if (body.action === 'rollback') {
       if (!body.batchId || typeof body.batchId !== 'string') {

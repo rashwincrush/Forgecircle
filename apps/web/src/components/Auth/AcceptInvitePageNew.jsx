@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import { validateInvitationToken } from '../../api/admin';
+import { validatePassword } from '../../utils/passwordPolicy';
 import { sendWelcomeEmail } from '../../utils/emailService';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
@@ -66,8 +67,9 @@ const AcceptInvitePage = () => {
   const handleAccept = async (e) => {
     e.preventDefault();
 
-    if (!formData.password || formData.password.length < 8) {
-      toast.error('Password must be at least 8 characters.');
+    const pwCheck = validatePassword(formData.password, invitation?.email);
+    if (!pwCheck.ok) {
+      toast.error(pwCheck.message);
       return;
     }
     if (formData.password !== formData.confirmPassword) {

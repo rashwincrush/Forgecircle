@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const ALLOWED_ROLES = ['admin', 'super_admin'];
 
@@ -76,6 +77,15 @@ serve(async (req) => {
   // POST: Configure SMTP settings
   if (req.method === 'POST') {
     try {
+      // Rate limit: 5 config changes per admin per minute
+      const limit = await checkRateLimit('configure-smtp', user.id, 5);
+      if (!limit.allowed) {
+        return new Response(
+          JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }),
+          { status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
       const body = await req.json();
       const { 
         provider_name,

@@ -4,6 +4,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -47,6 +48,15 @@ serve(async (req) => {
       .single();
     if (profileError || !profile || (profile.role !== "admin" && profile.role !== "super_admin")) {
       return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
+
+    // Rate limit: 10 invites per admin per minute
+    const limit = await checkRateLimit('admin-invite-user', user.id, 10);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }), {
+        status: 429,
+        headers: { ...corsHeaders(req), "Content-Type": "application/json" }
+      });
     }
 
     const { email, user_metadata } = await req.json();

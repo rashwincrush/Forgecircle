@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
 
 /**
  * Send WhatsApp Business API Notification (STUB)
@@ -26,22 +27,6 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
  *   4. Set is_mock = false in notification_provider_configs for 'whatsapp'
  */
 
-const ALLOWED_ORIGINS = [
-  'https://circle.forgeash.in',
-  'https://app.forgecircle.com',
-  'http://localhost:3000',
-  'http://localhost:5173',
-];
-
-function getCors(req: Request) {
-  const origin = req.headers.get('origin') || '';
-  return {
-    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
-}
-
 // Category → template name mapping (register these in Meta Business Manager)
 const CATEGORY_TEMPLATES: Record<string, string> = {
   account_security: 'security_alert',
@@ -55,7 +40,7 @@ const CATEGORY_TEMPLATES: Record<string, string> = {
 };
 
 Deno.serve(async (req: Request) => {
-  const cors = getCors(req);
+  const cors = corsHeaders(req);
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: cors });

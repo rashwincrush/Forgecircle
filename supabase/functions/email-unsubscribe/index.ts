@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -49,7 +50,7 @@ serve(async (req) => {
   if (!queueId) {
     return new Response(
       renderUnsubscribePage('Missing queue ID', false),
-      { status: 400, headers: { 'Content-Type': 'text/html' } }
+      { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
     );
   }
 
@@ -70,7 +71,7 @@ serve(async (req) => {
     if (!sig || !constantTimeCompare(expectedHex, sig)) {
       return new Response(
         renderUnsubscribePage('Invalid or expired unsubscribe link.', false),
-        { status: 403, headers: { 'Content-Type': 'text/html' } }
+        { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
       );
     }
   } else {
@@ -79,7 +80,7 @@ serve(async (req) => {
     console.warn('UNSUBSCRIBE_HMAC_SECRET not set — unsubscribe links are vulnerable to enumeration');
     return new Response(
       renderUnsubscribePage('Unsubscribe service is not properly configured. Please contact support.', false),
-      { status: 503, headers: { 'Content-Type': 'text/html' } }
+      { status: 503, headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
     );
   }
 
@@ -92,7 +93,7 @@ serve(async (req) => {
   if (!item) {
     return new Response(
       renderUnsubscribePage('Not found', false),
-      { status: 404, headers: { 'Content-Type': 'text/html' } }
+      { status: 404, headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
     );
   }
 
@@ -127,7 +128,7 @@ serve(async (req) => {
 
   return new Response(
     renderUnsubscribePage('You\'ve been unsubscribed from marketing emails.', true),
-    { headers: { 'Content-Type': 'text/html' } }
+    { headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
   );
 });
 

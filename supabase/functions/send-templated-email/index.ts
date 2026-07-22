@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 interface EmailPayload {
   template_key: string;
@@ -79,6 +80,15 @@ export default async function handler(req: Request) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: only administrators can send templated emails' }),
         { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Rate limit: 50 emails per admin per minute
+    const limit = await checkRateLimit('send-templated-email', user.id, 50);
+    if (!limit.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }),
+        { status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 

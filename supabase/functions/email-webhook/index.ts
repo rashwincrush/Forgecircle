@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -27,7 +28,7 @@ serve(async (req) => {
     .join('');
 
   if (sig !== computed) {
-    return new Response('Unauthorized', { status: 401 });
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders(req) });
   }
 
   const event = JSON.parse(body);
@@ -42,7 +43,7 @@ serve(async (req) => {
 
   if (existing) {
     return new Response(JSON.stringify({ ok: true, note: 'already_processed' }), {
-      headers: { 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
     });
   }
 
@@ -178,6 +179,6 @@ serve(async (req) => {
     .eq('event_id', eventId);
 
   return new Response(JSON.stringify({ ok: true }), {
-    headers: { 'Content-Type': 'application/json' }
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
   });
 });

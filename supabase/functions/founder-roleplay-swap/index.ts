@@ -26,6 +26,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -88,6 +89,15 @@ serve(async (req) => {
     if (profileError || !callerProfile || callerProfile.role !== "super_admin") {
       return new Response(JSON.stringify({ error: "Forbidden: super_admin role required" }), {
         status: 403,
+        headers: { "Content-Type": "application/json", ...corsHeaders(req) },
+      });
+    }
+
+    // Rate limit: 10 swaps per super_admin per minute
+    const limit = await checkRateLimit('founder-roleplay-swap', callerUser.id, 10);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }), {
+        status: 429,
         headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
     }

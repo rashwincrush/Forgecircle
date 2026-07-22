@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, handleOptionsRequest, addCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -83,6 +84,17 @@ serve(async (req) => {
     }
 
     const userId = userData.user.id;
+
+    // Rate limit: 5 role changes per user per minute
+    const limit = await checkRateLimit('set-role', userId, 5);
+    if (!limit.allowed) {
+      return addCorsHeaders(
+        new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again in a moment.' }), {
+          status: 429,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    }
 
     // Call secure RPC using the user's JWT so auth.uid() is populated inside
     // the SECURITY DEFINER function.
