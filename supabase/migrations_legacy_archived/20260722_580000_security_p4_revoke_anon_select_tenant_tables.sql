@@ -1,0 +1,17 @@
+-- Security P4: Revoke SELECT from anon on all RLS-enabled tables (defense-in-depth)
+--
+-- Previously anon had SELECT grants on ~200+ tables. While RLS policies
+-- blocked actual data access (most policies check auth.uid() which returns
+-- NULL for anon), this was a broad attack surface — if any RLS policy was
+-- accidentally dropped or misconfigured, anon would have access.
+--
+-- Fix: REVOKE SELECT FROM anon on all RLS-enabled tables except 5 genuinely
+-- public reference data tables:
+--   achievements, api_versions, degrees, roles, environment_marker
+--
+-- After: anon has SELECT on only 5 tables (all public reference data).
+--
+-- Jira: CIRCLE-352
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (dynamic DO block)
+-- Verification: db_health_check.sql 10/10 PASS

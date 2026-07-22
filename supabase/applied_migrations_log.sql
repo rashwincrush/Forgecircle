@@ -14230,3 +14230,18 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   manual_eligibility_override
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke SELECT from anon on all RLS-enabled tables (defense-in-depth)
+-- Date: 2026-07-22
+-- Migration: security_p4_revoke_anon_select_on_tenant_tables (via MCP)
+-- Jira: CIRCLE-352
+-- Previously anon had SELECT grants on ~200+ tables. While RLS policies
+-- blocked actual data access (most policies check auth.uid() which returns
+-- NULL for anon), this was a broad attack surface.
+-- Fix: REVOKE SELECT FROM anon on all RLS-enabled tables except 5 genuinely
+-- public reference data tables: achievements, api_versions, degrees, roles,
+-- environment_marker.
+-- After: anon has SELECT on only 5 tables (all public reference data).
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
