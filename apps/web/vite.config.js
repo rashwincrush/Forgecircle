@@ -23,7 +23,8 @@ export default defineConfig(({ mode }) => {
     REACT_APP_APP_VERSION: env.VITE_APP_VERSION || env.REACT_APP_APP_VERSION || '',
     REACT_APP_SLO_ALERT_WEBHOOK_URL: env.VITE_SLO_ALERT_WEBHOOK_URL || env.REACT_APP_SLO_ALERT_WEBHOOK_URL || '',
     REACT_APP_SLO_ALERT_SOURCE: env.VITE_SLO_ALERT_SOURCE || env.REACT_APP_SLO_ALERT_SOURCE || '',
-    REACT_APP_GROQ_API_KEY: env.VITE_GROQ_API_KEY || env.REACT_APP_GROQ_API_KEY || '',
+    // FC-SEC-P4: GROQ API key removed from client bundle — never expose API keys in frontend code.
+    // Groq calls must go through a server-side edge function proxy.
   };
 
   return {
