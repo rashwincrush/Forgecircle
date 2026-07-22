@@ -14365,3 +14365,12 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   to prevent javascript: and data: scheme XSS attacks via href attributes.
 -- Build: pnpm build passes
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Notification helper tenant_id filters
+-- Date: 2026-07-23
+-- Migration: security_p4_notification_tenant_filters (via MCP)
+-- Action: Added tenant_id filters to should_notify_telegram and should_notify_user
+-- Verification: db_health_check.sql 10/10 PASS
+-- Remaining SD functions without tenant_id/auth checks: 0
+-- ============================================================================
