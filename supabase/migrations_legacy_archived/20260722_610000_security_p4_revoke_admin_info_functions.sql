@@ -1,0 +1,19 @@
+-- Security P4: Revoke admin info functions + fix are_users_connected tenant filter
+--
+-- Revoked from authenticated/anon (no auth checks, admin/maintenance functions):
+--   cron_health_check() — exposes cron health info
+--   cron_health_check_with_alert() — same + sends alerts
+--   detect_risky_job_actions() — security monitoring
+--   count_super_admins() — recon: counts super admins
+--   apply_default_link_to_upcoming_sessions(p_mentor uuid) — modifies any mentor's sessions
+--   attach_user_to_batch_group(p_user_id uuid) — modifies any user's group membership
+--   enforce_avatar_upload_rate(p_user_id uuid) — takes arbitrary user_id
+--
+-- Fixed: are_users_connected(p_user1_id, p_user2_id)
+--   Was: no tenant_id filter — any user could check connections across tenants
+--   Now: AND tenant_id = public.current_tenant_id()
+--
+-- Jira: CIRCLE-355
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (2 migrations)
+-- Verification: db_health_check.sql 10/10 PASS

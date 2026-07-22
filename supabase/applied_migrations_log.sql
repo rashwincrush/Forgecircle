@@ -14277,3 +14277,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Fix: REVOKE EXECUTE FROM authenticated, anon on both functions.
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke admin info functions + fix are_users_connected tenant filter
+-- Date: 2026-07-22
+-- Migrations: security_p4_revoke_admin_info_functions + security_p4_fix_are_users_connected (via MCP)
+-- Jira: CIRCLE-355
+-- Revoked 7 functions from authenticated/anon (no auth checks):
+--   cron_health_check, cron_health_check_with_alert, detect_risky_job_actions,
+--   count_super_admins, apply_default_link_to_upcoming_sessions,
+--   attach_user_to_batch_group, enforce_avatar_upload_rate
+-- Fixed are_users_connected: added tenant_id = current_tenant_id() filter
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
