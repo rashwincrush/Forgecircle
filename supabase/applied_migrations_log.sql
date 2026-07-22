@@ -13188,4 +13188,69 @@ CREATE INDEX IF NOT EXISTS idx_education_history_tenant_id ON public.education_h
 -- set_my_security_question: set tenant_id on INSERT/UPSERT
 -- assign_user_role: set tenant_id on INSERT
 
+-- ============================================================================
+-- Chunk 16: Messaging/DM and support ticket sub-tables tenant isolation
+-- Date: 2026-07-22
+-- Migration: 20260722_233000_chunk16_messaging_support_subtables_tenant_scope.sql
+-- Applied via: Supabase MCP apply_migration (3 parts)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+--               Smoke test: Tenant A 569 conv_participants/2 dm_participants/0 dm_messages/0 support_messages,
+--                 Tenant B 0/0/0/0, cross-tenant write A->B denied: PASS
+-- Tables affected (5): conversation_participants, dm_participants, dm_messages,
+--   support_ticket_messages, support_ticket_status_history
+-- Changes:
+--   1. Added tenant_id column to all 5 tables, backfilled from parent tables
+--      (user_id->profiles.tenant_id, thread_id->dm_threads.tenant_id,
+--       ticket_id->support_tickets.tenant_id)
+--   2. Set NOT NULL + DEFAULT current_tenant_id() on all 5 tables
+--   3. Added tenant_id indexes on all 5 tables
+--   4. Added RESTRICTIVE tenant_scope RLS policies on all 5 tables
+--   5. Made 5 SECURITY DEFINER functions tenant-aware:
+--      send_dm_message (4-arg), ensure_dm_thread_with, find_or_create_conversation,
+--      get_or_create_conversation (2-arg), add_support_ticket_message
+-- ============================================================================
+
+-- Part 1: Add tenant_id columns, backfill, NOT NULL + default + indexes
+ALTER TABLE public.conversation_participants ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.dm_participants ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.dm_messages ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.support_ticket_messages ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.support_ticket_status_history ADD COLUMN IF NOT EXISTS tenant_id uuid;
+
+-- Backfill from parent tables
+-- conversation_participants: user_id -> profiles.tenant_id
+-- dm_participants: user_id -> profiles.tenant_id
+-- dm_messages: thread_id -> dm_threads.tenant_id
+-- support_ticket_messages: ticket_id -> support_tickets.tenant_id
+-- support_ticket_status_history: ticket_id -> support_tickets.tenant_id
+-- Fallback to default tenant for any remaining NULL
+
+ALTER TABLE public.conversation_participants ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.conversation_participants ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.dm_participants ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.dm_participants ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.dm_messages ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.dm_messages ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.support_ticket_messages ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.support_ticket_messages ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.support_ticket_status_history ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.support_ticket_status_history ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+CREATE INDEX IF NOT EXISTS idx_conversation_participants_tenant_id ON public.conversation_participants (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_dm_participants_tenant_id ON public.dm_participants (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_dm_messages_tenant_id ON public.dm_messages (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_support_ticket_messages_tenant_id ON public.support_ticket_messages (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_support_ticket_status_history_tenant_id ON public.support_ticket_status_history (tenant_id);
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies on all 5 tables
+-- (All follow: USING/WITH CHECK (tenant_id = current_tenant_id() OR is_platform_admin()))
+
+-- Part 3: SECURITY DEFINER functions made tenant-aware (full bodies applied via MCP)
+-- send_dm_message (4-arg): set tenant_id on INSERT, filter rate limit by tenant, filter thread lookup by tenant
+-- ensure_dm_thread_with: set tenant_id on dm_participants INSERT
+-- find_or_create_conversation: set tenant_id on conversation_participants INSERT, filter lookup by tenant
+-- get_or_create_conversation (2-arg): set tenant_id on conversation_participants INSERT, filter lookup by tenant
+-- add_support_ticket_message: set tenant_id on INSERT, filter rate limit by tenant
+
+
 
