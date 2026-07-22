@@ -1,0 +1,15 @@
+-- Security P1: Admin SD Function Tenant Filters (5 functions)
+-- admin_approve_event — admin could approve any tenant's event
+--   Fix: Add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_reject_event — admin could reject any tenant's event
+--   Fix: Add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_delete_event — admin could delete any tenant's event
+--   Fix: Add tenant filter to SELECT + DELETE + admin_actions INSERT
+-- admin_delete_job — admin could delete any tenant's job
+--   Fix: Add tenant filter to SELECT + DELETE + admin_actions INSERT
+-- admin_force_mentor_unavailable — admin could modify any tenant's user
+--   Fix: Add tenant filter to SELECT + UPDATE + audit log INSERT
+-- Jira: CIRCLE-336
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

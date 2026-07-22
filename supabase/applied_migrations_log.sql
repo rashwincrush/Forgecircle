@@ -13966,3 +13966,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   Fix: Add tenant filter to SELECT + UPDATE
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Admin SD Function Tenant Filters (5 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_admin_functions_tenant_filters (applied via MCP)
+-- Jira: CIRCLE-336
+-- admin_approve_event — add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_reject_event — add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_delete_event — add tenant filter to SELECT + DELETE + admin_actions INSERT
+-- admin_delete_job — add tenant filter to SELECT + DELETE + admin_actions INSERT
+-- admin_force_mentor_unavailable — add tenant filter to SELECT + UPDATE + audit log INSERT
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
