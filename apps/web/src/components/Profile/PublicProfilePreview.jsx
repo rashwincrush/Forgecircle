@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { EyeIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import { loadProfileSocialLinks } from '../../services/socialLinks';
+import { sanitizeUrl } from '../../utils/sanitize';
 import logger from '../../utils/logger';
 
 /**
@@ -303,8 +304,10 @@ function PublicProfileView({ data, originalData }) {
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-4">Social Links</h3>
               <div className="space-y-2">
-                {Object.entries(socialLinks).map(([platform, url]) => (
-                  url && (
+                {Object.entries(socialLinks).map(([platform, rawUrl]) => {
+                  const sanitized = sanitizeUrl(rawUrl);
+                  const url = sanitized.valid ? sanitized.url : null;
+                  return url && (
                     <a
                       key={platform}
                       href={url}
@@ -315,8 +318,8 @@ function PublicProfileView({ data, originalData }) {
                       <span className="mr-2">🔗</span>
                       {platform.charAt(0).toUpperCase() + platform.slice(1)}
                     </a>
-                  )
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

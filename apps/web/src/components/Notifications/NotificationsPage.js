@@ -229,6 +229,17 @@ const NotificationsPage = () => {
 
   const handleConnectionResponse = async (requestId, newStatus) => {
     try {
+      // Defense-in-depth: verify current user is the recipient before updating
+      const { data: conn } = await supabase
+        .from('connections')
+        .select('id')
+        .eq('id', requestId)
+        .eq('recipient_id', currentUser.id)
+        .maybeSingle();
+      if (!conn) {
+        toast.error('You are not authorized to update this request.');
+        return;
+      }
       const { error } = await supabase.from('connections').update({ status: newStatus }).eq('id', requestId);
       if (error) throw error;
       toast.success(`Request ${newStatus === 'accepted' ? 'accepted' : 'declined'}.`);
@@ -244,6 +255,17 @@ const NotificationsPage = () => {
   const confirmCancelRequestAction = async () => {
     if (!confirmCancelRequest) return;
     try {
+      // Defense-in-depth: verify current user is the requester before deleting
+      const { data: conn } = await supabase
+        .from('connections')
+        .select('id')
+        .eq('id', confirmCancelRequest)
+        .eq('requester_id', currentUser.id)
+        .maybeSingle();
+      if (!conn) {
+        toast.error('You are not authorized to cancel this request.');
+        return;
+      }
       const { error } = await supabase.from('connections').delete().eq('id', confirmCancelRequest);
       if (error) throw error;
       toast.success('Request cancelled.');

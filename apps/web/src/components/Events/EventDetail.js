@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../utils/supabase';
+import { sanitizeUrl } from '../../utils/sanitize';
+import { validateFileMagicBytes } from '../../utils/fileValidation';
 import logger from '../../utils/logger';
 import { buildEventImagePath } from '../../utils/storagePath';
 import { format, parseISO } from 'date-fns';
@@ -171,6 +173,26 @@ const EventDetail = () => {
   // EVP-010: Proof file upload state
   const [proofFile, setProofFile] = useState(null);
   const [proofUploading, setProofUploading] = useState(false);
+
+  // Payment proof file handler with validation (type + size + magic bytes)
+  const MAX_PROOF_SIZE = 5 * 1024 * 1024; // 5MB
+  const ALLOWED_PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+  const handleProofFileChange = async (e) => {
+    const file = e.target.files?.[0] || null;
+    if (!file) { setProofFile(null); return; }
+    if (file.size > MAX_PROOF_SIZE) {
+      toast.error('Proof file too large (max 5MB).');
+      e.target.value = '';
+      return;
+    }
+    const magic = await validateFileMagicBytes(file, ALLOWED_PROOF_TYPES);
+    if (!magic.valid) {
+      toast.error(magic.error || 'Invalid file type for payment proof.');
+      e.target.value = '';
+      return;
+    }
+    setProofFile(file);
+  };
 
   // Payment data
   const { data: paymentInfo } = useEventPaymentInfo(id);
@@ -1034,11 +1056,13 @@ const EventDetail = () => {
                   </span>
                 </div>
 
-                {isVirtualEvent && event.virtual_link ? (
+                {isVirtualEvent && event.virtual_link ? (() => {
+                  const safeLink = sanitizeUrl(event.virtual_link);
+                  return safeLink.valid && safeLink.url && (
                   <div className="flex items-center text-gray-600 mb-2">
                     <MapPin className="w-5 h-5 mr-3 text-green-500"/>
                     <a
-                      href={event.virtual_link}
+                      href={safeLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-600 hover:underline"
@@ -1046,7 +1070,8 @@ const EventDetail = () => {
                       Join Virtual Event
                     </a>
                   </div>
-                ) : ((event.venue || event.address) && (
+                  );
+                })() : ((event.venue || event.address) && (
                   <div className="flex items-start text-gray-600 mb-2">
                     <MapPin className="w-5 h-5 mr-3 text-red-500 mt-0.5"/>
                     <div>
@@ -1296,8 +1321,8 @@ const EventDetail = () => {
                             </label>
                             <input
                               type="file"
-                              accept="image/*,.pdf"
-                              onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                              accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+                              onChange={handleProofFileChange}
                               className="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-ocean-50 file:text-ocean-700 hover:file:bg-ocean-100"
                               disabled={paymentSubmitting || proofUploading}
                             />

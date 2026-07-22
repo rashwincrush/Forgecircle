@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
+import { sanitizeUrl } from '../../utils/sanitize';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import { LoadingSpinner, EmptyState } from '../shared/ListStates';
@@ -173,17 +174,20 @@ const EmployerCompanyProfile = () => {
                   </span>
                 )}
               </div>
-              {company.website && (
+              {company.website && (() => {
+                const safeWebsite = sanitizeUrl(company.website);
+                return safeWebsite.valid && safeWebsite.url && (
                 <a
-                  href={company.website}
+                  href={safeWebsite.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm mt-1 block hover:underline"
                   style={{ color: 'var(--fc-accent-teal, #55B5A6)' }}
                 >
-                  {company.website}
+                  {safeWebsite.url}
                 </a>
-              )}
+                );
+              })()}
               <p className="text-sm fc-muted mt-1">
                 {company.location || 'Location not set'}
                 {profile?.company_size && ` · ${profile.company_size}`}
@@ -218,9 +222,11 @@ const EmployerCompanyProfile = () => {
               {company.name} is {company.industry ? `in the ${company.industry} industry` : 'a company'}
               {company.location ? ` based in ${company.location}` : ''}.
             </p>
-            {company.linkedin_url && (
+            {company.linkedin_url && (() => {
+              const safeLinkedIn = sanitizeUrl(company.linkedin_url);
+              return safeLinkedIn.valid && safeLinkedIn.url && (
               <a
-                href={company.linkedin_url}
+                href={safeLinkedIn.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm mt-2 inline-block hover:underline"
@@ -228,7 +234,8 @@ const EmployerCompanyProfile = () => {
               >
                 View on LinkedIn
               </a>
-            )}
+              );
+            })()}
           </div>
         )}
 

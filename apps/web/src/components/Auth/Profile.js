@@ -25,6 +25,7 @@ import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/s
 import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
 import { isAdminLike } from '../../utils/roles';
 import { validateImageFile } from '../../utils/fileValidation';
+import { sanitizeUrl } from '../../utils/sanitize';
 
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
@@ -1862,7 +1863,9 @@ const Profile = () => {
                         const dateValue = isObject
                           ? (achievement.date_awarded || (achievement.year ? `${achievement.year}-01-01` : null))
                           : null;
-                        const url = isObject ? achievement.url : null;
+                        const rawUrl = isObject ? achievement.url : null;
+                        const url = rawUrl ? sanitizeUrl(rawUrl).url : null;
+                        const safeUrl = url && sanitizeUrl(rawUrl).valid ? url : null;
 
                         const formattedDate = dateValue
                           ? new Date(dateValue).toLocaleDateString('en-US', {
@@ -1885,10 +1888,10 @@ const Profile = () => {
                             {isObject && achievement.description && (
                               <p className="text-sm text-gray-700 mt-0.5">{achievement.description}</p>
                             )}
-                            {url && (
+                            {safeUrl && (
                               <p className="text-xs mt-0.5">
                                 <a
-                                  href={url}
+                                  href={safeUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-ocean-600 hover:text-ocean-700 hover:underline"
@@ -1912,8 +1915,10 @@ const Profile = () => {
             <div className="glass-card rounded-lg p-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Social Links</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(formData.socialLinks).map(([platform, url]) => (
-                  hasValue(url) && (
+                {Object.entries(formData.socialLinks).map(([platform, rawUrl]) => {
+                  const sanitized = sanitizeUrl(rawUrl);
+                  const url = sanitized.valid ? sanitized.url : null;
+                  return hasValue(rawUrl) && url && (
                     <div key={platform} className="flex items-center">
                       <span className="capitalize font-medium text-gray-700 w-24">{platform}:</span>
                       <a
@@ -1925,8 +1930,8 @@ const Profile = () => {
                         {url}
                       </a>
                     </div>
-                  )
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

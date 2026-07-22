@@ -188,9 +188,9 @@ const EditJob = () => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
-    const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'image/webp'];
+    const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!validTypes.includes(file.type)) {
-      toast.error('Invalid file type. Only PNG, JPG, GIF, SVG, or WebP files are allowed.');
+      toast.error('Invalid file type. Only PNG, JPG, GIF, or WebP files are allowed.');
       return;
     }
 
@@ -505,7 +505,7 @@ const EditJob = () => {
                                 <input
                                   type="file"
                                   hidden
-                                  accept="image/png, image/jpeg, image/jpg, image/gif, image/svg+xml, image/webp"
+                                  accept="image/png, image/jpeg, image/jpg, image/gif, image/webp"
                                   onChange={handleLogoChange}
                                 />
                               </Button>
@@ -649,7 +649,7 @@ const EditJob = () => {
                                 <input
                                   type="file"
                                   hidden
-                                  accept="image/png, image/jpeg, image/jpg, image/gif, image/svg+xml, image/webp"
+                                  accept="image/png, image/jpeg, image/jpg, image/gif, image/webp"
                                   onChange={handleLogoChange}
                                 />
                               </Button>
