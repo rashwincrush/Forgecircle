@@ -1,0 +1,17 @@
+-- Security P3: Set security_invoker=true on all 59 views
+-- Previously all views were owned by postgres (which has BYPASSRLS)
+-- and had security_invoker=false (default), meaning views ran with
+-- the owner's privileges and bypassed ALL RLS policies.
+--
+-- This was a CRITICAL security gap: any user with SELECT access to
+-- these views could see all data across all tenants.
+--
+-- Fix: ALTER VIEW public.<view> SET (security_invoker = true)
+-- Now views run with the caller's privileges and are subject to
+-- RLS policies on the underlying tables.
+--
+-- Jira: CIRCLE-349
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (dynamic DO block)
+-- Verification: db_health_check.sql 10/10 PASS
+--   Views without security_invoker=true: 0 (was 59)

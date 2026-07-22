@@ -14168,3 +14168,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- BYPASSRLS roles: postgres, service_role (both trusted).
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P3: Set security_invoker=true on all 59 views
+-- Date: 2026-07-22
+-- Migration: security_p3_views_rls_security_invoker (via MCP)
+-- Jira: CIRCLE-349
+-- CRITICAL FIX: All 59 views were owned by postgres (BYPASSRLS) with
+-- security_invoker=false (default), meaning views bypassed ALL RLS policies.
+-- Any user with SELECT access could see all data across all tenants.
+-- Fix: ALTER VIEW SET (security_invoker = true) — views now run with
+-- caller's privileges and are subject to RLS on underlying tables.
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
