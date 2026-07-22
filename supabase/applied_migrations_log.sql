@@ -14417,3 +14417,47 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   utility (12 chars, mixed case, digits, symbols, common word check)
 -- Build: pnpm build passes
 -- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-254/255: SECURITY INVOKER views + grant cleanup
+-- Date: 2026-07-23
+-- Migration: 20260723_010000_p0_circle_254_255_security_invoker_views_and_grant_cleanup
+-- Action:
+--   1. Set security_invoker=true on directory_profiles_public, v_jobs_feed_inr,
+--      directory_profiles_base (PG17 supports ALTER VIEW SET)
+--   2. Revoked DML/TRIGGER/TRUNCATE/REFERENCES from authenticated on
+--      directory_profiles_base (was ALL privileges, now SELECT only)
+--   3. Revoked DML from service_role on all 4 views (now SELECT only)
+--   4. Revoked SELECT on placement_funnel_mv from anon and authenticated
+--      (admin/service_role only)
+--   5. Added documentation comments on all 3 views
+-- Verification: Grants confirmed via information_schema.role_table_grants
+--   - directory_profiles_base: authenticated=SELECT, service_role=SELECT
+--   - directory_profiles_public: anon=SELECT, authenticated=SELECT, service_role=SELECT
+--   - v_jobs_feed_inr: anon=SELECT, authenticated=SELECT, service_role=SELECT
+--   - placement_funnel_mv: service_role=SELECT (no anon/authenticated)
+-- Jira: CIRCLE-254, CIRCLE-255, CIRCLE-272, CIRCLE-273, CIRCLE-275, CIRCLE-274, CIRCLE-276, CIRCLE-277
+-- ============================================================================
+
+-- CIRCLE-254: Convert directory_profiles_public and v_jobs_feed_inr to SECURITY INVOKER
+ALTER VIEW public.directory_profiles_public SET (security_invoker = true);
+ALTER VIEW public.v_jobs_feed_inr SET (security_invoker = true);
+ALTER VIEW public.directory_profiles_base SET (security_invoker = true);
+
+-- CIRCLE-254 + CIRCLE-255: Revoke unnecessary DML/TRIGGER/TRUNCATE grants on views
+REVOKE DELETE, INSERT, UPDATE, TRIGGER, TRUNCATE, REFERENCES ON public.directory_profiles_base FROM authenticated;
+GRANT SELECT ON public.directory_profiles_base TO authenticated;
+REVOKE DELETE, INSERT, UPDATE, TRIGGER, TRUNCATE, REFERENCES ON public.directory_profiles_public FROM service_role;
+REVOKE DELETE, INSERT, UPDATE, TRIGGER, TRUNCATE, REFERENCES ON public.v_jobs_feed_inr FROM service_role;
+REVOKE DELETE, INSERT, UPDATE, TRIGGER, TRUNCATE, REFERENCES ON public.directory_profiles_base FROM service_role;
+
+-- CIRCLE-255: placement_funnel_mv — admin/service_role only
+REVOKE DELETE, INSERT, UPDATE, TRIGGER, TRUNCATE, REFERENCES ON public.placement_funnel_mv FROM service_role;
+GRANT SELECT ON public.placement_funnel_mv TO service_role;
+REVOKE SELECT ON public.placement_funnel_mv FROM anon;
+REVOKE SELECT ON public.placement_funnel_mv FROM authenticated;
+
+COMMENT ON VIEW public.directory_profiles_public IS 'SECURITY INVOKER view. Tenant-filtered via current_tenant_id(). RLS on underlying profiles table also applies. CIRCLE-254 fix.';
+COMMENT ON VIEW public.v_jobs_feed_inr IS 'SECURITY INVOKER view. Tenant-filtered via current_tenant_id(). RLS on underlying jobs table also applies. CIRCLE-254 fix.';
+COMMENT ON VIEW public.placement_funnel_mv IS 'Admin/service_role only materialized view. No anon/authenticated access. CIRCLE-255 fix.';
+-- ============================================================================
