@@ -14031,3 +14031,22 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- REVOKE anon/PUBLIC EXECUTE on 4 DROP+CREATE'd functions
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Final Batch SD Function Tenant Filters (11 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_final_batch_v2 (applied via MCP)
+-- Jira: CIRCLE-340
+-- update_job_application_status — add tenant filter to SELECT + UPDATE + audit INSERT (DROP+CREATE)
+-- job_apply — add tenant filter to job SELECT + INSERT (DROP+CREATE)
+-- request_connection — add tenant filter to recipient SELECT + INSERT
+-- request_module_export — add tenant_id to INSERT (DROP+CREATE)
+-- request_job_delete — add tenant filter to job SELECT + tenant_id to INSERT
+-- get_drive_applicants (both overloads) — add tenant filter to SELECT (DROP+CREATE)
+-- get_eligible_students_for_drive — add tenant filter to SELECT (DROP+CREATE)
+-- get_admin_analytics_summary — add tenant filter to all COUNT queries (DROP+CREATE)
+-- send_drive_bulk_message — add tenant filter to drive SELECT + notification INSERT (DROP+CREATE)
+-- create_session_history_from_request — add tenant filter to request SELECT + tenant_id to INSERT (DROP+CREATE)
+-- REVOKE anon/PUBLIC EXECUTE on 9 DROP+CREATE'd functions
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
