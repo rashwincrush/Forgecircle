@@ -14503,3 +14503,77 @@ GRANT EXECUTE ON FUNCTION public.expire_stale_mentorship_requests() TO service_r
 REVOKE EXECUTE ON FUNCTION public.auto_assign_batch_group_for_profile(uuid) FROM anon, authenticated, PUBLIC;
 GRANT EXECUTE ON FUNCTION public.auto_assign_batch_group_for_profile(uuid) TO service_role;
 -- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-261: RLS policies with auth.uid() per-row init plans
+-- Date: 2026-07-23
+-- Status: ALREADY FIXED — 0 policies with direct auth.uid() (verified via pg_policies regex)
+-- DB health check auth_rls_initplan: 0 PASS
+-- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-262: Index on alumni_giving_recurring_schedules.last_contribution_id
+-- Date: 2026-07-23
+-- Status: ALREADY EXISTS — idx_agrs_last_contribution confirmed in pg_indexes
+-- DB health check unindexed_fk: 0 PASS
+-- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-263: RLS on _migration_staging
+-- Date: 2026-07-23
+-- Status: ALREADY DONE — RLS enabled with _migration_staging_service_role_all policy
+-- (service_role only, FOR ALL, USING true, WITH CHECK true)
+-- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-265: contact_submissions rate limiting and spam controls
+-- Date: 2026-07-23
+-- Action:
+--   1. Added email format CHECK constraint (regex validation)
+--   2. Added message length CHECK (10-5000 chars)
+--   3. Added name length CHECK (2-200 chars)
+--   4. Updated anon INSERT policy to include check_ip_rate_limit (5/hour)
+--   5. Added indexes on created_at and email
+-- Verification: Policy confirmed with rate limit in WITH CHECK
+-- ============================================================================
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'contact_submissions_email_check' AND conrelid = 'public.contact_submissions'::regclass) THEN
+    ALTER TABLE public.contact_submissions ADD CONSTRAINT contact_submissions_email_check 
+      CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'contact_submissions_message_length_check' AND conrelid = 'public.contact_submissions'::regclass) THEN
+    ALTER TABLE public.contact_submissions ADD CONSTRAINT contact_submissions_message_length_check
+      CHECK (length(message) >= 10 AND length(message) <= 5000);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'contact_submissions_name_length_check' AND conrelid = 'public.contact_submissions'::regclass) THEN
+    ALTER TABLE public.contact_submissions ADD CONSTRAINT contact_submissions_name_length_check
+      CHECK (length(name) >= 2 AND length(name) <= 200);
+  END IF;
+END $$;
+
+DROP POLICY IF EXISTS contact_submissions_insert_anon ON public.contact_submissions;
+CREATE POLICY contact_submissions_insert_anon ON public.contact_submissions
+  FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    (name IS NOT NULL) AND 
+    (email IS NOT NULL) AND 
+    (message IS NOT NULL) AND
+    public.check_ip_rate_limit('contact_submissions', 5, 60)
+  );
+
+CREATE INDEX IF NOT EXISTS idx_contact_submissions_created_at ON public.contact_submissions (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_contact_submissions_email ON public.contact_submissions (email);
+-- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-266: Supabase Auth leaked password protection
+-- Date: 2026-07-23
+-- Status: REQUIRES MANUAL ACTION — This is a Supabase dashboard setting (Pro Plan+)
+-- Action needed: Dashboard > Authentication > Providers > Email > 
+--   Enable "Prevent the use of leaked passwords"
+--   Set minimum password length to 12
+--   Require digits, lowercase, uppercase, and symbols
+-- Note: Frontend already enforces validatePassword() with 12-char minimum
+-- ============================================================================
