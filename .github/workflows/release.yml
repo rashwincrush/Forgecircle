@@ -5,6 +5,9 @@ on:
     branches: [main]
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
   # ─── Deploy to Vercel (automatic via Vercel GitHub integration) ─────────────
   # This workflow provides pre-deploy validation gate
@@ -37,6 +40,9 @@ jobs:
 
       - name: Final build verification
         run: pnpm build
+
+      - name: Security scan
+        run: pnpm audit --audit-level=moderate
 
       - name: Verify health.json exists
         run: |

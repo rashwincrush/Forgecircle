@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
 import { buildOfferLetterPath } from '../../utils/storagePath';
+import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 
 import { isQuickLink } from '../../utils/jobs';
 import { jobAnalytics } from '../../utils/jobAnalytics';
@@ -539,6 +540,12 @@ const ManageJobApplications = () => {
     try {
       setOfferUploading(true);
 
+      // Block dangerous file extensions even if MIME type is spoofed
+      if (isBlockedExtension(offerFile.name)) {
+        toast.error('This file type is not allowed.');
+        return;
+      }
+
       // Validate file size (max 5MB)
       if (offerFile.size > 5 * 1024 * 1024) {
         toast.error('File size must be less than 5MB');
@@ -558,7 +565,7 @@ const ManageJobApplications = () => {
 
       // Generate file path: {tenant_id}/applications/{applicationId}/offer-letter/{filename}
       // eslint-disable-next-line no-unused-vars
-      const fileExt = offerFile.name.split('.').pop();
+      const fileExt = getFileExtension(offerFile.name);
       const cleanFileName = offerFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
       const tenantId = profile?.tenant_id;
       if (!tenantId) throw new Error('Tenant not resolved for offer letter upload');

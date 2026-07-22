@@ -28,6 +28,7 @@ import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { buildMessageAttachmentPath } from '../../utils/storagePath';
+import { BLOCKED_EXTENSIONS, isBlockedExtension } from '../../utils/blockedExtensions';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (aligned with MessageBubble.js)
 const ALLOWED_FILE_TYPES = [
@@ -35,15 +36,6 @@ const ALLOWED_FILE_TYPES = [
   'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'text/plain', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 ];
-
-// P0 fix (FE-002): Extension blocklist — block executable/script types even if MIME is spoofed
-const BLOCKED_EXTENSIONS = new Set([
-  'exe', 'bat', 'cmd', 'sh', 'bash', 'ps1', 'scr', 'com', 'csh', 'zsh',
-  'js', 'mjs', 'jar', 'war', 'class', 'dll', 'so', 'dylib', 'app',
-  'vbs', 'vba', 'wsf', 'wsh', 'hta', 'msi', 'reg', 'inf',
-  'php', 'phtml', 'php5', 'php7', 'phps', 'asp', 'aspx', 'jsp',
-  'py', 'rb', 'pl', 'lua', 'sql', 'db', 'sqlite',
-]);
 
 // P0 fix (FE-002): Magic number signatures for file type verification
 // Maps MIME type to expected magic bytes at the start of the file
@@ -477,8 +469,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     }
 
     // P0 fix (FE-002): Block dangerous extensions even if MIME type is spoofed
-    const fileExt = file.name.split('.').pop()?.toLowerCase();
-    if (fileExt && BLOCKED_EXTENSIONS.has(fileExt)) {
+    if (isBlockedExtension(file.name)) {
       toast.error('File type not allowed. Executable and script files are blocked.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;

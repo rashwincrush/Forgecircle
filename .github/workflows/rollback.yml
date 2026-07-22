@@ -42,6 +42,9 @@ on:
 #   - Posts to Slack/Teams if INCIDENT_WEBHOOK_URL is configured
 # ──────────────────────────────────────────────────────────────────────────────
 
+permissions:
+  contents: read
+
 jobs:
   rollback:
     name: Rollback Vercel Deployment

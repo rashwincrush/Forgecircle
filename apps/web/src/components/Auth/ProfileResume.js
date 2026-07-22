@@ -5,6 +5,7 @@ import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
 import { buildResumePath, getPathFromPublicUrl } from '../../utils/storagePath';
+import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 import {
   DocumentIcon,
   ArrowUpTrayIcon,
@@ -70,6 +71,13 @@ const ProfileResume = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    // Block dangerous file extensions even if MIME type is spoofed
+    if (isBlockedExtension(file.name)) {
+      toast.error('This file type is not allowed.');
+      e.target.value = ''; // Clear the file input
+      return;
+    }
+
     // Validate file type
     const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!allowedTypes.includes(file.type)) {
@@ -101,7 +109,7 @@ const ProfileResume = () => {
       setUploadingResume(true);
 
       // Upload file to Supabase storage
-      const fileExt = file.name.split('.').pop();
+      const fileExt = getFileExtension(file.name);
       const tenantId = profile?.tenant_id;
       if (!tenantId) throw new Error('Tenant not resolved for resume upload');
       const filePath = buildResumePath(

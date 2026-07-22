@@ -108,6 +108,7 @@ const EditJob = () => {
             company:companies(name, logo_url)
           `)
           .eq('id', id)
+          .or(`posted_by.eq.${user?.id},user_id.eq.${user?.id},created_by.eq.${user?.id}`)
           .single();
 
         data = resp.data; err = resp.error; status = resp.status;

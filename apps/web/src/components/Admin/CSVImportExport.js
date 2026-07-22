@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import Papa from 'papaparse';
+import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 import {
   Box,
   Button,
@@ -297,7 +298,11 @@ const CSVImportExport = () => {
   };
 
   const uploadFileToStorage = async () => {
-    const fileExt = selectedFile.name.split('.').pop();
+    // Block dangerous file extensions even if MIME type is spoofed
+    if (isBlockedExtension(selectedFile.name)) {
+      throw new Error('This file type is not allowed.');
+    }
+    const fileExt = getFileExtension(selectedFile.name);
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
     // Stage uploads under a temporary prefix; import-processor moves the file
     // to csv_files/{tenant_id}/imports/{batch_id}/{file_name} when it creates the batch.

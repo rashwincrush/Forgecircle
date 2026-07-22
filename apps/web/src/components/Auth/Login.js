@@ -2,7 +2,7 @@ import logger from '../../utils/logger';
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import { signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
+import { supabase, signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRoleHomePath } from '../../utils/roles';
@@ -29,9 +29,36 @@ const Login = () => {
     setIsLoading(true);
     setError('');
 
+    const email = formData.email;
+
+    // --- Lockout check before attempting login ---
+    // Query failed_login_attempts to see if the account is currently locked.
+    // RLS may restrict this for unauthenticated users; failures are handled gracefully.
+    try {
+      const { data: lockoutData } = await supabase
+        .from('failed_login_attempts')
+        .select('locked_until, attempt_count')
+        .eq('email', email.toLowerCase().trim())
+        .gt('locked_until', new Date().toISOString())
+        .maybeSingle();
+
+      if (lockoutData?.locked_until) {
+        const lockedUntil = new Date(lockoutData.locked_until);
+        const minutesLeft = Math.ceil((lockedUntil - new Date()) / 60000);
+        setError(
+          `Too many failed login attempts. Your account is locked. Please try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`
+        );
+        setIsLoading(false);
+        return;
+      }
+    } catch (lockoutErr) {
+      // Silent fail — proceed with login attempt if lockout check is unavailable
+      logger.warn('Lockout check failed:', lockoutErr);
+    }
+
     try {
       const { data, error, requiresTwoFactor: requires2FA } = await signInWithEmail(
-        formData.email,
+        email,
         formData.password,
         requiresTwoFactor ? formData.otpCode : null
       );
@@ -46,12 +73,47 @@ const Login = () => {
       if (error) {
         logger.error('Supabase sign-in error:', error);
         setError(getFriendlyErrorMessage(error, 'Sign-in failed. Please try again.'));
+
+        // --- Record failed login attempt for brute force protection ---
+        try {
+          await supabase.rpc('record_failed_login', {
+            p_email: email,
+            p_ip_address: null, // IP not available client-side
+            p_user_agent: navigator.userAgent,
+          });
+        } catch (recordErr) {
+          // Silent fail — don't block the error display
+          logger.warn('Failed to record failed login attempt:', recordErr);
+        }
+
+        // --- Log failed login to security_events ---
+        try {
+          await supabase.from('security_events').insert({
+            event_type: 'failed_login',
+            severity: 'medium',
+            details: { email },
+            user_agent: navigator.userAgent,
+          });
+        } catch (secEventErr) {
+          // Silent fail — don't block the error display
+          logger.warn('Failed to log security event:', secEventErr);
+        }
+
         setIsLoading(false);
         return;
       }
 
       if (data.user) {
         logger.log('Login successful, redirecting...');
+
+        // --- Clear failed login attempts on successful login ---
+        try {
+          await supabase.rpc('clear_failed_logins', { p_email: email });
+        } catch (clearErr) {
+          // Silent fail — don't block the redirect
+          logger.warn('Failed to clear failed login attempts:', clearErr);
+        }
+
         // Use route navigation instead of full page reload.
         // ProtectedRoute will handle approval/onboarding gating.
         // Prefer profile role (from DB) over user_metadata (stale from signup).

@@ -159,6 +159,26 @@ serve(async (req) => {
       if (membershipErr) {
         console.error("admin-invite-user tenant_membership insert error:", membershipErr);
       }
+
+      // After the invite is created successfully, log to admin_actions
+      await supabaseAdmin.from('admin_actions').insert({
+        admin_id: user.id,
+        action_type: 'role_assignment',
+        target_type: 'user_invitation',
+        target_id: newUserId || data.id,
+        description: `Invited ${email} with role ${role}`,
+        metadata: { email, role, tenant_id: adminTenantId },
+        user_agent: req.headers.get('user-agent') || null,
+      });
+
+      // Log to security_events
+      await supabaseAdmin.from('security_events').insert({
+        event_type: 'role_assignment',
+        severity: 'medium',
+        user_id: user.id,
+        details: { action: 'invite', target_email: email, role_assigned: role, tenant_id: adminTenantId },
+        user_agent: req.headers.get('user-agent') || null,
+      });
     }
 
     return new Response(JSON.stringify({ ok: true, data }), { status: 200, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
