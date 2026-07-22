@@ -1,0 +1,16 @@
+-- Chunk 22: RBAC/Feature System — Tenant Scope
+-- Analysis: 8 platform-level tables (shared, NO tenant_id needed):
+--   feature_catalog, feature_dependencies, feature_flags, feature_role_permissions,
+--   package_features, permissions, role_permissions, roles
+-- Tenant-scoped tables (3):
+--   user_roles — already fully tenant-scoped (RESTRICTIVE + tenant_id)
+--   feature_access_audit — upgraded from 4 PERMISSIVE to 1 RESTRICTIVE tenant_scope
+--   tenant_feature_flags — added RESTRICTIVE tenant_scope + DEFAULT current_tenant_id()
+-- Functions fixed (3):
+--   P0: remove_user_role — DELETE without tenant filter (cross-tenant role deletion)
+--   P0: get_tenant_feature_flags — no admin check, any user can query any tenant's flags
+--   Defense-in-depth: get_user_permissions — user_roles subquery without tenant filter
+-- Jira: CIRCLE-323
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

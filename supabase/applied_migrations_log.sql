@@ -13603,5 +13603,47 @@ CREATE POLICY offer_letters_tenant_scope ON public.offer_letters AS RESTRICTIVE 
 -- get_job_application_timeline_for_candidate: defense-in-depth — added tenant filter
 -- (Full function bodies applied via MCP — see migration file for details)
 
+-- ============================================================================
+-- Chunk 22: RBAC/Feature System — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk22_rbac_feature_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-323
+-- Analysis: 8 platform-level tables (shared, NO tenant_id):
+--   feature_catalog, feature_dependencies, feature_flags, feature_role_permissions,
+--   package_features, permissions, role_permissions, roles
+-- Tenant-scoped tables (3):
+--   user_roles — already fully tenant-scoped (RESTRICTIVE + tenant_id)
+--   feature_access_audit — upgraded from 4 PERMISSIVE to 1 RESTRICTIVE tenant_scope
+--   tenant_feature_flags — added RESTRICTIVE tenant_scope + DEFAULT current_tenant_id()
+-- Functions fixed (3):
+--   P0: remove_user_role — DELETE without tenant filter (cross-tenant role deletion)
+--   P0: get_tenant_feature_flags — no admin check, any user can query any tenant's flags
+--   Defense-in-depth: get_user_permissions — user_roles subquery without tenant filter
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: tenant_feature_flags — set DEFAULT current_tenant_id()
+ALTER TABLE public.tenant_feature_flags ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+-- Part 2: Upgrade feature_access_audit from PERMISSIVE to RESTRICTIVE
+DROP POLICY IF EXISTS feature_access_audit_tenant_delete ON public.feature_access_audit;
+DROP POLICY IF EXISTS feature_access_audit_tenant_insert ON public.feature_access_audit;
+DROP POLICY IF EXISTS feature_access_audit_tenant_select ON public.feature_access_audit;
+DROP POLICY IF EXISTS feature_access_audit_tenant_update ON public.feature_access_audit;
+CREATE POLICY feature_access_audit_tenant_scope ON public.feature_access_audit AS RESTRICTIVE FOR ALL
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin())
+  WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 3: Add RESTRICTIVE tenant_scope to tenant_feature_flags
+CREATE POLICY tenant_feature_flags_tenant_scope ON public.tenant_feature_flags AS RESTRICTIVE FOR ALL
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin())
+  WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 4: Functions fixed (3 — 2 P0 + 1 defense-in-depth)
+-- remove_user_role: P0 — added tenant_id filter to DELETE
+-- get_tenant_feature_flags: P0 — added admin check + p_tenant_id = current_tenant_id() verification
+-- get_user_permissions: defense-in-depth — added tenant_id filter to user_roles subquery
+-- (Full function bodies applied via MCP — see migration file for details)
+
 
 
