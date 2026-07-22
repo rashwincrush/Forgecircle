@@ -14315,3 +14315,14 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   increment_job_view_count
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: SD function tenant_id filters batch 6 (20 functions)
+-- Date: 2026-07-23
+-- Migrations: security_p4_sd_tenant_filters_batch6a through 6g (via MCP)
+-- Jira: CIRCLE-359
+-- Fixed 20 SECURITY DEFINER functions that lacked tenant_id filters.
+-- Since SD functions run as postgres (BYPASSRLS), they can see data
+-- across ALL tenants without explicit tenant_id filters.
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================

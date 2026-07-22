@@ -1,0 +1,36 @@
+-- Security P4: SD function tenant_id filters batch 6 (20 functions)
+--
+-- Fixed 20 SECURITY DEFINER functions that lacked tenant_id filters on
+-- their queries. Since SD functions run as postgres (BYPASSRLS), they
+-- can see data across ALL tenants without explicit tenant_id filters.
+--
+-- Functions fixed:
+--   remove_connection(p_user, p_other) — DELETE from connections
+--   remove_member(p_group_id, p_user_id) — DELETE from group_members
+--   disable_job_secure(p_job_id, p_reason) — SELECT/UPDATE jobs
+--   user_block(p_other_user_id, p_reason) — INSERT/UPDATE/DELETE
+--   mentorship_end_all_between — UPDATE mentorship_relationships
+--   mentorship_full_disconnect — UPDATE connections
+--   mentorship_mark_user_unavailable — UPDATE profiles/requests/relationships
+--   mentorship_open_chat — SELECT/UPDATE mentorship_relationships
+--   remove_team_member — SELECT/DELETE company_team_members
+--   set_member_role — SELECT/UPDATE group_members
+--   update_team_member_role — SELECT/UPDATE company_team_members
+--   update_placement_drive_status — SELECT/UPDATE placement_drives
+--   update_session_feedback — SELECT/UPDATE sessions_history
+--   get_offer_letter_for_applicant — SELECT/UPDATE offer_letters
+--   update_email_template — SELECT/UPDATE email_templates + admin check
+--   get_or_create_conversation_id — tenant guard via profiles check
+--   get_or_create_dm_thread — tenant guard via profiles check
+--   get_directory_profiles (2 overloads) — tenant filter via profiles join
+--   get_directory_profiles_secure (5-arg) — tenant filter via profiles join
+--   get_directory_profiles_search — tenant filter via profiles join
+--   get_directory_cards — tenant filter on profiles join
+--
+-- Note: get_directory_profiles_secure (3-arg) delegates to 5-arg version
+-- which has tenant_id filter. Transitively safe.
+--
+-- Jira: CIRCLE-359
+-- Date: 2026-07-23
+-- Applied via ForgeCircle MCP apply_migration (7 sub-migrations)
+-- Verification: db_health_check.sql 10/10 PASS
