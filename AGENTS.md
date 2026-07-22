@@ -4,7 +4,8 @@ This repository uses the Forge OS Library as the single active AI operating syst
 
 ## Persona / Task Routing
 
-- Use `forge-router` or `founders-os-persona-router` to select personas/councils from the Founder OS DB (schema `public`).
+- Use `forge-router` or `founders-os-persona-router` to select personas/councils from the Founder OS DB (schema `founder_operating_system_library_v1` — V1 Library, canonical since 2026-07-22).
+- The `fos-db.py` connector defaults to V1. Use `--schema public` only for legacy queries.
 - Do not use local `prompts/FADOS_V4/` or hardcoded persona lists; the canonical copy has been archived.
 
 

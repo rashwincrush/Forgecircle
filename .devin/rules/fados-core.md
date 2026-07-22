@@ -8,8 +8,9 @@ Use the Forge OS Library as the only active operating system for this repository
 
 ## Canonical Source
 
-- Personas, councils, playbooks, skills, engines, and layers: Founder OS Supabase DB (schema `public`).
+- Personas, councils, playbooks, skills, engines, and layers: Founder OS Supabase DB (schema `founder_operating_system_library_v1` — V1 Library, canonical since 2026-07-22).
 - Task routing: invoke `forge-router` or `founders-os-persona-router`.
+- The `fos-db.py` connector defaults to V1 schema. Use `--schema public` only for legacy queries.
 - Do not use local `prompts/FADOS_V4/` copies or hardcoded persona lists; the canonical copy has been archived.
 
 ## Rules

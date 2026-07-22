@@ -6714,3 +6714,271 @@ END $$;
 
 COMMIT;
 
+-- ============================================================================
+-- Migration name: p7b_group_child_tables_tenant_id
+-- Version: 20260722050000
+-- Date: 2026-07-22 05:00:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_050000_p7b_group_child_tables_tenant_id.sql
+-- Jira: CIRCLE-303, CIRCLE-304, CIRCLE-305, CIRCLE-306
+-- Verification: group_members/group_posts/group_comments tenant_id NOT NULL,
+--   tenant_id indexes present, FKs to groups/tenants validated,
+--   backfill from parent completed (all rows aligned to parent tenant_id).
+-- ============================================================================
+
+BEGIN;
+
+ALTER TABLE public.group_members
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+
+UPDATE public.group_members gm
+  SET tenant_id = g.tenant_id
+  FROM public.groups g
+  WHERE gm.group_id = g.id
+    AND gm.tenant_id IS DISTINCT FROM g.tenant_id;
+
+ALTER TABLE public.group_members
+  ALTER COLUMN tenant_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_group_members_tenant_id
+  ON public.group_members(tenant_id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_members_group_id_fkey'
+      AND conrelid = 'public.group_members'::regclass
+  ) THEN
+    ALTER TABLE public.group_members
+      ADD CONSTRAINT group_members_group_id_fkey
+      FOREIGN KEY (group_id) REFERENCES public.groups(id)
+      NOT VALID;
+    ALTER TABLE public.group_members
+      VALIDATE CONSTRAINT group_members_group_id_fkey;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_members_tenant_id_fkey'
+      AND conrelid = 'public.group_members'::regclass
+  ) THEN
+    ALTER TABLE public.group_members
+      ADD CONSTRAINT group_members_tenant_id_fkey
+      FOREIGN KEY (tenant_id) REFERENCES public.tenants(id)
+      NOT VALID;
+    ALTER TABLE public.group_members
+      VALIDATE CONSTRAINT group_members_tenant_id_fkey;
+  END IF;
+END $$;
+
+ALTER TABLE public.group_posts
+  ALTER COLUMN tenant_id SET DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+
+UPDATE public.group_posts p
+  SET tenant_id = g.tenant_id
+  FROM public.groups g
+  WHERE p.group_id = g.id
+    AND p.tenant_id IS DISTINCT FROM g.tenant_id;
+
+ALTER TABLE public.group_posts
+  ALTER COLUMN tenant_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_group_posts_tenant_id
+  ON public.group_posts(tenant_id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_posts_group_id_fkey'
+      AND conrelid = 'public.group_posts'::regclass
+  ) THEN
+    ALTER TABLE public.group_posts
+      ADD CONSTRAINT group_posts_group_id_fkey
+      FOREIGN KEY (group_id) REFERENCES public.groups(id)
+      NOT VALID;
+    ALTER TABLE public.group_posts
+      VALIDATE CONSTRAINT group_posts_group_id_fkey;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_posts_tenant_id_fkey'
+      AND conrelid = 'public.group_posts'::regclass
+  ) THEN
+    ALTER TABLE public.group_posts
+      ADD CONSTRAINT group_posts_tenant_id_fkey
+      FOREIGN KEY (tenant_id) REFERENCES public.tenants(id)
+      NOT VALID;
+    ALTER TABLE public.group_posts
+      VALIDATE CONSTRAINT group_posts_tenant_id_fkey;
+  END IF;
+END $$;
+
+ALTER TABLE public.group_comments
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+
+UPDATE public.group_comments c
+  SET tenant_id = p.tenant_id
+  FROM public.group_posts p
+  WHERE c.post_id = p.id
+    AND c.tenant_id IS DISTINCT FROM p.tenant_id;
+
+ALTER TABLE public.group_comments
+  ALTER COLUMN tenant_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_group_comments_tenant_id
+  ON public.group_comments(tenant_id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_comments_post_id_fkey'
+      AND conrelid = 'public.group_comments'::regclass
+  ) THEN
+    ALTER TABLE public.group_comments
+      ADD CONSTRAINT group_comments_post_id_fkey
+      FOREIGN KEY (post_id) REFERENCES public.group_posts(id)
+      NOT VALID;
+    ALTER TABLE public.group_comments
+      VALIDATE CONSTRAINT group_comments_post_id_fkey;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'group_comments_tenant_id_fkey'
+      AND conrelid = 'public.group_comments'::regclass
+  ) THEN
+    ALTER TABLE public.group_comments
+      ADD CONSTRAINT group_comments_tenant_id_fkey
+      FOREIGN KEY (tenant_id) REFERENCES public.tenants(id)
+      NOT VALID;
+    ALTER TABLE public.group_comments
+      VALIDATE CONSTRAINT group_comments_tenant_id_fkey;
+  END IF;
+END $$;
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: p7b_groups_tenant_consistency_triggers
+-- Version: 20260722051000
+-- Date: 2026-07-22 05:10:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_051000_p7b_groups_tenant_consistency_triggers.sql
+-- Jira: CIRCLE-307
+-- Verification: trg_group_members_tenant_consistency, trg_group_posts_tenant_consistency,
+--   trg_group_comments_tenant_consistency present on BEFORE INSERT OR UPDATE.
+-- ============================================================================
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.trg_set_group_members_tenant()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.tenant_id := (SELECT tenant_id FROM public.groups WHERE id = NEW.group_id);
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_group_members_tenant_consistency ON public.group_members;
+CREATE TRIGGER trg_group_members_tenant_consistency
+  BEFORE INSERT OR UPDATE ON public.group_members
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_set_group_members_tenant();
+
+CREATE OR REPLACE FUNCTION public.trg_set_group_posts_tenant()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.tenant_id := (SELECT tenant_id FROM public.groups WHERE id = NEW.group_id);
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_group_posts_tenant_consistency ON public.group_posts;
+CREATE TRIGGER trg_group_posts_tenant_consistency
+  BEFORE INSERT OR UPDATE ON public.group_posts
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_set_group_posts_tenant();
+
+CREATE OR REPLACE FUNCTION public.trg_set_group_comments_tenant()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.tenant_id := (SELECT tenant_id FROM public.group_posts WHERE id = NEW.post_id);
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_group_comments_tenant_consistency ON public.group_comments;
+CREATE TRIGGER trg_group_comments_tenant_consistency
+  BEFORE INSERT OR UPDATE ON public.group_comments
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_set_group_comments_tenant();
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: p7b_groups_rls
+-- Version: 20260722052000
+-- Date: 2026-07-22 05:20:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_052000_p7b_groups_rls.sql
+-- Jira: CIRCLE-308
+-- Verification: groups_tenant_scope, group_members_tenant_scope,
+--   group_posts_tenant_scope, group_comments_tenant_scope present as RESTRICTIVE ALL.
+-- ============================================================================
+
+BEGIN;
+
+DROP POLICY IF EXISTS groups_tenant_scope ON public.groups;
+CREATE POLICY groups_tenant_scope ON public.groups
+  AS RESTRICTIVE FOR ALL TO authenticated
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+DROP POLICY IF EXISTS group_members_tenant_scope ON public.group_members;
+CREATE POLICY group_members_tenant_scope ON public.group_members
+  AS RESTRICTIVE FOR ALL TO authenticated
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+DROP POLICY IF EXISTS group_posts_tenant_scope ON public.group_posts;
+CREATE POLICY group_posts_tenant_scope ON public.group_posts
+  AS RESTRICTIVE FOR ALL TO authenticated
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+DROP POLICY IF EXISTS group_comments_tenant_scope ON public.group_comments;
+CREATE POLICY group_comments_tenant_scope ON public.group_comments
+  AS RESTRICTIVE FOR ALL TO authenticated
+  USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: p7b_revoke_anon_trigger_funcs
+-- Version: 20260722053000
+-- Date: 2026-07-22 05:30:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_053000_p7b_revoke_anon_trigger_funcs.sql
+-- Jira: CIRCLE-307 (trigger function hardening)
+-- Verification: anon no longer has EXECUTE on trg_set_group_*_tenant();
+-- ============================================================================
+
+BEGIN;
+
+REVOKE ALL ON FUNCTION public.trg_set_group_members_tenant() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.trg_set_group_posts_tenant() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.trg_set_group_comments_tenant() FROM PUBLIC, anon;
+
+GRANT EXECUTE ON FUNCTION public.trg_set_group_members_tenant() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.trg_set_group_posts_tenant() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.trg_set_group_comments_tenant() TO authenticated, service_role;
+
+COMMIT;
+
