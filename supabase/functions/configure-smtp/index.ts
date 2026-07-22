@@ -56,8 +56,9 @@ serve(async (req) => {
       const { data: settings, error } = await supabase.rpc('get_active_smtp_settings');
 
       if (error) {
+        console.error('Failed to fetch SMTP settings:', error);
         return new Response(
-          JSON.stringify({ error: error.message }),
+          JSON.stringify({ error: 'Failed to fetch SMTP settings' }),
           { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
         );
       }
@@ -67,8 +68,9 @@ serve(async (req) => {
         { status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     } catch (error) {
+      console.error('Failed to fetch SMTP settings:', error);
       return new Response(
-        JSON.stringify({ error: error.message }),
+        JSON.stringify({ error: 'Failed to fetch SMTP settings' }),
         { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
@@ -177,8 +179,9 @@ serve(async (req) => {
       });
 
       if (rpcError) {
+        console.error('Failed to configure SMTP:', rpcError);
         return new Response(
-          JSON.stringify({ error: rpcError.message }),
+          JSON.stringify({ error: 'Failed to configure SMTP' }),
           { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
         );
       }
@@ -198,9 +201,9 @@ serve(async (req) => {
     } catch (error) {
       console.error('SMTP config error:', error);
       return new Response(
-        JSON.stringify({ error: error.message }),
-        { 
-          status: 500, 
+        JSON.stringify({ error: 'Failed to configure SMTP' }),
+        {
+          status: 500,
           headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }
         }
       );

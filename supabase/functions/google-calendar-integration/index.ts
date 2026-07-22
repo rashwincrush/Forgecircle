@@ -5,6 +5,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || Deno.env.get("SB_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SB_ANON_KEY");
@@ -216,6 +217,18 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Invalid authorization token" }),
         { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Rate limit: 5 calendar creations per user per minute
+    const rateLimited = await checkRateLimit('google-calendar-integration', user.id, 5);
+    if (!rateLimited.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded' }),
+        {
+          status: 429,
+          headers: { ...corsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' },
+        }
       );
     }
 

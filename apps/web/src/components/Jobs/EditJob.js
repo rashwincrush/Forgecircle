@@ -89,9 +89,7 @@ const EditJob = () => {
       const { data: { session } } = await supabase.auth.getSession();
       log.group('[EDIT] session', {
         hasSession: !!session,
-        userId: session?.user?.id,
-        routeId: id,
-        path: location.pathname
+        routeId: id
       });
 
       let data = null, err = null, status = null;
@@ -137,10 +135,7 @@ const EditJob = () => {
       }
 
       log.group('[EDIT] owner check', {
-        posted_by: data.posted_by,
-        user_id: data.user_id,
-        created_by: data.created_by,
-        me: user?.id
+        isOwner: data.posted_by === user?.id || data.user_id === user?.id || data.created_by === user?.id
       });
 
       setFormData({

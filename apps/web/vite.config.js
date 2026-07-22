@@ -75,7 +75,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'build',
-      sourcemap: true,
+      sourcemap: process.env.NODE_ENV === 'development',
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
         output: {

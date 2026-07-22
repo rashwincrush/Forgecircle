@@ -88,7 +88,8 @@ async function resolveTenantId(userId: string): Promise<string> {
     .limit(1);
 
   if (error) {
-    throw new Error(`failed to resolve tenant: ${error.message}`);
+    console.error('failed to resolve tenant:', error);
+    throw new Error('failed to resolve tenant');
   }
 
   return data?.[0]?.tenant_id || DEFAULT_TENANT_ID;
@@ -100,7 +101,8 @@ async function checkModuleEnabled(tenantId: string): Promise<void> {
     p_module_key: 'imports',
   });
   if (error) {
-    throw new Error(`module check failed: ${error.message}`);
+    console.error('module check failed:', error);
+    throw new Error('module check failed');
   }
   if (!data) {
     throw new Error('imports module is not enabled for this tenant');
@@ -241,7 +243,8 @@ serve(async (req) => {
         .single();
 
       if (updateError || !updatedBatch) {
-        return errorResponse(`failed to update import batch: ${updateError?.message || 'unknown'}`, 500, req);
+        console.error('failed to update import batch:', updateError);
+        return errorResponse('failed to update import batch', 500, req);
       }
       batch = updatedBatch as ImportBatch;
 
@@ -294,7 +297,8 @@ serve(async (req) => {
         .single();
 
       if (batchError || !insertedBatch) {
-        return errorResponse(`failed to create import batch: ${batchError?.message || 'unknown'}`, 500, req);
+        console.error('failed to create import batch:', batchError);
+        return errorResponse('failed to create import batch', 500, req);
       }
       batch = insertedBatch as ImportBatch;
 
@@ -312,7 +316,8 @@ serve(async (req) => {
         .single();
 
       if (historyError || !insertedHistory) {
-        return errorResponse(`failed to create import history: ${historyError?.message || 'unknown'}`, 500, req);
+        console.error('failed to create import history:', historyError);
+        return errorResponse('failed to create import history', 500, req);
       }
       history = insertedHistory as CsvImportHistory;
 
@@ -354,8 +359,7 @@ serve(async (req) => {
 
     return jsonResponse(result, result.success ? 200 : 422, req);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    console.error('import-processor error:', message);
-    return errorResponse(message, 500, req);
+    console.error('import-processor error:', err);
+    return errorResponse('Internal error', 500, req);
   }
 });

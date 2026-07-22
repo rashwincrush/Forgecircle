@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 /**
  * Generic External Notification Dispatcher
@@ -47,6 +48,14 @@ Deno.serve(async (req: Request) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ error: 'Invalid session' }), {
         status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Edge-level rate limit: 20 dispatches per user per minute
+    const rateLimited = await checkRateLimit('send-external-notification', user.id, 20);
+    if (!rateLimited.allowed) {
+      return new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
+        status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' },
       });
     }
 
