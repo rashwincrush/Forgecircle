@@ -147,7 +147,7 @@ export default async function handler(req: Request) {
   } catch (error) {
     console.error('Send email error:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: 'Failed to send email. Please try again later.' }),
       { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }

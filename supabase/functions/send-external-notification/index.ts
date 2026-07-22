@@ -290,7 +290,7 @@ Deno.serve(async (req: Request) => {
 
   } catch (err) {
     console.error('Dispatcher error:', err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: 'Failed to send notification. Please try again later.' }), {
       status: 500, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }

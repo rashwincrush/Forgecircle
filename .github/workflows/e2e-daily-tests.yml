@@ -89,10 +89,12 @@ jobs:
         working-directory: ./apps/web
         run: |
           cp .env.e2e.example .env.e2e
-          echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}" >> .env.e2e
-          echo "E2E_SUPABASE_SERVICE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_KEY }}" >> .env.e2e
-          echo "E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}" >> .env.e2e
-          echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env.e2e
+          {
+            echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}"
+            echo "E2E_SUPABASE_SERVICE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_KEY }}"
+            echo "E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}"
+            echo "BASE_URL=${{ secrets.BASE_URL }}"
+          } >> .env.e2e
 
       - name: Create test reports directory
         if: steps.check-secrets.outputs.has_secrets == 'true'

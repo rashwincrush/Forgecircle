@@ -120,7 +120,7 @@ serve(async (req) => {
     });
     if (error) {
       console.error("inviteUserByEmail error:", error);
-      return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Failed to send invitation email. Please check the email address and try again." }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
     // Create profile + tenant membership under the caller's tenant (CIRCLE-282, CIRCLE-283).

@@ -25,6 +25,18 @@ export default function ChangeEmailForm({ currentEmail }) {
       const { error: updateError } = await supabase.auth.updateUser({ email: trimmed });
       if (updateError) throw updateError;
 
+      // Log to security_events for audit trail
+      const { data: { user } = {} } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('security_events').insert({
+          event_type: 'email_change_requested',
+          severity: 'high',
+          user_id: user.id,
+          details: { old_email: currentEmail, new_email: trimmed },
+          user_agent: navigator.userAgent,
+        }).catch(() => {}); // non-blocking
+      }
+
       setSuccess('Confirmation emails sent. Please check both your old and new email to confirm the change. For security, you will be signed out after confirming.');
       setNewEmail('');
       profileAnalytics.emailChanged();

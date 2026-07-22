@@ -155,7 +155,9 @@ serve(async (req) => {
           source_queue_id: log?.queue_id,
         }, { onConflict: 'email' });
 
-        console.error(`SPAM COMPLAINT [email:${data.to}] [user_id:${log?.recipient_user_id}]`);
+        // Log without PII — use user_id only, redact email
+        const safeEmail = data.to ? data.to.replace(/^(.).*(@.*)$/, '$1***$2') : '[null]';
+        console.error(`SPAM COMPLAINT [email:${safeEmail}] [user_id:${log?.recipient_user_id}]`);
         
         // Send alert to admin notification system
         await supabase.from('notifications').insert({

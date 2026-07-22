@@ -100,7 +100,11 @@ Deno.serve(async (req: Request) => {
     //   - message statuses (sent/delivered/read/failed)
     //   - inbound messages (text, button replies, opt-in keywords)
     //   - template delivery status
-    console.log('WhatsApp webhook received (STUB):', JSON.stringify(payload));
+    // Log summary only — full payload may contain PII (phone numbers, message text)
+    console.log('WhatsApp webhook received (STUB):', JSON.stringify({
+      entry_count: payload?.entry?.length || 0,
+      changes_count: payload?.entry?.[0]?.changes?.length || 0,
+    }));
 
     // Store raw webhook payload for debugging/audit
     // Table `whatsapp_webhook_log` must be created via migration before going live

@@ -123,7 +123,8 @@ Deno.serve(async (req: Request) => {
     let totalSuggestionsCreated = 0;
 
     for (const student of graduatedStudents) {
-      console.log(`Processing student: ${student.email}`);
+      // Redact email in logs — log only user ID for correlation
+      console.log(`Processing student: ${student.id}`);
 
       // Fetch student's job alerts
       const { data: alerts, error: alertsError } = await supabase
@@ -225,7 +226,7 @@ Deno.serve(async (req: Request) => {
 
   } catch (error) {
     console.error('Error in graduation-transition-agent:', error);
-    return new Response(JSON.stringify({ error: error.message }), { 
+    return new Response(JSON.stringify({ error: 'Failed to process graduation transitions. Please try again later.' }), { 
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

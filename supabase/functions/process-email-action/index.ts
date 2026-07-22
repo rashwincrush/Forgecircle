@@ -62,7 +62,7 @@ export default async function handler(req) {
 
     if (error) {
       console.error('process_email_action error:', error);
-      return htmlResponse(400, 'Action Failed', `Error: ${error.message}`, false);
+      return htmlResponse(400, 'Action Failed', 'This action could not be processed. The link may be invalid or expired.', false);
     }
 
     if (!data.success) {

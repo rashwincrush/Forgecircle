@@ -1,7 +1,8 @@
 /**
  * @fileoverview AI Job Post Assistant service
  * Calls Supabase Edge Function for AI job posting assistance
- * NOTE: AI features require REACT_APP_GROQ_API_KEY environment variable
+ * NOTE: AI features use secure Edge Functions (ai-job-post-assistant).
+ * No API keys are exposed to the frontend — all LLM calls are proxied server-side.
  */
 
 import { retryWithBackoff } from '../utils/retryWithBackoff';

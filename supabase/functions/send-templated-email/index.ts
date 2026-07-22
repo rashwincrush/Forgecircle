@@ -161,7 +161,7 @@ export default async function handler(req: Request) {
   } catch (error) {
     console.error('Send templated email error:', error);
     return new Response(
-      JSON.stringify({ error: (error as Error).message }),
+      JSON.stringify({ error: 'Failed to send email. Please try again later.' }),
       { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }

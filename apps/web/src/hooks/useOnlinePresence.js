@@ -19,7 +19,9 @@ export function useOnlinePresence(userId) {
       return;
     }
 
-    const channel = supabase.channel(`presence:${userId}`);
+    const channel = supabase.channel(`presence:${userId}`, {
+      config: { private: true },
+    });
     channelRef.current = channel;
 
     channel
@@ -52,7 +54,9 @@ export function useBroadcastPresence(currentUserId) {
 
   const broadcast = useCallback(() => {
     if (!currentUserId) return;
-    const channel = supabase.channel(`presence:${currentUserId}`);
+    const channel = supabase.channel(`presence:${currentUserId}`, {
+      config: { private: true },
+    });
     channel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
         channel.send({

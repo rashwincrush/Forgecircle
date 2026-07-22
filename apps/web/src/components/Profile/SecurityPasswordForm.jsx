@@ -47,6 +47,15 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
       const { error: updErr } = await supabase.auth.updateUser({ password: next });
       if (updErr) throw updErr;
 
+      // Log to security_events for audit trail
+      await supabase.from('security_events').insert({
+        event_type: isOAuthOnly ? 'password_set' : 'password_changed',
+        severity: 'high',
+        user_id: user.id,
+        details: { method: isOAuthOnly ? 'oauth_set' : 'password_change' },
+        user_agent: navigator.userAgent,
+      }).catch(() => {}); // non-blocking — don't fail the flow if logging fails
+
       setOk(isOAuthOnly ? 'Password has been set.' : 'Password changed successfully.');
       setCurrent(''); setNext(''); setConfirm('');
       profileAnalytics.passwordChanged(isOAuthOnly);

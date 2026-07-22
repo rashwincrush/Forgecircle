@@ -18,7 +18,9 @@ export function useTypingIndicator(threadId, currentUserId) {
   useEffect(() => {
     if (!threadId || !currentUserId) return;
 
-    const channel = supabase.channel(`typing:${threadId}`);
+    const channel = supabase.channel(`typing:${threadId}`, {
+      config: { private: true },
+    });
     channelRef.current = channel;
 
     channel
