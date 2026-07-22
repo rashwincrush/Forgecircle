@@ -14050,3 +14050,15 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- REVOKE anon/PUBLIC EXECUTE on 9 DROP+CREATE'd functions
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P2: Search Path, RLS, Policy, Admin SD Revoke
+-- Date: 2026-07-22
+-- Migrations: security_p2_search_path_rls_policy + security_p2_revoke_admin_sd_authenticated (via MCP)
+-- Jira: CIRCLE-341
+-- Chunk A: Fix function_search_path_mutable — 8 functions got SET search_path, 3 test functions dropped
+-- Chunk B: Fix rls_disabled_in_public — _migration_staging RLS enabled + service_role policy
+-- Chunk C: Fix rls_policy_always_true — contact_submissions_insert_anon now checks required fields
+-- Chunk D: Revoke authenticated/PUBLIC EXECUTE from 67 admin-only SD functions
+-- Verification: db_health_check.sql 10/10 PASS, admin_sd_still_executable=0, mutable_search_path=0
+-- ============================================================================

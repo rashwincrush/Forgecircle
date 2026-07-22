@@ -1,0 +1,33 @@
+-- Security P2: Search Path, RLS, Policy, Admin SD Revoke
+-- Chunk A: Fix function_search_path_mutable (11 functions)
+--   - Dropped test123, test_dummy2, test_dummy_wrapper (no business value)
+--   - Added SET search_path TO 'public', 'pg_temp' to 8 functions:
+--     is_valid_drive_status_transition, cleanup_old_rate_limit_buckets,
+--     increment_rate_limit, trg_contact_submissions_updated_at,
+--     tgr_alumni_giving_recurring_schedules_updated_at,
+--     trg_set_group_members_tenant, trg_set_group_posts_tenant,
+--     trg_set_group_comments_tenant
+--
+-- Chunk B: Fix rls_disabled_in_public
+--   - Enabled RLS on _migration_staging table
+--   - Added service_role FOR ALL policy
+--
+-- Chunk C: Fix rls_policy_always_true
+--   - Replaced contact_submissions_insert_anon WITH CHECK (true)
+--     with WITH CHECK (name IS NOT NULL AND email IS NOT NULL AND message IS NOT NULL)
+--
+-- Chunk D: Revoke authenticated/PUBLIC EXECUTE from 67 admin-only SD functions
+--   - All admin_* functions
+--   - _is_admin, _safe_delete_user_where
+--   - assign_role_bypass_rls, assign_tenant_entitlement, revoke_tenant_entitlement
+--   - add_tenant_member, assert_no_bypass_rls_grants_anon
+--   - bulk_set_application_status, backfill_*
+--   - approve_export_request, update_data_subject_request
+--   - start_impersonation, end_impersonation
+--
+-- Jira: CIRCLE-341
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (2 migrations)
+-- Verification: db_health_check.sql 10/10 PASS
+--   admin_sd_still_executable: 0
+--   mutable_search_path: 0
