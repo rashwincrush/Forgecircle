@@ -1,0 +1,20 @@
+-- Chunk 29b: RESTRICTIVE Upgrade for Existing Tenant Tables (49 tables)
+-- 49 tables already had tenant_id but only had PERMISSIVE RLS (chunks 1-12)
+-- Upgraded all to RESTRICTIVE tenant_scope RLS + DEFAULT current_tenant_id()
+-- Batch 1 (30 tables): activity_events, activity_log, activity_logs, admin_actions,
+--   admin_analytics_audit_log, admin_impersonation_sessions, admin_narratives,
+--   ai_usage_logs, companies, connections, content_approvals, conversations,
+--   csv_import_history, departments, directory_audit_logs, dm_threads, events,
+--   group_audit_log, import_batch_rows, import_batches, job_applications,
+--   job_portal_audit_log, job_portal_config, jobs, mentorship_audit_log,
+--   mentorship_programs, mentorship_relationships, mentorship_requests,
+--   mentorship_schedule_audit, mentorship_sessions
+-- Batch 2 (19 tables): mentorships, messages, networking_groups, news,
+--   news_audit_log, news_comment_audit_log, notifications, placement_drives,
+--   profiles (dropped PERMISSIVE, recreated as RESTRICTIVE), programs, reports,
+--   resources, support_tickets, system_alerts, system_analytics,
+--   tenant_customizations, tenant_entitlements, tenant_invitations, tenant_memberships
+-- Jira: CIRCLE-331
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (2 batches)
+-- Verification: db_health_check.sql 10/10 PASS
