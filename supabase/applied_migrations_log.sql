@@ -13674,3 +13674,57 @@ CREATE POLICY news_views_tenant_scope ON public.news_views AS RESTRICTIVE FOR AL
 
 
 
+
+-- ============================================================================
+-- Chunk 24: Notification Extended Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk24_notification_extended_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-325
+-- 3 tables got tenant_id: notification_digests, notification_events, push_tokens
+-- 9 tables got RESTRICTIVE tenant_scope RLS (6 existing + 3 new)
+-- 6 tables had DEFAULT updated from static to current_tenant_id()
+-- 5 tables already had RESTRICTIVE tenant_scope (no changes)
+-- push_mock_outbox: platform-level test table (no tenant_id needed)
+-- Functions fixed: 3 (enqueue_notification_event x2, upsert_notification_digest)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 3 tables + backfill from profiles + NOT NULL + DEFAULT + indexes
+ALTER TABLE public.notification_digests ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.notification_events ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS tenant_id uuid;
+UPDATE public.notification_digests t SET tenant_id = p.tenant_id FROM public.profiles p WHERE t.recipient_id = p.id AND t.tenant_id IS NULL;
+UPDATE public.notification_events t SET tenant_id = p.tenant_id FROM public.profiles p WHERE t.actor_profile_id = p.id AND t.tenant_id IS NULL;
+UPDATE public.push_tokens t SET tenant_id = p.tenant_id FROM public.profiles p WHERE t.user_id = p.id AND t.tenant_id IS NULL;
+UPDATE public.notification_digests SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.notification_events SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.push_tokens SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+ALTER TABLE public.notification_digests ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.notification_digests ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.notification_events ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.notification_events ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.push_tokens ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.push_tokens ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+CREATE INDEX IF NOT EXISTS idx_notification_digests_tenant_id ON public.notification_digests (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_notification_events_tenant_id ON public.notification_events (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_push_tokens_tenant_id ON public.push_tokens (tenant_id);
+
+-- Part 2: Update DEFAULT from static to current_tenant_id() for 6 tables
+ALTER TABLE public.admin_notifications ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.email_logs ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.email_queue ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.notification_audit ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.notification_audit_log ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.notification_preferences ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+-- Part 3: RESTRICTIVE tenant_scope RLS policies (9 tables)
+CREATE POLICY admin_notifications_tenant_scope ON public.admin_notifications AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY email_logs_tenant_scope ON public.email_logs AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY email_queue_tenant_scope ON public.email_queue AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY notification_audit_tenant_scope ON public.notification_audit AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY notification_audit_log_tenant_scope ON public.notification_audit_log AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY notification_preferences_tenant_scope ON public.notification_preferences AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY notification_digests_tenant_scope ON public.notification_digests AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY notification_events_tenant_scope ON public.notification_events AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY push_tokens_tenant_scope ON public.push_tokens AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 4: Functions fixed (3 — enqueue_notification_event x2, upsert_notification_digest)
+-- All 3 functions: added tenant_id to INSERT + tenant filter on SELECT
+-- (Full function bodies applied via MCP — see migration file for details)

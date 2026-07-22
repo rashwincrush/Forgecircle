@@ -1,0 +1,15 @@
+-- Chunk 24: Notification Extended Tables — Tenant Scope
+-- 3 tables got tenant_id added: notification_digests, notification_events, push_tokens
+-- 9 tables got RESTRICTIVE tenant_scope RLS:
+--   admin_notifications, email_logs, email_queue, notification_audit,
+--   notification_audit_log, notification_preferences, notification_digests,
+--   notification_events, push_tokens
+-- 6 tables had DEFAULT updated from static to current_tenant_id()
+-- 5 tables already had RESTRICTIVE tenant_scope (email_templates, email_template_versions,
+--   notification_delivery_log, notification_digest_queue, notification_provider_configs)
+-- push_mock_outbox: platform-level test table (no tenant_id needed)
+-- Functions fixed: 3 (enqueue_notification_event x2, upsert_notification_digest)
+-- Jira: CIRCLE-325
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
