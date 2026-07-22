@@ -1,0 +1,11 @@
+-- Chunk 28: Alumni Giving Tables — Tenant Scope
+-- 5 tables got tenant_id: alumni_giving_audit_events, alumni_giving_contributions,
+--   alumni_giving_item_links, alumni_giving_recurring_schedules, campaign_contributions
+-- 1 table got RESTRICTIVE + DEFAULT: alumni_giving_items
+-- 1 table already done: group_campaigns
+-- Functions fixed: 3 (create_alumni_giving_item, submit_alumni_giving_contribution,
+--   create_recurring_schedule)
+-- Jira: CIRCLE-329
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

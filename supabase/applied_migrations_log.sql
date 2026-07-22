@@ -13830,3 +13830,26 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- delete_my_achievement: added tenant filter to DELETE
 -- delete_my_degree: added tenant filter to DELETE
 -- (Full function bodies applied via MCP — see migration file for details)
+
+-- ============================================================================
+-- Chunk 28: Alumni Giving Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk28_alumni_giving_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-329
+-- 5 tables got tenant_id: alumni_giving_audit_events, alumni_giving_contributions,
+--   alumni_giving_item_links, alumni_giving_recurring_schedules, campaign_contributions
+-- 1 table got RESTRICTIVE + DEFAULT: alumni_giving_items
+-- 1 table already done: group_campaigns
+-- Functions fixed: 3 (create_alumni_giving_item, submit_alumni_giving_contribution,
+--   create_recurring_schedule)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 5 tables + NOT NULL + DEFAULT + indexes (all 0 rows)
+-- Part 2: alumni_giving_items — update DEFAULT + RESTRICTIVE policy
+-- Part 3: RESTRICTIVE tenant_scope RLS policies (6 tables: 5 new + 1 existing)
+-- Part 4: Functions fixed (3)
+-- create_alumni_giving_item: added tenant_id to INSERT into items + audit_events
+-- submit_alumni_giving_contribution: added tenant_id to INSERT + tenant filter on SELECT
+-- create_recurring_schedule: added tenant_id to INSERT into schedules + audit_events
+-- (Full function bodies applied via MCP — see migration file for details)
