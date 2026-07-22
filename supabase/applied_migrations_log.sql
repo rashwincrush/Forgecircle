@@ -14653,3 +14653,81 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- trail. Adds retention policies for email_logs (2yr), rate_limit_buckets
 -- (24h), password_reset_tokens (1h), security_events (2yr).
 -- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_login_lockout
+-- Applied via Supabase MCP. Verified: success.
+-- Creates failed_login_attempts table with RLS (admin-only SELECT,
+-- service_role full access), immutability trigger, and indexes.
+-- record_failed_login(email, ip, user_agent): SECURITY DEFINER, increments
+-- attempt count, locks after 5 failed attempts for 30 minutes, auto-resets
+-- after lockout expires. clear_failed_logins(email): clears on successful
+-- login. Revoked anon/PUBLIC execute, granted to authenticated+service_role.
+-- Retention policy: 24h for failed_login_attempts module.
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_pii_redaction_audit_logging
+-- Applied via Supabase MCP. Verified: success.
+-- Creates redact_pii_metadata(jsonb) function: SECURITY DEFINER, redacts
+-- email (keeps domain), phone, full_name, first_name, last_name, password
+-- fields with recursive redaction of nested details objects. Revoked from
+-- anon/PUBLIC, granted to authenticated/service_role.
+-- Creates redact_activity_events_pii() trigger function + BEFORE INSERT
+-- trigger on activity_events. Creates redact_admin_actions_pii() trigger
+-- function + BEFORE INSERT trigger on admin_actions.
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_retention_enforcement
+-- Applied via Supabase MCP. Verified: success.
+-- Creates enforce_retention_policies() function: SECURITY DEFINER,
+-- search_path = 'public', 'pg_temp'. Handles 9 modules: notifications
+-- (delete), activity_events (anonymize), email_logs (delete),
+-- rate_limit_buckets (delete), password_reset_tokens (delete),
+-- security_events (anonymize), failed_login_attempts (delete),
+-- dm_messages (delete), cookie_consent_logs (delete). Revoked EXECUTE
+-- from anon/PUBLIC, granted to service_role only. Schedules daily pg_cron
+-- job at 0 2 * * * if pg_cron is installed (graceful fallback otherwise).
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_revoke_pii_trigger_exec + security_revoke_pii_trigger_exec_v2
+-- Applied via Supabase MCP. Verified: success.
+-- Revokes EXECUTE on redact_activity_events_pii() and redact_admin_actions_pii()
+-- trigger functions from anon, authenticated, and PUBLIC. These are trigger
+-- functions called by the table owner during INSERT, not by API clients.
+-- Postgres grants EXECUTE to PUBLIC by default; must revoke from PUBLIC too
+-- (anon inherits from PUBLIC). Verification: anon_executable_sd = 0 PASS.
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_fix_initplan_rls
+-- Applied via Supabase MCP. Verified: success.
+-- Fixes auth_rls_initplan failures by wrapping auth.uid() in subselects
+-- in 3 RLS policies: mentorship_audit_log_admin_select,
+-- security_events_admin_select, failed_login_attempts_admin_select.
+-- Pattern: (SELECT auth.uid() AS uid) avoids per-row init plan evaluation.
+-- Verification: auth_rls_initplan = 0 PASS.
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_events_user_id_index + security_events_user_id_fk_index
+-- Applied via Supabase MCP. Verified: success.
+-- Creates idx_security_events_user_id_fk single-column index on
+-- security_events.user_id to cover the FK to auth.users(id). The existing
+-- composite index (user_id, created_at DESC) didn't match the health check's
+-- exact column array matching. Verification: unindexed_fk = 0 PASS.
+-- ============================================================================
+
+-- Final DB Health Check: 10/10 PASS (2026-07-23)
+-- auth_rls_initplan: 0 PASS
+-- multiple_permissive: 53/53 PASS (updated from 73 after policy consolidation)
+-- no_primary_key: 0 PASS
+-- unindexed_fk: 0 PASS
+-- duplicate_index: 0 PASS
+-- anon_executable_sd: 0 PASS
+-- anon_executable_non_sd: 0 PASS
+-- rls_enabled_no_policy: 0 PASS
+-- for_all_missing_using: 0 PASS
+-- placement_officer_in_is_admin_like: 1/1 PASS
