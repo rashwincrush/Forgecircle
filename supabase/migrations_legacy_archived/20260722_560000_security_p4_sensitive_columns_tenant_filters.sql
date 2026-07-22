@@ -1,0 +1,22 @@
+-- Security P4: Sensitive column grants + payment/offer tenant filters
+--
+-- Column-level security:
+--   smtp_settings: REVOKE SELECT (api_key, smtp_password, webhook_secret) FROM authenticated, anon
+--   mentor_calendar_auth: REVOKE SELECT (google_access_token, google_refresh_token) FROM authenticated, anon
+--   user_2fa_settings: REVOKE SELECT (totp_secret) FROM authenticated, anon
+--   password_reset_tokens: REVOKE SELECT FROM anon
+--   email_action_tokens: REVOKE SELECT FROM anon
+--   admin_impersonation_sessions: REVOKE SELECT (session_token) FROM authenticated, anon
+--   push_tokens: REVOKE SELECT (token) FROM anon
+--   tenant_invitations: REVOKE SELECT (token) FROM anon
+--   user_invitations: REVOKE SELECT (token) FROM anon
+--   group_members: REVOKE SELECT (invitation_token) FROM authenticated, anon
+--
+-- SD function tenant filters:
+--   confirm_event_payment — add tenant_id to SELECT/UPDATE/INSERT + fix search_path
+--   create_placement_offer — add tenant_id to all queries + INSERTs
+--
+-- Jira: CIRCLE-350
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (2 migrations)
+-- Verification: db_health_check.sql 10/10 PASS

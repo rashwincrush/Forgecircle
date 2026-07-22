@@ -14181,3 +14181,25 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- caller's privileges and are subject to RLS on underlying tables.
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Sensitive column grants + payment/offer tenant filters
+-- Date: 2026-07-22
+-- Migrations: security_p4_sensitive_columns_grants + security_p4_payment_offer_tenant_filters (via MCP)
+-- Jira: CIRCLE-350
+-- Column-level security for sensitive columns:
+--   smtp_settings: api_key, smtp_password, webhook_secret — revoked from authenticated, anon
+--   mentor_calendar_auth: google_access_token, google_refresh_token — revoked from authenticated, anon
+--   user_2fa_settings: totp_secret — revoked from authenticated, anon
+--   password_reset_tokens: all SELECT revoked from anon
+--   email_action_tokens: all SELECT revoked from anon
+--   admin_impersonation_sessions: session_token — revoked from authenticated, anon
+--   push_tokens: token — revoked from anon
+--   tenant_invitations: token — revoked from anon
+--   user_invitations: token — revoked from anon
+--   group_members: invitation_token — revoked from authenticated, anon
+-- SD function tenant filters:
+--   confirm_event_payment — add tenant_id to SELECT/UPDATE/INSERT + fix search_path
+--   create_placement_offer — add tenant_id to all queries + INSERTs
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
