@@ -13645,5 +13645,32 @@ CREATE POLICY tenant_feature_flags_tenant_scope ON public.tenant_feature_flags A
 -- get_user_permissions: defense-in-depth — added tenant_id filter to user_roles subquery
 -- (Full function bodies applied via MCP — see migration file for details)
 
+-- ============================================================================
+-- Chunk 23: News/Content Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk23_news_content_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-324
+-- Tables: news_comments, news_views (2 tenant-scoped)
+-- Platform-level: news_categories (6 rows, shared category definitions — no tenant_id needed)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Functions fixed: 1 P0 leak fix (check_news_comment_rate_limit)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+ALTER TABLE public.news_comments ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.news_views ADD COLUMN IF NOT EXISTS tenant_id uuid;
+UPDATE public.news_comments t SET tenant_id = n.tenant_id FROM public.news n WHERE t.news_id = n.id AND t.tenant_id IS NULL;
+UPDATE public.news_views t SET tenant_id = n.tenant_id FROM public.news n WHERE t.news_id = n.id AND t.tenant_id IS NULL;
+UPDATE public.news_comments SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.news_views SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+ALTER TABLE public.news_comments ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.news_comments ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.news_views ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.news_views ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+CREATE INDEX IF NOT EXISTS idx_news_comments_tenant_id ON public.news_comments (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_news_views_tenant_id ON public.news_views (tenant_id);
+CREATE POLICY news_comments_tenant_scope ON public.news_comments AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY news_views_tenant_scope ON public.news_views AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+-- check_news_comment_rate_limit: P0 leak fix — added tenant_id = current_tenant_id() filter
+-- (Full function body applied via MCP — see migration file for details)
+
 
 

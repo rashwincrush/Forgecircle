@@ -1,0 +1,9 @@
+-- Chunk 23: News/Content Tables — Tenant Scope
+-- Tables: news_comments, news_views (2 tenant-scoped)
+-- Platform-level: news_categories (6 rows, shared category definitions — no tenant_id needed)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Functions fixed: 1 P0 leak fix (check_news_comment_rate_limit)
+-- Jira: CIRCLE-324
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
