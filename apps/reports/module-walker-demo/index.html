@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgeCircle Module Walker Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+
+    body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .tab-active { background-color: #0f172a; color: white; }
+    .tab-inactive { background-color: #f1f5f9; color: #334155; }
+    .tab-inactive:hover { background-color: #e2e8f0; }
+    .badge-present { background-color: #dcfce7; color: #166534; }
+    .badge-partial { background-color: #fef9c3; color: #854d0e; }
+    .badge-absent { background-color: #fee2e2; color: #991b1b; }
+    .prose h1, .prose h2, .prose h3 { font-weight: 700; margin-top: 1.5rem; margin-bottom: .5rem; }
+    .prose p { margin-bottom: .75rem; }
+    .prose table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .prose th { background-color: #f8fafc; text-align: left; padding: .5rem; border: 1px solid #e2e8f0; }
+    .prose td { padding: .5rem; border: 1px solid #e2e8f0; vertical-align: top; }
+    .prose ul { list-style: disc; padding-left: 1.25rem; margin-bottom: .75rem; }
+    .prose code { background: #f1f5f9; padding: .125rem .25rem; border-radius: .25rem; font-size: .875rem; }
+    .mermaid { background: transparent; }
+    
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-white sticky top-0 z-50 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">ForgeCircle Module Walker Demo</h1>
+        <p class="text-xs text-slate-400">Generated 2026-07-22T03:59:33 &bull; /Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/MODULE_WALKER_REPORT.md</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="searchInput" type="text" placeholder="Search report..." class="px-3 py-1.5 text-sm rounded-md text-slate-900 border-0 focus:ring-2 focus:ring-sky-500 outline-none w-full md:w-64">
+      </div>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <section id="overview" class="mb-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">30</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Layers</div>
+        </div>
+        <div class="bg-emerald-50 border-emerald-200 border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">9</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Present</div>
+        </div>
+        <div class="bg-amber-50 border-amber-200 border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">17</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Partial</div>
+        </div>
+        <div class="bg-rose-50 border-rose-200 border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">4</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Absent</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">15</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Modules</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">189</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Tables</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">716</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">RLS Policies</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">844</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">RPC Functions</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">26</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Edge Functions</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">101</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">E2E Specs</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">74</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Unit Tests</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
+          <div class="text-2xl font-bold text-slate-900">14</div>
+          <div class="text-xs text-slate-500 uppercase tracking-wide">Triggers</div>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-sm mb-6">
+        <h2 class="text-lg font-semibold mb-2">Feature Module Dependency Graph</h2>
+        <p class="text-sm text-slate-600 mb-3">Solid arrows = requires; dashed arrows = recommends.</p>
+        <div class="mermaid">graph LR
+  admin_console(&quot;admin console&quot;)
+  notifications -.-&gt;|recommends| admin_console
+  directory -.-&gt;|recommends| admin_console
+  jobs -.-&gt;|recommends| admin_console
+  events -.-&gt;|recommends| admin_console
+  groups -.-&gt;|recommends| admin_console
+  news -.-&gt;|recommends| admin_console
+  messaging -.-&gt;|recommends| admin_console
+  alumni_giving -.-&gt;|recommends| admin_console
+  mentorship -.-&gt;|recommends| admin_console
+  placements -.-&gt;|recommends| admin_console
+  outcome_evidence -.-&gt;|recommends| admin_console
+  alumni_giving(&quot;alumni giving&quot;)
+  events -.-&gt;|recommends| alumni_giving
+  groups -.-&gt;|recommends| alumni_giving
+  notifications -.-&gt;|recommends| alumni_giving
+  directory(&quot;directory&quot;)
+  events(&quot;events&quot;)
+  notifications -.-&gt;|recommends| events
+  alumni_giving -.-&gt;|recommends| events
+  groups(&quot;groups&quot;)
+  notifications -.-&gt;|recommends| groups
+  alumni_giving -.-&gt;|recommends| groups
+  jobs(&quot;jobs&quot;)
+  directory --&gt;|requires| jobs
+  mentorship(&quot;mentorship&quot;)
+  directory --&gt;|requires| mentorship
+  messaging -.-&gt;|recommends| mentorship
+  notifications -.-&gt;|recommends| mentorship
+  messaging(&quot;messaging&quot;)
+  directory -.-&gt;|recommends| messaging
+  notifications -.-&gt;|recommends| messaging
+  news(&quot;news&quot;)
+  notifications(&quot;notifications&quot;)
+  outcome_evidence(&quot;outcome evidence&quot;)
+  placements --&gt;|requires| outcome_evidence
+  jobs -.-&gt;|recommends| outcome_evidence
+  mentorship -.-&gt;|recommends| outcome_evidence
+  events -.-&gt;|recommends| outcome_evidence
+  alumni_giving -.-&gt;|recommends| outcome_evidence
+  placement(&quot;placement&quot;)
+  jobs --&gt;|requires| placement
+  directory -.-&gt;|recommends| placement
+  notifications -.-&gt;|recommends| placement
+  privacy_center(&quot;privacy center&quot;)
+  profile(&quot;profile&quot;)
+  directory -.-&gt;|recommends| profile
+  mentorship -.-&gt;|recommends| profile
+  support(&quot;support&quot;)
+  messaging -.-&gt;|recommends| support
+  events(&quot;events&quot;)
+  messaging(&quot;messaging&quot;)
+  groups(&quot;groups&quot;)
+  directory(&quot;directory&quot;)
+  placements(&quot;placements&quot;)
+  mentorship(&quot;mentorship&quot;)
+  outcome_evidence(&quot;outcome evidence&quot;)
+  jobs(&quot;jobs&quot;)
+  notifications(&quot;notifications&quot;)
+  alumni_giving(&quot;alumni giving&quot;)
+  news(&quot;news&quot;)</div>
+      </div>
+    </section>
+    <nav class="flex flex-wrap gap-2 mb-4" id="tabBar">
+      <button data-target="overview" class="tab-active px-4 py-2 rounded-full text-sm font-medium transition">Overview</button>
+      <button data-target="scope-freeze-block" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Scope Freeze Block</button>
+      <button data-target="phase-1-entry-point-identification" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 1 — Entry Point Identification</button>
+      <button data-target="phase-2-30-layer-inventory" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 2 — 30-Layer Inventory</button>
+      <button data-target="phase-3-dependency-mapping" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 3 — Dependency Mapping</button>
+      <button data-target="phase-4-per-layer-12-check-audit-matrix" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 4 — Per-Layer 12-Check Audit Matrix</button>
+      <button data-target="phase-5-gap-analysis-missing-layers" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 5 — Gap Analysis (Missing Layers)</button>
+      <button data-target="phase-6-boundary-leak-audit-checklist" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 6 — Boundary Leak Audit Checklist</button>
+      <button data-target="phase-7-evidence-vault-claimsafety" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Phase 7 — Evidence Vault &amp; ClaimSafety</button>
+      <button data-target="summary" class="tab-inactive px-4 py-2 rounded-full text-sm font-medium transition">Summary</button>
+    </nav>
+    <div id="tabContent">
+    <section data-tab="overview" class="prose max-w-none"><h1>Module Walker Report — ForgeCircle</h1>
+<p><strong>System:</strong> ForgeCircle Alumni Networking Platform
+<strong>Repository:</strong> <code>/Users/ashwin/Desktop/AI Projects/ForgeCircle</code>
+<strong>Date:</strong> 2026-07-15
+<strong>Mode:</strong> Discovery Mode only — no edits, no deploy, no DB mutation
+<strong>Persona Council:</strong> ModuleWalkerOS, FadosDiscovery, ReverseEngineeringOS, SystemArchaeologist, TechnicalDebtAuditor, DatabaseRLS, SecurityAudit, QAEngineer, ObservabilityAuditOS, MissingLayersOS, ClaimSafety</p>
+<hr /></section>
+    <section data-tab="scope-freeze-block" class="prose max-w-none hidden"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>User request</strong></td>
+<td>Apply the Module Walker System Traversal Playbook to ForgeCircle across all features, sub-features, and user accounts</td>
+</tr>
+<tr>
+<td><strong>Interpreted task</strong></td>
+<td>Full 7-phase Module Walker discovery audit of the ForgeCircle repository/system across all 30 Founders OS layers</td>
+</tr>
+<tr>
+<td><strong>In-scope</strong></td>
+<td>Entire <code>/Users/ashwin/Desktop/AI Projects/ForgeCircle</code> repo</td>
+</tr>
+<tr>
+<td><strong>Out-of-scope</strong></td>
+<td>Other Forge* repos, live Supabase production data, Penpot locked template, external services beyond config references</td>
+</tr>
+<tr>
+<td><strong>Allowed actions</strong></td>
+<td>Read-only discovery, file search, package/config inspection, schema inspection, test inventory, CI/CD review, report generation</td>
+</tr>
+<tr>
+<td><strong>Forbidden actions</strong></td>
+<td>Edit app code, push, deploy, run migrations, query production data, claim production readiness, touch secrets</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-1-entry-point-identification" class="prose max-w-none hidden"><h3>1.1 System Boundary</h3>
+<p>ForgeCircle is a <strong>pnpm monorepo</strong> containing three frontends, one Supabase backend, and operational tooling. The boundary is the repository itself plus its direct runtime dependencies (Supabase project, Vercel deployment, optional Netlify/Penpot references).</p>
+<h3>1.2 System Type</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>Web + Android alumni networking SaaS</td>
+</tr>
+<tr>
+<td>Frontend</td>
+<td>React 18/Vite web app, Next.js 16 landing page, Kotlin/Jetpack Compose Android app</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Supabase (PostgreSQL 17, Edge Functions, Realtime, Auth, Storage)</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>Supabase Auth with role-based access control</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Vercel (web/landing), Supabase (backend), Play Store (Android, future)</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 Entry Points</h3>
+<table>
+<thead>
+<tr>
+<th>Entry Point</th>
+<th>Component</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web app bootstrap</td>
+<td><code>ReactDOM.createRoot</code> + <code>App</code></td>
+<td><code>apps/web/src/index.jsx</code></td>
+</tr>
+<tr>
+<td>Web routing</td>
+<td><code>BrowserRouter</code> + <code>Routes</code></td>
+<td><code>apps/web/src/App.js</code></td>
+</tr>
+<tr>
+<td>Landing page</td>
+<td>Next.js app router</td>
+<td><code>apps/landing/src/app/page.tsx</code></td>
+</tr>
+<tr>
+<td>Android app</td>
+<td><code>MainActivity</code> + <code>ForgeCircleNavHost</code></td>
+<td><code>ForgeCircle-Android/app/src/main/java/com/forgecircle/app/MainActivity.kt</code></td>
+</tr>
+<tr>
+<td>API / RPC</td>
+<td>Supabase REST/PostgREST</td>
+<td><code>supabase/functions/*</code> + 844 RPC functions</td>
+</tr>
+<tr>
+<td>Real-time</td>
+<td>Supabase Realtime subscriptions</td>
+<td><code>apps/web/src/utils/supabase.js</code></td>
+</tr>
+<tr>
+<td>Edge functions</td>
+<td>Deno functions triggered by HTTP/cron</td>
+<td><code>supabase/functions/*/index.ts</code></td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 Exit Points</h3>
+<table>
+<thead>
+<tr>
+<th>Exit Point</th>
+<th>Mechanism</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI render</td>
+<td>React components</td>
+<td><code>apps/web/src/App.js</code> (814 lines)</td>
+</tr>
+<tr>
+<td>Database write</td>
+<td>Supabase client → PostgreSQL</td>
+<td>189 tables, RLS policies, triggers</td>
+</tr>
+<tr>
+<td>API response</td>
+<td>Edge Functions / PostgREST</td>
+<td>26 edge functions, 844 RPCs</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>In-app bell, email queue, Telegram, FCM</td>
+<td><code>notifications</code>, <code>email_queue</code>, <code>send-*-notification</code> functions</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Supabase Storage (avatars, resumes, attachments)</td>
+<td><code>supabase/config.toml</code></td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>Sentry, Vercel Analytics, custom analytics</td>
+<td><code>apps/web/src/index.jsx</code>, <code>utils/sentry.js</code></td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-2-30-layer-inventory" class="prose max-w-none hidden"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer Code</th>
+<th>Layer Name</th>
+<th>Present?</th>
+<th>Components Found</th>
+<th>Entry Point</th>
+<th>Exit Point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>L_FOUNDER</td>
+<td>Founder Council</td>
+<td>Partial</td>
+<td>Founder cockpit, roleplay context, personas config, governance docs</td>
+<td><code>/founder-cockpit</code></td>
+<td>Dashboard decisions</td>
+</tr>
+<tr>
+<td>2</td>
+<td>L_PRODUCT</td>
+<td>Product &amp; Design</td>
+<td>Present</td>
+<td>15 feature manifests, design tokens, UI architecture doc</td>
+<td>Feature flags</td>
+<td>Rendered UI</td>
+</tr>
+<tr>
+<td>3</td>
+<td>L_FRONTEND</td>
+<td>Frontend</td>
+<td>Present</td>
+<td>Web app (React/Vite), landing (Next.js), Android (Compose)</td>
+<td><code>index.jsx</code> / <code>MainActivity.kt</code></td>
+<td>DOM/Compose render</td>
+</tr>
+<tr>
+<td>4</td>
+<td>L_BACKEND</td>
+<td>Backend &amp; API</td>
+<td>Present</td>
+<td>Supabase Edge Functions, 844 RPCs, cron jobs</td>
+<td>HTTP/webhook/cron</td>
+<td>JSON response / DB write</td>
+</tr>
+<tr>
+<td>5</td>
+<td>L_DATABASE</td>
+<td>Database &amp; Data</td>
+<td>Present</td>
+<td>PostgreSQL 17, 189 tables, 716 RLS policies, 14 triggers</td>
+<td>Supabase client</td>
+<td>Result set / DB mutation</td>
+</tr>
+<tr>
+<td>6</td>
+<td>L_SECURITY</td>
+<td>Security &amp; Compliance</td>
+<td>Partial</td>
+<td>RLS, auth, audit logs, GDPR/DPDP schema, security scans</td>
+<td>Login / API call</td>
+<td>Auth decision / encrypted data</td>
+</tr>
+<tr>
+<td>7</td>
+<td>L_DEVOPS</td>
+<td>DevOps &amp; Release</td>
+<td>Present</td>
+<td>7 GitHub workflows, Vercel, Supabase CLI, rollback runbooks</td>
+<td>Push/PR</td>
+<td>Deployed artifact</td>
+</tr>
+<tr>
+<td>8</td>
+<td>L_QA</td>
+<td>QA &amp; Evidence</td>
+<td>Present</td>
+<td>74 unit tests, 101 E2E specs, 11 k6 load tests (+2 k6 utility scripts), a11y/visual tests</td>
+<td>Test runner</td>
+<td>Test report / evidence</td>
+</tr>
+<tr>
+<td>9</td>
+<td>L_AI</td>
+<td>AI / ML / Automation</td>
+<td>Present</td>
+<td>7 Groq-powered edge functions, AI job/mentor/profile features</td>
+<td>API call</td>
+<td>AI-generated response</td>
+</tr>
+<tr>
+<td>10</td>
+<td>L_SALES</td>
+<td>Sales &amp; Revenue</td>
+<td>Partial</td>
+<td>Landing page, pricing page, plan upgrade, alumni giving</td>
+<td>Public site</td>
+<td>Lead/transaction</td>
+</tr>
+<tr>
+<td>11</td>
+<td>L_OPS</td>
+<td>Ops &amp; Finance</td>
+<td>Partial</td>
+<td>Runbooks, scripts, UAT tooling, backup workflow</td>
+<td>Manual/admin</td>
+<td>Executed procedure</td>
+</tr>
+<tr>
+<td>12</td>
+<td>L_RESEARCH</td>
+<td>Research &amp; Intelligence</td>
+<td>Partial</td>
+<td>Post-launch roadmap, outcome evidence center</td>
+<td>Admin reports</td>
+<td>Analytics report</td>
+</tr>
+<tr>
+<td>13</td>
+<td>L_VERTICAL</td>
+<td>EdTech &amp; Healthcare</td>
+<td>Partial</td>
+<td>Alumni/EdTech domain, placement, mentorship, support</td>
+<td>Domain UI</td>
+<td>Domain-specific record</td>
+</tr>
+<tr>
+<td>14</td>
+<td>L_ADV</td>
+<td>Adversarial (Complaint Box)</td>
+<td>Absent</td>
+<td>No dedicated red-team/adversarial test module</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>15</td>
+<td>L_UIUX_TIGHT</td>
+<td>UI/UX Tight Audit</td>
+<td>Partial</td>
+<td>Sidebar audit, visual regression, a11y tests, UI consistency guard</td>
+<td>Visual tests</td>
+<td>Audit report</td>
+</tr>
+<tr>
+<td>16</td>
+<td>L_UIUX_PRODUCT</td>
+<td>UI/UX Product Experience</td>
+<td>Partial</td>
+<td>Design tokens, MUI bridge, shadcn/ui, prototypes</td>
+<td>User interaction</td>
+<td>UI state</td>
+</tr>
+<tr>
+<td>17</td>
+<td>L_RCA</td>
+<td>RCA &amp; Root Cause Analysis</td>
+<td>Present</td>
+<td>RCA docs in AGENTS.md, health check script, incident runbooks</td>
+<td>Failure signal</td>
+<td>RCA report / fix plan</td>
+</tr>
+<tr>
+<td>18</td>
+<td>L_MOBILE</td>
+<td>Mobile Development</td>
+<td>Present</td>
+<td>Kotlin Android app (15 feature modules, 60+ routes)</td>
+<td><code>MainActivity.kt</code></td>
+<td>Android screen</td>
+</tr>
+<tr>
+<td>19</td>
+<td>L_CLOUD</td>
+<td>Cloud Infrastructure</td>
+<td>Partial</td>
+<td>Vercel, Supabase managed services; no IaaC / Terraform</td>
+<td>Deploy</td>
+<td>Live service</td>
+</tr>
+<tr>
+<td>20</td>
+<td>L_DATAENG</td>
+<td>Data Engineering &amp; MLOps</td>
+<td>Partial</td>
+<td>Analytics hooks, custom analytics, k6 load tests</td>
+<td>Dashboard</td>
+<td>Metrics report</td>
+</tr>
+<tr>
+<td>21</td>
+<td>L_ERP</td>
+<td>ERP &amp; Enterprise Systems</td>
+<td>Partial</td>
+<td>Placement, alumni giving, company CRM, support tickets</td>
+<td>Admin console</td>
+<td>ERP record</td>
+</tr>
+<tr>
+<td>22</td>
+<td>L_GROWTH</td>
+<td>Growth &amp; PLG</td>
+<td>Partial</td>
+<td>Landing page, referral impact, news, events</td>
+<td>Public/signup</td>
+<td>Activated user</td>
+</tr>
+<tr>
+<td>23</td>
+<td>L_DEVREL</td>
+<td>Developer Relations &amp; API Platform</td>
+<td>Absent</td>
+<td>No public API docs, no developer portal</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>24</td>
+<td>L_NOCODE</td>
+<td>No-Code / Low-Code Platform</td>
+<td>Absent</td>
+<td>No in-app workflow builder</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>25</td>
+<td>L_BILLING</td>
+<td>SaaS Billing &amp; Subscription</td>
+<td>Partial</td>
+<td>Plan upgrade page, payment settings, alumni giving payments</td>
+<td>Pricing/admin</td>
+<td>Payment record</td>
+</tr>
+<tr>
+<td>26</td>
+<td>L_I18N</td>
+<td>Internationalization &amp; Localization</td>
+<td>Partial</td>
+<td><code>react-i18next</code> init, i18n folder, but limited locale coverage</td>
+<td>App load</td>
+<td>Localized UI</td>
+</tr>
+<tr>
+<td>27</td>
+<td>L_EMBEDDED</td>
+<td>Embedded / IoT / Firmware</td>
+<td>Absent</td>
+<td>No embedded/IoT modules</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>28</td>
+<td>L_PM</td>
+<td>Project &amp; Program Management</td>
+<td>Partial</td>
+<td>REMOVED task integration described, automation loop, but no in-app PM</td>
+<td>tasks</td>
+<td>Status update</td>
+</tr>
+<tr>
+<td>29</td>
+<td>L_MKTG</td>
+<td>Content &amp; Marketing</td>
+<td>Partial</td>
+<td>Landing page, news module, email templates, campaigns</td>
+<td>Landing/news</td>
+<td>Published content</td>
+</tr>
+<tr>
+<td>30</td>
+<td>L_HALLUCINATION</td>
+<td>AI Hallucination Prevention</td>
+<td>Partial</td>
+<td>PII redaction, AI output validation, prompt regression skills available, but no dedicated runtime guard</td>
+<td>AI function</td>
+<td>Validated output</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-3-dependency-mapping" class="prose max-w-none hidden"><h3>3.1 Feature Module Dependency Graph</h3>
+<table>
+<thead>
+<tr>
+<th>Feature Module</th>
+<th>Requires</th>
+<th>Recommends</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>admin_console</td>
+<td>—</td>
+<td>notifications, directory, jobs, events, groups, news, messaging, alumni_giving, mentorship, placements, outcome_evidence</td>
+<td>Central hub with optional dependencies on all major modules</td>
+</tr>
+<tr>
+<td>alumni_giving</td>
+<td>—</td>
+<td>events, groups, notifications</td>
+<td>Standalone but gains from events/groups integration</td>
+</tr>
+<tr>
+<td>directory</td>
+<td>—</td>
+<td>—</td>
+<td>Core module; no dependencies</td>
+</tr>
+<tr>
+<td>events</td>
+<td>—</td>
+<td>notifications, alumni_giving</td>
+<td>Event-linked giving uses alumni_giving</td>
+</tr>
+<tr>
+<td>groups</td>
+<td>—</td>
+<td>notifications, alumni_giving</td>
+<td>Group campaigns use alumni_giving</td>
+</tr>
+<tr>
+<td>jobs</td>
+<td>directory</td>
+<td>—</td>
+<td>Jobs reference alumni/employer profiles</td>
+</tr>
+<tr>
+<td>mentorship</td>
+<td>directory</td>
+<td>messaging, notifications</td>
+<td>Needs directory for mentor lookup</td>
+</tr>
+<tr>
+<td>messaging</td>
+<td>—</td>
+<td>directory, notifications</td>
+<td>Uses connections/profiles from directory</td>
+</tr>
+<tr>
+<td>news</td>
+<td>—</td>
+<td>—</td>
+<td>Independent</td>
+</tr>
+<tr>
+<td>notifications</td>
+<td>—</td>
+<td>—</td>
+<td>Core module</td>
+</tr>
+<tr>
+<td>outcome_evidence</td>
+<td>placements</td>
+<td>jobs, mentorship, events, alumni_giving</td>
+<td>Sub-module of placement</td>
+</tr>
+<tr>
+<td>placement</td>
+<td>jobs</td>
+<td>directory, notifications</td>
+<td>Drives link to jobs</td>
+</tr>
+<tr>
+<td>privacy_center</td>
+<td>—</td>
+<td>—</td>
+<td>Independent governance module</td>
+</tr>
+<tr>
+<td>profile</td>
+<td>—</td>
+<td>directory, mentorship</td>
+<td>Profile viewing uses directory routes</td>
+</tr>
+<tr>
+<td>support</td>
+<td>—</td>
+<td>messaging</td>
+<td>Ticket messages may use messaging</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Dependency Observations</h3>
+<ul>
+<li><strong>No circular dependencies detected</strong> among the declared manifest dependencies.</li>
+<li><strong>Directory is the core hub</strong>: jobs, mentorship, messaging, profile, and support recommend or require it.</li>
+<li><strong>Admin console is the apex consumer</strong>: depends on all feature areas.</li>
+<li><strong>Placement → Jobs → Directory</strong> is the deepest functional chain.</li>
+<li><strong>Soft dependencies</strong> are declared as <code>recommends</code> and do not break compilation if missing.</li>
+</ul>
+<h3>3.3 Boundary Leaks Detected</h3>
+<table>
+<thead>
+<tr>
+<th>Leak</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MUI bridge used across legacy modules</td>
+<td><code>src/styles/muiForgeCircleTheme.js</code> + MUI imports in Jobs/Events/Mentorship/Profile</td>
+<td>Known technical debt; migration rule in UI_ARCHITECTURE.md</td>
+</tr>
+<tr>
+<td>Shared <code>utils/</code> directory has 80+ files with mixed concerns</td>
+<td><code>apps/web/src/utils/*</code></td>
+<td>Partially modular; some utilities are cross-cutting (dates, roles, validation)</td>
+</tr>
+<tr>
+<td><code>components/shared/</code> and <code>components/common/</code> overlap</td>
+<td><code>components/shared/index.js</code>, <code>components/common/NotificationCenter.js</code></td>
+<td>Naming inconsistency; no strict boundary</td>
+</tr>
+<tr>
+<td><code>apps/legacy</code> references in docs vs <code>apps/web</code> actual path</td>
+<td><code>docs/UI_ARCHITECTURE.md</code> references <code>apps/legacy</code></td>
+<td><strong>Contradiction</strong>: docs stale, code uses <code>apps/web</code></td>
+</tr>
+<tr>
+<td><code>brand-tokens.css</code> vs <code>design-tokens.css</code></td>
+<td><code>design-tokens.css</code> deprecated, canonical <code>brand-tokens.css</code> in <code>apps/web/src/styles</code></td>
+<td>Legacy/deprecated file still present for backward compatibility</td>
+</tr>
+<tr>
+<td>Feature flag backend enforcement via triggers</td>
+<td>2026-07 migrations add <code>trg_block_*_when_disabled</code> triggers</td>
+<td>Recent hardening to prevent boundary bypass</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 Orphaned Modules</h3>
+<table>
+<thead>
+<tr>
+<th>Orphan/Dead Code</th>
+<th>Location</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deprecated <code>design-tokens.css</code></td>
+<td><code>/design-tokens.css</code></td>
+<td>Marked deprecated, aligned to brand-tokens.css</td>
+</tr>
+<tr>
+<td>Legacy MUI screens</td>
+<td>Jobs/Events/Mentorship/Profile</td>
+<td>UI_ARCHITECTURE.md says “do not add new MUI screens”</td>
+</tr>
+<tr>
+<td><code>apps/web/src/components/guards/</code></td>
+<td>Single file</td>
+<td>Possibly underused route guard</td>
+</tr>
+<tr>
+<td><code>apps/legacy</code> references in docs</td>
+<td><code>docs/UI_ARCHITECTURE.md</code></td>
+<td>Path mismatch; no <code>apps/legacy</code> directory exists</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-4-per-layer-12-check-audit-matrix" class="prose max-w-none hidden"><h3>Legend</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>Present / verified with evidence</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Partial / some evidence, gaps remain</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>Missing / not found</td>
+</tr>
+<tr>
+<td>N/A</td>
+<td>Not applicable to this layer</td>
+</tr>
+</tbody>
+</table>
+<h3>4.1 Present &amp; Partial Layers Audit</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Exists</th>
+<th>Complete</th>
+<th>Correct</th>
+<th>Secure</th>
+<th>Observable</th>
+<th>Tested</th>
+<th>Documented</th>
+<th>Boundaried</th>
+<th>Resilient</th>
+<th>Performant</th>
+<th>Compliant</th>
+<th>Maintainable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L_PRODUCT</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_FRONTEND</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_BACKEND</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_DATABASE</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_SECURITY</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_DEVOPS</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_QA</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_AI</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_SALES</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>❌</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_OPS</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_RESEARCH</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_VERTICAL</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_UIUX_TIGHT</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_UIUX_PRODUCT</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_RCA</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>L_MOBILE</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_CLOUD</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_DATAENG</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_ERP</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_GROWTH</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_BILLING</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_I18N</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_PM</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_MKTG</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>L_HALLUCINATION</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 Layer Audit Notes</h3>
+<h4>L_PRODUCT — Product &amp; Design</h4>
+<ul>
+<li><strong>Exists</strong>: 15 feature manifests, product roadmap, UI architecture contract.</li>
+<li><strong>Complete</strong>: Most major features have manifests; all marked <code>readiness_status: ready</code>.</li>
+<li><strong>Correct</strong>: Manifests match routes and components; some sub-features (e.g., template approval UI) marked partial in README.</li>
+<li><strong>Secure</strong>: Permissions and RLS declared per feature.</li>
+<li><strong>Observable</strong>: Feature flags enable/disable modules; analytics partially wired.</li>
+<li><strong>Tested</strong>: E2E coverage per feature; unit tests lighter.</li>
+<li><strong>Documented</strong>: UI_ARCHITECTURE.md, feature manifests, README.</li>
+<li><strong>Boundaried</strong>: Manifests declare <code>backend_bindings</code> and <code>dependencies</code>.</li>
+<li><strong>Resilient</strong>: Feature flags provide kill switches.</li>
+<li><strong>Performant</strong>: Lazy loading in App.js.</li>
+<li><strong>Compliant</strong>: Privacy center mapped to GDPR/DPDP.</li>
+<li><strong>Maintainable</strong>: Clear manifest schema.</li>
+</ul>
+<h4>L_FRONTEND — Frontend</h4>
+<ul>
+<li><strong>Exists</strong>: React web app, Next.js landing, Android app.</li>
+<li><strong>Complete</strong>: Web app feature-complete; Android has 15 feature modules; landing is a single page.</li>
+<li><strong>Correct</strong>: Route structure matches manifests; UI consistency guard in place.</li>
+<li><strong>Secure</strong>: ProtectedRoute, EmployerRestrictedRoute, Role guards; auth context.</li>
+<li><strong>Observable</strong>: Sentry SDK, Vercel Analytics, axe-core in dev.</li>
+<li><strong>Tested</strong>: 74 unit tests, 101 E2E specs, a11y, visual, k6.</li>
+<li><strong>Documented</strong>: UI_ARCHITECTURE.md, Tailwind config, brand tokens.</li>
+<li><strong>Boundaried</strong>: Feature modules with <code>features/*/manifest.json</code>; some MUI legacy leakage.</li>
+<li><strong>Resilient</strong>: ErrorBoundary, Suspense fallbacks.</li>
+<li><strong>Performant</strong>: Lazy loading, React Query caching, bundle size check in CI.</li>
+<li><strong>Compliant</strong>: Accessibility tests, cookie consent banner.</li>
+<li><strong>Maintainable</strong>: Mixed MUI/Radix/shadcn UI; UI consistency guard blocks new inconsistency.</li>
+</ul>
+<h4>L_BACKEND — Backend &amp; API</h4>
+<ul>
+<li><strong>Exists</strong>: 844 RPC functions, 26 edge functions, 14 triggers.</li>
+<li><strong>Complete</strong>: Core APIs for all features; edge functions cover AI, email, notifications, integrations.</li>
+<li><strong>Correct</strong>: RPCs and edge functions are feature-specific.</li>
+<li><strong>Secure</strong>: SECURITY DEFINER functions, RLS, feature-flag guards in triggers.</li>
+<li><strong>Observable</strong>: <code>cron_execution_log</code>, <code>activity_logs</code>, <code>ai_usage_logs</code>.</li>
+<li><strong>Tested</strong>: E2E API black-box tests, unit tests for API modules.</li>
+<li><strong>Documented</strong>: Feature manifests list RPCs; AGENTS.md documents RLS patterns.</li>
+<li><strong>Boundaried</strong>: Edge functions are isolated per domain; <code>_shared</code> modules reused.</li>
+<li><strong>Resilient</strong>: Retry/backoff in <code>fetchWithRetry</code>, <code>withRetry</code>; rate limits.</li>
+<li><strong>Performant</strong>: DB indexes, <code>db_health_check</code> validates unindexed FKs.</li>
+<li><strong>Compliant</strong>: GDPR export/deletion RPCs, audit logs.</li>
+<li><strong>Maintainable</strong>: Migration naming convention, rollback files.</li>
+</ul>
+<h4>L_DATABASE — Database &amp; Data</h4>
+<ul>
+<li><strong>Exists</strong>: 189 tables, 25+ enums, 85 migrations.</li>
+<li><strong>Complete</strong>: Tables for all declared features; seed scripts in <code>scripts/</code>.</li>
+<li><strong>Correct</strong>: CHECK constraints, FKs, triggers enforce state machines.</li>
+<li><strong>Secure</strong>: 716 RLS policies, role/helper functions, feature-flag guards.</li>
+<li><strong>Observable</strong>: Audit tables, <code>activity_logs</code>, <code>directory_audit_logs</code>, <code>job_portal_audit_log</code>.</li>
+<li><strong>Tested</strong>: <code>db_health_check.sql</code> 9-check CI gate.</li>
+<li><strong>Documented</strong>: DB_TARGET_REGISTRY.md, migration README.</li>
+<li><strong>Boundaried</strong>: Schema separation by feature; <code>public</code> schema.</li>
+<li><strong>Resilient</strong>: Rollback migration files, PITR runbook.</li>
+<li><strong>Performant</strong>: GIN indexes, trigram indexes, FK indexes.</li>
+<li><strong>Compliant</strong>: GDPR/DPDP tables, consent audit, retention policies.</li>
+<li><strong>Maintainable</strong>: Baseline + migration chain, naming convention.</li>
+</ul>
+<h4>L_SECURITY — Security &amp; Compliance</h4>
+<ul>
+<li><strong>Exists</strong>: RLS, auth, audit logs, security scan in CI.</li>
+<li><strong>Complete</strong>: Core auth/RLS in place; compliance gaps remain.</li>
+<li><strong>Correct</strong>: RCA for P16 (missing USING) and P22 (non-SD function anon exposure) fixed.</li>
+<li><strong>Secure</strong>: RLS, role guards, triggers, PII redaction for AI.</li>
+<li><strong>Observable</strong>: Sentry, audit logs, health checks.</li>
+<li><strong>Tested</strong>: RBAC E2E, SQL injection pen test, RLS tests.</li>
+<li><strong>Documented</strong>: AGENTS.md, DB_TARGET_REGISTRY, runbooks.</li>
+<li><strong>Boundaried</strong>: RLS enforced per table; feature flags backed by triggers.</li>
+<li><strong>Resilient</strong>: <code>is_user_blocked</code> hardening, rate limits.</li>
+<li><strong>Performant</strong>: RLS policies indexed; <code>auth_rls_initplan</code> check.</li>
+<li><strong>Compliant</strong>: GDPR/DPDP tables, consent logs, sub-processor registry.</li>
+<li><strong>Maintainable</strong>: Health check script, rollback files.</li>
+</ul>
+<h4>L_DEVOPS — DevOps &amp; Release</h4>
+<ul>
+<li><strong>Exists</strong>: 7 GitHub workflows, Vercel config, Supabase config.</li>
+<li><strong>Complete</strong>: CI, build, E2E, security, DB health, backup, release, performance.</li>
+<li><strong>Correct</strong>: Workflows reference correct paths and secrets.</li>
+<li><strong>Secure</strong>: Secrets via GitHub Actions; no hardcoded secrets.</li>
+<li><strong>Observable</strong>: Workflow logs, Sentry, Vercel Analytics.</li>
+<li><strong>Tested</strong>: CI runs on PR/push.</li>
+<li><strong>Documented</strong>: RUNBOOK_ROLLBACK, RUNBOOK_BACKUP_RESTORE, DB_TARGET_REGISTRY.</li>
+<li><strong>Boundaried</strong>: Workflows scoped to <code>apps/web</code> and <code>apps/landing</code>.</li>
+<li><strong>Resilient</strong>: Rollback runbooks, feature flag kill switches.</li>
+<li><strong>Performant</strong>: k6 workflow, bundle size check.</li>
+<li><strong>Compliant</strong>: Backup workflow, DB health check.</li>
+<li><strong>Maintainable</strong>: Turbo monorepo, pnpm workspaces.</li>
+</ul>
+<h4>L_QA — QA &amp; Evidence</h4>
+<ul>
+<li><strong>Exists</strong>: 196 total tests across unit/E2E/a11y/visual/load.</li>
+<li><strong>Complete</strong>: Coverage for all major features; role-guard tests per module.</li>
+<li><strong>Correct</strong>: Feature manifest validation in CI.</li>
+<li><strong>Secure</strong>: Security E2E tests.</li>
+<li><strong>Observable</strong>: Test reports, Playwright artifacts.</li>
+<li><strong>Tested</strong>: Unit, E2E, a11y, visual, k6.</li>
+<li><strong>Documented</strong>: Test scripts and README in tests.</li>
+<li><strong>Boundaried</strong>: Feature tests grouped by module.</li>
+<li><strong>Resilient</strong>: Retries in CI, <code>passWithNoTests</code>.</li>
+<li><strong>Performant</strong>: k6 load tests exist.</li>
+<li><strong>Compliant</strong>: a11y tests.</li>
+<li><strong>Maintainable</strong>: Jest + Playwright + k6.</li>
+</ul>
+<h4>L_AI — AI / ML / Automation</h4>
+<ul>
+<li><strong>Exists</strong>: 7 Groq edge functions, AI features in jobs/mentorship/profile.</li>
+<li><strong>Complete</strong>: Core AI features; prompt regression skills available but not runtime.</li>
+<li><strong>Correct</strong>: PII redaction, rate limits, JSON mode.</li>
+<li><strong>Secure</strong>: PII redaction, rate limits, no secrets in code.</li>
+<li><strong>Observable</strong>: <code>ai_usage_logs</code>.</li>
+<li><strong>Tested</strong>: <code>ai-edge-smoke.spec.ts</code>.</li>
+<li><strong>Documented</strong>: <code>llmProxy.ts</code> inline; no central AI runbook.</li>
+<li><strong>Boundaried</strong>: Edge functions isolated; AI service helpers.</li>
+<li><strong>Resilient</strong>: Retry/backoff in <code>llmProxy.ts</code>.</li>
+<li><strong>Performant</strong>: Rate limits, response size limits.</li>
+<li><strong>Compliant</strong>: PII redaction; no AI decision audit runtime.</li>
+<li><strong>Maintainable</strong>: Shared <code>llmProxy.ts</code>.</li>
+</ul>
+<h4>L_RCA — RCA &amp; Root Cause Analysis</h4>
+<ul>
+<li><strong>Exists</strong>: RCA docs in AGENTS.md, P16/P22 incident writeups, <code>db_health_check</code>.</li>
+<li><strong>Complete</strong>: RCA process documented; health checks enforce prevention.</li>
+<li><strong>Correct</strong>: Fixes match RCA conclusions.</li>
+<li><strong>Secure</strong>: Health checks prevent regression of security incidents.</li>
+<li><strong>Observable</strong>: <code>activity_logs</code>, audit tables.</li>
+<li><strong>Tested</strong>: DB health check in CI.</li>
+<li><strong>Documented</strong>: AGENTS.md RCA sections.</li>
+<li><strong>Boundaried</strong>: RCA artifacts are docs-only.</li>
+<li><strong>Resilient</strong>: Rollback runbooks.</li>
+<li><strong>Compliant</strong>: Audit logs.</li>
+<li><strong>Maintainable</strong>: Clear RCA-to-check mapping.</li>
+</ul>
+<h4>L_MOBILE — Mobile Development</h4>
+<ul>
+<li><strong>Exists</strong>: Kotlin multi-module Android app with 60+ routes.</li>
+<li><strong>Complete</strong>: Mirrors web features; all core modules present.</li>
+<li><strong>Correct</strong>: Uses same Supabase backend, brand tokens.</li>
+<li><strong>Secure</strong>: Uses Supabase Auth, role helpers.</li>
+<li><strong>Observable</strong>: FCM, Sentry planned.</li>
+<li><strong>Tested</strong>: Not quantified in repo.</li>
+<li><strong>Documented</strong>: Android code; no top-level README for Android.</li>
+<li><strong>Boundaried</strong>: Clean architecture modules.</li>
+<li><strong>Resilient</strong>: Offline Room cache, WorkManager.</li>
+<li><strong>Performant</strong>: Coroutines, local cache.</li>
+<li><strong>Compliant</strong>: Uses same backend compliance.</li>
+<li><strong>Maintainable</strong>: Multi-module, Hilt DI.</li>
+</ul>
+<hr /></section>
+    <section data-tab="phase-5-gap-analysis-missing-layers" class="prose max-w-none hidden"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Status</th>
+<th>Priority</th>
+<th>Gap</th>
+<th>Recommended Next Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L_ADV</td>
+<td>Missing</td>
+<td>P2</td>
+<td>No adversarial red-team module</td>
+<td>Add adversarial/complaint-box tests per feature</td>
+</tr>
+<tr>
+<td>L_DEVREL</td>
+<td>Missing</td>
+<td>P2</td>
+<td>No public API docs or developer portal</td>
+<td>Create OpenAPI/Swagger spec and API docs</td>
+</tr>
+<tr>
+<td>L_NOCODE</td>
+<td>Missing</td>
+<td>P3</td>
+<td>No in-app workflow builder</td>
+<td>Defer until platform phase</td>
+</tr>
+<tr>
+<td>L_EMBEDDED</td>
+<td>Missing</td>
+<td>P3</td>
+<td>No IoT/embedded modules</td>
+<td>N/A for alumni SaaS</td>
+</tr>
+<tr>
+<td>L_SALES</td>
+<td>Partial</td>
+<td>P1</td>
+<td>Landing/pricing exist, but no CRM integration or sales playbook</td>
+<td>Add CRM/webhook integration, sales playbook</td>
+</tr>
+<tr>
+<td>L_OPS</td>
+<td>Partial</td>
+<td>P1</td>
+<td>Runbooks exist, but uptime monitoring not configured</td>
+<td>Configure UptimeRobot/Better Uptime per <code>docs/UPTIME_MONITORING_SETUP.md</code></td>
+</tr>
+<tr>
+<td>L_CLOUD</td>
+<td>Partial</td>
+<td>P1</td>
+<td>No IaaC / Terraform / infra-as-code</td>
+<td>Document or codify infra (Vercel/Supabase)</td>
+</tr>
+<tr>
+<td>L_BILLING</td>
+<td>Partial</td>
+<td>P1</td>
+<td>Alumni giving payments exist, but no subscription billing engine</td>
+<td>Implement subscription/entitlement billing if needed</td>
+</tr>
+<tr>
+<td>L_DATAENG</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Analytics hooks exist, but no ETL/data pipeline</td>
+<td>Add data pipeline / warehouse export if needed</td>
+</tr>
+<tr>
+<td>L_GROWTH</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Landing and referral exist, but no PLG automation</td>
+<td>Add onboarding analytics, engagement loops</td>
+</tr>
+<tr>
+<td>L_HALLUCINATION</td>
+<td>Partial</td>
+<td>P2</td>
+<td>AI output guardrails exist at function level, but no systematic prompt regression</td>
+<td>Add prompt regression tests for AI functions</td>
+</tr>
+<tr>
+<td>L_I18N</td>
+<td>Partial</td>
+<td>P2</td>
+<td>i18n init exists, but limited locale coverage</td>
+<td>Add locale files and i18n tests</td>
+</tr>
+<tr>
+<td>L_MKTG</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Landing/news exist, but no SEO/content calendar</td>
+<td>Add SEO meta, CMS integration if needed</td>
+</tr>
+<tr>
+<td>L_PM</td>
+<td>Partial</td>
+<td>P2</td>
+<td>REMOVED/task integration described, but no in-app PM</td>
+<td>REMOVED automation is already present; consider in-app PM only if needed</td>
+</tr>
+<tr>
+<td>L_RESEARCH</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Outcome evidence center exists, but no formal research ops</td>
+<td>Add research ops / user feedback loops</td>
+</tr>
+<tr>
+<td>L_VERTICAL</td>
+<td>Partial</td>
+<td>P2</td>
+<td>EdTech domain is strong, but no healthcare/vertical-specific modules</td>
+<td>N/A unless vertical expansion</td>
+</tr>
+<tr>
+<td>L_FOUNDER</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Founder cockpit exists, but no formal decision ledger</td>
+<td>Add decision log in REMOVED/repo</td>
+</tr>
+<tr>
+<td>L_UIUX_TIGHT</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Sidebar audit found P0-P2 issues; visual regression tests exist</td>
+<td>Close sidebar audit findings, add UI contract to CI</td>
+</tr>
+<tr>
+<td>L_UIUX_PRODUCT</td>
+<td>Partial</td>
+<td>P2</td>
+<td>Design system exists but MUI legacy remains</td>
+<td>Continue MUI migration per UI_ARCHITECTURE.md</td>
+</tr>
+<tr>
+<td>L_SECURITY</td>
+<td>Partial</td>
+<td>P0</td>
+<td>Security controls strong but no formal pen test / SOC 2 evidence</td>
+<td>Run formal security audit, close P0/P1 gaps</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-6-boundary-leak-audit-checklist" class="prose max-w-none hidden"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source field exists on shared table</td>
+<td>✅</td>
+<td><code>jobs.source_type</code> (GENERATED), <code>job_origin</code> (employer_posted/alumni_shared/admin_shared); <code>profiles.approved_by</code>, <code>rejected_by</code>, <code>verification_reviewed_by</code></td>
+</tr>
+<tr>
+<td>Visibility field exists and is written</td>
+<td>✅</td>
+<td><code>profiles.privacy_level</code>, <code>show_in_directory</code>, <code>is_hidden</code>; <code>jobs.placement_visibility</code>, <code>approval_status</code>; <code>groups</code> visibility implied</td>
+</tr>
+<tr>
+<td>Default visibility is restrictive</td>
+<td>⚠️</td>
+<td>RLS + CHECK constraints enforce; <code>profiles</code> defaults to <code>show_in_directory</code> must be verified per migration</td>
+</tr>
+<tr>
+<td>Public feed filters by visibility</td>
+<td>✅</td>
+<td><code>search_alumni</code> RPC, <code>get_jobs</code>, <code>list_groups_for_current_user</code> are RLS-gated; <code>directory</code> and <code>jobs</code> public feeds use backend filters</td>
+</tr>
+<tr>
+<td>Feature flag disables backend, not just UI</td>
+<td>✅</td>
+<td><code>trg_block_*_when_disabled</code> triggers on <code>group_posts</code>, <code>group_comments</code>, <code>dm_messages</code>, <code>dm_threads</code>, <code>event_rsvps</code>, <code>alumni_giving_contributions</code> (2026-07 migrations)</td>
+</tr>
+<tr>
+<td>UI shows attribution when public</td>
+<td>⚠️</td>
+<td><code>PublicCompanyProfile</code>, <code>AlumniProfile</code> show public fields; no explicit “public” attribution badge found</td>
+</tr>
+<tr>
+<td>Direct query/RPC/view cannot bypass filter</td>
+<td>✅</td>
+<td>RLS policies on <code>profiles</code>, <code>jobs</code>, <code>events</code>, <code>groups</code>, <code>messages</code>; <code>db_health_check</code> verifies <code>for_all_missing_using</code> and <code>anon_executable_*</code></td>
+</tr>
+<tr>
+<td>Regression tests exist</td>
+<td>✅</td>
+<td><code>directory-role-guards.spec.ts</code>, <code>jobs-role-guards.spec.ts</code>, <code>events-role-guards.spec.ts</code>, <code>feature-flag-backend-enforcement.spec.ts</code>, <code>placement-job-portal-boundary.spec.ts</code></td>
+</tr>
+<tr>
+<td>Backfill plan exists for existing records</td>
+<td>⚠️</td>
+<td>Migrations include data fixes (e.g., <code>20260627_020000_cleanup_search_jobs_with_education_overloads.sql</code>), but no explicit backfill plan document found</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+    <section data-tab="phase-7-evidence-vault-claimsafety" class="prose max-w-none hidden"><h3>7.1 Evidence Vault</h3>
+<table>
+<thead>
+<tr>
+<th>Evidence Type</th>
+<th>Key Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System map &amp; entry points</td>
+<td><code>apps/web/src/index.jsx</code>, <code>apps/web/src/App.js</code>, <code>ForgeCircle-Android/app/src/main/java/com/forgecircle/app/MainActivity.kt</code>, <code>apps/landing/src/app/page.tsx</code></td>
+</tr>
+<tr>
+<td>Feature manifests</td>
+<td><code>apps/web/src/features/*/manifest.json</code>, <code>apps/docs/feature-manifests/*.manifest.json</code></td>
+</tr>
+<tr>
+<td>Database schema</td>
+<td><code>supabase/migrations/20241207_000000_baseline_schema.sql</code>, 84 additional migrations</td>
+</tr>
+<tr>
+<td>RLS / security</td>
+<td><code>supabase/migrations/202607*_fc_p0_*.sql</code>, <code>supabase/scripts/db_health_check.sql</code></td>
+</tr>
+<tr>
+<td>Edge functions</td>
+<td><code>supabase/functions/*</code></td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td><code>.github/workflows/ci.yml</code>, <code>.github/workflows/e2e-tests.yml</code>, <code>.github/workflows/release.yml</code>, <code>.github/workflows/performance.yml</code>, <code>.github/workflows/backup.yml</code></td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>apps/web/src/**/__tests__/*</code>, <code>apps/web/tests/e2e/*</code>, <code>k6/*</code></td>
+</tr>
+<tr>
+<td>Docs</td>
+<td><code>README.md</code>, <code>docs/UI_ARCHITECTURE.md</code>, <code>docs/RUNBOOK_ROLLBACK.md</code>, <code>docs/UPTIME_MONITORING_SETUP.md</code>, <code>docs/governance/DB_TARGET_REGISTRY.md</code></td>
+</tr>
+<tr>
+<td>Runbooks</td>
+<td><code>docs/RUNBOOK_BACKUP_RESTORE.md</code>, <code>docs/RUNBOOK_ROLLBACK.md</code></td>
+</tr>
+<tr>
+<td>Design system</td>
+<td><code>apps/web/src/styles/brand-tokens.css</code>, <code>apps/web/tailwind.config.js</code>, <code>apps/web/src/styles/muiForgeCircleTheme.js</code></td>
+</tr>
+<tr>
+<td>Android</td>
+<td><code>ForgeCircle-Android/</code></td>
+</tr>
+<tr>
+<td>Automation</td>
+<td><code>automation/claude-devin-control/</code>, <code>automation/forgecircle-loop/</code></td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 ClaimSafety Final Wording</h3>
+<p><strong>Status:</strong> <code>STAGE-HOLD</code> — discovery complete; P0/P1 gaps remain before production/release claims.</p>
+<p><strong>Allowed claims (with evidence):</strong></p>
+<ol>
+<li>ForgeCircle is a monorepo with a React/Vite web app, a Next.js landing page, a Kotlin/Jetpack Compose Android app, and a Supabase backend.</li>
+<li>The web app has 15 feature modules (all with <code>manifest.json</code>), 100+ routes, 200+ components, 65+ hooks, 40+ API/service files, and 80+ utility files.</li>
+<li>The database has 189 tables, 716 RLS policies, 844 RPC functions, 14 triggers, and 85 migrations.</li>
+<li>There are 74 unit tests, 101 E2E tests, 13 k6 load tests, and 7 GitHub workflows.</li>
+<li>Recent security hardening addresses RLS <code>FOR ALL</code> missing <code>USING</code> (P16) and non-SECURITY DEFINER function anon exposure (P22).</li>
+<li>Feature flags are enforced in the backend via triggers (e.g., <code>trg_block_dm_message_when_disabled</code>).</li>
+</ol>
+<p><strong>Forbidden claims (without evidence):</strong></p>
+<ol>
+<li>“Production-ready” — production DB not configured, uptime monitoring not configured, Sentry DSN not configured, formal pen test not performed.</li>
+<li>“Secure / compliant” — SOC 2, ISO 27001, formal security audit not completed.</li>
+<li>“All user accounts tested” — discovery did not run live tests against all user accounts; role coverage is documented and tested by E2E but not exhaustively verified here.</li>
+<li>“All features are fully correct and complete” — README lists configuration-required and in-development features (email, Google OAuth, Groq, custom report builder).</li>
+</ol>
+<p><strong>Next action to convert forbidden claims to allowed claims:</strong></p>
+<ul>
+<li>Close P0 security gaps (formal audit, Sentry DSN, uptime monitoring).</li>
+<li>Confirm production DB target in <code>DB_TARGET_REGISTRY.md</code>.</li>
+<li>Run full E2E suite against all role accounts and verify results.</li>
+<li>Configure email provider, Google OAuth, and Groq API keys.</li>
+<li>Complete MUI migration and close sidebar UI audit findings.</li>
+</ul>
+<p><strong>Gate tag:</strong> <code>STAGE-HOLD</code></p>
+<hr /></section>
+    <section data-tab="summary" class="prose max-w-none hidden"><p>ForgeCircle has a mature, feature-rich monorepo with strong database, backend, and QA layers. The 15 feature modules are well-documented via manifests, and the CI/CD pipeline includes lint, build, unit tests, E2E, security scans, and DB health checks. However, production-readiness gaps remain in monitoring, Sentry, formal security/compliance, and some feature completeness. The most critical boundary protections (RLS, feature-flag backend enforcement, role guards) are in place, and recent migrations have hardened known vulnerabilities. The system should not be claimed production-ready until P0/P1 gaps are closed and full E2E evidence is produced.</p>
+<p><em>Generated by the Module Walker persona council in Discovery Mode. No files were modified.</em></p></section>
+    </div>
+  </main>
+  <footer class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
+    <p>Module Walker Demo &bull; ForgeCircle &bull; Discovery Mode Only &bull; No edits or deploy</p>
+  </footer>
+  <script>
+
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+
+    const tabs = document.querySelectorAll('#tabBar button');
+    const sections = document.querySelectorAll('#tabContent > section');
+
+    function showTab(target) {
+      sections.forEach(s => {
+        if (s.dataset.tab === target) {
+          s.classList.remove('hidden');
+        } else {
+          s.classList.add('hidden');
+        }
+      });
+      tabs.forEach(b => {
+        if (b.dataset.target === target) {
+          b.classList.remove('tab-inactive');
+          b.classList.add('tab-active');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('tab-inactive');
+        }
+      });
+      if (target === 'overview') {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+      }
+    }
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => showTab(btn.dataset.target));
+    });
+
+    function colorizeTables() {
+      const tables = document.querySelectorAll('.prose table');
+      tables.forEach(table => {
+        const cells = table.querySelectorAll('td');
+        cells.forEach(cell => {
+          const text = cell.textContent.trim().toLowerCase();
+          if (text === 'present') cell.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium badge-present">Present</span>';
+          if (text === 'partial') cell.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium badge-partial">Partial</span>';
+          if (text === 'absent') cell.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium badge-absent">Absent</span>';
+        });
+      });
+    }
+
+    function filterContent(term) {
+      const t = term.toLowerCase().trim();
+      tabs.forEach(btn => {
+        const target = btn.dataset.target;
+        const sec = document.querySelector(`#tabContent > section[data-tab="${target}"]`);
+        if (!sec) return;
+        const matches = !t || sec.textContent.toLowerCase().includes(t);
+        btn.style.display = matches ? '' : 'none';
+      });
+      if (!t) {
+        sections.forEach(s => s.classList.remove('hidden'));
+        showTab('overview');
+        return;
+      }
+      const firstVisible = Array.from(tabs).find(b => b.style.display !== 'none');
+      if (firstVisible) showTab(firstVisible.dataset.target);
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => filterContent(e.target.value));
+
+    document.addEventListener('DOMContentLoaded', () => {
+      colorizeTables();
+      showTab('overview');
+    });
+    
+  </script>
+</body>
+</html>
