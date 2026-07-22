@@ -13806,3 +13806,27 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- check_rate_limit: added tenant_id to INSERT + tenant filter on SELECT
 -- increment_rate_limit: added tenant_id to INSERT
 -- (Full function bodies applied via MCP — see migration file for details)
+
+-- ============================================================================
+-- Chunk 27: Profile Extended Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk27_profile_extended_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-328
+-- 4 tables got tenant_id: profile_achievements, profile_degrees,
+--   resume_profiles, student_placement_profiles
+-- Platform-level (no tenant_id): profile_field_templates (shared field definitions)
+-- 6 tables already done: mentee_profiles, mentor_profiles, profile_approval_audit,
+--   profile_approval_log, profile_bookmarks, profile_views
+-- Functions fixed: 4 (upsert_my_achievement, upsert_my_degree,
+--   delete_my_achievement, delete_my_degree)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 4 tables + backfill from profiles + NOT NULL + DEFAULT + indexes
+-- Part 2: RESTRICTIVE tenant_scope RLS policies (4 new tables)
+-- Part 3: Functions fixed (4)
+-- upsert_my_achievement: added tenant_id to INSERT + tenant filter on UPDATE
+-- upsert_my_degree: added tenant_id to INSERT + tenant filter on UPDATE
+-- delete_my_achievement: added tenant filter to DELETE
+-- delete_my_degree: added tenant filter to DELETE
+-- (Full function bodies applied via MCP — see migration file for details)

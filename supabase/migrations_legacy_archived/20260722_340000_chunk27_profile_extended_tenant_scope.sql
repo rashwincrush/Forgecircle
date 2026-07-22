@@ -1,0 +1,12 @@
+-- Chunk 27: Profile Extended Tables — Tenant Scope
+-- 4 tables got tenant_id: profile_achievements, profile_degrees,
+--   resume_profiles, student_placement_profiles
+-- Platform-level (no tenant_id): profile_field_templates (shared field definitions)
+-- 6 tables already done: mentee_profiles, mentor_profiles, profile_approval_audit,
+--   profile_approval_log, profile_bookmarks, profile_views
+-- Functions fixed: 4 (upsert_my_achievement, upsert_my_degree,
+--   delete_my_achievement, delete_my_degree)
+-- Jira: CIRCLE-328
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
