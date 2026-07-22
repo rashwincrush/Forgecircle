@@ -1,0 +1,10 @@
+-- Security P3: Admin dynamic SQL functions tenant filters + table whitelist
+-- get_pending_approvals — add tenant_id filters to events/jobs/groups sub-queries + admin check
+-- moderate_content (3-arg) — add tenant_id filter to UPDATEs + admin check + activity_log tenant_id
+-- moderate_content (5-arg) — add tenant_id filter to dynamic UPDATE + table whitelist (events, jobs, groups, group_posts, news)
+--   + notification tenant_id + admin check
+-- All 3 functions revoked from authenticated/PUBLIC
+-- Jira: CIRCLE-346
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

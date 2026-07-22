@@ -14119,3 +14119,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- (get_company_jobs_with_bookmarks already had tenant filters)
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P3: Admin dynamic SQL functions tenant filters + table whitelist
+-- Date: 2026-07-22
+-- Migration: security_p3_admin_dynamic_sql_tenant_filters (via MCP)
+-- Jira: CIRCLE-346
+-- get_pending_approvals — add tenant_id filters to events/jobs/groups + admin check
+-- moderate_content (3-arg) — add tenant_id to UPDATEs + admin check + activity_log tenant_id
+-- moderate_content (5-arg) — add tenant_id to dynamic UPDATE + table whitelist
+--   (events, jobs, groups, group_posts, news) + notification tenant_id + admin check
+-- All 3 functions revoked from authenticated/PUBLIC
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
