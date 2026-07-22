@@ -13252,5 +13252,41 @@ CREATE INDEX IF NOT EXISTS idx_support_ticket_status_history_tenant_id ON public
 -- get_or_create_conversation (2-arg): set tenant_id on conversation_participants INSERT, filter lookup by tenant
 -- add_support_ticket_message: set tenant_id on INSERT, filter rate limit by tenant
 
+-- ============================================================================
+-- Chunk 17: Job/mentorship/placement extended tables tenant isolation
+-- Date: 2026-07-22
+-- Migration: 20260722_240000_chunk17_job_mentorship_placement_tenant_scope.sql
+-- Applied via: Supabase MCP apply_migration (3 parts)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+--               Smoke test: Tenant A 1 mentor_profile/0 job_bookmarks/0 placement_rules,
+--                 Tenant B 0/0/0, cross-tenant write A->B denied: PASS
+-- Tables affected (10): job_bookmarks, mentor_profiles, mentors, company_team_members,
+--   application_insights, alert_transition_suggestions, user_2fa_settings,
+--   placement_eligibility_rules, placement_eligibility_overrides, group_campaigns
+-- Changes:
+--   1. Added tenant_id column to all 10 tables, backfilled from parent tables
+--      (user_id->profiles.tenant_id, company_id->companies.tenant_id,
+--       job_id->jobs.tenant_id, application_id->job_applications.tenant_id,
+--       group_id->groups.tenant_id)
+--   2. Set NOT NULL + DEFAULT current_tenant_id() on all 10 tables
+--   3. Added tenant_id indexes on all 10 tables
+--   4. Added RESTRICTIVE tenant_scope RLS policies on all 10 tables
+--   5. Made 4 SECURITY DEFINER functions tenant-aware:
+--      toggle_job_bookmark, create_or_update_mentor_profile,
+--      mentors_upsert_current, add_company_team_member
+-- ============================================================================
+
+-- Part 1: Add tenant_id columns, backfill, NOT NULL + default + indexes
+-- (Columns added, backfilled from parent tables, NOT NULL + default set, indexes created)
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies on all 10 tables
+-- (All follow: USING/WITH CHECK (tenant_id = current_tenant_id() OR is_platform_admin()))
+
+-- Part 3: SECURITY DEFINER functions made tenant-aware (full bodies applied via MCP)
+-- toggle_job_bookmark: set tenant_id on INSERT, filter by tenant on lookup and count
+-- create_or_update_mentor_profile: set tenant_id on INSERT, filter by tenant on lookup
+-- mentors_upsert_current: set tenant_id on INSERT/UPSERT
+-- add_company_team_member: set tenant_id on INSERT, filter by tenant on caller lookup and target user search
+
 
 
