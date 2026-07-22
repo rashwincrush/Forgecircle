@@ -13979,3 +13979,15 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- admin_force_mentor_unavailable — add tenant filter to SELECT + UPDATE + audit log INSERT
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Admin User Management SD Function Tenant Filters (4 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_admin_user_mgmt_tenant_filters (applied via MCP)
+-- Jira: CIRCLE-337
+-- admin_restore_user — add tenant filter to SELECT + UPDATE + activity_log + admin_actions INSERT
+-- admin_set_job_approval (4-arg) — add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_assign_support_ticket — add tenant filter to UPDATE
+-- admin_run_validation — add tenant_id to INSERT + tenant filter to all validation queries
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================

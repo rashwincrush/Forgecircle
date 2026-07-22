@@ -1,0 +1,13 @@
+-- Security P1: Admin User Management SD Function Tenant Filters (4 functions)
+-- admin_restore_user — admin could restore any tenant's user
+--   Fix: Add tenant filter to SELECT + UPDATE + activity_log + admin_actions INSERT
+-- admin_set_job_approval (4-arg) — admin could approve/reject any tenant's job
+--   Fix: Add tenant filter to SELECT + UPDATE + admin_actions INSERT
+-- admin_assign_support_ticket — admin could assign any tenant's ticket
+--   Fix: Add tenant filter to UPDATE
+-- admin_run_validation — validation queries spanned all tenants + INSERT missing tenant_id
+--   Fix: Add tenant_id to INSERT + tenant filter to all validation queries
+-- Jira: CIRCLE-337
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
