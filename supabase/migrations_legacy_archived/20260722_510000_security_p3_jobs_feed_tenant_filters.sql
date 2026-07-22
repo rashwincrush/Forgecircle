@@ -1,0 +1,9 @@
+-- Security P3: Jobs feed SD function tenant filters (3 functions)
+-- get_jobs_feed — add tenant_id filters to jobs, companies, job_applications
+-- get_jobs_with_bookmarks — add tenant_id filters to jobs, companies, job_applications
+-- get_jobs_with_bookmarks_v2 — add tenant_id filters to jobs, companies, job_applications
+-- (get_company_jobs_with_bookmarks already had tenant filters)
+-- Jira: CIRCLE-345
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

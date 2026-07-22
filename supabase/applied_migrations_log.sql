@@ -14107,3 +14107,15 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Result: 0 tables with tenant_id now lack ANY restrictive policy
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P3: Jobs feed SD function tenant filters (3 functions)
+-- Date: 2026-07-22
+-- Migration: security_p3_jobs_feed_tenant_filters (via MCP)
+-- Jira: CIRCLE-345
+-- get_jobs_feed — add tenant_id filters to jobs, companies, job_applications
+-- get_jobs_with_bookmarks — add tenant_id filters to jobs, companies, job_applications
+-- get_jobs_with_bookmarks_v2 — add tenant_id filters to jobs, companies, job_applications
+-- (get_company_jobs_with_bookmarks already had tenant filters)
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
