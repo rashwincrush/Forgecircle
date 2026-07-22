@@ -34,5 +34,7 @@
   "tailwindCSS.experimental.configFile": "apps/legacy/tailwind.config.js",
   "files.associations": {
     "*.css": "tailwindcss"
-  }
+  },
+  "deno.enable": true,
+  "deno.enablePaths": ["supabase/functions"]
 }

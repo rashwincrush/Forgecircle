@@ -72,6 +72,19 @@ export const supabase = (() => {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: true,
+      // P1-SEC: Cookie security — if cookies are used (SSR/middleware),
+      // enforce SameSite=Strict, Secure, and HttpOnly attributes.
+      cookieOptions: {
+        name: 'sb-auth-token',
+        sameSite: 'Strict',
+        secure: true,
+        httpOnly: true,
+        maxAge: 60 * 60 * 24 * 7, // 7 days
+        domain: undefined,
+        path: '/',
+      },
+      // P1-SEC: Prevent token leakage via URL fragments
+      flowType: 'pkce',
     },
     realtime: {
       params: {

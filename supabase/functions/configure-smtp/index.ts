@@ -5,7 +5,7 @@ import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const ALLOWED_ROLES = ['admin', 'super_admin'];
 
-serve(async (req) => {
+serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
