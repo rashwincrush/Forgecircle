@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
+import { sanitizeUrl } from '../../utils/sanitize';
 
 const PublicCompanyProfile = () => {
   const { id } = useParams();
@@ -151,16 +152,16 @@ const PublicCompanyProfile = () => {
                     {company.location}
                   </span>
                 )}
-                {company.linkedin_url && (
+                {company.linkedin_url && (() => { const { valid, url: safeUrl } = sanitizeUrl(company.linkedin_url); return valid && safeUrl ? (
                   <a
-                    href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
+                    href={safeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:border-ocean-400 hover:text-ocean-600"
                   >
                     LinkedIn
                   </a>
-                )}
+                ) : null; })()}
               </div>
 
               {/* About */}
@@ -213,10 +214,10 @@ const PublicCompanyProfile = () => {
               <div className="rounded-lg border border-slate-200 p-4 mb-6">
                 <h3 className="text-base font-semibold text-slate-900 mb-3">Company Information</h3>
                 <ul className="space-y-2">
-                  {company.website && (
+                  {company.website && (() => { const { valid, url: safeUrl } = sanitizeUrl(company.website); return valid && safeUrl ? (
                     <li>
                       <a
-                        href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
+                        href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-slate-600 hover:text-ocean-600 no-underline"
@@ -224,11 +225,11 @@ const PublicCompanyProfile = () => {
                         {company.website}
                       </a>
                     </li>
-                  )}
-                  {company.linkedin_url && (
+                  ) : null; })()}
+                  {company.linkedin_url && (() => { const { valid, url: safeUrl } = sanitizeUrl(company.linkedin_url); return valid && safeUrl ? (
                     <li>
                       <a
-                        href={company.linkedin_url.startsWith('http') ? company.linkedin_url : `https://${company.linkedin_url}`}
+                        href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-slate-600 hover:text-ocean-600 no-underline"
@@ -236,7 +237,7 @@ const PublicCompanyProfile = () => {
                         LinkedIn
                       </a>
                     </li>
-                  )}
+                  ) : null; })()}
                 </ul>
               </div>
 

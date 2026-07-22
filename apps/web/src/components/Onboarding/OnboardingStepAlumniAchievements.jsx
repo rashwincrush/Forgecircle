@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sanitizeUrl } from '../../utils/sanitize';
 
 const ACHIEVEMENT_CATEGORIES = [
   'Award', 'Patent', 'Publication', 'Speaking', 'Leadership', 'Project', 'Other',
@@ -59,11 +60,11 @@ export default function OnboardingStepAlumniAchievements({ onNext, onBack, formD
                 </div>
                 {ach.organization && <span style={{ fontSize: '13px', color: 'var(--fc-text-body)' }}>{ach.organization}</span>}
                 {ach.year && <span style={{ fontSize: '13px', color: 'var(--fc-text-muted)' }}> — {ach.year}</span>}
-                {ach.url && (
-                  <a href={ach.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', fontSize: '12px', color: 'var(--fc-primary)', marginTop: '4px' }}>
+                {ach.url && (() => { const { valid, url: safeUrl } = sanitizeUrl(ach.url); return valid && safeUrl ? (
+                  <a href={safeUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', fontSize: '12px', color: 'var(--fc-primary)', marginTop: '4px' }}>
                     {ach.url}
                   </a>
-                )}
+                ) : null; })()}
               </div>
               <button type="button" onClick={() => removeAchievement(idx)} style={{ color: 'var(--fc-error)', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer', marginLeft: '12px' }}>
                 Remove

@@ -12,6 +12,7 @@ import {
   CalendarIcon,
 } from '@heroicons/react/24/outline';
 import { useProfileAchievements, ACHIEVEMENT_CATEGORIES } from '../../hooks/useProfileAchievements';
+import { sanitizeUrl } from '../../utils/sanitize';
 
 const CATEGORY_ICONS = {
   award: '🏆',
@@ -153,9 +154,9 @@ export default function ProfessionalAchievementsForm() {
                                 : achievement.year}
                             </span>
                           )}
-                          {achievement.url && (
+                          {achievement.url && (() => { const { valid, url: safeUrl } = sanitizeUrl(achievement.url); return valid && safeUrl ? (
                             <a
-                              href={achievement.url}
+                              href={safeUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex items-center text-ocean-600 hover:text-ocean-700"
@@ -163,7 +164,7 @@ export default function ProfessionalAchievementsForm() {
                               <LinkIcon className="h-3 w-3 mr-1" />
                               View
                             </a>
-                          )}
+                          ) : null; })()}
                         </div>
                         {achievement.description && (
                           <p className="text-sm text-gray-600 mt-1 line-clamp-2">

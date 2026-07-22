@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
+import { sanitizeUrl } from '../../utils/sanitize';
 import {
   TrophyIcon,
   BookOpenIcon,
@@ -107,9 +108,9 @@ export default function AchievementsGrid({ achievements, isLoading }) {
                           {achievement.description}
                         </p>
                       )}
-                      {achievement.url && (
+                      {achievement.url && (() => { const { valid, url: safeUrl } = sanitizeUrl(achievement.url); return valid && safeUrl ? (
                         <a
-                          href={achievement.url}
+                          href={safeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 mt-2 text-sm font-medium"
@@ -118,7 +119,7 @@ export default function AchievementsGrid({ achievements, isLoading }) {
                           View
                           <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" aria-hidden="true" />
                         </a>
-                      )}
+                      ) : null; })()}
                     </div>
                   </div>
                 </div>
