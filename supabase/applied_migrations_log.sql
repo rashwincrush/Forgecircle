@@ -14245,3 +14245,21 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- After: anon has SELECT on only 5 tables (all public reference data).
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Add WITH CHECK to 12 UPDATE policies
+-- Date: 2026-07-22
+-- Migration: security_p4_add_with_check_to_update_policies (via MCP)
+-- Jira: CIRCLE-353
+-- Without WITH CHECK, users who pass the USING check can update rows to
+-- have any values — including changing user_id, tenant_id, or other
+-- ownership fields to escalate access.
+-- Fixed 12 policies: alert_transition_suggestions, contact_submissions,
+-- email_preferences, employer_pipeline_stages, group_poll_options,
+-- group_poll_votes, mentee_profiles, mentor_availability,
+-- mentor_calendar_auth, mentorship_appointments, mentorship_goals,
+-- mentorship_progress.
+-- 2 remaining (conversation_participants, group_invitations) have
+-- USING = 'false' — RPC-only, safe.
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================

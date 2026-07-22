@@ -1,0 +1,28 @@
+-- Security P4: Add WITH CHECK to 12 UPDATE policies
+--
+-- Without WITH CHECK, users who pass the USING check can update rows to
+-- have any values — including changing user_id, tenant_id, or other
+-- ownership fields to escalate access.
+--
+-- Fixed policies:
+--   alert_transition_suggestions: Users can update own pending suggestions
+--   contact_submissions: contact_submissions_update_admin
+--   email_preferences: Users can update own preferences
+--   employer_pipeline_stages: employer_pipeline_stages_update
+--   group_poll_options: gpolopt_update
+--   group_poll_votes: gpolvote_update_self
+--   mentee_profiles: Allow users to update their own mentee profile
+--   mentor_availability: mentor_availability_update_policy
+--   mentor_calendar_auth: Mentors can update own calendar auth
+--   mentorship_appointments: mentorship_appointments_update_policy
+--   mentorship_goals: Mentor and mentee can update goals
+--   mentorship_progress: Mentor and mentee can update progress
+--
+-- 2 remaining policies with no WITH CHECK (conversation_participants,
+-- group_invitations) have USING = 'false' — no rows can be updated via
+-- direct API. These are RPC-only operations and are safe.
+--
+-- Jira: CIRCLE-353
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
