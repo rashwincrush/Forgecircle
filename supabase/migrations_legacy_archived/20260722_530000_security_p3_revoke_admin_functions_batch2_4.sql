@@ -1,0 +1,20 @@
+-- Security P3: Revoke admin-only SD functions from authenticated (42 functions)
+-- Batch 2: auto_suggest_batch_chapter, cleanup_payment_rate_limits, debug_can_edit_job,
+--   export_admin_metrics, export_alumni_giving_analytics, export_alumni_giving_audit_events,
+--   get_activity_logs, get_admin_recipient_ids, get_admin_registration_chart,
+--   get_admin_unread_count, get_admin_users, get_all_profiles_count_by_role_admin,
+--   get_alumni_giving_admin_queue, get_dashboard_stats, get_data_subject_requests_for_admin,
+--   get_directory_plan_features, get_email_template_versions, get_expired_jobs_admin,
+--   get_export_audit_logs, get_export_requests_for_approval, get_feature_flags,
+--   get_job_deadline_alerts
+-- Batch 3: get_jobs_admin_v1, get_notification_analytics, get_outcome_leadership_summary,
+--   get_outcome_leadership_summary_filtered, get_pending_admin_actions (x2),
+--   get_pending_content, get_table_columns, get_user_analytics_old_109720,
+--   group_admin_risk_notify, group_membership_notify_pending, hard_delete_profile,
+--   list_active_alumni_giving_items_with_stats, list_admin_and_po_profiles,
+--   list_all_alumni_giving_items_with_stats, list_tables, log_profile_changes
+-- Batch 4: delete_email_template, deny_employer_directory, hard_delete_user
+-- Jira: CIRCLE-347
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (3 batches)
+-- Verification: db_health_check.sql 10/10 PASS
