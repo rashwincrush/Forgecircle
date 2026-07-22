@@ -14263,3 +14263,17 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- USING = 'false' — RPC-only, safe.
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke maintenance/cleanup functions from authenticated
+-- Date: 2026-07-22
+-- Migration: security_p4_revoke_maintenance_functions (via MCP)
+-- Jira: CIRCLE-354
+-- Two maintenance functions had no authorization checks but were callable
+-- by any authenticated user:
+--   cleanup_expired_reset_data() — deletes security_question_attempts and
+--     password_reset_tokens
+--   cleanup_expired_revoked_sessions() — deletes expired revoked sessions
+-- Fix: REVOKE EXECUTE FROM authenticated, anon on both functions.
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================

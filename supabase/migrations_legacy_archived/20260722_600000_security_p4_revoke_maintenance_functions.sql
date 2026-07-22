@@ -1,0 +1,24 @@
+-- Security P4: Revoke maintenance/cleanup functions from authenticated
+--
+-- Two maintenance functions had no authorization checks inside the function
+-- body but were callable by any authenticated user:
+--
+--   cleanup_expired_reset_data() — deletes security_question_attempts
+--     and password_reset_tokens. Any user could call this to delete
+--     security tokens and reset attempts.
+--
+--   cleanup_expired_revoked_sessions() — deletes expired revoked sessions.
+--     Any user could call this maintenance function.
+--
+-- Fix: REVOKE EXECUTE FROM authenticated, anon on both functions.
+-- These should only be callable by service_role (via cron/scheduled function).
+--
+-- Also verified: safe_admin_delete_user has is_platform_admin() check.
+-- enqueue_user_hard_delete has admin + tenant_id check.
+-- purge_user_data has require_admin_or_service_role() + tenant_id check.
+-- delete_expired_archived_groups has admin/service_role + tenant_id check.
+--
+-- Jira: CIRCLE-354
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
