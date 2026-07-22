@@ -13322,5 +13322,16 @@ CREATE INDEX IF NOT EXISTS idx_support_ticket_status_history_tenant_id ON public
 -- create_email_template: set tenant_id on INSERT for both email_templates and email_template_versions
 -- accumulate_notification_digest: set tenant_id on INSERT, filter by tenant on lookup
 
+-- ============================================================================
+-- Chunk 13A Fix: Fix 4 NULL with_check policies (P16 pattern)
+-- Date: 2026-07-22
+-- Migration: chunk13a_fix_null_with_check (applied via MCP)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- Issue: 4 RESTRICTIVE tenant_scope policies from Chunk 13A (groups, group_members,
+--   group_posts, group_comments) had NULL with_check — FOR ALL with USING but no
+--   WITH CHECK. This meant INSERT/UPDATE writes were not tenant-scoped on write side.
+-- Fix: Dropped and recreated all 4 policies with matching USING and WITH CHECK.
+-- ============================================================================
+
 
 
