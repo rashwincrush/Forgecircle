@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import DOMPurify from 'dompurify';
+import { sanitizeRichContent, sanitizeMessage } from '../utils/dompurifyConfig';
 import { useAuth } from '../contexts/AuthContext';
 import { Skeleton } from '../components/ui/skeleton';
 import ShimmerImage from '../components/common/ShimmerImage';
@@ -279,7 +280,7 @@ export default function NewsDetailPage() {
             ) : (
               <div
                 className="text-sm text-gray-700 prose prose-sm max-w-none bg-gray-50 rounded-xl p-4"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote'], ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'], ALLOW_DATA_ATTR: false }) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeMessage(comment.content) }}
               />
             )}
 
@@ -555,7 +556,7 @@ export default function NewsDetailPage() {
             <article ref={contentRef} className="prose prose-lg prose-gray max-w-none prose-headings:font-serif prose-headings:tracking-tight prose-a:text-ocean-600 prose-a:no-underline hover:prose-a:underline">
               <div
                 className="text-gray-800 leading-[1.8]"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'img', 'figure', 'figcaption', 'span', 'div', 'table', 'tr', 'td', 'th', 'thead', 'tbody', 'code', 'pre', 'hr'], ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'style', 'class', 'width', 'height'], ALLOW_DATA_ATTR: false }) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeRichContent(article.content) }}
               />
             </article>
 

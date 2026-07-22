@@ -14,6 +14,7 @@ import {
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';
 import DOMPurify from 'dompurify';
+import { sanitizeRichContent } from '../../utils/dompurifyConfig';
 import {
   fetchGroupAnnouncements,
   fetchNewsCategories,
@@ -393,7 +394,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
           {!item.excerpt && item.content && (
             <div
               className="text-gray-600 text-sm leading-relaxed line-clamp-3 mb-3"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote'], ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'], ALLOW_DATA_ATTR: false }) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichContent(item.content) }}
             />
           )}
 
@@ -716,7 +717,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
               {/* Full content */}
               <div
                 className="prose prose-sm sm:prose-base max-w-none text-gray-700 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(viewingItem.content, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'span', 'div', 'code', 'pre', 'blockquote'], ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'], ALLOW_DATA_ATTR: false }) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeRichContent(viewingItem.content) }}
               />
 
               {/* Footer actions */}

@@ -136,10 +136,14 @@ export function sanitizeJobDescription(description) {
 
   // P1-SEC: Use DOMPurify for robust XSS protection
   // Allow common formatting tags but strip all dangerous content
+  // 'style' attribute removed — CSS-based XSS vector
   return DOMPurify.sanitize(description, {
     ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li', 'a', 'span', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre'],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
     ALLOW_DATA_ATTR: false,
+    SANITIZE_DOM: true,
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'style', 'link', 'meta'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur', 'onchange'],
   });
 }
 
