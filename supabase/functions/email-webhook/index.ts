@@ -9,6 +9,16 @@ const supabase = createClient(
 
 const WEBHOOK_SECRET = Deno.env.get('RESEND_WEBHOOK_SECRET')!;
 
+// Constant-time comparison to prevent timing attacks
+function constantTimeCompare(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 serve(async (req) => {
   const body = await req.text();
 
@@ -27,12 +37,25 @@ serve(async (req) => {
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 
-  if (sig !== computed) {
+  // Use constant-time comparison to prevent timing attacks
+  if (!constantTimeCompare(sig, computed)) {
     return new Response('Unauthorized', { status: 401, headers: corsHeaders(req) });
   }
 
   const event = JSON.parse(body);
   const { id: eventId, type, data } = event;
+
+  // Replay attack protection — reject webhooks older than 5 minutes
+  const eventTimestamp = event.created_at || event.timestamp || data?.created_at;
+  if (eventTimestamp) {
+    const webhookTime = new Date(eventTimestamp).getTime();
+    const now = Date.now();
+    const maxAge = 5 * 60 * 1000; // 5 minutes
+    if (!isNaN(webhookTime) && now - webhookTime > maxAge) {
+      console.error('Email webhook timestamp too old, possible replay attack');
+      return new Response('Invalid timestamp', { status: 401, headers: corsHeaders(req) });
+    }
+  }
 
   // Idempotency check — skip if already processed
   const { data: existing } = await supabase

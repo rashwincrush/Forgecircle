@@ -9,6 +9,7 @@ import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
 import { buildOfferLetterPath } from '../../utils/storagePath';
 import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
+import { validateFileMagicBytes } from '../../utils/fileValidation';
 
 import { isQuickLink } from '../../utils/jobs';
 import { jobAnalytics } from '../../utils/jobAnalytics';
@@ -561,6 +562,15 @@ const ManageJobApplications = () => {
       if (!validTypes.includes(offerFile.type)) {
         toast.error('Only PDF and DOCX files are allowed');
         return;
+      }
+
+      // Magic bytes validation for PDF files (DOCX is a ZIP — validate via extension + MIME)
+      if (offerFile.type === 'application/pdf') {
+        const magicCheck = await validateFileMagicBytes(offerFile, ['application/pdf']);
+        if (!magicCheck.valid) {
+          toast.error(`File validation failed: ${magicCheck.error}`);
+          return;
+        }
       }
 
       // Generate file path: {tenant_id}/applications/{applicationId}/offer-letter/{filename}

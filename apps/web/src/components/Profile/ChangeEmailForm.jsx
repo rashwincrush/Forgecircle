@@ -25,9 +25,19 @@ export default function ChangeEmailForm({ currentEmail }) {
       const { error: updateError } = await supabase.auth.updateUser({ email: trimmed });
       if (updateError) throw updateError;
 
-      setSuccess('Confirmation emails sent. Please check both your old and new email to confirm the change.');
+      setSuccess('Confirmation emails sent. Please check both your old and new email to confirm the change. For security, you will be signed out after confirming.');
       setNewEmail('');
       profileAnalytics.emailChanged();
+      // Invalidate all sessions after email change confirmation for security
+      // The actual sign-out happens once the email change is confirmed by both addresses,
+      // but we proactively sign out the current session to prevent session hijacking
+      setTimeout(async () => {
+        try {
+          await supabase.auth.signOut({ scope: 'global' });
+        } catch {
+          // Silent fail — Supabase will handle session invalidation server-side
+        }
+      }, 3000); // 3s delay so user can read the success message
     } catch (err) {
       setError(err.message || 'Failed to update email.');
     } finally {

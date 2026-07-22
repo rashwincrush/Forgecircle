@@ -185,7 +185,15 @@ const TwoFactorAuth = () => {
       setEnabled(false);
       setBackupCodes([]);
       setShowBackupCodes(false);
-      toast.success('Two-factor authentication disabled.');
+      toast.success('Two-factor authentication disabled. You will be signed out for security.');
+      // Invalidate all sessions after 2FA disable to force re-authentication
+      setTimeout(async () => {
+        try {
+          await supabase.auth.signOut({ scope: 'global' });
+        } catch {
+          // Silent fail
+        }
+      }, 2000);
     } catch (err) {
       logger.error('2FA disable failed:', err);
       toast.error('Failed to disable 2FA: ' + (err.message || 'Unknown error'));

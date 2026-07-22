@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
+import { validateImageFile } from '../../utils/fileValidation';
 import logger from '../../utils/logger';
 import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useApproval } from '../../hooks/useApproval';
@@ -808,7 +809,7 @@ const PostJob = () => {
     }
   };
 
-  const handleLogoChange = (e) => {
+  const handleLogoChange = async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
@@ -817,6 +818,13 @@ const PostJob = () => {
     const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!validTypes.includes(file.type)) {
       toast.error('Invalid file type. Only PNG, JPG, GIF, or WebP files are allowed.');
+      return;
+    }
+
+    // Magic bytes validation — prevent forged uploads (exe renamed as jpg)
+    const magicCheck = await validateImageFile(file);
+    if (!magicCheck.valid) {
+      toast.error(`File validation failed: ${magicCheck.error}`);
       return;
     }
 

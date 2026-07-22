@@ -4,6 +4,7 @@ import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useNotification } from '../../hooks/useNotification';
 import { stripExifAndResize } from '../../utils/imageProcessing';
 import { getFileExtension } from '../../utils/blockedExtensions';
+import { validateImageFile } from '../../utils/fileValidation';
 import { BuildingOfficeIcon, GlobeAltIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import EmployerGuard from '../Auth/EmployerGuard';
 
@@ -76,6 +77,12 @@ const EditCompanyProfileContent = ({ user }) => {
       const MAX = 2 * 1024 * 1024; // 2MB
       if (!ACCEPT.includes(file.type)) {
         showError('Please upload a JPG, PNG, or WebP image.');
+        return;
+      }
+      // Magic bytes validation — prevent forged uploads
+      const magicCheck = await validateImageFile(file);
+      if (!magicCheck.valid) {
+        showError(`File validation failed: ${magicCheck.error}`);
         return;
       }
       if (file.size > MAX) {

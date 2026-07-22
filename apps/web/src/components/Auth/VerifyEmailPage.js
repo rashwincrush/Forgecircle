@@ -20,7 +20,8 @@ const VerifyEmailPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const emailFromQuery = params.get('email');
-    if (emailFromQuery && !email) {
+    // Validate email format before using URL parameter (prevent XSS via crafted URLs)
+    if (emailFromQuery && !email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailFromQuery)) {
       setEmail(emailFromQuery);
     }
   }, [location.search, email]);

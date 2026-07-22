@@ -1,10 +1,21 @@
 // Shared blocklist of dangerous file extensions that should never be uploaded
 export const BLOCKED_EXTENSIONS = new Set([
+  // Executables
   'exe', 'bat', 'cmd', 'sh', 'bash', 'ps1', 'scr', 'com', 'csh', 'zsh',
-  'js', 'mjs', 'jar', 'war', 'class', 'dll', 'so', 'dylib', 'app',
-  'vbs', 'vba', 'wsf', 'wsh', 'hta', 'msi', 'reg', 'inf',
+  'dll', 'so', 'dylib', 'app', 'lnk', 'pif', 'scf', 'url',
+  // Scripts
+  'js', 'mjs', 'cjs', 'vbs', 'vba', 'wsf', 'wsh', 'hta', 'py', 'rb', 'pl', 'lua',
   'php', 'phtml', 'php5', 'php7', 'phps', 'asp', 'aspx', 'jsp',
-  'py', 'rb', 'pl', 'lua', 'sql', 'db', 'sqlite',
+  // Java
+  'jar', 'war', 'class',
+  // System/Config
+  'msi', 'reg', 'inf', 'deb', 'rpm', 'dmg', 'pkg', 'appimage', 'elf',
+  // Office Macros
+  'docm', 'xlsm', 'pptm',
+  // Archives (can contain executables)
+  'iso', 'img', 'vhd', 'zip', 'rar', '7z', 'tar', 'gz', 'bz2',
+  // Database
+  'sql', 'db', 'sqlite',
 ]);
 
 export function isBlockedExtension(filename) {

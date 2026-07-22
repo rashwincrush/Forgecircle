@@ -77,16 +77,16 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    // P0-SEC: Verify Meta webhook signature
+    // P0-SEC: Verify Meta webhook signature — fail hard if secret not configured
     const appSecret = Deno.env.get('WHATSAPP_APP_SECRET');
-    if (appSecret) {
-      const isValid = await verifySignature(req, appSecret);
-      if (!isValid) {
-        console.error('WhatsApp webhook signature verification failed');
-        return new Response('Unauthorized', { status: 401 });
-      }
-    } else {
-      console.warn('WHATSAPP_APP_SECRET not set — webhook is vulnerable to spoofing');
+    if (!appSecret) {
+      console.error('WHATSAPP_APP_SECRET not set — rejecting webhook for security');
+      return new Response('Server misconfigured', { status: 503 });
+    }
+    const isValid = await verifySignature(req, appSecret);
+    if (!isValid) {
+      console.error('WhatsApp webhook signature verification failed');
+      return new Response('Unauthorized', { status: 401 });
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

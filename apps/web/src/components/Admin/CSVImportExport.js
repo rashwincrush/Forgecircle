@@ -302,6 +302,16 @@ const CSVImportExport = () => {
     if (isBlockedExtension(selectedFile.name)) {
       throw new Error('This file type is not allowed.');
     }
+    // Validate CSV content — ensure it's actually a CSV, not a renamed executable
+    try {
+      const text = await selectedFile.slice(0, 4096).text();
+      if (!text.includes(',') && !text.includes('\t') && !text.includes(';') && !text.includes('|')) {
+        throw new Error('File does not appear to be a valid CSV (no delimiter found).');
+      }
+    } catch (e) {
+      if (e.message?.includes('CSV')) throw e;
+      throw new Error('Could not read file for validation.');
+    }
     const fileExt = getFileExtension(selectedFile.name);
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
     // Stage uploads under a temporary prefix; import-processor moves the file
