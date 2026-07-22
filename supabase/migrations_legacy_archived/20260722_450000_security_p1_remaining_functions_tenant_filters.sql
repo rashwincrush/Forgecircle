@@ -1,0 +1,21 @@
+-- Security P1: Remaining SD Function Tenant Filters (16 functions)
+-- update_data_subject_request — admin could update any tenant's DSR
+-- approve_export_request — admin could approve any tenant's export
+-- get_my_export_download_url — user could access any tenant's export
+-- revoke_tenant_entitlement — admin could revoke any tenant's entitlement
+-- start_impersonation — admin could impersonate any tenant's user (DROP+CREATE)
+-- schedule_mentorship_video_session — user could schedule any tenant's session (DROP+CREATE)
+-- update_mentorship_meeting_link — user could update any tenant's meeting link (DROP+CREATE)
+-- update_mentorship_google_meet_details — user could update any tenant's meet details
+-- respond_connection — user could respond to any tenant's connection
+-- update_connection_status — user could update any tenant's connection
+-- remove_connection — user could remove any tenant's connection
+-- hard_delete_group_post — user could delete any tenant's post (DROP+CREATE)
+-- delete_group_post — user could delete any tenant's post
+-- cancel_group_join_request — user could cancel any tenant's join request
+-- save_employer_pipeline_stages — employer could save to any tenant's company
+-- Also: REVOKE anon/PUBLIC EXECUTE on 4 recreated functions
+-- Jira: CIRCLE-339
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

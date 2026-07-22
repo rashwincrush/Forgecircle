@@ -14007,3 +14007,27 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- update_mentorship_goals — add tenant filter to SELECT + UPDATE
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Remaining SD Function Tenant Filters (16 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_remaining_functions_v4 + security_fix_anon_exec_revoke_recreated (applied via MCP)
+-- Jira: CIRCLE-339
+-- update_data_subject_request — add tenant filter to UPDATE
+-- approve_export_request — add tenant filter to UPDATE
+-- get_my_export_download_url — add tenant filter to SELECT
+-- revoke_tenant_entitlement — add tenant filter to UPDATE
+-- start_impersonation — add tenant filter + tenant_id to INSERT (DROP+CREATE)
+-- schedule_mentorship_video_session — add tenant filter to SELECT + UPDATE (DROP+CREATE)
+-- update_mentorship_meeting_link — add tenant filter to SELECT + UPDATE (DROP+CREATE)
+-- update_mentorship_google_meet_details — add tenant filter to SELECT + UPDATE
+-- respond_connection — add tenant filter to SELECT + UPDATE
+-- update_connection_status — add tenant filter to UPDATE
+-- remove_connection — add tenant filter to DELETE
+-- hard_delete_group_post — add tenant filter to SELECT + DELETE (DROP+CREATE)
+-- delete_group_post — add tenant filter to SELECT + DELETE
+-- cancel_group_join_request — add tenant filter to UPDATE
+-- save_employer_pipeline_stages — add tenant filter to SELECT + DELETE + INSERT
+-- REVOKE anon/PUBLIC EXECUTE on 4 DROP+CREATE'd functions
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
