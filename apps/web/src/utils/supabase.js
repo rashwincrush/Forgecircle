@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import logger from './logger';
-import { getFileExtension } from './blockedExtensions';
+import { getFileExtension, validateFileUpload, MAX_IMAGE_SIZE, MAX_ATTACHMENT_SIZE } from './blockedExtensions';
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const supabaseKey = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_KEY;
@@ -1006,6 +1006,12 @@ export const getUnreadMessageCount = async (userId) => {
 
 // Functions for file uploads in messages
 export const uploadMessageAttachment = async (file, userId) => {
+  // Validate file before upload
+  const validation = validateFileUpload(file, { maxSize: MAX_ATTACHMENT_SIZE });
+  if (!validation.valid) {
+    return { data: null, error: { message: validation.error } };
+  }
+
   const fileName = `${userId}/${Date.now()}-${file.name}`;
 
   const { data, error } = await supabase.storage
@@ -1580,6 +1586,12 @@ export async function fetchMyGroupsSummary(limit = 3, userId) {
 // Upload group avatar
 export const uploadGroupAvatar = async (file, groupId) => {
   try {
+    // Validate file before upload
+    const validation = validateFileUpload(file, { maxSize: MAX_IMAGE_SIZE });
+    if (!validation.valid) {
+      return { error: { message: validation.error } };
+    }
+
     const fileExt = getFileExtension(file.name);
     const filePath = `${groupId}/avatar.${fileExt}`;
     const bucketName = 'group_avatars';
@@ -1616,6 +1628,12 @@ export const uploadGroupAvatar = async (file, groupId) => {
 // Upload post image to group_posts/{groupId}/{postId}/...
 export const uploadPostImage = async (file, groupId, postId) => {
   try {
+    // Validate file before upload
+    const validation = validateFileUpload(file, { maxSize: MAX_IMAGE_SIZE });
+    if (!validation.valid) {
+      return { error: { message: validation.error } };
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
     const filePath = `${groupId}/${postId}/${Date.now()}-${safeName}`;
     const bucketName = 'group_posts';

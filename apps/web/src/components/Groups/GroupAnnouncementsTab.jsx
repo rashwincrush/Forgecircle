@@ -520,7 +520,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                 )}
                 <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">
                   <Plus className="w-4 h-4" />{imagePreview ? 'Change Image' : 'Add Image'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handleImageChange} />
                 </label>
               </div>
               <p className="text-xs text-gray-400 mt-1">JPEG, PNG, WebP or GIF (max 5MB)</p>

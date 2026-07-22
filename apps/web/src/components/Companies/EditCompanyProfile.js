@@ -5,6 +5,7 @@ import { useNotification } from '../../hooks/useNotification';
 import { stripExifAndResize } from '../../utils/imageProcessing';
 import { getFileExtension } from '../../utils/blockedExtensions';
 import { validateImageFile } from '../../utils/fileValidation';
+import { sanitizeUrl } from '../../utils/sanitize';
 import { BuildingOfficeIcon, GlobeAltIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import EmployerGuard from '../Auth/EmployerGuard';
 
@@ -103,6 +104,14 @@ const EditCompanyProfileContent = ({ user }) => {
     setSaving(true);
 
     try {
+      // Validate website URL to prevent javascript: and other dangerous schemes
+      if (formData.website) {
+        const { valid, error: urlError } = sanitizeUrl(formData.website, ['http', 'https']);
+        if (!valid) {
+          throw new Error(urlError || 'Invalid website URL');
+        }
+      }
+
       let logoUrl = company.logo_url;
 
       if (logoFile) {

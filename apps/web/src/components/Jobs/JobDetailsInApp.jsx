@@ -588,13 +588,13 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
                 <h4 className="text-sm font-semibold text-gray-900 mb-2">HR Contact</h4>
                 <ul className="text-sm text-gray-700 space-y-1">
                   {job?.contact_name && <li><span className="text-gray-500">Name:</span> {job.contact_name}</li>}
-                  {job?.contact_email && (
+                  {job?.contact_email && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(job.contact_email) && (
                     <li>
                       <span className="text-gray-500">Email:</span>{' '}
                       <a href={`mailto:${job.contact_email}`} className="text-ocean-600 hover:underline">{job.contact_email}</a>
                     </li>
                   )}
-                  {job?.contact_phone && (
+                  {job?.contact_phone && /^[+]?[\d\s\-()]{7,20}$/.test(job.contact_phone) && (
                     <li>
                       <span className="text-gray-500">Phone:</span>{' '}
                       <a href={`tel:${job.contact_phone}`} className="text-ocean-600 hover:underline">{job.contact_phone}</a>

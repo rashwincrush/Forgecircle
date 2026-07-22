@@ -916,7 +916,7 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
                   )}>
                     <Plus className="w-4 h-4" />
                     {imagePreview ? 'Change Image' : 'Browse Files'}
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleImageChange} />
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handleImageChange} />
                   </label>
                 </div>
               </div>

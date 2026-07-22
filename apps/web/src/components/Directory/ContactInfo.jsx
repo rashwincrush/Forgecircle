@@ -2,10 +2,14 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { EnvelopeIcon, PhoneIcon } from '@heroicons/react/24/outline';
 
+// Simple email/phone format validators to prevent injection via mailto:/tel:
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const PHONE_RE = /^[+]?[\d\s\-()]{7,20}$/;
+
 // Renders visible contact details (email / phone) for a profile.
 export default function ContactInfo({ email, phone_number }) {
-  const hasEmail = Boolean(email);
-  const hasPhone = Boolean(phone_number);
+  const hasEmail = Boolean(email) && EMAIL_RE.test(email);
+  const hasPhone = Boolean(phone_number) && PHONE_RE.test(phone_number);
 
   if (!hasEmail && !hasPhone) {
     return null;

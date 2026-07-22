@@ -28,7 +28,7 @@ import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { buildMessageAttachmentPath } from '../../utils/storagePath';
-import { BLOCKED_EXTENSIONS, isBlockedExtension } from '../../utils/blockedExtensions';
+import { BLOCKED_EXTENSIONS, isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (aligned with MessageBubble.js)
 const ALLOWED_FILE_TYPES = [
@@ -496,7 +496,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     setIsUploading(true);
     try {
       // P0 fix (FE-002): Sanitize filename before using in storage path
-      const safeExt = fileExt || 'bin';
+      const safeExt = getFileExtension(file.name) || 'bin';
       const tenantId = currentUser?.tenant_id;
       if (!tenantId) throw new Error('Tenant not resolved for attachment upload');
       const fileName = buildMessageAttachmentPath(

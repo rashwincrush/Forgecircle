@@ -1763,7 +1763,7 @@ const Profile = () => {
                             <span className="truncate">{formData.email}</span>
                           </div>
                         )}
-                        {hasValue(formData.phone) && (
+                        {hasValue(formData.phone) && /^[+]?[\d\s\-()]{7,20}$/.test(formData.phone) && (
                           <div className="flex items-center text-gray-600">
                             <PhoneIcon className="w-4 h-4 mr-2 flex-shrink-0" />
                             <a href={`tel:${formData.phone}`} className="text-ocean-600 hover:underline">{formData.phone}</a>

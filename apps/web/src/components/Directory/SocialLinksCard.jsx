@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { sanitizeUrl } from '../../utils/sanitize';
 
 // Inline SVG icons for social platforms — avoids adding icon dependencies
 const LinkedInIcon = (props) => (
@@ -91,10 +92,13 @@ export default function SocialLinksCard({ socialLinks }) {
           if (!url) return null;
           const meta = PLATFORM_META[platform] || { label: platform, Icon: WebsiteIcon };
           const Icon = meta.Icon;
+          // Sanitize URL to prevent javascript: and other dangerous schemes
+          const { valid, url: safeUrl } = sanitizeUrl(url, ['http', 'https']);
+          if (!valid || !safeUrl) return null;
           return (
             <a
               key={platform}
-              href={url}
+              href={safeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 text-sm font-medium p-2 rounded-lg transition-colors hover:bg-slate-50 focus-visible:outline-none"

@@ -95,6 +95,8 @@ const TwoFactorAuth = () => {
   const [backupCodes, setBackupCodes] = useState([]);
   const [showBackupCodes, setShowBackupCodes] = useState(false);
   const [disabling, setDisabling] = useState(false);
+  const [showDisableConfirm, setShowDisableConfirm] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
 
   const checkStatus = useCallback(async () => {
     if (!user?.id) { setLoading(false); return; }
@@ -175,8 +177,25 @@ const TwoFactorAuth = () => {
   };
 
   const handleDisable = async () => {
+    // Require password re-authentication before disabling 2FA
+    if (!reauthPassword) {
+      setError('Please enter your password to disable 2FA.');
+      return;
+    }
     setDisabling(true);
+    setError('');
     try {
+      // Verify password by re-authenticating
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: reauthPassword,
+      });
+      if (reauthError) {
+        setError('Password verification failed. Please try again.');
+        setDisabling(false);
+        return;
+      }
+
       const { error: deleteError } = await supabase
         .from('user_2fa_settings')
         .delete()
@@ -185,6 +204,8 @@ const TwoFactorAuth = () => {
       setEnabled(false);
       setBackupCodes([]);
       setShowBackupCodes(false);
+      setShowDisableConfirm(false);
+      setReauthPassword('');
       toast.success('Two-factor authentication disabled. You will be signed out for security.');
       // Invalidate all sessions after 2FA disable to force re-authentication
       setTimeout(async () => {
@@ -277,12 +298,47 @@ const TwoFactorAuth = () => {
           )}
 
           <button
-            onClick={handleDisable}
+            onClick={() => setShowDisableConfirm(true)}
             disabled={disabling}
             className="px-5 py-2.5 rounded-2xl border-2 border-red-600 text-red-600 text-sm font-semibold hover:bg-red-600 hover:text-white transition-colors min-h-[44px] disabled:opacity-50"
           >
             {disabling ? 'Disabling…' : 'Disable 2FA'}
           </button>
+        </div>
+      )}
+
+      {/* Disable 2FA confirmation — requires password re-authentication */}
+      {showDisableConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 space-y-4">
+            <h3 className="text-lg font-semibold text-gray-900">Disable Two-Factor Authentication</h3>
+            <p className="text-sm text-gray-600">
+              For security, please enter your password to confirm. After disabling, you will be signed out.
+            </p>
+            <input
+              type="password"
+              value={reauthPassword}
+              onChange={(e) => setReauthPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-red-500 focus:ring-1 focus:ring-red-500 text-sm"
+              autoFocus
+            />
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => { setShowDisableConfirm(false); setReauthPassword(''); setError(''); }}
+                className="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDisable}
+                disabled={disabling || !reauthPassword}
+                className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                {disabling ? 'Disabling…' : 'Confirm Disable'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

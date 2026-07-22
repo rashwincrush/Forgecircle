@@ -15,7 +15,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https:",
+      "img-src 'self' data: blob: https://*.forgeash.in https://*.forgecircle.com https://*.supabase.co https://*.googleusercontent.com https://www.google-analytics.com https://www.googletagmanager.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https://*.supabase.co https://*.forgeash.in https://*.forgecircle.com https://www.google-analytics.com https://region1.google-analytics.com",
       "frame-ancestors 'none'",
