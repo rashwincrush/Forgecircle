@@ -1,6 +1,7 @@
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { buildAvatarPath } from '../utils/storagePath';
+import { getFileExtension } from '../utils/blockedExtensions';
 
 class AvatarService {
   // Get avatar URL for a single user (optionally via RPC)
@@ -134,7 +135,7 @@ class AvatarService {
     }
 
     const originalName = file.name || 'avatar';
-    const ext = (originalName.split('.').pop() || 'jpg').toLowerCase();
+    const ext = getFileExtension(originalName) || 'jpg';
 
     // Resolve default tenant for tenant-prefixed storage path.
     const { data: profileData, error: profileError } = await supabase.rpc('get_my_profile_full');

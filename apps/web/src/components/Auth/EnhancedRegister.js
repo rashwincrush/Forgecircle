@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { isRole } from '../../utils/roles';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
-import { validatePassword } from '../../utils/passwordPolicy';
+import { validatePassword, checkPasswordBreach } from '../../utils/passwordPolicy';
 import AuthLayout from './AuthLayout';
 import './authV2.css';
 // Removed DegreeComboBox and DepartmentInput imports - using simple <select> dropdowns backed by Supabase views
@@ -464,7 +464,7 @@ const EnhancedRegister = () => {
     }));
   };
 
-  const validateStep = (stepToValidate) => {
+  const validateStep = async (stepToValidate) => {
     const newErrors = {};
 
     // Step 1: Basic info validation
@@ -503,6 +503,12 @@ const EnhancedRegister = () => {
         const policy = validatePassword(formData.password, formData.email);
         if (!policy.ok) {
           newErrors.password = policy.message;
+        } else {
+          // Check if password has been found in known data breaches
+          const breach = await checkPasswordBreach(formData.password);
+          if (breach.breached) {
+            newErrors.password = `This password has been found in ${breach.count.toLocaleString()} known data breaches. Please choose a different password.`;
+          }
         }
       }
       if (formData.password !== formData.confirmPassword) {
@@ -604,7 +610,7 @@ const EnhancedRegister = () => {
 
   const handleNext = async () => {
     // First run local validation for the current step
-    if (!validateStep(currentStep)) return;
+    if (!(await validateStep(currentStep))) return;
 
     // On Step 1, proactively check for existing email/phone in profiles
     if (currentStep === 1) {
@@ -667,7 +673,7 @@ const EnhancedRegister = () => {
     e.preventDefault();
     if (isSubmitting) return; // Prevent double-submit
 
-    if (!validateStep(2)) {
+    if (!(await validateStep(2))) {
       setError('Please resolve the highlighted fields (make sure to accept Terms) and try again.');
       return;
     }

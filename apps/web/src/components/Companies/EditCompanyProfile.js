@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
 import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useNotification } from '../../hooks/useNotification';
+import { stripExifAndResize } from '../../utils/imageProcessing';
+import { getFileExtension } from '../../utils/blockedExtensions';
 import { BuildingOfficeIcon, GlobeAltIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import EmployerGuard from '../Auth/EmployerGuard';
 
@@ -66,7 +68,7 @@ const EditCompanyProfileContent = ({ user }) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
 
@@ -81,8 +83,10 @@ const EditCompanyProfileContent = ({ user }) => {
         return;
       }
 
-      setLogoFile(file);
-      const previewUrl = URL.createObjectURL(file);
+      // Strip EXIF metadata before storing for upload
+      const processedFile = await stripExifAndResize(file);
+      setLogoFile(processedFile);
+      const previewUrl = URL.createObjectURL(processedFile);
       setLogoPreview(previewUrl);
     }
   };
@@ -97,7 +101,7 @@ const EditCompanyProfileContent = ({ user }) => {
       if (logoFile) {
         const tenantId = company?.tenant_id;
         if (!tenantId) throw new Error('Tenant not resolved for company logo upload');
-        const fileExt = logoFile.name.split('.').pop();
+        const fileExt = getFileExtension(logoFile.name);
         const fileName = `${Date.now()}.${fileExt}`;
         const filePath = buildCompanyLogoPath(tenantId, company.id, fileName);
 

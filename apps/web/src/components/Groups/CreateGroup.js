@@ -10,6 +10,7 @@ import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { validateImageFile } from '../../utils/fileValidation';
 import { buildGroupAvatarPath } from '../../utils/storagePath';
+import { stripExifAndResize } from '../../utils/imageProcessing';
 import ErrorBoundary from '../shared/ErrorBoundary';
 
 const CreateGroup = () => {
@@ -288,7 +289,15 @@ const CreateGroup = () => {
                   data-testid="group-avatar-input"
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0] || null;
+                    if (f) {
+                      const processed = await stripExifAndResize(f);
+                      setAvatarFile(processed);
+                    } else {
+                      setAvatarFile(null);
+                    }
+                  }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
                 />
                 <p className="text-xs text-gray-500 mt-1">PNG or JPG up to 2 MB.</p>

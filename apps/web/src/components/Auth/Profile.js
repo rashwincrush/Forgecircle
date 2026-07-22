@@ -26,6 +26,7 @@ import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
 import { isAdminLike } from '../../utils/roles';
 import { validateImageFile } from '../../utils/fileValidation';
 import { sanitizeUrl } from '../../utils/sanitize';
+import { stripExifAndResize } from '../../utils/imageProcessing';
 
 import DegreeSelect from '../academics/DegreeSelect';
 import DepartmentSelect from '../academics/DepartmentSelect';
@@ -677,8 +678,11 @@ const Profile = () => {
       return;
     }
 
-    setImageFile(file);
-    setImageUrl(URL.createObjectURL(file));
+    // P2-SEC: Strip EXIF metadata and resize before upload (privacy + storage)
+    const processedFile = await stripExifAndResize(file);
+
+    setImageFile(processedFile);
+    setImageUrl(URL.createObjectURL(processedFile));
     setUploadProgress(0);
     profileAnalytics.avatarUploaded();
   };

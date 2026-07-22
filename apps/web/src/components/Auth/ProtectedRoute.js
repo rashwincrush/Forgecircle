@@ -103,6 +103,16 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
     }
   }
 
+  // 2FA enforcement: admin/super_admin must have 2FA enabled
+  // Skip in preview mode (admin is previewing another role)
+  // Skip for /security and /enable-2fa routes to avoid redirect loops
+  if (!isPreviewMode && isAdminLikeUser && !location.pathname.startsWith('/security') && !location.pathname.startsWith('/enable-2fa')) {
+    const has2FA = profile?.two_factor_enabled || profile?.user_2fa_settings?.is_enabled;
+    if (!has2FA) {
+      return <Navigate to="/security?required=2fa" state={{ from: location.pathname }} replace />;
+    }
+  }
+
   // Onboarding check: redirect to onboarding if profile not complete
   // Admin, super_admin, and placement_officer bypass onboarding checks
   // In preview mode, skip onboarding checks

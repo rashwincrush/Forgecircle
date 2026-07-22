@@ -1,3 +1,5 @@
+import { stripExifAndResize } from '../../utils/imageProcessing';
+
 export async function saveEventImage({ supabase, eventId, file, oldPath }) {
   const BUCKET = 'event-images';
 
@@ -9,13 +11,16 @@ export async function saveEventImage({ supabase, eventId, file, oldPath }) {
     throw new Error('Could not resolve authenticated user identity for storage upload.');
   }
 
+  // Strip EXIF metadata before upload (privacy)
+  const processedFile = await stripExifAndResize(file);
+
   const ext = (() => {
-    const m = (file?.type || '').toLowerCase();
+    const m = (processedFile?.type || '').toLowerCase();
     if (m.includes('png')) return 'png';
     if (m.includes('webp')) return 'webp';
     if (m.includes('jpeg') || m.includes('jpg')) return 'jpg';
     if (m.includes('avif')) return 'avif';
-    return (file?.name?.split('.').pop() || 'bin').toLowerCase();
+    return (processedFile?.name?.split('.').pop() || 'bin').toLowerCase();
   })();
 
   const objectPath = `${authUserId}/${eventId}-${Date.now()}.${ext}`;
@@ -24,9 +29,9 @@ export async function saveEventImage({ supabase, eventId, file, oldPath }) {
   // upsert: true requires SELECT + UPDATE policies which event-images lacks.
   const { error: upErr } = await supabase.storage
     .from(BUCKET)
-    .upload(objectPath, file, {
+    .upload(objectPath, processedFile, {
       upsert: false,
-      contentType: file?.type || `image/${ext}`,
+      contentType: processedFile?.type || `image/${ext}`,
       cacheControl: '31536000',
     });
   if (upErr) throw upErr;

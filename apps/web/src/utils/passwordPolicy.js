@@ -35,3 +35,38 @@ export function validatePassword(pw, email) {
   }
   return { ok: true };
 }
+
+// SHA-1 helper for HaveIBeenPwned k-anonymity API
+async function sha1(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-1', buf);
+  return Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+}
+
+// Check if password has been found in known data breaches
+// Uses HaveIBeenPwned k-anonymity API — only sends first 5 chars of SHA-1 hash
+export async function checkPasswordBreach(pw) {
+  try {
+    const hash = await sha1(pw);
+    const prefix = hash.substring(0, 5);
+    const suffix = hash.substring(5);
+    const response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+      headers: { 'Add-Padding': 'true' },
+    });
+    if (!response.ok) return { breached: false, count: 0 }; // fail open on API error
+    const text = await response.text();
+    const lines = text.split('\n');
+    for (const line of lines) {
+      const [hashSuffix, count] = line.trim().split(':');
+      if (hashSuffix === suffix) {
+        return { breached: true, count: parseInt(count, 10) };
+      }
+    }
+    return { breached: false, count: 0 };
+  } catch {
+    return { breached: false, count: 0 }; // fail open on network error
+  }
+}

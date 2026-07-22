@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { supabase } from '../../utils/supabase';
-import { validatePassword } from '../../utils/passwordPolicy';
+import { validatePassword, checkPasswordBreach } from '../../utils/passwordPolicy';
 import { log } from '../../utils/log';
 import { profileAnalytics } from '../../utils/profileAnalytics';
 
@@ -28,6 +28,12 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
     if (next !== confirm) return setError('New passwords do not match.');
     const policy = validatePassword(next, user?.email);
     if (!policy.ok) return setError(policy.message);
+
+    // Check if password has been found in known data breaches
+    const breach = await checkPasswordBreach(next);
+    if (breach.breached) {
+      return setError(`This password has been found in ${breach.count.toLocaleString()} known data breaches. Please choose a different password.`);
+    }
 
     setLoading(true);
     try {

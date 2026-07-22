@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import logger from './logger';
+import { getFileExtension } from './blockedExtensions';
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const supabaseKey = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_KEY;
@@ -1566,7 +1567,7 @@ export async function fetchMyGroupsSummary(limit = 3, userId) {
 // Upload group avatar
 export const uploadGroupAvatar = async (file, groupId) => {
   try {
-    const fileExt = file.name.split('.').pop();
+    const fileExt = getFileExtension(file.name);
     const filePath = `${groupId}/avatar.${fileExt}`;
     const bucketName = 'group_avatars';
 
