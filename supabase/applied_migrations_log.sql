@@ -14326,3 +14326,42 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- across ALL tenants without explicit tenant_id filters.
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke trigger/maintenance functions + tenant_id filters batch 7
+-- Date: 2026-07-23
+-- Migrations: security_p4_revoke_and_tenant_batch7, security_p4_revoke_triggers_batch8,
+--   security_p4_fix_sso_provider_revert (via MCP)
+-- Actions:
+--   1. Revoked handle_mentor_rejection, inventory_legacy_alumni_giving_data,
+--      health_check from authenticated/anon
+--   2. Added tenant_id filters to: in_app_applicant_count, is_conversation_participant,
+--      is_employer_user, app_is_placement_officer_of
+--   3. Revoked 22 trigger/maintenance functions from authenticated/anon:
+--      jobs_before_insert_company, mentorship_on_mentor_status_change,
+--      on_job_deadline_passed, on_mentorship_request_status,
+--      prevent_activity_logs_mutation, prevent_audit_modification,
+--      prevent_job_invalidate_with_active_apps, prevent_last_admin_removal,
+--      prevent_student_mentor, prevent_withdraw_after_offer,
+--      profiles_after_update_avatar, sanitize_activity_description,
+--      set_support_updated_at, sync_company_logo_from_avatar,
+--      sync_is_approved_with_approval_status, sync_membership_to_members,
+--      sync_resume_profile_to_job_alert, update_profile_timestamp_on_avatar_change,
+--      update_support_article_search_vector, update_timestamp, process_event_reminders
+--   4. Revoked admin-only: job_portal_health_check, update_package_feature_mapping,
+--      set_job_owner
+--   5. Added tenant_id filters to: is_group_eligible_user, is_user_blocked,
+--      is_super_admin(uid)
+--   6. Reverted resolve_sso_provider tenant_id filter (table has no tenant_id column)
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Security P4: Frontend XSS fix - sanitizeUrl on user-provided URLs
+-- Date: 2026-07-23
+-- Files: OnboardingStepAlumniAchievements.jsx, AchievementsGrid.jsx,
+--   ProfessionalAchievementsForm.jsx, PublicCompanyProfile.js
+-- Action: Added sanitizeUrl() validation to all user-provided URL rendering
+--   to prevent javascript: and data: scheme XSS attacks via href attributes.
+-- Build: pnpm build passes
+-- ============================================================================
