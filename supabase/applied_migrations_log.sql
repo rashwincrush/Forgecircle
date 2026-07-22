@@ -6982,3 +6982,107 @@ GRANT EXECUTE ON FUNCTION public.trg_set_group_comments_tenant() TO authenticate
 
 COMMIT;
 
+-- ============================================================================
+-- Migration name: p0_e2e_backdoor_and_view_leaks
+-- Version: 20260722060000
+-- Date: 2026-07-22 06:00:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_060000_p0_e2e_backdoor_and_view_leaks.sql
+-- Jira: CIRCLE-249
+-- Verification: E2E backdoor functions dropped; directory_profiles_public,
+--               v_jobs_feed_inr, placement_funnel_mv are security_invoker;
+--               write grants revoked.
+-- ============================================================================
+
+BEGIN;
+
+DROP FUNCTION IF EXISTS public.create_e2e_test_users();
+DROP FUNCTION IF EXISTS public.create_e2e_test_users(integer);
+DROP FUNCTION IF EXISTS public.create_e2e_test_profiles();
+DROP FUNCTION IF EXISTS public.create_e2e_test_profiles(integer);
+DROP FUNCTION IF EXISTS public.create_test_users();
+
+DELETE FROM public.profiles WHERE email LIKE 'e2e.%@forgecircle.test';
+DELETE FROM auth.users WHERE email LIKE 'e2e.%@forgecircle.test';
+
+ALTER VIEW public.directory_profiles_public SET (security_invoker = true);
+ALTER VIEW public.v_jobs_feed_inr SET (security_invoker = true);
+
+DROP VIEW IF EXISTS public.placement_funnel_mv;
+CREATE OR REPLACE VIEW public.placement_funnel_mv WITH (security_invoker = true) AS
+ SELECT pd.id AS drive_id,
+    pd.title AS drive_title,
+    pd.company_id,
+    c.name AS company_name,
+    pd.academic_year,
+    pd.season,
+    pd.status AS drive_status,
+    j.id AS job_id,
+    j.title AS job_title,
+    j.department AS job_department,
+    count(*) FILTER (WHERE ja.status IS NOT NULL OR ja.id IS NOT NULL) AS total_applied,
+    count(*) FILTER (WHERE ja.status = ANY (ARRAY['under_review'::text, 'interviewing'::text, 'offered'::text])) AS in_screening_or_beyond,
+    count(*) FILTER (WHERE ja.status = ANY (ARRAY['under_review'::text, 'interviewing'::text, 'offered'::text])) AS shortlisted,
+    count(*) FILTER (WHERE ja.status = ANY (ARRAY['interviewing'::text, 'offered'::text])) AS interviewed,
+    count(*) FILTER (WHERE ja.status = 'offered'::text) AS offered,
+    count(*) FILTER (WHERE ja.status = 'offered'::text) AS hired,
+    count(*) FILTER (WHERE ja.status = 'rejected'::text) AS rejected,
+    count(*) FILTER (WHERE ja.withdrawn_at IS NOT NULL) AS withdrawn,
+    max(ja.updated_at) AS last_activity_at
+   FROM placement_drives pd
+     LEFT JOIN jobs j ON j.placement_drive_id = pd.id
+     LEFT JOIN companies c ON c.id = pd.company_id
+     LEFT JOIN job_applications ja ON ja.placement_drive_id = pd.id
+  WHERE COALESCE(pd.is_deleted, false) = false
+  GROUP BY pd.id, pd.title, pd.company_id, c.name, pd.academic_year, pd.season, pd.status, j.id, j.title, j.department;
+
+REVOKE ALL ON public.directory_profiles_public FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.directory_profiles_public TO anon, authenticated;
+
+REVOKE ALL ON public.v_jobs_feed_inr FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.v_jobs_feed_inr TO anon, authenticated;
+
+REVOKE ALL ON public.placement_funnel_mv FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.placement_funnel_mv TO anon, authenticated;
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: p1_rpc_and_edge_hardening
+-- Version: 20260722062000
+-- Date: 2026-07-22 06:20:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_062000_p1_rpc_and_edge_hardening.sql
+-- Jira: CIRCLE-250
+-- Verification: Added require_admin_or_service_role guard to high-risk admin RPCs;
+--               restricted notification/process/cron RPCs to service_role;
+--               scoped get_directory_role_counts by tenant.
+-- ============================================================================
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.require_admin_or_service_role() ...;  -- truncated in log
+DO $$ ... add guards ... $$;
+DO $$ ... tenant filter for get_directory_role_counts ... $$;
+REVOKE ALL ON FUNCTION public.create_notification(uuid, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text) TO service_role;
+-- ... additional revoke/grant statements omitted for brevity ...
+
+COMMIT;
+
+-- ============================================================================
+-- Migration name: p1_revoke_helper_public
+-- Version: 20260722063000
+-- Date: 2026-07-22 06:30:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_063000_p1_revoke_helper_public.sql
+-- Jira: CIRCLE-250
+-- Verification: require_admin_or_service_role() no longer executable by anon/authenticated.
+-- ============================================================================
+
+BEGIN;
+REVOKE ALL ON FUNCTION public.require_admin_or_service_role() FROM PUBLIC, anon, authenticated;
+COMMIT;
+
+
+

@@ -94,6 +94,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
     const body = await req.json();
     const {
       recipient_id,
@@ -112,7 +114,29 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Authorize: sender must be the recipient, an admin, or a connected user.
+    const { data: callerProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+    const isAdmin = ['admin', 'super_admin'].includes(callerProfile?.role);
+    if (user.id !== recipient_id && !isAdmin) {
+      const { data: conn } = await supabase
+        .from('connections')
+        .select('id')
+        .or(
+          `and(requester_id.eq.${user.id},recipient_id.eq.${recipient_id}),and(requester_id.eq.${recipient_id},recipient_id.eq.${user.id})`
+        )
+        .eq('status', 'accepted')
+        .maybeSingle();
+      if (!conn) {
+        return new Response(JSON.stringify({ error: 'Forbidden: cannot message this user' }), {
+          status: 403,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+    }
 
     // 1. Check if user has WhatsApp phone number connected
     const { data: profile } = await supabase

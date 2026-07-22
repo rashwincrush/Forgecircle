@@ -58,6 +58,48 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { "Content-Type": "application/json" } });
     }
 
+    // Create profile + tenant membership under the caller's tenant.
+    if (data?.user?.id) {
+      const { data: callerTenant } = await supabaseAdmin
+        .from("tenant_memberships")
+        .select("tenant_id")
+        .eq("user_id", user.id)
+        .eq("is_default", true)
+        .eq("is_active", true)
+        .single();
+
+      const newUserId = data.user.id;
+      const role = user_metadata?.role || "alumni";
+      const now = new Date().toISOString();
+
+      const { error: profileErr } = await supabaseAdmin.from("profiles").insert({
+        id: newUserId,
+        email,
+        tenant_id: callerTenant?.tenant_id,
+        role,
+        approval_status: "approved",
+        is_approved: true,
+        is_active: true,
+        is_employer: role === "employer",
+        created_at: now,
+        updated_at: now,
+      });
+      if (profileErr) {
+        console.error("admin-invite-user profile insert error:", profileErr);
+      }
+
+      const { error: membershipErr } = await supabaseAdmin.from("tenant_memberships").insert({
+        tenant_id: callerTenant?.tenant_id,
+        user_id: newUserId,
+        role: user_metadata?.tenant_role || "member",
+        is_active: true,
+        is_default: true,
+      });
+      if (membershipErr) {
+        console.error("admin-invite-user tenant_membership insert error:", membershipErr);
+      }
+    }
+
     return new Response(JSON.stringify({ ok: true, data }), { status: 200, headers: { "Content-Type": "application/json" } });
   } catch (e) {
     console.error("admin-invite-user error:", e);

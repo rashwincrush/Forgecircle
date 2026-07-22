@@ -24,7 +24,7 @@ serve(async (req) => {
   try {
     // CORS preflight: respond 200 OK with CORS headers
     if (req.method === "OPTIONS") {
-      return new Response("ok", { headers: corsHeaders });
+      return new Response("ok", { headers: corsHeaders(req) });
     }
 
     if (req.method !== "POST") {
@@ -84,7 +84,9 @@ serve(async (req) => {
 
     const userId = userData.user.id;
 
-    // Call secure RPC to set role (self-service, only allowed during onboarding)
+    // Call secure RPC using the user's JWT so auth.uid() is populated inside
+    // the SECURITY DEFINER function.
+    await supabaseAdmin.auth.setSession({ access_token: jwt, refresh_token: "" });
     const { error: rpcErr } = await supabaseAdmin.rpc("set_own_role", {
       p_new_role: role,
     });
