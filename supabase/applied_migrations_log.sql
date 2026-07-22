@@ -12843,4 +12843,72 @@ ALTER POLICY block_deleted_on_mentorship_requests_upd ON public.mentorship_reque
 
 COMMIT;
 
+-- ============================================================================
+-- Chunk 13A: Core groups tenant isolation — defaults, helpers, mutators, admin, RLS
+-- Date: 2026-07-22
+-- Migration: 20260722_203000_chunk13a_groups_core_tenant_scope.sql
+-- Applied via: Supabase MCP apply_migration (5 parts)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+--               p7b_groups_tenant_isolation.sql — Tenant A: 229 groups/31 members/54 posts,
+--                 Tenant B: 1 group/0 members/0 posts, cross-tenant write denied: PASS
+-- Changes:
+--   1. Changed tenant_id defaults on groups, group_members, group_posts, group_comments
+--      from hard-coded UUID to public.current_tenant_id()
+--   2. Tenant-aware helper functions: is_group_admin, is_group_moderator, is_member_of_group,
+--      is_group_member (both overloads), can_view_group, can_post_group, can_comment_group,
+--      can_manage_group, can_read_group — all now filter by tenant_id
+--   3. Tenant-aware mutator functions: create_group_and_add_admin, join_group, join_group_v2,
+--      accept_group_invitation, accept_group_invite (both overloads), leave_group (both),
+--      approve_group_member, reject_group_member, group_admin_set_membership — set tenant_id
+--      on INSERTs and verify tenant on lookups
+--   4. Tenant-aware admin functions: admin_moderate_group, admin_review_group,
+--      admin_set_group_approval, approve_group, reject_group, archive_group,
+--      admin_delete_group_post, delete_group_secure — verify group belongs to caller's tenant
+--   5. RLS: Added tenant-scoped DELETE PERMISSIVE policies on groups, group_posts, group_comments
+--   6. Indexes: Added tenant_id indexes on all 4 core group tables
+-- ============================================================================
+
+-- Part 1: Defaults + helper functions
+ALTER TABLE public.groups ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.group_members ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.group_posts ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.group_comments ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+-- Helper functions: is_group_admin, is_group_moderator, is_member_of_group,
+-- is_group_member (both overloads), can_view_group, can_post_group, can_comment_group,
+-- can_manage_group, can_read_group — all now filter by tenant_id = current_tenant_id()
+-- (Full function bodies applied via MCP — see archived migration file for details)
+
+-- Part 2: Mutator functions: create_group_and_add_admin, join_group, join_group_v2
+-- All now set tenant_id = current_tenant_id() on INSERTs and verify tenant on lookups
+
+-- Part 3: accept_group_invitation, accept_group_invite (both), leave_group (both),
+-- approve_group_member, reject_group_member, group_admin_set_membership
+-- All now set tenant_id on INSERTs and verify tenant on lookups
+
+-- Part 4: Admin functions: admin_moderate_group, admin_review_group, admin_set_group_approval,
+-- approve_group, reject_group, archive_group, admin_delete_group_post, delete_group_secure
+-- All now verify group belongs to caller's tenant via AND tenant_id = current_tenant_id()
+
+-- Part 5: RLS policies + indexes
+DROP POLICY IF EXISTS groups_tenant_delete ON public.groups;
+CREATE POLICY groups_tenant_delete ON public.groups
+  AS PERMISSIVE FOR DELETE
+  USING ((tenant_id = current_tenant_id()) OR is_platform_admin());
+
+DROP POLICY IF EXISTS group_posts_tenant_delete ON public.group_posts;
+CREATE POLICY group_posts_tenant_delete ON public.group_posts
+  AS PERMISSIVE FOR DELETE
+  USING ((tenant_id = current_tenant_id()) OR is_platform_admin());
+
+DROP POLICY IF EXISTS group_comments_tenant_delete ON public.group_comments;
+CREATE POLICY group_comments_tenant_delete ON public.group_comments
+  AS PERMISSIVE FOR DELETE
+  USING ((tenant_id = current_tenant_id()) OR is_platform_admin());
+
+CREATE INDEX IF NOT EXISTS idx_groups_tenant_id ON public.groups (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_group_members_tenant_id ON public.group_members (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_group_posts_tenant_id ON public.group_posts (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_group_comments_tenant_id ON public.group_comments (tenant_id);
+
 
