@@ -1,0 +1,36 @@
+-- Security P3: RESTRICTIVE tenant_scope policies for 57 tables
+-- These tables had tenant_id column + PERMISSIVE auth.uid() policies
+-- but were missing the RESTRICTIVE tenant_scope policy that enforces
+-- cross-tenant isolation. Without RESTRICTIVE, a user in tenant A
+-- could access data in tenant B if they knew the row ID.
+--
+-- Pattern: AS RESTRICTIVE FOR ALL TO authenticated
+--   USING ((tenant_id = current_tenant_id()) OR is_platform_admin())
+--   WITH CHECK ((tenant_id = current_tenant_id()) OR is_platform_admin())
+--
+-- Tables (57):
+--   alert_transition_suggestions, alumni_giving_audit_events,
+--   alumni_giving_contributions, alumni_giving_recurring_schedules,
+--   alumni_referrals, application_insights, blocked_user_actions_log,
+--   calendar_consent_audit, campaign_contributions, company_team_members,
+--   conversation_participants, cookie_consent_logs, dashboard_rate_limits,
+--   data_subject_requests, dm_messages, email_suppression, email_templates,
+--   event_attendees, event_feedback, event_payment_records,
+--   event_payment_settings, event_rsvps, group_campaigns, group_comments,
+--   group_members, group_memberships, group_poll_options, group_poll_votes,
+--   group_polls, group_post_reactions, group_post_reports_archived,
+--   group_resources, job_alerts, mentees, mentor_profiles,
+--   mentorship_feedback, mentorship_rate_limits, news_comments, news_views,
+--   notification_delivery_log, notification_digest_queue,
+--   notification_digests, offer_letters, payment_rate_limits,
+--   privacy_consents, privacy_incidents, profile_views,
+--   reported_messages_archived, sessions_history, student_placement_profiles,
+--   support_article_feedback, telegram_verification_tokens,
+--   tenant_memberships, user_2fa_settings, user_activity_logs,
+--   user_data_exports, user_rate_limits, user_warnings
+--
+-- Jira: CIRCLE-344
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (4 batches)
+-- Verification: db_health_check.sql 10/10 PASS
+--   Tables with tenant_id lacking ANY restrictive policy: 0

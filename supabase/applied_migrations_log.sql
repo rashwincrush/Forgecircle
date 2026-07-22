@@ -14093,3 +14093,17 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- get_admin_dashboard_metrics (both) — revoke authenticated/PUBLIC EXECUTE
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P3: RESTRICTIVE tenant_scope policies for 57 tables
+-- Date: 2026-07-22
+-- Migrations: security_p3_restrictive_tenant_scope_batch1/2/3/4 (via MCP)
+-- Jira: CIRCLE-344
+-- 57 tables had tenant_id + PERMISSIVE auth.uid() policies but lacked
+-- the RESTRICTIVE tenant_scope policy for cross-tenant isolation.
+-- Pattern: AS RESTRICTIVE FOR ALL TO authenticated
+--   USING ((tenant_id = current_tenant_id()) OR is_platform_admin())
+--   WITH CHECK ((tenant_id = current_tenant_id()) OR is_platform_admin())
+-- Result: 0 tables with tenant_id now lack ANY restrictive policy
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
