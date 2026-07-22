@@ -13934,3 +13934,17 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   Fix: Add tenant_id to INSERT
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Alumni Giving SD Function Tenant Filters (6 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_alumni_giving_tenant_filters (applied via MCP)
+-- Jira: CIRCLE-334
+-- confirm_alumni_giving_contribution — add tenant filter to SELECT + tenant_id to audit INSERT
+-- verify_alumni_giving_contribution — add tenant filter to SELECT + tenant_id to audit INSERT
+-- update_alumni_giving_item_status — add tenant filter to SELECT + tenant_id to audit INSERT
+-- confirm_campaign_contribution — add tenant filter to SELECT + tenant_id to activity INSERT
+-- advance_recurring_schedule — add defense-in-depth tenant filter to SELECT + UPDATE
+-- cancel_recurring_schedule — add defense-in-depth tenant filter to SELECT + UPDATE + audit INSERT
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================

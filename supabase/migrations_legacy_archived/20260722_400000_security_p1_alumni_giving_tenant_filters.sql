@@ -1,0 +1,11 @@
+-- Security P1: Alumni Giving SD Function Tenant Filters (6 functions)
+-- confirm_alumni_giving_contribution — add tenant filter to SELECT + tenant_id to audit INSERT
+-- verify_alumni_giving_contribution — add tenant filter to SELECT + tenant_id to audit INSERT
+-- update_alumni_giving_item_status — add tenant filter to SELECT + tenant_id to audit INSERT
+-- confirm_campaign_contribution — add tenant filter to SELECT + tenant_id to activity INSERT
+-- advance_recurring_schedule — add defense-in-depth tenant filter to SELECT + UPDATE
+-- cancel_recurring_schedule — add defense-in-depth tenant filter to SELECT + UPDATE + audit INSERT
+-- Jira: CIRCLE-334
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
