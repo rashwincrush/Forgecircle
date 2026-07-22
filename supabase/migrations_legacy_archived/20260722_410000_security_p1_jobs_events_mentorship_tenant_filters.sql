@@ -1,0 +1,15 @@
+-- Security P0/P1: Jobs/Events/Mentorship SD Function Tenant Filters (5 functions)
+-- P0: create_event_with_agenda — took creator_id from JSON input instead of auth.uid()
+--   Fix: Use auth.uid() for creator_id, add tenant_id to INSERT
+-- P1: approve_event — admin could approve any tenant's event
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- P1: approve_job — admin could approve any tenant's job
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- P1: review_job_application — admin could review any tenant's application
+--   Fix: Add tenant filter to SELECT + tenant_id to audit INSERT
+-- P2: cancel_mentorship_session — defense-in-depth tenant filter
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- Jira: CIRCLE-335
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

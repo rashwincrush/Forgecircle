@@ -13948,3 +13948,21 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- cancel_recurring_schedule — add defense-in-depth tenant filter to SELECT + UPDATE + audit INSERT
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P0/P1: Jobs/Events/Mentorship SD Function Tenant Filters (5 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_jobs_events_mentorship_tenant_filters (applied via MCP)
+-- Jira: CIRCLE-335
+-- P0: create_event_with_agenda — took creator_id from JSON input instead of auth.uid()
+--   Fix: Use auth.uid() for creator_id, add tenant_id to INSERT
+-- P1: approve_event — admin could approve any tenant's event
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- P1: approve_job — admin could approve any tenant's job
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- P1: review_job_application — admin could review any tenant's application
+--   Fix: Add tenant filter to SELECT + tenant_id to audit INSERT
+-- P2: cancel_mentorship_session — defense-in-depth tenant filter
+--   Fix: Add tenant filter to SELECT + UPDATE
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
