@@ -6672,3 +6672,45 @@ ALTER TABLE public.profile_approval_log FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.profile_bookmarks FORCE ROW LEVEL SECURITY;
 ALTER TABLE public.profile_field_templates FORCE ROW LEVEL SECURITY;
 
+-- ============================================================================
+-- Migration name: p7b_groups_tenant_id_fk
+-- Version: 20260722034000
+-- Date: 2026-07-22 03:40:00
+-- Status: APPLIED + ARCHIVED
+-- File: supabase/migrations_legacy_archived/20260722_034000_p7b_groups_tenant_id_fk.sql
+-- Jira: CIRCLE-302
+-- Verification: groups.tenant_id NOT NULL, idx_groups_tenant_id present,
+--   groups_tenant_id_fkey validated against public.tenants(id).
+-- Health check: 8/10 PASS; 2 pre-existing FAILs (auth_rls_initplan: 19,
+--   unindexed_fk: alumni_giving_recurring_schedules_last_contribution_id_fkey)
+--   not introduced by this migration.
+-- ============================================================================
+
+BEGIN;
+
+ALTER TABLE public.groups
+  ADD COLUMN IF NOT EXISTS tenant_id uuid DEFAULT '00000000-0000-0000-0000-000000000001'::uuid;
+
+ALTER TABLE public.groups
+  ALTER COLUMN tenant_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_groups_tenant_id ON public.groups(tenant_id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'groups_tenant_id_fkey'
+      AND conrelid = 'public.groups'::regclass
+  ) THEN
+    ALTER TABLE public.groups
+      ADD CONSTRAINT groups_tenant_id_fkey
+      FOREIGN KEY (tenant_id) REFERENCES public.tenants(id)
+      NOT VALID;
+    ALTER TABLE public.groups
+      VALIDATE CONSTRAINT groups_tenant_id_fkey;
+  END IF;
+END $$;
+
+COMMIT;
+
