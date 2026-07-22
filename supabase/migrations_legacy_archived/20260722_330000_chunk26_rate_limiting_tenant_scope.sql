@@ -1,0 +1,12 @@
+-- Chunk 26: Rate Limiting Tables — Tenant Scope
+-- 5 tables got tenant_id: ai_rate_limit_windows, dashboard_rate_limits,
+--   payment_rate_limits, rate_limit_buckets, user_rate_limits
+-- 1 table got RESTRICTIVE + DEFAULT: mentorship_rate_limits
+-- 2 tables already done: email_rate_limits, group_rate_limits
+-- Platform-level (IP-based, no tenant_id): ip_rate_limits, registration_rate_limits
+-- Functions fixed: 4 (check_dashboard_rate_limit, check_payment_rate_limit,
+--   check_rate_limit, increment_rate_limit)
+-- Jira: CIRCLE-327
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

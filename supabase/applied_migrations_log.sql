@@ -13774,3 +13774,35 @@ ALTER TABLE public.export_requests ALTER COLUMN tenant_id SET DEFAULT public.cur
 -- request_export: added tenant_id to INSERTs into export_requests + export_audit_logs
 -- request_my_data_export: added tenant_id to INSERT into user_data_exports + tenant filter on SELECT
 -- (Full function bodies applied via MCP — see migration file for details)
+
+-- ============================================================================
+-- Chunk 26: Rate Limiting Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk26_rate_limiting_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-327
+-- 5 tables got tenant_id: ai_rate_limit_windows, dashboard_rate_limits,
+--   payment_rate_limits, rate_limit_buckets, user_rate_limits
+-- 1 table got RESTRICTIVE + DEFAULT: mentorship_rate_limits
+-- 2 tables already done: email_rate_limits, group_rate_limits
+-- Platform-level (IP-based, no tenant_id): ip_rate_limits, registration_rate_limits
+-- Functions fixed: 4 (check_dashboard_rate_limit, check_payment_rate_limit,
+--   check_rate_limit, increment_rate_limit)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 5 tables + backfill + NOT NULL + DEFAULT + indexes
+-- (See migration file for full details)
+
+-- Part 2: mentorship_rate_limits — add DEFAULT + RESTRICTIVE policy
+ALTER TABLE public.mentorship_rate_limits ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limits AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 3: RESTRICTIVE tenant_scope RLS policies (5 new tables)
+-- (All policies: AS RESTRICTIVE FOR ALL USING + WITH CHECK)
+
+-- Part 4: Functions fixed (4)
+-- check_dashboard_rate_limit: added tenant_id to INSERT + tenant filter on SELECT
+-- check_payment_rate_limit: added tenant_id to INSERT + tenant filter on SELECT
+-- check_rate_limit: added tenant_id to INSERT + tenant filter on SELECT
+-- increment_rate_limit: added tenant_id to INSERT
+-- (Full function bodies applied via MCP — see migration file for details)
