@@ -96,10 +96,19 @@ serve(async (req) => {
       );
     }
 
-    // Call secure RPC using the user's JWT so auth.uid() is populated inside
-    // the SECURITY DEFINER function.
-    await supabaseAdmin.auth.setSession({ access_token: jwt, refresh_token: "" });
-    const { error: rpcErr } = await supabaseAdmin.rpc("set_own_role", {
+    // Call secure RPC using a client that forwards the user's JWT so that
+    // auth.uid() is populated inside the SECURITY DEFINER function and RLS
+    // policies evaluate correctly. The service-role client bypasses RLS and
+    // causes auth.uid() to return NULL, so we must use the user's JWT here.
+    const supabaseUser = createClient(
+      SUPABASE_URL!,
+      SERVICE_ROLE_KEY!,
+      {
+        auth: { persistSession: false },
+        global: { headers: { Authorization: `Bearer ${jwt}` } },
+      },
+    );
+    const { error: rpcErr } = await supabaseUser.rpc("set_own_role", {
       p_new_role: role,
     });
 

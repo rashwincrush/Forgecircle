@@ -14461,3 +14461,45 @@ COMMENT ON VIEW public.directory_profiles_public IS 'SECURITY INVOKER view. Tena
 COMMENT ON VIEW public.v_jobs_feed_inr IS 'SECURITY INVOKER view. Tenant-filtered via current_tenant_id(). RLS on underlying jobs table also applies. CIRCLE-254 fix.';
 COMMENT ON VIEW public.placement_funnel_mv IS 'Admin/service_role only materialized view. No anon/authenticated access. CIRCLE-255 fix.';
 -- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-256: create_notification role guards
+-- Date: 2026-07-23
+-- Action: Added internal role guards to all 4 create_notification overloads.
+--   Overload 1 (target_profile_id,...): allows self-notifications, requires
+--     admin/super_admin/placement_officer/service_role for notifications to others
+--   Overloads 2,3 (recipient_id/sender_id...): require admin/service_role only
+--   Overload 4 delegates to overload 1 (inherits guard)
+--   All overloads: REVOKE EXECUTE from anon/authenticated/PUBLIC, GRANT to service_role only
+-- Verification: auth_exec=false, anon_exec=false, svc_exec=true for all 4 overloads
+-- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-259: Revoke EXECUTE on maintenance/admin SD functions from authenticated
+-- Date: 2026-07-23
+-- Action: Revoked EXECUTE from anon/authenticated/PUBLIC on 6 dangerous functions:
+--   auto_expire_offer_letters(), cleanup_expired_telegram_tokens(),
+--   cleanup_ip_rate_limits(), cleanup_old_rate_limit_buckets(),
+--   expire_stale_mentorship_requests(), auto_assign_batch_group_for_profile(uuid)
+--   All granted to service_role only.
+--   claim_role() left as-is (read-only JWT parsing, no writes).
+--   auto_suppress_hard_bounce() left as-is (trigger function, not RPC-callable).
+-- Audit: 580 authenticated-executable SD functions total. 37 admin-named checked.
+--   29 had guards, 6 fixed, 2 safe (read-only/trigger).
+-- Verification: auth_exec=false, anon_exec=false, svc_exec=true for all 6
+-- ============================================================================
+
+-- CIRCLE-259: Revoke EXECUTE on maintenance/admin functions from authenticated and anon
+REVOKE EXECUTE ON FUNCTION public.auto_expire_offer_letters() FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.auto_expire_offer_letters() TO service_role;
+REVOKE EXECUTE ON FUNCTION public.cleanup_expired_telegram_tokens() FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.cleanup_expired_telegram_tokens() TO service_role;
+REVOKE EXECUTE ON FUNCTION public.cleanup_ip_rate_limits() FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.cleanup_ip_rate_limits() TO service_role;
+REVOKE EXECUTE ON FUNCTION public.cleanup_old_rate_limit_buckets() FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.cleanup_old_rate_limit_buckets() TO service_role;
+REVOKE EXECUTE ON FUNCTION public.expire_stale_mentorship_requests() FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.expire_stale_mentorship_requests() TO service_role;
+REVOKE EXECUTE ON FUNCTION public.auto_assign_batch_group_for_profile(uuid) FROM anon, authenticated, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.auto_assign_batch_group_for_profile(uuid) TO service_role;
+-- ============================================================================

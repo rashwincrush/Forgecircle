@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 /**
  * Send WhatsApp Business API Notification (STUB)
@@ -99,27 +100,110 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Authorize: sender must be the recipient, an admin, or a connected user.
-    const { data: callerProfile } = await supabase
+    // ── CIRCLE-288: Sender/recipient relationship validation ────────────────
+    // Valid relationships:
+    //   1. Self (sender === recipient)
+    //   2. Admin / super_admin messaging any user in their tenant
+    //   3. Placement officer messaging students in their tenant
+    //   4. Mentor messaging their active mentee
+    //   5. Employer messaging accepted applicants (offered/hired) for their jobs
+    //   6. Fallback: accepted connection (existing behavior)
+    const { data: senderProfile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, tenant_id')
       .eq('id', user.id)
       .single();
-    const isAdmin = ['admin', 'super_admin'].includes(callerProfile?.role);
-    if (user.id !== recipient_id && !isAdmin) {
-      const { data: conn } = await supabase
-        .from('connections')
-        .select('id')
-        .or(
-          `and(requester_id.eq.${user.id},recipient_id.eq.${recipient_id}),and(requester_id.eq.${recipient_id},recipient_id.eq.${user.id})`
-        )
-        .eq('status', 'accepted')
+
+    const senderRole = senderProfile?.role;
+    const senderTenantId = senderProfile?.tenant_id;
+
+    if (user.id !== recipient_id) {
+      // Fetch recipient profile for role + tenant comparison
+      const { data: recipientProfile } = await supabase
+        .from('profiles')
+        .select('role, tenant_id')
+        .eq('id', recipient_id)
         .maybeSingle();
-      if (!conn) {
-        return new Response(JSON.stringify({ error: 'Forbidden: cannot message this user' }), {
-          status: 403,
-          headers: { ...cors, 'Content-Type': 'application/json' },
-        });
+
+      const recipientRole = recipientProfile?.role;
+      const recipientTenantId = recipientProfile?.tenant_id;
+
+      let authorized = false;
+
+      // 1. Admin / super_admin: can message any user in their tenant
+      if (
+        !authorized &&
+        ['admin', 'super_admin'].includes(senderRole) &&
+        senderTenantId === recipientTenantId
+      ) {
+        authorized = true;
+      }
+
+      // 2. Placement officer: can message students in their tenant
+      if (
+        !authorized &&
+        senderRole === 'placement_officer' &&
+        recipientRole === 'student' &&
+        senderTenantId === recipientTenantId
+      ) {
+        authorized = true;
+      }
+
+      // 3. Mentor: can message their active mentee
+      if (!authorized) {
+        const { data: mentorship } = await supabase
+          .from('mentorship_relationships')
+          .select('id')
+          .eq('mentor_id', user.id)
+          .eq('mentee_id', recipient_id)
+          .eq('status', 'active')
+          .maybeSingle();
+        if (mentorship) authorized = true;
+      }
+
+      // 4. Employer: can message accepted applicants (offered/hired) for jobs they posted
+      if (!authorized && senderRole === 'employer') {
+        const { data: acceptedApps } = await supabase
+          .from('job_applications')
+          .select('job_id')
+          .eq('applicant_id', recipient_id)
+          .in('status', ['offered', 'hired']);
+
+        if (acceptedApps && acceptedApps.length > 0) {
+          const jobIds = acceptedApps.map((a: { job_id: string | null }) => a.job_id).filter(Boolean);
+          if (jobIds.length > 0) {
+            const { data: ownedJob } = await supabase
+              .from('jobs')
+              .select('id')
+              .in('id', jobIds)
+              .or(`posted_by.eq.${user.id},user_id.eq.${user.id},created_by.eq.${user.id}`)
+              .maybeSingle();
+            if (ownedJob) authorized = true;
+          }
+        }
+      }
+
+      // 5. Fallback: accepted connection (preserves existing behavior)
+      if (!authorized) {
+        const { data: conn } = await supabase
+          .from('connections')
+          .select('id')
+          .or(
+            `and(requester_id.eq.${user.id},recipient_id.eq.${recipient_id}),and(requester_id.eq.${recipient_id},recipient_id.eq.${user.id})`
+          )
+          .eq('status', 'accepted')
+          .maybeSingle();
+        if (conn) authorized = true;
+      }
+
+      if (!authorized) {
+        return new Response(
+          JSON.stringify({ error: 'Forbidden: no valid sender/recipient relationship' }),
+          {
+            status: 403,
+            headers: { ...cors, 'Content-Type': 'application/json' },
+          }
+        );
       }
     }
 
@@ -189,19 +273,53 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 5. Rate limit: max 20 WhatsApp messages per user per hour
+    // ── CIRCLE-289: Rate limiting and abuse controls ────────────────────────
+    // Layer 1: Fast in-memory burst protection via shared rate limiter (per-instance).
+    // Limits to 10 sends per user per minute to prevent rapid-fire abuse.
+    const burstLimit = await checkRateLimit('whatsapp-notification', user.id, 10);
+    if (!burstLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: 'Too Many Requests',
+          reason: 'rate_limited_burst',
+          retry_after: Math.ceil((burstLimit.resetAt - Date.now()) / 1000),
+        }),
+        {
+          status: 429,
+          headers: {
+            ...cors,
+            'Content-Type': 'application/json',
+            'Retry-After': String(Math.ceil((burstLimit.resetAt - Date.now()) / 1000)),
+          },
+        }
+      );
+    }
+
+    // Layer 2: DB-backed per-hour rate limit (survives across instances/restarts).
+    // Limits to 10 WhatsApp messages per user per hour.
     const { data: rateCount } = await supabase.rpc('check_notification_rate_limit', {
       p_recipient_id: recipient_id,
       p_notification_type: notification_type,
       p_channel: 'whatsapp',
-      p_max_per_hour: 20,
+      p_max_per_hour: 10,
     });
 
     if (!rateCount) {
-      return new Response(JSON.stringify({ skipped: true, reason: 'rate_limited' }), {
-        status: 200,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({
+          error: 'Too Many Requests',
+          reason: 'rate_limited_hourly',
+          retry_after: 3600,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...cors,
+            'Content-Type': 'application/json',
+            'Retry-After': '3600',
+          },
+        }
+      );
     }
 
     // ── STUB SEND ───────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 // Deno Edge Function: admin-invite-user
 // Securely invite a user via Supabase Admin API. Requires service role key.
+// Creates both a profiles row AND a tenant_memberships row for the invited user.
 // Set env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PUBLIC_ORIGIN
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -18,6 +19,45 @@ const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
   auth: { persistSession: false }
 });
 
+// Allowed role values (matches public.app_role_enum minus _deprecated_mentor)
+const ALLOWED_ROLES = new Set([
+  "student",
+  "alumni",
+  "employer",
+  "admin",
+  "placement_officer",
+  "super_admin",
+]);
+
+/**
+ * Sanitize and validate user_metadata before it reaches Supabase Auth.
+ * - role: must be one of ALLOWED_ROLES (defaults to "alumni")
+ * - full_name: trimmed, max 200 chars, HTML tags stripped
+ * - Only expected fields are passed through (no arbitrary data injection)
+ */
+function sanitizeUserMetadata(raw: unknown): { role: string; full_name: string } {
+  const input = (raw && typeof raw === "object") ? raw as Record<string, unknown> : {};
+
+  // --- role ---
+  let role = typeof input.role === "string" ? input.role.trim().toLowerCase() : "";
+  if (!ALLOWED_ROLES.has(role)) {
+    role = "alumni"; // safe default
+  }
+
+  // --- full_name ---
+  let fullName = typeof input.full_name === "string" ? input.full_name : "";
+  // Strip HTML tags
+  fullName = fullName.replace(/<[^>]*>/g, "");
+  // Trim whitespace
+  fullName = fullName.trim();
+  // Enforce max length 200
+  if (fullName.length > 200) {
+    fullName = fullName.slice(0, 200);
+  }
+
+  return { role, full_name: fullName };
+}
+
 serve(async (req) => {
   try {
     if (req.method === "OPTIONS") {
@@ -25,12 +65,12 @@ serve(async (req) => {
     }
 
     if (req.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders(req), ...corsHeaders(req), "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
     const auth = req.headers.get("authorization") || req.headers.get("Authorization");
     if (!auth || !auth.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), { status: 401, headers: { ...corsHeaders(req), ...corsHeaders(req), "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), { status: 401, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
     const token = auth.replace("Bearer ", "");
@@ -40,14 +80,20 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), { status: 401, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    // Role check: caller must be admin or super_admin
-    const { data: profile, error: profileError } = await supabaseAdmin
+    // Role check: caller must be admin or super_admin.
+    // Also fetch the caller's tenant_id from their profile (CIRCLE-258).
+    const { data: callerProfile, error: profileError } = await supabaseAdmin
       .from("profiles")
-      .select("role")
+      .select("role, tenant_id")
       .eq("id", user.id)
       .single();
-    if (profileError || !profile || (profile.role !== "admin" && profile.role !== "super_admin")) {
+    if (profileError || !callerProfile || (callerProfile.role !== "admin" && callerProfile.role !== "super_admin")) {
       return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
+
+    const adminTenantId = callerProfile.tenant_id;
+    if (!adminTenantId) {
+      return new Response(JSON.stringify({ error: "Admin has no tenant_id on profile" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
     // Rate limit: 10 invites per admin per minute
@@ -59,39 +105,38 @@ serve(async (req) => {
       });
     }
 
-    const { email, user_metadata } = await req.json();
+    const { email, user_metadata: rawMetadata } = await req.json();
     if (!email || typeof email !== "string") {
       return new Response(JSON.stringify({ error: "Email is required" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
+    // Sanitize and validate user_metadata (CIRCLE-284)
+    const sanitized = sanitizeUserMetadata(rawMetadata);
+
+    // Only pass through sanitized, expected fields to auth user_metadata
     const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${PUBLIC_ORIGIN}/auth/callback`,
-      data: user_metadata || {},
+      data: { role: sanitized.role, full_name: sanitized.full_name },
     });
     if (error) {
       console.error("inviteUserByEmail error:", error);
       return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    // Create profile + tenant membership under the caller's tenant.
+    // Create profile + tenant membership under the caller's tenant (CIRCLE-282, CIRCLE-283).
     if (data?.user?.id) {
-      const { data: callerTenant } = await supabaseAdmin
-        .from("tenant_memberships")
-        .select("tenant_id")
-        .eq("user_id", user.id)
-        .eq("is_default", true)
-        .eq("is_active", true)
-        .single();
-
       const newUserId = data.user.id;
-      const role = user_metadata?.role || "alumni";
+      const role = sanitized.role;
+      const fullName = sanitized.full_name;
       const now = new Date().toISOString();
 
+      // CIRCLE-282: Insert profiles row
       const { error: profileErr } = await supabaseAdmin.from("profiles").insert({
         id: newUserId,
         email,
-        tenant_id: callerTenant?.tenant_id,
+        tenant_id: adminTenantId,
         role,
+        full_name: fullName || null,
         approval_status: "approved",
         is_approved: true,
         is_active: true,
@@ -103,10 +148,11 @@ serve(async (req) => {
         console.error("admin-invite-user profile insert error:", profileErr);
       }
 
+      // CIRCLE-283: Insert tenant_memberships row
       const { error: membershipErr } = await supabaseAdmin.from("tenant_memberships").insert({
-        tenant_id: callerTenant?.tenant_id,
+        tenant_id: adminTenantId,
         user_id: newUserId,
-        role: user_metadata?.tenant_role || "member",
+        role: "member",
         is_active: true,
         is_default: true,
       });
