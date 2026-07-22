@@ -22,6 +22,11 @@ serve(async (req) => {
       );
     }
 
+    // Input length limits to mitigate prompt injection and abuse
+    const sanitizedInputName = String(name).slice(0, 200);
+    const sanitizedDepartment = String(department).slice(0, 200);
+    const sanitizedBatchYear = batchYear ? String(batchYear).slice(0, 20) : null;
+
     // Extract user ID from auth if available. Onboarding may be anonymous,
     // so this is optional and only used for rate-limiting/logging.
     let userId: string | null = null;
@@ -51,9 +56,19 @@ serve(async (req) => {
           { status: 429, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
         );
       }
+    } else {
+      // Anonymous (pre-signup onboarding) — rate limit by IP to prevent abuse
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
+      const limit = await checkRateLimit("generate-profile-anon", clientIp, 5);
+      if (!limit.allowed) {
+        return new Response(
+          JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }),
+          { status: 429, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
+        );
+      }
     }
 
-    const redactedName = redactName(name);
+    const redactedName = redactName(sanitizedInputName);
 
     const messages: LLMMessage[] = [
       {
@@ -61,8 +76,8 @@ serve(async (req) => {
         content: `You are a professional profile writer for Indian college students and alumni. Write a LinkedIn-style profile for this person.
 
 Profile Subject: ${redactedName}
-Graduation Year / Batch: ${batchYear ?? "Recent graduate"}
-Department / Field: ${department}
+Graduation Year / Batch: ${sanitizedBatchYear ?? "Recent graduate"}
+Department / Field: ${sanitizedDepartment}
 
 Return ONLY valid JSON. No markdown. No explanation:
 {
