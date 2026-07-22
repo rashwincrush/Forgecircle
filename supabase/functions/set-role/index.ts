@@ -15,8 +15,10 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error("set-role: Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env vars");
 }
 
-const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
-  auth: { persistSession: false },
+const supabaseAdmin = createClient(
+  SUPABASE_URL || "",
+  SERVICE_ROLE_KEY || "",
+  { auth: { persistSession: false },
 });
 
 const ALLOWED_ROLES = new Set(["alumni", "student", "employer"]);
@@ -26,6 +28,14 @@ serve(async (req) => {
     // CORS preflight: respond 200 OK with CORS headers
     if (req.method === "OPTIONS") {
       return new Response("ok", { headers: corsHeaders(req) });
+    }
+
+    // Fail fast if env vars are missing
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+      return new Response(JSON.stringify({ error: "Server misconfigured" }), {
+        status: 500,
+        headers: { ...corsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
     if (req.method !== "POST") {

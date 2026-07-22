@@ -17,8 +17,10 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env for import-processor');
 }
 
-const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
-  auth: { persistSession: false },
+const supabaseAdmin = createClient(
+  SUPABASE_URL || '',
+  SERVICE_ROLE_KEY || "",
+  { auth: { persistSession: false },
 });
 
 const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
@@ -149,6 +151,10 @@ function buildBatchMetadata(
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
+  }
+
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    return errorResponse('Server misconfigured', 500, req);
   }
 
   if (req.method !== 'POST') {

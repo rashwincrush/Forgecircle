@@ -16,7 +16,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_S
   console.error("Missing required environment variables for google-calendar-integration function");
 }
 
-const supabase = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
+const supabase = createClient(SUPABASE_URL || "", SUPABASE_ANON_KEY || "");
 
 // Helper function to get fresh Google access token
 async function getGoogleAccessToken(userId: string): Promise<string | null> {
@@ -174,6 +174,14 @@ serve(async (req) => {
     // Handle CORS preflight
     if (req.method === "OPTIONS") {
       return handleOptionsRequest(req);
+    }
+
+    // Fail fast if env vars are missing
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+      return new Response(
+        JSON.stringify({ error: "Server misconfigured" }),
+        { status: 500, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
+      );
     }
 
     if (req.method !== "POST") {

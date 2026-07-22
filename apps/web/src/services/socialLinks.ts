@@ -87,8 +87,6 @@ export async function saveProfileSocialLinks(profileId: string, links: SocialLin
 
   if (rows.length === 0) return;
 
-  // eslint-disable-next-line no-console
-  console.info('socialLinks upsert rows (ts):', rows);
   const { error } = await supabase
     .from('social_links')
     .upsert(rows, { onConflict: 'profile_id,type' });
