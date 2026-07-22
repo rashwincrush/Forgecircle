@@ -14300,3 +14300,18 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- reject_transition_suggestion: added IF p_user_id != auth.uid() THEN RAISE
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke 11 trigger functions from authenticated/anon
+-- Date: 2026-07-22
+-- Migration: security_p4_revoke_trigger_functions_batch6 (via MCP)
+-- Jira: CIRCLE-358
+-- Revoked 11 internal trigger functions from authenticated/anon:
+--   populate_alumni_referral_on_apply, promote_waitlist_on_cancel,
+--   set_company_logo_from_poster, sync_company_logo_from_profile,
+--   sync_offer_status_to_application, update_alumni_referral_outcome,
+--   sync_primary_degree_to_profile, remove_user_group_reactions,
+--   update_conversation_last_message, update_conversation_last_message_timestamp,
+--   increment_job_view_count
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
