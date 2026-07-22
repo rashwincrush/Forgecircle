@@ -10758,3 +10758,20 @@ END;
 $function$;
 
 COMMIT;
+
+-- ============================================================================
+-- Migration: chunk9a_jobs_tenant_scope + chunk9b_exports_deletion_tenant_scope
+-- Date: 2026-07-22
+-- Applied via: Supabase MCP execute_sql (DDL applied piecewise and verified)
+-- Source files archived:
+--   supabase/migrations_legacy_archived/20260722_164500_chunk9a_jobs_tenant_scope.sql
+--   supabase/migrations_legacy_archived/20260722_164501_chunk9b_exports_deletion_tenant_scope.sql
+-- Verification:
+--   db_health_check.sql: 10/10 PASS
+--   create_job_validated: same-tenant insert OK; cross-tenant company rejected
+--   update_job_validated: same-tenant update OK; cross-tenant job rejected
+--   request_my_data_export: same-tenant export ready
+--   execute_approved_export: same-tenant export executed
+--   execute_account_deletion: account anonymized
+--   purge_user_data: service-role purge OK
+-- ============================================================================
