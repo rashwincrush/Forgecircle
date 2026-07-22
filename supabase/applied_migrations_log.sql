@@ -14203,3 +14203,30 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 --   create_placement_offer — add tenant_id to all queries + INSERTs
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Revoke trigger/cron SD functions + DML from anon on views + SD function tenant filters
+-- Date: 2026-07-22
+-- Migrations: security_p4_revoke_trigger_cron_functions + security_p4_revoke_dml_from_anon_on_views + security_p4_sd_functions_tenant_filters_batch5 (via MCP)
+-- Jira: CIRCLE-351
+-- Batch 5a: Revoke 27 trigger/cron/maintenance SD functions from authenticated/anon
+--   (auto_close_expired_drives, auto_expire_offers, check_eligibility_on_profile_update,
+--    check_job_deadlines, check_reunion_reminders, cleanup_expired_data_exports,
+--    cleanup_expired_impersonation_sessions, expire_expired_offers,
+--    trg_events_update_broadcast, trg_group_join_request_notifications,
+--    trg_job_applications_notifications, trg_jobs_lifecycle_notifications,
+--    trg_jobs_notifications, trg_mentorship_notifications,
+--    trg_mentorship_relationships_notifications, trg_mentorship_requests_notifications,
+--    log_high_value_payment_alert, log_placement_profile_update,
+--    notify_admins_on_event, notify_admins_on_event_created,
+--    notify_admins_on_group_post_report, notify_drive_linked_job_deactivation,
+--    notify_job_application_submitted, notify_mentorship_request,
+--    notify_new_job_application, notify_requests_on_rejection)
+-- Batch 5b: Revoke INSERT, UPDATE, DELETE from anon on all 59 views
+-- Batch 5c: Add tenant_id filters to 10 user-facing SD functions:
+--   respond_to_placement_offer, send_message_to_applicant, send_offer_letter,
+--   set_application_status_basic, submit_mentorship_feedback, toggle_goal_achieved,
+--   update_application_pipeline_status, withdraw_offer_letter, withdraw_placement_offer,
+--   manual_eligibility_override
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================

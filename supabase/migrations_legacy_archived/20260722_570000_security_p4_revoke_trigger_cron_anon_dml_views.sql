@@ -1,0 +1,24 @@
+-- Security P4: Revoke trigger/cron SD functions + DML from anon on views
+--
+-- Batch 5a: Revoke 27 trigger/cron/maintenance SD functions from authenticated/anon
+--   These are internal functions called by triggers or cron, not by users.
+--   auto_close_expired_drives, auto_expire_offers, check_eligibility_on_profile_update,
+--   check_job_deadlines, check_reunion_reminders, cleanup_expired_data_exports,
+--   cleanup_expired_impersonation_sessions, expire_expired_offers,
+--   trg_events_update_broadcast, trg_group_join_request_notifications,
+--   trg_job_applications_notifications, trg_jobs_lifecycle_notifications,
+--   trg_jobs_notifications, trg_mentorship_notifications,
+--   trg_mentorship_relationships_notifications, trg_mentorship_requests_notifications,
+--   log_high_value_payment_alert, log_placement_profile_update,
+--   notify_admins_on_event, notify_admins_on_event_created,
+--   notify_admins_on_group_post_report, notify_drive_linked_job_deactivation,
+--   notify_job_application_submitted, notify_mentorship_request,
+--   notify_new_job_application, notify_requests_on_rejection
+--
+-- Batch 5b: Revoke INSERT, UPDATE, DELETE from anon on all 59 views
+--   Views are read-only — anon should never have DML privileges on views.
+--
+-- Jira: CIRCLE-351
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration (2 migrations)
+-- Verification: db_health_check.sql 10/10 PASS
