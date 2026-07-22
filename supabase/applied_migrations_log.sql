@@ -13535,5 +13535,73 @@ CREATE POLICY event_rsvps_tenant_scope ON public.event_rsvps AS RESTRICTIVE FOR 
 -- get_event_feedback_summary: defense-in-depth — added tenant_id filter
 -- (Full function bodies applied via MCP — see migration file for details)
 
+-- ============================================================================
+-- Chunk 21: Jobs Extended Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk21_jobs_extended_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-322
+-- Tables: job_alerts, job_alert_matches, job_application_audit, job_offer_responses, offer_letters (5 tables)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- Functions fixed (9):
+--   INSERT tenant_id added: create_job_alert, match_job_to_alerts, accept_job_offer,
+--     decline_job_offer, send_offer_letter, set_application_status, bulk_set_application_status
+--   P0 cross-tenant leak fix: count_matching_job_alerts (no tenant filter on job_alerts)
+--   Defense-in-depth: get_job_application_timeline_for_candidate
+-- All 5 tables: 0 rows (structural migration)
+-- ============================================================================
+
+-- Part 1: Add tenant_id + backfill + NOT NULL + DEFAULT + indexes
+ALTER TABLE public.job_alerts ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.job_alert_matches ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.job_application_audit ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.job_offer_responses ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.offer_letters ADD COLUMN IF NOT EXISTS tenant_id uuid;
+
+-- Backfill from profiles/jobs/job_applications (all 0 rows, safety)
+UPDATE public.job_alerts t SET tenant_id = p.tenant_id FROM public.profiles p WHERE t.user_id = p.id AND t.tenant_id IS NULL;
+UPDATE public.job_alert_matches t SET tenant_id = ja.tenant_id FROM public.job_alerts ja WHERE t.alert_id = ja.id AND t.tenant_id IS NULL;
+UPDATE public.job_application_audit t SET tenant_id = ja.tenant_id FROM public.job_applications ja WHERE t.application_id = ja.id AND t.tenant_id IS NULL;
+UPDATE public.job_offer_responses t SET tenant_id = ja.tenant_id FROM public.job_applications ja WHERE t.application_id = ja.id AND t.tenant_id IS NULL;
+UPDATE public.offer_letters t SET tenant_id = ja.tenant_id FROM public.job_applications ja WHERE t.application_id = ja.id AND t.tenant_id IS NULL;
+
+-- Fallback + NOT NULL + DEFAULT + indexes
+UPDATE public.job_alerts SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.job_alert_matches SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.job_application_audit SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.job_offer_responses SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.offer_letters SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+
+ALTER TABLE public.job_alerts ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.job_alerts ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.job_alert_matches ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.job_alert_matches ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.job_application_audit ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.job_application_audit ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.job_offer_responses ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.job_offer_responses ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.offer_letters ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.offer_letters ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+CREATE INDEX IF NOT EXISTS idx_job_alerts_tenant_id ON public.job_alerts (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_job_alert_matches_tenant_id ON public.job_alert_matches (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_job_application_audit_tenant_id ON public.job_application_audit (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_job_offer_responses_tenant_id ON public.job_offer_responses (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_offer_letters_tenant_id ON public.offer_letters (tenant_id);
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies (USING + WITH CHECK)
+CREATE POLICY job_alerts_tenant_scope ON public.job_alerts AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY job_alert_matches_tenant_scope ON public.job_alert_matches AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY job_application_audit_tenant_scope ON public.job_application_audit AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY job_offer_responses_tenant_scope ON public.job_offer_responses AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY offer_letters_tenant_scope ON public.offer_letters AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 3: Functions fixed (9 total — 7 INSERT + 1 P0 leak + 1 defense-in-depth)
+-- create_job_alert: added tenant_id to INSERT
+-- match_job_to_alerts: added tenant_id to INSERT + tenant filter on job_alerts
+-- accept_job_offer: added tenant_id to INSERT into job_offer_responses
+-- decline_job_offer: added tenant_id to INSERT into job_offer_responses
+-- send_offer_letter: added tenant_id to INSERT into offer_letters
+-- set_application_status: added tenant_id to INSERT into job_application_audit
+-- bulk_set_application_status: added tenant_id to INSERT into job_application_audit
+-- count_matching_job_alerts: P0 leak fix — added tenant filter
+-- get_job_application_timeline_for_candidate: defense-in-depth — added tenant filter
+-- (Full function bodies applied via MCP — see migration file for details)
+
 
 

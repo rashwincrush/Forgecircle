@@ -1,0 +1,8 @@
+-- Chunk 21: Jobs Extended Tables — Tenant Scope
+-- Tables: job_alerts, job_alert_matches, job_application_audit, job_offer_responses, offer_letters (5 tables)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Functions fixed: 9 (7 INSERT + 1 P0 leak + 1 defense-in-depth)
+-- Jira: CIRCLE-322
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
