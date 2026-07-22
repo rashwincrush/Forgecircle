@@ -14577,3 +14577,56 @@ CREATE INDEX IF NOT EXISTS idx_contact_submissions_email ON public.contact_submi
 --   Require digits, lowercase, uppercase, and symbols
 -- Note: Frontend already enforces validatePassword() with 12-char minimum
 -- ============================================================================
+
+-- ============================================================================
+-- CIRCLE-267: AED/SGD/MYR packages for UAE, Singapore, Malaysia
+-- Date: 2026-07-23
+-- Action:
+--   1. Dropped old unique constraint packages_package_key_key (prevented multi-currency)
+--   2. Added composite unique constraint packages_package_key_currency_key (package_key, currency)
+--   3. Inserted 15 new packages: 5 tiers x 3 currencies (AED, SGD, MYR)
+--      AED: Growth 180/mo, Plus 33/mo, Employer Pro 180/mo
+--      SGD: Growth 69/mo, Plus 13/mo, Employer Pro 69/mo
+--      MYR: Growth 219/mo, Plus 39/mo, Employer Pro 219/mo
+--   4. All packages include region metadata in jsonb
+-- Verification: 20 total packages (5 USD + 5 AED + 5 SGD + 5 MYR) confirmed
+-- Note: Payment rail integration deferred — DB packages only
+-- ============================================================================
+
+ALTER TABLE public.packages DROP CONSTRAINT IF EXISTS packages_package_key_key;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'packages_package_key_currency_key' AND conrelid = 'public.packages'::regclass) THEN
+    ALTER TABLE public.packages ADD CONSTRAINT packages_package_key_currency_key UNIQUE (package_key, currency);
+  END IF;
+END $$;
+
+INSERT INTO public.packages (package_key, display_name, description, tier_order, price_monthly_cents, price_annual_cents, currency, is_active, is_custom, metadata)
+VALUES
+  ('starter', 'Starter', 'Free tier for institutions up to 100 users', 0, 0, 0, 'AED', true, false, '{"max_users":100,"region":"uae"}'::jsonb),
+  ('growth', 'Growth', 'For growing institutions up to 1000 users', 1, 18000, 180000, 'AED', true, false, '{"max_users":1000,"region":"uae"}'::jsonb),
+  ('enterprise', 'Enterprise', 'Custom pricing for large institutions', 2, 0, 0, 'AED', true, true, '{"sso":true,"max_users":null,"custom_branding":true,"region":"uae"}'::jsonb),
+  ('plus', 'Plus', 'Individual alumni premium', 10, 3300, 33000, 'AED', true, false, '{"is_individual":true,"region":"uae"}'::jsonb),
+  ('employer_pro', 'Employer Pro', 'Premium for employers', 11, 18000, 180000, 'AED', true, false, '{"is_individual":true,"region":"uae"}'::jsonb),
+  ('starter', 'Starter', 'Free tier for institutions up to 100 users', 0, 0, 0, 'SGD', true, false, '{"max_users":100,"region":"singapore"}'::jsonb),
+  ('growth', 'Growth', 'For growing institutions up to 1000 users', 1, 6900, 69000, 'SGD', true, false, '{"max_users":1000,"region":"singapore"}'::jsonb),
+  ('enterprise', 'Enterprise', 'Custom pricing for large institutions', 2, 0, 0, 'SGD', true, true, '{"sso":true,"max_users":null,"custom_branding":true,"region":"singapore"}'::jsonb),
+  ('plus', 'Plus', 'Individual alumni premium', 10, 1300, 13000, 'SGD', true, false, '{"is_individual":true,"region":"singapore"}'::jsonb),
+  ('employer_pro', 'Employer Pro', 'Premium for employers', 11, 6900, 69000, 'SGD', true, false, '{"is_individual":true,"region":"singapore"}'::jsonb),
+  ('starter', 'Starter', 'Free tier for institutions up to 100 users', 0, 0, 0, 'MYR', true, false, '{"max_users":100,"region":"malaysia"}'::jsonb),
+  ('growth', 'Growth', 'For growing institutions up to 1000 users', 1, 21900, 219000, 'MYR', true, false, '{"max_users":1000,"region":"malaysia"}'::jsonb),
+  ('enterprise', 'Enterprise', 'Custom pricing for large institutions', 2, 0, 0, 'MYR', true, true, '{"sso":true,"max_users":null,"custom_branding":true,"region":"malaysia"}'::jsonb),
+  ('plus', 'Plus', 'Individual alumni premium', 10, 3900, 39000, 'MYR', true, false, '{"is_individual":true,"region":"malaysia"}'::jsonb),
+  ('employer_pro', 'Employer Pro', 'Premium for employers', 11, 21900, 219000, 'MYR', true, false, '{"is_individual":true,"region":"malaysia"}'::jsonb)
+ON CONFLICT (package_key, currency) DO UPDATE SET
+  display_name = EXCLUDED.display_name,
+  description = EXCLUDED.description,
+  tier_order = EXCLUDED.tier_order,
+  price_monthly_cents = EXCLUDED.price_monthly_cents,
+  price_annual_cents = EXCLUDED.price_annual_cents,
+  is_active = EXCLUDED.is_active,
+  is_custom = EXCLUDED.is_custom,
+  metadata = EXCLUDED.metadata,
+  updated_at = now();
+-- ============================================================================
