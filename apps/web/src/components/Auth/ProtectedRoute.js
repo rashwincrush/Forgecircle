@@ -8,7 +8,7 @@ import { BASE_PERMISSIONS } from '../../contexts/AuthContext';
 
 // Backward compatible props: supports requiredPermission, isSuperAdminOnly
 // New props: requireAdmin (boolean), allowRoles (array of role strings)
-const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = false, skipApprovalCheck = false, skipOnboardingCheck = false }) => {
+const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = true, skipApprovalCheck = false, skipOnboardingCheck = false }) => {
   const { isAuthenticated, hasPermission, loading, userRole, session, profile } = useAuth();
   const { isPreviewMode, effectiveRole: previewRole } = useViewAsRole();
   const location = useLocation();

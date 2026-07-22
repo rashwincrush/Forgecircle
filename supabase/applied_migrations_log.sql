@@ -14630,3 +14630,26 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
   metadata = EXCLUDED.metadata,
   updated_at = now();
 -- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_chunk7_rpc_rate_limiting
+-- Applied via Supabase MCP. Verified: success.
+-- Adds rate limiting to create_email_action_token (10/hr), create_report (5/hr),
+-- create_tenant_invitation (10/hr). Revokes EXECUTE on non-ratelimited
+-- create_job_alert from authenticated. Adds immutability triggers to 5 audit
+-- tables (admin_analytics_audit_log, directory_audit_logs, notification_audit,
+-- notification_audit_log, mentorship_audit_log). Adds missing RLS policy on
+-- mentorship_audit_log (admin-only SELECT) and INSERT policy on
+-- notification_audit_log (service_role).
+-- ============================================================================
+
+-- ============================================================================
+-- 2026-07-23: security_chunk8_audit_security_events
+-- Applied via Supabase MCP. Verified: success.
+-- Creates security_events table for security-relevant events (failed logins,
+-- rate limit hits, account lockouts, suspicious activity). RLS: admin-only
+-- SELECT, authenticated+service_role INSERT. Immutability trigger added.
+-- Adds ip_address and user_agent columns to admin_actions for better audit
+-- trail. Adds retention policies for email_logs (2yr), rate_limit_buckets
+-- (24h), password_reset_tokens (1h), security_events (2yr).
+-- ============================================================================
