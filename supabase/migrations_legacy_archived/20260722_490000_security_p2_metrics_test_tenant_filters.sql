@@ -1,0 +1,11 @@
+-- Security P2: Dashboard metrics tenant filters + test function revocation
+-- get_admin_dashboard_metrics (no-arg) — add tenant filter to all 11 COUNT queries + admin check
+-- get_admin_dashboard_metrics (p_admin_id) — add tenant filter to all 12 COUNT queries + admin check
+-- get_applications_for_job — add tenant_id filter to final SELECT
+-- test_resend_email — revoke authenticated/PUBLIC EXECUTE
+-- test_send_email_template — revoke authenticated/PUBLIC EXECUTE
+-- get_admin_dashboard_metrics (both) — revoke authenticated/PUBLIC EXECUTE
+-- Jira: CIRCLE-343
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

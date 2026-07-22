@@ -14080,3 +14080,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- revoke_my_session — add tenant_id to revoked_sessions INSERT
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P2: Dashboard metrics tenant filters + test function revocation
+-- Date: 2026-07-22
+-- Migration: security_p2_metrics_test_tenant_filters (via MCP)
+-- Jira: CIRCLE-343
+-- get_admin_dashboard_metrics (no-arg) — add tenant filter to all 11 COUNT queries + admin check
+-- get_admin_dashboard_metrics (p_admin_id) — add tenant filter to all 12 COUNT queries + admin check
+-- get_applications_for_job — add tenant_id filter to final SELECT
+-- test_resend_email, test_send_email_template — revoke authenticated/PUBLIC EXECUTE
+-- get_admin_dashboard_metrics (both) — revoke authenticated/PUBLIC EXECUTE
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
