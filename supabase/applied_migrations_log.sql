@@ -14062,3 +14062,21 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Chunk D: Revoke authenticated/PUBLIC EXECUTE from 67 admin-only SD functions
 -- Verification: db_health_check.sql 10/10 PASS, admin_sd_still_executable=0, mutable_search_path=0
 -- ============================================================================
+
+-- ============================================================================
+-- Security P2: Helper SD Function Tenant Filters (10 functions)
+-- Date: 2026-07-22
+-- Migration: security_p2_helper_functions_tenant_filters (via MCP)
+-- Jira: CIRCLE-342
+-- request_connection_for_job — add tenant filter to job SELECT + tenant_id to INSERT
+-- request_connection_to_user — add tenant filter to recipient check + tenant_id to INSERT
+-- start_or_get_conversation — add tenant filter to recipient check + conversation SELECT/INSERT
+-- get_or_create_conversation — add tenant filter to recipient check + conversation SELECT/INSERT
+-- enqueue_user_hard_delete — add tenant filter to admin check + target user check + tenant_id to INSERTs
+-- attach_user_to_batch_group — add tenant_id to group INSERT + group_members INSERT
+-- deny_full_export_attempt — add tenant_id to export_audit_logs INSERT
+-- record_support_search — add tenant_id to support_search_logs INSERT
+-- init_my_notification_prefs — add tenant_id to notification_preferences INSERT
+-- revoke_my_session — add tenant_id to revoked_sessions INSERT
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
