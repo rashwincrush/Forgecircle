@@ -1,0 +1,15 @@
+-- Security P0/P1: SD Function Tenant Filters
+-- P0: mark_conversation_as_read — NO auth check, took p_user_id as parameter
+--   Fix: Use auth.uid(), add auth check, add tenant filter on conversations + messages
+-- P1: assign_role_bypass_rls — admin could assign roles to any tenant's users
+--   Fix: Add tenant filter (verify target profile in caller's tenant unless platform admin)
+-- P1: remove_role_bypass_rls — admin could remove roles from any tenant's users
+--   Fix: Add tenant filter + tenant_id in DELETE
+-- P1: update_user_role — admin could change any tenant's user role
+--   Fix: Add tenant filter (verify target user in caller's tenant unless platform admin)
+-- P2: submit_data_subject_request — INSERT missing tenant_id
+--   Fix: Add tenant_id to INSERT
+-- Jira: CIRCLE-333
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
