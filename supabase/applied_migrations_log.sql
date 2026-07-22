@@ -13074,4 +13074,118 @@ CREATE POLICY group_rate_limits_tenant_scope ON public.group_rate_limits
 -- check_group_rate_limit: set tenant_id on INSERT
 -- increment_group_rate_limit: set tenant_id on INSERT, filter by tenant on lookup
 
+-- ============================================================================
+-- Chunk 15: User profile and activity tables tenant isolation
+-- Date: 2026-07-22
+-- Migration: 20260722_223000_chunk15_user_profile_activity_tenant_scope.sql
+-- Applied via: Supabase MCP apply_migration (3 parts)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+--               Smoke test: Tenant A 3 bookmarks/1 user_role, Tenant B 0/0,
+--                 cross-tenant write A→B denied by RLS: PASS, same-tenant A→A allowed: PASS
+-- Tables affected (17): user_activity_logs, profile_approval_log, profile_bookmarks,
+--   profile_approval_audit, user_roles, security_questions, revoked_sessions,
+--   telegram_verification_tokens, dashboard_preferences, profile_views, user_resumes,
+--   achievements, account_deletion_requests, blocked_user_actions_log,
+--   clarification_requests, avatar_upload_log, education_history
+-- Changes:
+--   1. Added tenant_id column to all 17 tables, backfilled from user_id/profile_id/viewer_id
+--      → profiles.tenant_id (temporarily disabled profile_approval_audit_immutable trigger)
+--   2. Set NOT NULL + DEFAULT current_tenant_id() on all 17 tables
+--   3. Added tenant_id indexes on all 17 tables
+--   4. Added RESTRICTIVE tenant_scope RLS policies on all 17 tables
+--   5. Made 5 SECURITY DEFINER functions tenant-aware:
+--      log_profile_view, toggle_profile_bookmark, request_account_deletion,
+--      set_my_security_question, assign_user_role
+-- ============================================================================
+
+-- Part 1a: Add tenant_id columns
+ALTER TABLE public.user_activity_logs ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.profile_approval_log ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.profile_bookmarks ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.profile_approval_audit ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.user_roles ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.security_questions ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.revoked_sessions ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.telegram_verification_tokens ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.dashboard_preferences ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.profile_views ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.user_resumes ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.achievements ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.account_deletion_requests ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.blocked_user_actions_log ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.clarification_requests ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.avatar_upload_log ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.education_history ADD COLUMN IF NOT EXISTS tenant_id uuid;
+
+-- Part 1b: Backfill (temporarily disabled profile_approval_audit_immutable trigger)
+-- Backfill from user_id -> profiles.tenant_id
+-- Backfill from profile_id -> profiles.tenant_id
+-- Backfill profile_views from viewer_id -> profiles.tenant_id
+-- Fallback to default tenant for any remaining NULL
+-- Re-enabled profile_approval_audit_immutable trigger
+
+-- Part 1c: Set NOT NULL + default + indexes
+ALTER TABLE public.user_activity_logs ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.user_activity_logs ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.profile_approval_log ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.profile_approval_log ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.profile_bookmarks ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.profile_bookmarks ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.profile_approval_audit ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.profile_approval_audit ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.user_roles ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.user_roles ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.security_questions ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.security_questions ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.revoked_sessions ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.revoked_sessions ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.telegram_verification_tokens ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.telegram_verification_tokens ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.dashboard_preferences ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.dashboard_preferences ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.profile_views ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.profile_views ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.user_resumes ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.user_resumes ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.achievements ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.achievements ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.account_deletion_requests ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.account_deletion_requests ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.blocked_user_actions_log ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.blocked_user_actions_log ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.clarification_requests ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.clarification_requests ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.avatar_upload_log ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.avatar_upload_log ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.education_history ALTER COLUMN tenant_id SET NOT NULL;
+ALTER TABLE public.education_history ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+CREATE INDEX IF NOT EXISTS idx_user_activity_logs_tenant_id ON public.user_activity_logs (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_profile_approval_log_tenant_id ON public.profile_approval_log (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_profile_bookmarks_tenant_id ON public.profile_bookmarks (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_profile_approval_audit_tenant_id ON public.profile_approval_audit (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_user_roles_tenant_id ON public.user_roles (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_security_questions_tenant_id ON public.security_questions (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_revoked_sessions_tenant_id ON public.revoked_sessions (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_telegram_verification_tokens_tenant_id ON public.telegram_verification_tokens (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_dashboard_preferences_tenant_id ON public.dashboard_preferences (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_profile_views_tenant_id ON public.profile_views (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_user_resumes_tenant_id ON public.user_resumes (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_achievements_tenant_id ON public.achievements (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_account_deletion_requests_tenant_id ON public.account_deletion_requests (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_blocked_user_actions_log_tenant_id ON public.blocked_user_actions_log (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_clarification_requests_tenant_id ON public.clarification_requests (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_avatar_upload_log_tenant_id ON public.avatar_upload_log (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_education_history_tenant_id ON public.education_history (tenant_id);
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies on all 17 tables
+-- (All follow the same pattern: USING/WITH CHECK (tenant_id = current_tenant_id() OR is_platform_admin()))
+
+-- Part 3: SECURITY DEFINER functions made tenant-aware (full bodies applied via MCP)
+-- log_profile_view: set tenant_id on INSERT, filter by tenant on EXISTS check
+-- toggle_profile_bookmark: set tenant_id on INSERT, filter by tenant on lookup
+-- request_account_deletion: set tenant_id on INSERT, filter by tenant on pending check
+-- set_my_security_question: set tenant_id on INSERT/UPSERT
+-- assign_user_role: set tenant_id on INSERT
+
 
