@@ -13903,3 +13903,16 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Part 2: RESTRICTIVE tenant_scope RLS policies (49 tables)
 -- profiles_tenant_scope: dropped PERMISSIVE version, recreated as RESTRICTIVE
 -- (All policies: AS RESTRICTIVE FOR ALL USING + WITH CHECK)
+
+-- ============================================================================
+-- Chunk 30: Final Triage — Platform-Level Tables Documentation
+-- Date: 2026-07-22
+-- Jira: CIRCLE-332
+-- 35 remaining tables identified as intentionally platform-level (no tenant_id needed)
+-- Campaign Final State:
+-- - 223 total tables in public schema
+-- - 188 tables with tenant_id + RESTRICTIVE tenant_scope RLS (100%)
+-- - 35 tables platform-level (intentionally shared, no tenant_id)
+-- - 0 tables with tenant_id but without RESTRICTIVE tenant_scope
+-- - db_health_check.sql: 10/10 PASS
+-- ============================================================================

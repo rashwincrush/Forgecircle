@@ -1,0 +1,34 @@
+-- Chunk 30: Final Triage — Platform-Level Tables Documentation
+-- 35 remaining tables identified as intentionally platform-level (no tenant_id needed)
+-- These tables are shared across all tenants and have their own RLS policies
+--
+-- Categories:
+-- 1. RBAC/Feature system (7): feature_catalog, feature_dependencies, feature_flags,
+--    feature_role_permissions, permissions, role_permissions, roles
+-- 2. Privacy/Consent platform (2): consent_versions, retention_policies
+-- 3. News platform (1): news_categories
+-- 4. Pricing/Packages (2): packages, package_features
+-- 5. Academic definitions (2): degrees, degree_programs
+-- 6. Templates (4): module_templates, template_packs, template_pack_items,
+--    profile_field_templates
+-- 7. Auth/System (4): auth_config, password_reset_tokens, api_versions,
+--    environment_marker, sso_provider_configs
+-- 8. IP-based rate limiting (2): ip_rate_limits, registration_rate_limits
+-- 9. System logs (2): cron_execution_log, email_webhook_events
+-- 10. Tenant management (1): tenants (the tenant table itself)
+-- 11. GDPR (1): sub_processors
+-- 12. Mock/test tables (2): push_mock_outbox, whatsapp_mock_outbox
+-- 13. Admin audit (1): admin_invalid_degree_programs_audit
+-- 14. Public contact form (1): contact_submissions
+-- 15. Payment settings (1): payment_settings
+-- 16. Migration staging (1): _migration_staging
+--
+-- Campaign Final State:
+-- - 223 total tables in public schema
+-- - 188 tables with tenant_id + RESTRICTIVE tenant_scope RLS (100%)
+-- - 35 tables platform-level (intentionally shared, no tenant_id)
+-- - 0 tables with tenant_id but without RESTRICTIVE tenant_scope
+-- - db_health_check.sql: 10/10 PASS
+--
+-- Jira: CIRCLE-332
+-- Date: 2026-07-22
