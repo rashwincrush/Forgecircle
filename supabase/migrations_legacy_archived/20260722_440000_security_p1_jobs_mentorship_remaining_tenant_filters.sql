@@ -1,0 +1,13 @@
+-- Security P1: Jobs/Mentorship/Events Remaining SD Function Tenant Filters (8 functions)
+-- update_application_status — add tenant filter to SELECT + UPDATE + audit INSERT
+-- withdraw_application — add tenant filter to SELECT + UPDATE
+-- respond_to_offer — add tenant filter to SELECT + UPDATE + notification/activity INSERT
+-- withdraw_offer — add tenant filter to SELECT + UPDATE
+-- mentorship_soft_delete_request — add tenant filter to SELECT + UPDATE
+-- delete_event_safe — add tenant filter to SELECT + UPDATE
+-- update_event_published_status — add tenant filter to SELECT + UPDATE
+-- update_mentorship_goals — add tenant filter to SELECT + UPDATE
+-- Jira: CIRCLE-338
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

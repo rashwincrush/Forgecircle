@@ -13991,3 +13991,19 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- admin_run_validation — add tenant_id to INSERT + tenant filter to all validation queries
 -- Verification: db_health_check.sql — ALL 10 checks PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P1: Jobs/Mentorship/Events Remaining SD Function Tenant Filters (8 functions)
+-- Date: 2026-07-22
+-- Migration: security_p1_jobs_mentorship_remaining_v2 (applied via MCP)
+-- Jira: CIRCLE-338
+-- update_application_status — add tenant filter to SELECT + UPDATE + audit INSERT
+-- withdraw_application — add tenant filter to SELECT + UPDATE
+-- respond_to_offer — add tenant filter to SELECT + UPDATE + notification/activity INSERT
+-- withdraw_offer — add tenant filter to SELECT + UPDATE
+-- mentorship_soft_delete_request — add tenant filter to SELECT + UPDATE
+-- delete_event_safe — add tenant filter to SELECT + UPDATE
+-- update_event_published_status — add tenant filter to SELECT + UPDATE
+-- update_mentorship_goals — add tenant filter to SELECT + UPDATE
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
