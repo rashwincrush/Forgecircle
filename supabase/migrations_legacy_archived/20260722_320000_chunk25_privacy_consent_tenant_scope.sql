@@ -1,0 +1,14 @@
+-- Chunk 25: Privacy/Consent Tables — Tenant Scope
+-- 8 tables got tenant_id: auth_deletion_queue, calendar_consent_audit, cookie_consent_logs,
+--   deletion_queue, privacy_consents, privacy_incidents, user_data_deletion_requests,
+--   user_data_exports
+-- 3 tables got RESTRICTIVE upgrade + DEFAULT update: admin_deletion_audit_log,
+--   export_audit_logs, export_requests
+-- 2 tables already had RESTRICTIVE: account_deletion_requests, email_consent_audit
+-- Platform-level (no tenant_id): consent_versions, retention_policies (shared definitions)
+-- Functions fixed: 4 (log_cookie_consent, log_calendar_consent_changes, request_export,
+--   request_my_data_export)
+-- Jira: CIRCLE-326
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS

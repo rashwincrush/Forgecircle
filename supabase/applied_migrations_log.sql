@@ -13728,3 +13728,49 @@ CREATE POLICY push_tokens_tenant_scope ON public.push_tokens AS RESTRICTIVE FOR 
 -- Part 4: Functions fixed (3 — enqueue_notification_event x2, upsert_notification_digest)
 -- All 3 functions: added tenant_id to INSERT + tenant filter on SELECT
 -- (Full function bodies applied via MCP — see migration file for details)
+
+-- ============================================================================
+-- Chunk 25: Privacy/Consent Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk25_privacy_consent_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-326
+-- 8 tables got tenant_id: auth_deletion_queue, calendar_consent_audit,
+--   cookie_consent_logs, deletion_queue, privacy_consents, privacy_incidents,
+--   user_data_deletion_requests, user_data_exports
+-- 3 tables got RESTRICTIVE upgrade + DEFAULT update: admin_deletion_audit_log,
+--   export_audit_logs, export_requests
+-- 2 tables already had RESTRICTIVE: account_deletion_requests, email_consent_audit
+-- Platform-level (no tenant_id): consent_versions, retention_policies
+-- Functions fixed: 4 (log_cookie_consent, log_calendar_consent_changes,
+--   request_export, request_my_data_export)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- ============================================================================
+
+-- Part 1: Add tenant_id to 8 tables + backfill + NOT NULL + DEFAULT + indexes
+-- (All 8 tables had 0 rows — structural migration)
+ALTER TABLE public.auth_deletion_queue ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.calendar_consent_audit ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.cookie_consent_logs ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.deletion_queue ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.privacy_consents ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.privacy_incidents ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.user_data_deletion_requests ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.user_data_exports ADD COLUMN IF NOT EXISTS tenant_id uuid;
+-- Backfill + fallback + NOT NULL + DEFAULT + indexes applied via MCP
+-- (See migration file for full details)
+
+-- Part 2: Update DEFAULT from static to current_tenant_id() for 3 existing tables
+ALTER TABLE public.admin_deletion_audit_log ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.export_audit_logs ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.export_requests ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+-- Part 3: RESTRICTIVE tenant_scope RLS policies (11 tables: 8 new + 3 existing)
+-- (All policies: AS RESTRICTIVE FOR ALL USING + WITH CHECK)
+-- (See migration file for full policy definitions)
+
+-- Part 4: Functions fixed (4)
+-- log_cookie_consent: added tenant_id to INSERT
+-- log_calendar_consent_changes: added tenant_id to INSERT (trigger)
+-- request_export: added tenant_id to INSERTs into export_requests + export_audit_logs
+-- request_my_data_export: added tenant_id to INSERT into user_data_exports + tenant filter on SELECT
+-- (Full function bodies applied via MCP — see migration file for details)
