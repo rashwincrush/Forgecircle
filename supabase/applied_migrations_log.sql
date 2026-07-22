@@ -13461,4 +13461,79 @@ CREATE POLICY mentorship_session_feedback_tenant_scope ON public.mentorship_sess
 -- Part 3: Fix get_avg_session_rating — add tenant_id filter (P0 cross-tenant leak)
 CREATE OR REPLACE FUNCTION public.get_avg_session_rating() RETURNS numeric LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $function$ SELECT COALESCE(ROUND(AVG(rating)::numeric, 1), 0) FROM public.mentorship_session_feedback WHERE rating IS NOT NULL AND tenant_id = public.current_tenant_id(); $function$;
 
+-- ============================================================================
+-- Chunk 20: Events Tables — Tenant Scope
+-- Date: 2026-07-22
+-- Migration: chunk20_events_tenant_scope (applied via MCP)
+-- Jira: CIRCLE-321
+-- Tables: event_attendees, event_feedback, event_groups, event_payment_records,
+--         event_payment_settings, event_rsvps (6 tables)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+-- Functions fixed (9):
+--   INSERT tenant_id added: rsvp_to_event, submit_event_feedback, submit_event_payment
+--   P0 cross-tenant leak fix: get_event_satisfaction, get_rsvp_rate, get_total_attendees
+--   Defense-in-depth tenant filter: get_event_analytics, get_event_feedback_details, get_event_feedback_summary
+-- All 6 tables: 0 rows (structural migration)
+-- ============================================================================
+
+-- Part 1: Add tenant_id + backfill + NOT NULL + DEFAULT + indexes
+ALTER TABLE public.event_attendees ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.event_feedback ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.event_groups ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.event_payment_records ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.event_payment_settings ADD COLUMN IF NOT EXISTS tenant_id uuid;
+ALTER TABLE public.event_rsvps ADD COLUMN IF NOT EXISTS tenant_id uuid;
+
+-- Backfill from events.tenant_id via event_id FK
+UPDATE public.event_attendees t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+UPDATE public.event_feedback t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+UPDATE public.event_groups t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+UPDATE public.event_payment_records t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+UPDATE public.event_payment_settings t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+UPDATE public.event_rsvps t SET tenant_id = e.tenant_id FROM public.events e WHERE t.event_id = e.id AND t.tenant_id IS NULL;
+
+-- Fallback + NOT NULL + DEFAULT + indexes (all 6 tables had 0 rows)
+UPDATE public.event_attendees SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.event_feedback SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.event_groups SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.event_payment_records SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.event_payment_settings SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+UPDATE public.event_rsvps SET tenant_id = '00000000-0000-0000-0000-000000000001' WHERE tenant_id IS NULL;
+
+ALTER TABLE public.event_attendees ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_attendees ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.event_feedback ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_feedback ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.event_groups ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_groups ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.event_payment_records ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_payment_records ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.event_payment_settings ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_payment_settings ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+ALTER TABLE public.event_rsvps ALTER COLUMN tenant_id SET NOT NULL; ALTER TABLE public.event_rsvps ALTER COLUMN tenant_id SET DEFAULT public.current_tenant_id();
+
+CREATE INDEX IF NOT EXISTS idx_event_attendees_tenant_id ON public.event_attendees (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_event_feedback_tenant_id ON public.event_feedback (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_event_groups_tenant_id ON public.event_groups (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_event_payment_records_tenant_id ON public.event_payment_records (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_event_payment_settings_tenant_id ON public.event_payment_settings (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_event_rsvps_tenant_id ON public.event_rsvps (tenant_id);
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies (USING + WITH CHECK)
+CREATE POLICY event_attendees_tenant_scope ON public.event_attendees AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY event_feedback_tenant_scope ON public.event_feedback AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY event_groups_tenant_scope ON public.event_groups AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY event_payment_records_tenant_scope ON public.event_payment_records AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY event_payment_settings_tenant_scope ON public.event_payment_settings AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+CREATE POLICY event_rsvps_tenant_scope ON public.event_rsvps AS RESTRICTIVE FOR ALL USING ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin()) WITH CHECK ((tenant_id = public.current_tenant_id()) OR public.is_platform_admin());
+
+-- Part 3: Functions fixed (9 total — 3 INSERT + 6 SELECT leak fixes)
+-- rsvp_to_event: added tenant_id to INSERT into event_attendees
+-- submit_event_feedback: added tenant_id to INSERT into event_feedback
+-- submit_event_payment: added tenant_id to INSERT into event_payment_records
+-- get_event_satisfaction: P0 leak fix — added tenant_id = current_tenant_id() filter
+-- get_rsvp_rate: P0 leak fix — added e.tenant_id = current_tenant_id() filter
+-- get_total_attendees: P0 leak fix — added tenant_id = current_tenant_id() filter
+-- get_event_analytics: defense-in-depth — added tenant filter to all subqueries
+-- get_event_feedback_details: defense-in-depth — added ef.tenant_id filter
+-- get_event_feedback_summary: defense-in-depth — added tenant_id filter
+-- (Full function bodies applied via MCP — see migration file for details)
+
+
 

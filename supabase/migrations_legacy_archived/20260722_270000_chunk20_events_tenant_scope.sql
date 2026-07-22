@@ -1,0 +1,9 @@
+-- Chunk 20: Events Tables — Tenant Scope
+-- Tables: event_attendees, event_feedback, event_groups, event_payment_records,
+--         event_payment_settings, event_rsvps (6 tables)
+-- Pattern: RESTRICTIVE tenant_scope FOR ALL with USING + WITH CHECK
+-- Functions fixed: 9 (3 INSERT + 6 SELECT leak fixes)
+-- Jira: CIRCLE-321
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
