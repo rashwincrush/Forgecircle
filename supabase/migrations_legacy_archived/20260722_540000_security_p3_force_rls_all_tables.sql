@@ -1,0 +1,12 @@
+-- Security P3: FORCE ROW LEVEL SECURITY on all 112 tables
+-- Previously 112 tables had RLS enabled but not FORCED, meaning the table
+-- owner (postgres) and roles with BYPASSRLS could bypass RLS policies.
+-- While only postgres and service_role have BYPASSRLS (both trusted),
+-- forcing RLS is a defense-in-depth best practice.
+--
+-- Applied via dynamic DO block: ALTER TABLE public.<t> FORCE ROW LEVEL SECURITY
+-- Jira: CIRCLE-348
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
+--   Tables with RLS not forced: 0 (was 112)

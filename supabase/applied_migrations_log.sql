@@ -14157,3 +14157,14 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Batch 4 (3): delete_email_template, deny_employer_directory, hard_delete_user
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P3: FORCE ROW LEVEL SECURITY on all 112 tables
+-- Date: 2026-07-22
+-- Migration: security_p3_force_rls_all_tables (via MCP)
+-- Jira: CIRCLE-348
+-- 112 tables had RLS enabled but not FORCED. Now all tables force RLS.
+-- Defense-in-depth: even table owner (postgres) is subject to RLS policies.
+-- BYPASSRLS roles: postgres, service_role (both trusted).
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================
