@@ -14290,3 +14290,13 @@ CREATE POLICY mentorship_rate_limits_tenant_scope ON public.mentorship_rate_limi
 -- Fixed are_users_connected: added tenant_id = current_tenant_id() filter
 -- Verification: db_health_check.sql 10/10 PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Security P4: Fix get_my_posted_jobs_for tenant filter + reject_transition_suggestion auth check
+-- Date: 2026-07-22
+-- Migration: security_p4_fix_jobs_for_and_reject_suggestion (via MCP)
+-- Jira: CIRCLE-356
+-- get_my_posted_jobs_for: added AND j.tenant_id = public.current_tenant_id()
+-- reject_transition_suggestion: added IF p_user_id != auth.uid() THEN RAISE
+-- Verification: db_health_check.sql 10/10 PASS
+-- ============================================================================

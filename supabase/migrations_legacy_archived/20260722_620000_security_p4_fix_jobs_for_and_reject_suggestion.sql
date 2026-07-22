@@ -1,0 +1,15 @@
+-- Security P4: Fix get_my_posted_jobs_for tenant filter + reject_transition_suggestion auth check
+--
+-- get_my_posted_jobs_for(p_user_id uuid, ...):
+--   Was: no tenant_id filter — any user could see jobs posted by any user across all tenants
+--   Now: AND j.tenant_id = public.current_tenant_id()
+--
+-- reject_transition_suggestion(p_suggestion_id uuid, p_user_id uuid):
+--   Was: no auth check that p_user_id is the caller — any user could reject
+--        suggestions for any other user by knowing the suggestion ID and user ID
+--   Now: IF p_user_id != auth.uid() THEN RAISE EXCEPTION 'Not authorized'
+--
+-- Jira: CIRCLE-356
+-- Date: 2026-07-22
+-- Applied via ForgeCircle MCP apply_migration
+-- Verification: db_health_check.sql 10/10 PASS
