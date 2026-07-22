@@ -13288,5 +13288,39 @@ CREATE INDEX IF NOT EXISTS idx_support_ticket_status_history_tenant_id ON public
 -- mentors_upsert_current: set tenant_id on INSERT/UPSERT
 -- add_company_team_member: set tenant_id on INSERT, filter by tenant on caller lookup and target user search
 
+-- ============================================================================
+-- Chunk 18: Email/notification system tables tenant isolation
+-- Date: 2026-07-22
+-- Migration: 20260722_250000_chunk18_email_notification_tenant_scope.sql
+-- Applied via: Supabase MCP apply_migration (3 parts)
+-- Verification: db_health_check.sql — ALL 10 checks PASS
+--               Smoke test: cross-tenant write A->B denied by RLS: PASS
+-- Tables affected (11): email_rate_limits, notification_digest_queue, email_templates,
+--   email_suppression, email_consent_audit, notification_delivery_log,
+--   notification_provider_configs, smtp_settings, email_action_tokens,
+--   email_template_versions, email_preferences
+-- Changes:
+--   1. Added tenant_id column to all 11 tables, backfilled from parent tables
+--      (recipient_id->profiles.tenant_id, user_id->profiles.tenant_id,
+--       created_by->profiles.tenant_id, template_id->email_templates.tenant_id,
+--       config tables backfilled to default tenant)
+--   2. Set NOT NULL + DEFAULT current_tenant_id() on all 11 tables
+--   3. Added tenant_id indexes on all 11 tables
+--   4. Added RESTRICTIVE tenant_scope RLS policies on all 11 tables
+--   5. Made 3 SECURITY DEFINER functions tenant-aware:
+--      create_email_action_token, create_email_template, accumulate_notification_digest
+-- ============================================================================
+
+-- Part 1: Add tenant_id columns, backfill, NOT NULL + default + indexes
+-- (Columns added, backfilled from parent tables, NOT NULL + default set, indexes created)
+
+-- Part 2: RESTRICTIVE tenant_scope RLS policies on all 11 tables
+-- (All follow: USING/WITH CHECK (tenant_id = current_tenant_id() OR is_platform_admin()))
+
+-- Part 3: SECURITY DEFINER functions made tenant-aware (full bodies applied via MCP)
+-- create_email_action_token: set tenant_id on INSERT
+-- create_email_template: set tenant_id on INSERT for both email_templates and email_template_versions
+-- accumulate_notification_digest: set tenant_id on INSERT, filter by tenant on lookup
+
 
 
