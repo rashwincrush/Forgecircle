@@ -92,10 +92,11 @@ export default async function handler(req) {
 
     const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
     const isOrganizer = event.created_by === user.id;
+    const sameTenant = profile?.tenant_id === event.tenant_id;
 
-    if (!isAdmin && !isOrganizer) {
+    if (!isAdmin && (!isOrganizer || !sameTenant)) {
       return new Response(
-        JSON.stringify({ error: 'Forbidden: only admins or event organizers can broadcast' }),
+        JSON.stringify({ error: 'Forbidden: only admins or event organizers in the same tenant can broadcast' }),
         { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }

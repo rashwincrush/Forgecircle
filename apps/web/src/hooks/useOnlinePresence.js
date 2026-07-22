@@ -3,7 +3,7 @@
  * Uses Supabase Broadcast for lightweight status updates
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../utils/supabase';
 
 const PRESENCE_TIMEOUT_MS = 60000; // 1 minute
@@ -48,32 +48,44 @@ export function useOnlinePresence(userId) {
 
 /**
  * Hook to broadcast own online status periodically
+ * Creates the channel ONCE and only re-sends the broadcast message on interval
+ * to avoid connection flooding (fixes HIGH-3 from realtime audit).
  */
 export function useBroadcastPresence(currentUserId) {
+  const channelRef = useRef(null);
   const intervalRef = useRef(null);
-
-  const broadcast = useCallback(() => {
-    if (!currentUserId) return;
-    const channel = supabase.channel(`presence:${currentUserId}`, {
-      config: { private: true },
-    });
-    channel.subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        channel.send({
-          type: 'broadcast',
-          event: 'presence',
-          payload: { user_id: currentUserId, status: 'online' },
-        });
-      }
-    });
-  }, [currentUserId]);
 
   useEffect(() => {
     if (!currentUserId) return;
-    broadcast();
-    intervalRef.current = setInterval(broadcast, 30000); // Every 30s
+
+    // Create channel once, reuse for all broadcasts
+    const channel = supabase.channel(`presence:${currentUserId}`, {
+      config: { private: true },
+    });
+    channelRef.current = channel;
+
+    const sendPresence = () => {
+      channel.send({
+        type: 'broadcast',
+        event: 'presence',
+        payload: { user_id: currentUserId, status: 'online' },
+      });
+    };
+
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        sendPresence();
+        // Send periodic broadcasts on the SAME channel, not new connections
+        intervalRef.current = setInterval(sendPresence, 30000);
+      }
+    });
+
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
+      if (channelRef.current) {
+        channelRef.current.unsubscribe();
+        channelRef.current = null;
+      }
     };
-  }, [broadcast, currentUserId]);
+  }, [currentUserId]);
 }

@@ -1,12 +1,23 @@
 // CORS headers for Supabase Edge Functions
 // This file provides shared CORS headers to be used across all Edge Functions
 
-const ALLOWED_ORIGINS = [
+// Production origins — always allowed
+const PRODUCTION_ORIGINS = [
   'https://circle.forgeash.in',
   'https://app.forgecircle.com',
+];
+
+// Development origins — only allowed when DENO_DEPLOYMENT_ID is unset (local dev)
+const DEV_ORIGINS = [
   'http://localhost:3000',
   'http://localhost:5173',
 ];
+
+const isLocalDev = Deno.env.get('DENO_DEPLOYMENT_ID') === undefined;
+
+const ALLOWED_ORIGINS = isLocalDev
+  ? [...PRODUCTION_ORIGINS, ...DEV_ORIGINS]
+  : PRODUCTION_ORIGINS;
 
 function getAllowedOrigin(reqOrigin: string | null): string {
   if (!reqOrigin) return ALLOWED_ORIGINS[0];

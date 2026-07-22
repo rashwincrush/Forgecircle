@@ -134,6 +134,7 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
                   className="w-full h-full border border-gray-300 rounded"
                   title="Offer Letter PDF"
                   aria-label="Offer Letter PDF Viewer"
+                  sandbox="allow-same-origin"
                 />
               </div>
             )}

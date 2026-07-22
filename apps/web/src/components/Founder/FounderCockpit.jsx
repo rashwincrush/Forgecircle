@@ -20,7 +20,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import DOMPurify from 'dompurify';
+import { sanitizeRichContent } from '../../utils/dompurifyConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
 import { PERSONAS, SYSTEM_PANELS, UI_RECOVERY_SCREENS } from './personas.config';
@@ -179,7 +179,7 @@ const EmailOutbox = ({ limit = 20 }) => {
                 </div>
               </div>
               {expanded === email.id && email.html_body && (
-                <div className="fc-email-preview" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(email.html_body, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'span', 'div', 'img', 'table', 'tr', 'td', 'th', 'thead', 'tbody'], ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class'], ALLOW_DATA_ATTR: false }) }} />
+                <div className="fc-email-preview" dangerouslySetInnerHTML={{ __html: sanitizeRichContent(email.html_body) }} />
               )}
             </div>
           ))}

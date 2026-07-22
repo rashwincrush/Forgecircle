@@ -10,7 +10,13 @@ export default function useJobsRealtime({ userId, onJobs, onBookmarks }) {
     const channel = supabase.channel(`jobs-feed-${userId || 'anon'}`);
 
     channel
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, onJobs)
+      .on(
+        'postgres_changes',
+        // Filter to only receive INSERT events — RLS enforces row visibility server-side,
+        // but limiting to INSERTs reduces unnecessary traffic for UPDATE/DELETE noise.
+        { event: 'INSERT', schema: 'public', table: 'jobs' },
+        onJobs
+      )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'job_bookmarks', filter: userId ? `user_id=eq.${userId}` : undefined },

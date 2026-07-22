@@ -11,6 +11,14 @@ export async function saveEventImage({ supabase, eventId, file, oldPath }) {
     throw new Error('Could not resolve authenticated user identity for storage upload.');
   }
 
+  // Resolve tenant_id for tenant-prefixed storage path (security: cross-tenant isolation)
+  const { data: profileData } = await supabase
+    .from('profiles')
+    .select('tenant_id')
+    .eq('id', authUserId)
+    .maybeSingle();
+  const tenantId = profileData?.tenant_id || authUserId; // fallback to userId if tenant unset
+
   // Strip EXIF metadata before upload (privacy)
   const processedFile = await stripExifAndResize(file);
 
@@ -23,7 +31,8 @@ export async function saveEventImage({ supabase, eventId, file, oldPath }) {
     return (processedFile?.name?.split('.').pop() || 'bin').toLowerCase();
   })();
 
-  const objectPath = `${authUserId}/${eventId}-${Date.now()}.${ext}`;
+  // Tenant-prefixed path: {tenant_id}/events/{event_id}/{timestamp}.{ext}
+  const objectPath = `${tenantId}/events/${eventId}/${Date.now()}.${ext}`;
 
   // upsert: false because filenames are already unique (timestamped).
   // upsert: true requires SELECT + UPDATE policies which event-images lacks.

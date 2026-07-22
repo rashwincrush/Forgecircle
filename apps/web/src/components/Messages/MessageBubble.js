@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { CheckIcon, PaperClipIcon, FlagIcon } from '@heroicons/react/24/outline';
-import DOMPurify from 'dompurify';
+import { sanitizeMessage } from '../../utils/dompurifyConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import useSignedImage from '../../hooks/useSignedImage';
@@ -116,10 +116,7 @@ const MessageBubble = ({ message, isOwn, timestamp, readStatus = false, readAt =
           <p
             className="break-words"
             dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(message.body || message.content, {
-                ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'br', 'p', 'ul', 'ol', 'li'],
-                ALLOWED_ATTR: ['href', 'target', 'rel'],
-              }),
+              __html: sanitizeMessage(message.body || message.content),
             }}
           />
         )}

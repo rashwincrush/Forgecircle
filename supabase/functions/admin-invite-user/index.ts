@@ -15,9 +15,11 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env for admin-invite-user function");
 }
 
-const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
-  auth: { persistSession: false }
-});
+const supabaseAdmin = createClient(
+  SUPABASE_URL || "",
+  SERVICE_ROLE_KEY || "",
+  { auth: { persistSession: false } }
+);
 
 // Allowed role values (matches public.app_role_enum minus _deprecated_mentor)
 const ALLOWED_ROLES = new Set([
@@ -62,6 +64,14 @@ serve(async (req) => {
   try {
     if (req.method === "OPTIONS") {
       return new Response("ok", { headers: corsHeaders(req) });
+    }
+
+    // Fail fast if env vars are missing (prevent runtime errors with non-null assertions)
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+      return new Response(JSON.stringify({ error: "Server misconfigured" }), {
+        status: 500,
+        headers: { ...corsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
     if (req.method !== "POST") {
