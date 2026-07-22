@@ -14731,3 +14731,22 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- rls_enabled_no_policy: 0 PASS
 -- for_all_missing_using: 0 PASS
 -- placement_officer_in_is_admin_like: 1/1 PASS
+
+-- ============================================================
+-- 2026-07-23: Security hardening chunks AA-AI
+-- ============================================================
+
+-- Migration: fix_admin_update_user_role_authz
+-- Date: 2026-07-23
+-- CRITICAL FIX: admin_update_user_role was missing caller authorization check.
+-- Any authenticated user could call it to elevate themselves to super_admin.
+-- Fix: Added admin/super_admin caller verification, super_admin-only assignment,
+-- last super_admin guard, and self-demotion prevention.
+-- Verification: has_function_privilege('authenticated', ...) = true (still callable
+-- by authenticated, but now returns 'Forbidden' for non-admin callers).
+
+-- Migration: fix_cron_function_permissions
+-- Date: 2026-07-23
+-- Revoke authenticated EXECUTE on execute_account_deletion(uuid) and cleanup_old_digests().
+-- These are cron-only functions that should not be callable by authenticated users.
+-- Verification: has_function_privilege('authenticated', ...) = false for both.

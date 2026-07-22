@@ -19,6 +19,12 @@ function escapeHtml(str) {
     .replace(/'/g, '&#x27;');
 }
 
+// Strip CRLF and control chars to prevent header injection in subject lines
+function sanitizeSubject(str) {
+  if (str == null) return '';
+  return String(str).replace(/[\r\n\0\x00-\x1F\x7F]/g, '').substring(0, 998);
+}
+
 export default async function handler(req) {
   
 
@@ -186,6 +192,10 @@ export default async function handler(req) {
     const safeVars = Object.fromEntries(
       Object.entries(variables).map(([k, v]) => [k, escapeHtml(v)])
     );
+    // For subject lines, use raw vars with CRLF stripping (no HTML escaping)
+    const subjectVars = Object.fromEntries(
+      Object.entries(variables).map(([k, v]) => [k, sanitizeSubject(v)])
+    );
 
     const resendResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -196,7 +206,7 @@ export default async function handler(req) {
       body: JSON.stringify({
         from: 'Forgecircle <noreply@circle.forgeash.in>',
         to: [to],
-        subject: getSubject(templateKey, safeVars),
+        subject: getSubject(templateKey, subjectVars),
         html: generateHtml(templateKey, safeVars),
       }),
     });

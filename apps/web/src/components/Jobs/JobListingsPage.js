@@ -869,6 +869,9 @@ const JobListingsPage = () => {
   const { user, loading: authLoading, userRole } = useAuth();
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
   const navigateJob = useNavigate();
+  // Whitelist of allowed sort columns to prevent column enumeration
+  const ALLOWED_SORT_COLUMNS = ['created_at', 'title', 'deadline', 'location', 'company_name', 'updated_at', 'salary_min', 'salary_max'];
+  const validateSortColumn = (col) => ALLOWED_SORT_COLUMNS.includes(col) ? col : 'created_at';
   const goPostJob = () => {
     const isAdminLocal = ['admin', 'super_admin'].includes(userRole);
     if (!isApprovedEmployer && !isAdminLocal) {
@@ -1033,7 +1036,7 @@ const JobListingsPage = () => {
       }
 
       const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
-      q = q.order(sortCol || 'created_at', { ascending });
+      q = q.order(validateSortColumn(sortCol), { ascending });
       q = q.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
 
       const resp = await q;
@@ -1102,7 +1105,7 @@ const JobListingsPage = () => {
         }
 
         const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
-        q = q.order(sortCol || 'created_at', { ascending });
+        q = q.order(validateSortColumn(sortCol), { ascending });
         q = q.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
 
         const resp = await q;

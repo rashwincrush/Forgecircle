@@ -42,3 +42,21 @@
 # OkHttp (used by Coil network)
 -dontwarn okhttp3.**
 -dontwarn okio.**
+
+# Strip logging in release builds to prevent data leakage
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+}
+-assumenosideeffects class timber.log.Timber {
+    public static void v(...);
+    public static void d(...);
+    public static void i(...);
+    public static void w(...);
+    public static void e(...);
+    public static void tag(...);
+}

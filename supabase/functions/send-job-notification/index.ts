@@ -8,6 +8,23 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// Escape HTML to prevent XSS in email bodies
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}
+
+// Strip CRLF and control chars to prevent header injection in subject lines
+function sanitizeSubject(str) {
+  if (str == null) return '';
+  return String(str).replace(/[\r\n\0\x00-\x1F\x7F]/g, '').substring(0, 998);
+}
+
 export default async function handler(req) {
   
 
@@ -236,7 +253,7 @@ function getSubject(templateKey, vars) {
     'jobs_approved': `Job Approved: ${vars.job_title}`,
     'jobs_rejected': `Job Update: ${vars.job_title}`
   };
-  return subjects[templateKey] || 'Job Notification';
+  return sanitizeSubject(subjects[templateKey] || 'Job Notification');
 }
 
 function generateHtml(templateKey, vars) {

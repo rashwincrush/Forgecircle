@@ -16,6 +16,18 @@ function validateFromAddress(from: string): boolean {
   return ALLOWED_FROM_DOMAINS.some(allowed => domain === allowed || domain.endsWith(`.${allowed}`));
 }
 
+// Sanitize display name to prevent spoofing and header injection
+function sanitizeFromName(name: string): string {
+  if (!name) return 'Forgecircle';
+  // Remove angle brackets, control chars, and limit length
+  const sanitized = String(name)
+    .replace(/[<>]/g, '')
+    .replace(/[\r\n\0\x00-\x1F\x7F]/g, '')
+    .trim()
+    .substring(0, 100);
+  return sanitized || 'Forgecircle';
+}
+
 export default async function handler(req: Request) {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
@@ -124,7 +136,7 @@ export default async function handler(req: Request) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: `${fromName} <${from}>`,
+          from: `${sanitizeFromName(fromName)} <${from}>`,
           to: [recipient],
           subject,
           html,

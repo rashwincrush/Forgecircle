@@ -434,7 +434,7 @@ export async function fetchEligibilityOverrideHistory(driveId) {
     .from('placement_eligibility_overrides')
     .select(`
       id, eligible, reason, created_at,
-      application:application_id (id, placement_drive_id, applicant_id, applicant:applicant_id (id, full_name, email))
+      application:application_id (id, placement_drive_id, applicant_id, applicant:applicant_id (id, full_name))
     `)
     .order('created_at', { ascending: false });
   if (error) return logAndReturn({ data: [], error }, 'fetchEligibilityOverrideHistory');
@@ -576,7 +576,7 @@ export async function fetchPlacementOffersForDrive(driveId) {
       application:application_id (
         id,
         applicant_id,
-        applicant:applicant_id (id, full_name, email, department, batch)
+        applicant:applicant_id (id, full_name, department, batch)
       )
     `)
     .eq('offer_source', 'placement_admin')
@@ -681,7 +681,7 @@ export async function fetchAdminReferralImpact(driveId = null) {
       converted_to_application_at,
       converted_to_offer_at,
       jobs:job_id (id, title, company_name, placement_drive_id),
-      sharer:shared_by_profile_id (id, full_name, email)
+      sharer:shared_by_profile_id (id, full_name)
     `);
 
   if (driveId) {
@@ -930,7 +930,7 @@ export async function fetchPlacementAuditTrail(entityType = null, entityId = nul
       id, action_code, action_label, actor_id, actor_role,
       category, entity_type, entity_id, old_values, new_values,
       metadata, created_at,
-      actor:actor_id (id, full_name, email)
+      actor:actor_id (id, full_name)
     `)
     .eq('category', 'placement')
     .order('created_at', { ascending: false })

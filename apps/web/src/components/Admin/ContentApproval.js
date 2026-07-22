@@ -62,11 +62,11 @@ const ContentApproval = () => {
     try {
       // Fetch jobs with individual error handling
       try {
-        let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, email), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
+        let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, full_name), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
         if (statusFilter === 'pending') jq = applyPendingFilters(jq);
         else if (statusFilter === 'approved') jq = jq.eq('is_approved', true);
         else if (statusFilter === 'rejected') jq = jq.eq('is_rejected', true);
-        const { data: jobs, error: je } = await jq.order('created_at', { ascending: false });
+        const { data: jobs, error: je } = await jq.order('created_at', { ascending: false }).limit(50);
         if (je) throw je;
         setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
       } catch (err) {
@@ -76,11 +76,11 @@ const ContentApproval = () => {
 
       // Fetch events with individual error handling
       try {
-        let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, email)');
+        let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, full_name)');
         if (statusFilter === 'pending') eq = eq.eq('approval_status', 'pending');
         else if (statusFilter === 'approved') eq = eq.eq('approval_status', 'approved');
         else if (statusFilter === 'rejected') eq = eq.eq('approval_status', 'rejected');
-        const { data: events, error: ee } = await eq.order('created_at', { ascending: false });
+        const { data: events, error: ee } = await eq.order('created_at', { ascending: false }).limit(50);
         if (ee) throw ee;
         setPendingEvents((events || []).map(i => ({ ...i, type: 'Event', content_type: 'event', creator: i.profiles })));
       } catch (err) {
@@ -90,7 +90,7 @@ const ContentApproval = () => {
 
       // Fetch groups with individual error handling
       try {
-        let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
+        let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, full_name)');
         if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
         else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
         else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
@@ -107,11 +107,11 @@ const ContentApproval = () => {
 
       // Fetch other content with individual error handling
       try {
-        let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, email)');
+        let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, full_name)');
         if (statusFilter === 'pending') oc = oc.eq('status', 'pending');
         else if (statusFilter === 'approved') oc = oc.eq('status', 'approved');
         else if (statusFilter === 'rejected') oc = oc.eq('status', 'rejected');
-        const { data: other, error: oe } = await oc.order('created_at', { ascending: false });
+        const { data: other, error: oe } = await oc.order('created_at', { ascending: false }).limit(50);
         if (oe) throw oe;
         setPendingOtherContent((other || []).map(i => ({ ...i, type: 'Content', content_type: i.content_type || 'content', creator: i.profiles })));
       } catch (err) {

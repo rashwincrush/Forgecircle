@@ -106,11 +106,12 @@ export const getEventGroups = withErrorHandler(async (eventId) => {
 export const getAvailableGroupsForEvent = withErrorHandler(async (eventId) => {
   if (!eventId) throw new Error('eventId required');
 
-  // Fetch groups visible to the current user via RLS
+  // Fetch groups visible to the current user via RLS (limit to prevent unbounded fetch)
   const { data: groups, error: groupsErr } = await supabase
     .from('groups')
     .select('id, name, description, is_private, group_avatar_url, created_by')
-    .order('name', { ascending: true });
+    .order('name', { ascending: true })
+    .limit(100);
   if (groupsErr) throw groupsErr;
 
   // Fetch already-linked group IDs for this event

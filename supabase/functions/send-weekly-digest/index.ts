@@ -7,6 +7,17 @@ const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const RESEND_API_URL = 'https://api.resend.com/emails';
 
+// Escape HTML to prevent XSS in email bodies
+function escapeHtml(str: string | null | undefined): string {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}
+
 interface UserProfile {
   id: string;
   email: string;
@@ -250,12 +261,12 @@ function buildEmailContent(
   notifications: JobNotification[],
   intro: string
 ): string {
-  const userName = profile.full_name || 'there';
+  const userName = escapeHtml(profile.full_name) || 'there';
   
   let content = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
       <h2 style="color: #1a365d;">Your Weekly Job Digest</h2>
-      <p style="color: #4a5568; line-height: 1.6;">${intro}</p>
+      <p style="color: #4a5568; line-height: 1.6;">${escapeHtml(intro)}</p>
       
       <div style="margin-top: 30px;">
         <h3 style="color: #2d3748; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">Top Job Matches This Week</h3>
@@ -264,8 +275,8 @@ function buildEmailContent(
   notifications.forEach((notif, index) => {
     content += `
       <div style="margin: 20px 0; padding: 15px; background: #f7fafc; border-left: 4px solid #3182ce; border-radius: 4px;">
-        <h4 style="color: #2d3748; margin: 0 0 5px 0;">${notif.title}</h4>
-        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 14px;">${notif.message}</p>
+        <h4 style="color: #2d3748; margin: 0 0 5px 0;">${escapeHtml(notif.title)}</h4>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 14px;">${escapeHtml(notif.message)}</p>
       </div>
     `;
   });

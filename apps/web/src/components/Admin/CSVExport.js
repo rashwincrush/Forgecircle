@@ -35,7 +35,8 @@ const SUPPORTED_TABLES = [
       'department': 'Department',
       'location': 'Location',
       'created_at': 'Registration Date'
-    }
+    },
+    piiColumns: ['email', 'phone', 'phone_number', 'password_hash', 'security_answer_hash', 'security_question_salt'],
   },
   {
     value: 'events',
@@ -130,11 +131,14 @@ const CSVExport = () => {
       // Get the table configuration
       const tableConfig = SUPPORTED_TABLES.find(t => t.value === tableName) || {};
       const customHeaders = tableConfig.customHeaders || {};
+      const piiColumns = tableConfig.piiColumns || [];
+      const MAX_EXPORT_ROWS = 10000;
 
-      // Fetch data from the selected table
+      // Fetch data from the selected table with row limit to prevent DoS
       const { data, error } = await supabase
         .from(tableName)
-        .select('*');
+        .select('*')
+        .limit(MAX_EXPORT_ROWS);
 
       if (error) throw error;
 
@@ -144,8 +148,8 @@ const CSVExport = () => {
         return;
       }
 
-      // Format data for CSV export
-      const dataKeys = Object.keys(data[0]);
+      // Filter out PII columns from export
+      const dataKeys = Object.keys(data[0]).filter(key => !piiColumns.includes(key));
 
       // Create friendly header row with custom headers
       const headerRow = dataKeys.map(key => {

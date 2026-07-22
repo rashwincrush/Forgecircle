@@ -10,6 +10,7 @@ export async function fetchComments(postId) {
     .select('id, post_id, author_id, content, created_at, edited_at, is_edited, profiles:author_id(id, full_name, avatar_url)')
     .eq('post_id', postId)
     .order('created_at', { ascending: true })
+    .limit(500)
   if (error) throw error
   return data
 }

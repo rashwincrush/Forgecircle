@@ -339,7 +339,7 @@ const TenantManagementPanel = () => {
       const [tenantsRes, membershipsRes, entitlementsRes] = await Promise.all([
         supabase.from('tenants').select('*').order('created_at', { ascending: true }),
         supabase.from('tenant_memberships')
-          .select('id, tenant_id, user_id, role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, email, full_name, role)')
+          .select('id, tenant_id, user_id, role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, role)')
           .order('created_at', { ascending: true }),
         supabase.from('tenant_entitlements')
           .select('id, tenant_id, status, billing_cycle, packages:packages!tenant_entitlements_package_id_fkey(package_key, display_name)')

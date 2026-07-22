@@ -19,26 +19,71 @@ function constantTimeCompare(a: string, b: string): boolean {
   return diff === 0;
 }
 
-serve(async (req) => {
-  const body = await req.text();
+/**
+ * Verify Resend webhook signature using Standard Webhooks spec (svix).
+ * Resend sends three headers: svix-id, svix-timestamp, svix-signature.
+ * Signature = "v1," + base64(hmac_sha256(base64_decode(secret), svix_id + "." + svix_timestamp + "." + body))
+ * The secret is base64-encoded, optionally prefixed with "whsec_".
+ */
+async function verifyResendWebhook(
+  body: string,
+  svixId: string,
+  svixTimestamp: string,
+  svixSignature: string,
+  secret: string
+): Promise<boolean> {
+  if (!svixId || !svixTimestamp || !svixSignature) return false;
 
-  // Verify HMAC-SHA256 signature
-  const sig = req.headers.get('x-resend-signature') || '';
-  const encoder = new TextEncoder();
+  // Replay protection: reject timestamps older than 5 minutes
+  const now = Math.floor(Date.now() / 1000);
+  const ts = parseInt(svixTimestamp, 10);
+  if (isNaN(ts) || Math.abs(now - ts) > 300) return false;
+
+  // Strip whsec_ prefix and decode the base64 secret
+  const secretB64 = secret.startsWith('whsec_') ? secret.slice(6) : secret;
+  let keyBytes: Uint8Array;
+  try {
+    const binary = atob(secretB64);
+    keyBytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) keyBytes[i] = binary.charCodeAt(i);
+  } catch {
+    return false;
+  }
+
+  const signedContent = `${svixId}.${svixTimestamp}.${body}`;
   const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(WEBHOOK_SECRET),
+    keyBytes,
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
   );
-  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
-  const computed = Array.from(new Uint8Array(signature))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+  const signature = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(signedContent)
+  );
+  // Base64 encode the signature
+  const computedB64 = btoa(String.fromCharCode(...new Uint8Array(signature)));
+  const expected = `v1,${computedB64}`;
 
-  // Use constant-time comparison to prevent timing attacks
-  if (!constantTimeCompare(sig, computed)) {
+  // The svix-signature header may contain multiple space-separated signatures (for rotation)
+  const signatures = svixSignature.split(' ');
+  for (const sig of signatures) {
+    if (constantTimeCompare(sig, expected)) return true;
+  }
+  return false;
+}
+
+serve(async (req) => {
+  const body = await req.text();
+
+  // Verify Standard Webhooks (svix) signature — Resend uses this spec
+  const svixId = req.headers.get('svix-id') || '';
+  const svixTimestamp = req.headers.get('svix-timestamp') || '';
+  const svixSignature = req.headers.get('svix-signature') || '';
+
+  if (!await verifyResendWebhook(body, svixId, svixTimestamp, svixSignature, WEBHOOK_SECRET)) {
     return new Response('Unauthorized', { status: 401, headers: corsHeaders(req) });
   }
 

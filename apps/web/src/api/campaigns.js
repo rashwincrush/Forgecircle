@@ -42,7 +42,8 @@ export async function fetchGroupCampaigns(groupId) {
       creator:profiles(id, full_name, first_name, last_name, avatar_url)
     `)
     .eq('group_id', groupId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(100);
   if (error) throw error;
   return data || [];
 }
@@ -141,7 +142,8 @@ export async function fetchCampaignContributions(campaignId) {
       contributor:profiles(id, full_name, first_name, last_name, avatar_url)
     `)
     .eq('campaign_id', campaignId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(100);
   if (error) throw error;
   return data || [];
 }
@@ -154,7 +156,8 @@ export async function fetchMyCampaignContributions(userId) {
       campaign:group_campaigns(id, title, group_id, status)
     `)
     .eq('contributor_id', userId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(100);
   if (error) throw error;
   return data || [];
 }

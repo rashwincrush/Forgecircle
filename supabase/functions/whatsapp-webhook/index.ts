@@ -31,6 +31,16 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
  */
 
 // ── Webhook signature verification ───────────────────────────────────────────
+// Constant-time comparison to prevent timing attacks
+function constantTimeCompare(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 async function verifySignature(req: Request, appSecret: string): Promise<boolean> {
   const signature = req.headers.get('X-Hub-Signature-256');
   if (!signature || !signature.startsWith('sha256=')) return false;
@@ -51,7 +61,8 @@ async function verifySignature(req: Request, appSecret: string): Promise<boolean
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 
-  return computed === expected;
+  // Use constant-time comparison to prevent timing attacks
+  return constantTimeCompare(computed, expected);
 }
 
 Deno.serve(async (req: Request) => {

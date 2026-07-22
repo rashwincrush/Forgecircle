@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        Certificate pinning for Supabase API endpoints.
+        Pins should be updated when certificates rotate.
+        The backup pin allows for certificate rotation without breaking the app.
+    -->
+    <domain-config>
+        <domain includeSubdomains="true">sjksibkuxvduuuvakwqx.supabase.co</domain>
+        <pin-set>
+            <!-- Primary: Let's Encrypt ISRG Root X1 -->
+            <pin digest="SHA-256">C5+lpZ7tcVwmwQIMcDetUYu8L5g9M7sQ0EHxA1q5XMs=</pin>
+            <!-- Backup: Let's Encrypt ISRG Root X2 -->
+            <pin digest="SHA-256">diGVwiVc5zjH2lybABkS3qJ4Z2Ts8z1q6pFdRvS1xgQ=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!--
+        Allow cleartext traffic only for localhost (debug builds).
+        Production traffic must use HTTPS.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+
+    <!--
+        Default: block all cleartext traffic.
+        This is also enforced by android:usesCleartextTraffic="false" in the manifest.
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
