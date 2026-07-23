@@ -116,10 +116,10 @@ Deno.serve(async (req: Request) => {
     let totalEmailsSent = 0;
 
     for (const userId of uniqueUserIds) {
-      // Fetch user profile
+      // P2-SEC: Select only needed columns instead of select('*')
       const { data: profile } = await supabase
         .from('profiles')
-        .select('*')
+        .select('id, email, full_name, role, tenant_id')
         .eq('id', userId)
         .single();
 
@@ -131,9 +131,10 @@ Deno.serve(async (req: Request) => {
       // Fetch job notifications from the past week
       const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
+      // P2-SEC: Select only needed columns
       const { data: notifications } = await supabase
         .from('notifications')
-        .select('*')
+        .select('id, type, title, body, data, created_at')
         .eq('recipient_id', userId)
         .eq('type', 'job_alert')
         .gte('created_at', oneWeekAgo)

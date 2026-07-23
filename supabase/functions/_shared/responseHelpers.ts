@@ -64,3 +64,53 @@ export function safeErrorResponse(
   });
 }
 
+/**
+ * P2-SEC: Sanitize AI-generated text content before returning to client.
+ * Strips HTML tags, control characters, and truncates to max length.
+ * @param text - The AI-generated text to sanitize
+ * @param maxLength - Maximum allowed length (default 5000)
+ * @returns Sanitized text safe for client display
+ */
+export function sanitizeAIOutput(text: string | null | undefined, maxLength = 5000): string {
+  if (!text || typeof text !== 'string') return '';
+  // Strip HTML tags (basic — frontend DOMPurify handles full sanitization)
+  let result = text.replace(/<[^>]*>/g, '');
+  // Remove control characters (except newlines and tabs)
+  result = result.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  // Truncate to max length with ellipsis
+  if (result.length > maxLength) {
+    result = result.substring(0, maxLength - 3) + '...';
+  }
+  return result.trim();
+}
+
+/**
+ * P2-SEC: Detect malicious patterns in text content.
+ * Returns true if suspicious patterns are found.
+ * @param text - The text to check
+ * @returns True if malicious patterns detected
+ */
+export function detectMaliciousContent(text: string | null | undefined): boolean {
+  if (!text || typeof text !== 'string') return false;
+  const patterns = [
+    /<script[^>]*>/i,
+    /javascript:/i,
+    /on\w+\s*=/i, // Event handler attributes
+    /data:text\/html/i,
+    /vbscript:/i,
+    /expression\s*\(/i, // CSS expression()
+  ];
+  return patterns.some(p => p.test(text));
+}
+
+/**
+ * P2-SEC: Validate that a string field doesn't exceed database column limits.
+ * @param value - The string value to validate
+ * @param maxLength - Maximum allowed length
+ * @returns True if within limits
+ */
+export function validateMaxLength(value: unknown, maxLength: number): boolean {
+  if (typeof value !== 'string') return true; // Non-strings are validated elsewhere
+  return value.length <= maxLength;
+}
+
