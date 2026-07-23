@@ -6,6 +6,23 @@ plugins {
 
 android {
     namespace = "com.forgecircle.core.database"
+
+    defaultConfig {
+        // P2-SEC: Export Room schema JSON for migration validation
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += mapOf(
+                    "room.schemaLocation" to "$projectDir/schemas",
+                    "room.incremental" to "true",
+                    "room.expandProjection" to "true"
+                )
+            }
+        }
+    }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDirs("$projectDir/schemas")
+    }
 }
 
 dependencies {

@@ -30,7 +30,7 @@ import com.forgecircle.core.database.entity.ProfileEntity
         FeatureFlagEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class ForgeCircleDatabase : RoomDatabase() {

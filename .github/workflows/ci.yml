@@ -249,6 +249,39 @@ jobs:
           config: >-
             p/default
 
+      - name: Snyk SCA — dependency vulnerability scan
+        # P1-SEC: Snyk scans for known vulnerabilities in npm dependencies
+        uses: snyk/actions/node@b98d6f2b36b8f4bf119b0790f7f4f6acce9258c6
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: test
+          args: --severity-threshold=high --file=apps/web/package.json
+        continue-on-error: true  # Don't block CI on Snyk findings initially
+
+      - name: License compliance scan
+        # P2-SEC: Check for non-compliant licenses in dependencies
+        run: |
+          cd apps/web
+          npx license-checker --production --summary --json > /tmp/licenses.json 2>/dev/null || true
+          # Flag problematic licenses
+          PROBLEMATIC=$(npx license-checker --production --exclude 'MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;CC0-1.0;Unlicense;CC-BY-4.0;Python-2.0' --json 2>/dev/null || true)
+          if [ -n "$PROBLEMATIC" ] && [ "$PROBLEMATIC" != "{}" ]; then
+            echo "WARNING: Non-standard licenses found — review before production:"
+            echo "$PROBLEMATIC" | npx json 2>/dev/null || echo "$PROBLEMATIC"
+          else
+            echo "All licenses are standard (MIT/ISC/Apache/BSD/etc.)"
+          fi
+        continue-on-error: true
+
+      - name: Dependency review (PR only)
+        # P2-SEC: GitHub's built-in dependency review for PRs
+        uses: actions/dependency-review-action@72eb2d52e99ed83b60c9f9e6125c5f5d5b3f1f00
+        if: github.event_name == 'pull_request'
+        with:
+          fail-on-severity: high
+        continue-on-error: true
+
       - name: Check for hardcoded secrets (fallback grep)
         # Fallback grep-based check — gitleaks (above) is the primary scanner.
         run: |

@@ -217,6 +217,31 @@ serve(async (req) => {
       return errorResponse('targetTable is required', 400, req);
     }
 
+    // P2-SEC: Validate file size and row count limits
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+    const MAX_ROW_COUNT = 10000;
+    const { data: fileMeta } = await supabaseAdmin.storage
+      .from('csv_files')
+      .createSignedUrl(body.filePath, 1);
+    if (fileMeta) {
+      const { data: fileData, error: fileError } = await supabaseAdmin.storage
+        .from('csv_files')
+        .download(body.filePath);
+      if (fileError) {
+        return errorResponse('Failed to download file for validation', 500, req);
+      }
+      const fileBytes = await fileData.arrayBuffer();
+      if (fileBytes.byteLength > MAX_FILE_SIZE_BYTES) {
+        return errorResponse(`File exceeds maximum size of 10MB (file is ${(fileBytes.byteLength / 1024 / 1024).toFixed(1)}MB)`, 413, req);
+      }
+      // Quick row count check (count newlines in first 1MB to estimate)
+      const text = new TextDecoder().decode(fileBytes.slice(0, Math.min(fileBytes.byteLength, 1048576)));
+      const lineCount = text.split('\n').length;
+      if (lineCount > MAX_ROW_COUNT) {
+        return errorResponse(`File exceeds maximum row count of ${MAX_ROW_COUNT} (estimated ${lineCount} rows)`, 413, req);
+      }
+    }
+
     let history: CsvImportHistory;
     let batch: ImportBatch;
     let filePath = body.filePath;

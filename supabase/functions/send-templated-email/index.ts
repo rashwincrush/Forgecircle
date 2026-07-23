@@ -128,6 +128,30 @@ export default async function handler(req: Request) {
       text = text.replace(regex, value as string);
     }
 
+    // P2-SEC: Validate recipient email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(to)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid recipient email address' }),
+        { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // P2-SEC: Daily send limit — 500 emails per admin per day (tracked via DB)
+    const today = new Date().toISOString().split('T')[0];
+    const { data: dailyCount } = await supabase
+      .from('activity_events')
+      .select('id', { count: 'exact', head: true })
+      .eq('actor_id', user.id)
+      .eq('event_type', 'email_sent')
+      .gte('created_at', today + 'T00:00:00Z');
+    if (dailyCount && dailyCount >= 500) {
+      return new Response(
+        JSON.stringify({ error: 'Daily email limit exceeded (500/day). Please try again tomorrow.' }),
+        { status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+      );
+    }
+
     // 6. Send via Resend
     const resendResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',

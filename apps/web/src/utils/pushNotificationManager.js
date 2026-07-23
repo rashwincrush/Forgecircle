@@ -153,7 +153,23 @@ export function showLocalNotification(title, options = {}) {
       window.focus();
       notification.close();
       if (options.data?.url) {
-        window.location.href = options.data.url;
+        // P3-SEC: Validate redirect URL is same-origin or relative path
+        try {
+          const url = options.data.url;
+          if (url.startsWith('/') || url.startsWith('./') || url.startsWith('../')) {
+            // Relative path — safe
+            window.location.href = url;
+          } else {
+            const parsed = new URL(url);
+            if (parsed.origin === window.location.origin) {
+              window.location.href = url;
+            } else {
+              console.warn('[PushNotification] Blocked redirect to external URL:', parsed.origin);
+            }
+          }
+        } catch {
+          console.warn('[PushNotification] Invalid URL in notification data');
+        }
       }
     };
 

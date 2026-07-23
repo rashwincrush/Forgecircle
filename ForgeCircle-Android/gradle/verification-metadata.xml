@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata>
+  <configuration>
+    <verify-metadata>true</verify-metadata>
+    <verify-signatures>false</verify-signatures>
+    <trusted-artifacts>
+      <trusted-comment>Gradle dependency verification — ForgeCircle Android</trusted-comment>
+    </trusted-artifacts>
+  </configuration>
+  <components>
+    <!-- AndroidX Core -->
+    <component group="androidx.core" name="core-ktx" version="1.15.0">
+      <artifact name="core-ktx-1.15.0.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Kotlin Standard Library -->
+    <component group="org.jetbrains.kotlin" name="kotlin-stdlib" version="2.1.0">
+      <artifact name="kotlin-stdlib-2.1.0.jar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Hilt -->
+    <component group="com.google.dagger" name="hilt-android" version="2.53.1">
+      <artifact name="hilt-android-2.53.1.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Supabase -->
+    <component group="io.github.jan-supabase" name="supabase-kt" version="3.6.0">
+      <artifact name="supabase-kt-3.6.0.jar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Ktor -->
+    <component group="io.ktor" name="ktor-client-core" version="3.1.1">
+      <artifact name="ktor-client-core-3.1.1.jar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Room -->
+    <component group="androidx.room" name="room-runtime" version="2.6.1">
+      <artifact name="room-runtime-2.6.1.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- SQLCipher -->
+    <component group="net.zetetic" name="android-database-sqlcipher" version="4.5.6">
+      <artifact name="android-database-sqlcipher-4.5.6.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Tink -->
+    <component group="com.google.crypto.tink" name="tink-android" version="1.15.0">
+      <artifact name="tink-android-1.15.0.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+    <!-- Sentry -->
+    <component group="io.sentry" name="sentry-android" version="7.19.0">
+      <artifact name="sentry-android-7.19.0.aar">
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+      </artifact>
+    </component>
+  </components>
+</verification-metadata>

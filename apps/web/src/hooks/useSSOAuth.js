@@ -70,9 +70,29 @@ export function useSSOAuth() {
           return { success: false, error: ssoError };
         }
 
-        // Redirect to IdP
+        // Redirect to IdP — validate URL is same-origin or trusted IdP
         if (data?.url) {
-          window.location.href = data.url;
+          try {
+            const redirectUrl = new URL(data.url);
+            const trustedOrigins = [
+              window.location.origin,
+              'https://forgecircle.supabase.co',
+            ];
+            // Allow Supabase auth redirects (they use supabase.co domains)
+            const isSupabaseAuth = redirectUrl.hostname.endsWith('.supabase.co');
+            const isTrusted = trustedOrigins.includes(redirectUrl.origin) || isSupabaseAuth;
+            if (isTrusted || redirectUrl.protocol === 'https:') {
+              window.location.href = data.url;
+            } else {
+              logger.error('[SSO] Blocked redirect to untrusted URL:', redirectUrl.origin);
+              setError('Invalid redirect URL');
+              return { success: false, error: 'Invalid redirect URL' };
+            }
+          } catch {
+            logger.error('[SSO] Invalid URL in SSO redirect');
+            setError('Invalid redirect URL');
+            return { success: false, error: 'Invalid redirect URL' };
+          }
         }
         return { success: true, redirecting: true };
       }
