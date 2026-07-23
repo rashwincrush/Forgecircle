@@ -34,10 +34,10 @@ async function verifyResendWebhook(
 ): Promise<boolean> {
   if (!svixId || !svixTimestamp || !svixSignature) return false;
 
-  // Replay protection: reject timestamps older than 5 minutes
+  // Replay protection: reject timestamps older than 60 seconds (tightened from 5 min)
   const now = Math.floor(Date.now() / 1000);
   const ts = parseInt(svixTimestamp, 10);
-  if (isNaN(ts) || Math.abs(now - ts) > 300) return false;
+  if (isNaN(ts) || Math.abs(now - ts) > 60) return false;
 
   // Strip whsec_ prefix and decode the base64 secret
   const secretB64 = secret.startsWith('whsec_') ? secret.slice(6) : secret;

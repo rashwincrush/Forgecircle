@@ -14826,3 +14826,30 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- Final DB health check: 10/10 PASS.
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migration: security_round9_race_consent_authz (2026-07-23 20:00)
+-- Migration: security_round9_fixes_indexes_grants (2026-07-23 20:05)
+-- ============================================================================
+
+-- Migrations applied:
+-- 1. security_round9_race_consent_authz: P0 fixes from 8 security audit personas:
+--    - confirm_alumni_giving_contribution: Added SELECT FOR UPDATE + idempotency
+--    - confirm_campaign_contribution: Added SELECT FOR UPDATE + idempotency
+--    - enforce_event_capacity_lock: Advisory lock trigger on event_attendees
+--    - admin_delete_user_rpc: Revoked from authenticated/anon (service_role only)
+--    - Consent immutability triggers: 4 new triggers on consent audit tables
+--    - revoke_oauth_tokens RPC: New function for OAuth token revocation
+--    - toggle_maintenance_mode RPC + maintenance_mode table
+--    - initiate_gdpr_breach_report RPC + gdpr_breach_reports table
+--    - send_incident_notification RPC + incident_notifications table
+--    - pg_cron job for expired session cleanup
+--
+-- 2. security_round9_fixes_indexes_grants: Post-migration fixes:
+--    - Revoke anon/public EXECUTE from 3 new SD functions
+--    - Add indexes for 3 new FK columns (maintenance_mode, gdpr_breach_reports,
+--      incident_notifications)
+--
+-- Final DB health check: 10/10 PASS.
+-- ============================================================================
+

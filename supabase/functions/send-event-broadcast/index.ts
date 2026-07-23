@@ -103,10 +103,12 @@ export default async function handler(req) {
 
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
-    // Get all users (or just first 5 in test mode)
+    // Get all users in the same tenant (or just first 5 in test mode)
+    // P0-SEC: Filter by tenant_id to prevent cross-tenant email enumeration
     let query = supabase
       .from('profiles')
       .select('id, email, full_name')
+      .eq('tenant_id', event.tenant_id)
       .not('email', 'is', null);
 
     if (test_mode) {

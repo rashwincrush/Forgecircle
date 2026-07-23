@@ -31,6 +31,16 @@ const ALLOWED_ROLES = new Set([
   "super_admin",
 ]);
 
+// Roles that a regular admin can assign. super_admin can only be assigned by
+// another super_admin (prevents privilege escalation via compromised admin).
+const ADMIN_ASSIGNABLE_ROLES = new Set([
+  "student",
+  "alumni",
+  "employer",
+  "admin",
+  "placement_officer",
+]);
+
 /**
  * Sanitize and validate user_metadata before it reaches Supabase Auth.
  * - role: must be one of ALLOWED_ROLES (defaults to "alumni")
@@ -119,9 +129,25 @@ serve(async (req) => {
     if (!email || typeof email !== "string") {
       return new Response(JSON.stringify({ error: "Email is required" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
+    // Validate email format and length (RFC 5321 max 320 chars)
+    if (email.length > 320) {
+      return new Response(JSON.stringify({ error: "Invalid email" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return new Response(JSON.stringify({ error: "Invalid email format" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
 
     // Sanitize and validate user_metadata (CIRCLE-284)
     const sanitized = sanitizeUserMetadata(rawMetadata);
+
+    // Privilege escalation guard: only super_admin can assign super_admin role
+    if (sanitized.role === "super_admin" && callerProfile.role !== "super_admin") {
+      return new Response(
+        JSON.stringify({ error: "Forbidden: only super_admin can assign the super_admin role" }),
+        { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
 
     // Only pass through sanitized, expected fields to auth user_metadata
     const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
