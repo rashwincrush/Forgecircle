@@ -6,6 +6,8 @@
 // Created: 2026-07-08 — fixes 6 broken Edge Functions that imported this module.
 // Updated: 2026-07-23 — P1 security: multi-provider fallback + circuit breaker.
 
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
 export interface LLMMessage {
   role: "system" | "user" | "assistant";
   content: string;

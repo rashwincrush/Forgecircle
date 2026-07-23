@@ -6,7 +6,8 @@
 // Created: 2026-07-08 — fixes 6 broken Edge Functions that imported this module.
 // Updated: 2026-07-23 — P1 security: DB-backed distributed rate limiting.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 interface RateLimitEntry {
   count: number;
