@@ -127,9 +127,10 @@ const NotificationBell = ({ currentUser }) => {
 
     setLoading(true);
     try {
+      // P2-SEC: Select only needed notification columns (avoid metadata PII)
       const { data, error } = await supabase
         .from('notifications')
-        .select('*')
+        .select('id, user_id, type, title, body, is_read, created_at, action_url')
         .or(notifScopeFilter(currentUser.id))
         .order('created_at', { ascending: false })
         .limit(10);

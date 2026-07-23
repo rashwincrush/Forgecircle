@@ -107,9 +107,10 @@ const EditEvent = () => {
       if (!isMountedRef.current) return;
       setLoading(true);
 
+      // P2-SEC: Select only needed columns for event edit form
       const { data, error } = await supabase
         .from('events')
-        .select('*')
+        .select('id, title, description, event_date, end_date, location, event_type, status, created_by, created_at, max_attendees, registration_deadline, banner_image_url')
         .eq('id', id)
         .single();
 

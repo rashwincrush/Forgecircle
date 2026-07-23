@@ -227,9 +227,10 @@ const Profile = () => {
   // Function to fetch company data for employer users
   const fetchCompanyData = async (userId) => {
     try {
+      // P2-SEC: Select only needed company columns
       const { data: companies, error } = await supabase
         .from('companies')
-        .select('*')
+        .select('id, name, industry, description, website, location, logo_url, public_profile, created_at')
         .eq('created_by', userId)
         .single();
 

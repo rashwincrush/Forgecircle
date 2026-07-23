@@ -24,9 +24,10 @@ const PublicCompanyProfile = () => {
       setError(null);
 
       // Fetch company details
+      // P2-SEC: Select only public-safe columns for public profile view
       const { data: companyData, error: companyError } = await supabase
         .from('companies')
-        .select('*')
+        .select('id, name, industry, description, website, location, logo_url, public_profile, size, founded_year, linkedin_url')
         .eq('id', id)
         .single();
 

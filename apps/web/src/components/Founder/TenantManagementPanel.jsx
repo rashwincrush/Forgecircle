@@ -337,7 +337,8 @@ const TenantManagementPanel = () => {
     setError(null);
     try {
       const [tenantsRes, membershipsRes, entitlementsRes] = await Promise.all([
-        supabase.from('tenants').select('*').order('created_at', { ascending: true }),
+        // P2-SEC: Select only needed tenant columns
+        supabase.from('tenants').select('id, name, slug, status, created_at, updated_at, settings').order('created_at', { ascending: true }),
         supabase.from('tenant_memberships')
           .select('id, tenant_id, user_id, role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, role)')
           .order('created_at', { ascending: true }),

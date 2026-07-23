@@ -37,9 +37,10 @@ const EditCompanyProfileContent = ({ user }) => {
         throw new Error('No company associated with this account.');
       }
 
+      // P2-SEC: Select only needed company columns for edit form
       const { data: companyData, error: companyError } = await supabase
         .from('companies')
-        .select('*')
+        .select('id, name, industry, description, website, location, logo_url, public_profile, contact_email, size, founded_year, linkedin_url, created_at')
         .eq('id', companyId)
         .single();
 
