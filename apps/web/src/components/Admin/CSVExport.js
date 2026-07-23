@@ -140,11 +140,12 @@ const CSVExport = () => {
       const piiColumns = tableConfig.piiColumns || [];
       const MAX_EXPORT_ROWS = 10000;
 
-      // Fetch data from the selected table with row limit to prevent DoS
-      const { data, error } = await supabase
-        .from(tableName)
-        .select('*')
-        .limit(MAX_EXPORT_ROWS);
+      // P1-SEC: Use server-side authorized RPC instead of direct table access
+      // The RPC verifies admin role server-side and logs the export action
+      const { data, error } = await supabase.rpc('export_table_data', {
+        p_table_name: tableName,
+        p_max_rows: MAX_EXPORT_ROWS,
+      });
 
       if (error) throw error;
 
