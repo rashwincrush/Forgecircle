@@ -1,10 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
+import { callLLM } from '../_shared/llmProxy.ts';
+import { redactName } from '../_shared/pii.ts';
 
 const GROQ_API_KEY = Deno.env.get('GROQ_API_KEY');
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const RESEND_API_URL = 'https://api.resend.com/emails';
 
 // Escape HTML to prevent XSS in email bodies
@@ -187,12 +188,8 @@ async function generateEmailIntro(
   profile: UserProfile,
   notifications: JobNotification[]
 ): Promise<EmailIntroResult> {
-  if (!GROQ_API_KEY) {
-    console.error('GROQ_API_KEY not configured');
-    return { intro: 'Here are your job matches from this week.' };
-  }
-
-  const userName = profile.full_name || 'there';
+  // P0-SEC: Redact user name before sending to LLM
+  const userName = redactName(profile.full_name) || 'there';
   const bestMatch = notifications[0]; // Highest score due to ordering
   const jobCount = notifications.length;
 
@@ -218,40 +215,28 @@ Total Jobs This Week: ${jobCount}
 Write a 3-sentence email intro. Return ONLY the JSON object.`;
 
   try {
-    const response = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama3-70b-8192',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.5,
-        max_tokens: 150,
-        response_format: { type: 'json_object' },
-      }),
+    // P0-SEC: Use centralized llmProxy with circuit breaker + provider fallback
+    const result = await callLLM({
+      feature: 'weekly-digest-intro',
+      userId: profile.id,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      jsonMode: true,
+      maxTokens: 150,
+      temperature: 0.5,
     });
 
-    if (!response.ok) {
-      console.error('Groq API error for email intro:', response.status);
+    if (result.fallbackUsed || !result.content) {
       return { intro: 'Here are your job matches from this week.' };
     }
 
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    if (!content) {
-      return { intro: 'Here are your job matches from this week.' };
-    }
-
-    const result = JSON.parse(content);
-    return { intro: result.intro || 'Here are your job matches from this week.' };
+    const cleaned = result.content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    return { intro: parsed.intro || 'Here are your job matches from this week.' };
   } catch (error) {
-    console.error('Error calling Groq API for email intro:', error);
+    console.error('Error calling LLM for email intro:', error);
     return { intro: 'Here are your job matches from this week.' };
   }
 }

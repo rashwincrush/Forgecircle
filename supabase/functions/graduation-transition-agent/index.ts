@@ -4,9 +4,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
-
-const GROQ_API_KEY = Deno.env.get('GROQ_API_KEY');
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+import { callLLM } from '../_shared/llmProxy.ts';
+import { redactFreeText } from '../_shared/pii.ts';
 
 interface UserProfile {
   id: string;
@@ -234,12 +233,7 @@ Deno.serve(async (req: Request) => {
 });
 
 async function generateTransitionSuggestion(alert: JobAlert): Promise<GroqResult | null> {
-  if (!GROQ_API_KEY) {
-    console.error('GROQ_API_KEY not configured');
-    return null;
-  }
-
-  const systemPrompt = `You are a career transition assistant helping new graduates update their job search criteria. 
+  const systemPrompt = `You are a career transition assistant helping new graduates update their job search criteria.
 The user has just graduated and needs to transition from student-oriented job alerts to professional job alerts.
 
 Return ONLY a valid JSON object with this exact structure:
@@ -261,52 +255,41 @@ Guidelines:
 - Keep location and job_type the same
 - Be specific with 3-5 relevant keywords`;
 
+  // P0-SEC: Redact PII from free text before sending to LLM
   const userPrompt = `Current Job Alert:
-- Alert Name: ${alert.alert_name}
-- Current Keywords: ${alert.keywords?.join(', ') || 'None'}
+- Alert Name: ${redactFreeText(alert.alert_name)}
+- Current Keywords: ${alert.keywords?.map(redactFreeText).join(', ') || 'None'}
 - Current Experience Level: ${alert.experience_level || 'Not specified'}
 - Current Salary Range: ${alert.min_salary || 'Not specified'} - ${alert.max_salary || 'Not specified'} LPA
-- Location: ${alert.location || 'Not specified'}
+- Location: ${redactFreeText(alert.location) || 'Not specified'}
 - Job Type: ${alert.job_type || 'Not specified'}
 
 The user has just graduated. Suggest updated job alert criteria for a fresh graduate.
 Return ONLY the JSON object.`;
 
   try {
-    const response = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.3,
-        max_tokens: 300,
-        response_format: { type: 'json_object' },
-      }),
+    // P0-SEC: Use centralized llmProxy with circuit breaker + provider fallback
+    const result = await callLLM({
+      feature: 'graduation-transition',
+      userId: 'cron',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      jsonMode: true,
+      maxTokens: 300,
+      temperature: 0.3,
     });
 
-    if (!response.ok) {
-      console.error('Groq API error:', response.status);
+    if (result.fallbackUsed || !result.content) {
       return null;
     }
 
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    if (!content) {
-      return null;
-    }
-
-    const result = JSON.parse(content);
-    return result as GroqResult;
+    const cleaned = result.content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    return parsed as GroqResult;
   } catch (error) {
-    console.error('Error calling Groq API:', error);
+    console.error('Error calling LLM:', error);
     return null;
   }
 }

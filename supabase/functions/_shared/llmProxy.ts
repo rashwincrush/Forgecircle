@@ -101,6 +101,58 @@ function recordSuccess(p: ProviderConfig) {
 
 const DEFAULT_MAX_TOKENS = 2000;
 const DEFAULT_TEMPERATURE = 0.3;
+const MAX_MESSAGE_LENGTH = 50000; // Max chars per message content
+const MAX_MESSAGES = 50; // Max messages per request
+const VALID_ROLES = new Set(['system', 'user', 'assistant', 'function', 'tool']);
+
+// P0-SEC: Prompt injection patterns to detect and reject
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+)?(previous|prior|above)\s+instructions/i,
+  /disregard\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)/i,
+  /you\s+are\s+now\s+(a|an)\s+/i, // "you are now a different AI"
+  /system\s*:\s*you\s+/i,
+  /\[SYSTEM\]|\[ADMIN\]|\[ROOT\]/i,
+  /reveal\s+(your|the)\s+(system\s+)?prompt/i,
+  /show\s+me\s+your\s+(instructions|rules|prompt)/i,
+];
+
+/**
+ * Validates and sanitizes messages before sending to LLM provider.
+ * Returns null if messages pass validation, or an error message string.
+ */
+function validateMessages(messages: any[]): string | null {
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return 'Messages array is empty or invalid';
+  }
+  if (messages.length > MAX_MESSAGES) {
+    return `Too many messages (${messages.length}), max ${MAX_MESSAGES}`;
+  }
+  for (let i = 0; i < messages.length; i++) {
+    const msg = messages[i];
+    if (!msg || typeof msg !== 'object') {
+      return `Message ${i} is not a valid object`;
+    }
+    if (!msg.role || !VALID_ROLES.has(msg.role)) {
+      return `Message ${i} has invalid role: ${msg.role}`;
+    }
+    if (typeof msg.content !== 'string') {
+      return `Message ${i} content is not a string`;
+    }
+    if (msg.content.length > MAX_MESSAGE_LENGTH) {
+      return `Message ${i} content exceeds max length (${msg.content.length} > ${MAX_MESSAGE_LENGTH})`;
+    }
+    // Check for prompt injection in user messages
+    if (msg.role === 'user') {
+      for (const pattern of INJECTION_PATTERNS) {
+        if (pattern.test(msg.content)) {
+          console.warn(`[llmProxy] Prompt injection detected in message ${i}: ${pattern.source}`);
+          return 'Potential prompt injection detected in input';
+        }
+      }
+    }
+  }
+  return null;
+}
 
 /**
  * Calls the LLM with multi-provider fallback and circuit breaker.
@@ -116,6 +168,19 @@ export async function callLLM(params: LLMCallParams): Promise<LLMCallResult> {
     maxTokens = DEFAULT_MAX_TOKENS,
     temperature = DEFAULT_TEMPERATURE,
   } = params;
+
+  // P0-SEC: Validate messages before sending to LLM
+  const validationError = validateMessages(messages);
+  if (validationError) {
+    console.error(`[llmProxy] Validation failed: ${validationError}`);
+    return {
+      content: '',
+      provider: 'none',
+      model: 'none',
+      fallbackUsed: true,
+      error: validationError,
+    };
+  }
 
   console.log(`[llmProxy] feature=${feature} userId=${userId} messages=${messages.length} jsonMode=${jsonMode}`);
 

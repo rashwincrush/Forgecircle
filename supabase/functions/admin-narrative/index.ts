@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
+import { callLLM } from "../_shared/llmProxy.ts";
+import { redactObject } from "../_shared/pii.ts";
 
 // FC-SEC-P0: Verify the caller's JWT and confirm they are the admin they claim to be.
 // Prevents unauthenticated users from passing an arbitrary adminId to access platform stats + PII.
@@ -17,24 +19,6 @@ async function verifyCallerIsAdmin(req: Request, supabaseUrl: string, serviceRol
     return { authorized: false, status: 401, error: 'Invalid or expired session' };
   }
   return { authorized: true, user, supabase };
-}
-
-async function callGroq(prompt: string, model: string, temperature = 0.3, maxTokens = 1200): Promise<any> {
-  const apiKey = Deno.env.get('GROQ_API_KEY');
-  if (!apiKey) {
-    return { fallback: true, message: 'AI provider not configured — showing stats only.' };
-  }
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature, max_tokens: maxTokens }),
-  });
-  if (!response.ok) throw new Error(`Groq error ${response.status}`);
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content?.trim();
-  if (!content) throw new Error('Empty response from Groq');
-  const cleaned = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
-  try { return JSON.parse(cleaned); } catch { return { raw: content }; }
 }
 
 const GROQ_MODEL = 'llama-3.1-8b-instant';
@@ -169,6 +153,9 @@ serve(async (req) => {
       recentActivity: recentActivity.data ?? [],
     };
 
+    // P0-SEC: Redact PII before sending to LLM
+    const redactedContext = redactObject(context);
+
     const prompt = `You are an AI executive assistant for an alumni platform admin.
 The admin's first name is "${adminName}".
 Given the following platform metrics, return STRICT JSON only (no markdown):
@@ -188,9 +175,24 @@ Rules:
 - NEVER make up numbers — use only the exact counts provided below
 - Address the admin by name in the greeting
 
-Platform context: ${JSON.stringify(context)}`;
+Platform context: ${JSON.stringify(redactedContext)}`;
 
-    const result = await callGroq(prompt, GROQ_MODEL);
+    // P0-SEC: Use centralized llmProxy with circuit breaker + provider fallback
+    const llmResult = await callLLM({
+      feature: 'admin-narrative',
+      userId: adminId,
+      messages: [{ role: 'user', content: prompt }],
+      jsonMode: true,
+      maxTokens: 1200,
+    });
+
+    let result: any;
+    if (llmResult.fallbackUsed || !llmResult.content) {
+      result = { fallback: true, message: 'AI provider not configured — showing stats only.' };
+    } else {
+      const cleaned = llmResult.content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+      try { result = JSON.parse(cleaned); } catch { result = { raw: llmResult.content }; }
+    }
 
     // Ensure result has required shape
     const narrative = {
@@ -202,8 +204,8 @@ Platform context: ${JSON.stringify(context)}`;
 
     await supabase.from('ai_usage_logs').insert({
       user_id: adminId, feature: 'admin-narrative', action: 'briefing',
-      model_used: GROQ_MODEL, status: 'success',
-      metadata: { sections_count: narrative.sections.length },
+      model_used: llmResult.model || GROQ_MODEL, status: 'success',
+      metadata: { sections_count: narrative.sections.length, provider: llmResult.provider },
     });
 
     return new Response(JSON.stringify(narrative), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });

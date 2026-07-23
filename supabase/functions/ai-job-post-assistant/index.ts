@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
+import { redactFreeText } from "../_shared/pii.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -96,6 +97,9 @@ serve(async (req) => {
       });
     }
 
+    // P2-SEC: Redact PII from job text before sending to LLM
+    const sanitizedJobText = redactFreeText(jobText);
+
     const messages: LLMMessage[] = [
       {
         role: 'system',
@@ -174,7 +178,7 @@ Required JSON schema:
   }
 }`
       },
-      { role: 'user', content: jobText }
+      { role: 'user', content: sanitizedJobText }
     ];
 
     const result = await callLLM({
