@@ -707,10 +707,10 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
     try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const validation = validateNewsImage(file);
+    const validation = await validateNewsImage(file);
     if (!validation.valid) {
       toast.error(validation.error);
       return;
@@ -719,13 +719,13 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     setDragOver(false);
     const file = e.dataTransfer.files[0];
     if (!file) return;
-    const validation = validateNewsImage(file);
+    const validation = await validateNewsImage(file);
     if (!validation.valid) {
       toast.error(validation.error);
       return;
@@ -906,7 +906,7 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
                     {dragOver ? 'Drop image here' : imagePreview ? 'Replace cover image' : 'Drag & drop an image here'}
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
-                    {dragOver ? 'Release to upload' : 'or click to browse. JPEG, PNG, WebP, GIF or SVG (max 5MB)'}
+                    {dragOver ? 'Release to upload' : 'or click to browse. JPEG, PNG, WebP, or GIF (max 5MB)'}
                   </p>
                   <label className={cn(
                     'cursor-pointer inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl text-sm font-medium transition-colors',

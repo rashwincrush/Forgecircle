@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '../utils/supabase';
 
-export default function useJobsRealtime({ userId, onJobs, onBookmarks }) {
+export default function useJobsRealtime({ userId, tenantId, onJobs, onBookmarks }) {
   const channelRef = useRef(null);
 
   useEffect(() => {
@@ -14,9 +14,15 @@ export default function useJobsRealtime({ userId, onJobs, onBookmarks }) {
     channel
       .on(
         'postgres_changes',
-        // Filter to only receive INSERT events — RLS enforces row visibility server-side,
-        // but limiting to INSERTs reduces unnecessary traffic for UPDATE/DELETE noise.
-        { event: 'INSERT', schema: 'public', table: 'jobs' },
+        // P1-SEC: Filter to tenant-specific INSERT events to prevent cross-tenant data exposure.
+        // RLS enforces row visibility server-side, but the tenant filter reduces unnecessary
+        // traffic and provides defense-in-depth against RLS gaps.
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'jobs',
+          filter: tenantId ? `tenant_id=eq.${tenantId}` : undefined,
+        },
         onJobs
       )
       .on(
@@ -34,5 +40,5 @@ export default function useJobsRealtime({ userId, onJobs, onBookmarks }) {
         channelRef.current = null;
       }
     };
-  }, [userId, onJobs, onBookmarks]); // DO NOT depend on filters/sort/view
+  }, [userId, tenantId, onJobs, onBookmarks]); // DO NOT depend on filters/sort/view
 }

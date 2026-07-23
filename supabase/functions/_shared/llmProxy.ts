@@ -84,6 +84,22 @@ interface ProviderConfig {
 const CIRCUIT_BREAKER_THRESHOLD = 3;
 const CIRCUIT_BREAKER_RESET_MS = 60_000; // 1 min cooldown
 
+// P1-SEC: SSRF protection — allowlist of valid LLM provider domains
+const ALLOWED_LLM_DOMAINS = new Set([
+  'api.groq.com',
+  'openrouter.ai',
+  'api.cerebras.ai',
+]);
+
+function validateLlmEndpoint(endpoint: string): boolean {
+  try {
+    const parsed = new URL(endpoint);
+    return ALLOWED_LLM_DOMAINS.has(parsed.hostname) && parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 const providers: ProviderConfig[] = [
   {
     name: "groq",
@@ -251,6 +267,11 @@ export async function callLLM(params: LLMCallParams): Promise<LLMCallResult> {
     const providerBody = { ...body, model: provider.model };
 
     try {
+      // P1-SEC: Validate endpoint before fetching (SSRF defense-in-depth)
+      if (!validateLlmEndpoint(provider.endpoint)) {
+        console.error(`[llmProxy] Blocked invalid endpoint for ${provider.name}: ${provider.endpoint}`);
+        continue;
+      }
       const response = await fetch(provider.endpoint, {
         method: "POST",
         headers: {

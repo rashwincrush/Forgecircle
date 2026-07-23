@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { XMarkIcon, DocumentTextIcon, CodeBracketIcon } from '@heroicons/react/24/outline';
+import { sanitizeRichContent } from '../../../utils/dompurifyConfig';
 
 const SAMPLE_DATA = {
   first_name: 'John',
@@ -120,10 +121,11 @@ export default function EmailTemplatePreview({ subject, htmlContent, textContent
             {viewMode === 'html' ? (
               <div className="bg-white">
                 <iframe
-                  srcDoc={processedHtml}
+                  srcDoc={sanitizeRichContent(processedHtml)}
                   title="Email Preview"
                   className="w-full h-96 border-0"
                   sandbox="allow-same-origin"
+                  referrerPolicy="no-referrer"
                 />
               </div>
             ) : (

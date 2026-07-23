@@ -7,6 +7,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { corsHeaders, handleOptionsRequest, addCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { safeErrorMessage } from "../_shared/responseHelpers.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -125,8 +126,9 @@ serve(async (req) => {
     if (rpcErr) {
       console.error("set-role rpc error:", rpcErr);
       const status = rpcErr?.code === "42501" || rpcErr?.code === "P0001" ? 403 : 400;
+      // P1-SEC: Use safe error message to avoid leaking internal Postgres details
       return addCorsHeaders(
-        new Response(JSON.stringify({ error: rpcErr.message || "Failed to set role" }), {
+        new Response(JSON.stringify({ error: safeErrorMessage(rpcErr, "set-role") || "Failed to set role" }), {
           status,
           headers: { "Content-Type": "application/json" },
         }),

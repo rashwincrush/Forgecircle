@@ -164,17 +164,11 @@ const ProfileResume = () => {
 
   const handleSetPrimary = async (resumeId) => {
     try {
-      // First, set all resumes to non-primary
-      await supabase
-        .from('user_resumes')
-        .update({ is_primary: false })
-        .eq('user_id', user.id);
-
-      // Then set the selected resume as primary
-      const { error } = await supabase
-        .from('user_resumes')
-        .update({ is_primary: true })
-        .eq('id', resumeId);
+      // P2-SEC: Use atomic RPC to prevent race condition (two-step update replaced)
+      const { error } = await supabase.rpc('set_primary_resume', {
+        p_user_id: user.id,
+        p_resume_id: resumeId,
+      });
 
       if (error) throw error;
 

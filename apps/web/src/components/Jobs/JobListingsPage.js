@@ -866,7 +866,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
 };
 
 const JobListingsPage = () => {
-  const { user, loading: authLoading, userRole } = useAuth();
+  const { user, loading: authLoading, userRole, profile } = useAuth();
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
   const navigateJob = useNavigate();
   // Whitelist of allowed sort columns to prevent column enumeration
@@ -1424,6 +1424,7 @@ const JobListingsPage = () => {
 
   useJobsRealtime({
     userId: user?.id,
+    tenantId: profile?.tenant_id,
     onJobs: handleRealtimeJobChange,
     onBookmarks: (data) => {
       // No-op placeholder to satisfy signature; bookmark realtime not used here

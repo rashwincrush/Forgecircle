@@ -135,6 +135,7 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
                   title="Offer Letter PDF"
                   aria-label="Offer Letter PDF Viewer"
                   sandbox="allow-same-origin"
+                  referrerPolicy="no-referrer"
                 />
               </div>
             )}

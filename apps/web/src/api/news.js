@@ -2,6 +2,7 @@ import { supabase } from '../utils/supabase';
 import DOMPurify from 'dompurify';
 import { withRetry } from '../utils/withRetry';
 import { buildNewsImagePath } from '../utils/storagePath';
+import { validateImageFile } from '../utils/fileValidation';
 
 /**
  * Client-side guard for admin-only news management functions.
@@ -509,7 +510,8 @@ export async function trackNewsView(newsId, userId) {
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-export function validateNewsImage(file) {
+// P1-SEC: Validate news images with magic bytes (not just MIME type)
+export async function validateNewsImage(file) {
   if (!file) return { valid: false, error: 'No file provided' };
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     return { valid: false, error: 'Only JPG, PNG, WebP, and GIF images are allowed' };
@@ -517,11 +519,16 @@ export function validateNewsImage(file) {
   if (file.size > MAX_IMAGE_SIZE) {
     return { valid: false, error: 'Image must be under 5MB' };
   }
+  // P1-SEC: Magic bytes validation to prevent forged file types
+  const magicCheck = await validateImageFile(file);
+  if (!magicCheck.valid) {
+    return { valid: false, error: magicCheck.error || 'File content does not match its type' };
+  }
   return { valid: true };
 }
 
 export async function uploadNewsImage(file, newsId, userId) {
-  const validation = validateNewsImage(file);
+  const validation = await validateNewsImage(file);
   if (!validation.valid) throw new Error(validation.error);
 
   const { data: profileData, error: profileError } = await supabase.rpc('get_my_profile_full');

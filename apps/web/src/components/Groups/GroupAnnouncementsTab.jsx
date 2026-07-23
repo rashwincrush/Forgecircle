@@ -131,10 +131,10 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
   }, [openMenuId]);
 
   /* ------------------------ CRUD handlers -------------------------- */
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const validation = validateNewsImage(file);
+    const validation = await validateNewsImage(file);
     if (!validation.valid) { toast.error(validation.error); return; }
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));

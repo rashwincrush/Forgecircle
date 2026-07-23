@@ -12,6 +12,22 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SB_
 const GOOGLE_CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID");
 const GOOGLE_CLIENT_SECRET = Deno.env.get("GOOGLE_CLIENT_SECRET");
 
+// P1-SEC: SSRF protection — allowlist of valid Google API domains
+const ALLOWED_GOOGLE_DOMAINS = new Set([
+  'oauth2.googleapis.com',
+  'www.googleapis.com',
+  'accounts.google.com',
+]);
+
+function validateGoogleUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return ALLOWED_GOOGLE_DOMAINS.has(parsed.hostname) && parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
   console.error("Missing required environment variables for google-calendar-integration function");
 }
@@ -66,7 +82,13 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
       }
 
       // Refresh the token
-      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      // P1-SEC: Validate Google OAuth endpoint before fetching (SSRF defense)
+      const tokenUrl = "https://oauth2.googleapis.com/token";
+      if (!validateGoogleUrl(tokenUrl)) {
+        console.error("Invalid Google OAuth URL");
+        return null;
+      }
+      const tokenResponse = await fetch(tokenUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -158,8 +180,13 @@ async function createCalendarEventWithMeet(
       },
     };
 
+    // P1-SEC: Validate Google Calendar API endpoint before fetching (SSRF defense)
+    const calendarUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all";
+    if (!validateGoogleUrl(calendarUrl)) {
+      throw new Error("Invalid Google Calendar API URL");
+    }
     const response = await fetch(
-      `https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all`,
+      calendarUrl,
       {
         method: "POST",
         headers: {

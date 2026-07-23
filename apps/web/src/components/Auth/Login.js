@@ -32,19 +32,15 @@ const Login = () => {
     const email = formData.email;
 
     // --- Lockout check before attempting login ---
-    // Query failed_login_attempts to see if the account is currently locked.
-    // RLS may restrict this for unauthenticated users; failures are handled gracefully.
+    // P1-SEC: Use check_account_lockout RPC for server-side lockout verification
+    // Falls back to direct table query if RPC is unavailable
     try {
-      const { data: lockoutData } = await supabase
-        .from('failed_login_attempts')
-        .select('locked_until, attempt_count')
-        .eq('email', email.toLowerCase().trim())
-        .gt('locked_until', new Date().toISOString())
-        .maybeSingle();
+      const { data: lockoutData } = await supabase.rpc('check_account_lockout', {
+        p_email: email.toLowerCase().trim(),
+      });
 
-      if (lockoutData?.locked_until) {
-        const lockedUntil = new Date(lockoutData.locked_until);
-        const minutesLeft = Math.ceil((lockedUntil - new Date()) / 60000);
+      if (lockoutData?.is_locked) {
+        const minutesLeft = Math.ceil(lockoutData.remaining_seconds / 60);
         setError(
           `Too many failed login attempts. Your account is locked. Please try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`
         );
@@ -52,8 +48,28 @@ const Login = () => {
         return;
       }
     } catch (lockoutErr) {
-      // Silent fail — proceed with login attempt if lockout check is unavailable
-      logger.warn('Lockout check failed:', lockoutErr);
+      // Fallback: direct table query if RPC is not available
+      logger.warn('check_account_lockout RPC failed, trying direct query:', lockoutErr);
+      try {
+        const { data: lockoutData } = await supabase
+          .from('failed_login_attempts')
+          .select('locked_until, attempt_count')
+          .eq('email', email.toLowerCase().trim())
+          .gt('locked_until', new Date().toISOString())
+          .maybeSingle();
+
+        if (lockoutData?.locked_until) {
+          const lockedUntil = new Date(lockoutData.locked_until);
+          const minutesLeft = Math.ceil((lockedUntil - new Date()) / 60000);
+          setError(
+            `Too many failed login attempts. Your account is locked. Please try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`
+          );
+          setIsLoading(false);
+          return;
+        }
+      } catch (fallbackErr) {
+        logger.warn('Lockout check failed completely:', fallbackErr);
+      }
     }
 
     try {

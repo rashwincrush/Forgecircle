@@ -37,6 +37,7 @@ import {
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import { Button } from '../../../components/ui/button';
+import SafeLink from '../../shared/SafeLink';
 import {
   Card,
   CardHeader,
@@ -291,18 +292,18 @@ export default function AdminCompanyDetailPage() {
                   </span>
                 )}
                 {hasWebsite && (
-                  <a href={company.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ocean-600 hover:text-ocean-700 hover:underline">
+                  <SafeLink href={company.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ocean-600 hover:text-ocean-700 hover:underline">
                     <GlobeAltIcon className="h-4 w-4" />
                     <span className="max-w-[200px] truncate">Website</span>
                     <ArrowTopRightOnSquareIcon className="h-3 w-3" />
-                  </a>
+                  </SafeLink>
                 )}
                 {hasLinkedIn && (
-                  <a href={company.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ocean-600 hover:text-ocean-700 hover:underline">
+                  <SafeLink href={company.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ocean-600 hover:text-ocean-700 hover:underline">
                     <LinkIcon className="h-4 w-4" />
                     <span>LinkedIn</span>
                     <ArrowTopRightOnSquareIcon className="h-3 w-3" />
-                  </a>
+                  </SafeLink>
                 )}
               </div>
               <div className="flex items-center gap-2 text-sm">
@@ -446,10 +447,10 @@ export default function AdminCompanyDetailPage() {
                     label="Website"
                     value={
                       hasWebsite ? (
-                        <a href={company.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline">
+                        <SafeLink href={company.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline">
                           <GlobeAltIcon className="w-4 h-4" />
                           <span className="truncate">{company.website}</span>
-                        </a>
+                        </SafeLink>
                       ) : null
                     }
                   />
@@ -457,10 +458,10 @@ export default function AdminCompanyDetailPage() {
                     label="LinkedIn"
                     value={
                       hasLinkedIn ? (
-                        <a href={company.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline">
+                        <SafeLink href={company.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ocean-600 hover:text-ocean-700 hover:underline">
                           <LinkIcon className="w-4 h-4" />
                           <span className="truncate">{company.linkedin_url}</span>
-                        </a>
+                        </SafeLink>
                       ) : null
                     }
                   />
@@ -805,7 +806,7 @@ export default function AdminCompanyDetailPage() {
                 className="w-full justify-start"
                 disabled={!hasWebsite}
               >
-                <a
+                <SafeLink
                   href={company.website || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -813,7 +814,7 @@ export default function AdminCompanyDetailPage() {
                 >
                   <GlobeAltIcon className="w-4 h-4 mr-2" />
                   Visit website
-                </a>
+                </SafeLink>
               </Button>
               <Button
                 asChild
@@ -821,7 +822,7 @@ export default function AdminCompanyDetailPage() {
                 className="w-full justify-start"
                 disabled={!hasLinkedIn}
               >
-                <a
+                <SafeLink
                   href={company.linkedin_url || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -829,7 +830,7 @@ export default function AdminCompanyDetailPage() {
                 >
                   <LinkIcon className="w-4 h-4 mr-2" />
                   Open LinkedIn
-                </a>
+                </SafeLink>
               </Button>
             </CardContent>
           </Card>
