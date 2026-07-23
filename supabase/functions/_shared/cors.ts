@@ -36,6 +36,10 @@ export const corsHeaders = (req?: Request) => ({
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-XSS-Protection': '1; mode=block',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // P2-SEC: Content Security Policy header
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+  // P2-SEC: Permissions Policy header
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 });
 
 /**

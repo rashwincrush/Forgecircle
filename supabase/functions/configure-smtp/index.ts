@@ -204,6 +204,23 @@ serve(async (req: Request) => {
         );
       }
 
+      // P1-SEC: Audit log the SMTP configuration change
+      try {
+        await supabaseAdmin.from('admin_actions').insert({
+          admin_id: user.id,
+          action_type: 'config_change',
+          target_type: 'smtp_settings',
+          description: `Updated SMTP configuration (provider: ${provider_name})`,
+          metadata: {
+            provider: provider_name,
+            from_email: from_email,
+            changed_fields: Object.keys(body).filter(k => !['api_key', 'smtp_password'].includes(k))
+          }
+        });
+      } catch (auditErr) {
+        console.error('Failed to log SMTP config audit entry:', auditErr);
+      }
+
       return new Response(
         JSON.stringify({ 
           success: true, 

@@ -44,10 +44,21 @@ export function stripHtml(html) {
   // Remove all other HTML tags
   text = text.replace(/<[^>]+>/g, '');
 
-  // Decode HTML entities
-  const textarea = document.createElement('textarea');
-  textarea.innerHTML = text;
-  text = textarea.value;
+  // Decode HTML entities — P2-SEC: Use DOMPurify for safe entity decoding
+  // instead of raw innerHTML which can execute in edge cases
+  if (typeof DOMPurify !== 'undefined') {
+    text = DOMPurify.sanitize(text, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+  } else {
+    // Fallback: manual entity decoding for common entities
+    text = text
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&#x27;/g, "'")
+      .replace(/&nbsp;/g, ' ');
+  }
 
   return text.trim();
 }

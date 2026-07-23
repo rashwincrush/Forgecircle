@@ -215,6 +215,18 @@ export async function processImport(
   const text = await downloadCsv(supabase, filePath);
   const { fields, data } = parseCsv(text);
 
+  // P2-SEC: Hard row count limit in processor (defense-in-depth, catches files
+  // where the first-1MB estimate in index.ts was inaccurate)
+  const MAX_ROWS = 10000;
+  if (data.length > MAX_ROWS) {
+    return {
+      success: false,
+      summary: { total: data.length, valid: 0, invalid: data.length, duplicates: 0, inserted: 0, updated: 0, skipped: 0 },
+      errors: [`File exceeds maximum row count of ${MAX_ROWS} (got ${data.length} rows)`],
+      batchId: batch.id,
+    };
+  }
+
   const fieldMap = buildColumnMapping(targetTable, fields, columnMapping);
   const existingMap = await loadExistingMap(supabase, targetTable, tenantId);
   const companyMaps = targetTable === 'jobs' ? await loadCompanyMaps(supabase, tenantId) : null;

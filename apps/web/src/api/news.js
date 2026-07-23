@@ -80,7 +80,9 @@ export async function fetchPublishedNews({ categoryId, search, offset = 0, limit
       query = query.eq('category_id', categoryId);
     }
     if (search?.trim?.()) {
-      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+      // P3-SEC: Limit search term length to prevent expensive queries
+      const trimmedSearch = search.trim().slice(0, 200);
+      query = query.or(`title.ilike.%${trimmedSearch}%,excerpt.ilike.%${trimmedSearch}%`);
     }
 
     const { data, error, count } = await query;
@@ -150,7 +152,9 @@ export async function fetchAllNews({ status, search, offset = 0, limit = 25 } = 
       query = query.eq('status', status);
     }
     if (search?.trim?.()) {
-      query = query.or(`title.ilike.%${search}%,excerpt.ilike.%${search}%`);
+      // P3-SEC: Limit search term length to prevent expensive queries
+      const trimmedSearch = search.trim().slice(0, 200);
+      query = query.or(`title.ilike.%${trimmedSearch}%,excerpt.ilike.%${trimmedSearch}%`);
     }
 
     const { data, error, count } = await query;

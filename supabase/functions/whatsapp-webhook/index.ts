@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 /**
  * WhatsApp Business API Webhook Handler (STUB)
@@ -88,6 +89,14 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    // P0-SEC: Rate limit by client IP to prevent webhook flooding
+    // Meta sends from known IP ranges, so 100 req/min is generous
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const rateLimit = await checkRateLimit('whatsapp-webhook', clientIp, 100);
+    if (!rateLimit.allowed) {
+      return new Response('Too Many Requests', { status: 429 });
+    }
+
     // P0-SEC: Verify Meta webhook signature — fail hard if secret not configured
     const appSecret = Deno.env.get('WHATSAPP_APP_SECRET');
     if (!appSecret) {
@@ -100,11 +109,11 @@ Deno.serve(async (req: Request) => {
       return new Response('Unauthorized', { status: 401 });
     }
 
+    const payload = await req.json();
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const payload = await req.json();
 
     // P1-SEC: Timestamp-based replay protection (60-second window)
     // Meta webhooks include entry[].changes[].value.metadata.timestamp
