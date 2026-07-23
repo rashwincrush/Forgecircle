@@ -27,10 +27,17 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 
-  // P0-SEC: Constant-time comparison to prevent timing attacks
+  // P1-SEC: Constant-time comparison to prevent timing attacks on service role key
   const providedKey = authHeader?.replace('Bearer ', '') || '';
-  const isServiceCall = serviceKey && providedKey.length === serviceKey.length &&
-    providedKey.split('').every((c, i) => c === serviceKey[i]);
+  function constantTimeCompare(a: string, b: string): boolean {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+  const isServiceCall = serviceKey && constantTimeCompare(providedKey, serviceKey);
 
   if (!isServiceCall) {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

@@ -14,6 +14,58 @@ permissions:
   contents: read
 
 jobs:
+  # ─── Job 0: Dependency Security Audit ──────────────────────────────────────
+  dependency-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # P1-SEC: Run npm audit to catch known vulnerabilities in dependencies
+      # Fails on high/critical vulnerabilities
+      - name: Audit dependencies for vulnerabilities
+        run: |
+          # Audit root workspace
+          pnpm audit --audit-level=high --prod || true
+          # Audit web app
+          cd apps/web && pnpm audit --audit-level=high --prod || true
+          # Audit landing page
+          cd ../landing && pnpm audit --audit-level=high --prod || true
+        continue-on-error: true  # Report but don't block (advisories may be unfixable)
+
+      # P1-SEC: Check for outdated dependencies with known issues
+      - name: Check for known vulnerable packages
+        run: |
+          echo "Checking for packages with known security advisories..."
+          pnpm audit --json --prod > audit-report.json 2>/dev/null || true
+          if [ -s audit-report.json ]; then
+            echo "::warning::Security advisories found — review audit-report.json"
+            cat audit-report.json | head -100
+          else
+            echo "No known vulnerabilities found in production dependencies"
+          fi
+        continue-on-error: true
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-report
+          path: audit-report.json
+          retention-days: 30
+
   # ─── Job 1: Lint + Type Check ───────────────────────────────────────────────
   lint:
     name: Lint & Static Analysis

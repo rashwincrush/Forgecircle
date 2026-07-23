@@ -44,9 +44,10 @@ serve(async (req: Request) => {
   }
 
   // Check user role — only admin/super_admin can configure SMTP settings
+  // P2-SEC: Include tenant_id for tenant-scoped SMTP configuration
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, is_admin')
+    .select('role, is_admin, tenant_id')
     .eq('id', user.id)
     .single();
 
@@ -56,6 +57,9 @@ serve(async (req: Request) => {
       { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
+
+  // P2-SEC: Resolve tenant_id for the admin — the RPC uses this to scope SMTP settings
+  const tenantId = profile.tenant_id;
 
   // GET: Fetch current SMTP settings
   if (req.method === 'GET') {
@@ -193,7 +197,8 @@ serve(async (req: Request) => {
         p_api_key: api_key || null,
         p_webhook_secret: webhook_secret || null,
         p_daily_limit: daily_limit,
-        p_rate_limit_per_second: rate_limit_per_second
+        p_rate_limit_per_second: rate_limit_per_second,
+        p_tenant_id: tenantId
       });
 
       if (rpcError) {
@@ -210,10 +215,12 @@ serve(async (req: Request) => {
           admin_id: user.id,
           action_type: 'config_change',
           target_type: 'smtp_settings',
+          target_id: tenantId,
           description: `Updated SMTP configuration (provider: ${provider_name})`,
           metadata: {
             provider: provider_name,
             from_email: from_email,
+            tenant_id: tenantId,
             changed_fields: Object.keys(body).filter(k => !['api_key', 'smtp_password'].includes(k))
           }
         });

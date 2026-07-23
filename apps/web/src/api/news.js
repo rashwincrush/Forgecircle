@@ -564,10 +564,19 @@ export async function removeNewsImage(path) {
 
 // ─── Realtime ────────────────────────────────────────────────────────────────
 
-export function subscribeToNewsChanges(callback) {
+export function subscribeToNewsChanges(tenantId, callback) {
   const channel = supabase
-    .channel('realtime:news')
-    .on('postgres_changes', { event: '*', schema: 'public', table: NEWS_TABLE }, callback)
+    .channel(`realtime:news-${tenantId || 'all'}`, { config: { private: true } })
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: NEWS_TABLE,
+        filter: tenantId ? `tenant_id=eq.${tenantId}` : undefined,
+      },
+      callback
+    )
     .subscribe();
 
   return channel;
