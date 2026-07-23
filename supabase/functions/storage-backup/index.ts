@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Edge Function. IDE TS server cannot resolve jsr: imports or Deno globals.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';

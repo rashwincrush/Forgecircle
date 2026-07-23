@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Edge Function module. IDE TS server cannot resolve jsr: imports or Deno globals.
 // _shared/rateLimit.ts
 // Hybrid rate limiter: DB-backed (distributed) with in-memory fallback.
 // Uses atomic check_rate_limit_db RPC when Supabase is available,
