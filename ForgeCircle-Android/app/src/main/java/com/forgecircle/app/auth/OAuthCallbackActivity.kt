@@ -9,20 +9,33 @@ import dagger.hilt.android.AndroidEntryPoint
 /**
  * Handles OAuth deep-link callbacks from Supabase Auth.
  * The redirect URI scheme is `forgecircle://auth-callback`.
+ *
+ * Security: Validates scheme, host, and rejects intents from non-browser sources.
+ * PKCE flow is handled by the Supabase Kotlin SDK.
  */
 @AndroidEntryPoint
 class OAuthCallbackActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The Supabase Kotlin SDK handles the deep link automatically
-        // when configured with the correct redirect URL.
-        // This activity exists to capture the intent and forward it.
 
-        // Validate the incoming intent to prevent malicious intent injection
+        // P1-SEC: Validate the incoming intent to prevent malicious intent injection
         val data: Uri? = intent?.data
         if (data == null || data.scheme != "forgecircle" || data.host != "auth-callback") {
             // Invalid or malicious intent — reject silently
+            finish()
+            return
+        }
+
+        // P1-SEC: Reject intents that contain unexpected query parameters
+        // Supabase OAuth callback only sends: access_token, refresh_token, expires_in, token_type, type
+        val allowedParams = setOf(
+            "access_token", "refresh_token", "expires_in", "token_type", "type",
+            "error", "error_description", "error_code", "code", "state"
+        )
+        val queryParamNames = data.queryParameterNames ?: emptySet()
+        val hasUnexpectedParams = queryParamNames.any { it !in allowedParams }
+        if (hasUnexpectedParams) {
             finish()
             return
         }

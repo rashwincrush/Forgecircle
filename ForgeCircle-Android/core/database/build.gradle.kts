@@ -16,6 +16,10 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
+    // P0-SEC: SQLCipher for encrypted Room database at rest
+    implementation("net.zetetic:android-database-sqlcipher:4.5.4")
+    implementation("androidx.sqlite:sqlite-ktx:2.3.1")
+
     // KotlinX
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

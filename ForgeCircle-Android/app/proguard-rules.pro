@@ -60,3 +60,18 @@
     public static void e(...);
     public static void tag(...);
 }
+
+# P1-SEC: Obfuscate sensitive auth/token classes to prevent reverse engineering
+# Keep class structure for serialization but obfuscate names
+-keep,allowobfuscation class com.forgecircle.core.auth.** { *; }
+-keep,allowobfuscation class com.forgecircle.core.datastore.SessionDataStore { *; }
+-keep,allowobfuscation class com.forgecircle.core.network.SupabaseClientProvider { *; }
+
+# P1-SEC: Remove debug info from release builds
+-renamesourcefileattribute SourceFile
+-keepattributes SourceFile,LineNumberTable
+
+# P1-SEC: Optimize and shrink more aggressively
+-optimizepasses 5
+-allowaccessmodification
+-mergeinterfacesaggressively

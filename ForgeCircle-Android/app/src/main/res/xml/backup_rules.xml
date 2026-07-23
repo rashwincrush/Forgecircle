@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Full backup content rules for Android 12+.
+    Explicitly excludes sensitive files from cloud backup.
+-->
+<full-backup-content>
+    <!-- Exclude Room database — contains user data -->
+    <exclude domain="database" path="forgecircle.db" />
+    <!-- Exclude DataStore preferences — contains session state -->
+    <exclude domain="file" path="datastore/forgecircle_prefs.preferences_pb" />
+    <!-- Exclude shared preferences -->
+    <exclude domain="sharedpref" path="." />
+    <!-- Exclude any cached auth tokens -->
+    <exclude domain="file" path="cache/" />
+</full-backup-content>
