@@ -14853,3 +14853,21 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- Final DB health check: 10/10 PASS.
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migration: security_round10_anomaly_alerting (2026-07-23 20:30)
+-- ============================================================================
+
+-- Migrations applied:
+-- 1. check_rate_limit_db RPC: DB-backed distributed rate limiting using
+--    existing rate_limit_buckets table (token bucket algorithm)
+-- 2. detect_security_anomalies RPC: Detects rapid IP switching, brute force,
+--    lockout storms, admin action bursts
+-- 3. pg_cron job for anomaly detection (every 5 min)
+-- 4. security-alert edge function: Anomaly detection + admin notification +
+--    auto maintenance mode for critical anomalies
+-- 5. rateLimit.ts: Hybrid DB-backed + in-memory fallback rate limiting
+--
+-- DB health check: PASS (anon_executable_sd=0, unindexed_fk=0, rls_enabled_no_policy=0)
+-- ============================================================================
+

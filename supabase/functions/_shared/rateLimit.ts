@@ -1,11 +1,12 @@
 // _shared/rateLimit.ts
-// Simple in-memory rate limiter for Edge Functions.
-// Uses a sliding window per (feature, userId) key.
-// Created: 2026-07-08 — fixes 6 broken Edge Functions that imported this module.
+// Hybrid rate limiter: DB-backed (distributed) with in-memory fallback.
+// Uses atomic check_rate_limit_db RPC when Supabase is available,
+// falls back to per-instance in-memory sliding window otherwise.
 //
-// Note: This is per-instance in-memory rate limiting. For production with multiple
-// Edge Function instances, consider using a Redis-backed or Supabase table-backed
-// rate limiter. This is sufficient for single-instance protection against abuse.
+// Created: 2026-07-08 — fixes 6 broken Edge Functions that imported this module.
+// Updated: 2026-07-23 — P1 security: DB-backed distributed rate limiting.
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 interface RateLimitEntry {
   count: number;
@@ -15,8 +16,21 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>();
 const WINDOW_MS = 60_000; // 1 minute window
 
+// Lazy-init Supabase service client (only when env vars are present)
+let serviceClient: ReturnType<typeof createClient> | null = null;
+function getServiceClient() {
+  if (serviceClient) return serviceClient;
+  const url = Deno.env.get('SUPABASE_URL');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !key) return null;
+  serviceClient = createClient(url, key);
+  return serviceClient;
+}
+
 /**
  * Checks whether a user is within the rate limit for a given feature.
+ * Tries DB-backed distributed limiting first, falls back to in-memory.
+ *
  * @param feature - The feature name (e.g. 'ai-job-post-assistant')
  * @param userId - The user ID
  * @param maxRequests - Maximum requests per window (default: 10)
@@ -27,13 +41,35 @@ export async function checkRateLimit(
   userId: string,
   maxRequests: number = 10
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
+  // Try DB-backed distributed rate limiting first
+  const client = getServiceClient();
+  if (client && userId) {
+    try {
+      const { data, error } = await client.rpc('check_rate_limit_db', {
+        p_action: feature,
+        p_user_id: userId,
+        p_max_tokens: maxRequests,
+        p_refill_seconds: 60,
+      });
+      if (!error && data) {
+        return {
+          allowed: data.allowed,
+          remaining: data.remaining,
+          resetAt: data.reset_at ? new Date(data.reset_at).getTime() : Date.now() + WINDOW_MS,
+        };
+      }
+    } catch {
+      // Fall through to in-memory fallback
+    }
+  }
+
+  // In-memory fallback (per-instance, not distributed)
   const key = `${feature}:${userId}`;
   const now = Date.now();
 
   const entry = rateLimitStore.get(key);
 
   if (!entry || now - entry.windowStart > WINDOW_MS) {
-    // Start a new window
     rateLimitStore.set(key, { count: 1, windowStart: now });
     return {
       allowed: true,
@@ -42,13 +78,11 @@ export async function checkRateLimit(
     };
   }
 
-  // Existing window — increment count
   entry.count++;
   const remaining = Math.max(0, maxRequests - entry.count);
   const allowed = entry.count <= maxRequests;
 
   if (!allowed) {
-    // Don't increment beyond the limit to avoid unbounded growth
     entry.count = maxRequests;
   }
 
