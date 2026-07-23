@@ -56,7 +56,10 @@ export async function checkPasswordBreach(pw) {
     const response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
       headers: { 'Add-Padding': 'true' },
     });
-    if (!response.ok) return { breached: false, count: 0 }; // fail open on API error
+    if (!response.ok) {
+      // P2-SEC: Fail with warning instead of silently accepting — user should know breach check was unavailable
+      return { breached: false, count: 0, warning: 'Password breach check unavailable — proceed with caution' };
+    }
     const text = await response.text();
     const lines = text.split('\n');
     for (const line of lines) {
@@ -67,6 +70,7 @@ export async function checkPasswordBreach(pw) {
     }
     return { breached: false, count: 0 };
   } catch {
-    return { breached: false, count: 0 }; // fail open on network error
+    // P2-SEC: Fail with warning instead of silently accepting
+    return { breached: false, count: 0, warning: 'Password breach check failed — proceed with caution' };
   }
 }

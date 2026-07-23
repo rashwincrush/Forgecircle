@@ -47,11 +47,19 @@
             android:name=".auth.OAuthCallbackActivity"
             android:exported="true"
             android:launchMode="singleTask">
+            <!-- P1-SEC: Custom scheme (fallback) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="forgecircle" android:host="auth-callback" />
+            </intent-filter>
+            <!-- P1-SEC: Android App Links with autoVerify for secure deep linking -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="forgecircle.com" android:path="/auth-callback" />
             </intent-filter>
         </activity>
 

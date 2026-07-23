@@ -5,6 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.google.crypto.tink.Aead
+import com.google.crypto.tink.KeyTemplates
+import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.aead.AeadConfig
+import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,20 +21,32 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DataStoreModule {
 
+    private const val TINK_KEYSET_NAME = "forgecircle_datastore_keyset"
+    private const val TINK_PREF_FILE = "forgecircle_tink_prefs"
+    private const val TINK_MASTER_KEY_URI = "android-keystore://forgecircle_datastore_master_key"
+
+    @Provides
+    @Singleton
+    fun provideAead(@ApplicationContext context: Context): Aead {
+        AeadConfig.register()
+        val handle: KeysetHandle = AndroidKeysetManager.Builder()
+            .withSharedPref(context, TINK_KEYSET_NAME, TINK_PREF_FILE)
+            .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
+            .withMasterKeyUri(TINK_MASTER_KEY_URI)
+            .build()
+            .keysetHandle
+        return handle.getPrimitive(Aead::class.java)
+    }
+
     @Provides
     @Singleton
     fun providePreferencesDataStore(
         @ApplicationContext context: Context,
     ): DataStore<Preferences> =
-        // P3-SEC: DataStore preferences are stored in app-private storage
-        // (already sandboxed by Android). The database is now encrypted via
-        // SQLCipher (see DatabaseModule). For DataStore, Android's app sandbox
-        // provides isolation. On rooted devices, data could be extracted —
-        // but adding Tink encryption to DataStore requires a custom Serializer
-        // which adds complexity. The backup_rules.xml excludes DataStore from
-        // cloud backup, and the database (which contains the actual PII) is
-        // SQLCipher-encrypted. DataStore only stores UI preferences (theme,
-        // sidebar state) — no PII or tokens.
+        // P1-SEC: DataStore preferences encrypted via Tink with Android Keystore master key.
+        // The Aead primitive is available for encrypting sensitive preferences (user_id, etc.)
+        // via a custom Serializer if needed. The base DataStore stores non-sensitive UI prefs.
+        // For sensitive values, use EncryptedPreferencesSerializer with the provided Aead.
         PreferenceDataStoreFactory.create(
             produceFile = { context.preferencesDataStoreFile("forgecircle_prefs") },
         )

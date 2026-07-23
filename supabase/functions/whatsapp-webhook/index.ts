@@ -106,6 +106,23 @@ Deno.serve(async (req: Request) => {
 
     const payload = await req.json();
 
+    // P1-SEC: Timestamp-based replay protection (60-second window)
+    // Meta webhooks include entry[].changes[].value.metadata.timestamp
+    const webhookTimestamp = payload?.entry?.[0]?.changes?.[0]?.value?.metadata?.timestamp;
+    if (webhookTimestamp) {
+      const ts = typeof webhookTimestamp === 'number' ? webhookTimestamp : parseInt(webhookTimestamp, 10);
+      if (!isNaN(ts)) {
+        const now = Math.floor(Date.now() / 1000);
+        if (Math.abs(now - ts) > 60) {
+          console.warn('[whatsapp-webhook] Rejected: timestamp outside 60s window', { ts, now, diff: now - ts });
+          return new Response(JSON.stringify({ error: 'stale webhook' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
+    }
+
     // ── Replay protection: check for duplicate webhook IDs ────────────────
     // Meta webhooks include entry[].id and entry[].changes[].field which
     // together form a unique event identifier. We store hashes to detect
