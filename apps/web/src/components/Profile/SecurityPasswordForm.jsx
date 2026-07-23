@@ -35,6 +35,23 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
       return setError(`This password has been found in ${breach.count.toLocaleString()} known data breaches. Please choose a different password.`);
     }
 
+    // P3-SEC: Check password history to prevent reuse of recent passwords
+    try {
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(next));
+      const passwordHash = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+      const { data: isNotInHistory, error: histError } = await supabase.rpc('check_password_history', {
+        p_password_hash: passwordHash,
+      });
+      if (!histError && isNotInHistory === false) {
+        return setError('This password was used recently. Please choose a different password.');
+      }
+    } catch (histErr) {
+      // Non-blocking — don't fail password change if history check fails
+      log('password-history-check', histErr);
+    }
+
     setLoading(true);
     try {
       // If the user has a password, re-authenticate to be safe
@@ -59,6 +76,17 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
       setOk(isOAuthOnly ? 'Password has been set.' : 'Password changed successfully.');
       setCurrent(''); setNext(''); setConfirm('');
       profileAnalytics.passwordChanged(isOAuthOnly);
+
+      // P3-SEC: Record password in history for future reuse checks
+      try {
+        const encoder = new TextEncoder();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(next));
+        const passwordHash = Array.from(new Uint8Array(hashBuffer))
+          .map(b => b.toString(16).padStart(2, '0')).join('');
+        await supabase.rpc('record_password_history', { p_password_hash: passwordHash });
+      } catch (histErr) {
+        log('password-history-record', histErr);
+      }
 
       // Sign out after password change for security (optional)
       if (!isOAuthOnly) {

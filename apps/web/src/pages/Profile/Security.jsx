@@ -14,6 +14,7 @@ import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import SecurityPasswordForm from '../../components/Profile/SecurityPasswordForm';
 import SecurityQuestionForm from '../../components/Profile/SecurityQuestionForm';
+import SessionManager from '../../components/Settings/SessionManager';
 import { profileAnalytics } from '../../utils/profileAnalytics';
 import { ConfirmationDialog } from '../../components/shared';
 
@@ -86,6 +87,9 @@ export default function Security() {
           >
             <SecurityQuestionForm />
           </SectionCard>
+
+          {/* P2-SEC: Active session management */}
+          <SessionManager />
 
           <DataExportSection />
 

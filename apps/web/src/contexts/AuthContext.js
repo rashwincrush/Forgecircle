@@ -818,6 +818,16 @@ export const AuthProvider = ({ children }) => {
           }
         }
 
+        // P2-SEC: Register session for concurrent session tracking
+        const sessionHash = fingerprintToken(newSession.access_token);
+        if (sessionHash) {
+          const deviceInfo = navigator.userAgent || 'Unknown';
+          supabase.rpc('register_user_session', {
+            p_session_token_hash: sessionHash,
+            p_device_info: deviceInfo,
+          }).catch((err) => logger.warn('register_user_session failed:', err));
+        }
+
         // Store current session for tracking
         window.ALUMNI_AUTH.lastSessionId = newSession.access_token;
       }
