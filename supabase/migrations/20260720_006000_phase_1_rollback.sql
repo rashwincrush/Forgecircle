@@ -16,9 +16,11 @@ DROP POLICY IF EXISTS ae_delete_tenant_admin ON public.activity_events;
 DROP POLICY IF EXISTS ae_delete_platform_admin ON public.activity_events;
 
 -- Restore original P16-style policy (was the only policy before Phase 1F)
+-- P0-SEC: Added USING clause — FOR ALL without USING allows unrestricted SELECT/DELETE
 CREATE POLICY ae_insert_own ON public.activity_events
   FOR ALL TO authenticated
-  WITH CHECK ((actor_id = auth.uid() OR source = ANY(ARRAY['trigger'::text, 'rpc'::text, 'backend'::text])));
+  USING (actor_id = auth.uid() OR source = ANY(ARRAY['trigger'::text, 'rpc'::text, 'backend'::text]))
+  WITH CHECK (actor_id = auth.uid() OR source = ANY(ARRAY['trigger'::text, 'rpc'::text, 'backend'::text]));
 
 -- Phase 1E Rollback: Revert admin/super_admin membership roles to 'member'
 -- (Cannot fully revert without knowing original roles — this sets them back to 'member')

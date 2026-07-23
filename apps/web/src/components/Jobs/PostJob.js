@@ -2135,6 +2135,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       <Typography variant="subtitle1" sx={{ fontWeight: 'medium' }}>
                         AI Suggestions Preview
                       </Typography>
+                      {/* P0-SEC: AI-generated content label for transparency */}
+                      <Chip size="small" label="AI-generated — review before publishing" sx={{ fontSize: '0.7rem', height: 20 }} color="info" />
                     </Box>
                     <Button
                       size="small"

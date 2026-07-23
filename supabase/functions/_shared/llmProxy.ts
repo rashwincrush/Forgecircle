@@ -9,6 +9,46 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+// P0-SEC: Centralized AI usage logging — all LLM calls logged for audit trail
+async function logAIUsage(params: {
+  userId: string;
+  feature: string;
+  provider: string;
+  model: string;
+  status: 'success' | 'error';
+  fallbackUsed: boolean;
+  error?: string;
+}): Promise<void> {
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !serviceKey) return;
+    await fetch(`${supabaseUrl}/rest/v1/ai_usage_logs`, {
+      method: 'POST',
+      headers: {
+        'apikey': serviceKey,
+        'Authorization': `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal',
+      },
+      body: JSON.stringify({
+        user_id: params.userId,
+        feature: params.feature,
+        action: 'llm_call',
+        model_used: params.model,
+        status: params.status,
+        metadata: {
+          provider: params.provider,
+          fallback_used: params.fallbackUsed,
+          ...(params.error && { error: params.error.slice(0, 200) }),
+        },
+      }),
+    });
+  } catch {
+    // Non-blocking — don't fail the LLM call if logging fails
+  }
+}
+
 export interface LLMMessage {
   role: "system" | "user" | "assistant";
   content: string;
@@ -254,13 +294,24 @@ export async function callLLM(params: LLMCallParams): Promise<LLMCallResult> {
         console.warn(`[llmProxy] JSON parse failed for feature=${feature}, returning raw content`);
       }
 
-      return {
+      // P0-SEC: Log AI usage for audit trail
+      const result = {
         parsedJson,
         raw: content,
         fallbackUsed: provider.name !== "groq",
         provider: provider.name,
         model: provider.model,
       };
+      await logAIUsage({
+        userId,
+        feature,
+        provider: provider.name,
+        model: provider.model,
+        status: 'success',
+        fallbackUsed: result.fallbackUsed,
+      });
+
+      return result;
     } catch (err) {
       recordFailure(provider);
       console.warn(`[llmProxy] ${provider.name} error: ${(err as Error).message}`);

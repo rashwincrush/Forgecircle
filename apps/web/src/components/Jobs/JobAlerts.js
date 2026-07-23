@@ -602,6 +602,10 @@ const JobAlerts = () => {
             <div className="flex-1">
               <h3 className="text-lg font-semibold text-indigo-900 mb-1">
                 You've graduated! Want us to update your job alerts?
+                {/* P0-SEC: AI-generated content label for transparency */}
+                <span className="text-[10px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full ml-2 align-middle">
+                  AI-generated suggestion
+                </span>
               </h3>
               <p className="text-sm text-indigo-700 mb-4">
                 We noticed you just graduated! We can update your job alerts to target entry-level positions instead of internships.

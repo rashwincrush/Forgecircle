@@ -164,7 +164,15 @@ export default function AdminNarrativeCard() {
     <div className="glass-card rounded-lg p-6 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">{greeting}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold text-gray-900">{greeting}</h2>
+          {/* P0-SEC: AI-generated content label for transparency */}
+          {narrative?.greeting && (
+            <span className="text-[10px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+              AI-generated
+            </span>
+          )}
+        </div>
         <span className="text-xs text-gray-400">
           {narrative?.generatedAt
             ? new Date(narrative.generatedAt).toLocaleTimeString('en-IN', {

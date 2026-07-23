@@ -14,6 +14,10 @@ dependencies {
     // DataStore
     implementation(libs.datastore.preferences)
 
+    // P3-SEC: Encrypted DataStore for sensitive preferences at rest
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("com.google.crypto.tink:tink-android:1.12.0")
+
     // KotlinX
     implementation(libs.kotlinx.coroutines.core)
 

@@ -7,6 +7,7 @@ import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
+import { redactFreeText } from "../_shared/pii.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
@@ -31,7 +32,8 @@ serve(async (req) => {
     const MAX_TEXT_LEN = 5000;
     const MAX_TONE_LEN = 50;
     const MAX_CONTEXT_LEN = 100;
-    const sanitizedText = text.slice(0, MAX_TEXT_LEN);
+    // P3-SEC: Redact PII before sending to LLM
+    const sanitizedText = redactFreeText(text.slice(0, MAX_TEXT_LEN));
     const sanitizedTone = (tone || 'professional').slice(0, MAX_TONE_LEN).replace(/[^a-zA-Z0-9 _-]/g, '');
     const sanitizedContext = (context || 'message').slice(0, MAX_CONTEXT_LEN).replace(/[^a-zA-Z0-9 _-]/g, '');
 

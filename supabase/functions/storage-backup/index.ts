@@ -153,7 +153,8 @@ Deno.serve(async (req: Request) => {
     });
   } catch (err) {
     console.error('[storage-backup] Error:', err);
-    return new Response(JSON.stringify({ error: 'Backup failed', details: (err as Error).message }), {
+    // P0-SEC: Don't leak internal error details to client
+    return new Response(JSON.stringify({ error: 'Backup failed' }), {
       status: 500, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }

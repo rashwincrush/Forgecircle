@@ -209,8 +209,9 @@ serve(async (req) => {
           user_id: null, // System notification
           type: 'alert',
           title: 'Spam Complaint Detected',
-          message: `Spam complaint received for ${data.to}. User has been suppressed.`,
-          metadata: { email: data.to, user_id: log?.recipient_user_id, complaint_type: data?.complaint?.type },
+          message: `Spam complaint received for ${data.to ? data.to.replace(/^(.).*(@.*)$/, '$1***$2') : '[unknown]'}. User has been suppressed.`,
+          // P0-SEC: Redact email in metadata to prevent PII storage in notifications
+          metadata: { email: data.to ? data.to.replace(/^(.).*(@.*)$/, '$1***$2') : null, user_id: log?.recipient_user_id, complaint_type: data?.complaint?.type },
           is_bell_worthy: true
         });
       }

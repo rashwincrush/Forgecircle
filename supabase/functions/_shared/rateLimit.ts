@@ -60,8 +60,9 @@ export async function checkRateLimit(
           resetAt: data.reset_at ? new Date(data.reset_at).getTime() : Date.now() + WINDOW_MS,
         };
       }
-    } catch {
-      // Fall through to in-memory fallback
+    } catch (e) {
+      // P2-SEC: Log when DB rate limiting fails — in-memory fallback is per-instance only
+      console.warn('[rateLimit] DB-backed rate limiting failed, using in-memory fallback:', (e as Error)?.message);
     }
   }
 

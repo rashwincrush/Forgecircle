@@ -9,7 +9,11 @@ import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-const PUBLIC_ORIGIN = Deno.env.get("PUBLIC_ORIGIN") || "http://localhost:3000";
+// P1-SEC: Fail fast if PUBLIC_ORIGIN is missing — localhost fallback risks production emails pointing to localhost
+const PUBLIC_ORIGIN = Deno.env.get("PUBLIC_ORIGIN");
+if (!PUBLIC_ORIGIN) {
+  console.error("[admin-invite-user] PUBLIC_ORIGIN environment variable is required");
+}
 
 if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env for admin-invite-user function");

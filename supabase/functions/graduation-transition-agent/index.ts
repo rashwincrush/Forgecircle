@@ -92,9 +92,10 @@ Deno.serve(async (req: Request) => {
     console.log(`Checking for students graduating in ${currentYear}...`);
 
     // Find students who graduated this year
+    // P0-SEC: Data minimization — only select fields needed for transition logic
     const { data: graduatedStudents, error: studentsError } = await supabase
       .from('profiles')
-      .select('id, email, full_name, role, expected_graduation_year')
+      .select('id, role, expected_graduation_year')
       .eq('role', 'student')
       .eq('expected_graduation_year', currentYear);
 
@@ -126,9 +127,10 @@ Deno.serve(async (req: Request) => {
       console.log(`Processing student: ${student.id}`);
 
       // Fetch student's job alerts
+      // P0-SEC: Data minimization — select only fields needed for transition suggestion
       const { data: alerts, error: alertsError } = await supabase
         .from('job_alerts')
-        .select('*')
+        .select('id, alert_name, keywords, location, job_type, experience_level, min_salary, max_salary')
         .eq('user_id', student.id)
         .eq('is_active', true);
 

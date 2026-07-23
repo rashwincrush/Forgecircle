@@ -28,8 +28,10 @@ serve(async (req) => {
 
   try {
     const { adminId } = await req.json();
-    if (!adminId) {
-      return new Response(JSON.stringify({ fallback: true, message: 'Missing adminId' }), {
+    // P1-SEC: Validate adminId format (UUID)
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!adminId || !UUID_RE.test(adminId)) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Missing or invalid adminId' }), {
         status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }

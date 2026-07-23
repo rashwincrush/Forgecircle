@@ -29,6 +29,13 @@ export const corsHeaders = (req?: Request) => ({
   'Access-Control-Allow-Origin': getAllowedOrigin(req?.headers.get('origin') || null),
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Max-Age': '86400',
+  // P0-SEC: Security headers on all edge function responses
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
 });
 
 /**
