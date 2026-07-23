@@ -14925,3 +14925,32 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- encrypted_columns=2, uses_role_enum=true. DB health check: PASS
 -- ============================================================================
 
+
+-- ============================================================================
+-- Round 11 Security Hardening — 2026-07-23
+-- ============================================================================
+
+-- Migration: security_round11_audit_immutability_dob_retention
+-- Applied: 2026-07-23 via Supabase MCP apply_migration
+-- Changes:
+--   1. Added immutability triggers (prevent_audit_modification) to 20 audit tables
+--   2. Added CHECK constraint profiles_dob_valid_range on date_of_birth
+--   3. Enabled retention_policy_enabled feature flag
+-- Verification: 20 audit tables have trg_prevent_audit_modification trigger
+
+-- Migration: security_round11_tenant_scoping_not_null
+-- Applied: 2026-07-23 via Supabase MCP apply_migration
+-- Changes:
+--   1. Added tenant_id scoping to recommend_jobs_for_user
+--   2. Added tenant_id scoping to recommend_events_for_user
+--   3. Added NOT NULL constraint on profiles.first_name (backfilled NULLs)
+-- Verification: All 3 recommend_% functions now have v_tenant_id filter
+
+-- Migration: security_round11_mentor_tenant_scoping
+-- Applied: 2026-07-23 via Supabase MCP apply_migration
+-- Changes:
+--   1. Added tenant_id scoping to recommend_mentors_for_user
+-- Verification: All 3 recommendation functions now have tenant isolation
+
+-- pg_cron: retention-enforcement-daily scheduled at 0 3 * * *
+-- Runs: cleanup_expired_revoked_sessions() + cleanup_expired_data_exports()
