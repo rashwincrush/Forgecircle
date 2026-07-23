@@ -93,9 +93,10 @@ export default async function handler(req: Request) {
     }
 
     // 4. Fetch template from DB
+    // P2-SEC: Select only needed template columns
     const { data: template, error: templateErr } = await supabase
       .from('email_templates')
-      .select('*')
+      .select('template_key, subject, html_body, text_body, category, locale')
       .eq('template_key', template_key)
       .eq('is_active', true)
       .single();

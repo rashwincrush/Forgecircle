@@ -100,6 +100,7 @@ export const initSentry = () => {
       if (event.request && event.request.headers) {
         delete event.request.headers['Authorization'];
         delete event.request.headers['Cookie'];
+        delete event.request.headers['apikey'];
       }
 
       // Redact user email from context
@@ -109,11 +110,45 @@ export const initSentry = () => {
 
       // Redact query parameters that might contain tokens
       if (event.request && event.request.query_string) {
-        const sensitiveParams = ['token', 'access_token', 'refresh_token', 'api_key', 'secret'];
+        const sensitiveParams = ['token', 'access_token', 'refresh_token', 'api_key', 'secret', 'password', 'otp'];
         const query = event.request.query_string;
         sensitiveParams.forEach(param => {
           if (query.includes(param)) {
             event.request.query_string = '[REDACTED]';
+          }
+        });
+      }
+
+      // P2-SEC: Redact PII from extra context and breadcrumbs
+      const PII_KEYS = ['email', 'phone', 'phone_number', 'date_of_birth', 'dob', 'address', 'aadhaar', 'pan', 'password', 'token', 'secret'];
+      if (event.extra) {
+        for (const key of Object.keys(event.extra)) {
+          if (PII_KEYS.some(pii => key.toLowerCase().includes(pii))) {
+            event.extra[key] = '[REDACTED]';
+          }
+        }
+      }
+      if (event.contexts) {
+        for (const ctxKey of Object.keys(event.contexts)) {
+          const ctx = event.contexts[ctxKey];
+          if (typeof ctx === 'object' && ctx !== null) {
+            for (const key of Object.keys(ctx)) {
+              if (PII_KEYS.some(pii => key.toLowerCase().includes(pii))) {
+                ctx[key] = '[REDACTED]';
+              }
+            }
+          }
+        }
+      }
+
+      // Redact PII from breadcrumb messages
+      if (event.breadcrumbs) {
+        event.breadcrumbs.forEach(crumb => {
+          if (crumb.message) {
+            // Redact email patterns
+            crumb.message = crumb.message.replace(/[\w.+-]+@[\w.-]+\.\w+/g, '[REDACTED]');
+            // Redact phone patterns (Indian format)
+            crumb.message = crumb.message.replace(/\b\d{10}\b/g, '[REDACTED]');
           }
         });
       }

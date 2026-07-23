@@ -100,10 +100,10 @@ serve(async (req) => {
 });
 
 async function processQueueBatch() {
-  // Fetch active SMTP settings
+  // P1-SEC: Select only needed columns — avoid fetching unnecessary credential fields
   const { data: smtpSettings, error: settingsError } = await supabase
     .from('smtp_settings')
-    .select('*')
+    .select('id, host, port, username, encrypted_password, from_email, from_name, reply_to, encryption')
     .eq('is_active', true)
     .limit(1)
     .maybeSingle();
@@ -130,9 +130,10 @@ async function processQueueBatch() {
   const remainingQuota = rateLimit - currentCount;
   const batchSize = Math.min(BATCH_SIZE, remainingQuota);
 
+  // P1-SEC: Select only needed columns from email_queue
   const { data: items, error } = await supabase
     .from('email_queue')
-    .select('*')
+    .select('id, recipient_email, recipient_user_id, template_key, template_data, status, priority, scheduled_at')
     .eq('status', 'pending')
     .lte('scheduled_at', new Date().toISOString())
     .order('priority', { ascending: true })
@@ -221,9 +222,10 @@ async function processSingle(item: any, smtpSettings: any) {
       .eq('status', 'pending');
 
     // Fetch latest approved template
+    // P2-SEC: Select only needed template columns
     const { data: template } = await supabase
       .from('email_templates')
-      .select('*')
+      .select('template_key, subject, html_body, text_body, category')
       .eq('template_key', item.template_key)
       .eq('locale', 'en')
       .eq('is_active', true)
@@ -277,9 +279,10 @@ async function processSingle(item: any, smtpSettings: any) {
         return;
       }
 
+      // P2-SEC: Select only needed preference columns
       const { data: prefs } = await supabase
         .from('email_preferences')
-        .select('*')
+        .select('user_id, email_notifications, weekly_digest, job_alerts, event_reminders, mentorship_messages')
         .eq('user_id', item.recipient_user_id)
         .maybeSingle();
 

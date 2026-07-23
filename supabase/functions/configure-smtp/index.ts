@@ -113,6 +113,17 @@ serve(async (req: Request) => {
         rate_limit_per_second = 10
       } = body;
 
+      // P2-SEC: Validate SMTP port range
+      if (smtp_port !== undefined && smtp_port !== null) {
+        const portNum = Number(smtp_port);
+        if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+          return new Response(
+            JSON.stringify({ error: 'smtp_port must be an integer between 1 and 65535' }),
+            { status: 400, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+
       // Validate required fields based on provider
       if (!provider_name || !from_email) {
         return new Response(

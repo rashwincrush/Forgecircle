@@ -76,6 +76,14 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // P2-SEC: Validate severity enum
+    const ALLOWED_SEVERITIES = ['P0_critical', 'P1_high', 'P2_medium', 'P3_low', 'P4_bulk'];
+    if (severity && !ALLOWED_SEVERITIES.includes(severity)) {
+      return new Response(JSON.stringify({ error: `Invalid severity. Allowed: ${ALLOWED_SEVERITIES.join(', ')}` }), {
+        status: 400, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Fetch recipient profile (includes tenant context for RLS-safe inserts)

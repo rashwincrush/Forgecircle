@@ -70,8 +70,9 @@ serve(async (req) => {
 
     // Rate limit: max 30 calls/minute per admin (generous for real usage + tests)
     const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
+    // P2-SEC: Use explicit column for count query instead of select('*')
     const { count } = await supabase
-      .from('ai_usage_logs').select('*', { count: 'exact', head: true })
+      .from('ai_usage_logs').select('id', { count: 'exact', head: true })
       .eq('user_id', adminId).eq('feature', 'admin-narrative').gte('created_at', oneMinuteAgo);
     if ((count ?? 0) >= 30) {
       return new Response(JSON.stringify({ fallback: true, message: "Rate limit reached. Try again later." }), {

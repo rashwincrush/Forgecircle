@@ -50,7 +50,9 @@ const SUPPORTED_TABLES = [
       'event_date': 'Date',
       'created_by': 'Created By',
       'created_at': 'Created On'
-    }
+    },
+    // P1-SEC: PII columns to exclude from events export
+    piiColumns: ['contact_email', 'contact_phone', 'organizer_email']
   },
   {
     value: 'companies',
@@ -65,7 +67,9 @@ const SUPPORTED_TABLES = [
       'location': 'Location',
       'contact_email': 'Contact Email',
       'public_profile': 'Public Profile'
-    }
+    },
+    // P1-SEC: PII columns to exclude from companies export
+    piiColumns: ['contact_phone', 'hr_email', 'internal_notes']
   },
   {
     value: 'jobs',
@@ -83,7 +87,9 @@ const SUPPORTED_TABLES = [
       'created_at': 'Posted On',
       'expires_at': 'Expires On',
       'status': 'Status'
-    }
+    },
+    // P1-SEC: PII columns to exclude from jobs export
+    piiColumns: ['contact_email', 'contact_phone', 'internal_notes']
   },
   {
     value: 'mentorship_requests',
