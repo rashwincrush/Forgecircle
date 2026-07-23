@@ -45,7 +45,7 @@ const MentorshipSessionHistory = ({ relationshipId }) => {
           // Fallback: query existing mentorship_sessions table directly
           const fallback = await supabase
             .from('mentorship_sessions')
-            .select('*')
+            .select('id, mentorship_request_id, scheduled_time, duration_minutes, status, notes, created_at')
             .eq('mentorship_request_id', relationshipId)
             .order('scheduled_time', { ascending: false });
           if (fallback.error) throw fallback.error;

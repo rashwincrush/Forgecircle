@@ -56,7 +56,7 @@ const MenteeRegistrationForm = () => {
     try {
       const { data: menteeProfile, error } = await supabase
         .from('mentee_profiles')
-        .select('*')
+        .select('id, user_id, goals, experience, preferred_mentor_domains, status, created_at, updated_at')
         .eq('user_id', sessionUser.id)
         .single();
 

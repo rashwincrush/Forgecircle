@@ -78,7 +78,7 @@ const MentorshipCalendar = () => {
     try {
       const { data, error } = await supabase
         .from('sessions_history')
-        .select('*')
+        .select('id, mentorship_request_id, session_date, duration_minutes, notes, status, created_at')
         .eq('mentorship_request_id', session.id)
         .maybeSingle();
 

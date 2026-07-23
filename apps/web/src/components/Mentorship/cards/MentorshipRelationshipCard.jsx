@@ -83,7 +83,7 @@ export default function MentorshipRelationshipCard({
       // Fetch session history if exists
       const { data, error } = await supabase
         .from('sessions_history')
-        .select('*')
+        .select('id, mentorship_request_id, session_date, duration_minutes, notes, status, created_at')
         .eq('mentorship_request_id', requestId)
         .maybeSingle();
 
@@ -135,7 +135,7 @@ export default function MentorshipRelationshipCard({
         // Fallback: legacy sessions_history query
         const fallback = await supabase
           .from('sessions_history')
-          .select('*')
+          .select('id, mentorship_request_id, session_date, duration_minutes, notes, status, created_at')
           .or(`mentorship_request_id.eq.${relationshipId},mentor_id.eq.${otherUser?.id}`)
           .order('created_at', { ascending: false });
         if (fallback.error && fallback.error.code !== 'PGRST116') throw fallback.error;

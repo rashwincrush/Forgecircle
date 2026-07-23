@@ -94,6 +94,35 @@ const RoleQuickAction = ({ userRole }) => {
   );
 };
 
+// P2-SEC: 2FA visual indicator — shows shield icon when MFA is enabled
+const TwoFactorIndicator = ({ user }) => {
+  const [hasMfa, setHasMfa] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    // Check auth assurance level (aal2 = MFA enabled)
+    const checkMfa = async () => {
+      try {
+        const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (data && data.currentLevel === 'aal2') setHasMfa(true);
+      } catch { /* ignore — fail silently */ }
+    };
+    checkMfa();
+  }, [user]);
+  if (!hasMfa) return null;
+  return (
+    <span
+      className="inline-flex items-center ml-1 align-middle"
+      title="Two-factor authentication enabled"
+      aria-label="Two-factor authentication is enabled on this account"
+      role="img"
+    >
+      <svg className="w-3.5 h-3.5" style={{ color: 'var(--fc-success)' }} fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+        <path fillRule="evenodd" d="M2.5 4A2.5 2.5 0 002 6.5v7A2.5 2.5 0 004.5 16h11a2.5 2.5 0 002.5-2.5v-7A2.5 2.5 0 0015.5 4h-13zm5.5 3a2 2 0 100 4 2 2 0 000-4z" clipRule="evenodd" />
+      </svg>
+    </span>
+  );
+};
+
 const Header = ({ user }) => {
   const { user: authUserFromContext, profile: profileFromContext, signOut, role: userRole } = useAuth();
   const { name: displayName, avatarUrl, isLoading } = useCurrentUserIdentity();
@@ -239,7 +268,11 @@ const Header = ({ user }) => {
                 disabled={isLoggingOut}
               >
                 <div className="text-right">
-                  <div className="app-v2-header-user-name">{isLoading ? '…' : displayName}</div>
+                  <div className="app-v2-header-user-name">
+                    {isLoading ? '…' : displayName}
+                    {/* P2-SEC: 2FA visual indicator — shows shield icon when MFA is enabled */}
+                    <TwoFactorIndicator user={authUserFromContext} />
+                  </div>
                   <div className="app-v2-header-user-role">{resolvedRoleLabel}</div>
                 </div>
                 {isLoading || isLoggingOut ? (

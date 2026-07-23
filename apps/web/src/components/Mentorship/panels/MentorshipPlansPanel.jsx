@@ -42,7 +42,7 @@ export default function MentorshipPlansPanel() {
       if (!user?.id) return [];
       let query = supabase
         .from('mentorship_plans')
-        .select('*')
+        .select('id, mentor_id, mentee_id, relationship_id, title, description, status, created_at, updated_at')
         .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`)
         .order('created_at', { ascending: false });
       if (selectedRel) {

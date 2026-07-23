@@ -31,7 +31,7 @@ export default function MentorshipProgramsPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('mentorship_programs')
-        .select('*')
+        .select('id, name, description, status, start_date, end_date, created_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data || [];
