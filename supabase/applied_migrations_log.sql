@@ -14906,3 +14906,22 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- 4 new functions. DB health check: PASS
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migrations: security_round10 admin role + oauth encryption + notification audit
+-- (2026-07-23 21:15)
+-- ============================================================================
+
+-- Migrations applied:
+-- 1. admin_block_user: Migrated from is_admin boolean to role enum check
+-- 2. admin_unblock_user: Same role enum migration + security_events logging
+-- 3. OAuth token encryption: access_token_encrypted + refresh_token_encrypted
+--    columns, encrypt_oauth_token() + decrypt_oauth_token() RPCs,
+--    auto-encryption trigger (graceful fallback if no key)
+-- 4. Cross-user notification audit: log_cross_user_notification() trigger
+--    on notifications table, logs to existing notification_audit_log table
+--
+-- Verification: oauth_encrypt_trigger=1, notif_audit_trigger=1,
+-- encrypted_columns=2, uses_role_enum=true. DB health check: PASS
+-- ============================================================================
+
