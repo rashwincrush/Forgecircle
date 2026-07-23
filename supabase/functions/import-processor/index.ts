@@ -94,7 +94,12 @@ async function resolveTenantId(userId: string): Promise<string> {
     throw new Error('failed to resolve tenant');
   }
 
-  return data?.[0]?.tenant_id || DEFAULT_TENANT_ID;
+  // P0-SEC: Do NOT fall back to DEFAULT_TENANT_ID — reject if user has no active tenant
+  if (!data || data.length === 0) {
+    throw new Error('User has no active tenant membership. Access denied.');
+  }
+
+  return data[0].tenant_id;
 }
 
 async function checkModuleEnabled(tenantId: string): Promise<void> {

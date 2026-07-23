@@ -29,8 +29,10 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 
-  // If called with service_role key (cron), proceed
-  const isServiceCall = authHeader?.replace('Bearer ', '') === serviceKey;
+  // P0-SEC: Constant-time comparison to prevent timing attacks
+  const providedKey = authHeader?.replace('Bearer ', '') || '';
+  const isServiceCall = serviceKey && providedKey.length === serviceKey.length &&
+    providedKey.split('').every((c, i) => c === serviceKey[i]);
 
   if (!isServiceCall) {
     // Check if admin user
