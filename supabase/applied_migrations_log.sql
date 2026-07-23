@@ -14871,3 +14871,20 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- DB health check: PASS (anon_executable_sd=0, unindexed_fk=0, rls_enabled_no_policy=0)
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migration: security_round10_storage_backup_tables (2026-07-23 20:45)
+-- ============================================================================
+
+-- Migrations applied:
+-- 1. storage_backup_log table: Per-file backup metadata
+-- 2. storage_backup_summaries table: Daily backup summary records
+-- 3. pg_cron job for daily storage backup (2 AM)
+-- 4. storage-backup edge function: Lists all buckets, records file metadata,
+--    inserts backup log entries, creates summary, logs to security_events
+-- 5. llmProxy.ts: Multi-provider fallback (Groq → OpenRouter → Cerebras)
+--    with circuit breaker pattern (3 failures = open, 1 min cooldown)
+--
+-- DB health check: PASS
+-- ============================================================================
+

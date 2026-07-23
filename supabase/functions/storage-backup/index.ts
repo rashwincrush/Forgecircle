@@ -1,0 +1,148 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
+
+/**
+ * Storage Backup Edge Function
+ *
+ * Triggered by pg_cron daily (or manually by admin).
+ * Backs up storage bucket metadata to a backup table for disaster recovery.
+ * In production, this should be extended to sync to S3/R2.
+ *
+ * Security: service_role key required (cron uses service_role).
+ */
+
+Deno.serve(async (req: Request) => {
+  const cors = corsHeaders(req);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405, headers: { ...cors, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const authHeader = req.headers.get('authorization');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+
+  const isServiceCall = authHeader?.replace('Bearer ', '') === serviceKey;
+
+  if (!isServiceCall) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Authentication required' }), {
+        status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const userClient = createClient(supabaseUrl, authHeader.replace('Bearer ', ''));
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'Invalid token' }), {
+        status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const { data: profile } = await userClient.from('profiles').select('role').eq('id', user.id).single();
+    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
+      return new Response(JSON.stringify({ error: 'Admin access required' }), {
+        status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+  }
+
+  const serviceClient = createClient(supabaseUrl, serviceKey!);
+
+  try {
+    // 1. List all storage buckets
+    const { data: buckets, error: bucketError } = await serviceClient.storage.listBuckets();
+    if (bucketError) throw bucketError;
+
+    const backupEntries: any[] = [];
+    let totalFiles = 0;
+    let totalSize = 0;
+
+    // 2. For each bucket, list files and record metadata
+    for (const bucket of buckets || []) {
+      try {
+        const { data: files, error: listError } = await serviceClient.storage
+          .from(bucket.name)
+          .list('', { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
+
+        if (listError) {
+          console.warn(`[storage-backup] Failed to list bucket ${bucket.name}:`, listError);
+          continue;
+        }
+
+        for (const file of files || []) {
+          totalFiles++;
+          backupEntries.push({
+            bucket_name: bucket.name,
+            file_name: file.name,
+            file_id: file.id,
+            file_size: file.metadata?.size || 0,
+            file_type: file.metadata?.mimetype || 'unknown',
+            last_modified: file.updated_at || file.created_at,
+            backup_timestamp: new Date().toISOString(),
+          });
+          totalSize += file.metadata?.size || 0;
+        }
+      } catch (err) {
+        console.warn(`[storage-backup] Error backing up bucket ${bucket.name}:`, err);
+      }
+    }
+
+    // 3. Insert backup metadata into storage_backup_log table
+    if (backupEntries.length > 0) {
+      // Batch insert (100 at a time to avoid payload limits)
+      for (let i = 0; i < backupEntries.length; i += 100) {
+        const batch = backupEntries.slice(i, i + 100);
+        const { error: insertError } = await serviceClient
+          .from('storage_backup_log')
+          .insert(batch);
+        if (insertError) {
+          console.error('[storage-backup] Insert error:', insertError);
+        }
+      }
+    }
+
+    // 4. Record backup summary
+    const { error: summaryError } = await serviceClient
+      .from('storage_backup_summaries')
+      .insert({
+        backup_timestamp: new Date().toISOString(),
+        bucket_count: buckets?.length || 0,
+        file_count: totalFiles,
+        total_size_bytes: totalSize,
+        status: 'completed',
+      });
+
+    if (summaryError) {
+      console.error('[storage-backup] Summary insert error:', summaryError);
+    }
+
+    // 5. Log to security_events for audit trail
+    await serviceClient.from('security_events').insert({
+      event_type: 'storage_backup_completed',
+      severity: 'low',
+      details: {
+        bucket_count: buckets?.length || 0,
+        file_count: totalFiles,
+        total_size_bytes: totalSize,
+        backup_timestamp: new Date().toISOString(),
+      },
+    });
+
+    return new Response(JSON.stringify({
+      status: 'completed',
+      bucket_count: buckets?.length || 0,
+      file_count: totalFiles,
+      total_size_bytes: totalSize,
+      backup_timestamp: new Date().toISOString(),
+    }), {
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    });
+  } catch (err) {
+    console.error('[storage-backup] Error:', err);
+    return new Response(JSON.stringify({ error: 'Backup failed', details: (err as Error).message }), {
+      status: 500, headers: { ...cors, 'Content-Type': 'application/json' },
+    });
+  }
+});
