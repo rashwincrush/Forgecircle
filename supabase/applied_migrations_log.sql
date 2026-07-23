@@ -14772,3 +14772,32 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- RLS enabled with owner-only policies. Anon revoked.
 -- Providers: google, linkedin, microsoft.
 -- Verification: pg_tables shows oauth_tokens with RLS enabled.
+
+-- Migration: revoke_old_reset_functions
+-- Date: 2026-07-23
+-- Revoke authenticated/anon EXECUTE on verify_security_answer_for_reset and
+-- reset_password_with_security_token (old functions that return plaintext tokens).
+-- Only service_role can call them now. Prevents bypass of combined flow.
+-- Verification: has_function_privilege('authenticated', ...) = false for both.
+
+-- Migration: rsvp_trigger_on_update
+-- Date: 2026-07-23
+-- Update trg_event_rsvp_deadline to also fire on UPDATE OF attendance_status.
+-- Prevents capacity bypass via INSERT('maybe') then UPDATE('going').
+-- Verification: trigger def shows BEFORE INSERT OR UPDATE OF attendance_status.
+
+-- Migration: enforce_event_attendees_capacity
+-- Date: 2026-07-23
+-- Add capacity enforcement trigger to event_attendees table (the table the frontend writes to).
+-- Auto-waitlists when at capacity instead of rejecting. Fires on INSERT OR UPDATE.
+-- Verification: trg_event_attendees_capacity exists on event_attendees.
+
+-- Migration: fix_current_tenant_search_path
+-- Date: 2026-07-23
+-- Fix search_path for current_tenant_id() to include pg_temp (security hardening).
+-- Verification: pg_get_functiondef contains 'pg_temp'.
+
+-- Migration: increase_bcrypt_cost
+-- Date: 2026-07-23
+-- Increase bcrypt cost from 10 to 12 (OWASP 2024 minimum) in verify_and_reset_password_combined.
+-- Verification: pg_get_functiondef contains gen_salt('bf', 12).

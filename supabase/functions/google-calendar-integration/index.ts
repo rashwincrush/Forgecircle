@@ -39,14 +39,27 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
       return null;
     }
 
-    // Check if we have a fresh access token
-    let accessToken = googleIdentity.identity_data?.access_token;
-    const expiresAt = googleIdentity.identity_data?.expires_at;
+    // P1-SEC: Read token from dedicated oauth_tokens table first (with fallback to identity_data for migration)
+    const supabaseAdmin = createClient(
+      SUPABASE_URL!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    const { data: storedToken } = await supabaseAdmin
+      .from("oauth_tokens")
+      .select("access_token, refresh_token, expires_at")
+      .eq("user_id", userId)
+      .eq("provider", "google")
+      .single();
+
+    let accessToken: string | null = storedToken?.access_token || googleIdentity.identity_data?.access_token;
+    let refreshToken: string | null = storedToken?.refresh_token || googleIdentity.identity_data?.refresh_token;
+    const expiresAt = storedToken?.expires_at
+      ? new Date(storedToken.expires_at).getTime()
+      : googleIdentity.identity_data?.expires_at;
 
     // If token is expired or will expire soon, refresh it
     if (!accessToken || (expiresAt && Date.now() >= expiresAt - 60000)) {
-      const refreshToken = googleIdentity.identity_data?.refresh_token;
-      
+
       if (!refreshToken) {
         console.error("No refresh token available");
         return null;

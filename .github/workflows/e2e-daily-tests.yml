@@ -84,17 +84,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
-      - name: Setup environment variables
+      - name: Prepare E2E environment
         if: steps.check-secrets.outputs.has_secrets == 'true'
         working-directory: ./apps/web
         run: |
-          cp .env.e2e.example .env.e2e
-          {
-            echo "E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}"
-            echo "E2E_SUPABASE_SERVICE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_KEY }}"
-            echo "E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}"
-            echo "BASE_URL=${{ secrets.BASE_URL }}"
-          } >> .env.e2e
+          # P1-SEC: Secrets are passed via env vars on test steps, not written to files
+          cp .env.e2e.example .env.e2e.local 2>/dev/null || true
+          echo "E2E environment ready (secrets via env vars)"
 
       - name: Create test reports directory
         if: steps.check-secrets.outputs.has_secrets == 'true'
@@ -151,6 +147,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running smoke tests..."
           pnpm test:e2e:smoke > ../test-reports/smoke_output.txt 2>&1 || true
@@ -163,6 +172,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running lifecycle tests (mapped to existing event specs)..."
           pnpm test:e2e tests/e2e/events-rsvp-feedback.spec.ts > ../test-reports/lifecycle_output.txt 2>&1 || true
@@ -177,6 +199,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running RBAC tests..."
           pnpm test:e2e tests/e2e/rbac_tests.spec.ts > ../test-reports/rbac_output.txt 2>&1 || true
@@ -189,6 +224,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running RLS tests..."
           pnpm test:e2e tests/e2e/rls_tests.spec.ts > ../test-reports/rls_output.txt 2>&1 || true
@@ -201,6 +249,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running access matrix tests..."
           pnpm test:e2e tests/e2e/access_matrix_validation.spec.ts > ../test-reports/access_matrix_output.txt 2>&1 || true
@@ -213,6 +274,19 @@ jobs:
         env:
           PRODUCTION_E2E_BASE_URL: ${{ secrets.BASE_URL }}
           CANONICAL_TEST_PASSWORD: ${{ secrets.CANONICAL_TEST_PASSWORD }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
         run: |
           echo "Running error handling tests..."
           pnpm test:e2e tests/e2e/error_handling.spec.ts > ../test-reports/error_output.txt 2>&1 || true

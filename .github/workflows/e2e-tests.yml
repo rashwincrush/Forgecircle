@@ -19,6 +19,8 @@ jobs:
   e2e-smoke:
     name: E2E Smoke Tests (P0)
     runs-on: ubuntu-latest
+    # P1-SEC: Prevent fork PRs from accessing E2E secrets
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request'
     outputs:
       has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     defaults:
