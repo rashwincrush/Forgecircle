@@ -14888,3 +14888,21 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- DB health check: PASS
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migration: security_round10_age_dpo_classification_retention (2026-07-23 21:00)
+-- ============================================================================
+
+-- Migrations applied:
+-- 1. parental_consents table + is_minor() + request_parental_consent() +
+--    verify_parental_consent() — DPDP Section 9 compliance for minors
+-- 2. data_protection_officers table + get_dpo_contact() — GDPR Art 37
+-- 3. data_classifications table + 10 seeded classifications (PII, sensitive,
+--    financial, restricted, internal) across profiles, oauth_tokens,
+--    security_events, payment_transactions, consent_versions
+-- 4. pg_cron job for retention policy enforcement (daily at 4 AM)
+--
+-- Verification: 3 new tables, 7 new policies, 10 seeded classifications,
+-- 4 new functions. DB health check: PASS
+-- ============================================================================
+
