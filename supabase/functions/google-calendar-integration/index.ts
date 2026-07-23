@@ -75,19 +75,24 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
 
       accessToken = tokenData.access_token;
 
-      // Persist the refreshed token back to the user's identity data
-      // so subsequent calls don't need to refresh again
+      // Persist the refreshed token to the dedicated oauth_tokens table
+      // (P1-SEC: no longer stored in auth.users.app_metadata)
       try {
         const supabaseAdmin = createClient(
           SUPABASE_URL!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
-        await supabaseAdmin.auth.admin.updateUserById(userId, {
-          app_metadata: {
-            google_access_token: tokenData.access_token,
-            google_token_expires_at: Date.now() + (tokenData.expires_in || 3600) * 1000,
-          },
-        });
+        await supabaseAdmin
+          .from("oauth_tokens")
+          .upsert({
+            user_id: userId,
+            provider: "google",
+            access_token: tokenData.access_token,
+            refresh_token: refreshToken,
+            expires_at: new Date(Date.now() + (tokenData.expires_in || 3600) * 1000).toISOString(),
+            scope: googleIdentity.identity_data?.scope || null,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "user_id,provider" });
         console.log(`[google-calendar] Refreshed and persisted token for user ${userId}`);
       } catch (persistErr) {
         console.warn(`[google-calendar] Token refresh succeeded but persistence failed:`, persistErr);

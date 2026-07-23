@@ -78,31 +78,25 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Write .env.e2e
-        if: steps.check-secrets.outputs.has_secrets == 'true'
-        run: |
-          cat > .env.e2e << 'ENVEOF'
-          E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
-          E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}
-          E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}
-          E2E_SUPABASE_SERVICE_ROLE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
-          E2E_STUDENT_EMAIL=${{ secrets.E2E_STUDENT_EMAIL }}
-          E2E_STUDENT_PASSWORD=${{ secrets.E2E_STUDENT_PASSWORD }}
-          E2E_ALUMNI_EMAIL=${{ secrets.E2E_ALUMNI_EMAIL }}
-          E2E_ALUMNI_PASSWORD=${{ secrets.E2E_ALUMNI_PASSWORD }}
-          E2E_EMPLOYER_EMAIL=${{ secrets.E2E_EMPLOYER_EMAIL }}
-          E2E_EMPLOYER_PASSWORD=${{ secrets.E2E_EMPLOYER_PASSWORD }}
-          E2E_ADMIN_EMAIL=${{ secrets.E2E_ADMIN_EMAIL }}
-          E2E_ADMIN_PASSWORD=${{ secrets.E2E_ADMIN_PASSWORD }}
-          E2E_SUPER_ADMIN_EMAIL=${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
-          E2E_SUPER_ADMIN_PASSWORD=${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
-          ENVEOF
-
       - name: Run smoke tests
         if: steps.check-secrets.outputs.has_secrets == 'true'
         run: npx playwright test tests/e2e/sales-demo-smoke.spec.ts --project=no-auth --reporter=line,html,junit
         env:
           CI: true
+          E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
 
       - name: Upload smoke test report
         uses: actions/upload-artifact@v4
@@ -147,29 +141,24 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Write .env.e2e
-        run: |
-          cat > .env.e2e << 'ENVEOF'
-          E2E_BASE_URL=${{ secrets.E2E_BASE_URL }}
-          E2E_SUPABASE_URL=${{ secrets.E2E_SUPABASE_URL }}
-          E2E_SUPABASE_ANON_KEY=${{ secrets.E2E_SUPABASE_ANON_KEY }}
-          E2E_SUPABASE_SERVICE_ROLE_KEY=${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
-          E2E_STUDENT_EMAIL=${{ secrets.E2E_STUDENT_EMAIL }}
-          E2E_STUDENT_PASSWORD=${{ secrets.E2E_STUDENT_PASSWORD }}
-          E2E_ALUMNI_EMAIL=${{ secrets.E2E_ALUMNI_EMAIL }}
-          E2E_ALUMNI_PASSWORD=${{ secrets.E2E_ALUMNI_PASSWORD }}
-          E2E_EMPLOYER_EMAIL=${{ secrets.E2E_EMPLOYER_EMAIL }}
-          E2E_EMPLOYER_PASSWORD=${{ secrets.E2E_EMPLOYER_PASSWORD }}
-          E2E_ADMIN_EMAIL=${{ secrets.E2E_ADMIN_EMAIL }}
-          E2E_ADMIN_PASSWORD=${{ secrets.E2E_ADMIN_PASSWORD }}
-          E2E_SUPER_ADMIN_EMAIL=${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
-          E2E_SUPER_ADMIN_PASSWORD=${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
-          ENVEOF
-
       - name: Run full E2E tests
         run: npx playwright test --project=no-auth --reporter=line,html,junit
         env:
           CI: true
+          E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          E2E_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+          E2E_ALUMNI_EMAIL: ${{ secrets.E2E_ALUMNI_EMAIL }}
+          E2E_ALUMNI_PASSWORD: ${{ secrets.E2E_ALUMNI_PASSWORD }}
+          E2E_EMPLOYER_EMAIL: ${{ secrets.E2E_EMPLOYER_EMAIL }}
+          E2E_EMPLOYER_PASSWORD: ${{ secrets.E2E_EMPLOYER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_SUPER_ADMIN_EMAIL: ${{ secrets.E2E_SUPER_ADMIN_EMAIL }}
+          E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
 
       - name: Upload full test HTML report
         uses: actions/upload-artifact@v4

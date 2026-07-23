@@ -14750,3 +14750,25 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- Revoke authenticated EXECUTE on execute_account_deletion(uuid) and cleanup_old_digests().
 -- These are cron-only functions that should not be callable by authenticated users.
 -- Verification: has_function_privilege('authenticated', ...) = false for both.
+
+-- Migration: enforce_event_capacity
+-- Date: 2026-07-23
+-- Add capacity enforcement to enforce_event_registration_deadline() trigger function.
+-- Uses FOR UPDATE row locking on events to prevent RSVP race conditions.
+-- Checks max_attendees against current count of 'going'/'yes'/'attending' RSVPs.
+-- Verification: pg_get_functiondef shows FOR UPDATE and capacity check.
+
+-- Migration: verify_and_reset_password_combined
+-- Date: 2026-07-23
+-- Combined security-question verification + password reset in one RPC.
+-- Eliminates plaintext reset token return to client (CRITICAL security fix).
+-- Updates auth.users.encrypted_password directly with bcrypt hash.
+-- Anon/PUBLIC revoked; authenticated + service_role granted.
+-- Verification: pg_get_functiondef shows combined flow, no token in RETURN.
+
+-- Migration: oauth_tokens_table
+-- Date: 2026-07-23
+-- Dedicated table for OAuth token storage (replaces app_metadata storage).
+-- RLS enabled with owner-only policies. Anon revoked.
+-- Providers: google, linkedin, microsoft.
+-- Verification: pg_tables shows oauth_tokens with RLS enabled.

@@ -24,7 +24,6 @@ const ForgotPassword = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [resetToken, setResetToken] = useState('');
 
   // UI state
   const [loading, setLoading] = useState(false);
@@ -87,26 +86,41 @@ const ForgotPassword = () => {
     }
   };
 
-  // Step 2: Verify security answer
-  const handleSecurityAnswer = async (e) => {
+  // Step 2+3 combined: Verify security answer AND reset password in one server call
+  // Security: token never leaves the server (combined RPC eliminates plaintext token return)
+  const handleSecurityAnswerAndReset = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+
+    // Validate passwords match
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    // Validate password policy
+    const policy = validatePassword(newPassword, email);
+    if (!policy.ok) {
+      setError(policy.message);
+      return;
+    }
+
+    setLoading(true);
     setRemainingAttempts(null);
 
     try {
-      const { data, error: rpcError } = await supabase.rpc('verify_security_answer_for_reset', {
+      const { data, error: rpcError } = await supabase.rpc('verify_and_reset_password_combined', {
         p_email: email.trim().toLowerCase(),
         p_answer: answer,
+        p_new_password: newPassword,
         p_ip_address: null
       });
 
       if (rpcError) throw rpcError;
 
       if (data?.success) {
-        setResetToken(data.reset_token);
-        setStep('new_password');
-        setMessage('Verification successful! Please set your new password.');
+        setStep('success');
+        setMessage(data.message || 'Password reset successfully!');
       } else {
         setError(data?.message || 'Verification failed.');
         if (data?.remaining_attempts !== undefined) {
@@ -126,47 +140,6 @@ const ForgotPassword = () => {
     }
   };
 
-  // Step 3: Set new password
-  const handleNewPassword = async (e) => {
-    e.preventDefault();
-    setError('');
-
-    // Validate passwords match
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    // Validate password policy
-    const policy = validatePassword(newPassword, email);
-    if (!policy.ok) {
-      setError(policy.message);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { data, error: rpcError } = await supabase.rpc('reset_password_with_security_token', {
-        p_token: resetToken,
-        p_new_password: newPassword
-      });
-
-      if (rpcError) throw rpcError;
-
-      if (data?.success) {
-        setStep('success');
-        setMessage(data.message || 'Password reset successfully!');
-      } else {
-        setError(data?.message || 'Failed to reset password.');
-      }
-    } catch (err) {
-      setError(err.message || 'Failed to reset password. The token may have expired.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Go back to previous step
   const handleBack = () => {
     setError('');
@@ -176,11 +149,6 @@ const ForgotPassword = () => {
     } else if (step === 'security_question') {
       setStep('choose');
       setAnswer('');
-    } else if (step === 'new_password') {
-      // Can't go back from new_password (token already issued)
-      setStep('choose');
-      setAnswer('');
-      setResetToken('');
     }
   };
 
@@ -293,7 +261,7 @@ const ForgotPassword = () => {
 
       case 'security_question':
         return (
-          <form className="space-y-6" onSubmit={handleSecurityAnswer}>
+          <form className="space-y-6" onSubmit={handleSecurityAnswerAndReset}>
             <button
               type="button"
               onClick={handleBack}
@@ -324,33 +292,6 @@ const ForgotPassword = () => {
                 onChange={(e) => setAnswer(e.target.value)}
               />
               <p className="text-xs text-gray-500 mt-1">Answer is case-insensitive</p>
-            </div>
-
-            {remainingAttempts !== null && remainingAttempts <= 2 && (
-              <div className="p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800">
-                  {remainingAttempts} attempt{remainingAttempts !== 1 ? 's' : ''} remaining
-                </p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading || !answer}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 transition-colors"
-            >
-              {loading ? 'Verifying...' : 'Verify Answer'}
-            </button>
-          </form>
-        );
-
-      case 'new_password':
-        return (
-          <form className="space-y-6" onSubmit={handleNewPassword}>
-            <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-sm text-green-700">
-                Identity verified! Please set your new password.
-              </p>
             </div>
 
             <div>
@@ -399,15 +340,23 @@ const ForgotPassword = () => {
             </div>
 
             <p className="text-xs text-gray-500">
-              Password must be at least 8 characters with uppercase, lowercase, number, and special character.
+              Password must be at least 12 characters with uppercase, lowercase, number, and special character.
             </p>
+
+            {remainingAttempts !== null && remainingAttempts <= 2 && (
+              <div className="p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm text-yellow-800">
+                  {remainingAttempts} attempt{remainingAttempts !== 1 ? 's' : ''} remaining
+                </p>
+              </div>
+            )}
 
             <button
               type="submit"
-              disabled={loading || !newPassword || !confirmPassword}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
+              disabled={loading || !answer || !newPassword || !confirmPassword}
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 transition-colors"
             >
-              {loading ? 'Resetting...' : 'Reset Password'}
+              {loading ? 'Verifying & Resetting...' : 'Verify & Reset Password'}
             </button>
           </form>
         );

@@ -31,7 +31,9 @@ object DatabaseModule {
             ForgeCircleDatabase::class.java,
             ForgeCircleDatabase.DATABASE_NAME,
         )
-            .fallbackToDestructiveMigration()
+            // P1-SEC: Only allow destructive migration on downgrade (rollbacks).
+            // Upgrades must use explicit migrations via addMigrations() to preserve user data.
+            .fallbackToDestructiveMigrationOnDowngrade()
             .build()
 
     @Provides

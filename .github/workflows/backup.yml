@@ -27,9 +27,11 @@ jobs:
       - name: Create database backup
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           TIMESTAMP=$(date +%Y%m%d_%H%M%S)
           BACKUP_FILE="backup_${TIMESTAMP}.sql"
+          ENCRYPTED_FILE="backup_${TIMESTAMP}.sql.gpg"
 
           echo "Creating full database backup: ${BACKUP_FILE}"
 
@@ -43,12 +45,32 @@ jobs:
           echo "Backup created successfully"
           ls -lh "${BACKUP_FILE}"
 
+          # Encrypt backup with GPG (symmetric encryption)
+          # P1-SEC: Backups must be encrypted at rest
+          if [ -z "${BACKUP_ENCRYPTION_KEY}" ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not set. Cannot encrypt backup."
+            exit 1
+          fi
+
+          echo "Encrypting backup..."
+          echo "${BACKUP_ENCRYPTION_KEY}" | gpg --batch --yes --passphrase-fd 0 \
+            --cipher-algo AES256 \
+            --symmetric \
+            --output "${ENCRYPTED_FILE}" \
+            "${BACKUP_FILE}"
+
+          # Remove unencrypted backup
+          rm -f "${BACKUP_FILE}"
+
+          echo "Encrypted backup created: ${ENCRYPTED_FILE}"
+          ls -lh "${ENCRYPTED_FILE}"
+
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
-          path: backup_*.sql
-          retention-days: 30
+          path: backup_*.sql.gpg
+          retention-days: 7
 
       - name: Notify on failure
         if: failure()
