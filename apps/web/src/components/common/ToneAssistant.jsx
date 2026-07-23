@@ -114,7 +114,10 @@ export default function ToneAssistant({
       {state === 'done' && rewritten && (
         <div className="rounded-lg bg-indigo-50 border border-indigo-200 p-3 space-y-2">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-indigo-700">Suggested rewrite</p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-semibold text-indigo-700">Suggested rewrite</p>
+              <span className="text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">AI-generated — review before saving</span>
+            </div>
             {changesMade && <p className="text-xs text-gray-500 italic">{changesMade}</p>}
           </div>
           <p className="text-sm text-gray-800 leading-relaxed">{rewritten}</p>

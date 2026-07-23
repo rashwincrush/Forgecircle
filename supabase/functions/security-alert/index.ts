@@ -2,6 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 /**
  * Security Alert Edge Function
@@ -53,6 +54,21 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: 'Admin access required' }), {
         status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
       });
+    }
+  }
+
+  // P1-SEC: Rate limit manual admin triggers (cron bypasses this via service_role)
+  if (!isServiceCall) {
+    const adminToken = authHeader!.replace('Bearer ', '');
+    const userClient = createClient(supabaseUrl, adminToken);
+    const { data: { user } } = await userClient.auth.getUser();
+    if (user) {
+      const rl = await checkRateLimit('security-alert', user.id, 5);
+      if (!rl.allowed) {
+        return new Response(JSON.stringify({ error: 'Rate limit exceeded. Max 5 calls/minute.' }), {
+          status: 429, headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
     }
   }
 

@@ -107,7 +107,10 @@ export default function MentorMatchCard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Your AI Mentor Match</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-gray-900">Your AI Mentor Match</h3>
+            <span className="text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">AI-generated</span>
+          </div>
           {result.mentorName && (
             <p className="text-xs text-gray-500">{result.mentorName} · {result.mentorHeadline || 'Alumni Mentor'}</p>
           )}

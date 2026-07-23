@@ -102,7 +102,10 @@ export default function FitScoreCard({ jobId }) {
   return (
     <div className={`rounded-lg border ${tier.border} ${tier.bg} p-4 space-y-3`}>
       <div className="flex items-center justify-between">
-        <span className={`text-sm font-semibold ${tier.color}`}>Career Fit Score</span>
+        <div className="flex items-center gap-2">
+          <span className={`text-sm font-semibold ${tier.color}`}>Career Fit Score</span>
+          <span className="text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">AI-generated</span>
+        </div>
         <span className={`text-xl font-bold ${tier.color}`}>{pct}%</span>
       </div>
 
