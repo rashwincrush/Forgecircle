@@ -283,11 +283,13 @@ Return ONLY the JSON object.`;
       temperature: 0.3,
     });
 
-    if (result.fallbackUsed || !result.content) {
+    // P2-SEC: Log fallback usage for monitoring instead of silent failure
+    if (result.fallbackUsed || !result.raw) {
+      console.warn(`[graduation-transition] LLM fallback used for transition suggestion`);
       return null;
     }
 
-    const cleaned = result.content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    const cleaned = result.raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
     return parsed as GroqResult;
   } catch (error) {

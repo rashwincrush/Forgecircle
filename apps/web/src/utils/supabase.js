@@ -782,7 +782,8 @@ export const updateProfile = async (id, updates) => {
 export const fetchEvents = async () => {
   const { data, error } = await supabase
     .from('events')
-    .select('*')
+    // P2-SEC: Select only needed columns for events list
+    .select('id, title, description, event_date, end_date, location, event_type, status, created_by, created_at')
     .gte('event_date', new Date().toISOString())
     .order('event_date', { ascending: true });
   return { data, error };
@@ -791,7 +792,8 @@ export const fetchEvents = async () => {
 export const fetchEvent = async (id) => {
   const { data, error } = await supabase
     .from('events')
-    .select('*')
+    // P2-SEC: Select only needed columns for single event
+    .select('id, title, description, event_date, end_date, location, event_type, status, created_by, created_at, max_attendees, registration_deadline')
     .eq('id', id)
     .single();
   return { data, error };
@@ -809,7 +811,8 @@ export const createEvent = async (eventData) => {
 export const fetchJobs = async () => {
   const { data, error } = await supabase
     .from('jobs')
-    .select('*')
+    // P2-SEC: Select only needed columns for jobs list
+    .select('id, title, company_id, company_name, location, job_type, experience_level, department, industry, salary_min, salary_max, salary_currency, description, requirements, created_at, expires_at, status, is_active')
     .eq('is_active', true)
     .order('created_at', { ascending: false });
   return { data, error };
@@ -818,7 +821,8 @@ export const fetchJobs = async () => {
 export const fetchJob = async (id) => {
   const { data, error } = await supabase
     .from('jobs')
-    .select('*')
+    // P2-SEC: Select only needed columns for single job
+    .select('id, title, company_id, company_name, location, job_type, experience_level, department, industry, salary_min, salary_max, salary_currency, description, requirements, created_at, expires_at, status, is_active, application_url')
     .eq('id', id)
     .single();
   return { data, error };

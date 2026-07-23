@@ -189,7 +189,8 @@ const EnhancedRegister = () => {
   useEffect(() => {
     try {
       let targetStep = 1;
-      const raw = localStorage.getItem(STORAGE_KEY);
+      // P2-SEC: Read from sessionStorage (matches write change)
+      const raw = sessionStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
@@ -216,7 +217,7 @@ const EnhancedRegister = () => {
     } catch (e) {
       logger.warn('Failed to restore onboarding state:', e);
       // Clear corrupted state and fall back to defaults
-      try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) { /* ignore */ }
     }
   }, []);
 
@@ -224,7 +225,8 @@ const EnhancedRegister = () => {
   useEffect(() => {
     try {
       const { password, email, phone, ...safeFormData } = formData;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ formData: safeFormData, currentStep }));
+      // P2-SEC: Use sessionStorage instead of localStorage — cleared on tab close, reduces XSS exposure
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ formData: safeFormData, currentStep }));
     } catch (e) {
       // Ignore write errors (e.g., storage full)
     }
@@ -781,7 +783,7 @@ const EnhancedRegister = () => {
       // Try to hydrate the session/user; if confirmation required, user may be null
       const { data: { user: hydratedUser } } = await supabase.auth.getUser();
 
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
 
       // eslint-disable-next-line no-unused-vars
       const isAlumni = selectedRole === 'alumni';
@@ -1385,7 +1387,7 @@ const EnhancedRegister = () => {
           <button
             type="button"
             onClick={() => {
-              localStorage.removeItem(STORAGE_KEY);
+              sessionStorage.removeItem(STORAGE_KEY);
               setFormData({
                 firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
                 phone: '', primaryRole: '', graduationYear: '', expectedGraduationYear: '',

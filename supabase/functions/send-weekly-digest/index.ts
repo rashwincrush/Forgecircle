@@ -229,11 +229,14 @@ Write a 3-sentence email intro. Return ONLY the JSON object.`;
       temperature: 0.5,
     });
 
-    if (result.fallbackUsed || !result.content) {
-      return { intro: 'Here are your job matches from this week.' };
+    // P2-SEC: Explicit fallback text if LLM fails or returns empty
+    const fallbackIntro = 'Here are your job matches from this week.';
+    if (result.fallbackUsed || !result.raw) {
+      console.warn('[weekly-digest] LLM fallback used for intro, using default text');
+      return { intro: fallbackIntro };
     }
 
-    const cleaned = result.content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    const cleaned = result.raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
     return { intro: parsed.intro || 'Here are your job matches from this week.' };
   } catch (error) {
