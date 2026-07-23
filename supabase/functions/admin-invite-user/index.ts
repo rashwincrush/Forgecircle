@@ -120,6 +120,20 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Admin has no tenant_id on profile" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
+    // P0-SEC: Verify admin has permission in the target tenant (prevent cross-tenant invites)
+    const { data: tenantMembership, error: membershipError } = await supabaseAdmin
+      .from("tenant_memberships")
+      .select("role")
+      .eq("tenant_id", adminTenantId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (membershipError || !tenantMembership) {
+      return new Response(JSON.stringify({ error: "Forbidden: no membership in target tenant" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
+    if (tenantMembership.role !== 'tenant_owner' && tenantMembership.role !== 'tenant_admin' && callerProfile.role !== 'super_admin') {
+      return new Response(JSON.stringify({ error: "Forbidden: tenant_owner or tenant_admin role required to invite users" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    }
+
     // Rate limit: 10 invites per admin per minute
     const limit = await checkRateLimit('admin-invite-user', user.id, 10);
     if (!limit.allowed) {

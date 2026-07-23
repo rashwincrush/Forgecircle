@@ -2,6 +2,7 @@
   "name": "forgecircle",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "ForgeCircle monorepo — alumni portal, landing page, and shared packages",
   "scripts": {
     "dev:web": "pnpm --filter @forgecircle/web dev",
@@ -22,7 +23,9 @@
   "pnpm": {
     "overrides": {
       "postcss@<8.5.10": "8.5.10",
-      "sharp@<0.35.0": ">=0.35.0"
+      "sharp@<0.35.0": ">=0.35.0",
+      "lodash": "^4.17.23",
+      "lodash-es": "^4.17.23"
     }
   },
   "packageManager": "pnpm@10.10.0",

@@ -129,12 +129,25 @@ function fileNameFromPath(filePath: string): string {
 }
 
 function isPathForTenant(filePath: string, tenantId: string): boolean {
+  // P1-SEC: Normalize path to prevent traversal (../, ./, //)
+  const normalized = filePath.replace(/\.\.\//g, '').replace(/\.\//g, '').replace(/\/+/g, '/');
   // Enforce the storage path convention: csv_files/{tenantId}/{fileName}
   // filePath is the object name within the bucket, so it must begin with "{tenantId}/".
   return (
-    filePath === tenantId ||
-    filePath.startsWith(`${tenantId}/`)
+    normalized === tenantId ||
+    normalized.startsWith(`${tenantId}/`)
   );
+}
+
+// P1-SEC: Sanitize CSV cell values to prevent formula injection (=, +, -, @, TAB, CR)
+function sanitizeCsvCell(value: string): string {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  // Prefix dangerous formula characters with a single quote
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${trimmed}`;
+  }
+  return value;
 }
 
 function buildBatchMetadata(

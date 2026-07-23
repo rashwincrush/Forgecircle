@@ -61,38 +61,23 @@ export async function checkRateLimit(
         };
       }
     } catch (e) {
-      // P2-SEC: Log when DB rate limiting fails — in-memory fallback is per-instance only
-      console.warn('[rateLimit] DB-backed rate limiting failed, using in-memory fallback:', (e as Error)?.message);
+      // P0-SEC: DB rate limiting failed — fail CLOSED to prevent bypass via distributed requests
+      // Previously used in-memory fallback which is per-instance and bypassable across edge replicas
+      console.error('[rateLimit] DB-backed rate limiting failed — DENYING request (fail-closed):', (e as Error)?.message);
+      return {
+        allowed: false,
+        remaining: 0,
+        resetAt: Date.now() + WINDOW_MS,
+      };
     }
   }
 
-  // In-memory fallback (per-instance, not distributed)
-  const key = `${feature}:${userId}`;
-  const now = Date.now();
-
-  const entry = rateLimitStore.get(key);
-
-  if (!entry || now - entry.windowStart > WINDOW_MS) {
-    rateLimitStore.set(key, { count: 1, windowStart: now });
-    return {
-      allowed: true,
-      remaining: maxRequests - 1,
-      resetAt: now + WINDOW_MS,
-    };
-  }
-
-  entry.count++;
-  const remaining = Math.max(0, maxRequests - entry.count);
-  const allowed = entry.count <= maxRequests;
-
-  if (!allowed) {
-    entry.count = maxRequests;
-  }
-
+  // P0-SEC: No DB client means no rate limiting — fail closed
+  console.error('[rateLimit] No DB client available — DENYING request (fail-closed)');
   return {
-    allowed,
-    remaining: allowed ? remaining : 0,
-    resetAt: entry.windowStart + WINDOW_MS,
+    allowed: false,
+    remaining: 0,
+    resetAt: Date.now() + WINDOW_MS,
   };
 }
 

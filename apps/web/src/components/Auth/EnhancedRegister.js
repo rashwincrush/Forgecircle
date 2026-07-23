@@ -62,6 +62,7 @@ const EnhancedRegister = () => {
     mentorshipGoals: '',
     currentLocation: '',
     bio: '',
+    dateOfBirth: '', // P1-SEC: DOB for age verification (GDPR Art. 8 / DPDP Sec. 9)
     agreeToTerms: false,
     confirmAge: false, // Age verification — must be 18+
     agreeToMentorship: false, // Specific to mentorship section
@@ -593,6 +594,23 @@ const EnhancedRegister = () => {
       }
 
       if (!formData.agreeToTerms) newErrors.agreeToTerms = 'You must agree to the Terms of Service and Privacy Policy';
+      // P1-SEC: DOB-based age verification instead of checkbox-only
+      if (!formData.dateOfBirth) {
+        newErrors.dateOfBirth = 'Date of birth is required for age verification';
+      } else {
+        const dob = new Date(formData.dateOfBirth);
+        const today = new Date();
+        const age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate()) ? age - 1 : age;
+        if (dob > today) {
+          newErrors.dateOfBirth = 'Date of birth cannot be in the future';
+        } else if (dob.getFullYear() < 1900) {
+          newErrors.dateOfBirth = 'Please enter a valid date of birth';
+        } else if (actualAge < 18) {
+          errors.dateOfBirth = 'You must be at least 18 years old to register. Parental consent is required for minors.';
+        }
+      }
       if (!formData.confirmAge) newErrors.confirmAge = 'You must confirm that you are at least 18 years old';
     }
 
@@ -820,6 +838,8 @@ const EnhancedRegister = () => {
                 last_name: formData.lastName.trim(),
                 phone: normalizePhoneForDb(formData.phone),
                 role: selectedRole,
+                // P1-SEC: Pass DOB for age verification (GDPR Art. 8 / DPDP Sec. 9)
+                date_of_birth: formData.dateOfBirth || null,
                 ...yearFields,
                 degree_code: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.degree_code || null) : null,
                 department_id: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.department_id || null) : null,
@@ -1337,6 +1357,25 @@ const EnhancedRegister = () => {
         {errors.agreeToTerms && <p className={commonErrorClass}>{errors.agreeToTerms}</p>}
 
         {/* Age Verification — GDPR Article 8 / DPDP Section 9 */}
+        {/* P1-SEC: DOB field for actual age verification instead of checkbox-only */}
+        <div className="mt-4">
+          <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-700 mb-1">
+            Date of Birth <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="dateOfBirth"
+            name="dateOfBirth"
+            type="date"
+            value={formData.dateOfBirth || ''}
+            onChange={handleChange}
+            max={new Date(new Date().setFullYear(new Date().getFullYear() - 13)).toISOString().split('T')[0]}
+            min="1900-01-01"
+            autoComplete="bday"
+            className={`w-full px-3 py-2 border rounded-lg focus-visible:ring-2 focus-visible:ring-ocean-500 ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
+          />
+          {errors.dateOfBirth && <p className={commonErrorClass}>{errors.dateOfBirth}</p>}
+          <p className="text-xs text-gray-500 mt-1">Used only for age verification. Not displayed publicly.</p>
+        </div>
         <div className="flex items-start mt-4">
           <input
             id="confirmAge"
@@ -1395,7 +1434,7 @@ const EnhancedRegister = () => {
                 companySize: '', industry: '', linkedinProfile: '', facebookId: '', websiteUrl: '',
                 companyWebsite: '', interestedInMentorship: false, mentorshipRole: '', experienceYears: '',
                 skills: [], interests: [], mentorshipGoals: '', currentLocation: '', bio: '',
-                agreeToTerms: false, confirmAge: false, agreeToMentorship: false,
+                agreeToTerms: false, confirmAge: false, agreeToMentorship: false, dateOfBirth: '',
               });
               setErrors({ emailTouched: false });
               setError('');

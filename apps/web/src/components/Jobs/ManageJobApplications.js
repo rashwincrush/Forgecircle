@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
 import { buildOfferLetterPath } from '../../utils/storagePath';
+import { getFriendlyErrorMessage } from '../../utils/errors';
 import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
 
@@ -333,7 +334,8 @@ const ManageJobApplications = () => {
       }
     } catch (err) {
       if (isMountedRef.current) {
-        setError(err.message);
+        // P0-SEC: Sanitize error before exposing to ARIA live region
+        setError(getFriendlyErrorMessage(err));
       }
       log.group('[APPS] fetch error', { error: err });
     } finally {
@@ -417,7 +419,8 @@ const ManageJobApplications = () => {
     );
 
     // Announce to screen readers
-    setToastMessage(`Status updated to ${newStatusLabel} for ${applicantName}`);
+    // P1-SEC: Don't expose PII in ARIA live announcements — use generic message
+    setToastMessage(`Status updated to ${newStatusLabel} for selected applicant`);
 
     // Call RPC immediately in background (no rejection reason for non-rejected statuses)
     proceedWithStatusUpdate(applicationId, newStatus, previousStatus, applicantName, undoToastId, null, null);
@@ -450,7 +453,8 @@ const ManageJobApplications = () => {
     );
 
     // Announce to screen readers
-    setToastMessage(`Application rejected for ${applicantName}${rejectionReason ? ' with feedback' : ''}`);
+    // P1-SEC: Don't expose PII in ARIA live announcements
+    setToastMessage(`Application rejected${rejectionReason ? ' with feedback' : ''}`);
 
     // Call RPC with rejection reason and internal notes
     await proceedWithStatusUpdate(applicationId, newStatus, previousStatus, applicantName, toastId, rejectionReason, internalNotes);
@@ -618,7 +622,8 @@ const ManageJobApplications = () => {
       );
 
       toast.success(`Offer letter sent to ${applicantName}`);
-      setToastMessage(`Offer letter sent to ${applicantName}`);
+      // P1-SEC: Don't expose PII in ARIA live announcements
+      setToastMessage('Offer letter sent to selected applicant');
 
       // Close modal and reset state
       setOfferModalOpen(false);
@@ -667,7 +672,8 @@ const ManageJobApplications = () => {
       previousStatusesRef.current.delete(applicationId);
 
       toast.success(`Status reverted for ${applicantName}`);
-      setToastMessage(`Status reverted for ${applicantName}`);
+      // P1-SEC: Don't expose PII in ARIA live announcements
+      setToastMessage('Status reverted for selected applicant');
 
     } catch (err) {
       log.group('[APPS] error reverting status', { error: err, applicationId, previousStatus });

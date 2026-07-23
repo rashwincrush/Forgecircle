@@ -181,12 +181,13 @@ function validateMessages(messages: any[]): string | null {
     if (msg.content.length > MAX_MESSAGE_LENGTH) {
       return `Message ${i} content exceeds max length (${msg.content.length} > ${MAX_MESSAGE_LENGTH})`;
     }
-    // Check for prompt injection in user messages
-    if (msg.role === 'user') {
+    // P0-SEC: Check for prompt injection in user AND system messages
+    // System messages can also be manipulated if user input is concatenated into them
+    if (msg.role === 'user' || msg.role === 'system') {
       for (const pattern of INJECTION_PATTERNS) {
         if (pattern.test(msg.content)) {
-          console.warn(`[llmProxy] Prompt injection detected in message ${i}: ${pattern.source}`);
-          return 'Potential prompt injection detected in input';
+          console.warn(`[llmProxy] Prompt injection detected in ${msg.role} message ${i}: ${pattern.source}`);
+          return `Potential prompt injection detected in ${msg.role} input`;
         }
       }
     }

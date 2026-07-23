@@ -20,7 +20,8 @@ hilt = "2.53.1"
 
 # Supabase
 supabase = "3.6.0"
-ktor = "3.0.3"
+# P0-SEC: Ktor 3.0.3 vulnerable to CVE-2025-29904 (HTTP Request Smuggling)
+ktor = "3.1.1"
 
 # Image
 coil = "3.0.4"
@@ -33,8 +34,8 @@ kotlinxDatetime = "0.6.1"
 # Logging
 timber = "5.0.1"
 
-# Sentry
-sentry = "7.19.0"
+# P0-SEC: Sentry 7.19.0 vulnerable to GHSA-7cjh-xx4r-qh3f (sensitive data exposure in session replays)
+sentry = "8.14.0"
 
 # Testing
 junit = "4.13.2"
