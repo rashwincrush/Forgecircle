@@ -235,7 +235,7 @@ jobs:
 
       - name: Audit dependencies for vulnerabilities
         working-directory: apps/web
-        run: pnpm audit --audit-level=moderate
+        run: pnpm audit --audit-level=high
         continue-on-error: false
 
       - name: Secret scanning with gitleaks

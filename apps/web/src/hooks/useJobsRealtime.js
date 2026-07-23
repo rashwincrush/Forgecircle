@@ -7,7 +7,9 @@ export default function useJobsRealtime({ userId, onJobs, onBookmarks }) {
   useEffect(() => {
     if (channelRef.current) return; // prevent StrictMode double-subscribe
 
-    const channel = supabase.channel(`jobs-feed-${userId || 'anon'}`);
+    const channel = supabase.channel(`jobs-feed-${userId || 'anon'}`, {
+      config: { private: true },
+    });
 
     channel
       .on(

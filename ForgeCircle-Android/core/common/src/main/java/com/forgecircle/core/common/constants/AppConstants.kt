@@ -10,8 +10,9 @@ object AppConstants {
 
     // ── Supabase ──────────────────────────────────────────────────────────
     // P1-SEC: URL now injected via BuildConfig (see app/build.gradle.kts)
-    // This fallback is only used if BuildConfig is not available (e.g., in pure unit tests)
-    const val SUPABASE_URL_FALLBACK = "https://sjksibkuxvduuuvakwqx.supabase.co"
+    // No hardcoded fallback — callers must provide the URL via BuildConfig.
+    // If BuildConfig is not available, the app should fail fast rather than
+    // falling back to a production URL that could expose infrastructure.
 
     // OAuth deep-link redirect: forgecircle://auth-callback
     const val AUTH_REDIRECT_SCHEME = "forgecircle"

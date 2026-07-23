@@ -220,10 +220,11 @@ const EnhancedRegister = () => {
     }
   }, []);
 
-  // Persist onboarding state to localStorage
+  // Persist onboarding state to localStorage (PII-safe: exclude password, email, phone)
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ formData, currentStep }));
+      const { password, email, phone, ...safeFormData } = formData;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ formData: safeFormData, currentStep }));
     } catch (e) {
       // Ignore write errors (e.g., storage full)
     }
@@ -752,7 +753,7 @@ const EnhancedRegister = () => {
       stage2.facebook_id = formData.facebookId?.trim() || null;
       stage2.website = formData.websiteUrl?.trim() || null;
 
-      logger.log('[Register] Email about to sign up:', formData.email);
+      logger.log('[Register] Starting signup process');
       const { data: signUpData, error } = await supabase.auth.signUp({
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
@@ -844,7 +845,7 @@ const EnhancedRegister = () => {
 
         // Send welcome email (non-fatal)
         try {
-          logger.log('[Register] Sending welcome email to:', formData.email);
+          logger.log('[Register] Sending welcome email');
           const welcomeResult = await sendWelcomeEmail({
             email: formData.email.trim().toLowerCase(),
             first_name: formData.firstName.trim(),

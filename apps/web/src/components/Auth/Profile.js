@@ -249,7 +249,7 @@ const Profile = () => {
 
   // Track authentication state changes to manage component loading
   useEffect(() => {
-    logger.log('Profile component auth state effect:', { loading, user, profile });
+    logger.log('Profile component auth state effect:', { loading, hasUser: !!user, hasProfile: !!profile });
 
     // Only show loading on initial load, not on subsequent updates
     if (!initialLoadComplete.current) {
@@ -393,8 +393,8 @@ const Profile = () => {
           }
 
 
-          logger.log('Setting initial company name:', initialCompany);
-          logger.log('Cleaned profile data:', cleanedProfile);
+          logger.log('Setting initial company name:', initialCompany ? '(set)' : '(empty)');
+          logger.log('Cleaned profile data loaded');
 
           // Precompute effective batch/graduation year from all possible sources and log
           const effectiveBatchYear = getEffectiveBatchYear(cleanedProfile);
@@ -518,7 +518,7 @@ const Profile = () => {
             logger.warn('Failed to load WhatsApp status (non-fatal):', e);
           }
 
-          logger.log('Final form data being set:', formDataInitial);
+          logger.log('Final form data being set');
           setFormData(formDataInitial);
 
           const rawPhone = (formDataInitial.phone || '').trim();
@@ -895,7 +895,7 @@ const Profile = () => {
         // Centralized avatar upload via AvatarService; backend RPC updates avatar metadata
         const { publicUrl } = await AvatarService.uploadAvatar(imageFile);
 
-        logger.log('Avatar uploaded successfully via AvatarService:', publicUrl);
+        logger.log('Avatar uploaded successfully via AvatarService');
 
         // Immediately update local preview for instant UI feedback
         if (publicUrl) {
@@ -932,7 +932,7 @@ const Profile = () => {
     // before sending the patch to the database.
     const safeProfileUpdates = filterUserEditableProfileFields(profileUpdates);
 
-    logger.log('Updating profile in database with:', JSON.stringify(safeProfileUpdates));
+    logger.log('Updating profile in database with', Object.keys(safeProfileUpdates).length, 'fields');
     // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
     const { error } = await supabase
       .from('profiles')
@@ -953,7 +953,7 @@ const Profile = () => {
       throw new Error('No data returned from database update');
     }
 
-    logger.log('Profile updated in database:', data);
+    logger.log('Profile updated in database successfully');
 
       // Save social links to dedicated table (view-managed elsewhere)
       try {
@@ -979,10 +979,10 @@ const Profile = () => {
 
       logger.log('Updating auth context...');
       try {
-        logger.log('Calling updateProfile with:', profileUpdates);
+        logger.log('Calling updateProfile with', Object.keys(profileUpdates || {}).length, 'fields');
         // Don't race this with a timeout - let it complete normally
         const updatedProfile = await updateProfile(profileUpdates);
-        logger.log('Auth context updated successfully', updatedProfile);
+        logger.log('Auth context updated successfully');
 
         // Apply the updated data to the form
         if (updatedProfile) {

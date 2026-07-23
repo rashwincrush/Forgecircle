@@ -106,6 +106,31 @@ Deno.serve(async (req: Request) => {
 
     const payload = await req.json();
 
+    // ── Replay protection: check for duplicate webhook IDs ────────────────
+    // Meta webhooks include entry[].id and entry[].changes[].field which
+    // together form a unique event identifier. We store hashes to detect
+    // replayed webhooks within a 24h window.
+    const webhookEventId = payload?.entry?.[0]?.id
+      ? `${payload.entry[0].id}_${payload.entry?.[0]?.changes?.[0]?.field || 'unknown'}_${payload.entry?.[0]?.changes?.[0]?.value?.metadata?.message_id || Date.now()}`
+      : `unknown_${Date.now()}`;
+
+    try {
+      const { data: existing } = await supabase
+        .from('whatsapp_webhook_log')
+        .select('id')
+        .eq('webhook_event_id', webhookEventId)
+        .limit(1);
+      if (existing && existing.length > 0) {
+        console.log('Duplicate WhatsApp webhook detected, skipping:', webhookEventId);
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    } catch {
+      // Table may not exist yet in stub mode — continue processing
+    }
+
     // ── STUB: Log the webhook event ────────────────────────────────────────
     // When ready to go live, parse payload.entry[].changes[] for:
     //   - message statuses (sent/delivered/read/failed)
@@ -121,6 +146,7 @@ Deno.serve(async (req: Request) => {
     // Table `whatsapp_webhook_log` must be created via migration before going live
     try {
       await supabase.from('whatsapp_webhook_log').insert({
+        webhook_event_id: webhookEventId,
         raw_payload: payload,
         received_at: new Date().toISOString(),
         processed: false,
