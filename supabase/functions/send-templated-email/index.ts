@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { validateRequest } from '../_shared/requestValidation.ts';
 
 interface EmailPayload {
   template_key: string;
@@ -11,6 +12,10 @@ interface EmailPayload {
 export default async function handler(req: Request) {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
+
+    // P1-SEC: Validate Content-Type and body size
+    const validationError = validateRequest(req);
+    if (validationError) return validationError;
   }
 
   if (req.method !== 'POST') {

@@ -7,6 +7,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { corsHeaders, handleOptionsRequest, addCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { validateRequest } from "../_shared/requestValidation.ts";
 import { safeErrorMessage } from "../_shared/responseHelpers.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -30,6 +31,10 @@ serve(async (req) => {
     if (req.method === "OPTIONS") {
       return new Response("ok", { headers: corsHeaders(req) });
     }
+
+    // P1-SEC: Validate Content-Type and body size
+    const validationError = validateRequest(req);
+    if (validationError) return validationError;
 
     // Fail fast if env vars are missing
     if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {

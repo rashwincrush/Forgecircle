@@ -7,6 +7,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { validateRequest } from "../_shared/requestValidation.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
 import { redactObject, redactArray } from "../_shared/pii.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
@@ -28,6 +29,10 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
+
+  // P1-SEC: Validate Content-Type and body size
+  const validationError = validateRequest(req);
+  if (validationError) return validationError;
 
   // FIX: Save userId before try block so the fallback catch block can use it
   // without re-reading the consumed request body (Fetch API spec: body can only be read once)
