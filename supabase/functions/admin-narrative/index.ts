@@ -59,7 +59,7 @@ serve(async (req) => {
     // Verify admin role
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, tenant_id')
       .eq('id', adminId)
       .single();
     if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
@@ -67,6 +67,9 @@ serve(async (req) => {
         status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
+
+    // P2-SEC: Resolve tenant context — subsequent queries are tenant-scoped via RLS
+    const tenantId = profile.tenant_id;
 
     // Rate limit: max 30 calls/minute per admin (generous for real usage + tests)
     const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();

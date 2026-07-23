@@ -90,12 +90,33 @@ serve(async (req) => {
   const event = JSON.parse(body);
   const { id: eventId, type, data } = event;
 
-  // Replay attack protection — reject webhooks older than 5 minutes
+  // P2-SEC: Validate webhook payload schema before processing
+  if (!eventId || typeof eventId !== 'string') {
+    return new Response('Invalid payload: missing event id', { status: 400, headers: corsHeaders(req) });
+  }
+  if (!type || typeof type !== 'string') {
+    return new Response('Invalid payload: missing event type', { status: 400, headers: corsHeaders(req) });
+  }
+  // Only accept known Resend event types
+  const VALID_EVENT_TYPES = [
+    'email.sent', 'email.delivered', 'email.delivery_delayed',
+    'email.bounced', 'email.complained', 'email.opened', 'email.clicked',
+    'email.failed',
+  ];
+  if (!VALID_EVENT_TYPES.includes(type)) {
+    console.warn(`[email-webhook] Unknown event type: ${type}`);
+    // Still process unknown types but log them — don't reject (forward-compatible)
+  }
+  if (!data || typeof data !== 'object') {
+    return new Response('Invalid payload: missing data object', { status: 400, headers: corsHeaders(req) });
+  }
+
+  // P2-SEC: Replay attack protection — reject webhooks older than 2 minutes
   const eventTimestamp = event.created_at || event.timestamp || data?.created_at;
   if (eventTimestamp) {
     const webhookTime = new Date(eventTimestamp).getTime();
     const now = Date.now();
-    const maxAge = 5 * 60 * 1000; // 5 minutes
+    const maxAge = 2 * 60 * 1000; // 2 minutes (tightened from 5)
     if (!isNaN(webhookTime) && now - webhookTime > maxAge) {
       console.error('Email webhook timestamp too old, possible replay attack');
       return new Response('Invalid timestamp', { status: 401, headers: corsHeaders(req) });
