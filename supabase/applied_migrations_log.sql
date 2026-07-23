@@ -14801,3 +14801,28 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 -- Date: 2026-07-23
 -- Increase bcrypt cost from 10 to 12 (OWASP 2024 minimum) in verify_and_reset_password_combined.
 -- Verification: pg_get_functiondef contains gen_salt('bf', 12).
+
+-- ============================================================================
+-- 2026-07-23: Chunk BQ/BR — Security hardening round 8
+-- Applied via Supabase MCP. Verified: all 10 DB health checks PASS.
+--
+-- Migrations applied:
+-- 1. fix_search_path_sd_functions_bq: ALTER FUNCTION to add pg_temp to
+--    search_path for 4 specific SD functions (accept_job_offer,
+--    accumulate_notification_digest, add_tenant_member, admin_block_user).
+-- 2. bulk_fix_search_path_all_sd_functions: DO block that iterates ALL
+--    SECURITY DEFINER functions in public schema and adds pg_temp to
+--    search_path. Fixed 829/829 functions. Verification: 0 remaining
+--    without pg_temp.
+-- 3. add_retention_policies_security_oauth: Adds retention_policies entries
+--    for security_question_attempts (90d delete) and oauth_tokens (1yr
+--    delete). Updates enforce_retention_policies() to handle new modules.
+-- 4. fix_oauth_tokens_rls_initplan: Drops and recreates 4 RLS policies on
+--    oauth_tokens with (SELECT auth.uid() AS uid) wrapper to avoid init
+--    plan per-row evaluation. Verification: auth_rls_initplan = 0 PASS.
+-- 5. fix_oauth_tokens_unindexed_fk: Creates idx_oauth_tokens_user_id index
+--    on oauth_tokens.user_id FK. Verification: unindexed_fk = 0 PASS.
+--
+-- Final DB health check: 10/10 PASS.
+-- ============================================================================
+
