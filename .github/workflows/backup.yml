@@ -70,10 +70,73 @@ jobs:
         with:
           name: db-backup-${{ github.run_id }}
           path: backup_*.sql.gpg
-          retention-days: 7
+          retention-days: 30
 
       - name: Notify on failure
         if: failure()
         run: |
           echo "::warning::Daily database backup failed. Check logs and retry manually."
           echo "See docs/RUNBOOK_BACKUP_RESTORE.md for manual backup instructions."
+
+  # P1-SEC: Automated restore test — verifies backups are actually restorable
+  restore-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: backup
+    if: success()
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download backup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+
+      - name: Setup PostgreSQL
+        uses: tj-actions/install-postgresql@v3
+        with:
+          postgresql-version: '15'
+
+      - name: Decrypt and restore backup to temp DB
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          # Find the encrypted backup file
+          ENCRYPTED_FILE=$(ls backup_*.sql.gpg | head -1)
+          echo "Decrypting ${ENCRYPTED_FILE}..."
+
+          echo "${BACKUP_ENCRYPTION_KEY}" | gpg --batch --yes --passphrase-fd 0 \
+            --decrypt \
+            --output "backup_decrypted.sql" \
+            "${ENCRYPTED_FILE}"
+
+          # Create temp database
+          createdb forgecircle_restore_test
+
+          # Attempt restore
+          echo "Attempting restore to temp database..."
+          psql -d forgecircle_restore_test -f backup_decrypted.sql > restore_output.log 2>&1 || true
+
+          # Verify restore: check for expected tables
+          TABLE_COUNT=$(psql -d forgecircle_restore_test -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';" 2>/dev/null || echo "0")
+
+          echo "Restored table count: ${TABLE_COUNT}"
+
+          if [ "${TABLE_COUNT}" -lt 50 ]; then
+            echo "::error::Restore test FAILED — only ${TABLE_COUNT} tables found (expected 50+)"
+            cat restore_output.log | tail -20
+            exit 1
+          fi
+
+          echo "::notice::Restore test PASSED — ${TABLE_COUNT} tables restored successfully"
+
+          # Cleanup
+          dropdb forgecircle_restore_test
+          rm -f backup_decrypted.sql restore_output.log
+
+      - name: Notify on restore test failure
+        if: failure()
+        run: |
+          echo "::error::Backup restore test FAILED. Backups may be corrupted or incomplete."
+          echo "This is a P1 security issue — verify backup integrity immediately."
