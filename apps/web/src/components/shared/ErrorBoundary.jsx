@@ -99,7 +99,8 @@ export class ErrorBoundary extends React.Component {
                 Go to Dashboard
               </Link>
             </div>
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {/* P1-SEC: Double-gate error details — require both NODE_ENV=development AND explicit env flag */}
+            {process.env.NODE_ENV === 'development' && import.meta.env.VITE_SHOW_ERROR_DETAILS === 'true' && this.state.error && (
               <details className="mt-6 text-left">
                 <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
                   Error details (dev only)

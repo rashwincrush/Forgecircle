@@ -35,7 +35,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Check E2E secrets availability
         id: check-secrets
@@ -61,11 +61,11 @@ jobs:
           BASE_URL: ${{ secrets.BASE_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
 
       - name: Setup Node.js
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
@@ -398,7 +398,7 @@ jobs:
           EOF
 
       - name: Upload test reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: e2e-test-reports-${{ github.run_number }}
@@ -406,7 +406,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: playwright-report-${{ github.run_number }}
@@ -414,7 +414,7 @@ jobs:
           retention-days: 30
 
       - name: Upload screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: playwright-screenshots-${{ github.run_number }}
@@ -423,7 +423,7 @@ jobs:
 
       - name: Send Slack notification on failure
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
-        uses: slackapi/slack-github-action@v1.25.0
+        uses: slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001
         with:
           payload: |
             {
@@ -485,7 +485,7 @@ jobs:
 
       - name: Send Slack notification on success
         if: success()
-        uses: slackapi/slack-github-action@v1.25.0
+        uses: slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001
         with:
           payload: |
             {

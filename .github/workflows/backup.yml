@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
@@ -66,7 +66,7 @@ jobs:
           ls -lh "${ENCRYPTED_FILE}"
 
       - name: Upload backup artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: db-backup-${{ github.run_id }}
           path: backup_*.sql.gpg
@@ -86,15 +86,15 @@ jobs:
     if: success()
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Download backup artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: db-backup-${{ github.run_id }}
 
       - name: Setup PostgreSQL
-        uses: tj-actions/install-postgresql@v3
+        uses: tj-actions/install-postgresql@a889ed6c6fa05022333ed4101295bb1d604f97a8
         with:
           postgresql-version: '15'
 

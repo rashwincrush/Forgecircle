@@ -401,7 +401,8 @@
 .au-role-badge.student { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-role-badge.employer { background: var(--fc-accent-soft); color: var(--fc-accent-text); }
 .au-role-badge.admin { background: var(--fc-primary-soft); color: var(--fc-primary-text); }
-.au-role-badge.super_admin { background: var(--fc-error-soft); color: var(--fc-error-text); }
+/* P0-SEC: Use purple accent for super admin — not error red which causes visual confusion */
+.au-role-badge.super_admin { background: #f3e8ff; color: #7c3aed; }
 .au-role-badge.mentor { background: var(--fc-primary-soft); color: var(--fc-primary); }
 .au-role-badge.placement { background: var(--fc-success-soft); color: var(--fc-success-text); }
 

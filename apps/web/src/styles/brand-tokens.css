@@ -65,7 +65,8 @@
   --fc-blue-text: var(--sb-accent);
   --fc-green: #16a34a;
   --fc-lavender-bg: var(--sb-accent-soft);
-  --fc-super-admin-accent: var(--sb-accent);
+  /* P0-SEC: Distinct purple color for super admin — not error red, not default black */
+  --fc-super-admin-accent: #8b5cf6;
   --fc-gray-pill: #f1f4f8;
 
   /* Radius System — Floating template (24px locked) */
