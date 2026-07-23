@@ -24,9 +24,10 @@ export default function MyMentorsPanel({ highlightRelationshipId }) {
     queryFn: async () => {
       if (!user?.id) return [];
 
+      // P2-SEC: Select only needed columns
       const { data, error } = await supabase
         .from('v_my_mentorship_relationships')
-        .select('*')
+        .select('id, mentor_id, mentee_id, mentor_name, mentor_avatar, status, start_date, end_date')
         .eq('mentee_id', user.id)
         .order('start_date', { ascending: false });
 

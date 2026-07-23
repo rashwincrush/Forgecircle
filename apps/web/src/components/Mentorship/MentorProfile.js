@@ -127,9 +127,10 @@ const MentorProfile = () => {
         let mentorRow = null;
 
         // Primary: assume route param is user_id
+        // P2-SEC: Select only needed mentor columns
         const { data: mentorByUser, error: errByUser } = await supabase
           .from('mentors')
-          .select('*')
+          .select('id, user_id, expertise, bio, availability, is_active, created_at')
           .eq('user_id', mentorId)
           .maybeSingle();
 
@@ -139,7 +140,7 @@ const MentorProfile = () => {
           // Fallback: try treating param as mentors.id
           const { data: mentorById, error: errById } = await supabase
             .from('mentors')
-            .select('*')
+            .select('id, user_id, expertise, bio, availability, is_active, created_at')
             .eq('id', mentorId)
             .maybeSingle();
 
@@ -170,9 +171,10 @@ const MentorProfile = () => {
         // this mentee and mentor. Use order/limit so we never trigger the
         // PostgREST "JSON object requested, multiple (or no) rows returned" error.
         const effectiveMentorUserId = mentorRow?.user_id || mentorId;
+        // P2-SEC: Select only needed request columns
         const { data: requestData, error: requestError } = await supabase
           .from('mentorship_requests')
-          .select('*')
+          .select('id, mentor_id, mentee_id, status, message, created_at, updated_at')
           .eq('mentor_id', effectiveMentorUserId)
           .eq('mentee_id', user.id)
           .in('status', ['pending', 'accepted'])

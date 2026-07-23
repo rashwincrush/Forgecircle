@@ -26,15 +26,16 @@ const MentorshipStatus = () => {
     if (!user) return;
     setLoading(true);
     try {
+      // P2-SEC: Select only needed columns from views
       const [sentRes, receivedRes] = await Promise.all([
         supabase
           .from('v_my_mentorship_requests')
-          .select('*')
+          .select('id, mentor_id, mentee_id, status, message, created_at, mentor_name, mentor_avatar')
           .eq('mentee_id', user.id)
           .order('created_at', { ascending: false }),
         supabase
           .from('v_my_mentorship_dashboard')
-          .select('*')
+          .select('id, mentor_id, mentee_id, status, created_at, mentee_name, mentee_avatar')
           .eq('mentor_id', user.id)
           .order('created_at', { ascending: false }),
       ]);

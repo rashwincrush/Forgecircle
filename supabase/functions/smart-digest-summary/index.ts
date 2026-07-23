@@ -1,8 +1,8 @@
 // AI Edge Function — smart-digest-summary
 // Summarizes a user's notifications into a concise daily digest.
 // Created: 2026-07-16 — completes the 6th AI feature (smart-digest-summary).
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { redactObject } from "../_shared/pii.ts";
