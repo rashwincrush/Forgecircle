@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { validateRequest } from '../_shared/requestValidation.ts';
 
 const ALLOWED_ROLES = ['admin', 'super_admin'];
 
@@ -10,6 +11,10 @@ serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
   }
+
+  // P1-SEC: Validate Content-Type and body size
+  const validationError = validateRequest(req);
+  if (validationError) return validationError;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -211,7 +216,7 @@ serve(async (req: Request) => {
 
       // P1-SEC: Audit log the SMTP configuration change
       try {
-        await supabaseAdmin.from('admin_actions').insert({
+        await supabase.from('admin_actions').insert({
           admin_id: user.id,
           action_type: 'config_change',
           target_type: 'smtp_settings',

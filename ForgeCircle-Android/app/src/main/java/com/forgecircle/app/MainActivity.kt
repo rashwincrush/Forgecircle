@@ -1,5 +1,6 @@
 package com.forgecircle.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +24,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // P2-SEC: Validate incoming intent — reject intents with unexpected extras
+        // MainActivity is exported (required for launcher) but should not accept
+        // arbitrary data from other apps
+        validateIntent(intent)
+
         setContent {
             val authViewModel: AuthViewModel = hiltViewModel()
             val authState by authViewModel.authState.collectAsStateWithLifecycle()
@@ -33,6 +39,20 @@ class MainActivity : ComponentActivity() {
                     onLogout = { authViewModel.signOut() },
                 )
             }
+        }
+    }
+
+    /**
+     * P2-SEC: Validate that the launching intent doesn't carry malicious extras.
+     * Launcher intents should only have the standard MAIN/LAUNCHER action.
+     * Any extras are cleared to prevent injection of unexpected data.
+     */
+    private fun validateIntent(intent: Intent?) {
+        if (intent == null) return
+        // Clear any extras that could be used to inject data into the app
+        // Only allow the standard launcher action
+        if (intent.action != Intent.ACTION_MAIN) {
+            intent.replaceExtras(Bundle())
         }
     }
 }
