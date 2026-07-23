@@ -4,7 +4,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
 import logger from '../../utils/logger';
-import { changeUserRole } from '../../utils/changeUserRole';
 import {
   ShieldCheckIcon,
   KeyIcon,
@@ -24,6 +23,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
     if (isSuperAdmin) {
       fetchAdminUsers();
       checkMfaStatus();
+      fetchPendingRequests();
     }
   }, [isSuperAdmin]);
 
@@ -72,24 +72,71 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
       const oldRole = target?.role || 'admin';
       const newRole = makeSuperAdmin ? 'super_admin' : 'admin';
 
-      const { success } = await changeUserRole({
-        userId: userIdToUpdate,
-        currentUserId: user?.id,
-        oldRole,
-        newRole,
+      // P0-SEC: Use two-person approval workflow via request_super_admin_change RPC
+      const { error: reqError } = await supabase.rpc('request_super_admin_change', {
+        p_target_user_id: userIdToUpdate,
+        p_old_role: oldRole,
+        p_new_role: newRole,
       });
 
-      if (!success) {
-        return;
-      }
+      if (reqError) throw reqError;
+
+      toast.success(
+        `Role change request created. Another super admin must approve this change before it takes effect.`,
+        { duration: 6000 }
+      );
 
       await fetchAdminUsers();
+      await fetchPendingRequests();
     } catch (err) {
-      logger.error('Error updating user role:', err);
-      toFriendlyToast(toast, err, 'Failed to update user role. Please try again.');
+      logger.error('Error creating role change request:', err);
+      toFriendlyToast(toast, err, 'Failed to create role change request. Please try again.');
     } finally {
       setShowConfirmation(false);
       setSelectedUserForRoleChange(null);
+      setLoading(false);
+    }
+  };
+
+  // P0-SEC: Fetch pending two-person approval requests
+  const [pendingRequests, setPendingRequests] = useState([]);
+
+  const fetchPendingRequests = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('super_admin_role_changes')
+        .select(`
+          id, target_user_id, requested_by, old_role, new_role, status, reason,
+          created_at, expires_at,
+          target:profiles!super_admin_role_changes_target_user_id_fkey(first_name, last_name, email),
+          requester:profiles!super_admin_role_changes_requested_by_fkey(first_name, last_name, email)
+        `)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setPendingRequests(data || []);
+    } catch (err) {
+      logger.error('Error fetching pending requests:', err);
+    }
+  };
+
+  // P0-SEC: Approve or reject a pending request
+  const handleApproveRequest = async (requestId, approve) => {
+    setLoading(true);
+    try {
+      const { error } = await supabase.rpc('approve_super_admin_change', {
+        p_request_id: requestId,
+        p_rejection_reason: approve ? null : 'Rejected by reviewer',
+      });
+      if (error) throw error;
+
+      toast.success(approve ? 'Role change approved and applied.' : 'Role change rejected.');
+      await fetchAdminUsers();
+      await fetchPendingRequests();
+    } catch (err) {
+      logger.error('Error approving/rejecting request:', err);
+      toFriendlyToast(toast, err, 'Failed to process request. Please try again.');
+    } finally {
       setLoading(false);
     }
   };
@@ -203,6 +250,75 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
         )}
       </div>
 
+      {/* P0-SEC: Pending Two-Person Approval Requests */}
+      {pendingRequests.length > 0 && (
+        <div className="bg-[var(--fc-surface)] p-6 rounded-lg shadow-md border border-[var(--fc-border)]">
+          <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-4 flex items-center">
+            <ExclamationTriangleIcon className="h-6 w-6 mr-2 text-[var(--fc-warning)]" />
+            Pending Role Change Requests ({pendingRequests.length})
+          </h4>
+          <p className="text-sm text-[var(--fc-text-muted)] mb-4">
+            The following super admin role changes require approval from a second super admin.
+            You cannot approve your own requests.
+          </p>
+          <ul className="divide-y divide-[var(--fc-border)]">
+            {pendingRequests.map((req) => {
+              const targetName = req.target ? `${req.target.first_name} ${req.target.last_name}` : 'Unknown';
+              const targetEmail = req.target?.email || 'Unknown';
+              const requesterName = req.requester ? `${req.requester.first_name} ${req.requester.last_name}` : 'Unknown';
+              const isOwnRequest = req.requested_by === user?.id;
+              const isPromotion = req.new_role === 'super_admin';
+              return (
+                <li key={req.id} className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center">
+                        <span className="font-medium text-[var(--fc-text-heading)]">{targetName}</span>
+                        <span className={`ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          isPromotion
+                            ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]'
+                            : 'bg-[var(--fc-error-soft)] text-[var(--fc-error-text)]'
+                        }`}>
+                          {isPromotion ? `Promote to ${req.new_role}` : `Demote to ${req.new_role}`}
+                        </span>
+                      </div>
+                      <p className="text-sm text-[var(--fc-text-muted)] mt-1">
+                        {targetEmail} — Requested by {requesterName}
+                      </p>
+                      <p className="text-xs text-[var(--fc-text-muted)] mt-1">
+                        Expires: {new Date(req.expires_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex space-x-2">
+                      {isOwnRequest ? (
+                        <span className="text-xs text-[var(--fc-text-muted)] italic">Awaiting approval</span>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => handleApproveRequest(req.id, true)}
+                            disabled={loading}
+                            className="inline-flex items-center px-3 py-1.5 border text-sm font-medium rounded-md border-[var(--fc-primary)] text-[var(--fc-primary-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-primary-soft)] disabled:opacity-50"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleApproveRequest(req.id, false)}
+                            disabled={loading}
+                            className="inline-flex items-center px-3 py-1.5 border text-sm font-medium rounded-md border-[var(--fc-error)] text-[var(--fc-error-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-error-soft)] disabled:opacity-50"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       {showConfirmation && selectedUserForRoleChange && (
         <div className="fixed inset-0 bg-[var(--fc-text-body)] bg-opacity-75 flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--fc-surface)] rounded-lg p-6 max-w-md w-full shadow-xl">
@@ -219,8 +335,8 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
             </p>
             <p className="text-xs text-[var(--fc-text-muted)] mt-2">
               {selectedUserForRoleChange.role !== 'super_admin'
-                ? 'Granting Super Admin gives complete control over the system.'
-                : 'Revoking Super Admin will demote the user to a regular Admin role (if applicable) or default role.'}
+                ? 'Granting Super Admin gives complete control over the system. This change requires approval from a second super admin before it takes effect.'
+                : 'Revoking Super Admin will demote the user to a regular Admin role. This change requires approval from a second super admin before it takes effect.'}
             </p>
             <div className="flex justify-end space-x-3 mt-6">
               <button
