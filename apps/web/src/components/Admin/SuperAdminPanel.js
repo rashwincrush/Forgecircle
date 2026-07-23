@@ -18,12 +18,26 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   const [targetEmail, setTargetEmail] = useState('');
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [selectedUserForRoleChange, setSelectedUserForRoleChange] = useState(null);
+  const [mfaVerified, setMfaVerified] = useState(false);
 
   useEffect(() => {
     if (isSuperAdmin) {
       fetchAdminUsers();
+      checkMfaStatus();
     }
   }, [isSuperAdmin]);
+
+  // P1-SEC: Require MFA (AAL2) for super_admin role changes
+  const checkMfaStatus = async () => {
+    try {
+      const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!error && data?.currentLevel === 'aal2') {
+        setMfaVerified(true);
+      }
+    } catch (err) {
+      logger.error('MFA check failed:', err);
+    }
+  };
 
   const fetchAdminUsers = async () => {
     setLoading(true);
@@ -44,6 +58,12 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   };
 
   const handleSuperAdminAssignment = async (userIdToUpdate, makeSuperAdmin) => {
+    // P1-SEC: Require MFA (AAL2) for super_admin role changes
+    if (!mfaVerified) {
+      toast.error('Two-factor authentication (AAL2) is required to change super_admin roles. Please enable MFA in your account settings.');
+      return;
+    }
+
     setLoading(true);
     try {
       const target =

@@ -20,11 +20,33 @@ import { toast } from 'react-hot-toast';
 export default function SessionExpiryWatcher() {
   const warnedRef = useRef(false);
   const redirectingRef = useRef(false);
+  const lastActivityRef = useRef(Date.now());
 
   useEffect(() => {
     let interval = null;
 
+    // P2-SEC: Track user activity for inactivity-based auto-logout
+    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+    const resetActivity = () => { lastActivityRef.current = Date.now(); };
+    const activityEvents = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+    activityEvents.forEach(evt => window.addEventListener(evt, resetActivity, { passive: true }));
+
     const checkSession = async () => {
+      // P2-SEC: Check for inactivity — auto-logout after 30 minutes
+      const inactiveMs = Date.now() - lastActivityRef.current;
+      if (inactiveMs > INACTIVITY_TIMEOUT_MS) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session && !redirectingRef.current) {
+          redirectingRef.current = true;
+          toast.error('You have been logged out due to inactivity.', {
+            duration: 3000,
+            id: 'inactivity-logout',
+          });
+          await supabase.auth.signOut();
+          setTimeout(() => { window.location.href = '/login'; }, 3000);
+        }
+        return;
+      }
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -75,6 +97,7 @@ export default function SessionExpiryWatcher() {
 
     return () => {
       if (interval) clearInterval(interval);
+      activityEvents.forEach(evt => window.removeEventListener(evt, resetActivity));
     };
   }, []);
 

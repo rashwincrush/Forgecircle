@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
+import { supabase } from '../../utils/supabase';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   AlertTriangle, Plus, CheckCircle, Clock, XCircle, Shield, Users,
@@ -40,6 +41,7 @@ export default function AdminBreachWorkflow() {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [mfaVerified, setMfaVerified] = useState(false);
   const [formData, setFormData] = useState({
     incidentType: 'data_breach',
     severity: 'medium',
@@ -48,7 +50,27 @@ export default function AdminBreachWorkflow() {
     affectedUsersCount: '',
   });
 
+  // P1-SEC: Require MFA (AAL2) for accessing breach data
+  useEffect(() => {
+    const checkMfa = async () => {
+      try {
+        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (!error && data?.currentLevel === 'aal2') {
+          setMfaVerified(true);
+        }
+      } catch {
+        // MFA check failed — default to not verified
+      }
+    };
+    if (breachEnabled) checkMfa();
+  }, [breachEnabled]);
+
   const loadIncidents = useCallback(async () => {
+    // P1-SEC: Require MFA for breach data access
+    if (!mfaVerified) {
+      toast.error('Two-factor authentication (AAL2) is required to access breach data.');
+      return;
+    }
     setLoading(true);
     try {
       const data = await getPrivacyIncidents();
@@ -58,15 +80,19 @@ export default function AdminBreachWorkflow() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [mfaVerified]);
 
   useEffect(() => {
-    if (breachEnabled) {
+    if (breachEnabled && mfaVerified) {
       loadIncidents();
     }
-  }, [breachEnabled, loadIncidents]);
+  }, [breachEnabled, mfaVerified, loadIncidents]);
 
   const handleCreate = async () => {
+    if (!mfaVerified) {
+      toast.error('Two-factor authentication (AAL2) is required to create breach incidents.');
+      return;
+    }
     if (!formData.summary.trim()) {
       toast.error('Please provide a summary');
       return;

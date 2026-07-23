@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -46,6 +47,16 @@ serve(async (req) => {
   const url = new URL(req.url);
   const queueId = url.searchParams.get('qid');
   const sig = url.searchParams.get('sig');
+
+  // P2-SEC: Rate limit unsubscribe endpoint to prevent enumeration
+  const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+  const limit = await checkRateLimit('email-unsubscribe', clientIp, 10);
+  if (!limit.allowed) {
+    return new Response(
+      renderUnsubscribePage('Too many requests. Please try again later.', false),
+      { status: 429, headers: { ...corsHeaders(req), 'Content-Type': 'text/html' } }
+    );
+  }
 
   if (!queueId) {
     return new Response(
