@@ -1,17 +1,17 @@
 package com.forgecircle.feature.profile
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -34,46 +34,52 @@ class ProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(ProfileUiState())
-        private set
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
         profileRepository.getProfile()
             .onEach { profile ->
-                uiState = uiState.copy(
-                    profile = profile,
-                    isLoading = false,
-                    error = if (profile == null) uiState.error else null,
-                )
+                _uiState.update { current ->
+                    current.copy(
+                        profile = profile,
+                        isLoading = false,
+                        error = if (profile == null && current.error == null) "No profile found" else current.error,
+                    )
+                }
             }
             .launchIn(viewModelScope)
     }
 
     fun updateProfile(updates: Map<String, Any?>) {
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true)
+            _uiState.update { it.copy(isLoading = true) }
             val updated = profileRepository.updateProfile(updates)
-            uiState = if (updated != null) {
-                uiState.copy(profile = updated, isLoading = false, error = null)
-            } else {
-                uiState.copy(isLoading = false, error = "Failed to update profile")
+            _uiState.update {
+                if (updated != null) {
+                    it.copy(profile = updated, isLoading = false, error = null)
+                } else {
+                    it.copy(isLoading = false, error = "Failed to update profile")
+                }
             }
         }
     }
 
     fun uploadAvatar(bytes: ByteArray, mimeType: String) {
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true)
+            _uiState.update { it.copy(isLoading = true) }
             val updated = profileRepository.uploadAvatar(bytes, mimeType)
-            uiState = if (updated != null) {
-                uiState.copy(profile = updated, isLoading = false, error = null)
-            } else {
-                uiState.copy(isLoading = false, error = "Failed to upload avatar")
+            _uiState.update {
+                if (updated != null) {
+                    it.copy(profile = updated, isLoading = false, error = null)
+                } else {
+                    it.copy(isLoading = false, error = "Failed to upload avatar")
+                }
             }
         }
     }
 
     fun dismissError() {
-        uiState = uiState.copy(error = null)
+        _uiState.update { it.copy(error = null) }
     }
 }

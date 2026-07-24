@@ -1,12 +1,15 @@
 package com.forgecircle.core.data.repository
 
+import com.forgecircle.core.common.util.camelToSnakeCase
+import com.forgecircle.core.common.util.toJsonElement
 import com.forgecircle.core.domain.model.PaginatedResult
 import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.domain.repository.ProfileRepository
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.SessionStatus
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
-import io.github.jan.supabase.auth.SessionStatus
+import io.ktor.http.ContentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -19,7 +22,9 @@ import javax.inject.Singleton
  *
  * - Reads use `Postgrest` and snake_case JSON keys are mapped to camelCase
  *   Kotlin properties by the global serializer configured in `SupabaseClientProvider`.
- * - Mutations are scoped to the currently authenticated user.
+ * - Mutations are scoped to the currently authenticated user. Update keys are
+ *   converted from camelCase to snake_case and values are encoded as JsonElements
+ *   so PostgREST receives the correct Postgres column names and types.
  * - Avatar uploads are stored in the `avatars` bucket and the returned public URL
  *   is persisted on the profile.
  */
@@ -59,10 +64,16 @@ class ProfileRepositoryImpl @Inject constructor(
     override suspend fun updateProfile(updates: Map<String, Any?>): Profile? {
         val userId = auth.currentUserOrNull()?.id ?: return null
         return try {
-            @Suppress("UNCHECKED_CAST")
             postgrest
                 .from("profiles")
-                .update(updates) {
+                .update(
+                    {
+                        updates.forEach { (key, value) ->
+                            set(key.camelToSnakeCase(), value.toJsonElement())
+                        }
+                    },
+                ) {
+                    select()
                     filter {
                         eq("id", userId)
                     }
@@ -92,7 +103,7 @@ class ProfileRepositoryImpl @Inject constructor(
                             ilike("current_job_title", likePattern)
                         }
                     }
-                    range(offset, offset + limit - 1)
+                    range(offset.toLong()..(offset + limit - 1).toLong())
                 }
                 .decodeList<Profile>()
 
@@ -117,7 +128,10 @@ class ProfileRepositoryImpl @Inject constructor(
             }
             val path = "$userId/avatar.$extension"
             val bucket = storage.from(AVATARS_BUCKET)
-            bucket.upload(path, bytes)
+            bucket.upload(path, bytes) {
+                upsert = true
+                contentType = ContentType.parse(mimeType)
+            }
 
             val publicUrl = bucket.publicUrl(path)
             updateProfile(mapOf("avatar_url" to publicUrl))
@@ -131,3 +145,5 @@ class ProfileRepositoryImpl @Inject constructor(
         private const val AVATARS_BUCKET = "avatars"
     }
 }
+
+

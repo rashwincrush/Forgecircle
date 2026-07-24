@@ -1,5 +1,7 @@
 package com.forgecircle.core.auth
 
+import com.forgecircle.core.common.util.camelToSnakeCase
+import com.forgecircle.core.common.util.toJsonElement
 import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.network.NetworkError
 import com.forgecircle.core.network.NetworkResult
@@ -142,9 +144,15 @@ class SessionManager @Inject constructor(
 
         return safeApiCall {
             postgrest.from("profiles")
-                .update(updates) {
-                    filter { eq("id", userId) }
+                .update(
+                    {
+                        updates.forEach { (key, value) ->
+                            set(key.camelToSnakeCase(), value.toJsonElement())
+                        }
+                    },
+                ) {
                     select()
+                    filter { eq("id", userId) }
                 }
                 .decodeSingle<Profile>()
         }
