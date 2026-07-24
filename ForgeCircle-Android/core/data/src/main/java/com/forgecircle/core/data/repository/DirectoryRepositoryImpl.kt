@@ -1,6 +1,7 @@
 package com.forgecircle.core.data.repository
 
 import com.forgecircle.core.common.util.camelToSnakeCase
+import com.forgecircle.core.common.util.toJsonElement
 import com.forgecircle.core.data.model.ProfileBookmarkEntity
 import com.forgecircle.core.domain.model.Connection
 import com.forgecircle.core.domain.model.PaginatedResult
@@ -13,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.JsonObject
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +22,7 @@ import javax.inject.Singleton
 /**
  * Data-layer implementation of [DirectoryRepository] backed by Supabase.
  *
- * Uses the `profiles` table for directory search, `profile_connections` for
+ * Uses the `profiles` table for directory search, `connections` for
  * networking, and `profile_bookmarks` for saved alumni.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,7 +85,7 @@ class DirectoryRepositoryImpl @Inject constructor(
         val currentUserId = auth.currentUserOrNull()?.id ?: return null
         return try {
             postgrest
-                .from("profile_connections")
+                .from("connections")
                 .select {
                     filter {
                         or {
@@ -108,15 +110,16 @@ class DirectoryRepositoryImpl @Inject constructor(
     override suspend fun sendConnection(userId: String): Connection? {
         val currentUserId = auth.currentUserOrNull()?.id ?: return null
         return try {
-            val connection = Connection(
-                id = "",
-                requesterId = currentUserId,
-                recipientId = userId,
-                status = "pending",
+            val body = JsonObject(
+                mapOf(
+                    "requester_id" to currentUserId.toJsonElement(),
+                    "recipient_id" to userId.toJsonElement(),
+                    "status" to "pending".toJsonElement(),
+                ),
             )
             postgrest
-                .from("profile_connections")
-                .insert(connection) {
+                .from("connections")
+                .insert(body) {
                     select()
                 }
                 .decodeSingleOrNull<Connection>()
@@ -129,7 +132,7 @@ class DirectoryRepositoryImpl @Inject constructor(
     override suspend fun acceptConnection(connectionId: String): Connection? {
         return try {
             postgrest
-                .from("profile_connections")
+                .from("connections")
                 .update(
                     {
                         set("status", "accepted")
@@ -156,7 +159,7 @@ class DirectoryRepositoryImpl @Inject constructor(
                 flow {
                     try {
                         val connections = postgrest
-                            .from("profile_connections")
+                            .from("connections")
                             .select {
                                 filter {
                                     eq("status", "accepted")
