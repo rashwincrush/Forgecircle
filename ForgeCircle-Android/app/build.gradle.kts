@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":core:auth"))
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
+    implementation(project(":core:data"))
 
     // Feature modules (staged per phase; add back as each module is implemented)
     implementation(project(":feature:auth"))

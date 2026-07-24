@@ -33,6 +33,7 @@ include(":core:domain")
 include(":core:auth")
 include(":core:database")
 include(":core:datastore")
+include(":core:data")
 
 // Feature modules (staged per phase; add back as each module is implemented)
 include(":feature:auth")

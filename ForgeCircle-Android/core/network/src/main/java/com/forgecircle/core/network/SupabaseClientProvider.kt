@@ -7,7 +7,10 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.serializer.KotlinXSupabaseSerializer
 import io.github.jan.supabase.storage.Storage
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -32,6 +35,17 @@ fun createSupabaseClient(config: SupabaseConfig): SupabaseClient =
         supabaseUrl = config.supabaseUrl,
         supabaseKey = config.supabaseKey,
     ) {
+        // Map snake_case JSON keys from Supabase to camelCase Kotlin properties
+        // automatically across all models, without requiring @SerialName on every field.
+        defaultSerializer = KotlinXSupabaseSerializer(
+            Json {
+                ignoreUnknownKeys = true
+                isLenient = true
+                namingStrategy = JsonNamingStrategy.SnakeCase
+                encodeDefaults = false
+            },
+        )
+
         install(Auth) {
             scheme = "forgecircle"
             host = "auth-callback"
