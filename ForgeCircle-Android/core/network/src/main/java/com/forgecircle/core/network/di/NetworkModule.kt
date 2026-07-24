@@ -15,8 +15,8 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.realtime.realtime
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.storage.storage
+import com.forgecircle.core.common.config.SupabaseConfigProvider
 import com.forgecircle.core.network.SupabaseConfig
-import com.forgecircle.core.network.SupabaseConfigProvider
 import com.forgecircle.core.network.createSupabaseClient
 import javax.inject.Singleton
 
