@@ -12,6 +12,12 @@ import androidx.navigation.navArgument
 import com.forgecircle.core.auth.AuthState
 import com.forgecircle.core.designsystem.components.ForgeCircleScaffold
 import com.forgecircle.feature.auth.*
+import com.forgecircle.feature.dashboard.DashboardScreen
+import com.forgecircle.feature.directory.DirectoryScreen
+import com.forgecircle.feature.events.EventsScreen
+import com.forgecircle.feature.groups.GroupsScreen
+import com.forgecircle.feature.jobs.JobsScreen
+import com.forgecircle.feature.profile.ProfileScreen
 
 object Routes {
     // Auth
@@ -217,12 +223,15 @@ fun ForgeCircleNavHost(
                 ) {
                     // Dashboard
                     composable(Routes.DASHBOARD) {
-                        // feature:dashboard
+                        DashboardScreen(
+                            userId = authState.userId,
+                            role = authState.role,
+                        )
                     }
 
                     // Directory
                     composable(Routes.DIRECTORY) {
-                        // feature:directory
+                        DirectoryScreen()
                     }
                     composable(
                         route = Routes.DIRECTORY_DETAIL,
@@ -233,7 +242,7 @@ fun ForgeCircleNavHost(
 
                     // Jobs
                     composable(Routes.JOBS) {
-                        // feature:jobs
+                        JobsScreen()
                     }
                     composable(
                         route = Routes.JOB_DETAIL,
@@ -258,7 +267,7 @@ fun ForgeCircleNavHost(
 
                     // Events
                     composable(Routes.EVENTS) {
-                        // feature:events
+                        EventsScreen()
                     }
                     composable(
                         route = Routes.EVENT_DETAIL,
@@ -269,7 +278,7 @@ fun ForgeCircleNavHost(
 
                     // Groups
                     composable(Routes.GROUPS) {
-                        // feature:groups
+                        GroupsScreen()
                     }
                     composable(
                         route = Routes.GROUP_DETAIL,
@@ -321,7 +330,7 @@ fun ForgeCircleNavHost(
 
                     // Profile
                     composable(Routes.PROFILE) {
-                        // feature:profile
+                        ProfileScreen()
                     }
                     composable(
                         route = Routes.PROFILE_DETAIL,
