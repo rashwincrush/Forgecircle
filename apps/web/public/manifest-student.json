@@ -1,0 +1,33 @@
+{
+  "name": "ForgeCircle",
+  "short_name": "ForgeCircle",
+  "description": "Connect with fellow alumni, explore events, and find career opportunities.",
+  "start_url": "/student-dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2D9D7D",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "any",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "short_name": "Dashboard", "url": "/student-dashboard", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Placement", "short_name": "Placement", "url": "/placement", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Jobs", "short_name": "Jobs", "url": "/jobs", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Events", "short_name": "Events", "url": "/events", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Directory", "short_name": "Directory", "url": "/directory", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] }
+  ],
+  "categories": ["social", "education", "productivity"]
+}

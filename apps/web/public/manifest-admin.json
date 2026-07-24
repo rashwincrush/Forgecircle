@@ -1,0 +1,32 @@
+{
+  "name": "ForgeCircle Admin",
+  "short_name": "FC Admin",
+  "description": "Admin console for ForgeCircle.",
+  "start_url": "/admin-dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2D9D7D",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "any",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "short_name": "Dashboard", "url": "/admin-dashboard", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Users", "short_name": "Users", "url": "/admin/users", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Analytics", "short_name": "Analytics", "url": "/admin/analytics", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Settings", "short_name": "Settings", "url": "/admin/settings", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] }
+  ],
+  "categories": ["productivity", "utilities"]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ForgeCircle Placement",
+  "short_name": "FC Placement",
+  "description": "Placement officer console for ForgeCircle.",
+  "start_url": "/placement-dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2D9D7D",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "any",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "short_name": "Dashboard", "url": "/placement-dashboard", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Drives", "short_name": "Drives", "url": "/admin/placement-drives", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Companies", "short_name": "Companies", "url": "/admin/companies", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
+    { "name": "Jobs", "short_name": "Jobs", "url": "/jobs", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] }
+  ],
+  "categories": ["productivity", "education"]
+}
