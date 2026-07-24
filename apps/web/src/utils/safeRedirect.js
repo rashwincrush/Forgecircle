@@ -7,6 +7,8 @@
  * Blocks javascript:, data:, and external protocol URLs.
  */
 
+import logger from './logger';
+
 const ALLOWED_PROTOCOLS = ['http:', 'https:'];
 
 /**
@@ -29,7 +31,7 @@ export function safeRedirect(url, options = {}) {
 
     // Block dangerous protocols
     if (!ALLOWED_PROTOCOLS.includes(parsed.protocol)) {
-      console.warn('[safeRedirect] Blocked non-HTTP protocol:', parsed.protocol);
+      logger.warn('[safeRedirect] Blocked non-HTTP protocol:', parsed.protocol);
       return false;
     }
 
@@ -46,10 +48,10 @@ export function safeRedirect(url, options = {}) {
       return true;
     }
 
-    console.warn('[safeRedirect] Blocked external redirect:', parsed.origin);
+    logger.warn('[safeRedirect] Blocked external redirect:', parsed.origin);
     return false;
   } catch {
-    console.warn('[safeRedirect] Invalid URL:', url);
+    logger.warn('[safeRedirect] Invalid URL:', url);
     return false;
   }
 }

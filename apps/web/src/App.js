@@ -26,6 +26,7 @@ import AuthListener from './components/Auth/AuthListener';
 import SessionExpiryWatcher from './components/Auth/SessionExpiryWatcher';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
+import PWAInstallPrompt from './components/PWA/PWAInstallPrompt';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { getRoleHomePath } from './utils/roles';
 
@@ -249,6 +250,7 @@ function App() {
                       <SupportWidgetGate />
                     </div>
                     <CookieConsentBanner />
+                    <PWAInstallPrompt />
                     <Toaster
                     position="top-right"
                     ariaLive="polite"

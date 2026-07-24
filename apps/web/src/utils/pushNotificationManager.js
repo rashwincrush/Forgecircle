@@ -164,11 +164,11 @@ export function showLocalNotification(title, options = {}) {
             if (parsed.origin === window.location.origin) {
               window.location.href = url;
             } else {
-              console.warn('[PushNotification] Blocked redirect to external URL:', parsed.origin);
+              logger.warn('[PushNotification] Blocked redirect to external URL:', parsed.origin);
             }
           }
         } catch {
-          console.warn('[PushNotification] Invalid URL in notification data');
+          logger.warn('[PushNotification] Invalid URL in notification data');
         }
       }
     };

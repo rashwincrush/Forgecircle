@@ -7,6 +7,7 @@ import { lockdownConsoleInProduction } from "./utils/logger";
 import { initSentry, SentryErrorBoundary, withProfiler } from "./utils/sentry";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { registerServiceWorker } from "./utils/pwa";
 
 // App.js already wraps the tree with <Router> and <AuthProvider>
 
@@ -65,3 +66,6 @@ root.render(
     <SpeedInsights />
   </React.StrictMode>,
 );
+
+// Register the PWA service worker for offline support and install prompts.
+registerServiceWorker();
