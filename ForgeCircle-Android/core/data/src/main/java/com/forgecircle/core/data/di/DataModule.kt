@@ -1,6 +1,8 @@
 package com.forgecircle.core.data.di
 
+import com.forgecircle.core.data.repository.DirectoryRepositoryImpl
 import com.forgecircle.core.data.repository.ProfileRepositoryImpl
+import com.forgecircle.core.domain.repository.DirectoryRepository
 import com.forgecircle.core.domain.repository.ProfileRepository
 import dagger.Binds
 import dagger.Module
@@ -19,4 +21,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDirectoryRepository(impl: DirectoryRepositoryImpl): DirectoryRepository
 }
