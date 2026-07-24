@@ -1,5 +1,6 @@
 package com.forgecircle.core.domain.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -13,6 +14,7 @@ data class Job(
     val title: String,
     val description: String? = null,
     val requirements: String? = null,
+    @SerialName("company_name")
     val company: String? = null,
     val companyId: String? = null,
     val location: String? = null,
@@ -21,9 +23,11 @@ data class Job(
     val salaryMax: Int? = null,
     val salaryCurrency: String = "INR",
     val experienceLevel: String? = null,
+    @SerialName("skills")
     val skillsRequired: List<String> = emptyList(),
     val postedBy: String? = null,
     val isActive: Boolean = true,
+    @SerialName("deadline")
     val applicationDeadline: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,

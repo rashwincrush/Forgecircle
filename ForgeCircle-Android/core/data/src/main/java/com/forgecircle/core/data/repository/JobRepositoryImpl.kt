@@ -1,0 +1,281 @@
+package com.forgecircle.core.data.repository
+
+import com.forgecircle.core.common.util.camelToSnakeCase
+import com.forgecircle.core.common.util.toJsonElement
+import com.forgecircle.core.domain.model.Job
+import com.forgecircle.core.domain.model.JobApplication
+import com.forgecircle.core.domain.model.PaginatedResult
+import com.forgecircle.core.domain.repository.JobRepository
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.SessionStatus
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Data-layer implementation of [JobRepository] backed by Supabase.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@Singleton
+class JobRepositoryImpl @Inject constructor(
+    private val auth: Auth,
+    private val postgrest: Postgrest,
+) : JobRepository {
+
+    override suspend fun getJobs(
+        query: String?,
+        filters: Map<String, String>,
+        offset: Int,
+        limit: Int,
+    ): PaginatedResult<Job> {
+        val trimmed = query?.trim().orEmpty()
+        val likePattern = "%$trimmed%"
+        return try {
+            val results = postgrest
+                .from("jobs")
+                .select {
+                    filter {
+                        eq("is_active", true)
+                        if (trimmed.isNotBlank()) {
+                            or {
+                                ilike("title", likePattern)
+                                ilike("company_name", likePattern)
+                                ilike("description", likePattern)
+                                ilike("requirements", likePattern)
+                                ilike("location", likePattern)
+                            }
+                        }
+                        filters.forEach { (key, value) ->
+                            if (value.isBlank()) return@forEach
+                            val column = key.toJobColumn()
+                            when (key.lowercase()) {
+                                "salarymin" -> value.toLongOrNull()?.let { gte("salary_min", it) }
+                                "salarymax" -> value.toLongOrNull()?.let { lte("salary_max", it) }
+                                "jobtype", "experiencelevel", "department", "industry", "location" ->
+                                    if (key.lowercase() == "location" || key.lowercase() == "department") {
+                                        ilike(column, "%$value%")
+                                    } else {
+                                        eq(column, value)
+                                    }
+                                else -> eq(column, value)
+                            }
+                        }
+                    }
+                    order("created_at", Order.DESCENDING)
+                    range(offset.toLong()..(offset + limit - 1).toLong())
+                }
+                .decodeList<Job>()
+
+            PaginatedResult(
+                items = results,
+                totalCount = results.size,
+                hasMore = results.size == limit,
+                nextOffset = if (results.size == limit) offset + limit else null,
+            )
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load jobs")
+            PaginatedResult(emptyList(), 0, false)
+        }
+    }
+
+    override fun getJobsStream(): Flow<List<Job>> = flow {
+        try {
+            val results = postgrest
+                .from("jobs")
+                .select {
+                    filter {
+                        eq("is_active", true)
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<Job>()
+            emit(results)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load jobs stream")
+            emit(emptyList())
+        }
+    }
+
+    override suspend fun getJob(id: String): Job? {
+        return try {
+            postgrest
+                .from("jobs")
+                .select {
+                    filter {
+                        eq("id", id)
+                    }
+                }
+                .decodeSingleOrNull<Job>()
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load job")
+            null
+        }
+    }
+
+    override suspend fun createJob(job: Job): Job? {
+        val currentUserId = auth.currentUserOrNull()?.id ?: return null
+        return try {
+            val jobToInsert = job.copy(
+                id = "",
+                postedBy = currentUserId,
+                isActive = true,
+            )
+            val body = postgrest
+                .serializer
+                .encodeToJsonElement(jobToInsert)
+                .jsonObject
+                .filterKeys { it != "id" && it != "created_at" && it != "updated_at" }
+                .let { JsonObject(it) }
+
+            postgrest
+                .from("jobs")
+                .insert(body) {
+                    select()
+                }
+                .decodeSingleOrNull<Job>()
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to create job")
+            null
+        }
+    }
+
+    override suspend fun updateJob(id: String, updates: Map<String, Any?>): Job? {
+        return try {
+            postgrest
+                .from("jobs")
+                .update(
+                    {
+                        updates.forEach { (key, value) ->
+                            set(key.toJobColumn(), value.toJsonElement())
+                        }
+                    },
+                ) {
+                    select()
+                    filter {
+                        eq("id", id)
+                    }
+                }
+                .decodeSingleOrNull<Job>()
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to update job")
+            null
+        }
+    }
+
+    override suspend fun deleteJob(id: String): Boolean {
+        return try {
+            postgrest
+                .from("jobs")
+                .update(
+                    {
+                        set("is_active", false)
+                    },
+                ) {
+                    filter {
+                        eq("id", id)
+                    }
+                }
+                .decodeSingleOrNull<Job>()
+            true
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to delete job")
+            false
+        }
+    }
+
+    override suspend fun applyForJob(
+        jobId: String,
+        coverLetter: String?,
+        resumeUrl: String?,
+    ): JobApplication? {
+        val currentUserId = auth.currentUserOrNull()?.id ?: return null
+        return try {
+            val body = JsonObject(
+                mapOf(
+                    "job_id" to jobId.toJsonElement(),
+                    "applicant_id" to currentUserId.toJsonElement(),
+                    "status" to "pending".toJsonElement(),
+                    "cover_letter" to coverLetter.toJsonElement(),
+                    "resume_url" to resumeUrl.toJsonElement(),
+                ),
+            )
+            postgrest
+                .from("job_applications")
+                .insert(body) {
+                    select()
+                }
+                .decodeSingleOrNull<JobApplication>()
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to apply for job")
+            null
+        }
+    }
+
+    override fun getMyApplications(): Flow<List<JobApplication>> =
+        auth.sessionStatus.flatMapLatest { status ->
+            val userId = (status as? SessionStatus.Authenticated)?.session?.user?.id
+            if (userId == null) {
+                flow { emit(emptyList()) }
+            } else {
+                flow {
+                    try {
+                        val applications = postgrest
+                            .from("job_applications")
+                            .select {
+                                filter {
+                                    eq("applicant_id", userId)
+                                }
+                                order("created_at", Order.DESCENDING)
+                            }
+                            .decodeList<JobApplication>()
+                        emit(applications)
+                    } catch (e: Exception) {
+                        Timber.e(e, "Failed to load my applications")
+                        emit(emptyList())
+                    }
+                }
+            }
+        }
+
+    override suspend fun getJobApplications(jobId: String): List<JobApplication> {
+        return try {
+            postgrest
+                .from("job_applications")
+                .select {
+                    filter {
+                        eq("job_id", jobId)
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<JobApplication>()
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load job applications")
+            emptyList()
+        }
+    }
+
+    private fun String.toJobColumn(): String = when (this) {
+        "company" -> "company_name"
+        "skillsRequired" -> "skills"
+        "applicationDeadline" -> "deadline"
+        "salaryMin" -> "salary_min"
+        "salaryMax" -> "salary_max"
+        "salaryCurrency" -> "salary_currency"
+        "experienceLevel" -> "experience_level"
+        "jobType" -> "job_type"
+        "postedBy" -> "posted_by"
+        "companyId" -> "company_id"
+        "isActive" -> "is_active"
+        "createdAt" -> "created_at"
+        "updatedAt" -> "updated_at"
+        else -> camelToSnakeCase()
+    }
+}

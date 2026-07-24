@@ -1,5 +1,6 @@
 package com.forgecircle.core.domain.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,6 +19,7 @@ data class JobApplication(
     val status: String = "pending",
     val coverLetter: String? = null,
     val resumeUrl: String? = null,
+    @SerialName("submitted_at")
     val applicationDate: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,

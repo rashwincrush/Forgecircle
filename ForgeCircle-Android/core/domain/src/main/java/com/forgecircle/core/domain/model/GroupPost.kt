@@ -1,5 +1,6 @@
 package com.forgecircle.core.domain.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -13,6 +14,7 @@ data class GroupPost(
     val groupId: String,
     val content: String,
     val imageUrl: String? = null,
+    @SerialName("user_id")
     val authorId: String? = null,
     val authorName: String? = null,
     val authorAvatarUrl: String? = null,

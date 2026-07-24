@@ -1,5 +1,6 @@
 package com.forgecircle.core.domain.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -39,6 +40,7 @@ data class Profile(
     val isAdmin: Boolean = false,
     val isMentor: Boolean = false,
     val mentorshipExperienceYears: Int? = null,
+    @SerialName("mentor_topics")
     val mentorExpertiseAreas: List<String> = emptyList(),
     val approvalStatus: String = "approved",
     val isReadOnly: Boolean = false,
