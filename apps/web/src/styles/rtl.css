@@ -1,0 +1,169 @@
+/**
+ * rtl.css — RTL layout overrides for Arabic, Urdu, and Persian.
+ *
+ * When document.documentElement.dir = "rtl" (set by useTenantLocales hook),
+ * this stylesheet flips physical CSS properties to their RTL equivalents.
+ *
+ * Strategy:
+ *   1. Flip directional margins/paddings (mr-* → ml-*, pr-* → pl-*)
+ *   2. Flip border-side properties (border-l → border-r)
+ *   3. Flip text alignment defaults
+ *   4. Flip icon positions (chevrons, arrows)
+ *   5. Flip float directions
+ *
+ * Tailwind's `rtl:` variant handles per-component overrides.
+ * This file handles global patterns that can't be done per-component.
+ */
+
+/* ─── Base text direction ─────────────────────────────────────────── */
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] body {
+  direction: rtl;
+}
+
+/* ─── Tailwind utility flips ──────────────────────────────────────── */
+/* mr-* → ml-* */
+[dir="rtl"] .mr-1 { margin-right: 0 !important; margin-left: 0.25rem !important; }
+[dir="rtl"] .mr-2 { margin-right: 0 !important; margin-left: 0.5rem !important; }
+[dir="rtl"] .mr-3 { margin-right: 0 !important; margin-left: 0.75rem !important; }
+[dir="rtl"] .mr-4 { margin-right: 0 !important; margin-left: 1rem !important; }
+[dir="rtl"] .mr-6 { margin-right: 0 !important; margin-left: 1.5rem !important; }
+[dir="rtl"] .mr-8 { margin-right: 0 !important; margin-left: 2rem !important; }
+
+/* ml-* → mr-* */
+[dir="rtl"] .ml-1 { margin-left: 0 !important; margin-right: 0.25rem !important; }
+[dir="rtl"] .ml-2 { margin-left: 0 !important; margin-right: 0.5rem !important; }
+[dir="rtl"] .ml-3 { margin-left: 0 !important; margin-right: 0.75rem !important; }
+[dir="rtl"] .ml-4 { margin-left: 0 !important; margin-right: 1rem !important; }
+[dir="rtl"] .ml-6 { margin-left: 0 !important; margin-right: 1.5rem !important; }
+[dir="rtl"] .ml-8 { margin-left: 0 !important; margin-right: 2rem !important; }
+
+/* pr-* → pl-* */
+[dir="rtl"] .pr-1 { padding-right: 0 !important; padding-left: 0.25rem !important; }
+[dir="rtl"] .pr-2 { padding-right: 0 !important; padding-left: 0.5rem !important; }
+[dir="rtl"] .pr-3 { padding-right: 0 !important; padding-left: 0.75rem !important; }
+[dir="rtl"] .pr-4 { padding-right: 0 !important; padding-left: 1rem !important; }
+[dir="rtl"] .pr-6 { padding-right: 0 !important; padding-left: 1.5rem !important; }
+[dir="rtl"] .pr-8 { padding-right: 0 !important; padding-left: 2rem !important; }
+
+/* pl-* → pr-* */
+[dir="rtl"] .pl-1 { padding-left: 0 !important; padding-right: 0.25rem !important; }
+[dir="rtl"] .pl-2 { padding-left: 0 !important; padding-right: 0.5rem !important; }
+[dir="rtl"] .pl-3 { padding-left: 0 !important; padding-right: 0.75rem !important; }
+[dir="rtl"] .pl-4 { padding-left: 0 !important; padding-right: 1rem !important; }
+[dir="rtl"] .pl-6 { padding-left: 0 !important; padding-right: 1.5rem !important; }
+[dir="rtl"] .pl-8 { padding-left: 0 !important; padding-right: 2rem !important; }
+
+/* ─── Text alignment ──────────────────────────────────────────────── */
+[dir="rtl"] .text-left { text-align: right !important; }
+[dir="rtl"] .text-right { text-align: left !important; }
+
+/* ─── Float ───────────────────────────────────────────────────────── */
+[dir="rtl"] .float-left { float: right !important; }
+[dir="rtl"] .float-right { float: left !important; }
+
+/* ─── Borders ─────────────────────────────────────────────────────── */
+[dir="rtl"] .border-l { border-left: 0 !important; border-right: 1px solid !important; }
+[dir="rtl"] .border-r { border-right: 0 !important; border-left: 1px solid !important; }
+[dir="rtl"] .border-l-2 { border-left: 0 !important; border-right: 2px solid !important; }
+[dir="rtl"] .border-r-2 { border-right: 0 !important; border-left: 2px solid !important; }
+[dir="rtl"] .border-l-4 { border-left: 0 !important; border-right: 4px solid !important; }
+[dir="rtl"] .border-r-4 { border-right: 0 !important; border-left: 4px solid !important; }
+
+/* border-l-* color variants — keep color, flip side */
+[dir="rtl"] .border-l-gray-200 { border-left: 0 !important; border-right: 1px solid #e5e7eb !important; }
+[dir="rtl"] .border-l-gray-300 { border-left: 0 !important; border-right: 1px solid #d1d5db !important; }
+[dir="rtl"] .border-l-ocean-500 { border-left: 0 !important; border-right: 4px solid #0ea5e9 !important; }
+
+/* ─── Rounded corners ─────────────────────────────────────────────── */
+[dir="rtl"] .rounded-l-lg { border-radius: 0 0.5rem 0.5rem 0 !important; }
+[dir="rtl"] .rounded-r-lg { border-radius: 0.5rem 0 0 0.5rem !important; }
+[dir="rtl"] .rounded-l-full { border-radius: 0 9999px 9999px 0 !important; }
+[dir="rtl"] .rounded-r-full { border-radius: 9999px 0 0 9999px !important; }
+
+/* ─── Left/right positioning ──────────────────────────────────────── */
+[dir="rtl"] .left-0 { left: auto !important; right: 0 !important; }
+[dir="rtl"] .right-0 { right: auto !important; left: 0 !important; }
+[dir="rtl"] .left-2 { left: auto !important; right: 0.5rem !important; }
+[dir="rtl"] .right-2 { right: auto !important; left: 0.5rem !important; }
+[dir="rtl"] .left-4 { left: auto !important; right: 1rem !important; }
+[dir="rtl"] .right-4 { right: auto !important; left: 1rem !important; }
+
+/* ─── Space-x and space-y (flex/gap children) ─────────────────────── */
+[dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-right: 0.5rem !important;
+  margin-left: 0 !important;
+}
+[dir="rtl"] .space-x-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-right: 0.75rem !important;
+  margin-left: 0 !important;
+}
+[dir="rtl"] .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-right: 1rem !important;
+  margin-left: 0 !important;
+}
+[dir="rtl"] .space-x-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-right: 1.5rem !important;
+  margin-left: 0 !important;
+}
+
+/* ─── Icon flips (chevrons, arrows) ───────────────────────────────── */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Chevron-right should point left in RTL */
+[dir="rtl"] .chevron-right,
+[dir="rtl"] [data-icon="chevron-right"] {
+  transform: scaleX(-1);
+}
+
+/* Arrow-right should point left in RTL */
+[dir="rtl"] .arrow-right,
+[dir="rtl"] [data-icon="arrow-right"] {
+  transform: scaleX(-1);
+}
+
+/* ─── Sidebar ─────────────────────────────────────────────────────── */
+[dir="rtl"] .fc-sidebar {
+  left: auto;
+  right: 0;
+}
+
+[dir="rtl"] .fc-main-content {
+  margin-left: 0;
+  margin-right: var(--fc-sidebar-width, 260px);
+}
+
+/* ─── Flex row-reverse for navigation ─────────────────────────────── */
+[dir="rtl"] .fc-nav-row {
+  flex-direction: row-reverse;
+}
+
+/* ─── Modal/dropdown positioning ──────────────────────────────────── */
+[dir="rtl"] .fc-dropdown-menu {
+  left: auto;
+  right: 0;
+}
+
+/* ─── Keep numbers and dates LTR even in RTL mode ─────────────────── */
+[dir="rtl"] .ltr-numbers,
+[dir="rtl"] .ltr-dates,
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* ─── Code blocks stay LTR ────────────────────────────────────────── */
+[dir="rtl"] pre,
+[dir="rtl"] code,
+[dir="rtl"] .code-block {
+  direction: ltr;
+  text-align: left;
+}

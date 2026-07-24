@@ -1,6 +1,7 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { supabase, createThread, checkConnectionStatus } from '../../utils/supabase';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { idempotentConnect, getLatestEdge, acceptPending, declinePending, cancelPending } from '../../utils/connections';
@@ -77,6 +78,7 @@ const verifyMagicBytes = async (file) => {
 };
 
 const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, onConnectionAccepted = null, onBack = null }) => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -321,7 +323,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
           }
         } catch (err) {
           logger.error('Error loading thread:', err);
-          toast.error('Failed to load messages.');
+          toast.error(t('messages.failedToLoadMessages'));
         } finally {
           if (isMountedRef.current) {
             setLoading(false);
@@ -463,14 +465,14 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
     // Validate file type
     if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-      toast.error('File type not allowed. Allowed types: Images (JPEG, PNG, GIF), PDF, Word, Excel, Text');
+      toast.error(t('messages.fileTypeNotAllowed'));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
     // P0 fix (FE-002): Block dangerous extensions even if MIME type is spoofed
     if (isBlockedExtension(file.name)) {
-      toast.error('File type not allowed. Executable and script files are blocked.');
+      toast.error(t('messages.fileBlocked'));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -478,7 +480,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     // P0 fix (FE-002): Verify magic bytes match claimed MIME type (prevents MIME spoofing)
     const magicValid = await verifyMagicBytes(file);
     if (!magicValid) {
-      toast.error('File content does not match its type. The file may be disguised.');
+      toast.error(t('messages.fileMismatch'));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -527,13 +529,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         mime_type: file.type
       });
 
-      toast.success('File sent');
+      toast.success(t('messages.fileSent'));
       if (typeof onMessageSent === 'function') {
         onMessageSent();
       }
     } catch (err) {
       logger.error('Error uploading file:', err);
-      toast.error('Failed to upload file: ' + (err.message || 'Unknown error'));
+      toast.error(t('messages.failedToUpload', { error: err.message || 'Unknown error' }));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -657,7 +659,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     } catch (err) {
       // eslint-disable-next-line no-console
       logger.error('Failed to reconnect:', err);
-      toast.error('Failed to send connection request');
+      toast.error(t('messages.failedToSendConnection'));
     } finally {
       if (isMountedRef.current) {
         setIsReconnecting(false);
@@ -706,14 +708,14 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         <div className="flex-1 p-4 flex items-center justify-center">
           <div className="text-center">
             <ChatBubbleLeftRightIcon className="w-12 h-12 text-gray-300 mb-3" />
-            <p className="text-gray-500">No conversation yet. The thread will appear once a connection is established.</p>
+            <p className="text-gray-500">{t('messages.noConversationYet')}</p>
           </div>
         </div>
 
         {/* Connection banner without thread */}
         {!canSendDerived && (
           <div className="p-2 bg-yellow-50 border-t border-yellow-200">
-            <div className="px-2 text-yellow-800 text-sm font-medium">Connection required to send messages.</div>
+            <div className="px-2 text-yellow-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
           </div>
         )}
       </div>
@@ -814,15 +816,15 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                     type="text"
                     value={messageSearchQuery}
                     onChange={(e) => setMessageSearchQuery(e.target.value)}
-                    placeholder="Search messages..."
+                    placeholder={t('messages.searchMessages')}
                     className="w-40 sm:w-56 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-ocean-500"
-                    aria-label="Search messages"
+                    aria-label={t('messages.searchMessages')}
                     autoFocus
                   />
                   <button
                     onClick={() => { setShowMessageSearch(false); setMessageSearchQuery(''); }}
                     className="p-1 rounded hover:bg-gray-100"
-                    aria-label="Close search"
+                    aria-label={t('common.close')}
                   >
                     <XMarkIcon className="w-4 h-4 text-gray-500" />
                   </button>
@@ -831,8 +833,8 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                 <button
                   onClick={() => setShowMessageSearch(true)}
                   className="p-2 rounded hover:bg-gray-100"
-                  aria-label="Search messages"
-                  title="Search messages"
+                  aria-label={t('messages.searchMessages')}
+                  title={t('messages.searchMessages')}
                 >
                   <MagnifyingGlassIcon className="w-5 h-5 text-gray-500" />
                 </button>
@@ -889,10 +891,10 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         aria-relevant="additions"
       >
         {loading ? (
-          <div className="flex justify-center items-center h-full" role="status" aria-label="Loading messages">
+          <div className="flex justify-center items-center h-full" role="status" aria-label={t('messages.loadingMessages')}>
             <div className="text-center">
               <div className="spinner spinner-lg mx-auto mb-3" aria-hidden="true"></div>
-              <p className="text-gray-500">Loading messages...</p>
+              <p className="text-gray-500">{t('messages.loadingMessages')}</p>
             </div>
           </div>
         ) : messages.length > 0 ? (
@@ -941,7 +943,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
             <div className="flex-1">
               {edge?.status === 'pending' && edge.recipient_id === currentUser?.id ? (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">This user requested to connect.</div>
+                  <div className="text-yellow-800 text-sm font-medium">{t('messages.requestedToConnect')}</div>
                   <div className="flex items-center gap-2">
                     <button
                       className="px-3 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -966,13 +968,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                           }
                         } catch (err) {
                           logger.error(err);
-                          toast.error('Failed to accept connection. Please try again.');
+                          toast.error(t('messages.failedToAccept'));
                         } finally {
                           if (isMountedRef.current) setIsMutatingEdge(false);
                         }
                       }}
-                      aria-label="Accept connection request"
-                    >{isMutatingEdge ? 'Accepting...' : 'Accept'}</button>
+                      aria-label={t('messages.accept')}
+                    >{isMutatingEdge ? t('messages.accepting') : t('messages.accept')}</button>
                     <button
                       className="px-3 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                       disabled={isMutatingEdge}
@@ -984,7 +986,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                           await checkConnection();
                         } catch (err) {
                           logger.error(err);
-                          toast.error('Failed to reject connection. Please try again.');
+                          toast.error(t('messages.failedToReject'));
                         } finally {
                           if (isMountedRef.current) setIsMutatingEdge(false);
                         }
@@ -995,7 +997,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                 </div>
               ) : edge?.status === 'pending' && edge.requester_id === currentUser?.id ? (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">Connection request pending approval.</div>
+                  <div className="text-yellow-800 text-sm font-medium">{t('messages.requestPendingApproval')}</div>
                   <button
                     className="px-3 py-1 text-xs rounded bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isMutatingEdge}
@@ -1007,19 +1009,19 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                         toast('Request canceled');
                       } catch (err) {
                         logger.error(err);
-                        toast.error('Failed to cancel request. Please try again.');
+                        toast.error(t('messages.failedToCancel'));
                       } finally {
                         if (isMountedRef.current) setIsMutatingEdge(false);
                       }
                     }}
-                    aria-label="Cancel connection request"
-                  >{isMutatingEdge ? 'Canceling...' : 'Cancel Request'}</button>
+                    aria-label={t('messages.cancelRequest')}
+                  >{isMutatingEdge ? t('messages.canceling') : t('messages.cancelRequest')}</button>
                 </div>
               ) : edge?.status === 'removed' || edge?.status === 'declined' || !isConnected ? (
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-yellow-800 text-sm font-medium">You are disconnected from this user.</div>
-                    <div className="text-yellow-700 text-xs mt-0.5">Message history is read-only. Reconnect to continue messaging.</div>
+                    <div className="text-yellow-800 text-sm font-medium">{t('messages.disconnected')}</div>
+                    <div className="text-yellow-700 text-xs mt-0.5">{t('messages.historyReadOnly')}</div>
                   </div>
                   <button
                     className="px-3 py-1.5 text-sm rounded bg-ocean-600 text-white hover:bg-ocean-700 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1027,7 +1029,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                     disabled={isReconnecting || !!cooldownEnd || !isFullyApproved}
                     aria-label={
                       !isFullyApproved
-                        ? 'Pending approval – cannot reconnect yet'
+                        ? t('messages.pendingApprovalCannotReconnect')
                         : cooldownEnd
                           ? `Reconnect available in ${cooldownTimer}`
                           : 'Reconnect with this user'
@@ -1042,9 +1044,9 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                   >
                     <UserPlusIcon className="w-4 h-4" aria-hidden="true" />
                     {!isFullyApproved
-                      ? 'Pending approval – cannot reconnect'
+                      ? t('messages.pendingApproval')
                       : isReconnecting
-                        ? 'Sending...'
+                        ? t('messages.sending')
                         : cooldownEnd
                           ? `Wait ${cooldownTimer}`
                           : 'Reconnect'}
@@ -1052,19 +1054,19 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                 </div>
               ) : (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">Connection required to send messages.</div>
+                  <div className="text-yellow-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
                   <button
                     className="px-3 py-1.5 text-sm rounded bg-ocean-600 text-white hover:bg-ocean-700 flex items-center gap-1.5"
                     onClick={handleReconnect}
                     disabled={!isFullyApproved}
                     aria-label={
                       !isFullyApproved
-                        ? 'Pending approval – cannot send connection request'
+                        ? t('messages.pendingApprovalCannotSend')
                         : 'Request connection'
                     }
                   >
                     <UserPlusIcon className="w-4 h-4" aria-hidden="true" />
-                    {isFullyApproved ? 'Request Connection' : 'Pending approval'}
+                    {isFullyApproved ? t('messages.requestConnection') : t('messages.pendingApproval')}
                   </button>
                 </div>
               )}
@@ -1099,8 +1101,8 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={!canSend || isUploading}
-            aria-label="Attach file"
-            title="Attach file (max 10MB) - Images (JPG, PNG, GIF), PDF, Word, Excel, Text files allowed"
+            aria-label={t('messages.attachFile').split(' (')[0]}
+            title={t('messages.attachFile')}
             className="p-3 rounded-lg text-gray-500 hover:text-ocean-600 hover:bg-ocean-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors relative group"
           >
             {isUploading ? (
@@ -1116,7 +1118,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
           <div className="flex-1">
             <label htmlFor="message-input" className="sr-only">
-              Type your message
+              {t('messages.typeMessage')}
             </label>
             <div className="relative">
               <ToneAssistant
@@ -1127,13 +1129,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                   !isFullyApproved
                     ? 'Messaging is locked until your account is approved.'
                     : canSendDerived
-                      ? 'Type a message...'
-                      : 'Cannot send messages - connection required'
+                      ? t('messages.typeMessage')
+                      : t('messages.connectionRequiredToSend')
                 }
                 rows={1}
                 className={!canSend ? 'opacity-50' : ''}
                 disabled={!canSend}
-                ariaLabel="Type a message"
+                ariaLabel={t('messages.typeMessage')}
               />
             </div>
           </div>
@@ -1141,13 +1143,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
             type="submit"
             data-testid="message-send-button"
             disabled={!newMessage.trim() || !canSend || isSending}
-            aria-label={isSending ? 'Sending message...' : 'Send message'}
+            aria-label={isSending ? t('messages.sendingMessage') : t('messages.sendLabel')}
             aria-busy={isSending}
             title={
               !isFullyApproved
                 ? 'Your account must be approved before you can send messages.'
                 : !canSendDerived
-                  ? 'Send a connection request to start messaging.'
+                  ? t('messages.sendConnectionRequestToStart')
                   : ''
             }
             className="btn-ocean p-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed tap-target"
@@ -1163,7 +1165,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
         {/* Status announcement for screen readers */}
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {isSending && 'Sending message...'}
+          {isSending && t('messages.sendingMessage')}
           {isUploading && 'Uploading file...'}
         </div>
         {!isFullyApproved && (

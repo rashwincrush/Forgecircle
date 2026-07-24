@@ -34,6 +34,7 @@ import { useAcademicsCatalog } from '../../hooks/useAcademicsCatalog';
 import { useProfileDegrees } from '../../hooks/useProfileDegrees';
 import Avatar from '../common/Avatar';
 import RequestAlumniStatusButton from './RequestAlumniStatusButton';
+import LanguageToggle from '../Settings/LanguageToggle';
 import AvatarService from '../../services/avatar';
 import { useAvatar } from '../../hooks/useAvatar';
 import {
@@ -1940,6 +1941,11 @@ const Profile = () => {
               </div>
             </div>
           )}
+
+          {/* Language Toggle — switch between English and institution language */}
+          <div className="glass-card rounded-lg p-6">
+            <LanguageToggle />
+          </div>
 
           {/* Resume Management (read-only surface, edit via dedicated controls inside) */}
           <ProfileResume />

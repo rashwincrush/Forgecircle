@@ -1,0 +1,167 @@
+<resources>
+    <string name="app_name">ForgeCircle</string>
+
+    <!-- Common -->
+    <string name="common_save">सहेजें</string>
+    <string name="common_cancel">रद्द करें</string>
+    <string name="common_delete">हटाएं</string>
+    <string name="common_edit">संपादित करें</string>
+    <string name="common_close">बंद करें</string>
+    <string name="common_back">वापस</string>
+    <string name="common_next">अगला</string>
+    <string name="common_previous">पिछला</string>
+    <string name="common_submit">जमा करें</string>
+    <string name="common_confirm">पुष्टि करें</string>
+    <string name="common_loading">लोड हो रहा है…</string>
+    <string name="common_search">खोजें</string>
+    <string name="common_filter">फ़िल्टर</string>
+    <string name="common_clear">साफ़ करें</string>
+    <string name="common_yes">हां</string>
+    <string name="common_no">नहीं</string>
+    <string name="common_optional">वैकल्पिक</string>
+    <string name="common_required">आवश्यक</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">डैशबोर्ड</string>
+    <string name="nav_directory">निर्देशिका</string>
+    <string name="nav_jobs">नौकरियां</string>
+    <string name="nav_events">कार्यक्रम</string>
+    <string name="nav_groups">समूह</string>
+    <string name="nav_mentorship">मेंटरशिप</string>
+    <string name="nav_messages">संदेश</string>
+    <string name="nav_profile">प्रोफ़ाइल</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="nav_admin">व्यवस्थापक</string>
+    <string name="nav_logout">लॉग आउट</string>
+
+    <!-- Auth -->
+    <string name="auth_login">लॉगिन</string>
+    <string name="auth_signup">साइन अप</string>
+    <string name="auth_email">ईमेल</string>
+    <string name="auth_password">पासवर्ड</string>
+    <string name="auth_forgot_password">पासवर्ड भूल गए?</string>
+    <string name="auth_create_account">खाता बनाएं</string>
+    <string name="auth_login_with_google">Google के साथ जारी रखें</string>
+    <string name="auth_login_with_apple">Apple के साथ जारी रखें</string>
+    <string name="auth_or">या</string>
+    <string name="auth_welcome_back">वापसी पर स्वागत है</string>
+    <string name="auth_welcome_to_forgecircle">ForgeCircle में आपका स्वागत है</string>
+    <string name="auth_dont_have_account">खाता नहीं है?</string>
+    <string name="auth_already_have_account">पहले से खाता है?</string>
+    <string name="auth_sign_up_here">यहां साइन अप करें</string>
+    <string name="auth_login_here">यहां लॉगिन करें</string>
+    <string name="auth_login_success">सफलतापूर्वक लॉगिन हुआ</string>
+    <string name="auth_logout_success">सफलतापूर्वक लॉग आउट हुआ</string>
+    <string name="auth_login_failed">लॉगिन विफल। कृपया अपनी प्रमाणपत्र जांचें।</string>
+    <string name="auth_signup_success">खाता बनाया गया। सत्यापन के लिए अपना ईमेल जांचें।</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_welcome">स्वागत है, %1$s</string>
+    <string name="dashboard_quick_stats">त्वरित आँकड़े</string>
+    <string name="dashboard_jobs">नौकरियां</string>
+    <string name="dashboard_events">कार्यक्रम</string>
+    <string name="dashboard_messages">संदेश</string>
+    <string name="dashboard_connections">कनेक्शन</string>
+    <string name="dashboard_recent_activity">हाल की गतिविधि</string>
+    <string name="dashboard_upcoming_events">आगामी कार्यक्रम</string>
+    <string name="dashboard_job_recommendations">नौकरी सुझाव</string>
+    <string name="dashboard_no_recommendations">अभी तक कोई सुझाव नहीं</string>
+
+    <!-- Settings -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_account">खाता</string>
+    <string name="settings_notifications">सूचनाएं</string>
+    <string name="settings_privacy">गोपनीयता</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_description">अंग्रेज़ी और आपकी संस्थान भाषा के बीच बदलें</string>
+    <string name="settings_appearance">रूप</string>
+    <string name="settings_security">सुरक्षा</string>
+    <string name="settings_about">बारे में</string>
+
+    <!-- Language -->
+    <string name="language_english_only">केवल अंग्रेज़ी</string>
+    <string name="language_switch_to">%1$s में बदलें</string>
+    <string name="language_switched_to">%1$s में बदल गया</string>
+    <string name="language_contact_admin">अतिरिक्त भाषाएं सक्षम करने के लिए अपने संस्थान व्यवस्थापक से संपर्क करें।</string>
+    <string name="language_english">अंग्रेज़ी</string>
+    <string name="language_institution_language">संस्थान भाषा</string>
+
+    <!-- Directory -->
+    <string name="directory_title">पूर्व छात्र निर्देशिका</string>
+    <string name="directory_search_placeholder">नाम, बैच, या कंपनी से पूर्व छात्र खोजें…</string>
+    <string name="directory_filter_by_batch">बैच वर्ष से फ़िल्टर करें</string>
+    <string name="directory_filter_by_location">स्थान से फ़िल्टर करें</string>
+    <string name="directory_filter_by_industry">उद्योग से फ़िल्टर करें</string>
+    <string name="directory_no_results">कोई पूर्व छात्र नहीं मिला</string>
+    <string name="directory_view_profile">प्रोफ़ाइल देखें</string>
+    <string name="directory_connect">जोड़ें</string>
+    <string name="directory_message">संदेश</string>
+
+    <!-- Jobs -->
+    <string name="jobs_title">नौकरियां</string>
+    <string name="jobs_search_placeholder">शीर्षक, कंपनी, या स्थान से नौकरियां खोजें…</string>
+    <string name="jobs_filter_by_type">नौकरी प्रकार से फ़िल्टर करें</string>
+    <string name="jobs_filter_by_location">स्थान से फ़िल्टर करें</string>
+    <string name="jobs_no_results">कोई नौकरी नहीं मिली</string>
+    <string name="jobs_apply_now">अभी आवेदन करें</string>
+    <string name="jobs_save_job">नौकरी सहेजें</string>
+    <string name="jobs_saved_jobs">सहेजी गई नौकरियां</string>
+    <string name="jobs_job_detail">नौकरी विवरण</string>
+    <string name="jobs_application_sent">आवेदन सफलतापूर्वक भेजा गया</string>
+    <string name="jobs_bookmark_saved">नौकरी बुकमार्क की गई</string>
+    <string name="jobs_bookmark_removed">बुकमार्क हटाया गया</string>
+
+    <!-- Events -->
+    <string name="events_title">कार्यक्रम</string>
+    <string name="events_upcoming">आगामी</string>
+    <string name="events_past">पिछले</string>
+    <string name="events_rsvp">RSVP</string>
+    <string name="events_rsvp_going">जा रहा हूं</string>
+    <string name="events_rsvp_maybe">शायद</string>
+    <string name="events_rsvp_not_going">नहीं जा रहा</string>
+    <string name="events_rsvp_success">RSVP सफलतापूर्वक अपडेट किया गया</string>
+    <string name="events_no_events">कोई कार्यक्रम नहीं मिला</string>
+    <string name="events_event_details">कार्यक्रम विवरण</string>
+    <string name="events_date">तारीख</string>
+    <string name="events_location">स्थान</string>
+    <string name="events_attendees">उपस्थित लोग</string>
+
+    <!-- Messages -->
+    <string name="messages_title">संदेश</string>
+    <string name="messages_new_message">नया संदेश</string>
+    <string name="messages_type_message">संदेश टाइप करें…</string>
+    <string name="messages_send">भेजें</string>
+    <string name="messages_no_conversations">अभी तक कोई वार्तालाप नहीं</string>
+    <string name="messages_online">ऑनलाइन</string>
+    <string name="messages_offline">ऑफ़लाइन</string>
+
+    <!-- Profile -->
+    <string name="profile_title">प्रोफ़ाइल</string>
+    <string name="profile_edit_profile">प्रोफ़ाइल संपादित करें</string>
+    <string name="profile_basic_info">मूल जानकारी</string>
+    <string name="profile_education">शिक्षा</string>
+    <string name="profile_work_experience">कार्य अनुभव</string>
+    <string name="profile_skills">कौशल</string>
+    <string name="profile_languages">भाषाएं</string>
+    <string name="profile_interests">रुचियां</string>
+    <string name="profile_social_links">सोशल लिंक</string>
+    <string name="profile_save_changes">परिवर्तन सहेजें</string>
+    <string name="profile_changes_saved">परिवर्तन सफलतापूर्वक सहेजे गए</string>
+
+    <!-- Errors -->
+    <string name="error_network">नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।</string>
+    <string name="error_something_went_wrong">कुछ गलत हुआ। कृपया पुनः प्रयास करें।</string>
+    <string name="error_not_found">पृष्ठ नहीं मिला</string>
+    <string name="error_unauthorized">आप इस पृष्ठ तक पहुंचने के लिए अधिकृत नहीं हैं</string>
+    <string name="error_forbidden">पहुंच अस्वीकृत</string>
+    <string name="error_server">सर्वर त्रुटि। कृपया बाद में पुनः प्रयास करें।</string>
+    <string name="error_session_expired">आपका सत्र समाप्त हो गया है। कृपया पुनः लॉगिन करें।</string>
+    <string name="error_rate_limit">बहुत अधिक अनुरोध। कृपया बाद में पुनः प्रयास करें।</string>
+
+    <!-- Success -->
+    <string name="success_saved">सफलतापूर्वक सहेजा गया</string>
+    <string name="success_updated">सफलतापूर्वक अपडेट किया गया</string>
+    <string name="success_deleted">सफलतापूर्वक हटाया गया</string>
+    <string name="success_created">सफलतापूर्वक बनाया गया</string>
+    <string name="success_sent">सफलतापूर्वक भेजा गया</string>
+</resources>

@@ -20,6 +20,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
 import logger from '../../utils/logger';
+import LanguageAdminPanel from './LanguageAdminPanel';
 
 // ─── Tenant Card ───────────────────────────────────────────────────────
 const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, onRemoveMember, expanded, onToggleExpand }) => {
@@ -95,6 +96,9 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
               ))}
             </div>
           </div>
+
+          {/* Language Add-on */}
+          <LanguageAdminPanel tenant={tenant} />
 
           {/* Tenant ID */}
           <div className="fc-tenant-id-row">

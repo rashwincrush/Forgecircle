@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Bell from '../Notifications/Bell';
@@ -23,6 +24,7 @@ import '../Auth/authV2.css';
  * Each role gets a primary CTA that matches their main workflow goal
  */
 const RoleQuickAction = ({ userRole }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isBlocked, isReadOnlyAccount } = useAuth();
 
@@ -33,43 +35,43 @@ const RoleQuickAction = ({ userRole }) => {
   const quickActions = {
     employer: {
       icon: PlusIcon,
-      label: 'Post Job',
-      ariaLabel: 'Post a new job',
+      label: t('header.postJob'),
+      ariaLabel: t('header.postJobAria'),
       onClick: () => navigate('/jobs/post'),
       show: true
     },
     alumni: {
       icon: UserGroupIcon,
-      label: 'Mentor',
-      ariaLabel: 'Become a mentor or view mentees',
+      label: t('header.mentor'),
+      ariaLabel: t('header.mentorAria'),
       onClick: () => navigate('/mentorship'),
       show: false // Hidden by default, can be enabled
     },
     student: {
       icon: BriefcaseIcon,
-      label: 'Find Jobs',
-      ariaLabel: 'Browse available jobs',
+      label: t('header.findJobs'),
+      ariaLabel: t('header.findJobsAria'),
       onClick: () => navigate('/jobs'),
       show: false // Hidden by default to reduce clutter
     },
     super_admin: {
       icon: PlusIcon,
-      label: 'Invite',
-      ariaLabel: 'Invite new users',
+      label: t('header.invite'),
+      ariaLabel: t('header.inviteAria'),
       onClick: () => navigate('/admin/invites'),
       show: true
     },
     admin: {
       icon: PlusIcon,
-      label: 'Invite',
-      ariaLabel: 'Invite new users',
+      label: t('header.invite'),
+      ariaLabel: t('header.inviteAria'),
       onClick: () => navigate('/admin/invites'),
       show: true
     },
     placement_officer: {
       icon: RocketLaunchIcon,
-      label: 'New Drive',
-      ariaLabel: 'Create a new placement drive',
+      label: t('header.newDrive'),
+      ariaLabel: t('header.newDriveAria'),
       onClick: () => navigate('/admin/placement-drives/new'),
       show: true
     }
@@ -96,6 +98,7 @@ const RoleQuickAction = ({ userRole }) => {
 
 // P2-SEC: 2FA visual indicator — shows shield icon when MFA is enabled
 const TwoFactorIndicator = ({ user }) => {
+  const { t } = useTranslation();
   const [hasMfa, setHasMfa] = useState(false);
   useEffect(() => {
     if (!user) return;
@@ -112,8 +115,8 @@ const TwoFactorIndicator = ({ user }) => {
   return (
     <span
       className="inline-flex items-center ml-1 align-middle"
-      title="Two-factor authentication enabled"
-      aria-label="Two-factor authentication is enabled on this account"
+      title={t('header.twoFactorEnabled')}
+      aria-label={t('header.twoFactorEnabledAria')}
       role="img"
     >
       <svg className="w-3.5 h-3.5" style={{ color: 'var(--fc-success)' }} fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -124,6 +127,7 @@ const TwoFactorIndicator = ({ user }) => {
 };
 
 const Header = ({ user }) => {
+  const { t } = useTranslation();
   const { user: authUserFromContext, profile: profileFromContext, signOut, role: userRole } = useAuth();
   const { name: displayName, avatarUrl, isLoading } = useCurrentUserIdentity();
   const location = useLocation();
@@ -203,7 +207,7 @@ const Header = ({ user }) => {
       await signOut();
       navigate('/logged-out');
     } catch (err) {
-      toast.error('Failed to sign out. Please try again.');
+      toast.error(t('header.failedSignOut'));
       setIsLoggingOut(false);
     }
   }, [signOut, navigate]);
@@ -211,17 +215,17 @@ const Header = ({ user }) => {
   // Resolve a stable role label from the normalized userRole
   const resolvedRoleLabel =
     userRole === 'super_admin'
-      ? 'Super Admin'
+      ? t('roles.superAdmin')
       : userRole === 'admin'
-      ? 'Administrator'
+      ? t('roles.admin')
       : userRole === 'employer'
-      ? 'Employer'
+      ? t('roles.employer')
       : userRole === 'student'
-      ? 'Student'
+      ? t('roles.student')
       : userRole === 'alumni'
-      ? 'Alumni'
+      ? t('roles.alumni')
       : userRole === 'placement_officer'
-      ? 'Placement Officer'
+      ? t('roles.placementOfficer')
       : '\u00A0'; // Non-breaking space to prevent layout collapse
 
   return (
@@ -234,7 +238,7 @@ const Header = ({ user }) => {
           {/* Mobile Nav Toggle */}
           <button
             type="button"
-            aria-label={isNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={isNavOpen ? t('header.closeNavigation') : t('header.openNavigation')}
             aria-controls="mobile-nav"
             aria-expanded={isNavOpen}
             onClick={() => setNavOpen(prev => !prev)}
@@ -263,7 +267,7 @@ const Header = ({ user }) => {
                 onClick={() => setShowUserMenu(prev => !prev)}
                 aria-expanded={showUserMenu}
                 aria-haspopup="menu"
-                aria-label={`${displayName} menu`}
+                aria-label={`${displayName} ${t('header.userMenu')}`}
                 className="app-v2-header-user"
                 disabled={isLoggingOut}
               >
@@ -298,7 +302,7 @@ const Header = ({ user }) => {
                   className="absolute right-0 top-full mt-1 w-56 max-w-[90vw] rounded-md shadow-lg z-50 border"
                   style={{ background: 'var(--fc-surface)', borderColor: 'var(--fc-border)' }}
                   role="menu"
-                  aria-label="User menu"
+                  aria-label={t('header.userMenu')}
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') {
                       e.preventDefault();
@@ -310,7 +314,7 @@ const Header = ({ user }) => {
                   <div className="py-1">
                     <div className="px-4 py-3 border-b" role="none" style={{ borderColor: 'var(--fc-border)' }}>
                       <p className="text-sm font-semibold truncate" style={{ color: 'var(--fc-text-heading)' }}>{isLoading ? '…' : displayName}</p>
-                      <p className="text-xs truncate" style={{ color: 'var(--fc-text-muted)' }}>{currentUser?.email || 'No email provided'}</p>
+                      <p className="text-xs truncate" style={{ color: 'var(--fc-text-muted)' }}>{currentUser?.email || t('header.noEmail')}</p>
                       <p className="text-xs mt-1 font-medium" style={{ color: 'var(--fc-primary)' }}>
                         {resolvedRoleLabel}
                       </p>
@@ -326,7 +330,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      Your Profile
+                      {t('header.yourProfile')}
                     </Link>
                     {userRole === 'employer' && (
                       <Link
@@ -339,7 +343,7 @@ const Header = ({ user }) => {
                         role="menuitem"
                         tabIndex={-1}
                       >
-                        Company Details
+                        {t('header.companyDetails')}
                       </Link>
                     )}
                     <Link
@@ -352,7 +356,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      Security
+                      {t('settings.security')}
                     </Link>
                     <Link
                       to="/settings/notifications"
@@ -364,7 +368,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      Notification Settings
+                      {t('notifications.title')}
                     </Link>
                     <div className="border-t my-1" role="separator" style={{ borderColor: 'var(--fc-border)' }}></div>
                     <Link
@@ -377,7 +381,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      Help Center
+                      {t('header.helpCenter')}
                     </Link>
                     <Link
                       to="/contact"
@@ -389,7 +393,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      Contact Us
+                      {t('header.contactUs')}
                     </Link>
                     <div className="border-t my-1" role="separator" style={{ borderColor: 'var(--fc-border)' }}></div>
                     <button
@@ -403,7 +407,7 @@ const Header = ({ user }) => {
                       role="menuitem"
                       tabIndex={-1}
                     >
-                      {isLoggingOut ? 'Signing out...' : 'Sign out'}
+                      {isLoggingOut ? t('header.signingOut') : t('header.signOut')}
                     </button>
                   </div>
                 </div>
@@ -419,6 +423,7 @@ const Header = ({ user }) => {
 // GAP 5 FIX: ImpersonationBanner component
 // P1-SEC: Moved from localStorage to sessionStorage (cleared on tab close, less exposed to XSS)
 const ImpersonationBanner = () => {
+  const { t } = useTranslation();
   const [impersonationData, setImpersonationData] = useState(null);
 
   useEffect(() => {
@@ -454,12 +459,12 @@ const ImpersonationBanner = () => {
       // Clear impersonation data
       sessionStorage.removeItem('impersonation_data');
 
-      toast.success('Impersonation session ended');
+      toast.success(t('header.impersonationEnded'));
 
       // Reload to restore admin session
       window.location.href = '/admin/users';
     } catch (err) {
-      toast.error('Failed to end impersonation: ' + err.message);
+      toast.error(t('header.failedEndImpersonation', { error: err.message }));
     }
   };
 
@@ -474,21 +479,21 @@ const ImpersonationBanner = () => {
         <div className="flex items-center gap-2">
           <EyeIcon className="h-5 w-5 flex-shrink-0" />
           <span className="font-semibold">
-            Impersonating: {impersonationData.targetName || 'User'}
+            {t('header.impersonating', { name: impersonationData.targetName || t('header.user') })}
           </span>
           <span className="text-amber-900/80 hidden sm:inline">
-            (Session expires in {minutesRemaining}m)
+            {t('header.sessionExpiresIn', { minutes: minutesRemaining })}
           </span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs bg-amber-600/20 px-2 py-0.5 rounded font-medium">
-            View-only mode
+            {t('header.viewOnlyMode')}
           </span>
           <button
             onClick={handleEndImpersonation}
             className="bg-amber-800 hover:bg-amber-900 text-white px-3 py-1 rounded text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
           >
-            End Session
+            {t('header.endSession')}
           </button>
         </div>
       </div>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ForgeCircle</string>
+
+    <!-- Common -->
+    <string name="common_save">সংরক্ষণ করুন</string>
+    <string name="common_cancel">বাতিল করুন</string>
+    <string name="common_delete">মুছুন</string>
+    <string name="common_edit">সম্পাদনা করুন</string>
+    <string name="common_close">বন্ধ করুন</string>
+    <string name="common_back">পিছনে</string>
+    <string name="common_next">পরবর্তী</string>
+    <string name="common_previous">পূর্ববর্তী</string>
+    <string name="common_submit">জমা দিন</string>
+    <string name="common_confirm">নিশ্চিত করুন</string>
+    <string name="common_loading">লোড হচ্ছে…</string>
+    <string name="common_search">অনুসন্ধান করুন</string>
+    <string name="common_filter">ফিল্টার করুন</string>
+    <string name="common_clear">মুছুন</string>
+    <string name="common_yes">হ্যাঁ</string>
+    <string name="common_no">না</string>
+    <string name="common_optional">ঐচ্ছিক</string>
+    <string name="common_required">আবশ্যক</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">ড্যাশবোর্ড</string>
+    <string name="nav_directory">ডিরেক্টরি</string>
+    <string name="nav_jobs">চাকরি</string>
+    <string name="nav_events">ইভেন্ট</string>
+    <string name="nav_groups">গ্রুপ</string>
+    <string name="nav_mentorship">মেন্টরশিপ</string>
+    <string name="nav_messages">বার্তা</string>
+    <string name="nav_profile">প্রোফাইল</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="nav_admin">অ্যাডমিন</string>
+    <string name="nav_logout">লগআউট</string>
+
+    <!-- Auth -->
+    <string name="auth_login">লগইন</string>
+    <string name="auth_signup">নিবন্ধন করুন</string>
+    <string name="auth_email">ইমেল</string>
+    <string name="auth_password">পাসওয়ার্ড</string>
+    <string name="auth_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="auth_create_account">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="auth_login_with_google">Google দিয়ে চালিয়ে যান</string>
+    <string name="auth_login_with_apple">Apple দিয়ে চালিয়ে যান</string>
+    <string name="auth_or">অথবা</string>
+    <string name="auth_welcome_back">ফিরে আসায় স্বাগতম</string>
+    <string name="auth_welcome_to_forgecircle">ForgeCircle-এ স্বাগতম</string>
+    <string name="auth_dont_have_account">অ্যাকাউন্ট নেই?</string>
+    <string name="auth_already_have_account">ইতিমধ্যে অ্যাকাউন্ট আছে?</string>
+    <string name="auth_sign_up_here">এখানে নিবন্ধন করুন</string>
+    <string name="auth_login_here">এখানে লগইন করুন</string>
+    <string name="auth_login_success">সফলভাবে লগইন হয়েছে</string>
+    <string name="auth_logout_success">সফলভাবে লগআউট হয়েছে</string>
+    <string name="auth_login_failed">লগইন ব্যর্থ হয়েছে। আপনার পরিচয়পত্র যাচাই করুন।</string>
+    <string name="auth_signup_success">অ্যাকাউন্ট তৈরি হয়েছে। যাচাইয়ের জন্য আপনার ইমেল দেখুন।</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_welcome">স্বাগতম, %1$s</string>
+    <string name="dashboard_quick_stats">দ্রুত পরিসংখ্যান</string>
+    <string name="dashboard_jobs">চাকরি</string>
+    <string name="dashboard_events">ইভেন্ট</string>
+    <string name="dashboard_messages">বার্তা</string>
+    <string name="dashboard_connections">সংযোগ</string>
+    <string name="dashboard_recent_activity">সাম্প্রতিক কার্যকলাপ</string>
+    <string name="dashboard_upcoming_events">আসন্ন ইভেন্ট</string>
+    <string name="dashboard_job_recommendations">চাকরি সুপারিশ</string>
+    <string name="dashboard_no_recommendations">এখনো কোনো সুপারিশ নেই</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_account">অ্যাকাউন্ট</string>
+    <string name="settings_notifications">বিজ্ঞপ্তি</string>
+    <string name="settings_privacy">গোপনীয়তা</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_language_description">ইংরেজি এবং আপনার প্রতিষ্ঠানের ভাষার মধ্যে পরিবর্তন করুন</string>
+    <string name="settings_appearance">অবয়ব</string>
+    <string name="settings_security">নিরাপত্তা</string>
+    <string name="settings_about">সম্পর্কে</string>
+
+    <!-- Language -->
+    <string name="language_english_only">শুধু ইংরেজি</string>
+    <string name="language_switch_to">%1$s-এ পরিবর্তন করুন</string>
+    <string name="language_switched_to">%1$s-এ পরিবর্তিত হয়েছে</string>
+    <string name="language_contact_admin">অতিরিক্ত ভাষা চালু করতে আপনার প্রতিষ্ঠানের অ্যাডমিনের সাথে যোগাযোগ করুন।</string>
+    <string name="language_english">ইংরেজি</string>
+    <string name="language_institution_language">প্রতিষ্ঠানের ভাষা</string>
+
+    <!-- Directory -->
+    <string name="directory_title">প্রাক্তন ছাত্র ডিরেক্টরি</string>
+    <string name="directory_search_placeholder">নাম, ব্যাচ বা কোম্পানি দিয়ে প্রাক্তন ছাত্র অনুসন্ধান করুন…</string>
+    <string name="directory_filter_by_batch">ব্যাচ বছর অনুসারে ফিল্টার করুন</string>
+    <string name="directory_filter_by_location">অবস্থান অনুসারে ফিল্টার করুন</string>
+    <string name="directory_filter_by_industry">শিল্প অনুসারে ফিল্টার করুন</string>
+    <string name="directory_no_results">কোনো প্রাক্তন ছাত্র পাওয়া যায়নি</string>
+    <string name="directory_view_profile">প্রোফাইল দেখুন</string>
+    <string name="directory_connect">সংযুক্ত করুন</string>
+    <string name="directory_message">বার্তা</string>
+
+    <!-- Jobs -->
+    <string name="jobs_title">চাকরি</string>
+    <string name="jobs_search_placeholder">শিরোনাম, কোম্পানি বা অবস্থান দিয়ে চাকরি অনুসন্ধান করুন…</string>
+    <string name="jobs_filter_by_type">চাকরির ধরন অনুসারে ফিল্টার করুন</string>
+    <string name="jobs_filter_by_location">অবস্থান অনুসারে ফিল্টার করুন</string>
+    <string name="jobs_no_results">কোনো চাকরি পাওয়া যায়নি</string>
+    <string name="jobs_apply_now">এখন আবেদন করুন</string>
+    <string name="jobs_save_job">চাকরি সংরক্ষণ করুন</string>
+    <string name="jobs_saved_jobs">সংরক্ষিত চাকরি</string>
+    <string name="jobs_job_detail">চাকরির বিবরণ</string>
+    <string name="jobs_application_sent">আবেদন সফলভাবে পাঠানো হয়েছে</string>
+    <string name="jobs_bookmark_saved">চাকরি বুকমার্ক করা হয়েছে</string>
+    <string name="jobs_bookmark_removed">বুকমার্ক মুছে ফেলা হয়েছে</string>
+
+    <!-- Events -->
+    <string name="events_title">ইভেন্ট</string>
+    <string name="events_upcoming">আসন্ন</string>
+    <string name="events_past">অতীত</string>
+    <string name="events_rsvp">RSVP</string>
+    <string name="events_rsvp_going">যাচ্ছি</string>
+    <string name="events_rsvp_maybe">সম্ভবত</string>
+    <string name="events_rsvp_not_going">যাচ্ছি না</string>
+    <string name="events_rsvp_success">RSVP সফলভাবে আপডেট হয়েছে</string>
+    <string name="events_no_events">কোনো ইভেন্ট পাওয়া যায়নি</string>
+    <string name="events_event_details">ইভেন্টের বিবরণ</string>
+    <string name="events_date">তারিখ</string>
+    <string name="events_location">অবস্থান</string>
+    <string name="events_attendees">অংশগ্রহণকারী</string>
+
+    <!-- Messages -->
+    <string name="messages_title">বার্তা</string>
+    <string name="messages_new_message">নতুন বার্তা</string>
+    <string name="messages_type_message">বার্তা লিখুন…</string>
+    <string name="messages_send">পাঠান</string>
+    <string name="messages_no_conversations">এখনো কোনো কথোপকথন নেই</string>
+    <string name="messages_online">অনলাইন</string>
+    <string name="messages_offline">অফলাইন</string>
+
+    <!-- Profile -->
+    <string name="profile_title">প্রোফাইল</string>
+    <string name="profile_edit_profile">প্রোফাইল সম্পাদনা করুন</string>
+    <string name="profile_basic_info">মৌলিক তথ্য</string>
+    <string name="profile_education">শিক্ষা</string>
+    <string name="profile_work_experience">কর্ম অভিজ্ঞতা</string>
+    <string name="profile_skills">দক্ষতা</string>
+    <string name="profile_languages">ভাষা</string>
+    <string name="profile_interests">আগ্রহ</string>
+    <string name="profile_social_links">সামাজিক লিঙ্ক</string>
+    <string name="profile_save_changes">পরিবর্তন সংরক্ষণ করুন</string>
+    <string name="profile_changes_saved">পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে</string>
+
+    <!-- Errors -->
+    <string name="error_network">নেটওয়ার্ক ত্রুটি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="error_something_went_wrong">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="error_not_found">পৃষ্ঠা পাওয়া যায়নি</string>
+    <string name="error_unauthorized">এই পৃষ্ঠা অ্যাক্সেস করার অনুমতি আপনার নেই</string>
+    <string name="error_forbidden">অ্যাক্সেস অস্বীকৃত</string>
+    <string name="error_server">সার্ভার ত্রুটি। পরে আবার চেষ্টা করুন।</string>
+    <string name="error_session_expired">আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার লগইন করুন।</string>
+    <string name="error_rate_limit">অনেক বেশি অনুরোধ। পরে আবার চেষ্টা করুন।</string>
+
+    <!-- Success -->
+    <string name="success_saved">সফলভাবে সংরক্ষিত হয়েছে</string>
+    <string name="success_updated">সফলভাবে আপডেট হয়েছে</string>
+    <string name="success_deleted">সফলভাবে মুছে ফেলা হয়েছে</string>
+    <string name="success_created">সফলভাবে তৈরি হয়েছে</string>
+    <string name="success_sent">সফলভাবে পাঠানো হয়েছে</string>
+</resources>

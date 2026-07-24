@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ForgeCircle</string>
+
+    <!-- Common -->
+    <string name="common_save">சேமி</string>
+    <string name="common_cancel">ரத்து செய்</string>
+    <string name="common_delete">நீக்கு</string>
+    <string name="common_edit">திருத்து</string>
+    <string name="common_close">மூடு</string>
+    <string name="common_back">பின்</string>
+    <string name="common_next">அடுத்து</string>
+    <string name="common_previous">முந்தைய</string>
+    <string name="common_submit">சமர்ப்பிக்க</string>
+    <string name="common_confirm">உறுதிப்படுத்து</string>
+    <string name="common_loading">ஏற்றுகிறது…</string>
+    <string name="common_search">தேடு</string>
+    <string name="common_filter">வடிகட்டு</string>
+    <string name="common_clear">அழி</string>
+    <string name="common_yes">ஆம்</string>
+    <string name="common_no">இல்லை</string>
+    <string name="common_optional">விருப்பத்தேர்வு</string>
+    <string name="common_required">கட்டாயம்</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">டாஷ்போர்டு</string>
+    <string name="nav_directory">அடைவு</string>
+    <string name="nav_jobs">வேலைகள்</string>
+    <string name="nav_events">நிகழ்வுகள்</string>
+    <string name="nav_groups">குழுக்கள்</string>
+    <string name="nav_mentorship">வழிகாட்டுதல்</string>
+    <string name="nav_messages">செய்திகள்</string>
+    <string name="nav_profile">சுயவிவரம்</string>
+    <string name="nav_settings">அமைப்புகள்</string>
+    <string name="nav_admin">நிர்வாகம்</string>
+    <string name="nav_logout">வெளியேறு</string>
+
+    <!-- Auth -->
+    <string name="auth_login">உள்நுழை</string>
+    <string name="auth_signup">பதிவு செய்</string>
+    <string name="auth_email">மின்னஞ்சல்</string>
+    <string name="auth_password">கடவுச்சொல்</string>
+    <string name="auth_forgot_password">கடவுச்சொல்லை மறந்துவிட்டீர்களா?</string>
+    <string name="auth_create_account">கணக்கை உருவாக்கு</string>
+    <string name="auth_login_with_google">Google மூலம் தொடரவும்</string>
+    <string name="auth_login_with_apple">Apple மூலம் தொடரவும்</string>
+    <string name="auth_or">அல்லது</string>
+    <string name="auth_welcome_back">மீண்டும் வரவேற்கிறோம்</string>
+    <string name="auth_welcome_to_forgecircle">ForgeCircle-க்கு வரவேற்கிறோம்</string>
+    <string name="auth_dont_have_account">கணக்கு இல்லையா?</string>
+    <string name="auth_already_have_account">ஏற்கனவே கணக்கு உள்ளதா?</string>
+    <string name="auth_sign_up_here">இங்கே பதிவு செய்யவும்</string>
+    <string name="auth_login_here">இங்கே உள்நுழையவும்</string>
+    <string name="auth_login_success">வெற்றிகரமாக உள்நுழைந்தது</string>
+    <string name="auth_logout_success">வெற்றிகரமாக வெளியேறியது</string>
+    <string name="auth_login_failed">உள்நுழைவு தோல்வியடைந்தது. உங்கள் சான்றுகளை சரிபார்க்கவும்.</string>
+    <string name="auth_signup_success">கணக்கு உருவாக்கப்பட்டது. சரிபார்ப்புக்காக உங்கள் மின்னஞ்சலை சரிபார்க்கவும்.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_welcome">வரவேற்கிறோம், %1$s</string>
+    <string name="dashboard_quick_stats">விரைவு புள்ளிவிவரங்கள்</string>
+    <string name="dashboard_jobs">வேலைகள்</string>
+    <string name="dashboard_events">நிகழ்வுகள்</string>
+    <string name="dashboard_messages">செய்திகள்</string>
+    <string name="dashboard_connections">இணைப்புகள்</string>
+    <string name="dashboard_recent_activity">சமீபத்திய செயல்பாடு</string>
+    <string name="dashboard_upcoming_events">வரவிருக்கும் நிகழ்வுகள்</string>
+    <string name="dashboard_job_recommendations">வேலை பரிந்துரைகள்</string>
+    <string name="dashboard_no_recommendations">இன்னும் பரிந்துரைகள் இல்லை</string>
+
+    <!-- Settings -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_account">கணக்கு</string>
+    <string name="settings_notifications">அறிவிப்புகள்</string>
+    <string name="settings_privacy">தனியுரிமை</string>
+    <string name="settings_language">மொழி</string>
+    <string name="settings_language_description">ஆங்கிலம் மற்றும் உங்கள் நிறுவன மொழிக்கு இடையே மாறவும்</string>
+    <string name="settings_appearance">தோற்றம்</string>
+    <string name="settings_security">பாதுகாப்பு</string>
+    <string name="settings_about">பற்றி</string>
+
+    <!-- Language -->
+    <string name="language_english_only">ஆங்கிலம் மட்டும்</string>
+    <string name="language_switch_to">%1$s-க்கு மாறவும்</string>
+    <string name="language_switched_to">%1$s-க்கு மாற்றப்பட்டது</string>
+    <string name="language_contact_admin">கூடுதல் மொழிகளை இயக்க உங்கள் நிறுவன நிர்வாகியை தொடர்பு கொள்ளவும்.</string>
+    <string name="language_english">ஆங்கிலம்</string>
+    <string name="language_institution_language">நிறுவன மொழி</string>
+
+    <!-- Directory -->
+    <string name="directory_title">பழைய மாணவர் அடைவு</string>
+    <string name="directory_search_placeholder">பெயர், தொகுதி அல்லது நிறுவனத்தால் பழைய மாணவர்களை தேடு…</string>
+    <string name="directory_filter_by_batch">தொகுதி ஆண்டு மூலம் வடிகட்டு</string>
+    <string name="directory_filter_by_location">இடம் மூலம் வடிகட்டு</string>
+    <string name="directory_filter_by_industry">தொழில் மூலம் வடிகட்டு</string>
+    <string name="directory_no_results">பழைய மாணவர்கள் இல்லை</string>
+    <string name="directory_view_profile">சுயவிவரத்தை காண்க</string>
+    <string name="directory_connect">இணைக்க</string>
+    <string name="directory_message">செய்தி</string>
+
+    <!-- Jobs -->
+    <string name="jobs_title">வேலைகள்</string>
+    <string name="jobs_search_placeholder">தலைப்பு, நிறுவனம் அல்லது இடம் மூலம் வேலைகளை தேடு…</string>
+    <string name="jobs_filter_by_type">வேலை வகை மூலம் வடிகட்டு</string>
+    <string name="jobs_filter_by_location">இடம் மூலம் வடிகட்டு</string>
+    <string name="jobs_no_results">வேலைகள் இல்லை</string>
+    <string name="jobs_apply_now">இப்போது விண்ணப்பிக்கவும்</string>
+    <string name="jobs_save_job">வேலையை சேமி</string>
+    <string name="jobs_saved_jobs">சேமித்த வேலைகள்</string>
+    <string name="jobs_job_detail">வேலை விவரங்கள்</string>
+    <string name="jobs_application_sent">விண்ணப்பம் வெற்றிகரமாக அனுப்பப்பட்டது</string>
+    <string name="jobs_bookmark_saved">வேலை புக்மார்க் செய்யப்பட்டது</string>
+    <string name="jobs_bookmark_removed">புக்மார்க் நீக்கப்பட்டது</string>
+
+    <!-- Events -->
+    <string name="events_title">நிகழ்வுகள்</string>
+    <string name="events_upcoming">வரவிருக்கும்</string>
+    <string name="events_past">கடந்த</string>
+    <string name="events_rsvp">RSVP</string>
+    <string name="events_rsvp_going">பங்கேற்கிறேன்</string>
+    <string name="events_rsvp_maybe">ஒருவேளை</string>
+    <string name="events_rsvp_not_going">பங்கேற்க மாட்டேன்</string>
+    <string name="events_rsvp_success">RSVP வெற்றிகரமாக புதுப்பிக்கப்பட்டது</string>
+    <string name="events_no_events">நிகழ்வுகள் இல்லை</string>
+    <string name="events_event_details">நிகழ்வு விவரங்கள்</string>
+    <string name="events_date">தேதி</string>
+    <string name="events_location">இடம்</string>
+    <string name="events_attendees">பங்கேற்பாளர்கள்</string>
+
+    <!-- Messages -->
+    <string name="messages_title">செய்திகள்</string>
+    <string name="messages_new_message">புதிய செய்தி</string>
+    <string name="messages_type_message">செய்தியை தட்டச்சு செய்…</string>
+    <string name="messages_send">அனுப்பு</string>
+    <string name="messages_no_conversations">இன்னும் உரையாடல்கள் இல்லை</string>
+    <string name="messages_online">ஆன்லைன்</string>
+    <string name="messages_offline">ஆஃப்லைன்</string>
+
+    <!-- Profile -->
+    <string name="profile_title">சுயவிவரம்</string>
+    <string name="profile_edit_profile">சுயவிவரத்தை திருத்து</string>
+    <string name="profile_basic_info">அடிப்படை தகவல்</string>
+    <string name="profile_education">கல்வி</string>
+    <string name="profile_work_experience">பணி அனுபவம்</string>
+    <string name="profile_skills">திறன்கள்</string>
+    <string name="profile_languages">மொழிகள்</string>
+    <string name="profile_interests">ஆர்வங்கள்</string>
+    <string name="profile_social_links">சமூக இணைப்புகள்</string>
+    <string name="profile_save_changes">மாற்றங்களை சேமி</string>
+    <string name="profile_changes_saved">மாற்றங்கள் வெற்றிகரமாக சேமிக்கப்பட்டன</string>
+
+    <!-- Errors -->
+    <string name="error_network">நெட்வொர்க் பிழை. உங்கள் இணைப்பை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="error_something_went_wrong">ஏதோ தவறு நிகழ்ந்தது. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="error_not_found">பக்கம் கிடைக்கவில்லை</string>
+    <string name="error_unauthorized">இந்த பக்கத்தை அணுக உங்களுக்கு அனுமதி இல்லை</string>
+    <string name="error_forbidden">அணுகல் மறுக்கப்பட்டது</string>
+    <string name="error_server">சர்வர் பிழை. பிறகு மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="error_session_expired">உங்கள் அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.</string>
+    <string name="error_rate_limit">பல கோரிக்கைகள். பிறகு மீண்டும் முயற்சிக்கவும்.</string>
+
+    <!-- Success -->
+    <string name="success_saved">வெற்றிகரமாக சேமிக்கப்பட்டது</string>
+    <string name="success_updated">வெற்றிகரமாக புதுப்பிக்கப்பட்டது</string>
+    <string name="success_deleted">வெற்றிகரமாக நீக்கப்பட்டது</string>
+    <string name="success_created">வெற்றிகரமாக உருவாக்கப்பட்டது</string>
+    <string name="success_sent">வெற்றிகரமாக அனுப்பப்பட்டது</string>
+</resources>

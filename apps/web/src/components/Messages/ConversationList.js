@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { Users } from 'lucide-react';
 import { useProfileById } from '../../hooks/useProfileById';
@@ -8,8 +9,9 @@ import Avatar from '../common/Avatar';
 import { useAvatars } from '../../hooks/useAvatar';
 
 const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
+  const { t } = useTranslation();
   const isGroup = !!thread.is_group;
-  const groupName = thread.group_name || 'Group Chat';
+  const groupName = thread.group_name || t('messages.groupChat');
   const participantCount = thread.participant_count || 0;
 
   // For 1:1 threads, resolve the peer profile
@@ -48,8 +50,8 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
           {isConnected && !isGroup && (
             <span
               className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
-              title="Connected – you can send messages"
-              aria-label="Connected – you can send messages"
+              title={t('messages.connectedCanSend')}
+              aria-label={t('messages.connectedCanSend')}
             />
           )}
         </div>
@@ -62,7 +64,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
                 {isGroup && (
                   <span
                     className="flex-shrink-0 inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-ocean-100 text-ocean-700"
-                    title={`${participantCount} participants`}
+                    title={t('messages.participants', { count: participantCount })}
                   >
                     <Users className="w-3 h-3" />
                     {participantCount > 0 ? participantCount : ''}
@@ -70,8 +72,8 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
                 )}
                 {thread.context_type === 'mentorship' && (
                   <span
-                    title="Mentorship conversation"
-                    aria-label="Mentorship conversation"
+                    title={t('messages.mentorshipConversation')}
+                    aria-label={t('messages.mentorshipConversation')}
                     className="flex-shrink-0 text-base leading-none"
                   >🤝</span>
                 )}
@@ -81,7 +83,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
               </h4>
               {isGroup ? (
                 <p className="text-xs text-gray-500 truncate">
-                  {participantCount > 0 ? `${participantCount} participants` : 'Group conversation'}
+                  {participantCount > 0 ? t('messages.participants', { count: participantCount }) : t('messages.groupConversation')}
                 </p>
               ) : thread.other_user_role === 'employer' ? (
                 <p className="text-xs text-gray-500 truncate">
@@ -99,7 +101,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
               )}
               {!isConnected && !isGroup && thread.last_message_at && (
                 <p className="text-xs text-amber-600 mt-0.5">
-                  Connection required to continue messaging
+                  {t('messages.connectionRequired')}
                 </p>
               )}
             </div>
@@ -122,6 +124,7 @@ const ConversationList = ({
   onSelectThread,
   currentUser = null
 }) => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Filter conversations based on search query and sort by latest activity (newest first)
@@ -130,7 +133,7 @@ const ConversationList = ({
     const base = Array.isArray(threads)
       ? threads.filter((t) => {
           if (t.is_group) {
-            return (t.group_name || 'Group Chat').toLowerCase().includes(q);
+            return (t.group_name || t('messages.groupChat')).toLowerCase().includes(q);
           }
           return (t.other_user_name || '').toLowerCase().includes(q);
         })
@@ -168,8 +171,8 @@ const ConversationList = ({
       <div className="w-full bg-white p-4 flex items-center justify-center py-12" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-3">
           <div className="spinner spinner-lg" aria-hidden="true" />
-          <p className="text-sm text-gray-500 font-medium">Loading conversations...</p>
-          <span className="sr-only">Loading conversations...</span>
+          <p className="text-sm text-gray-500 font-medium">{t('messages.loadingConversations')}</p>
+          <span className="sr-only">{t('messages.loadingConversations')}</span>
         </div>
       </div>
     );
@@ -182,7 +185,7 @@ const ConversationList = ({
         <div className="relative">
           <input
             type="text"
-            placeholder="Search conversations"
+            placeholder={t('messages.searchConversations')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full p-2 pl-10 border rounded focus:outline-none focus:ring-2 focus:ring-ocean-500"
@@ -213,8 +216,8 @@ const ConversationList = ({
             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No conversations found</h3>
-            <p className="mt-1 text-sm text-gray-500">No conversations match your search criteria.</p>
+            <h3 className="mt-2 text-sm font-medium text-gray-900">{t('messages.noConversationsFound')}</h3>
+            <p className="mt-1 text-sm text-gray-500">{t('messages.noConversationsMatch')}</p>
           </div>
         ) : (
           // Empty state
@@ -222,8 +225,8 @@ const ConversationList = ({
             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No conversations</h3>
-            <p className="mt-1 text-sm text-gray-500">Start a conversation with another alumni.</p>
+            <h3 className="mt-2 text-sm font-medium text-gray-900">{t('messages.noConversations')}</h3>
+            <p className="mt-1 text-sm text-gray-500">{t('messages.startConversation')}</p>
           </div>
         )}
       </div>

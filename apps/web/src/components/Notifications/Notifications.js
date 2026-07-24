@@ -9,6 +9,7 @@
  * Note: For the bell dropdown, use Bell.tsx or Bell.jsx instead.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,6 +23,7 @@ import { useAvatars } from '../../hooks/useAvatar';
 import useConnectionsPanel from '../../hooks/useConnectionsPanel';
 
 const Notifications = () => {
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const currentUser = profile || user;
 
@@ -60,11 +62,11 @@ const Notifications = () => {
 
   return (
     <div className="container mx-auto py-8 px-4 md:px-6">
-      <h1 className="text-2xl font-bold mb-6">Notifications</h1>
+      <h1 className="text-2xl font-bold mb-6">{t('notifications.pageTitle')}</h1>
 
       {/* Connection Requests Section */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">Connection Requests</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('notifications.connectionRequests')}</h2>
 
         {connectionRequestsLoading ? (
           <div className="text-center py-4">
@@ -74,7 +76,7 @@ const Notifications = () => {
           <div className="space-y-6">
             {incomingRequests.length > 0 && (
               <div>
-                <h3 className="text-lg font-medium mb-3">Incoming Requests</h3>
+                <h3 className="text-lg font-medium mb-3">{t('notifications.incomingRequests')}</h3>
                 <div className="bg-white rounded-lg shadow divide-y">
                   {incomingRequests.map(req => (
                     <div key={req.id} className="p-4 flex flex-col md:flex-row md:items-center md:justify-between">
@@ -98,13 +100,13 @@ const Notifications = () => {
                           onClick={() => connectionActions.accept(req.id)}
                           className="px-4 py-2 bg-ocean-500 text-white rounded hover:bg-ocean-600 text-sm font-medium"
                         >
-                          Accept
+                          {t('notifications.accept')}
                         </button>
                         <button
                           onClick={() => connectionActions.reject(req.id)}
                           className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm font-medium"
                         >
-                          Decline
+                          {t('notifications.decline')}
                         </button>
                       </div>
                     </div>
@@ -115,7 +117,7 @@ const Notifications = () => {
 
             {outgoingRequests.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-lg font-medium mb-3">Sent Requests</h3>
+                <h3 className="text-lg font-medium mb-3">{t('notifications.sentRequests')}</h3>
                 <div className="bg-white rounded-lg shadow divide-y">
                   {outgoingRequests.map(req => (
                     <div key={req.id} className="p-4 flex flex-col md:flex-row md:items-center md:justify-between">
@@ -132,14 +134,14 @@ const Notifications = () => {
                           <p className="text-sm text-gray-500">
                             {req.current_job_title} {req.company_name ? `at ${req.company_name}` : ''}
                           </p>
-                          <p className="text-xs text-gray-400 mt-1">Sent {format(new Date(req._edge?.created_at || req.created_at), 'MMM dd, yyyy')}</p>
+                          <p className="text-xs text-gray-400 mt-1">{t('notifications.sentOn', { date: format(new Date(req._edge?.created_at || req.created_at), 'MMM dd, yyyy') })}</p>
                         </div>
                       </div>
                       <button
                         onClick={() => connectionActions.cancel(req.id)}
                         className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm font-medium"
                       >
-                        Cancel Request
+                        {t('notifications.cancelRequest')}
                       </button>
                     </div>
                   ))}
@@ -149,7 +151,7 @@ const Notifications = () => {
 
             {(incomingRequests.length === 0 && outgoingRequests.length === 0) && (
               <div className="bg-white rounded-lg shadow p-6 text-center">
-                <p className="text-gray-500">No pending connection requests</p>
+                <p className="text-gray-500">{t('notifications.noPendingRequests')}</p>
               </div>
             )}
           </div>
@@ -159,13 +161,13 @@ const Notifications = () => {
       {/* Notifications Section */}
       <div className="mt-10">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 sm:gap-4">
-          <h2 className="text-xl font-semibold">All Notifications</h2>
+          <h2 className="text-xl font-semibold">{t('notifications.allNotifications')}</h2>
           <button
             onClick={markAll}
             disabled={notificationsLoading || notificationsFetching || !notifications.length}
             className="text-sm text-ocean-600 hover:text-ocean-800 disabled:opacity-50 disabled:cursor-not-allowed order-last md:order-none"
           >
-            Mark all as read
+            {t('notifications.markAllAsRead')}
           </button>
         </div>
 
@@ -179,7 +181,7 @@ const Notifications = () => {
                   filterTab === 'all' ? 'bg-ocean-500 text-white' : 'bg-white hover:bg-gray-100'
                 }`}
               >
-                All
+                {t('notifications.tabAll')}
               </button>
               <button
                 onClick={() => setFilterTab('unread')}
@@ -187,7 +189,7 @@ const Notifications = () => {
                   filterTab === 'unread' ? 'bg-ocean-500 text-white' : 'bg-white hover:bg-gray-100'
                 }`}
               >
-                Unread
+                {t('notifications.tabUnread')}
               </button>
               <button
                 onClick={() => setFilterTab('read')}
@@ -195,21 +197,21 @@ const Notifications = () => {
                   filterTab === 'read' ? 'bg-ocean-500 text-white' : 'bg-white hover:bg-gray-100'
                 }`}
               >
-                Read
+                {t('notifications.tabRead')}
               </button>
             </div>
           </div>
 
           {notificationsError && (
             <div className="px-4 py-3 text-sm text-red-600 border-b">
-              Failed to load notifications.
+              {t('notifications.failedToLoad')}
             </div>
           )}
 
           {notificationsLoading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-ocean-500 mx-auto"></div>
-              <p className="mt-2 text-gray-500">Loading...</p>
+              <p className="mt-2 text-gray-500">{t('notifications.loading')}</p>
             </div>
           ) : notifications.length > 0 ? (
             <>
@@ -225,15 +227,15 @@ const Notifications = () => {
                   onClick={loadMore}
                   className="inline-flex items-center px-4 py-2 text-sm rounded-md border border-gray-300 hover:bg-gray-50"
                 >
-                  Load more
+                  {t('notifications.loadMore')}
                 </button>
               </div>
             </>
           ) : (
             <div className="text-center py-12">
               <BellIcon className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No notifications</h3>
-              <p className="mt-1 text-sm text-gray-500">You're all caught up!</p>
+              <h3 className="mt-2 text-sm font-medium text-gray-900">{t('notifications.noNotifications')}</h3>
+              <p className="mt-1 text-sm text-gray-500">{t('notifications.allCaughtUp')}</p>
             </div>
           )}
         </div>

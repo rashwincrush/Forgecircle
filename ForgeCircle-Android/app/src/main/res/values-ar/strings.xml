@@ -1,0 +1,167 @@
+<resources>
+    <string name="app_name">ForgeCircle</string>
+
+    <!-- Common -->
+    <string name="common_save">حفظ</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_edit">تعديل</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_back">رجوع</string>
+    <string name="common_next">التالي</string>
+    <string name="common_previous">السابق</string>
+    <string name="common_submit">إرسال</string>
+    <string name="common_confirm">تأكيد</string>
+    <string name="common_loading">جارٍ التحميل…</string>
+    <string name="common_search">بحث</string>
+    <string name="common_filter">تصفية</string>
+    <string name="common_clear">مسح</string>
+    <string name="common_yes">نعم</string>
+    <string name="common_no">لا</string>
+    <string name="common_optional">اختياري</string>
+    <string name="common_required">مطلوب</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">لوحة التحكم</string>
+    <string name="nav_directory">الدليل</string>
+    <string name="nav_jobs">الوظائف</string>
+    <string name="nav_events">الفعاليات</string>
+    <string name="nav_groups">المجموعات</string>
+    <string name="nav_mentorship">الإرشاد</string>
+    <string name="nav_messages">الرسائل</string>
+    <string name="nav_profile">الملف الشخصي</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_admin">المسؤول</string>
+    <string name="nav_logout">تسجيل الخروج</string>
+
+    <!-- Auth -->
+    <string name="auth_login">تسجيل الدخول</string>
+    <string name="auth_signup">إنشاء حساب</string>
+    <string name="auth_email">البريد الإلكتروني</string>
+    <string name="auth_password">كلمة المرور</string>
+    <string name="auth_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="auth_create_account">إنشاء حساب</string>
+    <string name="auth_login_with_google">المتابعة مع Google</string>
+    <string name="auth_login_with_apple">المتابعة مع Apple</string>
+    <string name="auth_or">أو</string>
+    <string name="auth_welcome_back">مرحباً بعودتك</string>
+    <string name="auth_welcome_to_forgecircle">مرحباً بك في ForgeCircle</string>
+    <string name="auth_dont_have_account">ليس لديك حساب؟</string>
+    <string name="auth_already_have_account">لديك حساب بالفعل؟</string>
+    <string name="auth_sign_up_here">سجل هنا</string>
+    <string name="auth_login_here">سجل دخولك هنا</string>
+    <string name="auth_login_success">تم تسجيل الدخول بنجاح</string>
+    <string name="auth_logout_success">تم تسجيل الخروج بنجاح</string>
+    <string name="auth_login_failed">فشل تسجيل الدخول. يرجى التحقق من بيانات الاعتماد الخاصة بك.</string>
+    <string name="auth_signup_success">تم إنشاء الحساب. يرجى التحقق من بريدك الإلكتروني للتأكيد.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_welcome">مرحباً، %1$s</string>
+    <string name="dashboard_quick_stats">إحصائيات سريعة</string>
+    <string name="dashboard_jobs">الوظائف</string>
+    <string name="dashboard_events">الفعاليات</string>
+    <string name="dashboard_messages">الرسائل</string>
+    <string name="dashboard_connections">الاتصالات</string>
+    <string name="dashboard_recent_activity">النشاط الأخير</string>
+    <string name="dashboard_upcoming_events">الفعاليات القادمة</string>
+    <string name="dashboard_job_recommendations">توصيات الوظائف</string>
+    <string name="dashboard_no_recommendations">لا توجد توصيات بعد</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_account">الحساب</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_description">التبديل بين الإنجليزية ولغة مؤسستك</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_security">الأمان</string>
+    <string name="settings_about">حول</string>
+
+    <!-- Language -->
+    <string name="language_english_only">الإنجليزية فقط</string>
+    <string name="language_switch_to">التبديل إلى %1$s</string>
+    <string name="language_switched_to">تم التبديل إلى %1$s</string>
+    <string name="language_contact_admin">اتصل بمسؤول مؤسستك لتمكين لغات إضافية.</string>
+    <string name="language_english">الإنجليزية</string>
+    <string name="language_institution_language">لغة المؤسسة</string>
+
+    <!-- Directory -->
+    <string name="directory_title">دليل الخريجين</string>
+    <string name="directory_search_placeholder">ابحث عن الخريجين بالاسم أو الدفعة أو الشركة…</string>
+    <string name="directory_filter_by_batch">تصفية حسب سنة الدفعة</string>
+    <string name="directory_filter_by_location">تصفية حسب الموقع</string>
+    <string name="directory_filter_by_industry">تصفية حسب الصناعة</string>
+    <string name="directory_no_results">لم يتم العثور على خريجين</string>
+    <string name="directory_view_profile">عرض الملف الشخصي</string>
+    <string name="directory_connect">تواصل</string>
+    <string name="directory_message">رسالة</string>
+
+    <!-- Jobs -->
+    <string name="jobs_title">الوظائف</string>
+    <string name="jobs_search_placeholder">ابحث عن الوظائف بالعنوان أو الشركة أو الموقع…</string>
+    <string name="jobs_filter_by_type">تصفية حسب نوع الوظيفة</string>
+    <string name="jobs_filter_by_location">تصفية حسب الموقع</string>
+    <string name="jobs_no_results">لم يتم العثور على وظائف</string>
+    <string name="jobs_apply_now">قدم الآن</string>
+    <string name="jobs_save_job">حفظ الوظيفة</string>
+    <string name="jobs_saved_jobs">الوظائف المحفوظة</string>
+    <string name="jobs_job_detail">تفاصيل الوظيفة</string>
+    <string name="jobs_application_sent">تم إرسال الطلب بنجاح</string>
+    <string name="jobs_bookmark_saved">تم حفظ الوظيفة</string>
+    <string name="jobs_bookmark_removed">تم إزالة العلامة المرجعية</string>
+
+    <!-- Events -->
+    <string name="events_title">الفعاليات</string>
+    <string name="events_upcoming">القادمة</string>
+    <string name="events_past">السابقة</string>
+    <string name="events_rsvp">تأكيد الحضور</string>
+    <string name="events_rsvp_going">سأحضر</string>
+    <string name="events_rsvp_maybe">ربما</string>
+    <string name="events_rsvp_not_going">لن أحضر</string>
+    <string name="events_rsvp_success">تم تحديث تأكيد الحضور بنجاح</string>
+    <string name="events_no_events">لم يتم العثور على فعاليات</string>
+    <string name="events_event_details">تفاصيل الفعالية</string>
+    <string name="events_date">التاريخ</string>
+    <string name="events_location">الموقع</string>
+    <string name="events_attendees">الحاضرون</string>
+
+    <!-- Messages -->
+    <string name="messages_title">الرسائل</string>
+    <string name="messages_new_message">رسالة جديدة</string>
+    <string name="messages_type_message">اكتب رسالة…</string>
+    <string name="messages_send">إرسال</string>
+    <string name="messages_no_conversations">لا توجد محادثات بعد</string>
+    <string name="messages_online">متصل</string>
+    <string name="messages_offline">غير متصل</string>
+
+    <!-- Profile -->
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_edit_profile">تعديل الملف الشخصي</string>
+    <string name="profile_basic_info">المعلومات الأساسية</string>
+    <string name="profile_education">التعليم</string>
+    <string name="profile_work_experience">خبرة العمل</string>
+    <string name="profile_skills">المهارات</string>
+    <string name="profile_languages">اللغات</string>
+    <string name="profile_interests">الاهتمامات</string>
+    <string name="profile_social_links">روابط التواصل الاجتماعي</string>
+    <string name="profile_save_changes">حفظ التغييرات</string>
+    <string name="profile_changes_saved">تم حفظ التغييرات بنجاح</string>
+
+    <!-- Errors -->
+    <string name="error_network">خطأ في الشبكة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.</string>
+    <string name="error_something_went_wrong">حدث خطأ ما. يرجى المحاولة مرة أخرى.</string>
+    <string name="error_not_found">الصفحة غير موجودة</string>
+    <string name="error_unauthorized">غير مصرح لك بالوصول إلى هذه الصفحة</string>
+    <string name="error_forbidden">تم رفض الوصول</string>
+    <string name="error_server">خطأ في الخادم. يرجى المحاولة لاحقاً.</string>
+    <string name="error_session_expired">انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.</string>
+    <string name="error_rate_limit">طلبات كثيرة جداً. يرجى المحاولة لاحقاً.</string>
+
+    <!-- Success -->
+    <string name="success_saved">تم الحفظ بنجاح</string>
+    <string name="success_updated">تم التحديث بنجاح</string>
+    <string name="success_deleted">تم الحذف بنجاح</string>
+    <string name="success_created">تم الإنشاء بنجاح</string>
+    <string name="success_sent">تم الإرسال بنجاح</string>
+</resources>

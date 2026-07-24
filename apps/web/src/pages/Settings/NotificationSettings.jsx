@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import { profileAnalytics } from '../../utils/profileAnalytics';
@@ -15,8 +16,8 @@ import {
 const CATEGORIES = [
   {
     id: 'account_security',
-    label: 'Account & Security',
-    description: 'Profile approvals, security alerts, system notifications',
+    labelKey: 'notifications.catAccountSecurity',
+    descKey: 'notifications.catAccountSecurityDesc',
     icon: ShieldCheckIcon,
     defaultPriority: 'critical',
     defaultEmail: true,
@@ -25,8 +26,8 @@ const CATEGORIES = [
   },
   {
     id: 'messages',
-    label: 'Messages',
-    description: 'Direct messages and chat notifications',
+    labelKey: 'notifications.catMessages',
+    descKey: 'notifications.catMessagesDesc',
     icon: ChatBubbleLeftRightIcon,
     defaultPriority: 'normal',
     defaultEmail: false,
@@ -35,8 +36,8 @@ const CATEGORIES = [
   },
   {
     id: 'connections',
-    label: 'Connections',
-    description: 'Connection requests, group invites, memberships',
+    labelKey: 'notifications.catConnections',
+    descKey: 'notifications.catConnectionsDesc',
     icon: UserGroupIcon,
     defaultPriority: 'normal',
     defaultEmail: false,
@@ -45,8 +46,8 @@ const CATEGORIES = [
   },
   {
     id: 'jobs_applications',
-    label: 'Jobs & Applications',
-    description: 'Job postings, applications, offer letters',
+    labelKey: 'notifications.catJobsApplications',
+    descKey: 'notifications.catJobsApplicationsDesc',
     icon: BriefcaseIcon,
     defaultPriority: 'important',
     defaultEmail: true,
@@ -55,8 +56,8 @@ const CATEGORIES = [
   },
   {
     id: 'mentorship',
-    label: 'Mentorship',
-    description: 'Mentorship requests, session reminders, status changes',
+    labelKey: 'notifications.catMentorship',
+    descKey: 'notifications.catMentorshipDesc',
     icon: AcademicCapIcon,
     defaultPriority: 'important',
     defaultEmail: true,
@@ -65,8 +66,8 @@ const CATEGORIES = [
   },
   {
     id: 'events',
-    label: 'Events',
-    description: 'Event invites, reminders, RSVPs, updates',
+    labelKey: 'notifications.catEvents',
+    descKey: 'notifications.catEventsDesc',
     icon: CalendarIcon,
     defaultPriority: 'normal',
     defaultEmail: true,
@@ -75,8 +76,8 @@ const CATEGORIES = [
   },
   {
     id: 'groups',
-    label: 'Groups',
-    description: 'Group join requests, admin alerts, approvals',
+    labelKey: 'notifications.catGroups',
+    descKey: 'notifications.catGroupsDesc',
     icon: UserGroupIcon,
     defaultPriority: 'low',
     defaultEmail: false,
@@ -85,8 +86,8 @@ const CATEGORIES = [
   },
   {
     id: 'admin_system',
-    label: 'Admin & System',
-    description: 'Content moderation, admin alerts (admin-only)',
+    labelKey: 'notifications.catAdminSystem',
+    descKey: 'notifications.catAdminSystemDesc',
     icon: ExclamationTriangleIcon,
     defaultPriority: 'critical',
     defaultEmail: true,
@@ -95,18 +96,20 @@ const CATEGORIES = [
   },
 ];
 
-const FREQUENCY_OPTIONS = [
-  { value: 'immediate', label: 'Immediately' },
-  { value: 'daily_digest', label: 'Daily Digest' },
-  { value: 'weekly_digest', label: 'Weekly Digest' },
-  { value: 'off', label: 'Off' },
-];
+const FREQUENCY_VALUES = ['immediate', 'daily_digest', 'weekly_digest', 'off'];
+const FREQUENCY_LABEL_KEYS = {
+  immediate: 'notifications.freqImmediate',
+  daily_digest: 'notifications.freqDailyDigest',
+  weekly_digest: 'notifications.freqWeeklyDigest',
+  off: 'notifications.freqOff',
+};
 
 // ============================================================================
 // MAIN COMPONENT
 // ============================================================================
 
 export default function NotificationSettings() {
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const [prefs, setPrefs] = useState({});
   const [quietHours, setQuietHours] = useState({ enabled: false, start: '22:00', end: '08:00', timezone: 'Asia/Kolkata' });
@@ -322,27 +325,27 @@ export default function NotificationSettings() {
 
   return (
     <div className="max-w-3xl mx-auto p-6">
-      <h1 className="text-2xl font-semibold mb-1">Notification Settings</h1>
+      <h1 className="text-2xl font-semibold mb-1">{t('notifications.title')}</h1>
       <p className="text-sm text-gray-600 mb-6">
         Control which notifications you receive and how they are delivered. In-app remains the primary source.
       </p>
 
       {/* Channel status bar */}
       <div className="flex flex-wrap gap-2 mb-4">
-        <ChannelBadge label="Email" status="active" />
-        <ChannelBadge label="In-App" status="active" />
-        <ChannelBadge label="WhatsApp" status={whatsapp.connected ? 'active' : 'disabled'} />
+        <ChannelBadge label={t('notifications.email')} status="active" />
+        <ChannelBadge label={t('notifications.inApp')} status="active" />
+        <ChannelBadge label={t('notifications.whatsapp')} status={whatsapp.connected ? 'active' : 'disabled'} />
         <ChannelBadge label="Push" status="coming_soon" />
-        <ChannelBadge label="WhatsApp" status="coming_soon" />
+        <ChannelBadge label={t('notifications.whatsapp')} status="coming_soon" />
         <ChannelBadge label="SMS" status="coming_soon" />
       </div>
 
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg">
         {[
-          { id: 'channels', label: 'Channels & Categories' },
-          { id: 'quiet', label: 'Quiet Hours' },
-          { id: 'whatsapp', label: 'WhatsApp' },
+          { id: 'channels', label: t('notifications.tabChannels') },
+          { id: 'quiet', label: t('notifications.tabQuietHours') },
+          { id: 'whatsapp', label: t('notifications.tabWhatsapp') },
           { id: 'providers', label: 'Providers' },
         ].map((tab) => (
           <button
@@ -364,16 +367,18 @@ export default function NotificationSettings() {
         <div className="space-y-4">
           {/* Header row */}
           <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
-            <div className="col-span-4">Category</div>
-            <div className="col-span-2 text-center">In-App</div>
-            <div className="col-span-2 text-center">Email</div>
-            <div className="col-span-2 text-center">WhatsApp</div>
-            <div className="col-span-2 text-center">Frequency</div>
+            <div className="col-span-4">{t('notifications.category')}</div>
+            <div className="col-span-2 text-center">{t('notifications.inApp')}</div>
+            <div className="col-span-2 text-center">{t('notifications.email')}</div>
+            <div className="col-span-2 text-center">{t('notifications.whatsapp')}</div>
+            <div className="col-span-2 text-center">{t('notifications.frequency')}</div>
           </div>
 
           {visibleCategories.map((cat) => {
             const p = getCategoryPref(cat.id);
             const Icon = cat.icon;
+            const catLabel = t(cat.labelKey);
+            const catDesc = t(cat.descKey);
 
             return (
               <div
@@ -385,8 +390,8 @@ export default function NotificationSettings() {
                   <div className="flex items-center gap-3">
                     <Icon className="w-5 h-5 text-gray-600" />
                     <div>
-                      <p className="font-medium text-gray-900">{cat.label}</p>
-                      <p className="text-xs text-gray-500">{cat.description}</p>
+                      <p className="font-medium text-gray-900">{catLabel}</p>
+                      <p className="text-xs text-gray-500">{catDesc}</p>
                     </div>
                   </div>
                 </div>
@@ -397,14 +402,14 @@ export default function NotificationSettings() {
                   <div className="hidden md:flex md:col-span-4 items-center gap-3">
                     <Icon className="w-5 h-5 text-gray-600 shrink-0" />
                     <div>
-                      <p className="font-medium text-gray-900">{cat.label}</p>
-                      <p className="text-xs text-gray-500">{cat.description}</p>
+                      <p className="font-medium text-gray-900">{catLabel}</p>
+                      <p className="text-xs text-gray-500">{catDesc}</p>
                     </div>
                   </div>
 
                   {/* In-App toggle */}
                   <div className="md:col-span-2 flex md:justify-center items-center justify-between">
-                    <span className="md:hidden text-sm text-gray-600">In-App</span>
+                    <span className="md:hidden text-sm text-gray-600">{t('notifications.inApp')}</span>
                     <Toggle
                       checked={p.in_app_enabled}
                       onChange={() => {
@@ -413,24 +418,24 @@ export default function NotificationSettings() {
                         }
                       }}
                       disabled={!cat.canDisableInApp || saving}
-                      aria-label={`In-App notifications for ${cat.label}`}
+                      aria-label={`${t('notifications.inApp')} — ${catLabel}`}
                     />
                   </div>
 
                   {/* Email toggle */}
                   <div className="md:col-span-2 flex md:justify-center items-center justify-between">
-                    <span className="md:hidden text-sm text-gray-600">Email</span>
+                    <span className="md:hidden text-sm text-gray-600">{t('notifications.email')}</span>
                     <Toggle
                       checked={p.email_enabled}
                       onChange={() => saveCategoryPref(cat.id, { email_enabled: !p.email_enabled })}
                       disabled={saving}
-                      aria-label={`Email notifications for ${cat.label}`}
+                      aria-label={`${t('notifications.email')} — ${catLabel}`}
                     />
                   </div>
 
                   {/* WhatsApp toggle */}
                   <div className="md:col-span-2 flex md:justify-center items-center justify-between">
-                    <span className="md:hidden text-sm text-gray-600">WhatsApp</span>
+                    <span className="md:hidden text-sm text-gray-600">{t('notifications.whatsapp')}</span>
                     <Toggle
                       checked={p.whatsapp_enabled && whatsapp.connected}
                       onChange={() => {
@@ -439,23 +444,23 @@ export default function NotificationSettings() {
                         }
                       }}
                       disabled={!whatsapp.connected || saving}
-                      aria-label={`WhatsApp notifications for ${cat.label}`}
+                      aria-label={`${t('notifications.whatsapp')} — ${catLabel}`}
                     />
                   </div>
 
                   {/* Frequency selector */}
                   <div className="md:col-span-2 flex md:justify-center items-center justify-between">
-                    <span className="md:hidden text-sm text-gray-600">Frequency</span>
+                    <span className="md:hidden text-sm text-gray-600">{t('notifications.frequency')}</span>
                     <select
                       value={p.frequency}
                       onChange={(e) => saveCategoryPref(cat.id, { frequency: e.target.value })}
                       disabled={saving}
                       className="text-sm border rounded-md px-2 py-1 bg-white"
-                      aria-label={`Frequency for ${cat.label}`}
+                      aria-label={`${t('notifications.frequency')} — ${catLabel}`}
                     >
-                      {FREQUENCY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                      {FREQUENCY_VALUES.map((val) => (
+                        <option key={val} value={val}>
+                          {t(FREQUENCY_LABEL_KEYS[val])}
                         </option>
                       ))}
                     </select>
@@ -471,9 +476,9 @@ export default function NotificationSettings() {
               className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50 transition"
               disabled={saving}
             >
-              Restore Defaults
+              {t('notifications.restoreDefaults')}
             </button>
-            {saving && <span className="text-sm text-gray-500">Saving...</span>}
+            {saving && <span className="text-sm text-gray-500">{t('notifications.saving')}</span>}
           </div>
         </div>
       )}
@@ -482,9 +487,9 @@ export default function NotificationSettings() {
       {activeTab === 'quiet' && (
         <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
           <div>
-            <h3 className="font-semibold text-gray-900 mb-1">Quiet Hours</h3>
+            <h3 className="font-semibold text-gray-900 mb-1">{t('notifications.quietHoursTitle')}</h3>
             <p className="text-sm text-gray-600">
-              During quiet hours, non-critical email notifications will be held and delivered when quiet hours end.
+              {t('notifications.quietHoursDesc')}
             </p>
           </div>
 
@@ -493,45 +498,45 @@ export default function NotificationSettings() {
               checked={quietHours.enabled}
               onChange={() => saveQuietHours({ enabled: !quietHours.enabled })}
               disabled={saving}
-              aria-label="Enable quiet hours"
+              aria-label={t('notifications.quietHoursTitle')}
             />
             <span className="text-sm text-gray-700">
-              {quietHours.enabled ? 'Quiet hours enabled' : 'Quiet hours disabled'}
+              {quietHours.enabled ? t('notifications.quietHoursTitle') : t('notifications.freqOff')}
             </span>
           </div>
 
           {quietHours.enabled && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-start">Start</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-start">{t('notifications.start')}</label>
                 <input
                   type="time"
                   id="quiet-hours-start"
                   value={quietHours.start}
                   onChange={(e) => saveQuietHours({ start: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
-                  aria-label="Quiet hours start time"
+                  aria-label={t('notifications.start')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-end">End</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-end">{t('notifications.end')}</label>
                 <input
                   type="time"
                   id="quiet-hours-end"
                   value={quietHours.end}
                   onChange={(e) => saveQuietHours({ end: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
-                  aria-label="Quiet hours end time"
+                  aria-label={t('notifications.end')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-timezone">Timezone</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="quiet-hours-timezone">{t('notifications.timezone')}</label>
                 <select
                   id="quiet-hours-timezone"
                   value={quietHours.timezone}
                   onChange={(e) => saveQuietHours({ timezone: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-sm"
-                  aria-label="Quiet hours timezone"
+                  aria-label={t('notifications.timezone')}
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                   <option value="America/New_York">America/New_York (EST)</option>
@@ -600,6 +605,7 @@ function Toggle({ checked, onChange, disabled, 'aria-label': ariaLabel }) {
 // ============================================================================
 
 function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
+  const { t } = useTranslation();
   const [phoneInput, setPhoneInput] = useState('');
 
   const handleConnect = async () => {
@@ -649,9 +655,9 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
   return (
     <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
       <div>
-        <h3 className="font-semibold text-gray-900 mb-1">WhatsApp Notifications</h3>
+        <h3 className="font-semibold text-gray-900 mb-1">{t('notifications.whatsappTitle')}</h3>
         <p className="text-sm text-gray-600">
-          Connect your WhatsApp number to receive notifications via WhatsApp. WhatsApp is opt-in only.
+          {t('notifications.whatsappDesc')}
         </p>
       </div>
 
@@ -662,7 +668,7 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
               <PaperAirplaneIcon className="w-5 h-5 text-green-600" />
             </div>
             <div>
-              <p className="font-medium text-green-900">Connected to WhatsApp</p>
+              <p className="font-medium text-green-900">{t('notifications.connectedToWhatsapp')}</p>
               {whatsapp.phone && (
                 <p className="text-sm text-green-700">{whatsapp.phone}</p>
               )}
@@ -673,7 +679,7 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
             disabled={saving}
             className="mt-3 px-4 py-2 text-sm border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition"
           >
-            Disconnect WhatsApp
+            {t('notifications.disconnectWhatsapp')}
           </button>
         </div>
       ) : (
@@ -683,8 +689,8 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
               <PaperAirplaneIcon className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <p className="font-medium text-blue-900">Connect WhatsApp</p>
-              <p className="text-sm text-blue-700">Receive notifications in WhatsApp</p>
+              <p className="font-medium text-blue-900">{t('notifications.connectWhatsapp')}</p>
+              <p className="text-sm text-blue-700">{t('notifications.receiveInWhatsapp')}</p>
             </div>
           </div>
           <div className="space-y-2">
@@ -701,28 +707,28 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
               className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition disabled:opacity-50"
             >
               <PaperAirplaneIcon className="w-4 h-4" />
-              Connect WhatsApp
+              {t('notifications.connectWhatsapp')}
             </button>
           </div>
           <p className="text-xs text-blue-600 mt-2">
-            Enter your WhatsApp number in E.164 format (e.g. +919876543210) to link your account.
+            {t('notifications.whatsappNumberPrompt')}
           </p>
         </div>
       )}
 
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
         <p className="text-xs text-amber-800 text-center">
-          WhatsApp Business API integration coming soon. You&apos;ll be able to connect your WhatsApp number to receive notifications.
+          {t('notifications.whatsappComingSoon')}
         </p>
       </div>
 
       <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
-        <p className="font-medium text-gray-900 mb-2">How it works</p>
+        <p className="font-medium text-gray-900 mb-2">{t('notifications.howItWorks')}</p>
         <ul className="space-y-1 list-disc list-inside">
-          <li>Enter your WhatsApp phone number and click "Connect WhatsApp"</li>
-          <li>Your number will be saved for future notification delivery</li>
-          <li>Use the Channels tab to choose which categories go to WhatsApp</li>
-          <li>Critical notifications (security, admin) always go to in-app</li>
+          <li>{t('notifications.howItWorksStep1')}</li>
+          <li>{t('notifications.howItWorksStep2')}</li>
+          <li>{t('notifications.howItWorksStep3')}</li>
+          <li>{t('notifications.howItWorksStep4')}</li>
         </ul>
       </div>
     </div>
@@ -757,6 +763,7 @@ function ChannelBadge({ label, status }) {
 // ============================================================================
 
 function ProvidersPanel() {
+  const { t } = useTranslation();
   const [configs, setConfigs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -773,20 +780,20 @@ function ProvidersPanel() {
   }, []);
 
   if (loading) {
-    return <div className="bg-white rounded-lg border shadow-sm p-6 text-sm text-gray-500">Loading...</div>;
+    return <div className="bg-white rounded-lg border shadow-sm p-6 text-sm text-gray-500">{t('notifications.loading')}</div>;
   }
 
   const providerLabels = {
     email_resend: 'Email (Resend)',
     push_fcm: 'Push Notifications (FCM)',
-    whatsapp: 'WhatsApp',
+    whatsapp: t('notifications.whatsapp'),
     sms: 'SMS',
   };
 
   return (
     <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
       <div>
-        <h3 className="font-semibold text-gray-900 mb-1">Notification Providers</h3>
+        <h3 className="font-semibold text-gray-900 mb-1">{t('notifications.providersTitle')}</h3>
         <p className="text-sm text-gray-600">
           System-level provider status. Changes here affect how notifications are delivered.
         </p>
@@ -819,11 +826,11 @@ function ProvidersPanel() {
       </div>
 
       <div className="bg-blue-50 rounded-lg p-4 text-sm text-blue-800">
-        <p className="font-medium mb-1">About provider modes</p>
+        <p className="font-medium mb-1">{t('notifications.aboutProviderModes')}</p>
         <ul className="space-y-1 list-disc list-inside">
-          <li><strong>Enabled:</strong> Notifications are actively sent through this channel.</li>
-          <li><strong>Mock:</strong> Messages are logged but never sent externally. Safe for testing.</li>
-          <li><strong>Disabled:</strong> This channel is completely inactive.</li>
+          <li>{t('notifications.providerEnabled')}</li>
+          <li>{t('notifications.providerMock')}</li>
+          <li>{t('notifications.providerDisabled')}</li>
         </ul>
       </div>
     </div>

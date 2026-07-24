@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import './App.css';
 import './styles/brand-tokens.css';
+import './styles/rtl.css';
 import logger from './utils/logger';
 import forgeCircleTheme from './styles/muiForgeCircleTheme';
 import { useAuth, AuthProvider } from './contexts/AuthContext';

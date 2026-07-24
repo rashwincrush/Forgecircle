@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
 import { supabase } from '../../utils/supabase';
@@ -49,18 +50,19 @@ const formatRelativeTime = (dateString) => {
   return `${diffInDays}d ago`;
 };
 
-const statusBadge = (status) => {
+const statusBadge = (status, t) => {
   const map = {
-    pending: { label: 'Pending', class: 'fc-status-pending' },
-    accepted: { label: 'Active', class: 'fc-status-success' },
-    active: { label: 'Active', class: 'fc-status-success' },
-    rejected: { label: 'Rejected', class: 'fc-status-error' },
-    cancelled: { label: 'Cancelled', class: 'fc-status-muted' },
+    pending: { label: t('dashboard.statusPending'), class: 'fc-status-pending' },
+    accepted: { label: t('dashboard.statusActive'), class: 'fc-status-success' },
+    active: { label: t('dashboard.statusActive'), class: 'fc-status-success' },
+    rejected: { label: t('dashboard.statusRejected'), class: 'fc-status-error' },
+    cancelled: { label: t('dashboard.statusCancelled'), class: 'fc-status-muted' },
   };
-  return map[status] || { label: status || 'Unknown', class: 'fc-status-muted' };
+  return map[status] || { label: status || t('dashboard.statusUnknown'), class: 'fc-status-muted' };
 };
 
 export default function AlumniDashboardV3() {
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const userName = profile?.full_name || user?.email || 'Alumni';
@@ -98,7 +100,7 @@ export default function AlumniDashboardV3() {
         if (!isMounted) return;
         logger.error('AlumniDashboardV3 summary error:', err);
         setSummaryError(err);
-        toast.error('Failed to load dashboard stats. Please try refreshing.');
+        toast.error(t('dashboard.failedToLoad'));
       } finally {
         if (isMounted) setSummaryLoading(false);
       }
@@ -107,7 +109,7 @@ export default function AlumniDashboardV3() {
     return () => {
       isMounted = false;
     };
-  }, [user?.id]);
+  }, [user?.id, t]);
 
   const counts = summary?.counts || {};
   const totalAlumni = counts.total_alumni ?? 0;
@@ -126,13 +128,13 @@ export default function AlumniDashboardV3() {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Alumni'}`}</h1>
-        <p>Here's what's happening in your alumni network today.</p>
+        <h1>{t('dashboard.welcomeBack', { name: userName.split(' ')[0] || 'Alumni' })}</h1>
+        <p>{t('dashboard.subtitleToday')}</p>
       </header>
       {hasError && !isLoading && (
         <div className="fc-error-banner">
           <ExclamationCircleIcon className="fc-error-icon" />
-          <span>Some dashboard data could not load. Please refresh the page.</span>
+          <span>{t('dashboard.someDataNotLoaded')}</span>
         </div>
       )}
 
@@ -147,12 +149,12 @@ export default function AlumniDashboardV3() {
             <UsersIcon />
           </div>
           <div className="v3-stat-content">
-            <div className="v3-stat-label">Total Alumni</div>
+            <div className="v3-stat-label">{t('dashboard.totalAlumni')}</div>
             <div className="v3-stat-value">
               {isLoading ? '—' : totalAlumni.toLocaleString()}
             </div>
             <div className="v3-stat-change up">
-              <ArrowUpIcon /> Growing network
+              <ArrowUpIcon /> {t('dashboard.growingNetwork')}
             </div>
           </div>
         </div>
@@ -162,12 +164,12 @@ export default function AlumniDashboardV3() {
             <AcademicCapIcon />
           </div>
           <div className="v3-stat-content">
-            <div className="v3-stat-label">Active Mentors</div>
+            <div className="v3-stat-label">{t('dashboard.activeMentors')}</div>
             <div className="v3-stat-value">
               {isLoading ? '—' : activeMentors}
             </div>
             <div className="v3-stat-change up">
-              <ArrowUpIcon /> Mentorship live
+              <ArrowUpIcon /> {t('dashboard.mentorshipLive')}
             </div>
           </div>
         </div>
@@ -177,12 +179,12 @@ export default function AlumniDashboardV3() {
             <BriefcaseIcon />
           </div>
           <div className="v3-stat-content">
-            <div className="v3-stat-label">Open Jobs</div>
+            <div className="v3-stat-label">{t('dashboard.openJobs')}</div>
             <div className="v3-stat-value">
               {isLoading ? '—' : openJobs}
             </div>
             <div className="v3-stat-change neutral">
-              <MinusIcon /> Active postings
+              <MinusIcon /> {t('dashboard.activePostings')}
             </div>
           </div>
         </div>
@@ -207,8 +209,8 @@ export default function AlumniDashboardV3() {
       <div className="fc-dashboard-content">
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>Mentorship Requests</h2>
-            <Link to="/mentorship" className="fc-card-link">View all →</Link>
+            <h2>{t('dashboard.mentorshipRequests')}</h2>
+            <Link to="/mentorship" className="fc-card-link">{t('dashboard.viewAll')} →</Link>
           </div>
 
           {isLoading ? (
@@ -220,15 +222,15 @@ export default function AlumniDashboardV3() {
           ) : requests.length === 0 ? (
             <div className="fc-empty-state">
               <CheckCircleIcon className="fc-empty-icon" />
-              <div className="fc-empty-title">No pending requests</div>
+              <div className="fc-empty-title">{t('dashboard.noPendingRequests')}</div>
               <div className="fc-empty-text">
-                You have no outgoing mentorship requests right now.
+                {t('dashboard.noPendingRequestsDesc')}
               </div>
             </div>
           ) : (
             <div className="fc-request-list">
               {requests.map((req) => {
-                const badge = statusBadge(req.status);
+                const badge = statusBadge(req.status, t);
                 return (
                   <div key={req.id} className="fc-request-row">
                     <div className="fc-request-avatar">
@@ -256,8 +258,8 @@ export default function AlumniDashboardV3() {
 
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>Recommended Jobs</h2>
-            <Link to="/jobs" className="fc-card-link">Browse all →</Link>
+            <h2>{t('dashboard.jobRecommendations')}</h2>
+            <Link to="/jobs" className="fc-card-link">{t('dashboard.browseAll')} →</Link>
           </div>
 
           {isLoading ? (
@@ -268,9 +270,9 @@ export default function AlumniDashboardV3() {
           ) : recommendedJobs.length === 0 ? (
             <div className="fc-empty-state">
               <BriefcaseIcon className="fc-empty-icon" />
-              <div className="fc-empty-title">No job recommendations</div>
+              <div className="fc-empty-title">{t('dashboard.noJobRecommendations')}</div>
               <div className="fc-empty-text">
-                New opportunities will appear here based on your profile.
+                {t('dashboard.noJobRecommendationsDesc')}
               </div>
             </div>
           ) : (
@@ -278,12 +280,12 @@ export default function AlumniDashboardV3() {
               {recommendedJobs.slice(0, 3).map((job, idx) => (
                 <div key={idx} className="fc-job-row">
                   <div className="fc-job-info">
-                    <div className="fc-job-title">{job.title || 'Open Position'}</div>
+                    <div className="fc-job-title">{job.title || t('dashboard.openPosition')}</div>
                     <div className="fc-job-meta">
                       {job.company || 'ForgeCircle Partner'} · {job.location || 'Remote'}
                     </div>
                   </div>
-                  <span className="fc-status-pill fc-status-success">Open</span>
+                  <span className="fc-status-pill fc-status-success">{t('dashboard.open')}</span>
                 </div>
               ))}
             </div>
@@ -292,8 +294,8 @@ export default function AlumniDashboardV3() {
 
         <section className="v3-card" style={{ gridColumn: '1 / -1' }}>
           <div className="v3-card-header">
-            <h2>Upcoming Events</h2>
-            <Link to="/events" className="fc-card-link">See calendar →</Link>
+            <h2>{t('dashboard.upcomingEvents')}</h2>
+            <Link to="/events" className="fc-card-link">{t('dashboard.seeCalendar')} →</Link>
           </div>
 
           {isLoading ? (
@@ -304,9 +306,9 @@ export default function AlumniDashboardV3() {
           ) : upcomingEvents.length === 0 ? (
             <div className="fc-empty-state">
               <ClockIcon className="fc-empty-icon" />
-              <div className="fc-empty-title">No upcoming events</div>
+              <div className="fc-empty-title">{t('dashboard.noUpcomingEvents')}</div>
               <div className="fc-empty-text">
-                Check back soon for alumni meetups, webinars, and networking events.
+                {t('dashboard.noUpcomingEventsDesc')}
               </div>
             </div>
           ) : (
@@ -319,7 +321,7 @@ export default function AlumniDashboardV3() {
                         ? new Date(event.start_date).toLocaleString('en-US', {
                             month: 'short',
                           })
-                        : 'TBD'}
+                        : t('dashboard.tbd')}
                     </div>
                     <div className="fc-event-day">
                       {event.start_date
@@ -328,7 +330,7 @@ export default function AlumniDashboardV3() {
                     </div>
                   </div>
                   <div className="fc-event-info">
-                    <div className="fc-event-title">{event.title || 'Alumni Event'}</div>
+                    <div className="fc-event-title">{event.title || t('dashboard.alumniEvent')}</div>
                     <div className="fc-event-meta">
                       {event.start_date
                         ? new Date(event.start_date).toLocaleDateString('en-US', {
@@ -336,7 +338,7 @@ export default function AlumniDashboardV3() {
                             month: 'long',
                             day: 'numeric',
                           })
-                        : 'Date TBD'}
+                        : t('dashboard.dateTBD')}
                     </div>
                   </div>
                 </div>

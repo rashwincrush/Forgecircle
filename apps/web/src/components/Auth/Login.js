@@ -1,5 +1,6 @@
 import logger from '../../utils/logger';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { supabase, signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
@@ -10,6 +11,7 @@ import AuthLayout from './AuthLayout';
 import './authV2.css';
 
 const Login = () => {
+  const { t } = useTranslation();
   const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -42,7 +44,7 @@ const Login = () => {
       if (lockoutData?.is_locked) {
         const minutesLeft = Math.ceil(lockoutData.remaining_seconds / 60);
         setError(
-          `Too many failed login attempts. Your account is locked. Please try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`
+          t('auth.lockoutMessage', { count: minutesLeft })
         );
         setIsLoading(false);
         return;
@@ -62,7 +64,7 @@ const Login = () => {
           const lockedUntil = new Date(lockoutData.locked_until);
           const minutesLeft = Math.ceil((lockedUntil - new Date()) / 60000);
           setError(
-            `Too many failed login attempts. Your account is locked. Please try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`
+            t('auth.lockoutMessage', { count: minutesLeft })
           );
           setIsLoading(false);
           return;
@@ -81,7 +83,7 @@ const Login = () => {
 
       if (requires2FA) {
         setRequiresTwoFactor(true);
-        setError('Please enter the verification code from your authenticator app');
+        setError(t('auth.otpRequired'));
         setIsLoading(false);
         return;
       }
@@ -141,7 +143,7 @@ const Login = () => {
         return;
       }
     } catch (err) {
-      setError('An unexpected error occurred. Please try again.');
+      setError(t('auth.unexpectedError'));
       logger.error('Login error:', err);
       setIsLoading(false);
     }
@@ -158,7 +160,7 @@ const Login = () => {
         return;
       }
     } catch (err) {
-      setError('Failed to sign in with Google');
+      setError(t('auth.failedGoogle'));
       logger.error('Google login error:', err);
       setIsLoading(false);
     }
@@ -175,7 +177,7 @@ const Login = () => {
         return;
       }
     } catch (err) {
-      setError('Failed to sign in with LinkedIn');
+      setError(t('auth.failedLinkedIn'));
       logger.error('LinkedIn login error:', err);
       setIsLoading(false);
     }
@@ -193,11 +195,11 @@ const Login = () => {
 
   return (
     <AuthLayout
-      tagline="Log in to connect with alumni, find opportunities, and advance your career."
+      tagline={t('auth.tagline')}
       currentStep={3}
     >
-      <h1>Welcome back</h1>
-      <p className="auth-v2-subtitle">Log in to your ForgeCircle account.</p>
+      <h1>{t('auth.welcomeBack')}</h1>
+      <p className="auth-v2-subtitle">{t('auth.loginSubtitle')}</p>
 
       {error && (
         <div className="auth-v2-alert auth-v2-alert-error" data-testid="login-error-message" role="alert">
@@ -208,7 +210,7 @@ const Login = () => {
 
       <form onSubmit={handleSubmit}>
         <div className="auth-v2-field">
-          <label className="auth-v2-label" htmlFor="email">Email address</label>
+          <label className="auth-v2-label" htmlFor="email">{t('auth.emailAddress')}</label>
           <input
             id="email"
             name="email"
@@ -219,14 +221,14 @@ const Login = () => {
             onChange={handleChange}
             data-testid="login-email-input"
             className="auth-v2-input"
-            placeholder="name@example.com"
+            placeholder={t('auth.emailPlaceholder')}
           />
         </div>
 
         <div className="auth-v2-field">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <label className="auth-v2-label" htmlFor="password" style={{ margin: 0 }}>Password</label>
-            <Link to="/forgot-password" className="auth-v2-link">Forgot password?</Link>
+            <label className="auth-v2-label" htmlFor="password" style={{ margin: 0 }}>{t('auth.password')}</label>
+            <Link to="/forgot-password" className="auth-v2-link">{t('auth.forgotPassword')}</Link>
           </div>
           <div style={{ position: 'relative' }}>
             <input
@@ -239,12 +241,12 @@ const Login = () => {
               onChange={handleChange}
               data-testid="login-password-input"
               className="auth-v2-input"
-              placeholder="Enter your password"
+              placeholder={t('auth.passwordPlaceholder')}
               style={{ paddingRight: '48px' }}
             />
             <button
               type="button"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
               onClick={() => setShowPassword(!showPassword)}
               style={{
                 position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
@@ -258,7 +260,7 @@ const Login = () => {
 
         {requiresTwoFactor && (
           <div className="auth-v2-field">
-            <label className="auth-v2-label" htmlFor="otpCode">Verification Code</label>
+            <label className="auth-v2-label" htmlFor="otpCode">{t('auth.verificationCode')}</label>
             <input
               id="otpCode"
               name="otpCode"
@@ -267,32 +269,32 @@ const Login = () => {
               value={formData.otpCode}
               onChange={handleChange}
               className="auth-v2-input"
-              placeholder="Enter 6-digit code"
+              placeholder={t('auth.otpPlaceholder')}
               autoComplete="one-time-code"
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength="6"
             />
-            <div className="auth-v2-hint">Enter the verification code from your authenticator app</div>
+            <div className="auth-v2-hint">{t('auth.otpHint')}</div>
           </div>
         )}
 
         <div className="auth-v2-alert auth-v2-alert-info" style={{ marginBottom: '16px' }}>
           <span className="auth-v2-alert-icon">{'\u2139'}</span>
-          <span style={{ fontSize: '12px' }}>After login, we check: (1) Email verified? (2) Account approved? (3) Profile complete?</span>
+          <span style={{ fontSize: '12px' }}>{t('auth.loginChecksInfo')}</span>
         </div>
 
         <button type="submit" data-testid="login-submit-button" disabled={isLoading} className="auth-v2-btn-primary">
           {isLoading ? (
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               <span style={{ width: '16px', height: '16px', border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite', display: 'inline-block' }} />
-              Signing in...
+              {t('auth.signingIn')}
             </span>
-          ) : requiresTwoFactor ? 'Verify Code' : 'Log in'}
+          ) : requiresTwoFactor ? t('auth.verifyCode') : t('auth.login')}
         </button>
       </form>
 
-      <div className="auth-v2-divider">or</div>
+      <div className="auth-v2-divider">{t('auth.or')}</div>
 
       <button onClick={handleGoogleLogin} disabled={isLoading} className="auth-v2-btn-secondary" style={{ marginBottom: '12px' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -306,7 +308,7 @@ const Login = () => {
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
           )}
-          {isLoading ? 'Connecting...' : 'Continue with Google'}
+          {isLoading ? t('auth.connecting') : t('auth.loginWithGoogle')}
         </span>
       </button>
 
@@ -319,12 +321,12 @@ const Login = () => {
               <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
             </svg>
           )}
-          {isLoading ? 'Connecting...' : 'Continue with LinkedIn'}
+          {isLoading ? t('auth.connecting') : t('auth.continueWithLinkedIn')}
         </span>
       </button>
 
       <div className="auth-v2-footer">
-        Don't have an account? <Link to="/register">Sign up</Link>
+        {t('auth.dontHaveAccount')} <Link to="/register">{t('auth.signup')}</Link>
       </div>
     </AuthLayout>
   );

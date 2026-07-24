@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { EyeIcon, EyeSlashIcon, EnvelopeIcon, ShieldCheckIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -12,6 +13,7 @@ import './authV2.css';
  * 2. Security Question reset (new secure flow)
  */
 const ForgotPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // Step: 'email' | 'choose' | 'security_question' | 'new_password' | 'email_sent' | 'success'
@@ -59,7 +61,7 @@ const ForgotPassword = () => {
       // On error, still show choose step with email-only option
       setStep('choose');
       setSecurityQuestion(null);
-      setError('Could not check security question. You can still use email reset.');
+      setError(t('auth.couldNotCheckSecurityQuestion'));
     } finally {
       setLoading(false);
     }
@@ -78,9 +80,9 @@ const ForgotPassword = () => {
       if (error) throw error;
 
       setStep('email_sent');
-      setMessage('If an account with that email exists, a password reset link has been sent.');
+      setMessage(t('auth.resetLinkSent'));
     } catch (err) {
-      setError(err.message || 'Failed to send reset email.');
+      setError(err.message || t('auth.failedSendReset'));
     } finally {
       setLoading(false);
     }
@@ -94,7 +96,7 @@ const ForgotPassword = () => {
 
     // Validate passwords match
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.passwordsDoNotMatch'));
       return;
     }
 
@@ -120,9 +122,9 @@ const ForgotPassword = () => {
 
       if (data?.success) {
         setStep('success');
-        setMessage(data.message || 'Password reset successfully!');
+        setMessage(data.message || t('auth.passwordResetSuccess'));
       } else {
-        setError(data?.message || 'Verification failed.');
+        setError(data?.message || t('auth.verificationFailed'));
         if (data?.remaining_attempts !== undefined) {
           setRemainingAttempts(data.remaining_attempts);
         }
@@ -134,7 +136,7 @@ const ForgotPassword = () => {
         }
       }
     } catch (err) {
-      setError(err.message || 'Verification failed. Please try again.');
+      setError(err.message || t('auth.verificationFailed'));
     } finally {
       setLoading(false);
     }
@@ -160,7 +162,7 @@ const ForgotPassword = () => {
           <form className="space-y-6" onSubmit={handleEmailSubmit}>
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                Email Address
+                {t('auth.emailAddress')}
               </label>
               <input
                 id="email"
@@ -169,7 +171,7 @@ const ForgotPassword = () => {
                 autoComplete="email"
                 required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter your email"
+                placeholder={t('auth.enterYourEmail')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -179,7 +181,7 @@ const ForgotPassword = () => {
               disabled={loading || !email}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
             >
-              {loading ? 'Checking...' : 'Continue'}
+              {loading ? t('auth.checking') : t('auth.continue')}
             </button>
           </form>
         );
@@ -193,11 +195,11 @@ const ForgotPassword = () => {
               className="flex items-center text-sm text-gray-600 hover:text-gray-800 mb-2"
             >
               <ArrowLeftIcon className="w-4 h-4 mr-1" />
-              Back
+              {t('auth.back')}
             </button>
 
             <p className="text-sm text-gray-600 mb-4">
-              Choose how you'd like to reset your password:
+              {t('auth.chooseResetMethod')}
             </p>
 
             {/* Security Question Option (now shown first) */}
@@ -211,8 +213,8 @@ const ForgotPassword = () => {
                 <div className="flex items-center">
                   <ShieldCheckIcon className="w-6 h-6 text-green-600 mr-3" />
                   <div className="text-left">
-                    <p className="font-medium text-gray-900">Security Question</p>
-                    <p className="text-sm text-gray-500">Answer your security question to reset</p>
+                    <p className="font-medium text-gray-900">{t('auth.securityQuestion')}</p>
+                    <p className="text-sm text-gray-500">{t('auth.securityQuestionDesc')}</p>
                   </div>
                 </div>
               </button>
@@ -228,8 +230,8 @@ const ForgotPassword = () => {
               <div className="flex items-center">
                 <EnvelopeIcon className="w-6 h-6 text-blue-600 mr-3" />
                 <div className="text-left">
-                  <p className="font-medium text-gray-900">Email Reset Link</p>
-                  <p className="text-sm text-gray-500">We'll send a reset link to your email</p>
+                  <p className="font-medium text-gray-900">{t('auth.emailReset')}</p>
+                  <p className="text-sm text-gray-500">{t('auth.emailResetDesc')}</p>
                 </div>
               </div>
               {loading && (
@@ -243,7 +245,7 @@ const ForgotPassword = () => {
             {!securityQuestion && (
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
                 <p className="text-sm text-gray-600">
-                  No security question set for this account. You can set one after logging in.
+                  {t('auth.noSecurityQuestion')}
                 </p>
               </div>
             )}
@@ -251,8 +253,7 @@ const ForgotPassword = () => {
             {lockoutUntil && lockoutUntil > new Date() && (
               <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  Security question reset is temporarily locked due to too many failed attempts.
-                  Please use email reset or try again later.
+                  {t('auth.securityQuestionLocked')}
                 </p>
               </div>
             )}
@@ -268,17 +269,17 @@ const ForgotPassword = () => {
               className="flex items-center text-sm text-gray-600 hover:text-gray-800 mb-2"
             >
               <ArrowLeftIcon className="w-4 h-4 mr-1" />
-              Back
+              {t('auth.back')}
             </button>
 
             <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm font-medium text-blue-800">Security Question:</p>
+              <p className="text-sm font-medium text-blue-800">{t('auth.securityQuestion')}:</p>
               <p className="text-blue-700">{securityQuestion}</p>
             </div>
 
             <div>
               <label htmlFor="answer" className="block text-sm font-medium text-gray-700 mb-2">
-                Your Answer
+                {t('auth.yourAnswer')}
               </label>
               <input
                 id="answer"
@@ -287,16 +288,16 @@ const ForgotPassword = () => {
                 required
                 autoComplete="off"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter your answer"
+                placeholder={t('auth.enterYourAnswer')}
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
               />
-              <p className="text-xs text-gray-500 mt-1">Answer is case-insensitive</p>
+              <p className="text-xs text-gray-500 mt-1">{t('auth.answerCaseInsensitive')}</p>
             </div>
 
             <div>
               <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                New Password
+                {t('auth.newPassword')}
               </label>
               <div className="relative">
                 <input
@@ -305,7 +306,7 @@ const ForgotPassword = () => {
                   type={showPassword ? 'text' : 'password'}
                   required
                   className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter new password"
+                  placeholder={t('auth.enterNewPassword')}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
@@ -325,7 +326,7 @@ const ForgotPassword = () => {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                Confirm New Password
+                {t('auth.confirmNewPassword')}
               </label>
               <input
                 id="confirmPassword"
@@ -333,20 +334,20 @@ const ForgotPassword = () => {
                 type={showPassword ? 'text' : 'password'}
                 required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Confirm new password"
+                placeholder={t('auth.confirmNewPasswordPlaceholder')}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
 
             <p className="text-xs text-gray-500">
-              Password must be at least 12 characters with uppercase, lowercase, number, and special character.
+              {t('auth.passwordPolicyHint')}
             </p>
 
             {remainingAttempts !== null && remainingAttempts <= 2 && (
               <div className="p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  {remainingAttempts} attempt{remainingAttempts !== 1 ? 's' : ''} remaining
+                  {t('auth.attemptsRemaining', { count: remainingAttempts })}
                 </p>
               </div>
             )}
@@ -356,7 +357,7 @@ const ForgotPassword = () => {
               disabled={loading || !answer || !newPassword || !confirmPassword}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 transition-colors"
             >
-              {loading ? 'Verifying & Resetting...' : 'Verify & Reset Password'}
+              {loading ? t('auth.verifyingAndResetting') : t('auth.verifyAndResetPassword')}
             </button>
           </form>
         );
@@ -367,12 +368,12 @@ const ForgotPassword = () => {
             <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
               <EnvelopeIcon className="w-6 h-6 text-green-600" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900">Check Your Email</h3>
+            <h3 className="text-lg font-medium text-gray-900">{t('auth.checkYourEmail')}</h3>
             <p className="text-gray-600">
-              {message || "If an account with that email exists, a password reset link has been sent."}
+              {message || t('auth.resetLinkSent')}
             </p>
             <p className="text-sm text-gray-500">
-              Didn't receive the email? Check your spam folder or try again.
+              {t('auth.didntReceiveEmail')}
             </p>
             <button
               type="button"
@@ -382,7 +383,7 @@ const ForgotPassword = () => {
               }}
               className="text-blue-600 hover:text-blue-700 font-medium"
             >
-              Try again
+              {t('auth.tryAgain')}
             </button>
           </div>
         );
@@ -393,16 +394,16 @@ const ForgotPassword = () => {
             <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
               <ShieldCheckIcon className="w-6 h-6 text-green-600" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900">Password Reset Complete</h3>
+            <h3 className="text-lg font-medium text-gray-900">{t('auth.passwordResetComplete')}</h3>
             <p className="text-gray-600">
-              {message || "Your password has been reset successfully."}
+              {message || t('auth.passwordResetSuccess')}
             </p>
             <button
               type="button"
               onClick={() => navigate('/login')}
               className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
             >
-              Sign In
+              {t('auth.login')}
             </button>
           </div>
         );
@@ -416,32 +417,32 @@ const ForgotPassword = () => {
   const getTitle = () => {
     switch (step) {
       case 'email':
-        return 'Forgot Your Password?';
+        return t('auth.forgotPasswordTitle');
       case 'choose':
-        return 'Reset Your Password';
+        return t('auth.resetYourPassword');
       case 'security_question':
-        return 'Verify Your Identity';
+        return t('auth.verifyIdentity');
       case 'new_password':
-        return 'Set New Password';
+        return t('auth.setNewPassword');
       case 'email_sent':
-        return 'Email Sent';
+        return t('auth.emailSent');
       case 'success':
-        return 'Success!';
+        return t('auth.successExclamation');
       default:
-        return 'Forgot Password';
+        return t('auth.forgotPasswordDefault');
     }
   };
 
   const getSubtitle = () => {
     switch (step) {
       case 'email':
-        return 'Enter your email to get started.';
+        return t('auth.enterEmailToStart');
       case 'choose':
-        return `Resetting password for ${email}`;
+        return t('auth.resettingPasswordFor', { email });
       case 'security_question':
-        return 'Answer your security question to verify your identity.';
+        return t('auth.answerSecurityQuestion');
       case 'new_password':
-        return 'Choose a strong password for your account.';
+        return t('auth.chooseStrongPassword');
       default:
         return '';
     }
@@ -449,7 +450,7 @@ const ForgotPassword = () => {
 
   return (
     <AuthLayout
-      tagline="Reset your password to regain access to your account."
+      tagline={t('auth.forgotTagline')}
       currentStep={null}
       showFlow={false}
     >
@@ -467,7 +468,7 @@ const ForgotPassword = () => {
 
       {step !== 'success' && step !== 'email_sent' && (
         <div className="auth-v2-footer">
-          Remember your password? <Link to="/login">Back to login</Link>
+          {t('auth.rememberPassword')} <Link to="/login">{t('auth.backToLogin')}</Link>
         </div>
       )}
     </AuthLayout>

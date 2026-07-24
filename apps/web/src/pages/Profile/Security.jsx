@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LockClosedIcon,
   ShieldCheckIcon,
@@ -45,13 +46,14 @@ const SectionCard = ({ icon: Icon, title, description, children, variant = 'defa
 };
 
 export default function Security() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   if (!user) {
     return (
       <main className="max-w-7xl mx-auto px-4 py-6" role="main">
-        <p className="fc-body">Please log in to view security settings.</p>
+        <p className="fc-body">{t('security.pleaseLogin')}</p>
       </main>
     );
   }
@@ -59,10 +61,10 @@ export default function Security() {
   return (
     <main className="max-w-7xl mx-auto px-4 py-6" role="main">
       <header className="mb-8">
-        <p className="text-sm fc-muted mb-2">Account & Settings</p>
-        <h1 className="text-3xl sm:text-4xl font-bold fc-heading tracking-tight">Security & Privacy</h1>
+        <p className="text-sm fc-muted mb-2">{t('security.accountSettings')}</p>
+        <h1 className="text-3xl sm:text-4xl font-bold fc-heading tracking-tight">{t('security.securityPrivacy')}</h1>
         <p className="text-base fc-body mt-2 max-w-2xl">
-          Manage your password, account recovery, data export, and privacy preferences.
+          {t('security.securityPrivacyDesc')}
         </p>
       </header>
 
@@ -71,8 +73,8 @@ export default function Security() {
         <div className="lg:col-span-2 space-y-6">
           <SectionCard
             icon={LockClosedIcon}
-            title="Password"
-            description="Change your password or set one if you signed up with OAuth only."
+            title={t('security.password')}
+            description={t('security.passwordDesc')}
           >
             <SecurityPasswordForm
               user={user}
@@ -82,8 +84,8 @@ export default function Security() {
 
           <SectionCard
             icon={ShieldCheckIcon}
-            title="Security Question"
-            description="Set up a recovery question to verify your identity if you forget your password."
+            title={t('security.securityQuestion')}
+            description={t('security.securityQuestionDesc')}
           >
             <SecurityQuestionForm />
           </SectionCard>
@@ -95,20 +97,20 @@ export default function Security() {
 
           <SectionCard
             icon={UserMinusIcon}
-            title="Delete My Account"
-            description="Request permanent deletion of your account and personal data."
+            title={t('security.deleteAccount')}
+            description={t('security.deleteAccountDesc')}
             variant="danger"
           >
             <div className="space-y-4">
               <p className="text-sm fc-body">
-                This action will anonymize your profile, remove PII from posts and messages, and delete your data in accordance with GDPR Article 17. You have 30 days to cancel this request by contacting support.
+                {t('security.deleteWarning')}
               </p>
               <button
                 onClick={() => setDeleteDialogOpen(true)}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl border-2 border-red-600 text-red-600 text-sm font-semibold hover:bg-red-600 hover:text-white transition-colors min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
               >
                 <ExclamationTriangleIcon className="w-4 h-4" />
-                Request Account Deletion
+                {t('security.requestDeletion')}
               </button>
             </div>
           </SectionCard>
@@ -120,15 +122,15 @@ export default function Security() {
             <div className="w-12 h-12 rounded-2xl bg-[var(--fc-primary-soft)] flex items-center justify-center mb-4">
               <ShieldCheckIcon className="w-6 h-6 text-[var(--fc-primary-text)]" />
             </div>
-            <h2 className="text-lg font-bold fc-heading mb-2">Privacy Center</h2>
+            <h2 className="text-lg font-bold fc-heading mb-2">{t('security.privacyCenter')}</h2>
             <p className="text-sm fc-body mb-5">
-              Manage your GDPR and DPDP data rights — data subject requests, cookie consent history, sub-processor registry, and retention policies.
+              {t('security.privacyCenterDesc')}
             </p>
             <Link
               to="/privacy-center"
               className="fc-btn-secondary inline-flex items-center justify-center gap-2 w-full px-5 py-2.5 text-sm min-h-[44px]"
             >
-              Go to Privacy Center
+              {t('security.goToPrivacyCenter')}
               <ArrowRightIcon className="w-4 h-4" />
             </Link>
           </div>
@@ -145,6 +147,7 @@ export default function Security() {
 }
 
 function DataExportSection() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [exportData, setExportData] = useState(null);
   const [recentExport, setRecentExport] = useState(null);
@@ -175,18 +178,18 @@ function DataExportSection() {
       const { data, error } = await supabase.rpc('request_my_data_export');
       if (error) throw error;
       if (data?.existing) {
-        toast.info('A recent export is already available. You can request a new one after 24 hours.');
+        toast.info(t('security.recentExportAvailable'));
         setRecentExport(data);
       } else if (data?.success) {
-        toast.success(data.message || 'Your data export is ready!');
+        toast.success(data.message || t('security.exportReady'));
         setExportData(data);
         setRecentExport(data);
         profileAnalytics.dataExportRequested();
       } else {
-        toast.error(data?.error || 'Failed to create export');
+        toast.error(data?.error || t('security.failedToCreateExport'));
       }
     } catch (err) {
-      toast.error('Failed to export data: ' + err.message);
+      toast.error(t('security.failedToExportData', { error: err.message }));
     } finally {
       setLoading(false);
     }
@@ -211,13 +214,13 @@ function DataExportSection() {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        toast.success('Download started!');
+        toast.success(t('security.downloadStarted'));
         profileAnalytics.dataExportDownloaded();
       } else {
         toast.error(data?.error || 'Export not available');
       }
     } catch (err) {
-      toast.error('Failed to download: ' + err.message);
+      toast.error(t('security.failedToDownload', { error: err.message }));
     }
   };
 
@@ -229,24 +232,24 @@ function DataExportSection() {
   return (
     <SectionCard
       icon={ArrowDownTrayIcon}
-      title="Export My Data"
-      description="Download a copy of your personal data stored on the platform."
+      title={t('security.exportMyData')}
+      description={t('security.exportDataDesc')}
     >
       <div className="space-y-4">
         <p className="text-sm fc-body">
-          This includes your profile, job applications, connections, event registrations, and more. The export is for your records and to comply with GDPR data portability requirements.
+          {t('security.exportIncludes')}
         </p>
         {activeExport?.status === 'ready' && (
           <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
             <p>
-              Your data export is ready!
+              {t('security.yourExportReady')}
               {activeExport?.file_size_bytes && (
-                <span> (Size: {(activeExport.file_size_bytes / 1024).toFixed(1)} KB)</span>
+                <span> ({t('security.size', { size: (activeExport.file_size_bytes / 1024).toFixed(1) })})</span>
               )}
             </p>
             {activeExport?.expires_at && (
               <p className="text-xs mt-1 text-green-700">
-                This link expires on: {new Date(activeExport.expires_at).toLocaleDateString()}
+                {t('security.linkExpiresOn', { date: new Date(activeExport.expires_at).toLocaleDateString() })}
               </p>
             )}
             <button
@@ -254,14 +257,15 @@ function DataExportSection() {
               className="mt-2 fc-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs min-h-[36px]"
             >
               <ArrowDownTrayIcon className="w-4 h-4" />
-              Download JSON
+              {t('security.downloadJSON')}
             </button>
           </div>
         )}
         {recentExport && !canRequestNew && (
           <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-            You requested an export on {new Date(recentExport.requested_at).toLocaleDateString()}.
-            You can request a new export after 24 hours.
+            {t('security.requestedExportOn', { date: new Date(recentExport.requested_at).toLocaleDateString() })}
+            {' '}
+            {t('security.canRequestAfter24h')}
           </div>
         )}
         <button
@@ -269,10 +273,10 @@ function DataExportSection() {
           disabled={loading || (recentExport && !canRequestNew)}
           className="fc-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? 'Creating Export…' : (activeExport?.status === 'ready' ? 'Generate New Export' : 'Request Data Export')}
+          {loading ? t('security.creatingExport') : (activeExport?.status === 'ready' ? t('security.generateNewExport') : t('security.requestDataExport'))}
         </button>
         <p className="text-xs fc-muted">
-          Note: For security and performance reasons, you can only request one data export every 24 hours. The export will be available for download for 7 days.
+          {t('security.exportNote')}
         </p>
       </div>
     </SectionCard>
@@ -280,6 +284,7 @@ function DataExportSection() {
 }
 
 function DeleteAccountDialog({ isOpen, onClose, user }) {
+  const { t } = useTranslation();
   const [confirmText, setConfirmText] = useState('');
   const [loading, setLoading] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -290,7 +295,7 @@ function DeleteAccountDialog({ isOpen, onClose, user }) {
 
   const handleDelete = async () => {
     if (confirmText !== 'DELETE') {
-      toast.error('Please type DELETE to confirm');
+      toast.error(t('security.pleaseTypeDelete'));
       return;
     }
     setLoading(true);
@@ -314,8 +319,9 @@ function DeleteAccountDialog({ isOpen, onClose, user }) {
   if (requested) {
     return (
       <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900 mt-6">
-        Your account deletion request has been submitted. Your account will be anonymized within 30 days.
-        Contact support immediately if you wish to cancel.
+        {t('security.deletionSubmitted')}
+        {' '}
+        {t('security.contactSupportCancel')}
       </div>
     );
   }
@@ -325,27 +331,27 @@ function DeleteAccountDialog({ isOpen, onClose, user }) {
       isOpen={isOpen}
       onClose={onClose}
       onConfirm={handleDelete}
-      title="Confirm Account Deletion"
-      description="This will initiate the permanent deletion of your account. Your profile will be anonymized, your email and personal information removed, and your content anonymized across the platform."
-      confirmText="Permanently Delete Account"
+      title={t('security.confirmDeletion')}
+      description={t('security.confirmDeletionDesc')}
+      confirmText={t('security.permanentlyDelete')}
       variant="danger"
       confirmDisabled={confirmText !== 'DELETE' || loading}
       loading={loading}
     >
       <div className="mt-4 space-y-4">
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-          This cannot be undone. You will lose access to all data, jobs, events, mentorships, and group memberships.
+          {t('security.cannotBeUndone')}
         </div>
         <div>
           <label htmlFor="delete-confirm" className="block text-sm font-medium text-[var(--fc-text-body)] mb-1.5">
-            To confirm, type <strong>DELETE</strong> below:
+            {t('security.typeDeleteConfirm')}
           </label>
           <input
             id="delete-confirm"
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder="Type DELETE"
+            placeholder={t('security.typeDelete')}
             className={FIELD_CLASS}
             autoFocus
           />
