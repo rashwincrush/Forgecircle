@@ -1,0 +1,903 @@
+{
+  "epics": [
+    {
+      "key": "CIRCLE-359",
+      "summary": "Phase 0 \u2014 Foundation & Scaffolding"
+    },
+    {
+      "key": "CIRCLE-380",
+      "summary": "Phase 1 \u2014 Core Auth & Navigation"
+    },
+    {
+      "key": "CIRCLE-403",
+      "summary": "Phase 2 \u2014 Module Migration (Read-Only)"
+    },
+    {
+      "key": "CIRCLE-435",
+      "summary": "Phase 3 \u2014 Write Operations & Sync"
+    },
+    {
+      "key": "CIRCLE-464",
+      "summary": "Phase 4 \u2014 Polish, Security & Release"
+    },
+    {
+      "key": "CIRCLE-497",
+      "summary": "Validation & Testing"
+    },
+    {
+      "key": "CIRCLE-517",
+      "summary": "PWA Enhancement"
+    }
+  ],
+  "stories": [
+    {
+      "key": "CIRCLE-360",
+      "summary": "Bootstrap Flutter project with Riverpod + GoRouter",
+      "parent": "CIRCLE-359"
+    },
+    {
+      "key": "CIRCLE-365",
+      "summary": "Set up Supabase Flutter client",
+      "parent": "CIRCLE-359"
+    },
+    {
+      "key": "CIRCLE-369",
+      "summary": "Implement Drift encrypted database",
+      "parent": "CIRCLE-359"
+    },
+    {
+      "key": "CIRCLE-374",
+      "summary": "Set up design system tokens + l10n",
+      "parent": "CIRCLE-359"
+    },
+    {
+      "key": "CIRCLE-381",
+      "summary": "Email/password authentication",
+      "parent": "CIRCLE-380"
+    },
+    {
+      "key": "CIRCLE-387",
+      "summary": "OAuth \u2014 Google + Apple Sign-In",
+      "parent": "CIRCLE-380"
+    },
+    {
+      "key": "CIRCLE-392",
+      "summary": "Role-based routing with GoRouter",
+      "parent": "CIRCLE-380"
+    },
+    {
+      "key": "CIRCLE-397",
+      "summary": "Biometric auth + session management",
+      "parent": "CIRCLE-380"
+    },
+    {
+      "key": "CIRCLE-404",
+      "summary": "Dashboard module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-409",
+      "summary": "Directory module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-414",
+      "summary": "Jobs module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-419",
+      "summary": "Events module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-424",
+      "summary": "Groups module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-429",
+      "summary": "Profile module",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-436",
+      "summary": "SyncEngine core implementation",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-441",
+      "summary": "SyncQueue + conflict resolution",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-447",
+      "summary": "Workmanager background sync",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-452",
+      "summary": "Realtime-as-invalidation subscriptions",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-457",
+      "summary": "Enable write operations per module",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-465",
+      "summary": "Push notifications (FCM + APNs)",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-471",
+      "summary": "Deep linking (Universal Links + App Links)",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-476",
+      "summary": "Rich notifications",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-480",
+      "summary": "Security hardening",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-485",
+      "summary": "Compliance + content moderation",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-490",
+      "summary": "App Store / Play Store preparation",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-498",
+      "summary": "Unit tests \u2014 core logic",
+      "parent": "CIRCLE-497"
+    },
+    {
+      "key": "CIRCLE-503",
+      "summary": "Widget tests \u2014 UI components",
+      "parent": "CIRCLE-497"
+    },
+    {
+      "key": "CIRCLE-508",
+      "summary": "Integration tests \u2014 cross-component",
+      "parent": "CIRCLE-497"
+    },
+    {
+      "key": "CIRCLE-513",
+      "summary": "E2E tests \u2014 full user journeys",
+      "parent": "CIRCLE-497"
+    },
+    {
+      "key": "CIRCLE-518",
+      "summary": "Role-scoped PWA manifests",
+      "parent": "CIRCLE-517"
+    },
+    {
+      "key": "CIRCLE-522",
+      "summary": "Service worker configuration",
+      "parent": "CIRCLE-517"
+    },
+    {
+      "key": "CIRCLE-526",
+      "summary": "Install prompt UX",
+      "parent": "CIRCLE-517"
+    },
+    {
+      "key": "CIRCLE-530",
+      "summary": "Offline fallback page",
+      "parent": "CIRCLE-517"
+    },
+    {
+      "key": "CIRCLE-534",
+      "summary": "PWA testing",
+      "parent": "CIRCLE-517"
+    }
+  ],
+  "subtasks": [
+    {
+      "key": "CIRCLE-361",
+      "summary": "Configure pubspec.yaml dependencies (flutter_riverpod, go_router, drift, supabase_flutter, dio)",
+      "parent": "CIRCLE-360"
+    },
+    {
+      "key": "CIRCLE-362",
+      "summary": "Set up folder structure (core/, features/, l10n/, config/)",
+      "parent": "CIRCLE-360"
+    },
+    {
+      "key": "CIRCLE-363",
+      "summary": "Configure analysis_options.yaml with strict lint rules",
+      "parent": "CIRCLE-360"
+    },
+    {
+      "key": "CIRCLE-364",
+      "summary": "Set up GitHub Actions CI/CD pipeline for Flutter (analyze + test + build)",
+      "parent": "CIRCLE-360"
+    },
+    {
+      "key": "CIRCLE-366",
+      "summary": "Configure supabase_flutter dependency and initialization",
+      "parent": "CIRCLE-365"
+    },
+    {
+      "key": "CIRCLE-367",
+      "summary": "Implement auth state listener with Riverpod provider",
+      "parent": "CIRCLE-365"
+    },
+    {
+      "key": "CIRCLE-368",
+      "summary": "Set up environment config (dev/staging/prod) via --dart-define",
+      "parent": "CIRCLE-365"
+    },
+    {
+      "key": "CIRCLE-370",
+      "summary": "Add sqlcipher_flutter_libs + flutter_secure_storage dependencies",
+      "parent": "CIRCLE-369"
+    },
+    {
+      "key": "CIRCLE-371",
+      "summary": "Create ForgeCircleDatabase class with WAL mode + PRAGMAs",
+      "parent": "CIRCLE-369"
+    },
+    {
+      "key": "CIRCLE-372",
+      "summary": "Implement secure storage for 256-bit encryption key",
+      "parent": "CIRCLE-369"
+    },
+    {
+      "key": "CIRCLE-373",
+      "summary": "Create base table mixins (sync metadata: version, syncStatus, deleted_at)",
+      "parent": "CIRCLE-369"
+    },
+    {
+      "key": "CIRCLE-375",
+      "summary": "Define color tokens (#111b2e sidebar, role accent colors)",
+      "parent": "CIRCLE-374"
+    },
+    {
+      "key": "CIRCLE-376",
+      "summary": "Define typography scale + spacing tokens + ThemeData",
+      "parent": "CIRCLE-374"
+    },
+    {
+      "key": "CIRCLE-377",
+      "summary": "Set up flutter_localizations + create en.arb base file",
+      "parent": "CIRCLE-374"
+    },
+    {
+      "key": "CIRCLE-378",
+      "summary": "Configure l10n.yaml for code generation",
+      "parent": "CIRCLE-374"
+    },
+    {
+      "key": "CIRCLE-382",
+      "summary": "Create login screen UI with email/password fields",
+      "parent": "CIRCLE-381"
+    },
+    {
+      "key": "CIRCLE-383",
+      "summary": "Implement login logic with Supabase auth",
+      "parent": "CIRCLE-381"
+    },
+    {
+      "key": "CIRCLE-384",
+      "summary": "Create signup screen UI with role selection",
+      "parent": "CIRCLE-381"
+    },
+    {
+      "key": "CIRCLE-385",
+      "summary": "Implement signup logic + email verification",
+      "parent": "CIRCLE-381"
+    },
+    {
+      "key": "CIRCLE-386",
+      "summary": "Add form validation (email format, password strength)",
+      "parent": "CIRCLE-381"
+    },
+    {
+      "key": "CIRCLE-388",
+      "summary": "Configure Google Sign-In for Android + iOS",
+      "parent": "CIRCLE-387"
+    },
+    {
+      "key": "CIRCLE-389",
+      "summary": "Configure Apple Sign-In for iOS",
+      "parent": "CIRCLE-387"
+    },
+    {
+      "key": "CIRCLE-390",
+      "summary": "Handle OAuth callback + token exchange with Supabase",
+      "parent": "CIRCLE-387"
+    },
+    {
+      "key": "CIRCLE-391",
+      "summary": "Implement account linking for existing email users",
+      "parent": "CIRCLE-387"
+    },
+    {
+      "key": "CIRCLE-393",
+      "summary": "Create GoRouter configuration with all routes",
+      "parent": "CIRCLE-392"
+    },
+    {
+      "key": "CIRCLE-394",
+      "summary": "Define role-based route guards (6 roles)",
+      "parent": "CIRCLE-392"
+    },
+    {
+      "key": "CIRCLE-395",
+      "summary": "Implement splash screen + auth state redirect",
+      "parent": "CIRCLE-392"
+    },
+    {
+      "key": "CIRCLE-396",
+      "summary": "Create 404 / unauthorized access screen",
+      "parent": "CIRCLE-392"
+    },
+    {
+      "key": "CIRCLE-398",
+      "summary": "Add local_auth dependency + create BiometricService",
+      "parent": "CIRCLE-397"
+    },
+    {
+      "key": "CIRCLE-399",
+      "summary": "Implement opt-in biometric enable in settings",
+      "parent": "CIRCLE-397"
+    },
+    {
+      "key": "CIRCLE-400",
+      "summary": "Implement 15-minute session timeout + lock screen",
+      "parent": "CIRCLE-397"
+    },
+    {
+      "key": "CIRCLE-401",
+      "summary": "Create lock screen UI with biometric + PIN fallback",
+      "parent": "CIRCLE-397"
+    },
+    {
+      "key": "CIRCLE-405",
+      "summary": "Create dashboard screen scaffold with role-scoped content",
+      "parent": "CIRCLE-404"
+    },
+    {
+      "key": "CIRCLE-406",
+      "summary": "Implement quick stats widgets (jobs, events, messages count)",
+      "parent": "CIRCLE-404"
+    },
+    {
+      "key": "CIRCLE-407",
+      "summary": "Implement pull-to-refresh + Drift cache integration",
+      "parent": "CIRCLE-404"
+    },
+    {
+      "key": "CIRCLE-408",
+      "summary": "Add role-specific dashboard layouts (alumni/student/employer/admin)",
+      "parent": "CIRCLE-404"
+    },
+    {
+      "key": "CIRCLE-410",
+      "summary": "Create directory list screen with search + filter",
+      "parent": "CIRCLE-409"
+    },
+    {
+      "key": "CIRCLE-411",
+      "summary": "Create profile detail screen with all fields",
+      "parent": "CIRCLE-409"
+    },
+    {
+      "key": "CIRCLE-412",
+      "summary": "Implement infinite scroll pagination",
+      "parent": "CIRCLE-409"
+    },
+    {
+      "key": "CIRCLE-413",
+      "summary": "Implement Drift offline cache for profiles",
+      "parent": "CIRCLE-409"
+    },
+    {
+      "key": "CIRCLE-415",
+      "summary": "Create jobs list screen with search + filter",
+      "parent": "CIRCLE-414"
+    },
+    {
+      "key": "CIRCLE-416",
+      "summary": "Create job detail screen with full description",
+      "parent": "CIRCLE-414"
+    },
+    {
+      "key": "CIRCLE-417",
+      "summary": "Implement bookmark/save job (local only)",
+      "parent": "CIRCLE-414"
+    },
+    {
+      "key": "CIRCLE-418",
+      "summary": "Implement Drift offline cache for jobs",
+      "parent": "CIRCLE-414"
+    },
+    {
+      "key": "CIRCLE-420",
+      "summary": "Create events list screen with date filter",
+      "parent": "CIRCLE-419"
+    },
+    {
+      "key": "CIRCLE-421",
+      "summary": "Create event detail screen with RSVP count",
+      "parent": "CIRCLE-419"
+    },
+    {
+      "key": "CIRCLE-422",
+      "summary": "Implement calendar view (month/week)",
+      "parent": "CIRCLE-419"
+    },
+    {
+      "key": "CIRCLE-423",
+      "summary": "Implement Drift offline cache for events",
+      "parent": "CIRCLE-419"
+    },
+    {
+      "key": "CIRCLE-425",
+      "summary": "Create groups list screen",
+      "parent": "CIRCLE-424"
+    },
+    {
+      "key": "CIRCLE-426",
+      "summary": "Create group detail screen with post feed",
+      "parent": "CIRCLE-424"
+    },
+    {
+      "key": "CIRCLE-427",
+      "summary": "Create post card UI (read-only)",
+      "parent": "CIRCLE-424"
+    },
+    {
+      "key": "CIRCLE-428",
+      "summary": "Implement Drift offline cache for groups + posts",
+      "parent": "CIRCLE-424"
+    },
+    {
+      "key": "CIRCLE-430",
+      "summary": "Create own profile screen with all sections",
+      "parent": "CIRCLE-429"
+    },
+    {
+      "key": "CIRCLE-431",
+      "summary": "Create edit profile screen (UI only, no sync yet)",
+      "parent": "CIRCLE-429"
+    },
+    {
+      "key": "CIRCLE-432",
+      "summary": "Implement profile photo upload to Supabase Storage",
+      "parent": "CIRCLE-429"
+    },
+    {
+      "key": "CIRCLE-433",
+      "summary": "Implement Drift offline cache for own profile",
+      "parent": "CIRCLE-429"
+    },
+    {
+      "key": "CIRCLE-437",
+      "summary": "Create SyncEngine class with syncAll/syncEntity/processQueue methods",
+      "parent": "CIRCLE-436"
+    },
+    {
+      "key": "CIRCLE-438",
+      "summary": "Implement per-entity sync methods (profiles, jobs, events, groups, messages)",
+      "parent": "CIRCLE-436"
+    },
+    {
+      "key": "CIRCLE-439",
+      "summary": "Implement enqueue + retry logic with exponential backoff",
+      "parent": "CIRCLE-436"
+    },
+    {
+      "key": "CIRCLE-440",
+      "summary": "Add SyncEngine Riverpod provider integration",
+      "parent": "CIRCLE-436"
+    },
+    {
+      "key": "CIRCLE-442",
+      "summary": "Create SyncQueueEntries Drift table (id, entityType, entityId, operation, payload, status, retryCount)",
+      "parent": "CIRCLE-441"
+    },
+    {
+      "key": "CIRCLE-443",
+      "summary": "Create SyncConflicts Drift table for manual resolution",
+      "parent": "CIRCLE-441"
+    },
+    {
+      "key": "CIRCLE-444",
+      "summary": "Add indexes (status, nextRunAt, entityType+entityId) + cleanup logic",
+      "parent": "CIRCLE-441"
+    },
+    {
+      "key": "CIRCLE-445",
+      "summary": "Implement conflict detection by version comparison",
+      "parent": "CIRCLE-441"
+    },
+    {
+      "key": "CIRCLE-446",
+      "summary": "Implement 4 conflict strategies (last-write-wins, server-wins, merge, manual)",
+      "parent": "CIRCLE-441"
+    },
+    {
+      "key": "CIRCLE-448",
+      "summary": "Configure Workmanager with callbackDispatcher",
+      "parent": "CIRCLE-447"
+    },
+    {
+      "key": "CIRCLE-449",
+      "summary": "Register periodic sync task (every 15 min, network connected)",
+      "parent": "CIRCLE-447"
+    },
+    {
+      "key": "CIRCLE-450",
+      "summary": "Register on-demand queue processing task",
+      "parent": "CIRCLE-447"
+    },
+    {
+      "key": "CIRCLE-451",
+      "summary": "Configure exponential backoff (30s to 5min)",
+      "parent": "CIRCLE-447"
+    },
+    {
+      "key": "CIRCLE-453",
+      "summary": "Create RealtimeSubscriber class",
+      "parent": "CIRCLE-452"
+    },
+    {
+      "key": "CIRCLE-454",
+      "summary": "Subscribe to profiles/jobs/events/groups changes",
+      "parent": "CIRCLE-452"
+    },
+    {
+      "key": "CIRCLE-455",
+      "summary": "Implement Drift cache invalidation on realtime events",
+      "parent": "CIRCLE-452"
+    },
+    {
+      "key": "CIRCLE-456",
+      "summary": "Implement reconnect + full sync on realtime reconnection",
+      "parent": "CIRCLE-452"
+    },
+    {
+      "key": "CIRCLE-458",
+      "summary": "Job applications (queue + sync, server-wins conflict)",
+      "parent": "CIRCLE-457"
+    },
+    {
+      "key": "CIRCLE-459",
+      "summary": "Event RSVPs (queue + sync, server-wins conflict)",
+      "parent": "CIRCLE-457"
+    },
+    {
+      "key": "CIRCLE-460",
+      "summary": "Group posts (queue + sync, last-write-wins conflict)",
+      "parent": "CIRCLE-457"
+    },
+    {
+      "key": "CIRCLE-461",
+      "summary": "Profile edits (queue + sync, merge conflict strategy)",
+      "parent": "CIRCLE-457"
+    },
+    {
+      "key": "CIRCLE-462",
+      "summary": "Messages (queue + sync, last-write-wins conflict)",
+      "parent": "CIRCLE-457"
+    },
+    {
+      "key": "CIRCLE-466",
+      "summary": "Configure firebase_messaging + Firebase initialization",
+      "parent": "CIRCLE-465"
+    },
+    {
+      "key": "CIRCLE-467",
+      "summary": "Implement 10 notification types with deep link payloads",
+      "parent": "CIRCLE-465"
+    },
+    {
+      "key": "CIRCLE-468",
+      "summary": "Set up Android notification channels (default, messages, jobs, events, admin)",
+      "parent": "CIRCLE-465"
+    },
+    {
+      "key": "CIRCLE-469",
+      "summary": "Configure APNs for iOS + foreground notification presentation",
+      "parent": "CIRCLE-465"
+    },
+    {
+      "key": "CIRCLE-470",
+      "summary": "Implement notification preferences (per-type toggles + quiet hours)",
+      "parent": "CIRCLE-465"
+    },
+    {
+      "key": "CIRCLE-472",
+      "summary": "Create apple-app-site-association file in .well-known/",
+      "parent": "CIRCLE-471"
+    },
+    {
+      "key": "CIRCLE-473",
+      "summary": "Create assetlinks.json file in .well-known/",
+      "parent": "CIRCLE-471"
+    },
+    {
+      "key": "CIRCLE-474",
+      "summary": "Implement GoRouter deep link handler for all 10 route patterns",
+      "parent": "CIRCLE-471"
+    },
+    {
+      "key": "CIRCLE-475",
+      "summary": "Handle initial notification deep link (app opened from terminated)",
+      "parent": "CIRCLE-471"
+    },
+    {
+      "key": "CIRCLE-477",
+      "summary": "Create iOS Notification Service Extension for image loading",
+      "parent": "CIRCLE-476"
+    },
+    {
+      "key": "CIRCLE-478",
+      "summary": "Implement Android BigPictureStyle + action buttons",
+      "parent": "CIRCLE-476"
+    },
+    {
+      "key": "CIRCLE-479",
+      "summary": "Add image URLs to notification payloads (avatars, logos)",
+      "parent": "CIRCLE-476"
+    },
+    {
+      "key": "CIRCLE-481",
+      "summary": "Implement certificate pinning (Dio + SecurityContext, fail-closed)",
+      "parent": "CIRCLE-480"
+    },
+    {
+      "key": "CIRCLE-482",
+      "summary": "Implement screenshot prevention on sensitive screens (FLAG_SECURE / isSecureTextEntry)",
+      "parent": "CIRCLE-480"
+    },
+    {
+      "key": "CIRCLE-483",
+      "summary": "Implement jailbreak/root detection with graceful degradation",
+      "parent": "CIRCLE-480"
+    },
+    {
+      "key": "CIRCLE-484",
+      "summary": "Security audit + penetration test",
+      "parent": "CIRCLE-480"
+    },
+    {
+      "key": "CIRCLE-486",
+      "summary": "Implement GDPR data export (Settings \u2192 Download my data \u2192 JSON)",
+      "parent": "CIRCLE-485"
+    },
+    {
+      "key": "CIRCLE-487",
+      "summary": "Implement GDPR data deletion (soft delete + hard delete after 30 days)",
+      "parent": "CIRCLE-485"
+    },
+    {
+      "key": "CIRCLE-488",
+      "summary": "Implement consent management (granular toggles, withdrawable)",
+      "parent": "CIRCLE-485"
+    },
+    {
+      "key": "CIRCLE-489",
+      "summary": "Implement content moderation (report user/post/message + block user + admin queue)",
+      "parent": "CIRCLE-485"
+    },
+    {
+      "key": "CIRCLE-491",
+      "summary": "Create App Store + Play Store listings (title, description, keywords)",
+      "parent": "CIRCLE-490"
+    },
+    {
+      "key": "CIRCLE-492",
+      "summary": "Generate screenshots for all device sizes (iPhone, iPad, Android phone, tablet)",
+      "parent": "CIRCLE-490"
+    },
+    {
+      "key": "CIRCLE-493",
+      "summary": "Write privacy policy + terms of service (hosted on web)",
+      "parent": "CIRCLE-490"
+    },
+    {
+      "key": "CIRCLE-494",
+      "summary": "Configure age rating (17+ for UGC)",
+      "parent": "CIRCLE-490"
+    },
+    {
+      "key": "CIRCLE-495",
+      "summary": "Submit for App Store + Play Store review",
+      "parent": "CIRCLE-490"
+    },
+    {
+      "key": "CIRCLE-499",
+      "summary": "Test SyncEngine (syncAll, processQueue, retry logic)",
+      "parent": "CIRCLE-498"
+    },
+    {
+      "key": "CIRCLE-500",
+      "summary": "Test conflict resolution (all 4 strategies)",
+      "parent": "CIRCLE-498"
+    },
+    {
+      "key": "CIRCLE-501",
+      "summary": "Test auth flows (login, signup, OAuth, biometric)",
+      "parent": "CIRCLE-498"
+    },
+    {
+      "key": "CIRCLE-502",
+      "summary": "Test Drift database migrations + CRUD operations",
+      "parent": "CIRCLE-498"
+    },
+    {
+      "key": "CIRCLE-504",
+      "summary": "Test login + signup screens",
+      "parent": "CIRCLE-503"
+    },
+    {
+      "key": "CIRCLE-505",
+      "summary": "Test dashboard + role-scoped layouts",
+      "parent": "CIRCLE-503"
+    },
+    {
+      "key": "CIRCLE-506",
+      "summary": "Test directory list + profile detail",
+      "parent": "CIRCLE-503"
+    },
+    {
+      "key": "CIRCLE-507",
+      "summary": "Test job detail + event detail screens",
+      "parent": "CIRCLE-503"
+    },
+    {
+      "key": "CIRCLE-509",
+      "summary": "Test offline \u2192 online sync flow end-to-end",
+      "parent": "CIRCLE-508"
+    },
+    {
+      "key": "CIRCLE-510",
+      "summary": "Test push notification delivery + deep link routing",
+      "parent": "CIRCLE-508"
+    },
+    {
+      "key": "CIRCLE-511",
+      "summary": "Test biometric auth + session timeout flow",
+      "parent": "CIRCLE-508"
+    },
+    {
+      "key": "CIRCLE-512",
+      "summary": "Test Realtime subscription \u2192 Drift invalidation \u2192 UI update",
+      "parent": "CIRCLE-508"
+    },
+    {
+      "key": "CIRCLE-514",
+      "summary": "Test full auth \u2192 dashboard \u2192 module navigation flow",
+      "parent": "CIRCLE-513"
+    },
+    {
+      "key": "CIRCLE-515",
+      "summary": "Test offline write \u2192 reconnect \u2192 sync \u2192 conflict resolution flow",
+      "parent": "CIRCLE-513"
+    },
+    {
+      "key": "CIRCLE-516",
+      "summary": "Test role-based routing enforcement for all 6 roles",
+      "parent": "CIRCLE-513"
+    },
+    {
+      "key": "CIRCLE-519",
+      "summary": "Create 6 role-scoped .webmanifest files (alumni, student, employer, admin, placement, super-admin)",
+      "parent": "CIRCLE-518"
+    },
+    {
+      "key": "CIRCLE-520",
+      "summary": "Implement manifest selection logic based on JWT role claim",
+      "parent": "CIRCLE-518"
+    },
+    {
+      "key": "CIRCLE-521",
+      "summary": "Generate role-specific icons (192px, 512px, 512px maskable) for all 6 roles",
+      "parent": "CIRCLE-518"
+    },
+    {
+      "key": "CIRCLE-523",
+      "summary": "Set up vite-plugin-pwa with Workbox runtime caching",
+      "parent": "CIRCLE-522"
+    },
+    {
+      "key": "CIRCLE-524",
+      "summary": "Configure caching strategies (SWR for profiles, NetworkFirst for jobs/events, CacheFirst for images)",
+      "parent": "CIRCLE-522"
+    },
+    {
+      "key": "CIRCLE-525",
+      "summary": "Implement role-scoped cache namespaces to prevent cross-role data leakage",
+      "parent": "CIRCLE-522"
+    },
+    {
+      "key": "CIRCLE-527",
+      "summary": "Create InstallPrompt React component with role-specific messaging",
+      "parent": "CIRCLE-526"
+    },
+    {
+      "key": "CIRCLE-528",
+      "summary": "Create iOS install instructions (Share \u2192 Add to Home Screen)",
+      "parent": "CIRCLE-526"
+    },
+    {
+      "key": "CIRCLE-529",
+      "summary": "Implement dismissal logic (7-day cooldown via localStorage)",
+      "parent": "CIRCLE-526"
+    },
+    {
+      "key": "CIRCLE-531",
+      "summary": "Create offline.html with queue indicator",
+      "parent": "CIRCLE-530"
+    },
+    {
+      "key": "CIRCLE-532",
+      "summary": "Configure service worker navigation fallback to offline.html",
+      "parent": "CIRCLE-530"
+    },
+    {
+      "key": "CIRCLE-533",
+      "summary": "Add pending sync count display from IndexedDB",
+      "parent": "CIRCLE-530"
+    },
+    {
+      "key": "CIRCLE-535",
+      "summary": "Test PWA install on Android Chrome + Samsung Internet",
+      "parent": "CIRCLE-534"
+    },
+    {
+      "key": "CIRCLE-536",
+      "summary": "Test PWA install on iOS Safari (manual Add to Home Screen)",
+      "parent": "CIRCLE-534"
+    },
+    {
+      "key": "CIRCLE-537",
+      "summary": "Test offline mode + cache invalidation across all roles",
+      "parent": "CIRCLE-534"
+    }
+  ],
+  "tasks": [
+    {
+      "key": "CIRCLE-379",
+      "summary": "Phase 0 architecture review gate",
+      "parent": "CIRCLE-359"
+    },
+    {
+      "key": "CIRCLE-402",
+      "summary": "Phase 1 auth flow E2E test",
+      "parent": "CIRCLE-380"
+    },
+    {
+      "key": "CIRCLE-434",
+      "summary": "Phase 2 module migration review gate",
+      "parent": "CIRCLE-403"
+    },
+    {
+      "key": "CIRCLE-463",
+      "summary": "Phase 3 sync engine integration test",
+      "parent": "CIRCLE-435"
+    },
+    {
+      "key": "CIRCLE-496",
+      "summary": "Phase 4 release readiness review",
+      "parent": "CIRCLE-464"
+    },
+    {
+      "key": "CIRCLE-538",
+      "summary": "PWA audit + Lighthouse validation",
+      "parent": "CIRCLE-517"
+    }
+  ]
+}

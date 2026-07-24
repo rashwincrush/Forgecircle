@@ -1,0 +1,1291 @@
+<h1>Deep Dive 1 — Flutter Layer Detail</h1>
+
+<p><strong>Project:</strong> ForgeCircle Mobile Architecture</p>
+<p><strong>Date:</strong> 2026-07-24</p>
+<p><strong>Scope:</strong> Flutter app project structure, Riverpod 3.x provider graph, GoRouter route tree, Drift database schema, Freezed + supafreeze model generation, FVM + build pipeline, slang i18n setup</p>
+
+<div data-type="panel-info">
+<p><strong>Context:</strong> This page is the first of five deep-dive Confluence pages covering ForgeCircle's mobile architecture. It details the Flutter layer — the native iOS + Android tier of the three-tier mobile strategy (Flutter native, PWA, web desktop). The Flutter app lives at <code>apps/mobile/</code> in the ForgeCircle monorepo.</p>
+</div>
+
+<div data-type="panel-note">
+<p><strong>Council Verdict:</strong> <span data-type="status" data-color="green">UNANIMOUS APPROVE</span> — MobileDevelopmentCouncil (12 members) approved the Flutter + Riverpod 3.x + Drift stack. supafreeze code generation is a major velocity win for ForgeCircle's 30+ Supabase tables.</p>
+</div>
+
+<hr/>
+
+<h2>1. Project Structure</h2>
+
+<p>The Flutter app follows a <strong>feature-first</strong> folder organization (not layer-first). Each feature is self-contained with its own data, domain, and presentation layers. This enables parallel development by multiple engineers — one engineer can work on the <code>jobs</code> feature without touching <code>messaging</code>.</p>
+
+<h3>1.1 Top-Level Layout</h3>
+
+<pre><code>forgecircle/
+├── apps/
+│   ├── web/              ← Existing React app (becomes PWA + desktop)
+│   ├── landing/          ← Existing Next.js landing page
+│   └── reports/          ← Evidence/report output
+├── mobile/               ← NEW: Flutter app
+│   ├── lib/
+│   │   ├── main.dart
+│   │   ├── app.dart                    ← App shell + router config
+│   │   ├── core/
+│   │   │   ├── config/                 ← Environment config
+│   │   │   ├── constants/              ← App constants
+│   │   │   ├── database/               ← Drift database, DAOs
+│   │   │   ├── network/                ← Supabase client, dio
+│   │   │   ├── auth/                   ← Auth state, biometric, session
+│   │   │   ├── router/                 ← GoRouter configuration
+│   │   │   ├── errors/                 ← Error handling
+│   │   │   ├── theme/                  ← Material 3 theme, dark mode
+│   │   │   └── utils/                  ← Shared utilities
+│   │   ├── features/
+│   │   │   ├── auth/                   ← Login, signup, OTP, biometric
+│   │   │   ├── dashboard/              ← Role-specific dashboards
+│   │   │   ├── directory/              ← Alumni directory
+│   │   │   ├── jobs/                   ← Job listings, applications, pipeline
+│   │   │   ├── events/                 ← Events, registrations, calendar
+│   │   │   ├── groups/                 ← Groups, posts, announcements
+│   │   │   ├── mentorship/             ← Mentor matching, sessions
+│   │   │   ├── messaging/              ← DM, group chat, realtime
+│   │   │   ├── placement/              ← Drives, companies, applicants
+│   │   │   ├── news/                   ← News feed, articles
+│   │   │   ├── profile/                ← Profile, resume, settings
+│   │   │   ├── notifications/          ← Push, in-app notifications
+│   │   │   ├── contributions/          ← Alumni giving, campaigns
+│   │   │   ├── company/                ← Employer company profile
+│   │   │   └── admin/                  ← Admin worklist, approvals
+│   │   ├── shared/
+│   │   │   ├── widgets/                ← Reusable widgets (cards, lists)
+│   │   │   ├── layouts/                ← Scaffold, drawer, bottom nav
+│   │   │   └── models/                 ← Shared data models
+│   │   └── l10n/                       ← Localization (en, hi, etc.)
+│   ├── test/                           ← Unit + widget tests
+│   ├── integration_test/               ← Integration tests
+│   ├── android/                        ← Android-specific config
+│   ├── ios/                            ← iOS-specific config
+│   ├── .fvmrc                          ← FVM version pinning
+│   ├── pubspec.yaml                    ← Flutter dependencies
+│   ├── codemagic.yaml                  ← CI/CD config
+│   └── README.md
+├── packages/             ← Shared packages (future)
+├── supabase/             ← Shared backend (existing)
+├── pnpm-workspace.yaml
+├── turbo.json
+└── package.json</code></pre>
+
+<h3>1.2 Core Directory Breakdown</h3>
+
+<p>The <code>core/</code> directory contains cross-cutting infrastructure shared across all features:</p>
+
+<table>
+<thead>
+<tr><th>Folder</th><th>Purpose</th><th>Key Files</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config/</code></td><td>Environment configuration (dev, staging, prod)</td><td><code>env_config.dart</code>, <code>flavors.dart</code></td></tr>
+<tr><td><code>constants/</code></td><td>App-wide constants (API URLs, timeouts, limits)</td><td><code>app_constants.dart</code></td></tr>
+<tr><td><code>database/</code></td><td>Drift database instance, table definitions, DAOs</td><td><code>forgecircle_database.dart</code>, <code>tables/</code>, <code>daos/</code></td></tr>
+<tr><td><code>network/</code></td><td>Supabase client, dio HTTP client, interceptors</td><td><code>supabase_client.dart</code>, <code>dio_client.dart</code></td></tr>
+<tr><td><code>auth/</code></td><td>Auth state, session management, biometric</td><td><code>auth_state.dart</code>, <code>auth_service.dart</code></td></tr>
+<tr><td><code>router/</code></td><td>GoRouter configuration, route guards, redirects</td><td><code>app_router.dart</code>, <code>route_names.dart</code></td></tr>
+<tr><td><code>errors/</code></td><td>Error handling, failure classes, error mapping</td><td><code>failures.dart</code>, <code>error_handler.dart</code></td></tr>
+<tr><td><code>theme/</code></td><td>Material 3 theme, dark mode, text styles</td><td><code>app_theme.dart</code>, <code>app_colors.dart</code></td></tr>
+<tr><td><code>utils/</code></td><td>Shared utilities (date formatting, validators)</td><td><code>date_utils.dart</code>, <code>validators.dart</code></td></tr>
+</tbody>
+</table>
+
+<h3>1.3 Feature-First Organization</h3>
+
+<p>Each feature folder follows Clean Architecture with three sub-layers:</p>
+
+<pre><code>features/jobs/
+├── data/
+│   ├── datasources/
+│   │   ├── jobs_remote_datasource.dart    ← Supabase queries
+│   │   └── jobs_local_datasource.dart     ← Drift DAO calls
+│   ├── models/
+│   │   ├── job_model.dart                 ← Freezed model
+│   │   ├── job_model.freezed.dart         ← Generated
+│   │   ├── job_model.g.dart               ← Generated (JSON)
+│   │   └── job_application_model.dart
+│   └── repositories/
+│       └── jobs_repository_impl.dart      ← Implements domain interface
+├── domain/
+│   ├── entities/
+│   │   └── job_entity.dart                ← Pure Dart entity
+│   ├── repositories/
+│   │   └── jobs_repository.dart           ← Abstract interface
+│   └── usecases/
+│       ├── get_jobs_usecase.dart
+│       ├── apply_to_job_usecase.dart
+│       └── search_jobs_usecase.dart
+└── presentation/
+    ├── pages/
+    │   ├── jobs_list_page.dart
+    │   ├── job_detail_page.dart
+    │   └── job_post_page.dart
+    ├── widgets/
+    │   ├── job_card.dart
+    │   ├── job_filter_sheet.dart
+    │   └── application_status_badge.dart
+    └── providers/
+        ├── jobs_provider.dart             ← @riverpod providers
+        └── jobs_provider.g.dart           ← Generated</code></pre>
+
+<div data-type="panel-info">
+<p><strong>Why feature-first over layer-first:</strong> Layer-first (<code>data/</code>, <code>domain/</code>, <code>presentation/</code> at root) scatters a single feature across the entire codebase. Feature-first keeps all <code>jobs</code> code in one folder. This means an engineer working on jobs doesn't need to navigate 6 different directories. It also makes it trivial to delete a feature if it's deprecated.</p>
+</div>
+
+<hr/>
+
+<h2>2. Riverpod 3.x Provider Graph</h2>
+
+<p>Riverpod 3.x (2026 release) is the state management layer. It uses <strong>code generation</strong> via <code>@riverpod</code> annotations and <code>riverpod_generator</code>. This eliminates boilerplate — you write the function, the generator writes the provider class.</p>
+
+<h3>2.1 Provider Hierarchy</h3>
+
+<p>The provider graph follows a top-down dependency chain:</p>
+
+<pre><code>AppProvider (app lifecycle)
+  └── supabaseProvider (SupabaseClient singleton)
+  └── databaseProvider (ForgeCircleDatabase instance)
+  └── authProvider (AsyncValue&lt;AuthState&gt;)
+       └── roleProvider (AsyncValue&lt;UserRole&gt;)
+            └── syncEngineProvider (SyncEngine instance)
+                 └── Feature Providers
+                      ├── jobsProvider
+                      ├── eventsProvider
+                      ├── directoryProvider
+                      ├── messagingProvider
+                      ├── mentorshipProvider
+                      └── ... (per feature)</code></pre>
+
+<h3>2.2 Core Providers</h3>
+
+<pre><code>// core/network/supabase_provider.dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+part 'supabase_provider.g.dart';
+
+@Riverpod(keepAlive: true)
+SupabaseClient supabaseClient(SupabaseClientRef ref) {
+  return Supabase.instance.client;
+}</code></pre>
+
+<pre><code>// core/database/database_provider.dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:drift/drift.dart';
+import '../database/forgecircle_database.dart';
+
+part 'database_provider.g.dart';
+
+@Riverpod(keepAlive: true)
+ForgeCircleDatabase database(DatabaseRef ref) {
+  final db = ForgeCircleDatabase.connect(
+    DatabaseConnection.delayed(_openConnection()),
+  );
+  ref.onDispose(() =&gt; db.close());
+  return db;
+}
+
+Future&lt;QueryExecutor&gt; _openConnection() async {
+  // See §4 for full implementation with WAL mode + SQLCipher
+  final file = File(p.join(await getDatabasesPath(), 'forgecircle.db'));
+  return NativeDatabase.createInBackground(
+    file,
+    setup: (db) async {
+      await db.customStatement('PRAGMA journal_mode = WAL;');
+      await db.customStatement('PRAGMA synchronous = NORMAL;');
+      await db.customStatement('PRAGMA foreign_keys = ON;');
+      await db.customStatement('PRAGMA busy_timeout = 5000;');
+    },
+  );
+}</code></pre>
+
+<pre><code>// core/auth/auth_provider.dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+part 'auth_provider.g.dart';
+
+@riverpod
+class AuthNotifier extends _$AuthNotifier {
+  @override
+  AuthState build() {
+    final supabase = ref.watch(supabaseClientProvider);
+    final session = supabase.auth.currentSession;
+
+    // Listen to auth state changes
+    supabase.auth.onAuthStateChange.listen((event) {
+      state = _mapAuthState(event);
+    });
+
+    return AuthState.initial(session);
+  }
+
+  Future&lt;void&gt; signIn(String email, String password) async {
+    state = AuthState.loading();
+    try {
+      final response = await ref.read(supabaseClientProvider)
+          .auth.signInWithPassword(email: email, password: password);
+      state = AuthState.authenticated(response.session!);
+    } on AuthException catch (e) {
+      state = AuthState.error(e.message);
+    }
+  }
+
+  Future&lt;void&gt; signOut() async {
+    await ref.read(supabaseClientProvider).auth.signOut();
+    state = AuthState.unauthenticated();
+  }
+}</code></pre>
+
+<pre><code>// core/auth/role_provider.dart
+@riverpod
+Future&lt;UserRole&gt; role(RoleRef ref) async {
+  final authState = ref.watch(authNotifierProvider);
+
+  if (!authState.isAuthenticated) {
+    return UserRole.unknown;
+  }
+
+  // Role is stored in JWT user_metadata — no DB call needed
+  final user = ref.read(supabaseClientProvider).auth.currentUser;
+  final roleString = user?.userMetadata?['role'] as String?;
+  return UserRole.fromString(roleString);
+}</code></pre>
+
+<pre><code>// core/database/sync_engine_provider.dart
+@riverpod
+SyncEngine syncEngine(SyncEngineRef ref) {
+  final db = ref.watch(databaseProvider);
+  final supabase = ref.watch(supabaseClientProvider);
+  return SyncEngine(database: db, supabase: supabase);
+}</code></pre>
+
+<h3>2.3 Per-Feature Providers</h3>
+
+<pre><code>// features/jobs/presentation/providers/jobs_provider.dart
+@riverpod
+class JobsNotifier extends _$JobsNotifier {
+  late final JobsRepository _repository;
+
+  @override
+  Future&lt;List&lt;JobEntity&gt;&gt; build() async {
+    final db = ref.watch(databaseProvider);
+    final supabase = ref.watch(supabaseClientProvider);
+    _repository = JobsRepositoryImpl(
+      remote: JobsRemoteDatasource(supabase),
+      local: JobsLocalDatasource(db),
+    );
+
+    // Read from Drift first (instant), then sync from Supabase
+    final cached = await _repository.getCachedJobs();
+    if (cached.isNotEmpty) {
+      state = AsyncData(cached);
+    }
+
+    // Sync in background — updates Drift, Riverpod reacts to stream
+    await _repository.syncFromRemote();
+    return _repository.watchJobs().first;
+  }
+
+  Future&lt;void&gt; applyToJob(String jobId) async {
+    await _repository.applyToJob(jobId);
+    // SyncEngine picks up from SyncQueue
+    ref.read(syncEngineProvider).enqueueSync();
+  }
+
+  Future&lt;void&gt; searchJobs(JobFilter filter) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() =&gt; _repository.searchJobs(filter));
+  }
+}</code></pre>
+
+<div data-type="panel-info">
+<p><strong>Riverpod 3.x key features used:</strong></p>
+<ul>
+<li><strong>Code generation (<code>@riverpod</code>):</strong> No boilerplate — write the function, generator writes the provider</li>
+<li><strong>Automatic retry:</strong> Built-in retry for failed async providers</li>
+<li><strong>Offline persistence (experimental):</strong> Provider state survives app restart</li>
+<li><strong>Mutations:</strong> Structured way to handle side-effects (apply to job, send message)</li>
+<li><strong>Unified Ref:</strong> No more <code>Ref</code> vs <code>WidgetRef</code> confusion</li>
+</ul>
+</div>
+
+<h3>2.4 Code Generation Command</h3>
+
+<pre><code># Generate all .g.dart and .freezed.dart files
+dart run build_runner build --delete-conflicting-outputs
+
+# Watch mode for development
+dart run build_runner watch</code></pre>
+
+<hr/>
+
+<h2>3. GoRouter Route Tree</h2>
+
+<p>GoRouter provides declarative routing with deep linking support. The route tree handles all 6 user roles with role-specific dashboards and a <code>ShellRoute</code> that wraps tab routes with a <code>BottomNavigationBar</code>.</p>
+
+<h3>3.1 Complete Route Tree</h3>
+
+<pre><code>// core/router/app_router.dart
+final appRouter = GoRouter(
+  initialLocation: '/splash',
+  redirect: (context, state) =&gt; _redirectLogic(context, state),
+  routes: [
+    // ---- Auth routes (no shell) ----
+    GoRoute(path: '/splash', builder: (context, state) =&gt; const SplashScreen()),
+    GoRoute(path: '/login', builder: (context, state) =&gt; const LoginPage()),
+    GoRoute(path: '/signup', builder: (context, state) =&gt; const SignupPage()),
+    GoRoute(path: '/otp', builder: (context, state) =&gt; const OTPPage()),
+    GoRoute(path: '/forgot-password', builder: (context, state) =&gt; const ForgotPasswordPage()),
+    GoRoute(path: '/complete-profile', builder: (context, state) =&gt; const CompleteProfileScreen()),
+    GoRoute(path: '/employer-onboarding', builder: (context, state) =&gt; const EmployerOnboardingScreen()),
+
+    // ---- Shell route (BottomNavigationBar) ----
+    ShellRoute(
+      builder: (context, state, child) =&gt; AppShell(child: child),
+      routes: [
+        // Dashboard (role-redirect)
+        GoRoute(path: '/dashboard', builder: (context, state) =&gt; const RoleDashboardRedirect()),
+
+        // Role-specific dashboards
+        GoRoute(path: '/alumni-dashboard', builder: (context, state) =&gt; const AlumniDashboardPage()),
+        GoRoute(path: '/student-dashboard', builder: (context, state) =&gt; const StudentDashboardPage()),
+        GoRoute(path: '/employer-dashboard', builder: (context, state) =&gt; const EmployerDashboardPage()),
+        GoRoute(path: '/admin-dashboard', builder: (context, state) =&gt; const AdminDashboardPage()),
+        GoRoute(path: '/placement-dashboard', builder: (context, state) =&gt; const PlacementDashboardPage()),
+        GoRoute(path: '/super-admin-dashboard', builder: (context, state) =&gt; const SuperAdminDashboardPage()),
+
+        // Directory
+        GoRoute(path: '/directory', builder: (context, state) =&gt; const DirectoryPage()),
+        GoRoute(path: '/directory/:id', builder: (context, state) =&gt; ProfileDetailPage(id: state.pathParameters['id']!)),
+
+        // Jobs
+        GoRoute(path: '/jobs', builder: (context, state) =&gt; const JobsListPage()),
+        GoRoute(path: '/jobs/:id', builder: (context, state) =&gt; JobDetailPage(jobId: state.pathParameters['id']!)),
+        GoRoute(path: '/jobs/post', builder: (context, state) =&gt; const JobPostPage()),
+
+        // Events
+        GoRoute(path: '/events', builder: (context, state) =&gt; const EventsListPage()),
+        GoRoute(path: '/events/:id', builder: (context, state) =&gt; EventDetailPage(eventId: state.pathParameters['id']!)),
+
+        // Groups
+        GoRoute(path: '/groups', builder: (context, state) =&gt; const GroupsListPage()),
+        GoRoute(path: '/groups/:id', builder: (context, state) =&gt; GroupDetailPage(groupId: state.pathParameters['id']!)),
+
+        // Mentorship
+        GoRoute(path: '/mentorship', builder: (context, state) =&gt; const MentorshipListPage()),
+
+        // Messaging
+        GoRoute(path: '/messaging', builder: (context, state) =&gt; const ConversationsListPage()),
+        GoRoute(path: '/messaging/:id', builder: (context, state) =&gt; ChatPage(threadId: state.pathParameters['id']!)),
+
+        // Profile
+        GoRoute(path: '/profile', builder: (context, state) =&gt; const ProfilePage()),
+        GoRoute(path: '/profile/edit', builder: (context, state) =&gt; const ProfileEditPage()),
+
+        // Notifications
+        GoRoute(path: '/notifications', builder: (context, state) =&gt; const NotificationsListPage()),
+
+        // Placement
+        GoRoute(path: '/placement', builder: (context, state) =&gt; const PlacementListPage()),
+        GoRoute(path: '/placement/:driveId', builder: (context, state) =&gt; PlacementDriveDetailPage(driveId: state.pathParameters['driveId']!)),
+
+        // Giving
+        GoRoute(path: '/giving', builder: (context, state) =&gt; const GivingPage()),
+
+        // News
+        GoRoute(path: '/news', builder: (context, state) =&gt; const NewsListPage()),
+        GoRoute(path: '/news/:articleId', builder: (context, state) =&gt; NewsDetailPage(articleId: state.pathParameters['articleId']!)),
+
+        // Admin
+        GoRoute(path: '/admin/worklist', builder: (context, state) =&gt; const AdminWorklistPage()),
+      ],
+    ),
+  ],
+);</code></pre>
+
+<h3>3.2 Redirect Logic</h3>
+
+<pre><code>String? _redirectLogic(BuildContext context, GoRouterState state) {
+  final authState = ref.read(authNotifierProvider);
+  final role = ref.read(roleProvider).valueOrNull;
+  final isLoggedIn = authState.isAuthenticated;
+  final isOnAuthPage = state.matchedLocation == '/login' ||
+      state.matchedLocation == '/signup' ||
+      state.matchedLocation == '/splash' ||
+      state.matchedLocation == '/otp' ||
+      state.matchedLocation == '/forgot-password';
+
+  // Not logged in → redirect to login (unless already there)
+  if (!isLoggedIn &amp;&amp; !isOnAuthPage) {
+    return '/login?redirect=${state.matchedLocation}';
+  }
+
+  // Logged in but on auth page → redirect to role dashboard
+  if (isLoggedIn &amp;&amp; isOnAuthPage) {
+    return _dashboardForRole(role);
+  }
+
+  // Role-based access control
+  if (state.matchedLocation == '/jobs/post' &amp;&amp; role != UserRole.employer) {
+    return '/dashboard'; // Block non-employers from job posting
+  }
+
+  if (state.matchedLocation.startsWith('/admin') &amp;&amp;
+      role != UserRole.admin &amp;&amp; role != UserRole.superAdmin) {
+    return '/dashboard'; // Block non-admins from admin routes
+  }
+
+  if (state.matchedLocation.startsWith('/placement') &amp;&amp;
+      role != UserRole.placementOfficer &amp;&amp; role != UserRole.admin) {
+    return '/dashboard';
+  }
+
+  return null; // No redirect
+}
+
+String _dashboardForRole(UserRole? role) {
+  switch (role) {
+    case UserRole.student: return '/student-dashboard';
+    case UserRole.alumni: return '/alumni-dashboard';
+    case UserRole.employer: return '/employer-dashboard';
+    case UserRole.admin: return '/admin-dashboard';
+    case UserRole.placementOfficer: return '/placement-dashboard';
+    case UserRole.superAdmin: return '/super-admin-dashboard';
+    default: return '/complete-profile';
+  }
+}</code></pre>
+
+<h3>3.3 ShellRoute with BottomNavigationBar</h3>
+
+<pre><code>// shared/layouts/app_shell.dart
+class AppShell extends ConsumerWidget {
+  final Widget child;
+  const AppShell({required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(roleProvider).valueOrNull;
+    final navItems = _navItemsForRole(role);
+    final location = GoRouterState.of(context).matchedLocation;
+
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _calculateSelectedIndex(location, navItems),
+        onDestinationSelected: (index) =&gt; context.go(navItems[index].route),
+        destinations: navItems.map((item) =&gt;
+          NavigationDestination(icon: item.icon, label: item.label)
+        ).toList(),
+      ),
+      drawer: AppDrawer(role: role),
+    );
+  }
+
+  List&lt;NavItem&gt; _navItemsForRole(UserRole? role) {
+    switch (role) {
+      case UserRole.student:
+      case UserRole.alumni:
+        return [
+          NavItem(Icons.home, 'Home', '/dashboard'),
+          NavItem(Icons.work, 'Jobs', '/jobs'),
+          NavItem(Icons.people, 'Directory', '/directory'),
+          NavItem(Icons.chat, 'Messages', '/messaging'),
+          NavItem(Icons.person, 'Profile', '/profile'),
+        ];
+      case UserRole.employer:
+        return [
+          NavItem(Icons.home, 'Home', '/dashboard'),
+          NavItem(Icons.work, 'Jobs', '/jobs'),
+          NavItem(Icons.pipeline, 'Pipeline', '/jobs'), // employer pipeline view
+          NavItem(Icons.chat, 'Messages', '/messaging'),
+          NavItem(Icons.business, 'Company', '/profile'),
+        ];
+      case UserRole.placementOfficer:
+        return [
+          NavItem(Icons.home, 'Home', '/dashboard'),
+          NavItem(Icons.assignment, 'Drives', '/placement'),
+          NavItem(Icons.business, 'Companies', '/directory'),
+          NavItem(Icons.chat, 'Messages', '/messaging'),
+          NavItem(Icons.bar_chart, 'Reports', '/dashboard'),
+        ];
+      case UserRole.admin:
+      case UserRole.superAdmin:
+        return [
+          NavItem(Icons.home, 'Home', '/dashboard'),
+          NavItem(Icons.list, 'Worklist', '/admin/worklist'),
+          NavItem(Icons.people, 'People', '/directory'),
+          NavItem(Icons.chat, 'Messages', '/messaging'),
+          NavItem(Icons.settings, 'Settings', '/profile'),
+        ];
+      default:
+        return [];
+    }
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>4. Drift Database Schema</h2>
+
+<p>Drift (formerly Moor) is the local database layer. It provides type-safe SQLite access, reactive streams, and encryption via SQLCipher. The database is the <strong>primary data source for UI reads</strong> — Supabase Realtime triggers cache invalidation, not direct UI updates.</p>
+
+<h3>4.1 Database Class</h3>
+
+<pre><code>// core/database/forgecircle_database.dart
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
+import 'package:sqlite3/sqlite3.dart';
+import 'tables/tables.dart';
+import 'daos/daos.dart';
+
+part 'forgecircle_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    Users, Profiles, Jobs, JobApplications,
+    Events, EventRegistrations, Groups, GroupMembers,
+    MentorshipRelations, Messages, Conversations,
+    Notifications, News, Contributions, Companies,
+    PlacementDrives, SyncQueue, SyncConflicts,
+  ],
+  daos: [
+    JobsDao, EventsDao, DirectoryDao, MessagingDao,
+    MentorshipDao, NotificationsDao, SyncDao,
+  ],
+)
+class ForgeCircleDatabase extends _$ForgeCircleDatabase {
+  ForgeCircleDatabase() : super(_openConnection());
+
+  @override
+  int get schemaVersion =&gt; 1;
+
+  @override
+  MigrationStrategy get migration =&gt; MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      // Future: add migration steps here
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA journal_mode = WAL;');
+      await customStatement('PRAGMA synchronous = NORMAL;');
+      await customStatement('PRAGMA foreign_keys = ON;');
+      await customStatement('PRAGMA busy_timeout = 5000;');
+    },
+  );
+}</code></pre>
+
+<h3>4.2 Table Definitions with Sync Metadata</h3>
+
+<p>All cached tables include <strong>sync metadata fields</strong> from day 1. This avoids a painful migration when offline sync is implemented in Phase 3.</p>
+
+<pre><code>// core/database/tables/jobs_table.dart
+class Jobs extends Table with SyncMixin {
+  TextColumn get id =&gt; text()();
+  TextColumn get title =&gt; text().withLength(min: 1, max: 200)();
+  TextColumn get description =&gt; text()();
+  TextColumn get companyId =&gt; text().customConstraint('REFERENCES companies(id)')();
+  TextColumn get location =&gt; text().nullable()();
+  TextColumn get jobType =&gt; text()(); // full-time, part-time, internship
+  IntColumn get salaryMin =&gt => integer().nullable()();
+  IntColumn get salaryMax =&gt; integer().nullable()();
+  TextColumn get skills =&gt; text()(); // JSON array
+  DateTimeColumn get applicationDeadline =&gt; dateTime().nullable()();
+  BoolColumn get isActive =&gt; boolean().withDefault(const Constant(true))();
+
+  @override
+  Set&lt;Column&gt; get primaryKey =&gt; {id};
+}
+
+// Sync metadata mixin — applied to ALL cached tables
+mixin SyncMixin on Table {
+  DateTimeColumn get updatedAt =&gt; dateTime()();           // server timestamp
+  DateTimeColumn get clientUpdatedAt =&gt; dateTime()();      // local edit time
+  IntColumn get version =&gt; integer().withDefault(const Constant(0))();  // optimistic concurrency
+  DateTimeColumn get deletedAt =&gt; dateTime().nullable()();  // soft delete
+  TextColumn get syncStatus =&gt; text().withDefault(const Constant('synced'))(); // synced, pending, conflict
+}</code></pre>
+
+<h3>4.3 SyncQueue Table</h3>
+
+<pre><code>// core/database/tables/sync_queue_table.dart
+class SyncQueue extends Table {
+  TextColumn get id =&gt; text()();  // UUID
+  TextColumn get entityType =&gt; text()();  // 'job_application', 'message', 'profile_update'
+  TextColumn get entityId =&gt; text()();  // UUID of the entity
+  TextColumn get operation =&gt; text()();  // 'insert', 'update', 'delete'
+  TextColumn get payload =&gt; text()();  // JSON serialized entity
+  TextColumn get payloadHash =&gt; text()();  // SHA-256 for dedup
+  IntColumn get retryCount =&gt; integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextRunAt =&gt; dateTime()();
+  TextColumn get status =&gt; text().withDefault(const Constant('queued'))(); // queued, processing, completed, failed
+
+  @override
+  Set&lt;Column&gt; get primaryKey =&gt; {id};
+}</code></pre>
+
+<h3>4.4 DAOs (Data Access Objects)</h3>
+
+<pre><code>// core/database/daos/jobs_dao.dart
+@DriftAccessor(tables: [Jobs, JobApplications])
+class JobsDao extends DatabaseAccessor&lt;ForgeCircleDatabase&gt; with _$JobsDaoMixin {
+  JobsDao(super.db);
+
+  // Watch all jobs as a reactive stream — Riverpod reacts to this
+  Stream&lt;List&lt;Job&gt;&gt; watchJobs() =&gt; select(jobs).watch();
+
+  Stream&lt;Job&gt; watchJob(String id) =&gt;
+      (select(jobs)..where((t) =&gt; t.id.equals(id))).watchSingle();
+
+  Future&lt;List&lt;Job&gt;&gt; getAllJobs() =&gt; select(jobs).get();
+
+  Future&lt;void&gt; upsertJob(Job job) =&gt; into(jobs).insertOnConflictUpdate(job);
+
+  Future&lt;void&gt; softDeleteJob(String id) =&gt;
+      (update(jobs)..where((t) =&gt; t.id.equals(id)))
+          .write(JobsCompanion(deletedAt: Value(DateTime.now())));
+
+  Future&lt;List&lt;Job&gt;&gt; getPendingSync() =&gt;
+      (select(jobs)..where((t) =&gt; t.syncStatus.equals('pending'))).get();
+}</code></pre>
+
+<h3>4.5 WAL Mode + createInBackground</h3>
+
+<div data-type="panel-warning">
+<p><strong>Critical:</strong> WAL (Write-Ahead Logging) mode must be enabled for crash safety. Without WAL, an app kill during a write can corrupt the local database. WAL is a one-line change that dramatically improves reliability.</p>
+</div>
+
+<pre><code>LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dir.path, 'forgecircle.db'));
+
+    // Apply SQLCipher encryption key
+    final key = await _getEncryptionKey(); // from flutter_secure_storage
+
+    final db = NativeDatabase.createInBackground(
+      file,
+      setup: (rawDb) async {
+        // SQLCipher key must be set before any other operation
+        await rawDb.execute("PRAGMA key = '$key';");
+
+        // Crash safety + concurrency
+        await rawDb.execute('PRAGMA journal_mode = WAL;');
+        await rawDb.execute('PRAGMA synchronous = NORMAL;');
+        await rawDb.execute('PRAGMA foreign_keys = ON;');
+        await rawDb.execute('PRAGMA busy_timeout = 5000;');
+      },
+    );
+
+    return db;
+  });
+}</code></pre>
+
+<div data-type="panel-info">
+<p><strong><code>createInBackground</code>:</strong> Opens the database on a background isolate, preventing UI jank on large databases. The MobilePerformanceOptimizer council member specifically recommended this for low-end devices.</p>
+</div>
+
+<hr/>
+
+<h2>5. Freezed + supafreeze Model Generation</h2>
+
+<p>The model layer uses a three-step build pipeline: <code>supafreeze</code> fetches the Supabase schema and generates Freezed-compatible Dart model stubs, then <code>build_runner</code> generates the <code>.freezed.dart</code> and <code>.g.dart</code> files.</p>
+
+<h3>5.1 Build Pipeline</h3>
+
+<pre><code># Step 1: Generate model stubs from Supabase schema
+dart run supafreeze:supafreeze --connection $SUPABASE_DB_URL --output lib/features/
+
+# Step 2: Generate Freezed + JSON serialization code
+dart run build_runner build --delete-conflicting-outputs
+
+# Step 3: Format and analyze
+dart format lib/
+dart analyze lib/</code></pre>
+
+<h3>5.2 Generated Model Example</h3>
+
+<pre><code>// features/jobs/data/models/job_model.dart
+// AUTO-GENERATED by supafreeze, then refined by build_runner
+
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'job_model.freezed.dart';
+part 'job_model.g.dart';
+
+@freezed
+class JobModel with _$JobModel {
+  const factory JobModel({
+    required String id,
+    required String title,
+    required String description,
+    required String companyId,
+    String? location,
+    required JobType jobType,
+    int? salaryMin,
+    int? salaryMax,
+    required List&lt;String&gt; skills,
+    DateTime? applicationDeadline,
+    @Default(true) bool isActive,
+    // Sync metadata
+    required DateTime updatedAt,
+    required DateTime clientUpdatedAt,
+    @Default(0) int version,
+    DateTime? deletedAt,
+    @Default('synced') String syncStatus,
+  }) = _JobModel;
+
+  factory JobModel.fromJson(Map&lt;String, dynamic&gt; json) =&gt; _$JobModelFromJson(json);
+}</code></pre>
+
+<h3>5.3 Enum Generation from PostgreSQL Enums</h3>
+
+<p>ForgeCircle's Postgres schema uses enums like <code>user_role</code>, <code>sync_status</code>, <code>job_type</code>. supafreeze auto-generates the corresponding Dart enums:</p>
+
+<pre><code>// AUTO-GENERATED — maps PostgreSQL enum to Dart enum
+
+enum JobType {
+  @JsonValue('full-time')
+  fullTime,
+  @JsonValue('part-time')
+  partTime,
+  @JsonValue('internship')
+  internship,
+  @JsonValue('contract')
+  contract,
+}
+
+enum SyncStatus {
+  @JsonValue('synced')
+  synced,
+  @JsonValue('pending')
+  pending,
+  @JsonValue('conflict')
+  conflict,
+  @JsonValue('failed')
+  failed,
+}
+
+enum UserRole {
+  @JsonValue('student')
+  student,
+  @JsonValue('alumni')
+  alumni,
+  @JsonValue('employer')
+  employer,
+  @JsonValue('admin')
+  admin,
+  @JsonValue('placement_officer')
+  placementOfficer,
+  @JsonValue('super_admin')
+  superAdmin,
+  @JsonValue('unknown')
+  unknown;
+
+  static UserRole fromString(String? value) {
+    return UserRole.values.firstWhere(
+      (e) =&gt; e.name == value,
+      orElse: () =&gt; UserRole.unknown,
+    );
+  }
+}</code></pre>
+
+<h3>5.4 Foreign Key Embedding</h3>
+
+<p>supafreeze detects foreign keys and generates embedded model references:</p>
+
+<pre><code>// Job → Company (foreign key embedding)
+@freezed
+class JobModel with _$JobModel {
+  const factory JobModel({
+    required String id,
+    required String title,
+    required String companyId,
+    @JsonKey(name: 'company') CompanyModel? company,  // embedded FK
+    // ... other fields
+  }) = _JobModel;
+
+  factory JobModel.fromJson(Map&lt;String, dynamic&gt; json) =&gt; _$JobModelFromJson(json);
+}
+
+// Event → EventRegistrations (one-to-many embedding)
+@freezed
+class EventModel with _$EventModel {
+  const factory EventModel({
+    required String id,
+    required String title,
+    @JsonKey(name: 'registrations', defaultValue: []) List&lt;EventRegistrationModel&gt; registrations,
+    // ... other fields
+  }) = _EventModel;
+
+  factory EventModel.fromJson(Map&lt;String, dynamic&gt; json) =&gt; _$EventModelFromJson(json);
+}</code></pre>
+
+<div data-type="panel-info">
+<p><strong>Impact:</strong> Eliminates hand-writing 30+ Dart model classes. When a Supabase migration adds a column, re-run <code>supafreeze</code> and the Dart model is updated automatically. This is a major velocity boost the council unanimously approved.</p>
+</div>
+
+<hr/>
+
+<h2>6. FVM + Build Pipeline</h2>
+
+<h3>6.1 FVM Version Pinning</h3>
+
+<p>FVM (Flutter Version Management) pins the Flutter SDK version per project. This prevents "works on my machine" issues across the team.</p>
+
+<pre><code>// .fvmrc
+{
+  "flutter": "3.27.0",
+  "flavors": {
+    "dev": "3.27.0",
+    "staging": "3.27.0",
+    "production": "3.27.0"
+  }
+}</code></pre>
+
+<pre><code># Install FVM
+dart pub global activate fvm
+
+# Pin Flutter version for ForgeCircle
+fvm use 3.27.0
+
+# All Flutter commands use the pinned version
+fvm flutter run
+fvm flutter build apk
+fvm flutter build ipa</code></pre>
+
+<h3>6.2 pubspec.yaml Dependencies</h3>
+
+<pre><code># pubspec.yaml
+name: forgecircle_mobile
+description: ForgeCircle mobile app
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 &lt;4.0.0'
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  riverpod: ^3.0.0
+  flutter_riverpod: ^3.0.0
+  riverpod_annotation: ^3.0.0
+
+  # Navigation
+  go_router: ^14.0.0
+
+  # Database (encrypted)
+  drift: ^2.16.0
+  sqlite3_flutter_libs: ^0.5.0
+  sqlcipher_flutter_libs: ^0.6.0
+
+  # Data models
+  freezed: ^3.0.0
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+
+  # Backend
+  supabase_flutter: ^2.5.0
+  dio: ^5.4.0
+
+  # Auth &amp; security
+  local_auth: ^2.2.0
+  flutter_secure_storage: ^9.0.0
+
+  # Push notifications
+  firebase_messaging: ^15.0.0
+  firebase_core: ^3.0.0
+
+  # Deep linking
+  app_links: ^6.0.0
+
+  # i18n
+  slang: ^4.0.0
+  slang_flutter: ^4.0.0
+
+  # Background sync
+  workmanager: ^0.5.2
+
+  # Storage (non-sensitive settings)
+  hive: ^4.0.0
+  hive_flutter: ^1.1.0
+
+  # UI
+  cached_network_image: ^3.3.0
+  fl_chart: ^0.68.0
+  syncfusion_flutter_charts: ^26.0.0
+  syncfusion_flutter_pdfviewer: ^26.0.0
+  table_calendar: ^3.1.0
+  device_calendar: ^4.3.0
+
+  # File picking
+  file_picker: ^8.0.0
+  image_picker: ^1.1.0
+
+  # Video calls
+  jitsi_meet_flutter_sdk: ^2.0.0
+
+  # Crash &amp; analytics
+  sentry_flutter: ^8.0.0
+  firebase_analytics: ^11.0.0
+
+  # Jailbreak detection
+  jailbreak_root_detection: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # Code generation
+  build_runner: ^2.4.0
+  riverpod_generator: ^3.0.0
+  freezed: ^3.0.0
+  json_serializable: ^6.8.0
+  drift_dev: ^2.16.0
+  custom_lint: ^0.6.0
+  riverpod_lint: ^3.0.0
+  hive_generator: ^2.0.0
+
+  # Linting
+  flutter_lints: ^4.0.0
+  dart_code_metrics: ^5.7.0</code></pre>
+
+<h3>6.3 Pre-Commit Hooks</h3>
+
+<pre><code># .git/hooks/pre-commit (or via husky equivalent)
+#!/bin/bash
+
+echo "Running dart format..."
+fvm dart format lib/ --set-exit-if-changed
+
+echo "Running dart analyze..."
+fvm dart analyze lib/ --fatal-infos
+
+echo "Running build_runner check..."
+fvm dart run build_runner build --delete-conflicting-outputs --dry-run
+
+echo "Running tests..."
+fvm flutter test
+
+echo "All checks passed!"
+exit 0</code></pre>
+
+<h3>6.4 Codemagic CI/CD</h3>
+
+<pre><code># codemagic.yaml
+workflows:
+  forgecircle-mobile:
+    name: ForgeCircle Mobile
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.27.0
+      groups:
+        - forgecircle_credentials
+      vars:
+        SUPABASE_URL: $FC_SUPABASE_URL
+        SUPABASE_ANON_KEY: $FC_SUPABASE_ANON_KEY
+    cache:
+      cache_paths:
+        - $FLUTTER_ROOT/.pub-cache
+        - $HOME/.gradle/caches
+        - $HOME/Library/Caches/CocoaPods
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: main
+        - pattern: develop
+        - pattern: release/*
+    scripts:
+      - name: Install FVM
+        script: |
+          dart pub global activate fvm
+          fvm use 3.27.0
+      - name: Get dependencies
+        script: fvm flutter pub get
+      - name: Generate code
+        script: |
+          fvm dart run build_runner build --delete-conflicting-outputs
+      - name: Analyze
+        script: fvm dart analyze lib/ --fatal-infos
+      - name: Format check
+        script: fvm dart format lib/ --set-exit-if-changed
+      - name: Unit tests
+        script: fvm flutter test
+      - name: Integration tests
+        script: fvm flutter test integration_test/
+        ignore_failure: true
+      - name: Build iOS
+        script: |
+          fvm flutter build ipa --release \
+            --flavor production \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+      - name: Build Android
+        script: |
+          fvm flutter build appbundle --release \
+            --flavor production \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/app/outputs/bundle/release/*.aab
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_API_KEY
+        submit_to_testflight: true
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal</code></pre>
+
+<hr/>
+
+<h2>7. slang i18n Setup</h2>
+
+<p>slang provides <strong>compile-time checked translations</strong> — typos are caught at build time, not runtime. It's significantly better than Flutter's built-in <code>intl</code> + <code>.arb</code> files.</p>
+
+<h3>7.1 Translation Files</h3>
+
+<pre><code># lib/l10n/strings_en.yaml
+dashboard:
+  welcome: "Welcome back, {name}!"
+  quick_stats: "Quick Stats"
+  upcoming_events: "Upcoming Events"
+  recent_messages: "Recent Messages"
+
+jobs:
+  title: "Jobs"
+  apply_now: "Apply Now"
+  application_submitted: "Application submitted!"
+  deadline_passed: "Application deadline has passed"
+  search_placeholder: "Search jobs by title, skill, or company"
+  filter: "Filter Jobs"
+
+directory:
+  title: "Alumni Directory"
+  members: "{count} members"
+  members_plural: "{count} members"  # plural form
+  search: "Search alumni"
+  connect: "Connect"
+  message: "Message"
+
+messaging:
+  title: "Messages"
+  type_message: "Type a message..."
+  online: "Online"
+  offline: "Offline"
+  unread_count: "{count} unread"
+
+profile:
+  edit: "Edit Profile"
+  save: "Save Changes"
+  saved: "Profile updated successfully"
+  upload_resume: "Upload Resume"
+
+common:
+  loading: "Loading..."
+  error: "Something went wrong"
+  retry: "Retry"
+  cancel: "Cancel"
+  confirm: "Confirm"
+  delete: "Delete"
+  yes: "Yes"
+  no: "No"</code></pre>
+
+<pre><code># lib/l10n/strings_hi.yaml
+dashboard:
+  welcome: "वापसी पर स्वागत है, {name}!"
+  quick_stats: "त्वरित आँकड़े"
+  upcoming_events: "आगामी कार्यक्रम"
+  recent_messages: "हाल के संदेश"
+
+jobs:
+  title: "नौकरियाँ"
+  apply_now: "अभी आवेदन करें"
+  application_submitted: "आवेदन सबमिट हो गया!"
+  deadline_passed: "आवेदन की समय सीमा समाप्त"
+  search_placeholder: "शीर्षक, कौशल, या कंपनी से नौकरियाँ खोजें"
+  filter: "नौकरियाँ फ़िल्टर करें"
+
+directory:
+  title: "पूर्व छात्र निर्देशिका"
+  members: "{count} सदस्य"
+  members_plural: "{count} सदस्य"
+  search: "पूर्व छात्र खोजें"
+  connect: "जुड़ें"
+  message: "संदेश"
+
+messaging:
+  title: "संदेश"
+  type_message: "संदेश लिखें..."
+  online: "ऑनलाइन"
+  offline: "ऑफलाइन"
+  unread_count: "{count} अपठित"
+
+profile:
+  edit: "प्रोफ़ाइल संपादित करें"
+  save: "परिवर्तन सहेजें"
+  saved: "प्रोफ़ाइल सफलतापूर्वक अपडेट हुई"
+  upload_resume: "रिज़्यूमे अपलोड करें"
+
+common:
+  loading: "लोड हो रहा है..."
+  error: "कुछ गलत हो गया"
+  retry: "पुनः प्रयास करें"
+  cancel: "रद्द करें"
+  confirm: "पुष्टि करें"
+  delete: "हटाएं"
+  yes: "हाँ"
+  no: "नहीं"</code></pre>
+
+<h3>7.2 Code Generation</h3>
+
+<pre><code># Generate type-safe translation classes
+dart run slang
+
+# Output: lib/l10n/strings.g.dart
+# This file contains the type-safe `t` object</code></pre>
+
+<h3>7.3 Type-Safe Access</h3>
+
+<pre><code>// In any widget — compile-time checked, no runtime lookups
+import '../l10n/strings.g.dart';
+
+class DashboardPage extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final userName = ref.watch(profileProvider).valueOrNull?.firstName ?? 'User';
+
+    return Scaffold(
+      appBar: AppBar(title: Text(t.dashboard.welcome(name: userName))),
+      body: Column(
+        children: [
+          Text(t.dashboard.quick_stats),
+          Text(t.directory.members(count: 42)),  // plural support
+          Text(t.jobs.apply_now),
+        ],
+      ),
+    );
+  }
+}
+
+// If you typo: t.dashboard.welcom(name: 'Ash') — COMPILE ERROR
+// If you miss a parameter: t.dashboard.welcome() — COMPILE ERROR
+// This is the key advantage over intl + arb</code></pre>
+
+<h3>7.4 Locale Switching</h3>
+
+<pre><code>// main.dart
+import 'package:slang_flutter/slang_flutter.dart';
+
+void main() {
+  runApp(TranslationProvider(
+    child: const ForgeCircleApp(),
+  ));
+}
+
+// app.dart
+class ForgeCircleApp extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+
+    return MaterialApp.router(
+      routerConfig: appRouter,
+      locale: locale.flutterLocale,
+      supportedLocales: AppLocale.values.map((e) =&gt; e.flutterLocale),
+      localizationsDelegates: [
+        // slang handles its own delegates
+      ],
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+    );
+  }
+}
+
+// Locale provider — persists user's language choice
+@riverpod
+class LocaleNotifier extends _$LocaleNotifier {
+  @override
+  AppLocale build() {
+    // Read from Hive (non-sensitive settings)
+    final savedLocale = Hive.box('settings').get('locale');
+    return AppLocale.values.firstWhere(
+      (e) =&gt; e.name == savedLocale,
+      orElse: () =&gt; AppLocale.en,
+    );
+  }
+
+  void setLocale(AppLocale locale) {
+    LocaleSettings.setLocale(locale);
+    Hive.box('settings').put('locale', locale.name);
+    state = locale;
+  }
+}
+
+// Usage in settings page
+ListTile(
+  title: Text('Language'),
+  trailing: DropdownButton&lt;AppLocale&gt;(
+    value: ref.watch(localeNotifierProvider),
+    items: AppLocale.values.map((e) =&gt;
+      DropdownMenuItem(value: e, child: Text(e.languageCode))
+    ).toList(),
+    onChanged: (locale) =&gt; ref.read(localeNotifierProvider.notifier).setLocale(locale!),
+  ),
+)</code></pre>
+
+<h3>7.5 Plurals</h3>
+
+<pre><code>// strings_en.yaml
+directory:
+  members(count):
+    one: "{count} member"
+    other: "{count} members"
+
+// Usage — automatically selects plural form
+Text(t.directory.members(count: 1))    // "1 member"
+Text(t.directory.members(count: 42))   // "42 members"
+Text(t.directory.members(count: 0))    // "0 members"</code></pre>
+
+<hr/>
+
+<h2>Summary</h2>
+
+<table>
+<thead>
+<tr><th>Component</th><th>Technology</th><th>Version</th><th>Status</th></tr>
+</thead>
+<tbody>
+<tr><td>Framework</td><td>Flutter</td><td>3.27+ (FVM pinned)</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>State management</td><td>Riverpod 3.x</td><td>3.0+ with @riverpod codegen</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>Navigation</td><td>GoRouter</td><td>14.0+</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>Local database</td><td>Drift + SQLCipher</td><td>2.16+ (WAL mode)</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>Data models</td><td>Freezed 3 + supafreeze</td><td>3.0+ / 2.0+</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>i18n</td><td>slang</td><td>4.0+</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>Version management</td><td>FVM</td><td>latest</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+<tr><td>CI/CD</td><td>Codemagic</td><td>—</td><td><span data-type="status" data-color="green">Approved</span></td></tr>
+</tbody>
+</table>
+
+<div data-type="panel-note">
+<p><strong>Next:</strong> Deep Dive 2 covers PWA Role-Scoped Manifests — the 6 role-specific web manifests, service worker configuration, caching strategies, and PWA → Native app handoff.</p>
+</div>

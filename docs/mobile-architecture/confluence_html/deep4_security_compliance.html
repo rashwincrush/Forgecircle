@@ -1,0 +1,358 @@
+<h1>Deep Architecture — Security &amp; Compliance</h1>
+<p><strong>Project:</strong> ForgeCircle Mobile Architecture</p>
+<p><strong>Date:</strong> 2026-07-24</p>
+<p><strong>Scope:</strong> Encrypted database, secure storage, biometric auth, certificate pinning, screenshot prevention, jailbreak detection, GDPR/DPDP/FERPA, content moderation</p>
+
+<div data-type="panel-warning">
+<p><strong>Context:</strong> ForgeCircle handles PII (alumni profiles, student records, private messages). Security is not optional — it's a regulatory requirement. This page covers all security measures for the Flutter mobile app.</p>
+</div>
+
+<hr/>
+
+<h2>1. Encrypted Local Database</h2>
+<p>The local Drift database is encrypted using SQLCipher. The encryption key is stored in the platform keychain/keystore, never in plain text.</p>
+
+<h3>1.1 SQLCipher Integration</h3>
+<pre><code>// pubspec.yaml
+dependencies:
+  drift: ^2.20.0
+  sqlcipher_flutter_libs: ^0.6.0  # Encrypted SQLite
+  flutter_secure_storage: ^9.0.0  # Key storage</code></pre>
+
+<h3>1.2 Database Opening with Encryption</h3>
+<pre><code>// core/database/forgecircle_database.dart
+import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
+
+Future&lt;QueryExecutor&gt; _openConnection() async {
+  final secureStorage = FlutterSecureStorage();
+  String? encryptionKey = await secureStorage.read(key: 'db_encryption_key');
+
+  if (encryptionKey == null) {
+    // Generate a new 256-bit key on first launch
+    encryptionKey = _generateRandomKey();
+    await secureStorage.write(key: 'db_encryption_key', value: encryptionKey);
+  }
+
+  final file = File(p.join(await getDatabasesPath(), 'forgecircle.db'));
+
+  // Apply SQLCipher key before any operation
+  await SQLCipherPlatform.instance.applyKeyToDatabase(
+    file.path,
+    encryptionKey,
+  );
+
+  return NativeDatabase.createInBackground(
+    file,
+    setup: (db) async {
+      await db.customStatement('PRAGMA journal_mode = WAL;');
+      await db.customStatement('PRAGMA synchronous = NORMAL;');
+      await db.customStatement('PRAGMA foreign_keys = ON;');
+      await db.customStatement('PRAGMA busy_timeout = 5000;');
+    },
+  );
+}
+
+String _generateRandomKey() {
+  final random = Random.secure();
+  final bytes = Uint8List(32);  // 256-bit key
+  for (var i = 0; i &lt; 32; i++) {
+    bytes[i] = random.nextInt(256);
+  }
+  return base64Encode(bytes);
+}</code></pre>
+
+<h3>1.3 Key Rotation Strategy</h3>
+<ul>
+<li><strong>Initial key:</strong> Generated on first launch, stored in secure storage</li>
+<li><strong>Rotation:</strong> On app update (major version), generate new key, decrypt DB with old key, re-encrypt with new key</li>
+<li><strong>Key loss:</strong> If key is lost, DB is unrecoverable. User must re-authenticate and re-sync from Supabase.</li>
+</ul>
+
+<hr/>
+
+<h2>2. Secure Storage</h2>
+<p><code>flutter_secure_storage</code> is used for all sensitive data. Platform-specific implementations:</p>
+
+<table>
+<thead><tr><th>Platform</th><th>Backend</th><th>Accessibility</th></tr></thead>
+<tbody>
+<tr><td>iOS</td><td>Keychain</td><td>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</td></tr>
+<tr><td>Android</td><td>EncryptedSharedPreferences (Jetpack Security)</td><td>Master Key in Keystore (AES-256)</td></tr>
+</tbody>
+</table>
+
+<h3>2.1 What's Stored in Secure Storage</h3>
+<table>
+<thead><tr><th>Key</th><th>Value</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>db_encryption_key</td><td>256-bit AES key</td><td>Encrypts the Drift database</td></tr>
+<tr><td>auth_token</td><td>Supabase JWT</td><td>Session token for API calls</td></tr>
+<tr><td>refresh_token</td><td>Supabase refresh token</td><td>Token refresh</td></tr>
+<tr><td>biometric_key</td><td>Biometric auth key</td><td>Enables biometric unlock</td></tr>
+</tbody>
+</table>
+
+<div data-type="panel-warning">
+<p><strong>Never store in SharedPreferences or Hive:</strong> Auth tokens, encryption keys, biometric keys, or any PII. These stores are not encrypted on Android.</p>
+</div>
+
+<h3>2.2 Usage Example</h3>
+<pre><code>// core/auth/secure_storage.dart
+class SecureStorage {
+  static const _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+
+  static Future&lt;void&gt; saveAuthToken(String token) async {
+    await _storage.write(key: 'auth_token', value: token);
+  }
+
+  static Future&lt;String?&gt; getAuthToken() async {
+    return await _storage.read(key: 'auth_token');
+  }
+
+  static Future&lt;void&gt; clearAll() async {
+    await _storage.deleteAll();
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>3. Biometric Authentication</h2>
+<p>Biometric auth is <strong>opt-in</strong> (not forced). Users enable it in settings. Fallback to PIN/password if biometric fails.</p>
+
+<h3>3.1 Implementation</h3>
+<pre><code>// core/auth/biometric_service.dart
+import 'package:local_auth/local_auth.dart';
+
+class BiometricService {
+  final LocalAuth _auth = LocalAuth();
+
+  Future&lt;bool&gt; isAvailable() async {
+    return await _auth.canCheckBiometrics &amp;&amp;
+           await _auth.isDeviceSupported();
+  }
+
+  Future&lt;bool&gt; authenticate() async {
+    return await _auth.authenticate(
+      localizedReason: 'Authenticate to access ForgeCircle',
+      options: AuthenticationOptions(
+        biometricOnly: false,  // Allow PIN fallback
+        stickyAuth: true,
+      ),
+    );
+  }
+}</code></pre>
+
+<h3>3.2 Session Timeout</h3>
+<ul>
+<li><strong>Session duration:</strong> 15 minutes</li>
+<li><strong>On timeout:</strong> App locks, user must re-authenticate with biometric (or PIN)</li>
+<li><strong>On re-auth:</strong> Session timer resets to 15 minutes</li>
+<li><strong>On app background:</strong> Timer pauses, resumes on foreground</li>
+</ul>
+
+<pre><code>// core/auth/session_manager.dart
+class SessionManager {
+  Timer? _sessionTimer;
+  final BiometricService _biometric;
+
+  void startSession() {
+    _sessionTimer?.cancel();
+    _sessionTimer = Timer(Duration(minutes: 15), _lockApp);
+  }
+
+  void _lockApp() {
+    // Navigate to lock screen
+    appRouter.go('/lock');
+  }
+
+  Future&lt;bool&gt; unlock() async {
+    final success = await _biometric.authenticate();
+    if (success) startSession();
+    return success;
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>4. Certificate Pinning (Phase 4)</h2>
+<p>Certificate pinning prevents MITM attacks by validating the server's SSL certificate against a known hash.</p>
+
+<h3>4.1 Dio + SecurityContext</h3>
+<pre><code>// core/network/dio_client.dart
+import 'package:dio/io.dart';
+import 'dart:io';
+
+Dio createDioClient({required bool enablePinning}) {
+  final dio = Dio();
+
+  if (enablePinning) {
+    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+      final client = HttpClient();
+      client.badCertificateCallback = (cert, host, port) {
+        // Pin to Supabase SSL certificate SHA-256
+        final certHash = _getCertHash(cert);
+        const expectedHash = 'SHA256_OF_SUPABASE_CERT';
+        return certHash == expectedHash;  // Fail-closed
+      };
+      return client;
+    };
+  }
+
+  return dio;
+}</code></pre>
+
+<div data-type="panel-warning">
+<p><strong>Fail-closed:</strong> If the certificate hash doesn't match, the request is blocked. This prevents MITM attacks even if the attacker has a valid CA-signed certificate.</p>
+</div>
+
+<h3>4.2 Configurable</h3>
+<p>Pinning can be disabled for debugging via a build flag:</p>
+<pre><code>// In debug builds, pinning is disabled
+final dio = createDioClient(enablePinning: !kDebugMode);</code></pre>
+
+<hr/>
+
+<h2>5. Screenshot Prevention</h2>
+<p>Sensitive screens prevent screenshots and screen recording.</p>
+
+<h3>5.1 Android (FLAG_SECURE)</h3>
+<pre><code>// In MainActivity.kt
+window.setFlags(
+  WindowManager.LayoutParams.FLAG_SECURE,
+  WindowManager.LayoutParams.FLAG_SECURE
+)</code></pre>
+
+<h3>5.2 iOS (isSecureTextEntry hack)</h3>
+<pre><code>// In a hidden UITextField on sensitive views
+let secureField = UITextField()
+secureField.isSecureTextEntry = true
+view.addSubview(secureField)
+view.layer.superlayer?.addSublayer(secureField.layer)
+secureField.subviews.first?.addSubview(view)</code></pre>
+
+<h3>5.3 Screens with Screenshot Prevention</h3>
+<table>
+<thead><tr><th>Screen</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Profile (own + others)</td><td>PII — phone, email, address</td></tr>
+<tr><td>Messaging (chat)</td><td>Private conversations</td></tr>
+<tr><td>Payments/Contributions</td><td>Financial data</td></tr>
+<tr><td>Admin worklist</td><td>Confidential approvals</td></tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>6. Jailbreak/Root Detection</h2>
+<p>On jailbroken (iOS) or rooted (Android) devices, sensitive features are disabled. The app doesn't crash — it degrades gracefully.</p>
+
+<h3>6.1 Implementation</h3>
+<pre><code>// pubspec.yaml
+dependencies:
+  jailbreak_root_detection: ^1.0.0
+
+// core/security/device_security.dart
+import 'package:jailbreak_root_detection/jailbreak_root_detection.dart';
+
+class DeviceSecurity {
+  Future&lt;bool&gt; isDeviceCompromised() async {
+    return await JailbreakRootDetection.isJailbroken ||
+           await JailbreakRootDetection.isRooted;
+  }
+
+  Future&lt;void&gt; checkAndWarn() async {
+    if (await isDeviceCompromised()) {
+      // Show warning, disable sensitive features
+      // Don't crash — degrade gracefully
+      _showSecurityWarning();
+      _disableSensitiveFeatures();
+    }
+  }
+}</code></pre>
+
+<h3>6.2 Graceful Degradation</h3>
+<ul>
+<li><strong>Disabled:</strong> Biometric auth, secure storage access, certificate pinning bypass</li>
+<li><strong>Enabled:</strong> Basic browsing (directory, jobs, events) — read-only</li>
+<li><strong>Warning shown:</strong> "Your device appears to be jailbroken/rooted. Some features are disabled for security."</li>
+</ul>
+
+<hr/>
+
+<h2>7. Compliance Alignment</h2>
+<table>
+<thead><tr><th>Regulation</th><th>Requirement</th><th>Implementation</th></tr></thead>
+<tbody>
+<tr><td>GDPR</td><td>Data export</td><td>Settings → "Download my data" → exports profile, messages, posts as JSON</td></tr>
+<tr><td>GDPR</td><td>Data deletion</td><td>Settings → "Delete my account" → soft delete, hard delete after 30 days</td></tr>
+<tr><td>GDPR</td><td>Consent management</td><td>Consent banner on first launch, granular toggles for analytics/marketing</td></tr>
+<tr><td>DPDP (India)</td><td>Data localization</td><td>Supabase region: ap-south-1 (Mumbai) — data stays in India</td></tr>
+<tr><td>DPDP (India)</td><td>Consent</td><td>Explicit consent for data processing, withdrawable at any time</td></tr>
+<tr><td>DPDP (India)</td><td>Data fiduciary obligations</td><td>Audit log of all data access, breach notification within 72h</td></tr>
+<tr><td>FERPA</td><td>Student records access control</td><td>RLS policies restrict student records to the student + admin</td></tr>
+<tr><td>FERPA</td><td>Audit logging</td><td>All access to student records logged in audit_log table</td></tr>
+<tr><td>App Store</td><td>Content moderation</td><td>Report/block flows, profanity filter, admin moderation queue</td></tr>
+<tr><td>Play Store</td><td>Content moderation</td><td>Same as App Store</td></tr>
+<tr><td>App Store / Play Store</td><td>Age rating</td><td>17+ (user-generated content)</td></tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>8. Content Moderation (App Store Requirement)</h2>
+<p>All UGC apps (apps with user-generated content) must have content moderation to be approved by Apple and Google.</p>
+
+<h3>8.1 Report Flows</h3>
+<ul>
+<li><strong>Report user:</strong> Profile → "Report" → select reason (harassment, spam, fake account, other) → submit</li>
+<li><strong>Report post:</strong> Group post → "Report" → select reason → submit</li>
+<li><strong>Report message:</strong> Chat message → long press → "Report" → select reason → submit</li>
+</ul>
+
+<h3>8.2 Block User</h3>
+<ul>
+<li>Profile → "Block" → user is blocked</li>
+<li>Blocked users can't send messages, view profile, or appear in directory</li>
+<li>Block list manageable in Settings → Privacy → Blocked users</li>
+</ul>
+
+<h3>8.3 Admin Moderation Queue</h3>
+<ul>
+<li>Reports flow to <code>content_moderation</code> table</li>
+<li>Admin web console: Moderation queue with approve/remove/dismiss actions</li>
+<li>Mobile (admin role): Read-only moderation queue (no actions on mobile for safety)</li>
+</ul>
+
+<h3>8.4 Auto-Filter (Profanity)</h3>
+<pre><code>// core/utils/profanity_filter.dart
+class ProfanityFilter {
+  static const _bannedWords = [...];  // List of banned words
+
+  static String filter(String input) {
+    String filtered = input;
+    for (final word in _bannedWords) {
+      filtered = filtered.replaceAll(
+        RegExp(word, caseSensitive: false),
+        '*' * word.length,
+      );
+    }
+    return filtered;
+  }
+
+  static bool contains(String input) {
+    return _bannedWords.any((word) =>
+      input.toLowerCase().contains(word.toLowerCase()));
+  }
+}</code></pre>
+
+<div data-type="panel-info">
+<p><strong>App Store requirement:</strong> Apple Guideline 1.2 requires all UGC apps to have: (1) a method to filter objectionable content, (2) a mechanism to report/block users, (3) contact info for reporting urgent issues, (4) published terms of service.</p>
+</div>
+
+<hr/>
+<p><em>Generated: 2026-07-24 | ForgeCircle Mobile Architecture | Deep Dive 4 of 5</em></p>

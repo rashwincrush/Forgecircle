@@ -1,0 +1,373 @@
+<h1>Deep Architecture — Offline Sync Engine</h1>
+<p><strong>Project:</strong> ForgeCircle Mobile Architecture</p>
+<p><strong>Date:</strong> 2026-07-24</p>
+<p><strong>Scope:</strong> Sync architecture, SyncQueue schema, conflict resolution, Workmanager, realtime-as-invalidation, WAL mode, per-module offline matrix</p>
+
+<div data-type="panel-info">
+<p><strong>Context:</strong> The offline sync engine is the backbone of ForgeCircle's mobile experience. Drift (encrypted SQLite) is the <strong>primary data source for UI reads</strong>. Supabase Realtime triggers cache invalidation — it does NOT update the UI directly. This pattern is more resilient to network drops.</p>
+</div>
+
+<div data-type="panel-note">
+<p><strong>Council Condition:</strong> Sync metadata (version, syncStatus, deleted_at) must be modeled from Phase 0, not Phase 3. Adding sync fields later requires painful migrations.</p>
+</div>
+
+<hr/>
+
+<h2>1. Sync Architecture</h2>
+<p>The data flow is unidirectional with a cache-first read pattern:</p>
+
+<pre><code>UI (Flutter widgets)
+  ↑ reads via
+Riverpod (providers)
+  ↑ watches
+Drift (local SQLite, encrypted)
+  ↑ updated by
+SyncEngine (syncAll, syncEntity, processQueue)
+  ↑ pulls/pushes to
+Supabase (Postgres + Realtime)
+
+Realtime events → SyncEngine → Drift update → Riverpod reacts → UI updates</code></pre>
+
+<h3>1.1 SyncEngine Class</h3>
+<pre><code>// core/database/sync_engine.dart
+class SyncEngine {
+  final ForgeCircleDatabase database;
+  final SupabaseClient supabase;
+
+  SyncEngine({required this.database, required this.supabase});
+
+  /// Full sync — pull all entities from Supabase, update Drift
+  Future&lt;void&gt; syncAll() async {
+    await _syncProfiles();
+    await _syncJobs();
+    await _syncEvents();
+    await _syncGroups();
+    await _syncMessages();
+    await processQueue();
+  }
+
+  /// Sync a single entity type
+  Future&lt;void&gt; syncEntity(String entityType, String entityId) async {
+    switch (entityType) {
+      case 'profiles':
+        await _syncProfile(entityId);
+        break;
+      case 'jobs':
+        await _syncJob(entityId);
+        break;
+      // ... per entity type
+    }
+  }
+
+  /// Process the SyncQueue — push pending mutations to Supabase
+  Future&lt;void&gt; processQueue() async {
+    final pending = await database.getPendingSyncEntries();
+    for (final entry in pending) {
+      try {
+        await _processEntry(entry);
+        await database.markSyncEntryComplete(entry.id);
+      } catch (e) {
+        await database.incrementSyncEntryRetry(entry.id);
+      }
+    }
+  }
+
+  /// Resolve a conflict between local and remote versions
+  Future&lt;ConflictResolution&gt; resolveConflict(
+    String entityType,
+    Map&lt;String, dynamic&gt; local,
+    Map&lt;String, dynamic&gt; remote,
+  ) async {
+    final strategy = _getConflictStrategy(entityType);
+    switch (strategy) {
+      case ConflictStrategy.lastWriteWins:
+        return ConflictResolution.resolved(remote);
+      case ConflictStrategy.serverWins:
+        return ConflictResolution.resolved(remote);
+      case ConflictStrategy.merge:
+        return ConflictResolution.resolved(_merge(local, remote));
+      case ConflictStrategy.manual:
+        await database.logConflict(entityType, local, remote);
+        return ConflictResolution.pending;
+    }
+  }
+
+  Future&lt;void&gt; enqueueSync() async {
+    // Trigger Workmanager to process queue immediately
+    await Workmanager().registerOneOffTask(
+      'sync-queue',
+      'processSyncQueue',
+      constraints: Constraints(networkType: NetworkType.connected),
+    );
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>2. SyncQueue Table Schema</h2>
+<p>The <code>sync_queue</code> table tracks pending mutations that need to be pushed to Supabase when network is available.</p>
+
+<h3>2.1 Drift Table Definition</h3>
+<pre><code>// core/database/tables/sync_queue_table.dart
+class SyncQueueEntries extends Table {
+  TextColumn get id =&gt; text()();  // UUID
+  TextColumn get entityType =&gt; text()();  // 'profiles', 'jobs', 'messages', etc.
+  TextColumn get entityId =&gt; text()();  // UUID of the entity
+  TextColumn get operation =&gt; text()();  // 'INSERT', 'UPDATE', 'DELETE'
+  TextColumn get payload =&gt; text()();  // JSON-encoded entity data
+  TextColumn get payloadHash =&gt; text()();  // SHA-256 of payload (dedup)
+  IntColumn get retryCount =&gt; integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextRunAt =&gt; dateTime().withDefault(DateTime.now)();
+  TextColumn get status =&gt; text().withDefault(const Constant('pending'))();
+  // 'pending', 'processing', 'completed', 'failed', 'conflict'
+  DateTimeColumn get createdAt =&gt; dateTime().withDefault(DateTime.now)();
+  DateTimeColumn get updatedAt =&gt; dateTime().withDefault(DateTime.now)();
+
+  @override
+  Set&lt;Column&gt; get primaryKey =&gt; {id};
+}</code></pre>
+
+<h3>2.2 Conflict Log Table</h3>
+<pre><code>// core/database/tables/sync_conflicts_table.dart
+class SyncConflicts extends Table {
+  TextColumn get id =&gt; text()();
+  TextColumn get entityType =&gt; text()();
+  TextColumn get entityId =&gt; text()();
+  TextColumn get localVersion =&gt; text()();  // JSON
+  TextColumn get remoteVersion =&gt; text()();  // JSON
+  TextColumn get resolution =&gt; text().nullable()();  // 'local', 'remote', 'merged'
+  TextColumn get resolvedBy =&gt; text().nullable()();  // 'auto', 'user'
+  DateTimeColumn get detectedAt =&gt; dateTime().withDefault(DateTime.now)();
+  DateTimeColumn get resolvedAt =&gt; dateTime().nullable()();
+
+  @override
+  Set&lt;Column&gt; get primaryKey =&gt; {id};
+}</code></pre>
+
+<h3>2.3 Indexes</h3>
+<pre><code>// In database migration
+await db.customStatement('CREATE INDEX idx_sync_queue_status ON sync_queue_entries(status)');
+await db.customStatement('CREATE INDEX idx_sync_queue_next_run ON sync_queue_entries(next_runAt)');
+await db.customStatement('CREATE INDEX idx_sync_queue_entity ON sync_queue_entries(entityType, entityId)');</code></pre>
+
+<h3>2.4 Cleanup</h3>
+<pre><code>// Delete completed entries older than 7 days
+Future&lt;void&gt; cleanupSyncQueue() async {
+  final cutoff = DateTime.now().subtract(Duration(days: 7));
+  await (database.delete(database.syncQueueEntries)
+        ..where((t) =&gt; t.status.equals('completed'))
+        ..where((t) =&gt; t.updatedAt.isSmallerThanValue(cutoff)))
+      .go();
+}</code></pre>
+
+<hr/>
+
+<h2>3. Conflict Resolution Strategies</h2>
+<p>Each entity type has a defined conflict resolution strategy. Conflicts are detected by comparing the <code>version</code> field.</p>
+
+<table>
+<thead><tr><th>Entity Type</th><th>Strategy</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Profile updates</td><td>Last-write-wins</td><td>Non-critical, user edits own profile</td></tr>
+<tr><td>Group posts</td><td>Last-write-wins</td><td>Posts are append-mostly</td></tr>
+<tr><td>Event registrations</td><td>Last-write-wins</td><td>RSVP is idempotent</td></tr>
+<tr><td>Job applications</td><td>Server-wins</td><td>Critical — server tracks application state</td></tr>
+<tr><td>Payments/Contributions</td><td>Server-wins</td><td>Never override payment server state</td></tr>
+<tr><td>Admin actions</td><td>Server-wins</td><td>Admin actions are authoritative</td></tr>
+<tr><td>Profile fields (partial)</td><td>Merge</td><td>Non-conflicting fields merge automatically</td></tr>
+<tr><td>Mentorship requests</td><td>Manual</td><td>Requires user confirmation on conflict</td></tr>
+<tr><td>Group membership changes</td><td>Manual</td><td>Requires admin confirmation</td></tr>
+</tbody>
+</table>
+
+<h3>3.1 Conflict Detection</h3>
+<pre><code>Future&lt;bool&gt; _hasConflict(String entityType, int localVersion, int remoteVersion) async {
+  return localVersion != remoteVersion &amp;&amp; localVersion &gt; 0;
+}</code></pre>
+
+<h3>3.2 Merge Strategy</h3>
+<pre><code>Map&lt;String, dynamic&gt; _merge(Map&lt;String, dynamic&gt; local, Map&lt;String, dynamic&gt; remote) {
+  final merged = Map&lt;String, dynamic&gt;.from(remote);
+  // Keep local fields that were updated more recently
+  if (local['bio'] != null &amp;&amp; local['bio_updated_at'] != null) {
+    if (local['bio_updated_at'].compareTo(remote['bio_updated_at'] ?? '') &gt; 0) {
+      merged['bio'] = local['bio'];
+    }
+  }
+  return merged;
+}</code></pre>
+
+<hr/>
+
+<h2>4. Workmanager Background Sync</h2>
+<p>Workmanager runs periodic sync tasks in the background, even when the app is closed.</p>
+
+<h3>4.1 Initialization</h3>
+<pre><code>// main.dart
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    switch (task) {
+      case 'processSyncQueue':
+        final db = await _getDatabase();
+        final supabase = await _getSupabaseClient();
+        final syncEngine = SyncEngine(database: db, supabase: supabase);
+        await syncEngine.processQueue();
+        break;
+      case 'periodicSync':
+        final db = await _getDatabase();
+        final supabase = await _getSupabaseClient();
+        final syncEngine = SyncEngine(database: db, supabase: supabase);
+        await syncEngine.syncAll();
+        break;
+    }
+    return true;
+  });
+}
+
+void main() {
+  Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+
+  // Periodic sync every 15 minutes
+  Workmanager().registerPeriodicTask(
+    'periodic-sync',
+    'periodicSync',
+    frequency: Duration(minutes: 15),
+    constraints: Constraints(
+      networkType: NetworkType.connected,
+      requiresBatteryNotLow: true,
+    ),
+    backoffPolicy: BackoffPolicy.exponential,
+    backoffDelay: Duration(seconds: 30),
+  );
+
+  runApp(ProviderScope(child: ForgeCircleApp()));
+}</code></pre>
+
+<h3>4.2 Task Configuration</h3>
+<table>
+<thead><tr><th>Task</th><th>Frequency</th><th>Constraints</th><th>Backoff</th></tr></thead>
+<tbody>
+<tr><td>periodicSync</td><td>15 min</td><td>Network connected, battery not low</td><td>Exponential, 30s→5min</td></tr>
+<tr><td>processSyncQueue</td><td>On-demand</td><td>Network connected</td><td>Exponential, 30s→5min</td></tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>5. Realtime-as-Invalidation Pattern</h2>
+<p>Supabase Realtime is used to <strong>invalidate the Drift cache</strong>, not to update the UI directly. This makes the app resilient to realtime disconnections.</p>
+
+<h3>5.1 Realtime Subscription</h3>
+<pre><code>// core/database/realtime_subscriber.dart
+class RealtimeSubscriber {
+  final SupabaseClient supabase;
+  final ForgeCircleDatabase database;
+  final SyncEngine syncEngine;
+
+  void subscribeAll() {
+    // Profiles channel
+    supabase.channel('profiles-changes')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'profiles',
+        callback: (payload) =&gt; _handleChange('profiles', payload),
+      )
+      .subscribe();
+
+    // Jobs channel
+    supabase.channel('jobs-changes')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'jobs',
+        callback: (payload) =&gt; _handleChange('jobs', payload),
+      )
+      .subscribe();
+
+    // Messages channel (per conversation)
+    // Subscribed dynamically when user opens a conversation
+  }
+
+  Future&lt;void&gt; _handleChange(String entityType, PostgresChangePayload payload) async {
+    final oldRow = payload.oldRecord;
+    final newRow = payload.newRecord;
+
+    if (payload.eventType == 'DELETE') {
+      await database.softDeleteEntity(entityType, oldRow['id']);
+    } else {
+      // Update Drift cache — Riverpod reacts to Drift stream
+      await database.upsertEntity(entityType, newRow);
+    }
+  }
+}</code></pre>
+
+<h3>5.2 Resilience</h3>
+<div data-type="panel-info">
+<ul>
+<li><strong>If realtime disconnects:</strong> UI continues working from Drift cache. No visible interruption.</li>
+<li><strong>On reconnect:</strong> Supabase client auto-reconnects. A full sync is triggered to catch missed events.</li>
+<li><strong>Why not realtime→UI directly?</strong> Direct realtime→UI binding breaks when the connection drops. The Drift cache is always available, even offline.</li>
+</ul>
+</div>
+
+<hr/>
+
+<h2>6. WAL Mode + Crash Safety</h2>
+<p>Write-Ahead Logging (WAL) mode prevents database corruption when the app is killed abruptly.</p>
+
+<h3>6.1 PRAGMA Configuration</h3>
+<pre><code>// core/database/forgecircle_database.dart
+Future&lt;QueryExecutor&gt; _openConnection() async {
+  final file = File(p.join(await getDatabasesPath(), 'forgecircle.db'));
+  return NativeDatabase.createInBackground(
+    file,
+    setup: (db) async {
+      await db.customStatement('PRAGMA journal_mode = WAL;');
+      await db.customStatement('PRAGMA synchronous = NORMAL;');
+      await db.customStatement('PRAGMA foreign_keys = ON;');
+      await db.customStatement('PRAGMA busy_timeout = 5000;');
+    },
+  );
+}</code></pre>
+
+<h3>6.2 PRAGMA Explanation</h3>
+<table>
+<thead><tr><th>PRAGMA</th><th>Value</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>journal_mode</td><td>WAL</td><td>Write-Ahead Logging — crash-safe writes, concurrent reads during writes</td></tr>
+<tr><td>synchronous</td><td>NORMAL</td><td>Safe with WAL, faster than FULL. Commits are durable but fsync is less frequent.</td></tr>
+<tr><td>foreign_keys</td><td>ON</td><td>Enforce referential integrity</td></tr>
+<tr><td>busy_timeout</td><td>5000ms</td><td>Wait 5s for lock before erroring (prevents transient lock issues)</td></tr>
+</tbody>
+</table>
+
+<div data-type="panel-warning">
+<p><strong>Why WAL matters:</strong> Without WAL, an app kill during a write can corrupt the database. WAL writes to a separate journal file first, then checkpoints to the main database. If the app is killed, the journal is replayed on next open. No corruption.</p>
+</div>
+
+<hr/>
+
+<h2>7. Per-Module Offline Capability Matrix</h2>
+<table>
+<thead><tr><th>Module</th><th>Read Offline</th><th>Write Offline</th><th>Sync Strategy</th><th>Conflict Resolution</th></tr></thead>
+<tbody>
+<tr><td>Dashboard</td><td>Yes (cached)</td><td>No</td><td>Refresh on reconnect</td><td>N/A</td></tr>
+<tr><td>Directory</td><td>Yes (full cache)</td><td>No (connect requests need network)</td><td>Pull on sync, cache for 24h</td><td>Server-wins</td></tr>
+<tr><td>Jobs</td><td>Yes (cached)</td><td>Yes (apply queued)</td><td>Pull jobs, queue applications</td><td>Server-wins</td></tr>
+<tr><td>Events</td><td>Yes (cached)</td><td>Yes (RSVP queued)</td><td>Pull events, queue RSVPs</td><td>Server-wins</td></tr>
+<tr><td>Groups</td><td>Yes (cached)</td><td>Yes (posts queued)</td><td>Pull feed, queue posts</td><td>Last-write-wins</td></tr>
+<tr><td>Mentorship</td><td>Yes (cached)</td><td>Yes (requests queued)</td><td>Pull mentors, queue requests</td><td>Manual</td></tr>
+<tr><td>Messaging</td><td>Yes (cached)</td><td>Yes (sends queued)</td><td>Pull conversations, queue sends</td><td>Last-write-wins</td></tr>
+<tr><td>Placement</td><td>Yes (cached)</td><td>No (registration needs network)</td><td>Pull drives</td><td>Server-wins</td></tr>
+<tr><td>News</td><td>Yes (full cache)</td><td>No</td><td>Pull articles, cache for 7 days</td><td>N/A</td></tr>
+<tr><td>Profile</td><td>Yes (cached)</td><td>Yes (edits queued)</td><td>Pull profile, queue edits</td><td>Merge</td></tr>
+<tr><td>Notifications</td><td>Yes (cached)</td><td>No</td><td>Pull notifications, cache for 7 days</td><td>N/A</td></tr>
+<tr><td>Contributions</td><td>Yes (cached)</td><td>No (payments need network)</td><td>Pull history</td><td>Server-wins</td></tr>
+<tr><td>Company</td><td>Yes (cached)</td><td>No</td><td>Pull company profiles</td><td>N/A</td></tr>
+<tr><td>Admin Console</td><td>Yes (cached)</td><td>Yes (approvals queued)</td><td>Pull worklist, queue approvals</td><td>Server-wins</td></tr>
+</tbody>
+</table>
+
+<hr/>
+<p><em>Generated: 2026-07-24 | ForgeCircle Mobile Architecture | Deep Dive 3 of 5</em></p>

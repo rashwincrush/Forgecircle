@@ -12,11 +12,19 @@ import androidx.navigation.navArgument
 import com.forgecircle.core.auth.AuthState
 import com.forgecircle.core.designsystem.components.ForgeCircleScaffold
 import com.forgecircle.feature.auth.*
+import com.forgecircle.feature.admin.AdminScreen
+import com.forgecircle.feature.alumnigiving.AlumniGivingScreen
+import com.forgecircle.feature.company.CompanyScreen
 import com.forgecircle.feature.dashboard.DashboardScreen
 import com.forgecircle.feature.directory.DirectoryScreen
 import com.forgecircle.feature.events.EventsScreen
 import com.forgecircle.feature.groups.GroupsScreen
 import com.forgecircle.feature.jobs.JobsScreen
+import com.forgecircle.feature.mentorship.MentorshipScreen
+import com.forgecircle.feature.messages.MessagesScreen
+import com.forgecircle.feature.news.NewsScreen
+import com.forgecircle.feature.notifications.NotificationsScreen
+import com.forgecircle.feature.placement.PlacementScreen
 import com.forgecircle.feature.profile.ProfileScreen
 
 object Routes {
@@ -262,7 +270,7 @@ fun ForgeCircleNavHost(
 
                     // Mentorship
                     composable(Routes.MENTORSHIP) {
-                        // feature:mentorship
+                        MentorshipScreen()
                     }
 
                     // Events
@@ -289,43 +297,43 @@ fun ForgeCircleNavHost(
 
                     // Messages
                     composable(Routes.MESSAGES) {
-                        // feature:messages
+                        MessagesScreen()
                     }
 
                     // News
                     composable(Routes.NEWS) {
-                        // feature:news
+                        NewsScreen()
                     }
                     composable(
                         route = Routes.NEWS_DETAIL,
                         arguments = listOf(navArgument("slug") { type = NavType.StringType }),
                     ) {
-                        // feature:news detail
+                        NewsScreen()
                     }
 
                     // Notifications
                     composable(Routes.NOTIFICATIONS) {
-                        // feature:notifications
+                        NotificationsScreen()
                     }
                     composable(Routes.NOTIFICATION_SETTINGS) {
-                        // feature:notifications settings
+                        NotificationsScreen()
                     }
 
                     // Alumni Giving
                     composable(Routes.ALUMNI_GIVING) {
-                        // feature:alumnigiving
+                        AlumniGivingScreen()
                     }
                     composable(
                         route = Routes.ALUMNI_GIVING_DETAIL,
                         arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
                     ) {
-                        // feature:alumnigiving detail
+                        AlumniGivingScreen()
                     }
                     composable(Routes.ALUMNI_GIVING_CONTRIBUTIONS) {
-                        // feature:alumnigiving contributions
+                        AlumniGivingScreen()
                     }
                     composable(Routes.ALUMNI_GIVING_LEADERBOARD) {
-                        // feature:alumnigiving leaderboard
+                        AlumniGivingScreen()
                     }
 
                     // Profile
@@ -347,52 +355,52 @@ fun ForgeCircleNavHost(
 
                     // Company
                     composable(Routes.COMPANY) {
-                        // feature:company
+                        CompanyScreen()
                     }
                     composable(Routes.COMPANY_EDIT) {
-                        // feature:company edit
+                        CompanyScreen()
                     }
                     composable(
                         route = Routes.COMPANY_DETAIL,
                         arguments = listOf(navArgument("companyId") { type = NavType.StringType }),
                     ) {
-                        // feature:company detail
+                        CompanyScreen()
                     }
 
                     // Placement (student)
                     composable(Routes.PLACEMENT_DRIVES) {
-                        // feature:placement student drives
+                        PlacementScreen()
                     }
                     composable(Routes.PLACEMENT_PROFILE) {
-                        // feature:placement student profile
+                        PlacementScreen()
                     }
                     composable(Routes.PLACEMENT_STATUS) {
-                        // feature:placement student status
+                        PlacementScreen()
                     }
 
                     // Placement (admin)
                     composable(Routes.ADMIN_COMPANIES) {
-                        // feature:placement admin companies
+                        CompanyScreen()
                     }
                     composable(Routes.ADMIN_DRIVES) {
-                        // feature:placement admin drives
+                        PlacementScreen()
                     }
                     composable(
                         route = Routes.ADMIN_DRIVE_DETAIL,
                         arguments = listOf(navArgument("driveId") { type = NavType.StringType }),
                     ) {
-                        // feature:placement admin drive detail
+                        PlacementScreen()
                     }
                     composable(Routes.ADMIN_OUTCOMES) {
-                        // feature:placement admin outcomes
+                        PlacementScreen()
                     }
 
                     // Admin Console
                     composable(Routes.ADMIN_WORKLIST) {
-                        // feature:admin worklist
+                        AdminScreen()
                     }
                     composable(Routes.ADMIN_USERS) {
-                        // feature:admin users
+                        AdminScreen()
                     }
                     composable(Routes.ADMIN_ANALYTICS) {
                         // feature:admin analytics

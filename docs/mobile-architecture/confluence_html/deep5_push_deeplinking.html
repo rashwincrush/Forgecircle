@@ -1,0 +1,388 @@
+<h1>Deep Architecture — Push Notification &amp; Deep Linking</h1>
+<p><strong>Project:</strong> ForgeCircle Mobile Architecture</p>
+<p><strong>Date:</strong> 2026-07-24</p>
+<p><strong>Scope:</strong> FCM/APNs setup, 10 notification types, Universal Links + App Links, rich notifications, preferences, token management</p>
+
+<div data-type="panel-info">
+<p><strong>Context:</strong> Push notifications are critical for engagement — job deadlines, event reminders, mentorship requests, and messages all need to reach users even when the app is closed. Deep links ensure notifications open the right screen.</p>
+</div>
+
+<hr/>
+
+<h2>1. FCM + APNs Setup</h2>
+<p><code>firebase_messaging</code> provides a unified API for both FCM (Android) and APNs (iOS).</p>
+
+<h3>1.1 Dependencies</h3>
+<pre><code>// pubspec.yaml
+dependencies:
+  firebase_core: ^3.0.0
+  firebase_messaging: ^15.0.0</code></pre>
+
+<h3>1.2 Initialization</h3>
+<pre><code>// main.dart
+Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Request permission (after value demonstration, not on first launch)
+  final messaging = FirebaseMessaging.instance;
+  final settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  // Register for APNs (iOS)
+  if (Platform.isIOS) {
+    await messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+  }
+
+  // Get FCM token
+  final token = await messaging.getToken();
+  if (token != null) {
+    await _registerToken(token, Platform.operatingSystem);
+  }
+
+  // Listen for token refresh
+  messaging.onTokenRefresh.listen((token) {
+    _registerToken(token, Platform.operatingSystem);
+  });
+
+  runApp(ProviderScope(child: ForgeCircleApp()));
+}</code></pre>
+
+<h3>1.3 Android Notification Channels</h3>
+<pre><code>// android/app/main/AndroidManifest.xml
+&lt;application&gt;
+  &lt;meta-data
+    android:name="com.google.firebase.messaging.default_notification_channel_id"
+    android:value="default" /&gt;
+&lt;/application&gt;
+
+// Channel creation in Kotlin
+val channels = listOf(
+  NotificationChannel("default", "Default", NotificationManager.IMPORTANCE_DEFAULT),
+  NotificationChannel("messages", "Messages", NotificationManager.IMPORTANCE_HIGH),
+  NotificationChannel("jobs", "Jobs", NotificationManager.IMPORTANCE_HIGH),
+  NotificationChannel("events", "Events", NotificationManager.IMPORTANCE_DEFAULT),
+  NotificationChannel("admin", "Admin", NotificationManager.IMPORTANCE_HIGH),
+)
+val manager = getSystemService(NotificationManager::class.java)
+channels.forEach { manager.createNotificationChannel(it) }</code></pre>
+
+<h3>1.4 Permission Request Timing</h3>
+<div data-type="panel-note">
+<p><strong>Best practice:</strong> Don't ask for notification permission on first launch. Ask after the user has experienced value (e.g., after they've applied for a job or RSVP'd to an event). "You applied for a job. Want to be notified about application updates?"</p>
+</div>
+
+<hr/>
+
+<h2>2. 10 Notification Types with Deep Links</h2>
+<table>
+<thead><tr><th>Type</th><th>Title</th><th>Body</th><th>Deep Link</th><th>Channel</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>New message</td><td>New message from {sender}</td><td>{preview}</td><td>/messaging/{conversationId}</td><td>messages</td><td>HIGH</td></tr>
+<tr><td>Job deadline</td><td>Job deadline approaching</td><td>{jobTitle} at {company} closes in 24h</td><td>/jobs/{jobId}</td><td>jobs</td><td>HIGH</td></tr>
+<tr><td>Event reminder</td><td>Event starting soon</td><td>{eventTitle} starts in 1 hour</td><td>/events/{eventId}</td><td>events</td><td>DEFAULT</td></tr>
+<tr><td>Mentorship request</td><td>New mentorship request</td><td>{menteeName} wants you as a mentor</td><td>/mentorship/{requestId}</td><td>default</td><td>DEFAULT</td></tr>
+<tr><td>Group post</td><td>New post in {groupName}</td><td>{authorName}: {preview}</td><td>/groups/{groupId}</td><td>default</td><td>DEFAULT</td></tr>
+<tr><td>Job application status</td><td>Application status updated</td><td>Your application for {jobTitle} is now {status}</td><td>/jobs/{jobId}/applications/{appId}</td><td>jobs</td><td>HIGH</td></tr>
+<tr><td>Placement drive</td><td>New placement drive</td><td>{companyName} is hiring on campus</td><td>/placement/{driveId}</td><td>default</td><td>DEFAULT</td></tr>
+<tr><td>Admin action needed</td><td>Action required</td><td>{count} pending approvals need your attention</td><td>/admin/worklist</td><td>admin</td><td>HIGH</td></tr>
+<tr><td>News announcement</td><td>{newsTitle}</td><td>{preview}</td><td>/news/{articleId}</td><td>default</td><td>DEFAULT</td></tr>
+<tr><td>Contribution receipt</td><td>Donation receipt</td><td>Thank you for your contribution of {amount}</td><td>/giving/{contributionId}</td><td>default</td><td>DEFAULT</td></tr>
+</tbody>
+</table>
+
+<h3>2.1 Notification Payload Format</h3>
+<pre><code>{
+  "notification": {
+    "title": "Job deadline approaching",
+    "body": "Software Engineer at Google closes in 24h"
+  },
+  "data": {
+    "type": "job_deadline",
+    "deep_link": "/jobs/550e8400-e29b-41d4-a716-446655440000",
+    "job_id": "550e8400-e29b-41d4-a716-446655440000",
+    "channel": "jobs"
+  },
+  "android": {
+    "notification": { "channel_id": "jobs", "priority": "high" }
+  },
+  "apns": {
+    "payload": { "aps": { "sound": "default", "badge": 1 } }
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>3. Universal Links (iOS) + App Links (Android)</h2>
+<p>Deep links open in the native app if installed. If not, they open in the PWA/web.</p>
+
+<h3>3.1 apple-app-site-association (iOS)</h3>
+<p>File: <code>apps/web/public/.well-known/apple-app-site-association</code></p>
+<pre><code>{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.forgecircle.app"],
+        "components": [
+          { "/": "/directory/*" },
+          { "/": "/jobs/*" },
+          { "/": "/events/*" },
+          { "/": "/groups/*" },
+          { "/": "/mentorship/*" },
+          { "/": "/messaging/*" },
+          { "/": "/placement/*" },
+          { "/": "/news/*" },
+          { "/": "/giving/*" },
+          { "/": "/admin/worklist" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<h3>3.2 assetlinks.json (Android)</h3>
+<p>File: <code>apps/web/public/.well-known/assetlinks.json</code></p>
+<pre><code>[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.forgecircle.app",
+      "sha256_cert_fingerprints": [
+        "SHA256_OF_YOUR_SIGNING_KEY"
+      ]
+    }
+  }
+]</code></pre>
+
+<h3>3.3 GoRouter Deep Link Handler</h3>
+<pre><code>// core/router/app_router.dart
+final appRouter = GoRouter(
+  initialLocation: '/splash',
+  routes: [...],
+);
+
+// Handle incoming deep links
+class DeepLinkHandler {
+  static Future&lt;void&gt; handle(String? deepLink) async {
+    if (deepLink == null) return;
+
+    // Parse the deep link
+    final uri = Uri.parse(deepLink);
+    final path = uri.path;
+
+    // Navigate to the route
+    if (appRouter.canNavigate(path)) {
+      appRouter.go(path);
+    } else {
+      appRouter.go('/dashboard');  // Fallback
+    }
+  }
+}
+
+// In main.dart, listen for deep links
+FirebaseMessaging.onMessageOpenedApp.listen((message) {
+  final deepLink = message.data['deep_link'] as String?;
+  DeepLinkHandler.handle(deepLink);
+});
+
+// Handle initial notification (app opened from terminated state)
+final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+if (initialMessage != null) {
+  DeepLinkHandler.handle(initialMessage.data['deep_link']);
+}</code></pre>
+
+<hr/>
+
+<h2>4. Rich Notifications</h2>
+<p>Rich notifications include images and action buttons.</p>
+
+<h3>4.1 Image Notifications</h3>
+<table>
+<thead><tr><th>Notification Type</th><th>Image</th></tr></thead>
+<tbody>
+<tr><td>New message</td><td>Sender's profile avatar</td></tr>
+<tr><td>Job deadline</td><td>Company logo</td></tr>
+<tr><td>Mentorship request</td><td>Mentee's profile avatar</td></tr>
+<tr><td>Group post</td><td>Author's avatar or group icon</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 Action Buttons</h3>
+<table>
+<thead><tr><th>Notification Type</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>Mentorship request</td><td>Accept | Decline</td></tr>
+<tr><td>Job deadline</td><td>View | Apply</td></tr>
+<tr><td>New message</td><td>Reply | Mark as read</td></tr>
+<tr><td>Admin action needed</td><td>View | Approve all</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 iOS Notification Service Extension</h3>
+<p>For image loading on iOS, a Notification Service Extension is required:</p>
+<pre><code>// ios/NotificationService/NotificationService.swift
+class NotificationService: UNNotificationServiceExtension {
+  override func didReceive(_ request: UNNotificationRequest,
+                           withContentHandler: handler) {
+    let content = request.content.mutableCopy() as! UNMutableNotificationContent
+
+    if let imageURL = content.userInfo["image_url"] as? String {
+      // Download image, set as attachment
+      downloadImage(imageURL) { image in
+        if let attachment = self.createAttachment(image) {
+          content.attachments = [attachment]
+        }
+        handler(content)
+      }
+    } else {
+      handler(content)
+    }
+  }
+}</code></pre>
+
+<h3>4.4 Android BigPictureStyle</h3>
+<pre><code>// Notification builder (Kotlin)
+val notification = NotificationCompat.Builder(context, "messages")
+  .setSmallIcon(R.drawable.ic_notification)
+  .setContentTitle("New message from $senderName")
+  .setContentText(messagePreview)
+  .setStyle(NotificationCompat.BigPictureStyle()
+    .bigPicture(loadedBitmap))
+  .addAction(R.drawable.ic_reply, "Reply", replyPendingIntent)
+  .build()</code></pre>
+
+<hr/>
+
+<h2>5. Notification Preferences</h2>
+<p>Users can customize which notifications they receive.</p>
+
+<h3>5.1 Data Model</h3>
+<pre><code>// Supabase table: notification_preferences
+CREATE TABLE notification_preferences (
+  user_id UUID REFERENCES auth.users(id) PRIMARY KEY,
+  messages_enabled BOOLEAN DEFAULT true,
+  jobs_enabled BOOLEAN DEFAULT true,
+  events_enabled BOOLEAN DEFAULT true,
+  mentorship_enabled BOOLEAN DEFAULT true,
+  groups_enabled BOOLEAN DEFAULT true,
+  admin_enabled BOOLEAN DEFAULT true,
+  news_enabled BOOLEAN DEFAULT true,
+  contributions_enabled BOOLEAN DEFAULT true,
+  quiet_hours_start TIME DEFAULT '22:00',
+  quiet_hours_end TIME DEFAULT '07:00',
+  quiet_hours_enabled BOOLEAN DEFAULT true,
+  marketing_enabled BOOLEAN DEFAULT false
+);</code></pre>
+
+<h3>5.2 Settings UI</h3>
+<table>
+<thead><tr><th>Setting</th><th>Default</th><th>Options</th></tr></thead>
+<tbody>
+<tr><td>Messages</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Jobs</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Events</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Mentorship</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Groups</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Admin</td><td>On</td><td>On / Off</td></tr>
+<tr><td>News</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Contributions</td><td>On</td><td>On / Off</td></tr>
+<tr><td>Marketing</td><td>Off</td><td>On / Off</td></tr>
+<tr><td>Quiet hours</td><td>10pm-7am</td><td>Custom start/end time</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 Server-Side Quiet Hours Check</h3>
+<pre><code>// supabase/functions/notify/index.ts
+function isWithinQuietHours(prefs: NotificationPreferences): boolean {
+  if (!prefs.quiet_hours_enabled) return false;
+
+  const now = new Date();
+  const currentHour = now.getHours();
+
+  const startHour = parseInt(prefs.quiet_hours_start.split(':')[0]);
+  const endHour = parseInt(prefs.quiet_hours_end.split(':')[0]);
+
+  if (startHour &lt; endHour) {
+    return currentHour &gt;= startHour &amp;&amp; currentHour &lt; endHour;
+  } else {
+    // Spans midnight (e.g., 22:00 - 07:00)
+    return currentHour &gt;= startHour || currentHour &lt; endHour;
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>6. Push Token Management</h2>
+<p>Each device has a unique FCM/APNs token. A user can have multiple tokens (multiple devices).</p>
+
+<h3>6.1 Supabase Table</h3>
+<pre><code>CREATE TABLE push_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL,
+  platform TEXT NOT NULL CHECK (platform IN ('ios', 'android', 'web')),
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(user_id, token)
+);
+
+CREATE INDEX idx_push_tokens_user ON push_tokens(user_id);
+CREATE INDEX idx_push_tokens_token ON push_tokens(token);</code></pre>
+
+<h3>6.2 Register Token on Login</h3>
+<pre><code>// core/notifications/push_token_service.dart
+class PushTokenService {
+  final SupabaseClient supabase;
+
+  Future&lt;void&gt; registerToken(String token, String platform) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return;
+
+    await supabase.from('push_tokens').upsert({
+      'user_id': userId,
+      'token': token,
+      'platform': platform,
+      'updated_at': DateTime.now().toIso8601String(),
+    }, onConflict: 'user_id, token');
+  }
+
+  Future&lt;void&gt; unregisterToken(String token) async {
+    await supabase.from('push_tokens')
+      .delete()
+      .eq('token', token);
+  }
+}</code></pre>
+
+<h3>6.3 Unregister on Logout</h3>
+<pre><code>// On logout
+final token = await FirebaseMessaging.instance.getToken();
+if (token != null) {
+  await pushTokenService.unregisterToken(token);
+}
+await supabase.auth.signOut();</code></pre>
+
+<h3>6.4 Token Refresh</h3>
+<pre><code>// FCM tokens can rotate. Handle refresh:
+FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+  pushTokenService.registerToken(token, Platform.operatingSystem);
+});</code></pre>
+
+<h3>6.5 Multi-Device Support</h3>
+<div data-type="panel-info">
+<p>A user can be logged in on multiple devices (phone + tablet). Each device has its own FCM token. When sending a notification, the server sends to all tokens for that user. The <code>UNIQUE(user_id, token)</code> constraint prevents duplicate tokens.</p>
+</div>
+
+<hr/>
+<p><em>Generated: 2026-07-24 | ForgeCircle Mobile Architecture | Deep Dive 5 of 5</em></p>

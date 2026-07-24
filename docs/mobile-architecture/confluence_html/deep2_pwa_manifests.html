@@ -1,0 +1,455 @@
+<h1>Deep Architecture — PWA Role-Scoped Manifests</h1>
+<p><strong>Project:</strong> ForgeCircle Mobile Architecture</p>
+<p><strong>Date:</strong> 2026-07-24</p>
+<p><strong>Scope:</strong> 6 role-scoped PWA manifests, service worker caching, role config, install prompt UX, offline fallback, PWA→Native handoff</p>
+
+<div data-type="panel-info">
+<p><strong>Context:</strong> Instead of a single PWA, ForgeCircle uses <strong>6 role-scoped PWA manifests</strong> — one per user role. Each role gets a distinct home-screen icon and name ("ForgeCircle Alumni" vs "ForgeCircle Employer"). This is based on the W3C multi-apps explainer.</p>
+</div>
+
+<hr/>
+
+<h2>1. Manifest File Structure</h2>
+<p>Each role has its own <code>.webmanifest</code> file served from the <code>apps/web/public/</code> directory. The manifest is selected at runtime based on the user's JWT role claim.</p>
+
+<h3>1.1 Alumni Manifest</h3>
+<pre><code>// apps/web/public/alumni.webmanifest
+{
+  "id": "/?role=alumni",
+  "name": "ForgeCircle Alumni",
+  "short_name": "FC Alumni",
+  "description": "ForgeCircle alumni network — directory, jobs, mentorship, events",
+  "start_url": "/alumni-dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#111b2e",
+  "background_color": "#111b2e",
+  "icons": [
+    { "src": "/icons/alumni-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/alumni-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/alumni-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["education", "social", "business"],
+  "screenshots": [
+    { "src": "/screenshots/alumni-dashboard.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow" }
+  ]
+}</code></pre>
+
+<h3>1.2 Student Manifest</h3>
+<pre><code>// apps/web/public/student.webmanifest
+{
+  "id": "/?role=student",
+  "name": "ForgeCircle Student",
+  "short_name": "FC Student",
+  "description": "ForgeCircle student portal — placement, jobs, events, mentorship",
+  "start_url": "/student-dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#111b2e",
+  "background_color": "#111b2e",
+  "icons": [
+    { "src": "/icons/student-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/student-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/student-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}</code></pre>
+
+<h3>1.3 Employer Manifest</h3>
+<pre><code>// apps/web/public/employer.webmanifest
+{
+  "id": "/?role=employer",
+  "name": "ForgeCircle Employer",
+  "short_name": "FC Employer",
+  "description": "ForgeCircle employer portal — post jobs, manage candidates, track pipeline",
+  "start_url": "/employer-dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#111b2e",
+  "background_color": "#111b2e",
+  "icons": [
+    { "src": "/icons/employer-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/employer-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/employer-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}</code></pre>
+
+<h3>1.4 Admin, Placement, Super-Admin Manifests</h3>
+<p>Same structure with role-specific <code>id</code>, <code>name</code>, <code>short_name</code>, <code>start_url</code>, and icons:</p>
+<table>
+<thead><tr><th>Role</th><th>Manifest</th><th>Name</th><th>Start URL</th></tr></thead>
+<tbody>
+<tr><td>Admin</td><td>admin.webmanifest</td><td>ForgeCircle Admin</td><td>/admin-dashboard</td></tr>
+<tr><td>Placement Officer</td><td>placement.webmanifest</td><td>ForgeCircle Placement</td><td>/placement-dashboard</td></tr>
+<tr><td>Super Admin</td><td>super-admin.webmanifest</td><td>ForgeCircle Super Admin</td><td>/super-admin-dashboard</td></tr>
+</tbody>
+</table>
+
+<div data-type="panel-note">
+<p><strong>W3C Multi-Apps Reference:</strong> The W3C multi-apps explainer describes how a single origin can host multiple installable web apps with distinct manifests. Each manifest has a unique <code>id</code> and <code>start_url</code>, allowing the browser to treat them as separate home-screen entries.</p>
+</div>
+
+<h3>1.5 Manifest Selection Logic</h3>
+<pre><code>// apps/web/src/utils/manifest.ts
+import type { UserRole } from '@/types/auth';
+
+const MANIFEST_MAP: Record&lt;UserRole, string&gt; = {
+  alumni: '/alumni.webmanifest',
+  student: '/student.webmanifest',
+  employer: '/employer.webmanifest',
+  admin: '/admin.webmanifest',
+  placement_officer: '/placement.webmanifest',
+  super_admin: '/super-admin.webmanifest',
+};
+
+export function setManifestForRole(role: UserRole): void {
+  const manifestHref = MANIFEST_MAP[role] ?? '/alumni.webmanifest';
+  const existing = document.querySelector('link[rel="manifest"]');
+  if (existing) {
+    existing.setAttribute('href', manifestHref);
+  } else {
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestHref;
+    document.head.appendChild(link);
+  }
+}</code></pre>
+
+<hr/>
+
+<h2>2. Service Worker Configuration</h2>
+<p>The service worker is configured via <code>vite-plugin-pwa</code> with role-scoped cache namespaces. Each role gets its own cache namespace to prevent cross-role data leakage in shared browsers.</p>
+
+<h3>2.1 Vite Plugin Config</h3>
+<pre><code>// apps/web/vite.config.ts
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'auto',
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: false,
+        runtimeCaching: [
+          {
+            // Profile/directory data — stale-while-revalidate
+            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/profiles/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'api-cache-profiles-v1',
+              expiration: { maxEntries: 200, maxAgeSeconds: 86400 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          },
+          {
+            // Jobs/events — network-first (fresh data preferred)
+            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/(jobs|events)/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'api-cache-jobs-events-v1',
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 100, maxAgeSeconds: 3600 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          },
+          {
+            // Images/avatars — cache-first
+            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/v1\/object\/public/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'api-cache-images-v1',
+              expiration: { maxEntries: 300, maxAgeSeconds: 604800 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          },
+          {
+            // Static assets — cache-first
+            urlPattern: /\.(?:js|css|html|ico|png|svg|woff2)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-cache-v1',
+              expiration: { maxEntries: 200, maxAgeSeconds: 2592000 }
+            }
+          }
+        ]
+      },
+      manifest: false,  // We use role-scoped manifests, not a single one
+      devOptions: { enabled: true }
+    })
+  ]
+});</code></pre>
+
+<h3>2.2 Role-Scoped Cache Namespaces</h3>
+<p>At runtime, the service worker appends the role to cache names to prevent cross-role data leakage:</p>
+<pre><code>// apps/web/src/sw/role-cache.ts
+const ROLE = (self.registration.active?.state === 'activated')
+  ? await getRoleFromClientId()
+  : 'alumni';
+
+const CACHE_NAMES = {
+  profiles: `api-cache-profiles-${ROLE}-v1`,
+  jobsEvents: `api-cache-jobs-events-${ROLE}-v1`,
+  images: `api-cache-images-${ROLE}-v1`,
+  static: 'static-cache-v1',  // Shared across roles
+};</code></pre>
+
+<h3>2.3 Caching Strategies Summary</h3>
+<table>
+<thead><tr><th>Data Type</th><th>Strategy</th><th>Cache Duration</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Profiles/Directory</td><td>StaleWhileRevalidate</td><td>24h</td><td>Fast load from cache, update in background</td></tr>
+<tr><td>Jobs/Events</td><td>NetworkFirst (5s timeout)</td><td>1h</td><td>Fresh data preferred, fallback to cache</td></tr>
+<tr><td>Images/Avatars</td><td>CacheFirst</td><td>7 days</td><td>Immutable, no need to re-fetch</td></tr>
+<tr><td>Static assets</td><td>CacheFirst</td><td>30 days</td><td>Hashed filenames, safe to cache long</td></tr>
+<tr><td>Auth tokens</td><td>No caching</td><td>—</td><td>Never cache auth tokens in service worker</td></tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>3. Role Config Object</h2>
+<p>The <code>ROLE_CONFIG</code> map defines what each role caches, which pages are available offline, and which queues are active.</p>
+
+<pre><code>// apps/web/src/config/role-config.ts
+import type { UserRole } from '@/types/auth';
+
+interface RoleConfig {
+  cachedEndpoints: string[];
+  cachedPages: string[];
+  offlineQueues: string[];
+  installPromptTitle: string;
+  installPromptDescription: string;
+}
+
+export const ROLE_CONFIG: Record&lt;UserRole, RoleConfig&gt; = {
+  alumni: {
+    cachedEndpoints: ['/rest/v1/profiles', '/rest/v1/jobs', '/rest/v1/events', '/rest/v1/groups'],
+    cachedPages: ['/alumni-dashboard', '/directory', '/jobs', '/events', '/groups', '/profile'],
+    offlineQueues: ['job-applications', 'event-rsvps', 'group-posts', 'messages'],
+    installPromptTitle: 'Install ForgeCircle Alumni',
+    installPromptDescription: 'Quick access to your alumni network, jobs, and events.'
+  },
+  student: {
+    cachedEndpoints: ['/rest/v1/profiles', '/rest/v1/jobs', '/rest/v1/events', '/rest/v1/placement_drives'],
+    cachedPages: ['/student-dashboard', '/directory', '/jobs', '/events', '/placement', '/profile'],
+    offlineQueues: ['job-applications', 'event-rsvps', 'placement-registrations', 'messages'],
+    installPromptTitle: 'Install ForgeCircle Student',
+    installPromptDescription: 'Quick access to placement drives, jobs, and campus events.'
+  },
+  employer: {
+    cachedEndpoints: ['/rest/v1/jobs', '/rest/v1/job_applications', '/rest/v1/profiles'],
+    cachedPages: ['/employer-dashboard', '/jobs/post', '/jobs/manage', '/candidates'],
+    offlineQueues: ['job-status-updates', 'candidate-notes'],
+    installPromptTitle: 'Install ForgeCircle Employer',
+    installPromptDescription: 'Manage your job postings and candidate pipeline on the go.'
+  },
+  admin: {
+    cachedEndpoints: ['/rest/v1/admin_worklist', '/rest/v1/analytics_summary'],
+    cachedPages: ['/admin-dashboard', '/admin/worklist'],
+    offlineQueues: ['admin-approvals'],
+    installPromptTitle: 'Install ForgeCircle Admin',
+    installPromptDescription: 'Approve pending requests and monitor analytics from your phone.'
+  },
+  placement_officer: {
+    cachedEndpoints: ['/rest/v1/placement_drives', '/rest/v1/drive_registrations'],
+    cachedPages: ['/placement-dashboard', '/placement/manage'],
+    offlineQueues: ['drive-updates'],
+    installPromptTitle: 'Install ForgeCircle Placement',
+    installPromptDescription: 'Manage placement drives and track student eligibility.'
+  },
+  super_admin: {
+    cachedEndpoints: [],
+    cachedPages: ['/super-admin-dashboard'],
+    offlineQueues: [],
+    installPromptTitle: 'Install ForgeCircle Super Admin',
+    installPromptDescription: 'Platform administration console.'
+  }
+};</code></pre>
+
+<h3>3.1 Runtime Role Detection</h3>
+<pre><code>// apps/web/src/utils/role-detection.ts
+import { supabase } from '@/lib/supabase';
+
+export function getCurrentRole(): UserRole {
+  const user = supabase.auth.getUser();
+  const roleString = user?.data?.user?.user_metadata?.role;
+  return roleString as UserRole ?? 'alumni';
+}</code></pre>
+
+<hr/>
+
+<h2>4. Install Prompt UX</h2>
+<p>Each role gets a custom install banner. The <code>beforeinstallprompt</code> event is captured and the banner is shown with role-specific messaging.</p>
+
+<h3>4.1 Install Prompt Handler</h3>
+<pre><code>// apps/web/src/components/InstallPrompt.tsx
+import { useEffect, useState } from 'react';
+import { ROLE_CONFIG } from '@/config/role-config';
+import { getCurrentRole } from '@/utils/role-detection';
+
+export function InstallPrompt() {
+  const [deferredPrompt, setDeferredPrompt] = useState&lt;any&gt;(null);
+  const [showBanner, setShowBanner] = useState(false);
+  const role = getCurrentRole();
+  const config = ROLE_CONFIG[role];
+
+  useEffect(() => {
+    const handler = (e: Event) =&gt; {
+      e.preventDefault();
+      setDeferredPrompt(e);
+
+      // Check dismissal (don't show for 7 days)
+      const dismissed = localStorage.getItem('install-dismissed');
+      if (dismissed) {
+        const dismissedDate = new Date(dismissed);
+        const daysSince = (Date.now() - dismissedDate.getTime()) / 86400000;
+        if (daysSince &lt; 7) return;
+      }
+      setShowBanner(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handler);
+    return () =&gt; window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstall = async () =&gt; {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setShowBanner(false);
+      }
+      setDeferredPrompt(null);
+    }
+  };
+
+  const handleDismiss = () =&gt; {
+    setShowBanner(false);
+    localStorage.setItem('install-dismissed', new Date().toISOString());
+  };
+
+  if (!showBanner) return null;
+
+  return (
+    &lt;div className="install-banner"&gt;
+      &lt;h3&gt;{config.installPromptTitle}&lt;/h3&gt;
+      &lt;p&gt;{config.installPromptDescription}&lt;/p&gt;
+      &lt;button onClick={handleInstall}&gt;Install&lt;/button&gt;
+      &lt;button onClick={handleDismiss}&gt;Not now&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+<h3>4.2 iOS Safari Instructions</h3>
+<p>iOS Safari does not fire <code>beforeinstallprompt</code>. For iOS users, show manual instructions:</p>
+<pre><code>// apps/web/src/components/IOSInstallInstructions.tsx
+export function IOSInstallInstructions() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+
+  if (!isIOS || isStandalone) return null;
+
+  return (
+    &lt;div className="ios-install-banner"&gt;
+      &lt;p&gt;To install: tap the Share button, then "Add to Home Screen"&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+<hr/>
+
+<h2>5. Offline Fallback Page</h2>
+<p>When the network is unavailable and the service worker can't fetch a page, it serves <code>/offline.html</code>.</p>
+
+<pre><code>&lt;!-- apps/web/public/offline.html --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;ForgeCircle — Offline&lt;/title&gt;
+  &lt;style&gt;
+    body { background: #111b2e; color: white; font-family: sans-serif; text-align: center; padding: 2rem; }
+    .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .queue-indicator { margin-top: 1rem; padding: 0.5rem 1rem; background: #1e293b; border-radius: 8px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="icon"&gt;📡&lt;/div&gt;
+  &lt;h1&gt;You're Offline&lt;/h1&gt;
+  &lt;p&gt;Showing cached data. Some features may be unavailable.&lt;/p&gt;
+  &lt;div class="queue-indicator" id="queue-indicator"&gt;
+    &lt;span id="queue-count"&gt;0&lt;/span&gt; actions pending sync
+  &lt;/div&gt;
+  &lt;script&gt;
+    // Read pending sync count from IndexedDB
+    navigator.serviceWorker?.controller?.postMessage({ type: 'GET_QUEUE_COUNT' });
+    navigator.serviceWorker?.addEventListener('message', (e) =&gt; {
+      if (e.data.type === 'QUEUE_COUNT') {
+        document.getElementById('queue-count').textContent = e.data.count;
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<hr/>
+
+<h2>6. PWA → Native App Handoff</h2>
+<p>If the user has the native Flutter app installed, deep links should open in the native app. If not, the PWA handles the route.</p>
+
+<h3>6.1 Universal Links (iOS)</h3>
+<p>File: <code>apps/web/public/.well-known/apple-app-site-association</code></p>
+<pre><code>{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.forgecircle.app"],
+        "components": [
+          { "/": "/directory/*" },
+          { "/": "/jobs/*" },
+          { "/": "/events/*" },
+          { "/": "/groups/*" },
+          { "/": "/mentorship/*" },
+          { "/": "/messaging/*" },
+          { "/": "/placement/*" },
+          { "/": "/news/*" },
+          { "/": "/giving/*" },
+          { "/": "/admin/worklist" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+<h3>6.2 App Links (Android)</h3>
+<p>File: <code>apps/web/public/.well-known/assetlinks.json</code></p>
+<pre><code>[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.forgecircle.app",
+      "sha256_cert_fingerprints": [
+        "SHA256_OF_YOUR_SIGNING_KEY"
+      ]
+    }
+  }
+]</code></pre>
+
+<h3>6.3 Fallback Logic</h3>
+<p>If the native app is not installed, the OS opens the URL in the browser (PWA). The PWA handles the route via React Router. No additional code needed — the OS handles the fallback automatically.</p>
+
+<div data-type="panel-info">
+<p><strong>Key:</strong> Both <code>apple-app-site-association</code> and <code>assetlinks.json</code> must be served over HTTPS from the <code>forgecircle.app</code> domain at <code>/.well-known/</code>. The native app's intent filters must match the same paths.</p>
+</div>
+
+<hr/>
+<p><em>Generated: 2026-07-24 | ForgeCircle Mobile Architecture | Deep Dive 2 of 5</em></p>
