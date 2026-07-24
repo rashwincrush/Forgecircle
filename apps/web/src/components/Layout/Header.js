@@ -210,7 +210,7 @@ const Header = ({ user }) => {
       toast.error(t('header.failedSignOut'));
       setIsLoggingOut(false);
     }
-  }, [signOut, navigate]);
+  }, [signOut, navigate, t]);
 
   // Resolve a stable role label from the normalized userRole
   const resolvedRoleLabel =

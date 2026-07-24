@@ -54,7 +54,7 @@ VALUES
   ('lang_pack_india', 'India Language Bundle (8 languages)', 'Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam', 0, 7500, 75000, 'INR', true, false, '{"type": "language_bundle", "locales": ["hi","bn","te","mr","ta","gu","kn","ml"]}'),
   ('lang_pack_uae', 'UAE Language Bundle (4 languages)', 'Arabic, Hindi, Urdu, Malayalam', 0, 5000, 50000, 'AED', true, false, '{"type": "language_bundle", "locales": ["ar","hi","ur","ml"]}'),
   ('lang_pack_full', 'Complete Language Bundle (14 languages)', 'All 14 India + UAE languages', 0, 12000, 120000, 'USD', true, false, '{"type": "language_bundle", "locales": ["hi","bn","te","mr","ta","ur","gu","kn","or","ml","pa","ar","fil","fa"]}')
-ON CONFLICT (package_key) DO NOTHING;
+ON CONFLICT (package_key, currency) DO NOTHING;
 
 -- ─── Section 3: Map packages to features ───────────────────────────────────
 -- Individual add-ons → single language feature
@@ -257,11 +257,16 @@ GRANT EXECUTE ON FUNCTION public.get_tenant_available_locales(uuid) TO authentic
 GRANT EXECUTE ON FUNCTION public.set_tenant_second_locale(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_user_preferred_locale(text) TO authenticated;
 
--- Revoke from anon (these are authenticated-only operations)
+-- Revoke from anon and PUBLIC (these are authenticated-only operations)
 REVOKE EXECUTE ON FUNCTION public.get_tenant_second_locale(uuid) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.get_tenant_available_locales(uuid) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.set_tenant_second_locale(text) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.set_user_preferred_locale(text) FROM anon;
+
+REVOKE EXECUTE ON FUNCTION public.get_tenant_second_locale(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_tenant_available_locales(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.set_tenant_second_locale(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.set_user_preferred_locale(text) FROM PUBLIC;
 
 -- ─── Done ──────────────────────────────────────────────────────────────────
 -- Summary:

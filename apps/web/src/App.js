@@ -10,6 +10,8 @@ import './styles/rtl.css';
 import logger from './utils/logger';
 import forgeCircleTheme from './styles/muiForgeCircleTheme';
 import { useAuth, AuthProvider } from './contexts/AuthContext';
+import { TenantProvider } from './contexts/TenantContext';
+import { useTenantLocales } from './hooks/useTenantLocales';
 import { MobileNavProvider } from './components/Layout/MobileNavContext';
 import { RoleplayProvider } from './contexts/RoleplayContext';
 import { ViewAsRoleProvider } from './contexts/ViewAsRoleContext';
@@ -131,6 +133,9 @@ function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Initialize tenant-scoped i18n locale (sets i18n.language + document dir/lang)
+  useTenantLocales();
+
   // This effect handles the crucial post-login redirect.
   // When the `user` object becomes available (meaning login was successful and context is updated)
   // and the user is still on the login page, we programmatically redirect them to the role-specific home.
@@ -224,17 +229,18 @@ function App() {
       <MuiThemeProvider theme={forgeCircleTheme}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <RealtimeProvider>
-              <NotificationProvider>
-                <RoleplayProvider>
-                  <ViewAsRoleProvider>
-                  <ThemeProvider>
-                    <AuthListener />
-                    <SessionExpiryWatcher />
-                    <ViewAsRoleBanner />
-                    <ErrorBoundary>
-                      <AppContent />
-                    </ErrorBoundary>
+            <TenantProvider>
+              <RealtimeProvider>
+                <NotificationProvider>
+                  <RoleplayProvider>
+                    <ViewAsRoleProvider>
+                    <ThemeProvider>
+                      <AuthListener />
+                      <SessionExpiryWatcher />
+                      <ViewAsRoleBanner />
+                      <ErrorBoundary>
+                        <AppContent />
+                      </ErrorBoundary>
                     <div
                       className="fixed bottom-4 right-4 z-[var(--fc-layer-popover)] flex items-end gap-2"
                       aria-label="Floating actions"
@@ -272,6 +278,7 @@ function App() {
                 </RoleplayProvider>
               </NotificationProvider>
             </RealtimeProvider>
+            </TenantProvider>
           </AuthProvider>
         </QueryClientProvider>
       </MuiThemeProvider>

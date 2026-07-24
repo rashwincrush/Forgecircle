@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../../utils/supabase';
 import DirectoryGrid from './DirectoryGrid';
 import DirectoryMetricCards from './DirectoryMetricCards';
@@ -18,6 +19,7 @@ import './directory-theme.css';
 
 export default function DirectoryPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { isBlocked } = useAuth();
   const [me, setMe] = useState(null);
   // Profiles now come from RPC-only hook via `dataset`
@@ -100,6 +102,14 @@ export default function DirectoryPage() {
   // Role-aware flags from auth; directory data always comes from secure RPC now
   const { isAdmin, getUserRole } = useAuth();
   const role = getUserRole ? getUserRole() : 'alumni';
+
+  // Localized labels for connection-state filter chips
+  const connectionStateLabels = {
+    connected: t('directory.connectionStateConnected'),
+    open: t('directory.connectionStateOpen'),
+    incoming: t('directory.connectionStateIncoming'),
+    sent: t('directory.connectionStateSent'),
+  };
 
   // FC-013: Favorites tab — fetch bookmarked profiles
   const { bookmarks, loading: bookmarksLoading, error: bookmarksError, reload: reloadBookmarks } = useBookmarks(!!me);
@@ -547,7 +557,7 @@ export default function DirectoryPage() {
     return (
       <div className="mx-auto max-w-[1600px] px-4 py-6">
         <div className="p-6 text-sm text-center" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)', background: 'var(--fc-surface)', color: 'var(--fc-text-body)' }}>
-          You do not have access to this directory with an employer account.
+          {t('directory.employerAccessDenied')}
         </div>
       </div>
     );
@@ -557,8 +567,8 @@ export default function DirectoryPage() {
     return (
       <div className="flex items-center justify-center min-h-[50vh] px-4">
         <div className="text-center max-w-md">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Access restricted</h2>
-          <p className="text-sm text-gray-500">Your account is currently restricted. Please contact an administrator for assistance.</p>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">{t('directory.accessRestrictedTitle')}</h2>
+          <p className="text-sm text-gray-500">{t('directory.accessRestrictedBody')}</p>
         </div>
       </div>
     );
@@ -573,13 +583,13 @@ export default function DirectoryPage() {
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex-1">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--fc-primary)' }}>
-                  Alumni Network
+                  {t('directory.alumniNetwork')}
                 </p>
                 <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: 'var(--fc-text-heading)' }}>
-                  Alumni Directory
+                  {t('directory.title')}
                 </h1>
                 <p className="mt-1.5 text-sm max-w-2xl leading-relaxed" style={{ color: 'var(--fc-text-body)' }}>
-                  Find alumni, mentors, and trusted professional connections across batches, roles, companies, and locations.
+                  {t('directory.subtitle')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -587,36 +597,36 @@ export default function DirectoryPage() {
                   type="button"
                   onClick={() => {
                     if (typeof navigator !== 'undefined' && navigator.share) {
-                      navigator.share({ title: 'Alumni Directory', url: window.location.href }).catch(() => {});
+                      navigator.share({ title: t('directory.title'), url: window.location.href }).catch(() => {});
                     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
                       navigator.clipboard.writeText(window.location.href).catch(() => {});
                     }
                   }}
                   style={{ background: 'var(--fc-surface)', color: 'var(--fc-text-heading)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-card)' }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all hover:bg-[var(--fc-surface-soft)] active:scale-[0.98]"
-                  aria-label="Share directory"
+                  aria-label={t('directory.shareDirectoryAria')}
                   data-testid="directory-share-btn"
                 >
                   <ShareIcon className="h-4 w-4" aria-hidden="true" />
-                  Share directory
+                  {t('directory.shareDirectory')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/admin/invites')}
                   style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-button)' }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
-                  aria-label="Invite alumni"
+                  aria-label={t('directory.inviteAlumniAria')}
                   data-testid="directory-invite-btn"
                 >
                   <UserPlusIcon className="h-4 w-4" aria-hidden="true" />
-                  Invite alumni
+                  {t('directory.inviteAlumni')}
                 </button>
               </div>
             </div>
           </header>
 
           {/* ====== FC-UI-14: Directory / My Connections view switcher ====== */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="Directory view">
+          <div className="flex items-center gap-2" role="tablist" aria-label={t('directory.directoryView')}>
             <button
               type="button"
               onClick={() => setDirectoryView('directory')}
@@ -629,7 +639,7 @@ export default function DirectoryPage() {
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
               <UsersIcon className="h-4 w-4" aria-hidden="true" />
-              Directory
+              {t('directory.tabDirectory')}
             </button>
             <button
               type="button"
@@ -643,7 +653,7 @@ export default function DirectoryPage() {
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
               <LinkIcon className="h-4 w-4" aria-hidden="true" />
-              My Connections
+              {t('directory.tabMyConnections')}
               {(counts.received || 0) > 0 && (
                 <span style={{ background: directoryView === 'connections' ? 'rgba(255,255,255,0.25)' : 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                   {counts.received}
@@ -662,7 +672,7 @@ export default function DirectoryPage() {
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all"
             >
               <BookmarkIcon className="h-4 w-4" aria-hidden="true" />
-              Favorites
+              {t('directory.tabFavorites')}
               {bookmarks.length > 0 && (
                 <span style={{ background: directoryView === 'favorites' ? 'var(--fc-primary-soft)' : 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                   {bookmarks.length}
@@ -685,7 +695,7 @@ export default function DirectoryPage() {
             <div className="space-y-4">
               {bookmarksError && (
                 <ErrorState
-                  title="Couldn't load favorites"
+                  title={t('directory.favoritesLoadErrorTitle')}
                   message={bookmarksError}
                   onRetry={reloadBookmarks}
                 />
@@ -703,9 +713,9 @@ export default function DirectoryPage() {
                     <div className="mx-auto h-16 w-16 rounded-full flex items-center justify-center mb-4" style={{ background: 'var(--fc-gray-pill)' }}>
                       <BookmarkIcon className="h-8 w-8" style={{ color: 'var(--fc-text-light)' }} aria-hidden="true" />
                     </div>
-                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>No favorites yet</h3>
+                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>{t('directory.noFavoritesTitle')}</h3>
                     <p className="text-sm mb-4" style={{ color: 'var(--fc-text-muted)' }}>
-                      Browse the directory and tap the bookmark icon on any profile to save it here for quick access.
+                      {t('directory.noFavoritesDescription')}
                     </p>
                     <button
                       type="button"
@@ -720,7 +730,7 @@ export default function DirectoryPage() {
                       data-testid="favorites-empty-browse-cta"
                     >
                       <UsersIcon className="h-4 w-4" aria-hidden="true" />
-                      Browse Directory
+                      {t('directory.browseDirectory')}
                     </button>
                   </div>
                 </div>
@@ -752,10 +762,10 @@ export default function DirectoryPage() {
           {role === 'student' && (
             <div className="rounded-xl px-4 py-3 text-sm" style={{ border: '1px solid var(--fc-primary-soft)', background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)', borderRadius: 'var(--fc-radius-button)' }}>
               <p className="font-medium">
-                This directory shows approved member profiles that are visible in the Alumni Network.
+                {t('directory.studentNoticeTitle')}
               </p>
               <p className="mt-1" style={{ color: 'var(--fc-primary-text)', opacity: 0.85 }}>
-                As a current student, your profile will appear here after you become an alumnus and your details are approved for the directory.
+                {t('directory.studentNoticeBody')}
               </p>
             </div>
           )}
@@ -788,8 +798,8 @@ export default function DirectoryPage() {
                       setSearchTerm(e.target.value);
                       setCurrentPage(1);
                     }}
-                    placeholder="Search name, company, skill, location..."
-                    aria-label="Search directory"
+                    placeholder={t('directory.searchByPlaceholder')}
+                    aria-label={t('directory.searchAria')}
                     data-testid="directory-search-input"
                     style={{
                       background: 'var(--fc-surface)',
@@ -808,7 +818,7 @@ export default function DirectoryPage() {
                       onClick={() => setSearchTerm('')}
                       style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }}
                       className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
-                      aria-label="Clear search"
+                      aria-label={t('jobs.clearSearch')}
                     >
                       <XMarkIcon className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -827,10 +837,10 @@ export default function DirectoryPage() {
                     boxShadow: 'var(--fc-shadow-card)',
                   }}
                   className="lg:hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors"
-                  aria-label="Open filters"
+                  aria-label={t('directory.openFilters')}
                 >
                   <FunnelIcon className="h-5 w-5" style={{ color: 'var(--fc-text-muted)' }} aria-hidden="true" />
-                  <span>Filters</span>
+                  <span>{t('jobs.filters')}</span>
                   {(filters.mentorsOnly || filters.connectionState || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
                     <span style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)' }} className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold">
                       {(filters.batchYears || []).length + (filters.locations || []).length + (filters.departments || []).length + (filters.degrees || []).length + (filters.mentorsOnly ? 1 : 0) + (filters.connectionState ? 1 : 0)}
@@ -841,19 +851,16 @@ export default function DirectoryPage() {
 
               {/* Count + Grid/List toggle + Sort dropdown (brand style) */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm" style={{ color: 'var(--fc-text-body)' }} aria-live="polite">
-                  <span className="font-bold" style={{ color: 'var(--fc-text-heading)' }} data-testid="directory-result-count">
-                    {pageItems.length}
-                  </span>{' '}
-                  alumni shown
+                <p className="text-sm" style={{ color: 'var(--fc-text-body)' }} aria-live="polite" data-testid="directory-result-count">
+                  {t('directory.resultCount', { count: pageItems.length })}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Grid/List toggle as a segmented control */}
-                  <div className="inline-flex p-0.5" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', background: 'var(--fc-surface)' }} role="group" aria-label="View mode">
+                  <div className="inline-flex p-0.5" style={{ border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', background: 'var(--fc-surface)' }} role="group" aria-label={t('directory.viewMode')}>
                     <button
                       type="button"
                       onClick={() => setViewMode('grid')}
-                      aria-label="Grid view"
+                      aria-label={t('jobs.gridView')}
                       aria-pressed={viewMode === 'grid'}
                       data-testid="view-mode-grid"
                       style={viewMode === 'grid'
@@ -861,12 +868,12 @@ export default function DirectoryPage() {
                         : { color: 'var(--fc-text-muted)' }}
                       className="px-3 py-1.5 text-xs font-semibold transition-all"
                     >
-                      Grid
+                      {t('directory.grid')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode('list')}
-                      aria-label="List view"
+                      aria-label={t('jobs.listView')}
                       aria-pressed={viewMode === 'list'}
                       data-testid="view-mode-list"
                       style={viewMode === 'list'
@@ -874,14 +881,14 @@ export default function DirectoryPage() {
                         : { color: 'var(--fc-text-muted)' }}
                       className="px-3 py-1.5 text-xs font-semibold transition-all"
                     >
-                      List
+                      {t('directory.list')}
                     </button>
                   </div>
                   <select
                     data-testid="directory-sort-dropdown"
                     value={sortBy}
                     onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                    aria-label="Sort alumni"
+                    aria-label={t('directory.sortBy')}
                     style={{
                       background: 'var(--fc-surface)',
                       border: '1px solid var(--fc-border)',
@@ -893,11 +900,11 @@ export default function DirectoryPage() {
                     onBlur={(e) => { e.target.style.borderColor = 'var(--fc-border)'; }}
                     className="px-3 py-2 text-sm font-medium transition-all focus:outline-none cursor-pointer"
                   >
-                    <option value="full_name,asc">Name A to Z</option>
-                    <option value="full_name,desc">Name Z to A</option>
-                    <option value="graduation_year,desc">Graduation newest</option>
-                    <option value="graduation_year,asc">Graduation oldest</option>
-                    <option value="company,asc">Company</option>
+                    <option value="full_name,asc">{t('directory.sortNameAsc')}</option>
+                    <option value="full_name,desc">{t('directory.sortNameDesc')}</option>
+                    <option value="graduation_year,desc">{t('directory.sortGraduationNewest')}</option>
+                    <option value="graduation_year,asc">{t('directory.sortGraduationOldest')}</option>
+                    <option value="company,asc">{t('profile.company')}</option>
                   </select>
                 </div>
               </div>
@@ -905,19 +912,19 @@ export default function DirectoryPage() {
               {/* Active filter chips (brand style — unified pill system) */}
               {(filters.mentorsOnly || filters.connectionState || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
                 <div className="flex flex-wrap items-center gap-2" data-testid="active-filter-chips">
-                  <span className="text-xs font-medium" style={{ color: 'var(--fc-text-muted)' }}>Active filters:</span>
+                  <span className="text-xs font-medium" style={{ color: 'var(--fc-text-muted)' }}>{t('directory.activeFilters')}</span>
                   {filters.mentorsOnly && (
                     <span style={{ background: 'var(--fc-lavender-bg)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
-                      Mentors only
-                      <button type="button" onClick={() => handleFilterUpdate('mentorsOnly', false)} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label="Remove mentors only filter">
+                      {t('directory.mentorsOnlyChip')}
+                      <button type="button" onClick={() => handleFilterUpdate('mentorsOnly', false)} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeMentorsOnlyFilter')}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
                   )}
                   {(filters.batchYears || []).map((y) => (
                     <span key={`batch-${y}`} style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
-                      Batch: {y}
-                      <button type="button" onClick={() => handleFilterUpdate('batchYears', (filters.batchYears || []).filter((v) => v !== y))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove batch ${y} filter`}>
+                      {t('directory.batchChip', { year: y })}
+                      <button type="button" onClick={() => handleFilterUpdate('batchYears', (filters.batchYears || []).filter((v) => v !== y))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeBatchFilter', { year: y })}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
@@ -925,7 +932,7 @@ export default function DirectoryPage() {
                   {(filters.locations || []).map((l) => (
                     <span key={`loc-${l}`} style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
                       {l}
-                      <button type="button" onClick={() => handleFilterUpdate('locations', (filters.locations || []).filter((v) => v !== l))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${l} filter`}>
+                      <button type="button" onClick={() => handleFilterUpdate('locations', (filters.locations || []).filter((v) => v !== l))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeFilter', { value: l })}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
@@ -933,7 +940,7 @@ export default function DirectoryPage() {
                   {(filters.departments || []).map((d) => (
                     <span key={`dept-${d}`} style={{ background: 'var(--fc-gray-pill)', color: 'var(--fc-text-muted)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
                       {d}
-                      <button type="button" onClick={() => handleFilterUpdate('departments', (filters.departments || []).filter((v) => v !== d))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${d} filter`}>
+                      <button type="button" onClick={() => handleFilterUpdate('departments', (filters.departments || []).filter((v) => v !== d))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeFilter', { value: d })}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
@@ -941,15 +948,15 @@ export default function DirectoryPage() {
                   {(filters.degrees || []).map((dg) => (
                     <span key={`deg-${dg}`} style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
                       {dg}
-                      <button type="button" onClick={() => handleFilterUpdate('degrees', (filters.degrees || []).filter((v) => v !== dg))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={`Remove ${dg} filter`}>
+                      <button type="button" onClick={() => handleFilterUpdate('degrees', (filters.degrees || []).filter((v) => v !== dg))} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeFilter', { value: dg })}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
                   ))}
                   {filters.connectionState && (
                     <span style={{ background: 'var(--fc-lavender-bg)', color: 'var(--fc-primary-text)' }} className="flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1.5 text-xs font-semibold">
-                      {filters.connectionState === 'connected' ? 'Connected' : filters.connectionState === 'open' ? 'Open to connect' : filters.connectionState === 'incoming' ? 'Incoming request' : 'Request sent'}
-                      <button type="button" onClick={() => handleFilterUpdate('connectionState', '')} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label="Remove connection state filter">
+                      {connectionStateLabels[filters.connectionState]}
+                      <button type="button" onClick={() => handleFilterUpdate('connectionState', '')} className="ml-0.5 rounded-full p-0.5 transition-colors" aria-label={t('directory.removeFilter', { value: connectionStateLabels[filters.connectionState] })}>
                         <XMarkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
@@ -959,9 +966,9 @@ export default function DirectoryPage() {
                     onClick={clearAllFilters}
                     style={{ color: 'var(--fc-primary)' }}
                     className="text-xs font-semibold underline-offset-2 hover:underline"
-                    aria-label="Clear all filters"
+                    aria-label={t('jobs.clearAllFilters')}
                   >
-                    Clear all
+                    {t('directory.clearAll')}
                   </button>
                 </div>
               )}
@@ -970,8 +977,8 @@ export default function DirectoryPage() {
               {dirError && !loading && (
                 <div data-testid="directory-error-state">
                   <ErrorState
-                    title="Unable to load directory"
-                    description="We encountered an error while loading the alumni directory. Please try again."
+                    title={t('directory.errorTitle')}
+                    description={t('directory.errorDescription')}
                     error={dirError}
                     onRetry={refreshDirectory}
                   />
@@ -984,12 +991,12 @@ export default function DirectoryPage() {
                   count={pageItems.length}
                   totalCount={totalCount}
                   filterDescription={[
-                    debouncedSearch && `search: "${debouncedSearch}"`,
-                    filters.mentorsOnly && 'mentors only',
-                    (filters.batchYears && filters.batchYears.length) && `batch: ${filters.batchYears.join(', ')}`,
-                    (filters.departments && filters.departments.length) && `department: ${filters.departments.join(', ')}`,
-                    (filters.degrees && filters.degrees.length) && `degree: ${filters.degrees.join(', ')}`,
-                    (filters.locations && filters.locations.length) && `location: ${filters.locations.join(', ')}`,
+                    debouncedSearch && t('directory.filterDescriptionSearch', { term: debouncedSearch }),
+                    filters.mentorsOnly && t('directory.filterDescriptionMentors'),
+                    (filters.batchYears && filters.batchYears.length) && t('directory.filterDescriptionBatch', { years: filters.batchYears.join(', ') }),
+                    (filters.departments && filters.departments.length) && t('directory.filterDescriptionDepartment', { departments: filters.departments.join(', ') }),
+                    (filters.degrees && filters.degrees.length) && t('directory.filterDescriptionDegree', { degrees: filters.degrees.join(', ') }),
+                    (filters.locations && filters.locations.length) && t('directory.filterDescriptionLocation', { locations: filters.locations.join(', ') }),
                   ].filter(Boolean).join(', ')}
                   onClearFilters={() => {
                     setSearchTerm('');
@@ -1008,13 +1015,13 @@ export default function DirectoryPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                       </svg>
                     </div>
-                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>No members found</h3>
+                    <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--fc-text-heading)' }}>{t('directory.noMembersTitle')}</h3>
                     <p className="text-sm" style={{ color: 'var(--fc-text-body)' }}>
                       {isAdmin
-                        ? 'No profiles match the current filters. Try adjusting your search or filters.'
+                        ? t('directory.noMembersAdmin')
                         : role === 'student'
-                          ? 'No matching profiles found. As a current student, your profile will appear here after you become an alumnus and your details are approved.'
-                          : 'No approved profiles found. Profiles appear here after admin approval.'}
+                          ? t('directory.noMembersStudent')
+                          : t('directory.noMembersAlumni')}
                     </p>
                     {(debouncedSearch || filters.mentorsOnly || filters.connectionState || (filters.batchYears && filters.batchYears.length) || (filters.locations && filters.locations.length) || (filters.departments && filters.departments.length) || (filters.degrees && filters.degrees.length)) && (
                       <button
@@ -1028,7 +1035,7 @@ export default function DirectoryPage() {
                         }}
                         className="mt-4 inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
                       >
-                        Clear all filters
+                        {t('jobs.clearAllFilters')}
                       </button>
                     )}
                   </div>
@@ -1053,14 +1060,14 @@ export default function DirectoryPage() {
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    aria-label="Previous page"
+                    aria-label={t('jobs.previousPage')}
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-                    Previous
+                    {t('common.previous')}
                   </button>
                   <div className="text-sm font-medium" style={{ color: 'var(--fc-text-body)' }} data-testid="pagination-page-info">
-                    Page <span className="text-base font-bold" style={{ color: 'var(--fc-primary)' }}>{currentPage}</span>
-                    {totalPages && <span className="ml-1 text-sm" style={{ color: 'var(--fc-text-muted)' }}>/ {totalPages}</span>}
+                    {t('directory.page')} <span className="text-base font-bold" style={{ color: 'var(--fc-primary)' }}>{currentPage}</span>
+                    {totalPages && <span className="ml-1 text-sm" style={{ color: 'var(--fc-text-muted)' }}>{t('directory.pageOf', { total: totalPages })}</span>}
                   </div>
                   <button
                     type="button"
@@ -1075,9 +1082,9 @@ export default function DirectoryPage() {
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(p => p + 1)}
                     disabled={!hasNextPage}
-                    aria-label="Next page"
+                    aria-label={t('jobs.nextPage')}
                   >
-                    Next
+                    {t('common.next')}
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   </button>
                 </div>
@@ -1094,16 +1101,16 @@ export default function DirectoryPage() {
                 style={{ background: 'var(--fc-surface)', boxShadow: 'var(--fc-shadow-elevated)' }}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Filter options"
+                aria-label={t('directory.filterOptions')}
               >
                 <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--fc-divider)' }}>
-                  <h2 className="text-sm font-semibold" style={{ color: 'var(--fc-text-heading)' }}>Filters</h2>
+                  <h2 className="text-sm font-semibold" style={{ color: 'var(--fc-text-heading)' }}>{t('jobs.filters')}</h2>
                   <button
                     type="button"
                     onClick={closeFilters}
                     style={{ color: 'var(--fc-text-light)' }}
                     className="rounded-full p-2 transition-colors"
-                    aria-label="Close filters"
+                    aria-label={t('directory.closeFilters')}
                   >
                     <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                   </button>
@@ -1131,7 +1138,7 @@ export default function DirectoryPage() {
                     }}
                     className="w-full inline-flex items-center justify-center min-h-[44px] px-6 font-semibold transition-all active:scale-[0.98]"
                   >
-                    Show results
+                    {t('directory.showResults')}
                   </button>
                 </div>
               </div>

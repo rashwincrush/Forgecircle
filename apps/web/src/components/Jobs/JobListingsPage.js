@@ -41,6 +41,7 @@ import ApplyDialog from './ApplyDialog';
 import { getAppliedJobIdsForCurrentUser } from '../../utils/jobApplications';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { useSLOTracker } from '../../hooks/useSLOTracker';
+import { useTranslation } from 'react-i18next';
 
 /* ---------- Helpers ---------- */
 // eslint-disable-next-line no-unused-vars
@@ -62,34 +63,34 @@ const timeAgo = (date) => {
 
 const filterOptions = {
   jobType: [
-    { value: 'all', label: 'All Job Types' },
-    { value: 'full-time', label: 'Full-Time' },
-    { value: 'part-time', label: 'Part-Time' },
-    { value: 'contract', label: 'Contract' },
-    { value: 'internship', label: 'Internship' },
-    { value: 'temporary', label: 'Temporary' },
+    { value: 'all', label: "jobs.jobTypeAll" },
+    { value: 'full-time', label: "jobs.fullTime" },
+    { value: 'part-time', label: "jobs.partTime" },
+    { value: 'contract', label: "jobs.contract" },
+    { value: 'internship', label: "jobs.internship" },
+    { value: 'temporary', label: "jobs.temporary" },
   ],
   experience: [
-    { value: 'all', label: 'All Experience Levels' },
-    { value: 'entry', label: 'Entry Level' },
-    { value: 'mid', label: 'Mid Level' },
-    { value: 'senior', label: 'Senior Level' },
-    { value: 'director+', label: 'Director+' },
+    { value: 'all', label: "jobs.experienceAll" },
+    { value: 'entry', label: "jobs.entryLevel" },
+    { value: 'mid', label: "jobs.midLevel" },
+    { value: 'senior', label: "jobs.seniorLevel" },
+    { value: 'director+', label: "jobs.directorPlus" },
   ],
   salaryRange: [
-    { value: 'all', label: 'All Salary Ranges' },
-    { value: '0-300000', label: 'Up to 3L' },
-    { value: '300000-600000', label: '3L to 6L' },
-    { value: '600000-1000000', label: '6L to 10L' },
-    { value: '1000000-1500000', label: '10L to 15L' },
-    { value: '1500000-', label: 'Above 15L' },
+    { value: 'all', label: "jobs.salaryAll" },
+    { value: '0-300000', label: "jobs.salaryUpTo3L" },
+    { value: '300000-600000', label: "jobs.salary3LTo6L" },
+    { value: '600000-1000000', label: "jobs.salary6LTo10L" },
+    { value: '1000000-1500000', label: "jobs.salary10LTo15L" },
+    { value: '1500000-', label: "jobs.salaryAbove15L" },
   ],
   postedWithin: [
-    { value: 'all', label: 'Anytime' },
-    { value: '1', label: 'Today' },
-    { value: '7', label: 'Last Week' },
-    { value: '30', label: 'Last Month' },
-    { value: '90', label: 'Last 3 Months' },
+    { value: 'all', label: "jobs.postedAnytime" },
+    { value: '1', label: "jobs.postedToday" },
+    { value: '7', label: "jobs.postedLastWeek" },
+    { value: '30', label: "jobs.postedLastMonth" },
+    { value: '90', label: "jobs.postedLast3Months" },
   ],
 };
 
@@ -142,28 +143,47 @@ const getJobStatusMeta = (job, { isAdmin = false, isEmployer = false } = {}) => 
 
   // Rejected always wins
   if (rejected) {
-    return { label: 'Rejected', tone: 'danger' };
+    return { label: "jobs.statusRejected", tone: 'danger' };
   }
 
   // Pending approval (not approved yet, regardless of visibility)
   if (!approved) {
-    return { label: 'Pending approval', tone: 'warning' };
+    return { label: "jobs.statusPendingApproval", tone: 'warning' };
   }
 
   // Approved but active vs paused
   if (approved && active) {
-    return { label: 'Live', tone: 'success' };
+    return { label: "jobs.statusLive", tone: 'success' };
   }
 
   if (approved && !active) {
-    return { label: 'Paused', tone: 'muted' };
+    return { label: "jobs.statusPaused", tone: 'muted' };
   }
 
   // Fallback
-  return { label: 'Pending approval', tone: 'warning' };
+  return { label: "jobs.statusPendingApproval", tone: 'warning' };
+};
+
+const formatSalary = (job, t) => {
+  if (job?.salary_display_inr) return job.salary_display_inr;
+  if (job?.salary_range) return job.salary_range;
+  if (job?.salary_min != null && job?.salary_max != null) {
+    return t('jobs.salaryRange', {
+      min: Number(job.salary_min).toLocaleString('en-IN'),
+      max: Number(job.salary_max).toLocaleString('en-IN'),
+    });
+  }
+  if (job?.salary_min != null) {
+    return t('jobs.salaryMinPlus', { min: Number(job.salary_min).toLocaleString('en-IN') });
+  }
+  if (job?.salary_max != null) {
+    return t('jobs.salaryUpTo', { max: Number(job?.salary_max).toLocaleString('en-IN') });
+  }
+  return null;
 };
 
 const StatusBadge = ({ job, isAdmin, isEmployer }) => {
+  const { t } = useTranslation();
   const { label, tone } = getJobStatusMeta(job, { isAdmin, isEmployer });
 
   const toneClasses = {
@@ -175,13 +195,14 @@ const StatusBadge = ({ job, isAdmin, isEmployer }) => {
 
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneClasses}`}>
-      {label}
+      {t(label)}
     </span>
   );
 };
 
 const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied = false, onApplied, showMatchExplanation = false }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, userRole, isBlocked } = useAuth();
   const employerId = job?.posted_by || job?.user_id || job?.created_by || job?.employer_id;
   const isOwner = !!(user?.id && (
@@ -200,7 +221,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
   const { canApplyInApp, canApplyExternally, isClosed } = applyState;
   const isAlumniShared = job?.job_origin === 'alumni_shared' || !!job?.shared_by_profile_id;
   const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
-  const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || 'alumni';
+  const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || t("jobs.alumni");
   const sharerId = job?.shared_by_profile_id || sharer?.id;
   const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
   const pauseJob = async () => {
@@ -208,11 +229,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
     try {
       const result = await toggleJobVisibility(job.id, false);
       if (!result.success) {
-        throw new Error(result.error || 'Failed to pause listing');
+        throw new Error(result.error || t('jobs.failedToPauseListing'));
       }
       setLocalIsActive(false);
       if (job) job.is_active = false;
-      toast.success('Listing paused.');
+      toast.success(t("jobs.listingPaused"));
     } catch (e) {
       logger.error('Pause listing failed', e);
       toast.error(mapJobError(e));
@@ -224,11 +245,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
     try {
       const result = await toggleJobVisibility(job.id, true);
       if (!result.success) {
-        throw new Error(result.error || 'Failed to resume listing');
+        throw new Error(result.error || t('jobs.failedToResumeListing'));
       }
       setLocalIsActive(true);
       if (job) job.is_active = true;
-      toast.success('Listing resumed.');
+      toast.success(t("jobs.listingResumed"));
     } catch (e) {
       logger.error('Resume listing failed', e);
       toast.error(mapJobError(e));
@@ -270,7 +291,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               {getJobLogoUrl(job) ? (
                 <img
                   src={getJobLogoUrl(job)}
-                  alt={getJobCompanyName(job) || 'Company logo'}
+                  alt={getJobCompanyName(job) || t("jobs.companyLogo")}
                   className="w-full h-full object-contain"
                   loading="lazy"
                 />
@@ -291,11 +312,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               </Link>
             )}
             <span className="inline-flex shrink-0 items-center rounded-full border border-[var(--fc-border-strong)] bg-[var(--fc-surface-soft)] px-2 py-0.5 text-[11px] text-[var(--fc-text-body)]">
-              {quick ? 'Quick link' : 'In-app'}
+              {quick ? t("jobs.quickLink") : t("jobs.inApp")}
             </span>
             {job?.placement_drive_id && (
-              <span className="inline-flex max-w-[160px] shrink-0 items-center truncate rounded-full border border-[var(--fc-border-strong)] bg-[var(--fc-border-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-text-body)]" title={job.placement_drive_title || 'Placement Drive'}>
-                {job.placement_drive_title ? `Drive: ${job.placement_drive_title}` : 'Placement Drive'}
+              <span className="inline-flex max-w-[160px] shrink-0 items-center truncate rounded-full border border-[var(--fc-border-strong)] bg-[var(--fc-border-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-text-body)]" title={job.placement_drive_title || t('jobs.placementDrive')}>
+                {job.placement_drive_title ? t('jobs.driveTitle', { title: job.placement_drive_title }) : t('jobs.placementDrive')}
               </span>
             )}
             {/* FC-UI-10: Opportunity source badge (non-campus, to avoid duplication) */}
@@ -309,25 +330,24 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               );
             })()}
             {showMatchExplanation && matchLabel && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-success)] bg-[var(--fc-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-success-text)]" title={`Matched your education: ${matchLabel}`}>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-success)] bg-[var(--fc-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-success-text)]" title={t('jobs.matchedEducation', { label: matchLabel })}>
                 🎓 <span className="truncate max-w-[160px]">{matchLabel}</span>
               </span>
             )}
             {job?.alumni_colleague_count > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-primary)] bg-[var(--fc-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-primary-text)]" title={`${job.alumni_colleague_count} alumni work at this company`}>
-                <UsersIcon className="h-3 w-3" /> {job.alumni_colleague_count} alumni here
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-primary)] bg-[var(--fc-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-primary-text)]" title={t('jobs.alumniWorkAtCompany', { count: job.alumni_colleague_count })}>
+                <UsersIcon className="h-3 w-3" /> {t('jobs.alumniHere', { count: job.alumni_colleague_count })}
               </span>
             )}
           </div>
           {isAlumniShared && (
-            <div className="mt-1 text-xs text-[var(--fc-text-body)]">
-              Shared by{' '}
+            <div className="mt-1 text-xs text-[var(--fc-text-body)]">{t("jobs.sharedBy")}{' '}
               {sharerId ? (
                 <Link to={buildProfilePath(sharerId)} className="font-medium text-[var(--fc-text-heading)] hover:underline">
                   {sharerName}
                 </Link>
               ) : (
-                <span className="font-medium">alumni</span>
+                <span className="font-medium">{t("jobs.alumni")}</span>
               )}
             </div>
           )}
@@ -340,7 +360,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             isEmployer={userRole === 'employer'}
           />
           <div className="flex items-center gap-1 relative z-10">
-            <button onClick={() => shareJob(job)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--fc-border-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2" aria-label="Share job">
+            <button onClick={() => shareJob(job)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--fc-border-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2" aria-label={t("jobs.shareJob")}>
               <ShareIcon className="w-4 h-4 text-[var(--fc-text-muted)]" />
             </button>
 
@@ -359,25 +379,21 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 })
               }
               className="inline-flex items-center justify-center h-7 px-2 rounded-full border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] text-[11px] font-medium text-[var(--fc-text-body)] hover:bg-[var(--fc-border-soft)] hover:border-[var(--fc-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-border-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-white/80"
-              title={isPaused ? 'Resume listing' : 'Pause listing'}
+              title={isPaused ? t("jobs.resumeListing") : t("jobs.pauseListing")}
             >
-              {isPaused ? 'Resume listing' : 'Pause listing'}
+              {isPaused ? t("jobs.resumeListing") : t("jobs.pauseListing")}
             </button>
           )}
         </div>
       </div>
-
       <div className="mb-2 px-5 min-h-[88px]">
-        <p className="text-[var(--fc-text-body)] text-sm line-clamp-4">{showDescription ? sanitizeJobDescription(descTrim) : 'No description provided.'}</p>
+        <p className="text-[var(--fc-text-body)] text-sm line-clamp-4">{showDescription ? sanitizeJobDescription(descTrim) : t("jobs.noDescription")}</p>
       </div>
       {quick && (
         <div className="px-5 mb-4">
-          <p className="text-xs text-[var(--fc-text-muted)]">
-            External listing. You will be redirected to the employer's site to apply.
-          </p>
+          <p className="text-xs text-[var(--fc-text-muted)]">{t("jobs.externalListingNotice")}</p>
         </div>
       )}
-
       <div className="min-h-[72px] mb-4 px-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         {!!job.location && (
@@ -398,30 +414,20 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             <span className="capitalize truncate">{job.experience_level}</span>
           </div>
         )}
-        {(job?.salary_display_inr || job?.salary_range || (job?.salary_min != null && job?.salary_max != null)) && (
+        {formatSalary(job, t) && (
           <div className="flex items-center text-[var(--fc-text-body)] col-span-2">
             <CurrencyDollarIcon className="w-4 h-4 mr-2 flex-shrink-0" />
-            <span>
-              {job?.salary_display_inr ||
-               job?.salary_range ||
-               (job?.salary_min != null && job?.salary_max != null
-                 ? `₹${Number(job.salary_min).toLocaleString('en-IN')} – ₹${Number(job.salary_max).toLocaleString('en-IN')}`
-                 : job?.salary_min != null
-                   ? `₹${Number(job.salary_min).toLocaleString('en-IN')}+`
-                   : `Up to ₹${Number(job?.salary_max).toLocaleString('en-IN')}`)
-              }
-            </span>
+            <span>{formatSalary(job, t)}</span>
           </div>
         )}
         {coalescedDeadline && (
           <div className="flex items-center text-[var(--fc-text-body)] col-span-2">
             <CalendarIcon className="w-4 h-4 mr-2 flex-shrink-0" />
-            <span>Deadline: {formatKolkata(coalescedDeadline)}</span>
+            <span>{t('jobs.deadline', { date: formatKolkata(coalescedDeadline) })}</span>
           </div>
         )}
         </div>
       </div>
-
       <div className="px-5 mb-3 min-h-[48px]">
         {(() => {
           const raw = job.skills;
@@ -431,11 +437,11 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               ? raw.split(',').map((s) => s.trim()).filter(Boolean)
               : [];
           if (!arr.length) {
-            return <p className="text-xs text-[var(--fc-text-muted)] italic">No specific skills listed</p>;
+            return <p className="text-xs text-[var(--fc-text-muted)] italic">{t("jobs.noSkillsListed")}</p>;
           }
           return (
             <div>
-              <p className="text-xs font-medium text-[var(--fc-text-muted)] mb-1">Skills required</p>
+              <p className="text-xs font-medium text-[var(--fc-text-muted)] mb-1">{t("jobs.skillsRequired")}</p>
               <div className="flex flex-wrap gap-1">
                 {arr.slice(0, 5).map((skill, idx) => (
                   <button
@@ -452,11 +458,10 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
           );
         })()}
       </div>
-
       <div className="mt-auto border-t border-[var(--fc-border-soft)] pt-4 px-5 pb-5">
         <div className="flex justify-between items-center mb-3 min-h-[24px]">
           {(() => { const count = getApplicantsCount(job); return (count !== null && count > 0) ? (
-            <span className="text-sm text-[var(--fc-text-body)]">{count} applicant{count === 1 ? '' : 's'}</span>
+            <span className="text-sm text-[var(--fc-text-body)]">{t('jobs.applicantCount', { count })}</span>
           ) : <span className="text-sm text-transparent select-none">&nbsp;</span>; })()}
         </div>
         <div className="space-y-2">
@@ -464,41 +469,33 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             <button
               onClick={() => navigate(buildMessagesPath({ peer: sharerId, job: job.id, source: 'job_lead' }))}
               className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-heading)] transition-[colors,opacity,transform,shadow] duration-200 ease-out hover:bg-[var(--fc-text-heading)] hover:text-[var(--fc-text-on-primary)] focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-            >
-              Message Alumni
-            </button>
+            >{t("jobs.messageAlumni")}</button>
           )}
           {!isAlumniShared && isApplicantRole && employerId && !isOwner && (
             <button
               onClick={async () => {
                 try { await requestConnectionForJob(job.id, employerId, user?.id); } catch (error) {
                   logger.error('Failed to request connection:', error);
-                  toast.error('Connection request failed. Please try again.');
+                  toast.error(t("jobs.connectionRequestFailed"));
                 }
                 navigate(`/messages?peer=${employerId}&job=${job.id}`);
               }}
               className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border-2 border-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-heading)] transition-[colors,opacity,transform,shadow] duration-200 ease-out hover:bg-[var(--fc-text-heading)] hover:text-[var(--fc-text-on-primary)] focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-            >
-              Ask employer
-            </button>
+            >{t("jobs.askEmployer")}</button>
           )}
-          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--fc-border-strong)] px-4 text-sm font-medium text-[var(--fc-text-body)] transition hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]">View details</Link>
+          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--fc-border-strong)] px-4 text-sm font-medium text-[var(--fc-text-body)] transition hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]">{t("jobs.viewDetails")}</Link>
           {quick || isAlumniShared ? (
             (canApplyExternally || !!href) ? (
               <button
                 onClick={() => { const url = href; if (!url) return; window.open(url, '_blank', 'noopener'); }}
-                aria-label="Apply externally"
+                aria-label={t("jobs.applyExternally")}
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-              >
-                Apply Externally
-              </button>
+              >{t("jobs.applyExternally")}</button>
             ) : (
-              <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-body)] text-sm hover:bg-[var(--fc-surface-soft)]">View Instructions</Link>
+              <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-body)] text-sm hover:bg-[var(--fc-surface-soft)]">{t("jobs.viewInstructions")}</Link>
             )
           ) : (userRole === 'employer' && isOwner) ? (
-            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">
-              Manage applications
-              {(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
+            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">{t("jobs.manageApplications")}{(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
                 <span className="ml-2 rounded-full bg-[var(--fc-surface)] px-2 py-0.5 text-xs text-[var(--fc-text-heading)]">{count}</span>
               ) : null; })()}
             </Link>
@@ -507,32 +504,26 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
               <button
                 type="button"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-                aria-label="Accepting applications"
+                aria-label={t("jobs.acceptingApplications")}
                 aria-disabled="true"
-              >
-                Accepting applications
-              </button>
+              >{t("jobs.acceptingApplications")}</button>
             ) : (
               <button
                 type="button"
                 className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed"
-                aria-label="Applications closed"
+                aria-label={t("jobs.applicationsClosed")}
                 aria-disabled="true"
-              >
-                Applications closed
-              </button>
+              >{t("jobs.applicationsClosed")}</button>
             )
           ) : hasApplied ? (
-            <button disabled className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">Application submitted</button>
+            <button disabled className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">{t("jobs.applicationSubmitted")}</button>
           ) : canApplyInApp ? (
             <button
               onClick={() => setApplyOpen(true)}
               className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-            >
-              Apply now
-            </button>
+            >{t("jobs.applyNow")}</button>
           ) : (
-            <button disabled className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">Applications closed</button>
+            <button disabled className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">{t("jobs.applicationsClosed")}</button>
           )}
           {!quick && (
             <ApplyDialog
@@ -546,28 +537,25 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 
         </div>
       </div>
-
       {visibilityDialog.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-[var(--fc-surface)] rounded-2xl shadow-xl max-w-md w-full mx-4 p-6">
             <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-2">
               {visibilityDialog.mode === 'pause'
-                ? 'Pause this listing?'
-                : 'Resume this listing?'}
+                ? t("jobs.pauseListingConfirm")
+                : t("jobs.resumeListingConfirm")}
             </h2>
             <p className="text-sm text-[var(--fc-text-body)] mb-6">
               {visibilityDialog.mode === 'pause'
-                ? 'Applicants will no longer see Apply on this listing.'
-                : 'This listing will become visible again to eligible candidates.'}
+                ? t("jobs.pauseListingBody")
+                : t("jobs.resumeListingBody")}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setVisibilityDialog({ open: false, mode: null })}
                 className="rounded-lg border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] hover:bg-[var(--fc-surface-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-              >
-                Cancel
-              </button>
+              >{t("common.cancel")}</button>
               <button
                 type="button"
                 onClick={async () => {
@@ -581,7 +569,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
                 }}
                 className="rounded-lg bg-[var(--fc-text-heading)] px-4 py-2 text-sm font-medium text-[var(--fc-text-on-primary)] hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
               >
-                {visibilityDialog.mode === 'pause' ? 'Pause listing' : 'Resume listing'}
+                {visibilityDialog.mode === 'pause' ? t("jobs.pauseListing") : t("jobs.resumeListing")}
               </button>
             </div>
           </div>
@@ -593,6 +581,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 
 const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied = false, onApplied, showMatchExplanation = false }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, userRole } = useAuth();
   const employerId = job?.posted_by || job?.user_id || job?.created_by || job?.employer_id;
   const isOwner = !!(user?.id && (
@@ -618,9 +607,9 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
     try {
       const result = await toggleJobVisibility(job.id, false);
       if (!result.success) {
-        throw new Error(result.error || 'Failed to pause listing');
+        throw new Error(result.error || t('jobs.failedToPauseListing'));
       }
-      toast.success('Listing paused.');
+      toast.success(t("jobs.listingPaused"));
     } catch (e) {
       logger.error('Pause listing failed', e);
       toast.error(mapJobError(e));
@@ -633,9 +622,9 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
     try {
       const result = await toggleJobVisibility(job.id, true);
       if (!result.success) {
-        throw new Error(result.error || 'Failed to resume listing');
+        throw new Error(result.error || t('jobs.failedToResumeListing'));
       }
-      toast.success('Listing resumed.');
+      toast.success(t("jobs.listingResumed"));
     } catch (e) {
       logger.error('Resume listing failed', e);
       toast.error(mapJobError(e));
@@ -657,14 +646,12 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
         {getJobLogoUrl(job) ? (
           <img
             src={getJobLogoUrl(job)}
-            alt={getJobCompanyName(job) || 'Company logo'}
+            alt={getJobCompanyName(job) || t("jobs.companyLogo")}
             className="w-full h-full object-contain"
             loading="lazy"
           />
         ) : (
-          <span className="text-[10px] text-[var(--fc-text-muted)] text-center px-1 leading-tight">
-            Logo
-          </span>
+          <span className="text-[10px] text-[var(--fc-text-muted)] text-center px-1 leading-tight">{t("jobs.logoFallback")}</span>
         )}
       </div>
       <div className="flex-1">
@@ -674,7 +661,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
               {job.title}
             </Link>
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[var(--fc-surface-soft)] text-[var(--fc-text-body)] border border-[var(--fc-border)]">
-              {quick ? 'Quick link' : 'In-app'}
+              {quick ? t("jobs.quickLink") : t("jobs.inApp")}
             </span>
           </div>
           <StatusBadge
@@ -688,9 +675,9 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
             <Link to={`/companies/${job.company_id}`} className="font-medium text-[var(--fc-text-body)] hover:underline">{cn}</Link>
           ) : null; })()}
         </div>
-        <p className="text-[var(--fc-text-body)] text-sm mt-2 mb-2 line-clamp-2">{(() => { const d = (job.description || '').trim(); return d ? `${d.slice(0, 160)}...` : 'No description provided.'; })()}</p>
+        <p className="text-[var(--fc-text-body)] text-sm mt-2 mb-2 line-clamp-2">{(() => { const d = (job.description || '').trim(); return d ? `${d.slice(0, 160)}...` : t("jobs.noDescription"); })()}</p>
         {quick && (
-          <p className="text-xs text-[var(--fc-text-muted)] mb-3">External listing. You will be redirected to the employer's site to apply.</p>
+          <p className="text-xs text-[var(--fc-text-muted)] mb-3">{t("jobs.externalListingNotice")}</p>
         )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--fc-text-body)]">
           {!!job.location && (
@@ -706,33 +693,27 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
             </span>
           )}
           {showMatchExplanation && matchLabel && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-success)] bg-[var(--fc-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-success-text)]" title={`Matched your education: ${matchLabel}`}>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-success)] bg-[var(--fc-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-success-text)]" title={t('jobs.matchedEducation', { label: matchLabel })}>
               🎓 {matchLabel}
             </span>
           )}
           {job?.alumni_colleague_count > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-primary)] bg-[var(--fc-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-primary-text)]" title={`${job.alumni_colleague_count} alumni work at this company`}>
-              <UsersIcon className="h-3 w-3" /> {job.alumni_colleague_count} alumni here
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--fc-primary)] bg-[var(--fc-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--fc-primary-text)]" title={t('jobs.alumniWorkAtCompany', { count: job.alumni_colleague_count })}>
+              <UsersIcon className="h-3 w-3" /> {t('jobs.alumniHere', { count: job.alumni_colleague_count })}
             </span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--fc-text-body)] mt-2">
-          {(job?.salary_display_inr || job?.salary_range || (job?.salary_min != null && job?.salary_max != null)) && (
+          {formatSalary(job, t) && (
             <span className="inline-flex items-center gap-1">
               <CurrencyDollarIcon className="w-4 h-4" />
-              {job?.salary_display_inr ||
-                job?.salary_range ||
-                (job?.salary_min != null && job?.salary_max != null
-                  ? `₹${Number(job.salary_min).toLocaleString('en-IN')} – ₹${Number(job.salary_max).toLocaleString('en-IN')}`
-                  : job?.salary_min != null
-                    ? `₹${Number(job.salary_min).toLocaleString('en-IN')}+`
-                    : `Up to ₹${Number(job?.salary_max).toLocaleString('en-IN')}`)}
+              {formatSalary(job, t)}
             </span>
           )}
           {coalescedDeadline && (
             <span className="inline-flex items-center gap-1">
               <CalendarIcon className="w-4 h-4" />
-              Deadline: {formatKolkata(coalescedDeadline)}
+              {t('jobs.deadline', { date: formatKolkata(coalescedDeadline) })}
             </span>
           )}
         </div>
@@ -746,7 +727,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
           if (!arr.length) return null;
           return (
             <div className="mt-2">
-              <p className="text-xs font-medium text-[var(--fc-text-muted)] mb-1">Skills required</p>
+              <p className="text-xs font-medium text-[var(--fc-text-muted)] mb-1">{t("jobs.skillsRequired")}</p>
               <div className="flex flex-wrap gap-1">
                 {arr.slice(0, 5).map((skill, idx) => (
                   <button
@@ -766,7 +747,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
       <div className="flex flex-col items-end justify-between self-stretch pt-2 sm:pt-0">
         <div className="flex flex-col items-end gap-1">
           <div className="flex items-center">
-            <button onClick={() => shareJob(job)} className="p-2 rounded-full hover:bg-[var(--fc-border-soft)]" aria-label="Share job">
+            <button onClick={() => shareJob(job)} className="p-2 rounded-full hover:bg-[var(--fc-border-soft)]" aria-label={t("jobs.shareJob")}>
               <ShareIcon className="w-5 h-5 text-[var(--fc-text-muted)]" />
             </button>
             <BookmarkButton jobId={job.id} isBookmarked={isBookmarked} handleBookmark={handleBookmark} />
@@ -780,9 +761,9 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
                 })
               }
               className="mt-0.5 inline-flex items-center justify-center h-8 px-2 rounded-full border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] text-[11px] font-medium text-[var(--fc-text-body)] hover:bg-[var(--fc-border-soft)] hover:border-[var(--fc-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-border-strong)] focus-visible:ring-offset-2"
-              title={isPaused ? 'Resume listing' : 'Pause listing'}
+              title={isPaused ? t("jobs.resumeListing") : t("jobs.pauseListing")}
             >
-              {isPaused ? 'Resume listing' : 'Pause listing'}
+              {isPaused ? t("jobs.resumeListing") : t("jobs.pauseListing")}
             </button>
           )}
         </div>
@@ -794,15 +775,11 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
                 try { await requestConnectionForJob(job.id, employerId, user?.id); } catch (error) { logger.error('Failed to request connection:', error); }
                 navigate(`/messages?peer=${employerId}&job=${job.id}`);
               }}
-            >
-              Ask employer
-            </button>
+            >{t("jobs.askEmployer")}</button>
           )}
-          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]">View details</Link>
+          <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]">{t("jobs.viewDetails")}</Link>
           {(isOwner || ['admin', 'super_admin'].includes(userRole)) ? (
-            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">
-              Manage applications
-              {(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
+            <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">{t("jobs.manageApplications")}{(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
                 <span className="ml-2 rounded-full bg-[var(--fc-surface)] px-2 py-0.5 text-xs text-[var(--fc-text-heading)]">{count}</span>
               ) : null; })()}
             </Link>
@@ -811,44 +788,36 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
               <button
                 type="button"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-                aria-label="Accepting applications"
+                aria-label={t("jobs.acceptingApplications")}
                 aria-disabled="true"
-              >
-                Accepting applications
-              </button>
+              >{t("jobs.acceptingApplications")}</button>
             ) : (
               <button
                 type="button"
                 className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed"
-                aria-label="Applications closed"
+                aria-label={t("jobs.applicationsClosed")}
                 aria-disabled="true"
-              >
-                Applications closed
-              </button>
+              >{t("jobs.applicationsClosed")}</button>
             )
           ) : quick ? (
             canApplyExternally ? (
               <button
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
                 onClick={() => { const url = coalesceAppUrl(job); if (!url) return; window.open(url, '_blank', 'noopener'); }}
-                aria-label="Apply on employer site"
-              >
-                Apply on employer site
-              </button>
+                aria-label={t("jobs.applyOnEmployerSite")}
+              >{t("jobs.applyOnEmployerSite")}</button>
             ) : (
-              <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">Applications closed</button>
+              <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">{t("jobs.applicationsClosed")}</button>
             )
           ) : hasApplied ? (
-            <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">Application submitted</button>
+            <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">{t("jobs.applicationSubmitted")}</button>
           ) : canApplyInApp ? (
             <button
               className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
               onClick={() => setApplyOpen(true)}
-            >
-              Apply now
-            </button>
+            >{t("jobs.applyNow")}</button>
           ) : (
-            <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">Applications closed</button>
+            <button disabled className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-muted)] text-sm cursor-not-allowed">{t("jobs.applicationsClosed")}</button>
           )}
           {!quick && (
             <ApplyDialog
@@ -868,6 +837,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
 const JobListingsPage = () => {
   const { user, loading: authLoading, userRole, profile } = useAuth();
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
+  const { t } = useTranslation();
   const navigateJob = useNavigate();
   // Whitelist of allowed sort columns to prevent column enumeration
   const ALLOWED_SORT_COLUMNS = ['created_at', 'title', 'deadline', 'location', 'company_name', 'updated_at', 'salary_min', 'salary_max'];
@@ -875,7 +845,7 @@ const JobListingsPage = () => {
   const goPostJob = () => {
     const isAdminLocal = ['admin', 'super_admin'].includes(userRole);
     if (!isApprovedEmployer && !isAdminLocal) {
-      toast.error('Your employer profile is not approved. Please contact the admin to get approved.');
+      toast.error(t("jobs.employerNotApproved"));
       return;
     }
     navigateJob('/jobs/post');
@@ -964,25 +934,25 @@ const JobListingsPage = () => {
   const statusFilterOptions = useMemo(() => {
     if (!statusFilterAllowed) {
       return [
-        { value: 'all', label: 'All statuses' },
-        { value: 'live', label: 'Live' },
-        { value: 'paused', label: 'Paused' },
+        { value: 'all', label: "jobs.statusAll" },
+        { value: 'live', label: "jobs.statusLive" },
+        { value: 'paused', label: "jobs.statusPaused" },
       ];
     }
     if (['admin', 'super_admin'].includes(userRole)) {
       return [
-        { value: 'all', label: 'All statuses' },
-        { value: 'live', label: 'Live' },
-        { value: 'paused', label: 'Paused' },
-        { value: 'pending', label: 'Pending approval' },
-        { value: 'disabled', label: 'Disabled' },
-        { value: 'rejected', label: 'Rejected' },
+        { value: 'all', label: "jobs.statusAll" },
+        { value: 'live', label: "jobs.statusLive" },
+        { value: 'paused', label: "jobs.statusPaused" },
+        { value: 'pending', label: "jobs.statusPendingApproval" },
+        { value: 'disabled', label: "jobs.statusDisabled" },
+        { value: 'rejected', label: "jobs.statusRejected" },
       ];
     }
     return [
-      { value: 'all', label: 'All statuses' },
-      { value: 'live', label: 'Live' },
-      { value: 'paused', label: 'Paused' },
+      { value: 'all', label: "jobs.statusAll" },
+      { value: 'live', label: "jobs.statusLive" },
+      { value: 'paused', label: "jobs.statusPaused" },
     ];
   }, [statusFilterAllowed, userRole]);
 
@@ -1212,7 +1182,7 @@ const JobListingsPage = () => {
 
     if (error) {
       logger.error('Error fetching jobs via RPC:', error);
-      toast.error('Failed to fetch jobs.');
+      toast.error(t("jobs.failedToFetchJobs"));
       setJobs([]);
       setTotalJobs(0);
       setLoading(false);
@@ -1407,11 +1377,11 @@ const JobListingsPage = () => {
     // For other pages, just show a toast and let the user refresh manually.
     if (currentPage !== 1) {
       if (eventType === 'INSERT') {
-        toast('A new job has been posted. Refresh to see the latest listings.', { icon: 'ℹ️' });
+        toast(t("jobs.newJobPosted"), { icon: 'ℹ️' });
       } else if (eventType === 'UPDATE') {
-        toast('A job listing has been updated. Refresh to see the latest details.', { icon: 'ℹ️' });
+        toast(t("jobs.jobListingUpdated"), { icon: 'ℹ️' });
       } else if (eventType === 'DELETE') {
-        toast('A job listing has been removed. Refresh to update the list.', { icon: 'ℹ️' });
+        toast(t("jobs.jobListingRemoved"), { icon: 'ℹ️' });
       }
       return;
     }
@@ -1491,17 +1461,17 @@ const JobListingsPage = () => {
   // FC-UI-10: Source-aware page heading (must be before early returns)
   const sourceHeading = useMemo(() => {
     switch (sourceFilter) {
-      case 'campus': return 'Campus Placement';
-      case 'employer': return 'Employer Jobs';
-      case 'alumni': return 'Alumni / Referrals';
-      default: return 'Find Your Next Opportunity';
+      case 'campus': return "jobs.campusPlacement";
+      case 'employer': return "jobs.employerJobs";
+      case 'alumni': return "jobs.alumniReferrals";
+      default: return "jobs.findYourNextOpportunity";
     }
   }, [sourceFilter]);
   const sourceSubheading = useMemo(() => {
     switch (sourceFilter) {
-      case 'campus': return 'Institution and Placement Cell opportunities linked to placement drives';
-      case 'employer': return 'Opportunities posted by verified employers';
-      case 'alumni': return 'Leads and referrals shared by alumni';
+      case 'campus': return "jobs.campusSubheading";
+      case 'employer': return "jobs.employerSubheading";
+      case 'alumni': return "jobs.alumniSubheading";
       default: return null;
     }
   }, [sourceFilter]);
@@ -1509,8 +1479,8 @@ const JobListingsPage = () => {
     if (sourceFilter === 'alumni') {
       return {
         Icon: UserGroupIcon,
-        eyebrow: 'Alumni network',
-        badge: 'Community-shared opportunities',
+        eyebrow: "jobs.eyebrowAlumni",
+        badge: "jobs.badgeCommunity",
         accent: 'bg-[var(--fc-text-heading)]',
         panel: 'border-[var(--fc-border)] bg-[var(--fc-surface)]',
         icon: 'bg-white/15 text-[var(--fc-text-on-primary)] ring-1 ring-white/25',
@@ -1520,7 +1490,7 @@ const JobListingsPage = () => {
 
     return {
       Icon: BriefcaseIcon,
-      eyebrow: sourceFilter === 'campus' ? 'Placement opportunities' : sourceFilter === 'employer' ? 'Verified employers' : 'Opportunity search',
+      eyebrow: sourceFilter === 'campus' ? "jobs.eyebrowPlacement" : sourceFilter === 'employer' ? "jobs.eyebrowVerified" : "jobs.eyebrowSearch",
       badge: null,
       accent: 'bg-[var(--fc-text-heading)]',
       panel: 'border-[var(--fc-border)] bg-[var(--fc-surface)]',
@@ -1532,7 +1502,7 @@ const JobListingsPage = () => {
   /* ---------- FIXED: Optimistic toggle that doesn’t rely on feed flags ---------- */
   const handleBookmark = async (jobId) => {
     if (!user) {
-      notification.showWarning('Please login to bookmark jobs');
+      notification.showWarning(t("jobs.loginToBookmark"));
       return;
     }
 
@@ -1540,7 +1510,7 @@ const JobListingsPage = () => {
 
     // Cap before adding
     if (!wasBookmarked && bookmarkedJobs.length >= 3) {
-      toast.error('You can only bookmark up to 3 jobs.');
+      toast.error(t("jobs.bookmarkLimitReached"));
       return;
     }
 
@@ -1551,7 +1521,7 @@ const JobListingsPage = () => {
       const nowBookmarked = await toggleBookmarkRPC(supabase, jobId);
       // Ensure state matches server outcome
       setBookmarkedJobs(prev => (nowBookmarked ? Array.from(new Set([...prev, jobId])) : prev.filter(id => id !== jobId)));
-      toast.success(nowBookmarked ? 'Job bookmarked!' : 'Bookmark removed');
+      toast.success(nowBookmarked ? t("jobs.bookmarkSaved") : t("jobs.bookmarkRemoved"));
     } catch (e) {
       logger.error('Error bookmarking job:', e);
       // Revert optimistic change
@@ -1559,9 +1529,9 @@ const JobListingsPage = () => {
       // Check for RPC-level bookmark cap error (P0003) or bookmark limit message
       const errMsg = e?.message || String(e);
       if (errMsg.includes('Bookmark limit reached') || errMsg.includes('bookmark up to')) {
-        toast.error('You can only bookmark up to 3 jobs.');
+        toast.error(t("jobs.bookmarkLimitReached"));
       } else {
-        notification.showError(`Failed to update bookmark: ${errMsg}`);
+        notification.showError(t('jobs.bookmarkUpdateFailed', { error: errMsg }));
       }
     }
   };
@@ -1589,7 +1559,7 @@ const JobListingsPage = () => {
     setSearchParams(newSearchParams);
   };
   const paginate = (pageNumber) => { setCurrentPage(pageNumber); };
-  const handleRefresh = async () => { setIsRefreshing(true); await fetchJobs(); setIsRefreshing(false); toast.success('Job listings have been refreshed!'); };
+  const handleRefresh = async () => { setIsRefreshing(true); await fetchJobs(); setIsRefreshing(false); toast.success(t("jobs.listingsRefreshed")); };
 
   const handleSkillClick = (skill) => {
     const s = (skill || '').trim();
@@ -1647,46 +1617,38 @@ const JobListingsPage = () => {
                 <sourcePresentation.Icon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div>
-                <div className={`text-sm font-semibold ${sourcePresentation.muted}`}>{sourcePresentation.eyebrow}</div>
-                <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--fc-text-on-primary)]">{sourceHeading}</h1>
-                {sourceSubheading && <p className={`mt-2 text-sm ${sourcePresentation.muted}`}>{sourceSubheading}</p>}
+                <div className={`text-sm font-semibold ${sourcePresentation.muted}`}>{t(sourcePresentation.eyebrow)}</div>
+                <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--fc-text-on-primary)]">{t(sourceHeading)}</h1>
+                {sourceSubheading && <p className={`mt-2 text-sm ${sourcePresentation.muted}`}>{t(sourceSubheading)}</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                   <span className="rounded-full bg-white/15 px-3 py-1 font-medium text-[var(--fc-text-on-primary)] ring-1 ring-inset ring-white/20">
-                    {totalJobs} {totalJobs === 1 ? 'opportunity' : 'opportunities'}
+                    {t('jobs.opportunityCount', { count: totalJobs })}
                   </span>
                   {sourcePresentation.badge && (
                     <span className="rounded-full bg-white/10 px-3 py-1 font-medium text-[var(--fc-text-on-primary)] ring-1 ring-inset ring-white/15">
-                      {sourcePresentation.badge}
+                      {t(sourcePresentation.badge)}
                     </span>
                   )}
                 </div>
                 {matchMyEducation && ['alumni','student'].includes(userRole) && (
                   <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--fc-text-on-primary)]">
-                    <AcademicCapIcon className="h-4 w-4" aria-hidden="true" />
-                    Matching your education and experience
-                  </p>
+                    <AcademicCapIcon className="h-4 w-4" aria-hidden="true" />{t("jobs.matchingEducationAndExperience")}</p>
                 )}
               </div>
             </div>
-            <div className="text-sm font-medium text-white/90">Showing {jobs.length} on this page</div>
+            <div className="text-sm font-medium text-white/90">{t('jobs.showingOnPage', { count: jobs.length })}</div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 bg-white/90 px-5 py-3 sm:px-7">
           {['alumni','student'].includes(userRole) && (
             <Link to="/my-applications" className="btn-secondary-outline text-sm">
-              <DocumentTextIcon className="w-4 h-4 mr-2" />
-              My Applications
-            </Link>
+              <DocumentTextIcon className="w-4 h-4 mr-2" />{t("jobs.myApplications")}</Link>
           )}
           <Link to="/jobs/alerts" className="btn-secondary-outline text-sm">
-            <BellIcon className="w-4 h-4 mr-2" />
-            My Job Alerts
-          </Link>
+            <BellIcon className="w-4 h-4 mr-2" />{t("jobs.myJobAlerts")}</Link>
           {['alumni','student'].includes(userRole) && (
             <Link to="/jobs/saved" className="btn-secondary-outline text-sm">
-              <BookmarkIcon className="w-4 h-4 mr-2" />
-              Saved Jobs
-            </Link>
+              <BookmarkIcon className="w-4 h-4 mr-2" />{t("jobs.savedJobs")}</Link>
           )}
           {canPostJob && (
             <div className="relative group">
@@ -1696,13 +1658,9 @@ const JobListingsPage = () => {
                 aria-disabled={apprLoading || !isApprovedEmployer}
                 className={"btn-primary text-sm inline-flex items-center " + ((apprLoading || !isApprovedEmployer) ? 'opacity-60 cursor-not-allowed' : '')}
               >
-                <PlusIcon className="w-4 h-4 mr-2" />
-                Post a Job
-              </button>
+                <PlusIcon className="w-4 h-4 mr-2" />{t("jobs.postAJob")}</button>
               {!isApprovedEmployer && (
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-[var(--fc-text-heading)] text-[var(--fc-text-on-primary)] text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                  Your employer profile is not approved. Please contact the admin.
-                  <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[var(--fc-text-heading)]"></div>
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-[var(--fc-text-heading)] text-[var(--fc-text-on-primary)] text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">{t("jobs.employerNotApprovedTooltip")}<div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[var(--fc-text-heading)]"></div>
                 </div>
               )}
             </div>
@@ -1717,26 +1675,26 @@ const JobListingsPage = () => {
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--fc-text-muted)]" />
             <input
               type="text"
-              placeholder="Search by title, location, or company..."
+              placeholder={t("jobs.searchPlaceholder")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-[var(--fc-border-strong)] py-2 pl-10 pr-10 text-[var(--fc-text-heading)] placeholder:text-[var(--fc-text-muted)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]"
-              aria-label="Search jobs"
+              aria-label={t("jobs.searchAria")}
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--fc-text-muted)] hover:text-[var(--fc-text-body)] focus:outline-none"
-                aria-label="Clear search"
+                aria-label={t("jobs.clearSearch")}
               >
                 <XMarkIcon className="w-4 h-4" />
               </button>
             )}
           </div>
-          <button onClick={toggleFilters} aria-label="Toggle filters" aria-expanded={filtersOpen} aria-controls="job-filters" className="min-h-11 w-full rounded-xl border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] transition hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)] md:w-auto">
+          <button onClick={toggleFilters} aria-label={t("jobs.toggleFilters")} aria-expanded={filtersOpen} aria-controls="job-filters" className="min-h-11 w-full rounded-xl border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] transition hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)] md:w-auto">
             <FunnelIcon className="w-4 h-4 mr-2" />
-            {filtersOpen ? 'Hide Filters' : 'Filters'}
+            {filtersOpen ? t("jobs.hideFilters") : t("jobs.filters")}
           </button>
         </div>
       </div>
@@ -1749,9 +1707,9 @@ const JobListingsPage = () => {
             value={filters[key]}
             onChange={(e) => handleFilterChange(key, e.target.value)}
             className="rounded-lg border border-[var(--fc-border-strong)] px-3 py-2 text-sm text-[var(--fc-text-body)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]"
-            aria-label={`Filter by ${key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}`}
+            aria-label={t('jobs.filterBy', { field: t(`jobs.${key}FilterLabel`) })}
           >
-            {options.map(option => (<option key={option.value} value={option.value}>{option.label}</option>))}
+            {options.map(option => (<option key={option.value} value={option.value}>{t(option.label)}</option>))}
           </select>
         ))}
         {statusFilterAllowed && (
@@ -1759,10 +1717,10 @@ const JobListingsPage = () => {
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
             className="rounded-lg border border-[var(--fc-border-strong)] px-3 py-2 text-sm text-[var(--fc-text-body)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]"
-            aria-label="Status filter"
+            aria-label={t("jobs.statusFilterAria")}
           >
             {statusFilterOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value}>{t(opt.label)}</option>
             ))}
           </select>
         )}
@@ -1779,10 +1737,8 @@ const JobListingsPage = () => {
             setCurrentPage(1);
           }}
           className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-heading)] transition hover:bg-[var(--fc-text-heading)] hover:text-[var(--fc-text-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
-          aria-label="Reset filters"
-        >
-          Reset Filters
-        </button>
+          aria-label={t("jobs.resetFilters")}
+        >{t("jobs.resetFilters")}</button>
         {/* Match My Education toggle - only for alumni/students */}
         {['alumni', 'student'].includes(userRole) && (
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--fc-border-strong)] px-3 py-2 text-sm transition-colors hover:bg-[var(--fc-border-soft)]">
@@ -1791,34 +1747,31 @@ const JobListingsPage = () => {
               checked={matchMyEducation}
               onChange={(e) => { setMatchMyEducation(e.target.checked); setCurrentPage(1); }}
               className="h-4 w-4 rounded border-[var(--fc-border-strong)] text-[var(--fc-text-heading)] focus:ring-[var(--fc-text-heading)]"
-              aria-label="Match my education"
+              aria-label={t("jobs.matchMyEducation")}
             />
-            <span className="text-[var(--fc-text-body)]">Match my education</span>
+            <span className="text-[var(--fc-text-body)]">{t("jobs.matchMyEducation")}</span>
           </label>
         )}
         {/* Skills filter — uses GIN index for fast array-contains query */}
         <div className="col-span-full">
-          <label htmlFor="skills-filter" className="mb-1 block text-xs font-medium text-[var(--fc-text-body)]">
-            Skills (comma-separated, e.g. React, Python)
-          </label>
+          <label htmlFor="skills-filter" className="mb-1 block text-xs font-medium text-[var(--fc-text-body)]">{t("jobs.skillsFilterLabel")}</label>
           <input
             id="skills-filter"
             type="text"
             value={skillsFilter}
             onChange={(e) => { setSkillsFilter(e.target.value); setCurrentPage(1); }}
-            placeholder="Filter by skills..."
+            placeholder={t("jobs.skillsFilterPlaceholder")}
             className="min-h-11 w-full rounded-lg border border-[var(--fc-border-strong)] px-3 py-2 text-sm text-[var(--fc-text-heading)] placeholder:text-[var(--fc-text-muted)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]"
-            aria-label="Filter by skills"
+            aria-label={t("jobs.filterBySkills")}
           />
         </div>
         {['admin', 'super_admin', 'employer'].includes(userRole) && (
           <div className="col-span-full mt-1 text-xs text-[var(--fc-text-muted)]">
-            <span className="font-semibold">Status legend:</span>{' '}
-            <span className="font-medium text-[var(--fc-text-heading)]">Live</span> – visible to students & alumni, accepting applications;{' '}
-            <span className="font-medium text-[var(--fc-text-heading)]">Pending approval</span> – waiting for admin review;{' '}
-            <span className="font-medium text-[var(--fc-text-body)]">Paused</span> – hidden from students, you can resume anytime;{' '}
-            <span className="font-medium text-[var(--fc-text-heading)]">Rejected</span> – not visible, contact admin to re‑submit.
-          </div>
+            <span className="font-semibold">{t("jobs.statusLegend")}</span>{' '}
+            <span className="font-medium text-[var(--fc-text-heading)]">{t("jobs.statusLive")}</span>{t("jobs.statusLiveDesc")}{' '}
+            <span className="font-medium text-[var(--fc-text-heading)]">{t("jobs.statusPendingApproval")}</span>{t("jobs.statusPendingApprovalDesc")}{' '}
+            <span className="font-medium text-[var(--fc-text-body)]">{t("jobs.statusPaused")}</span>{t("jobs.statusPausedDesc")}{' '}
+            <span className="font-medium text-[var(--fc-text-heading)]">{t("jobs.statusRejected")}</span>{t("jobs.statusRejectedDesc")}</div>
         )}
       </div>
       )}
@@ -1826,40 +1779,40 @@ const JobListingsPage = () => {
       {/* View + Sort */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center mb-4">
         <div className="flex items-center space-x-1 bg-[var(--fc-border-strong)] p-1 rounded-lg">
-          <button onClick={() => setViewMode('grid')} aria-label="Grid view" className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'grid' ? 'bg-[var(--fc-surface)] shadow text-[var(--fc-text-heading)]' : 'text-[var(--fc-text-body)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('grid')} aria-label={t("jobs.gridView")} className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'grid' ? 'bg-[var(--fc-surface)] shadow text-[var(--fc-text-heading)]' : 'text-[var(--fc-text-body)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2`}>
             <Squares2X2Icon className="w-5 h-5" />
           </button>
-          <button onClick={() => setViewMode('list')} aria-label="List view" className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'list' ? 'bg-[var(--fc-surface)] shadow text-[var(--fc-text-heading)]' : 'text-[var(--fc-text-body)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2`}>
+          <button onClick={() => setViewMode('list')} aria-label={t("jobs.listView")} className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${viewMode === 'list' ? 'bg-[var(--fc-surface)] shadow text-[var(--fc-text-heading)]' : 'text-[var(--fc-text-body)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2`}>
             <ListBulletIcon className="w-5 h-5" />
           </button>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            aria-label="Refresh job listings"
+            aria-label={t("jobs.refreshJobListings")}
             className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg p-0 text-sm ${isRefreshing ? 'cursor-not-allowed opacity-50' : 'text-[var(--fc-text-body)] hover:bg-[var(--fc-surface)] hover:shadow'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2`}
-            title="Refresh job listings"
+            title={t("jobs.refreshJobListings")}
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0M2.985 19.644L6.166 16.46m11.668-11.668h-4.992v.001M21.015 4.356v4.992m0 0h-4.992m4.992 0l-3.181-3.183a8.25 8.25 0 00-11.664 0M21.015 4.356L17.834 7.54z" />
             </svg>
           </button>
         </div>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="min-h-11 rounded-xl border border-[var(--fc-border-strong)] bg-[var(--fc-surface)] px-3 py-2 text-sm text-[var(--fc-text-body)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]" aria-label="Sort jobs">
-          <option value="created_at,desc">Sort by Newest</option>
-          <option value="created_at,asc">Sort by Oldest</option>
-          <option value="deadline,asc">Deadline (Soonest)</option>
-          <option value="deadline,desc">Deadline (Latest)</option>
-          <option value="title,asc">Title (A-Z)</option>
-          <option value="title,desc">Title (Z-A)</option>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="min-h-11 rounded-xl border border-[var(--fc-border-strong)] bg-[var(--fc-surface)] px-3 py-2 text-sm text-[var(--fc-text-body)] focus:border-[var(--fc-text-heading)] focus:ring-2 focus:ring-[var(--fc-text-heading)]" aria-label={t("jobs.sortJobsAria")}>
+          <option value="created_at,desc">{t("jobs.sortByNewest")}</option>
+          <option value="created_at,asc">{t("jobs.sortByOldest")}</option>
+          <option value="deadline,asc">{t("jobs.deadlineSoonest")}</option>
+          <option value="deadline,desc">{t("jobs.deadlineLatest")}</option>
+          <option value="title,asc">{t("jobs.titleAZ")}</option>
+          <option value="title,desc">{t("jobs.titleZA")}</option>
         </select>
       </div>
 
       {/* Apply state legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--fc-text-muted)] mb-3">
-        <span><strong>Apply</strong> = apply within ForgeCircle</span>
-        <span><strong>Apply Externally</strong> = redirects to employer's site</span>
-        <span><strong>Quick Link</strong> = external job posting</span>
-        <span><strong>Closed</strong> = no longer accepting applications</span>
+        <span><strong>{t("jobs.applyLabel")}</strong>{t("jobs.applyWithin")}</span>
+        <span><strong>{t("jobs.applyExternally")}</strong>{t("jobs.applyExternallyDesc")}</span>
+        <span><strong>{t("jobs.quickLinkLabel")}</strong>{t("jobs.quickLinkDesc")}</span>
+        <span><strong>{t("jobs.closedLabel")}</strong>{t("jobs.closedDesc")}</span>
       </div>
 
       {/* Jobs */}
@@ -1932,11 +1885,11 @@ const JobListingsPage = () => {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--fc-border-soft)]">
             <MagnifyingGlassIcon className="h-8 w-8 text-[var(--fc-text-body)]" />
           </div>
-          <h3 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-2">No Jobs Found</h3>
+          <h3 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-2">{t("jobs.noJobsFoundTitle")}</h3>
           <p className="text-[var(--fc-text-body)] mb-6">
             {matchMyEducation
-              ? 'No jobs match your education right now. Try turning off “Match my education” or clearing filters.'
-              : 'Try adjusting your search or filters.'}
+              ? t("jobs.noJobsMatchEducation")
+              : t("jobs.adjustSearchFilters")}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <button
@@ -1946,22 +1899,16 @@ const JobListingsPage = () => {
                 setSkillsFilter('');
                 setFilters({ jobType: 'all', experience: 'all', salaryRange: 'all', postedWithin: 'all' });
                 setCurrentPage(1);
-                notification.showInfo('All filters cleared');
+                notification.showInfo(t("jobs.allFiltersCleared"));
               }}
               className="rounded-lg border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]"
-            >
-              Clear all filters
-            </button>
+            >{t("jobs.clearAllFilters")}</button>
             <Link to="/jobs/alerts" className="flex items-center rounded-lg bg-[var(--fc-text-heading)] px-4 py-2 text-sm text-[var(--fc-text-on-primary)] hover:bg-black">
-              <BellIcon className="w-4 h-4 mr-2" />
-              Create Job Alert
-            </Link>
+              <BellIcon className="w-4 h-4 mr-2" />{t("jobs.createJobAlert")}</Link>
             {/* FC-UI-10: Campus placement fallback — link to placement drives */}
             {sourceFilter === 'campus' && ['student', 'alumni'].includes(userRole) && (
               <Link to="/placement/drives" className="flex items-center rounded-lg bg-[var(--fc-text-heading)] px-4 py-2 text-sm text-[var(--fc-text-on-primary)] hover:bg-black">
-                <AcademicCapIcon className="w-4 h-4 mr-2" />
-                Browse Placement Drives
-              </Link>
+                <AcademicCapIcon className="w-4 h-4 mr-2" />{t("jobs.browsePlacementDrives")}</Link>
             )}
           </div>
         </div>
@@ -1969,27 +1916,27 @@ const JobListingsPage = () => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-center gap-4 mt-8">
+        <nav aria-label={t("jobs.paginationAria")} className="flex items-center justify-center gap-4 mt-8">
           <button
             onClick={() => paginate(currentPage - 1)}
             disabled={currentPage === 1}
-            aria-label="Go to previous page"
+            aria-label={t("jobs.previousPage")}
             className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg border-2 border-[var(--fc-border-strong)] px-4 py-2 text-[var(--fc-text-body)] transition-colors hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
           >
-            Previous
+            {t('common.previous')}
           </button>
 
           <span aria-current="page" className="flex min-h-[44px] items-center rounded-lg bg-[var(--fc-text-heading)] px-4 py-2 font-medium text-[var(--fc-text-on-primary)]">
-            Page {currentPage} of {totalPages}
+            {t('jobs.pagination', { current: currentPage, total: totalPages })}
           </span>
 
           <button
             onClick={() => paginate(currentPage + 1)}
             disabled={currentPage === totalPages}
-            aria-label="Go to next page"
+            aria-label={t("jobs.nextPage")}
             className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg border-2 border-[var(--fc-border-strong)] px-4 py-2 text-[var(--fc-text-body)] transition-colors hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2"
           >
-            Next
+            {t('common.next')}
           </button>
         </nav>
       )}

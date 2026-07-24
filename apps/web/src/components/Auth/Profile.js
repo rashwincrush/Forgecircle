@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import {
@@ -39,10 +40,7 @@ import AvatarService from '../../services/avatar';
 import { useAvatar } from '../../hooks/useAvatar';
 import {
   getEffectiveBatchYear,
-  formatBatchLabel,
   validateBatchYear,
-  getBatchYearLabel,
-  getBatchYearPlaceholder,
   getProfileYearWriteFields
 } from '../../utils/batchYear';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
@@ -59,7 +57,7 @@ const normalizePhone = (raw) => {
   if (!input) return null; // empty -> NULL passes CHECK
   const digits = input.replace(/[^0-9]/g, '');
   if (digits.length < 7 || digits.length > 15) {
-    return { error: 'Please enter a valid phone in international format (E.164), e.g. +14155552671 or 9876543210 (7-15 digits).' };
+    return { error: 'profile.phoneInvalid' };
   }
   return `+${digits}`;
 };
@@ -104,6 +102,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile } = useAuth();
   const queryClient = useQueryClient();
+  const { t, i18n } = useTranslation();
 
   // Centralized avatar hook
   const { avatarUrl, refetch: refetchAvatar } = useAvatar(user?.id, {
@@ -214,6 +213,18 @@ const Profile = () => {
   const isAdminLikeRole = isAdminLike(getUserRole());
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
+  const currentYear = new Date().getFullYear();
+
+  const getBatchYearError = (error) => {
+    if (!error) return null;
+    const maxYear = currentYear + 6;
+    if (error === 'Graduation year is required for alumni') return t('profile.graduationYearRequiredAlumni');
+    if (error === 'Expected graduation year is required for students') return t('profile.expectedGraduationYearRequiredStudents');
+    if (error === 'Please enter a valid year') return t('profile.pleaseEnterValidYear');
+    if (error === `Year must be between 1970 and ${maxYear}`) return t('profile.yearOutOfRange', { min: 1970, max: maxYear });
+    if (error === 'Graduation year cannot be in the future for alumni') return t('profile.graduationYearFutureAlumni');
+    return t('profile.unknownError');
+  };
 
   // Handle changes to company form fields
   // eslint-disable-next-line no-unused-vars
@@ -338,17 +349,17 @@ const Profile = () => {
     const errors = {};
 
     if (!formData.first_name) {
-      errors.first_name = 'First name is required';
+      errors.first_name = t('profile.firstNameRequired');
     }
 
     if (!formData.last_name) {
-      errors.last_name = 'Last name is required';
+      errors.last_name = t('profile.lastNameRequired');
     }
 
     if (!formData.email) {
-      errors.email = 'Email is required';
+      errors.email = t('profile.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = 'Email is invalid';
+      errors.email = t('profile.emailInvalid');
     }
 
     // Validate achievements if any exist
@@ -535,7 +546,7 @@ const Profile = () => {
 
         } catch (error) {
           logger.error('Error in profile initialization:', error);
-          toast.error('Failed to initialize profile data');
+          toast.error(t('profile.failedToInitialize'));
         } finally {
           setIsComponentLoading(false);
         }
@@ -597,7 +608,7 @@ const Profile = () => {
       if (!href || href.startsWith('#') || anchor.getAttribute('target') === '_blank' || anchor.hasAttribute('download')) return;
       // Same-origin or internal route
       if (href.startsWith('/') || href.startsWith(window.location.origin)) {
-        const confirmLeave = window.confirm('You have unsaved changes. Leave this page?');
+        const confirmLeave = window.confirm(t('profile.confirmLeavePage'));
         if (!confirmLeave) {
           e.preventDefault();
           e.stopPropagation();
@@ -607,7 +618,7 @@ const Profile = () => {
 
     const onPopState = () => {
       if (!hasUnsaved()) return;
-      const confirmLeave = window.confirm('You have unsaved changes. Leave this page?');
+      const confirmLeave = window.confirm(t('profile.confirmLeavePage'));
       if (!confirmLeave) {
         // push current URL back to effectively cancel the back navigation
         window.history.pushState(null, '', window.location.href);
@@ -620,7 +631,7 @@ const Profile = () => {
       document.removeEventListener('click', onDocumentClick, true);
       window.removeEventListener('popstate', onPopState);
     };
-  }, [isEditing, formData]);
+  }, [isEditing, formData, t]);
 
   // Keyboard navigation: Escape cancels edit mode; Enter on chips already handled
   useEffect(() => {
@@ -629,7 +640,7 @@ const Profile = () => {
       if (e.key === 'Escape') {
         const hasInitial = !!initialFormRef.current;
         const hasUnsaved = hasInitial && JSON.stringify(formData) !== JSON.stringify(initialFormRef.current);
-        if (!hasUnsaved || window.confirm('Discard unsaved changes?')) {
+        if (!hasUnsaved || window.confirm(t('profile.confirmDiscardChanges'))) {
           setIsEditing(false);
           profileAnalytics.editCancelled();
         }
@@ -637,7 +648,7 @@ const Profile = () => {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isEditing, formData]);
+  }, [isEditing, formData, t]);
 
   // Add conditional rendering AFTER all hooks are defined
   if (isComponentLoading || loading) {
@@ -645,14 +656,14 @@ const Profile = () => {
       <div className="text-center p-8 mt-12">
         <div className="flex flex-col items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ocean-600 mb-4"></div>
-          <p className="text-gray-700">Loading your profile...</p>
+          <p className="text-gray-700">{t('profile.loadingProfile')}</p>
         </div>
       </div>
     );
   }
 
   if (!profile) {
-    return <div className="text-center p-8">Profile not found.</div>;
+    return <div className="text-center p-8">{t('profile.profileNotFound')}</div>;
   }
 
   const handleImageChange = async (e) => {
@@ -662,21 +673,21 @@ const Profile = () => {
     // Validate file type
     const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!validTypes.includes(file.type)) {
-      toast.error('Please select a valid image file (JPEG, PNG, GIF, or WebP)');
+      toast.error(t('profile.invalidImageFile'));
       return;
     }
 
     // Validate file size (max 2MB)
     const maxSize = 2 * 1024 * 1024; // 2MB
     if (file.size > maxSize) {
-      toast.error('Image size should be less than 2MB');
+      toast.error(t('profile.imageSizeLimit'));
       return;
     }
 
     // P2-SEC: Validate magic bytes to prevent disguised file uploads
     const magicCheck = await validateImageFile(file);
     if (!magicCheck.valid) {
-      toast.error(`File validation failed: ${magicCheck.error || 'file content does not match type'}`);
+      toast.error(t('profile.fileValidationFailed', { reason: magicCheck.error || t('profile.fileContentMismatch') }));
       return;
     }
 
@@ -690,7 +701,7 @@ const Profile = () => {
   };
 
   const handleDeleteAvatar = async () => {
-    if (!window.confirm('Are you sure you want to remove your profile photo?')) return;
+    if (!window.confirm(t('profile.confirmRemovePhoto'))) return;
 
     try {
       setIsDeleting(true);
@@ -698,11 +709,11 @@ const Profile = () => {
       await refetchAvatar(); // Refresh avatar hook
       setImageUrl(null); // Clear local preview
       setImageFile(null); // Clear any pending upload
-      toast.success('Profile photo removed successfully');
+      toast.success(t('profile.photoRemoved'));
       profileAnalytics.avatarDeleted();
     } catch (err) {
       logger.error('[Profile] avatar delete error', err);
-      toast.error(err?.message || 'Failed to remove profile photo');
+      toast.error(err?.message || t('profile.failedToRemovePhoto'));
     } finally {
       setIsDeleting(false);
     }
@@ -713,14 +724,14 @@ const Profile = () => {
     e.preventDefault();
     if (isSubmitting) return;
     if (!isEmployer && !isAdminLikeRole && catalogLoading) {
-      toast.error('Degree data is still loading. Please wait and try again.');
+      toast.error(t('profile.degreeDataLoading'));
       return;
     }
 
     logger.log('Starting form submission...');
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
-      controller.abort('Request timed out');
+      controller.abort();
     }, 15000); // 15 second timeout
 
     setIsSubmitting(true);
@@ -742,7 +753,7 @@ const Profile = () => {
             : digitsOnly;
           const len = localDigits.length;
           if ((meta.localMin && len < meta.localMin) || (meta.localMax && len > meta.localMax)) {
-            toast.error(`Phone length looks off for ${meta.name}. Expected ${meta.localMin === meta.localMax ? meta.localMin : `${meta.localMin}-${meta.localMax}`} digits after the country code.`);
+            toast.error(t('profile.phoneLengthOff', { country: meta.name, digits: meta.localMin === meta.localMax ? meta.localMin : `${meta.localMin}-${meta.localMax}` }));
             setIsSubmitting(false);
             return;
           }
@@ -751,7 +762,7 @@ const Profile = () => {
 
       const phoneNorm = normalizePhone(fullPhone);
       if (phoneNorm && typeof phoneNorm === 'object' && phoneNorm.error) {
-        toast.error(phoneNorm.error);
+        toast.error(t(phoneNorm.error));
         setIsSubmitting(false);
         return;
       }
@@ -763,12 +774,12 @@ const Profile = () => {
           .rpc('check_phone_taken', { p_phone: phoneNorm, p_exclude_user_id: user.id });
 
         if (phoneErr) {
-          toast.error('Could not validate phone uniqueness. Please try again.');
+          toast.error(t('profile.phoneUniquenessError'));
           setIsSubmitting(false);
           return;
         }
         if (phoneTaken) {
-          toast.error('This phone number is already registered to another account.');
+          toast.error(t('profile.phoneAlreadyRegistered'));
           setIsSubmitting(false);
           return;
         }
@@ -782,7 +793,7 @@ const Profile = () => {
       if (!isAdminLikeRole) {
         const yearValidation = validateBatchYear(formData.batchYear, role);
         if (!yearValidation.isValid) {
-          toast.error(yearValidation.error);
+          toast.error(getBatchYearError(yearValidation.error));
           setIsSubmitting(false);
           return;
         }
@@ -790,15 +801,15 @@ const Profile = () => {
 
       // Required field checks
       const missing = [];
-      if (!formData.location || !String(formData.location).trim()) missing.push('Location');
-      if (!isStudent && (!formData.company || !String(formData.company).trim())) missing.push('Company');
-      if (!isStudent && (!formData.position || !String(formData.position).trim())) missing.push('Position');
+      if (!formData.location || !String(formData.location).trim()) missing.push(t('profile.location'));
+      if (!isStudent && (!formData.company || !String(formData.company).trim())) missing.push(t('profile.company'));
+      if (!isStudent && (!formData.position || !String(formData.position).trim())) missing.push(t('profile.position'));
       if (!isEmployer && !isAdminLikeRole) {
-        if (!isValidDegree(formData.degree_code)) missing.push('Degree');
-        if (!isValidDepartmentFor(formData.degree_code, formData.department_id)) missing.push('Department');
+        if (!isValidDegree(formData.degree_code)) missing.push(t('profile.degree'));
+        if (!isValidDepartmentFor(formData.degree_code, formData.department_id)) missing.push(t('profile.department'));
       }
       if (missing.length) {
-        toast.error(`Please fill: ${missing.join(', ')}`);
+        toast.error(t('profile.pleaseFill', { fields: missing.join(', ') }));
         setIsSubmitting(false);
         return;
       }
@@ -818,7 +829,7 @@ const Profile = () => {
 
       if (fetchError && fetchError.code !== 'PGRST116') {
         logger.error('Error fetching current profile:', fetchError);
-        throw new Error('Failed to load profile data');
+        throw new Error(t('profile.failedToLoadProfileData'));
       }
 
       // Use centralized helper to determine which year fields to write
@@ -920,7 +931,7 @@ const Profile = () => {
         }
       } catch (error) {
         logger.error('Profile picture upload failed:', error);
-        toast.error(error.message || 'Failed to upload profile picture');
+        toast.error(error.message || t('profile.failedToUploadPhoto'));
         // Don't throw the error - let the profile save even if avatar upload fails
         // This way the form submission won't be blocked by avatar issues
       }
@@ -943,7 +954,7 @@ const Profile = () => {
 
     if (error) {
       logger.error('Database update error:', error);
-      throw new Error(`Database error: ${error.message}`);
+      throw new Error(t('profile.databaseError', { message: error.message }));
     }
 
     // Re-fetch via RPC to get full updated row including sensitive columns
@@ -952,7 +963,7 @@ const Profile = () => {
     const data = Array.isArray(refetchedData) ? refetchedData[0] : refetchedData;
 
     if (refetchErr || !data) {
-      throw new Error('No data returned from database update');
+      throw new Error(t('profile.noDataReturned'));
     }
 
     logger.log('Profile updated in database successfully');
@@ -967,7 +978,7 @@ const Profile = () => {
         });
       } catch (e) {
         logger.error('Saving social links failed:', e);
-        toast.error('Failed to update social links');
+        toast.error(t('profile.failedToUpdateSocialLinks'));
       }
 
       if (isEmployer && companyId) {
@@ -976,7 +987,7 @@ const Profile = () => {
           .update(companyFormData)
           .eq('id', companyId);
 
-        if (companyUpdateError) throw new Error(`Failed to update company: ${companyUpdateError.message}`);
+        if (companyUpdateError) throw new Error(t('profile.failedToUpdateCompany', { message: companyUpdateError.message }));
       }
 
       logger.log('Updating auth context...');
@@ -1024,7 +1035,7 @@ const Profile = () => {
         // Continue even if auth context update fails - the database update was successful
       }
 
-      toast.success('Profile updated successfully!');
+      toast.success(t('profile.profileUpdated'));
       setIsEditing(false);
       profileAnalytics.saved(Object.keys(profileUpdates));
       if (isEmployer) {
@@ -1039,9 +1050,9 @@ const Profile = () => {
       logger.error('Profile update error:', error);
       profileAnalytics.saveFailed(error?.message || 'Unknown error');
       toast.error(
-        error.message && error.message.includes('timed out')
-          ? 'Request timed out. Please try again.'
-          : `Failed to update profile: ${error.message || 'Unknown error'}`
+        error.name === 'AbortError'
+          ? t('profile.requestTimedOut')
+          : t('profile.failedToUpdateProfile', { message: error.message || t('profile.unknownError') })
       );
     } finally {
       clearTimeout(timeoutId);
@@ -1119,7 +1130,7 @@ const Profile = () => {
 
   const handleGenerateAiSuggestions = async () => {
     if (!isProfileGenieEnabled) {
-      toast.error('AI profile suggestions are not available on your current plan');
+      toast.error(t('profile.aiNotAvailable'));
       return;
     }
     setLoadingAiSuggestions(true);
@@ -1127,9 +1138,9 @@ const Profile = () => {
     if (result.success) {
       setAiSuggestions(result.suggestions);
       setShowAiSuggestions(true);
-      toast.success('AI suggestions generated!');
+      toast.success(t('profile.aiSuggestionsGenerated'));
     } else {
-      toast.error(result.error || 'Failed to generate suggestions');
+      toast.error(result.error || t('profile.failedToGenerateSuggestions'));
     }
     setLoadingAiSuggestions(false);
   };
@@ -1144,7 +1155,12 @@ const Profile = () => {
     } else if (field === 'headline' || field === 'about') {
       setFormData(prev => ({ ...prev, [field]: value }));
     }
-    toast.success(`Applied ${field} suggestion`);
+    const fieldNames = {
+      skills: t('profile.skills'),
+      headline: t('profile.professionalHeadline'),
+      about: t('profile.aboutMe'),
+    };
+    toast.success(t('profile.appliedSuggestion', { field: fieldNames[field] || field }));
   };
 
   // Legacy inline achievements handlers removed - achievements now managed via ProfessionalAchievementsForm
@@ -1167,7 +1183,7 @@ const Profile = () => {
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
-      <h2 className="text-3xl font-bold text-gray-800 mb-6">Profile Settings</h2>
+      <h2 className="text-3xl font-bold text-gray-800 mb-6">{t('profile.profileSettings')}</h2>
       {/* Profile completion percentage — P3: visual indicator for users */}
       {(() => {
         const fields = ['first_name', 'last_name', 'headline', 'avatar_url', 'bio', 'phone', 'current_job_title', 'company_name'];
@@ -1179,7 +1195,7 @@ const Profile = () => {
         return (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-medium text-gray-700">Profile Completion</span>
+              <span className="text-sm font-medium text-gray-700">{t('profile.profileCompletion')}</span>
               <span className="text-sm font-bold text-gray-900">{pct}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -1203,7 +1219,7 @@ const Profile = () => {
               <div className="relative">
                 <Avatar
                   src={imageUrl || avatarUrl || profile.avatar_url || null}
-                  alt={`${formData.first_name || profile.first_name || ''} ${formData.last_name || profile.last_name || ''}`.trim() || 'Profile'}
+                  alt={`${formData.first_name || profile.first_name || ''} ${formData.last_name || profile.last_name || ''}`.trim() || t('profile.profileAlt')}
                   size={128}
                   rounded="full"
                   version={imageFile ? null : profile.updated_at}
@@ -1220,7 +1236,7 @@ const Profile = () => {
                     <CameraIcon className="w-4 h-4" />
                     <input
                       type="file"
-                      aria-label="Change profile photo"
+                      aria-label={t('profile.changeProfilePhoto')}
                       className="hidden"
                       accept="image/jpeg, image/png, image/gif, image/webp"
                       onChange={handleImageChange}
@@ -1235,7 +1251,7 @@ const Profile = () => {
                   disabled={isDeleting}
                   className="text-xs text-red-600 hover:text-red-700 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isDeleting ? 'Removing...' : 'Remove Photo'}
+                  {isDeleting ? t('profile.removing') : t('profile.removePhoto')}
                 </button>
               )}
             </div>
@@ -1249,7 +1265,7 @@ const Profile = () => {
               {statusLabel && (
                 <div className="mt-2">
                   <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${statusColor}`}>
-                    {statusLabel}
+                    {t(`profile.status_${accountStatus.code}`)}
                   </span>
                 </div>
               )}
@@ -1270,10 +1286,10 @@ const Profile = () => {
               type="button"
               onClick={() => navigate('/update-password')}
               className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition-all flex items-center"
-              aria-label="Password Configuration"
+              aria-label={t('profile.passwordConfiguration')}
             >
               <KeyIcon className="w-4 h-4 mr-2" />
-              Password Configuration
+              {t('profile.passwordConfiguration')}
             </button>
 
             <button
@@ -1286,7 +1302,7 @@ const Profile = () => {
               disabled={viewMode === 'public'}
             >
               <PencilIcon className="w-4 h-4 mr-2" />
-              {isEditing ? 'Cancel Editing' : 'Edit Profile'}
+              {isEditing ? t('profile.cancelEditing') : t('profile.editProfile')}
             </button>
           </div>
         </div>
@@ -1304,10 +1320,10 @@ const Profile = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
           {/* Personal Information Section */}
           <div className="glass-card rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">Personal Information</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">{t('profile.personalInformation')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label htmlFor="first_name" className="block text-sm font-medium text-gray-700">First Name</label>
+                <label htmlFor="first_name" className="block text-sm font-medium text-gray-700">{t('profile.firstName')}</label>
                 <input
                   type="text"
                   id="first_name"
@@ -1319,7 +1335,7 @@ const Profile = () => {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="last_name" className="block text-sm font-medium text-gray-700">Last Name</label>
+                <label htmlFor="last_name" className="block text-sm font-medium text-gray-700">{t('profile.lastName')}</label>
                 <input
                   type="text"
                   id="last_name"
@@ -1331,7 +1347,7 @@ const Profile = () => {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">{t('auth.email')}</label>
                 <input
                   type="email"
                   id="email"
@@ -1343,7 +1359,7 @@ const Profile = () => {
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Phone</label>
+                <label className="block text-sm font-medium text-gray-700">{t('profile.phone')}</label>
                 <div className="grid grid-cols-[minmax(0,120px)_1fr] gap-3">
                   <select
                     name="phoneCountryCode"
@@ -1384,12 +1400,12 @@ const Profile = () => {
                       }
                     }}
                     className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                    placeholder="9876543210"
+                    placeholder={t('profile.phonePlaceholder')}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <label htmlFor="location" className="block text-sm font-medium text-gray-700">Location</label>
+                <label htmlFor="location" className="block text-sm font-medium text-gray-700">{t('profile.location')}</label>
                 <input
                   type="text"
                   id="location"
@@ -1397,11 +1413,11 @@ const Profile = () => {
                   value={formData.location || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="City, Country"
+                  placeholder={t('profile.locationPlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700">Date of Birth</label>
+                <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700">{t('profile.dateOfBirth')}</label>
                 <input
                   type="date"
                   id="date_of_birth"
@@ -1415,7 +1431,7 @@ const Profile = () => {
 
             {/* About Me */}
             <div className="mt-6 space-y-2">
-              <label htmlFor="about" className="block text-sm font-medium text-gray-700">About Me</label>
+              <label htmlFor="about" className="block text-sm font-medium text-gray-700">{t('profile.aboutMe')}</label>
               <textarea
                 id="about"
                 name="about"
@@ -1423,19 +1439,19 @@ const Profile = () => {
                 onChange={handleChange}
                 rows={4}
                 className="form-textarea w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                placeholder="Tell us about yourself, your experience, and interests..."
+                placeholder={t('profile.aboutPlaceholder')}
               />
             </div>
 
             {/* Primary Degree (additional degrees managed below via AdditionalDegreesForm) */}
             <div className="mt-6">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Primary Degree</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('profile.primaryDegree')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Unified Batch/Graduation Year field — hidden for admin-like roles */}
                 {!isAdminLikeRole && (
                 <div className="space-y-2">
                   <label htmlFor="batchYear" className="block text-sm font-medium text-gray-700">
-                    {getBatchYearLabel(getUserRole())}
+                    {(getUserRole() === 'student' || getUserRole() === 'mentee') ? t('profile.expectedGraduationYear') : getUserRole() === 'alumni' ? t('profile.graduationYear') : t('profile.batchGraduationYear')}
                     {(getUserRole() === 'alumni' || getUserRole() === 'student') && <span className="text-red-500 ml-1">*</span>}
                   </label>
                   <input
@@ -1451,9 +1467,9 @@ const Profile = () => {
                       }));
                     }}
                     min="1970"
-                    max={new Date().getFullYear() + 6}
+                    max={currentYear + 6}
                     className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                    placeholder={getBatchYearPlaceholder(getUserRole())}
+                    placeholder={(getUserRole() === 'student' || getUserRole() === 'mentee') ? t('profile.expectedGraduationYearPlaceholder', { year: currentYear + 1 }) : getUserRole() === 'alumni' ? t('profile.graduationYearPlaceholder', { year: currentYear - 2 }) : t('profile.batchGraduationYearPlaceholder', { year: currentYear })}
                     required={getUserRole() === 'alumni' || getUserRole() === 'student'}
                   />
                 </div>
@@ -1479,7 +1495,7 @@ const Profile = () => {
 
                 {!isAdminLikeRole && (
                 <div className="space-y-2">
-                  <label htmlFor="student_id" className="block text-sm font-medium text-gray-700">Student ID</label>
+                  <label htmlFor="student_id" className="block text-sm font-medium text-gray-700">{t('profile.studentId')}</label>
                   <input
                     type="text"
                     id="student_id"
@@ -1487,7 +1503,7 @@ const Profile = () => {
                     value={formData.student_id || ''}
                     onChange={handleChange}
                     className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                    placeholder="For verification, if applicable"
+                    placeholder={t('profile.studentIdPlaceholder')}
                   />
                 </div>
                 )}
@@ -1500,11 +1516,11 @@ const Profile = () => {
 
           {/* Professional Information Section */}
           <div className="glass-card rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">Professional Information</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">{t('profile.professionalInformation')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label htmlFor="company" className="block text-sm font-medium text-gray-700">
-                  Company{!isStudent && <span className="text-red-500 ml-1">*</span>}
+                  {t('profile.company')}{!isStudent && <span className="text-red-500 ml-1">*</span>}
                 </label>
                 <input
                   type="text"
@@ -1518,7 +1534,7 @@ const Profile = () => {
               </div>
               <div className="space-y-2">
                 <label htmlFor="position" className="block text-sm font-medium text-gray-700">
-                  Position{!isStudent && <span className="text-red-500 ml-1">*</span>}
+                  {t('profile.position')}{!isStudent && <span className="text-red-500 ml-1">*</span>}
                 </label>
                 <input
                   type="text"
@@ -1531,7 +1547,7 @@ const Profile = () => {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="experience" className="block text-sm font-medium text-gray-700">Experience</label>
+                <label htmlFor="experience" className="block text-sm font-medium text-gray-700">{t('profile.experience')}</label>
                 <input
                   type="text"
                   id="experience"
@@ -1539,11 +1555,11 @@ const Profile = () => {
                   value={formData.experience || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="e.g., 10+ years in marine engineering"
+                  placeholder={t('profile.experiencePlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="headline" className="block text-sm font-medium text-gray-700">Professional Headline</label>
+                <label htmlFor="headline" className="block text-sm font-medium text-gray-700">{t('profile.professionalHeadline')}</label>
                 <input
                   type="text"
                   id="headline"
@@ -1551,14 +1567,14 @@ const Profile = () => {
                   value={formData.headline || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="e.g., Senior Marine Engineer at Ocean Shipping Ltd."
+                  placeholder={t('profile.headlinePlaceholder')}
                 />
               </div>
             </div>
 
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">Skills</label>
+                <label className="block text-sm font-medium text-gray-700">{t('profile.skills')}</label>
                 {isProfileGenieEnabled && (
                   <button
                     type="button"
@@ -1567,7 +1583,7 @@ const Profile = () => {
                     className="text-xs text-ocean-600 hover:text-ocean-700 font-medium flex items-center gap-1 disabled:opacity-50"
                   >
                     <SparklesIcon className="w-4 h-4" />
-                    {loadingAiSuggestions ? 'Generating...' : 'AI Complete Profile'}
+                    {loadingAiSuggestions ? t('profile.generating') : t('profile.aiCompleteProfile')}
                   </button>
                 )}
               </div>
@@ -1576,7 +1592,7 @@ const Profile = () => {
                   {(formData.skills || []).map((skill, idx) => (
                     <span key={`${skill}-${idx}`} className="inline-flex items-center bg-ocean-100 text-ocean-800 px-2 py-1 rounded-full text-xs">
                       {skill}
-                      <button type="button" className="ml-1 text-ocean-600 hover:text-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 rounded" onClick={() => removeSkill(skill)} aria-label={`Remove ${skill}`}>
+                      <button type="button" className="ml-1 text-ocean-600 hover:text-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 rounded" onClick={() => removeSkill(skill)} aria-label={t('profile.removeSkill', { skill })}>
                         ×
                       </button>
                     </span>
@@ -1587,8 +1603,8 @@ const Profile = () => {
                     onChange={(e) => setSkillInput(e.target.value)}
                     onKeyDown={handleSkillKeyDown}
                     className="flex-1 min-w-[160px] outline-none text-sm"
-                    placeholder="Type a skill and press Enter"
-                    aria-label="Add a skill"
+                    placeholder={t('profile.skillPlaceholder')}
+                    aria-label={t('profile.addSkill')}
                   />
                 </div>
               </div>
@@ -1601,10 +1617,10 @@ const Profile = () => {
 
           {/* Social Links Section */}
           <div className="glass-card rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">Social Links</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">{t('profile.socialLinks')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label htmlFor="social-linkedin" className="block text-sm font-medium text-gray-700">LinkedIn</label>
+                <label htmlFor="social-linkedin" className="block text-sm font-medium text-gray-700">{t('profile.linkedin')}</label>
                 <input
                   type="text"
                   id="social-linkedin"
@@ -1612,11 +1628,11 @@ const Profile = () => {
                   value={formData.socialLinks?.linkedin || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="LinkedIn URL or ID (free text)"
+                  placeholder={t('profile.linkedinPlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="social-facebook" className="block text-sm font-medium text-gray-700">Facebook</label>
+                <label htmlFor="social-facebook" className="block text-sm font-medium text-gray-700">{t('profile.facebook')}</label>
                 <input
                   type="text"
                   id="social-facebook"
@@ -1624,11 +1640,11 @@ const Profile = () => {
                   value={formData.socialLinks?.facebook || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="Facebook URL or ID (free text)"
+                  placeholder={t('profile.facebookPlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="social-twitter" className="block text-sm font-medium text-gray-700">Twitter/X</label>
+                <label htmlFor="social-twitter" className="block text-sm font-medium text-gray-700">{t('profile.twitterX')}</label>
                 <input
                   type="url"
                   id="social-twitter"
@@ -1636,11 +1652,11 @@ const Profile = () => {
                   value={formData.socialLinks?.twitter || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="https://twitter.com/yourname"
+                  placeholder={t('profile.twitterPlaceholder')}
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="social-website" className="block text-sm font-medium text-gray-700">Personal Website</label>
+                <label htmlFor="social-website" className="block text-sm font-medium text-gray-700">{t('profile.personalWebsite')}</label>
                 <input
                   type="url"
                   id="social-website"
@@ -1648,7 +1664,7 @@ const Profile = () => {
                   value={formData.socialLinks?.website || ''}
                   onChange={handleChange}
                   className="form-input w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-ocean-500 focus:border-transparent"
-                  placeholder="https://yourwebsite.com"
+                  placeholder={t('profile.websitePlaceholder')}
                 />
               </div>
             </div>
@@ -1661,13 +1677,13 @@ const Profile = () => {
               onClick={() => {
                 const hasInitial = !!initialFormRef.current;
                 const hasUnsaved = hasInitial && JSON.stringify(formData) !== JSON.stringify(initialFormRef.current);
-                if (!hasUnsaved || window.confirm('Discard unsaved changes?')) {
+                if (!hasUnsaved || window.confirm(t('profile.confirmDiscardChanges'))) {
                   setIsEditing(false);
                 }
               }}
               className="w-full sm:w-auto px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -1680,9 +1696,9 @@ const Profile = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Saving...
+                  {t('profile.saving')}
                 </>
-              ) : 'Save Changes'}
+              ) : t('profile.saveChanges')}
             </button>
           </div>
           </form>
@@ -1692,7 +1708,7 @@ const Profile = () => {
           {/* Read-only Profile View */}
           {hasValue(formData.about) && (
             <div className="glass-card rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">About</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.aboutTitle')}</h2>
               <p className="text-gray-700 leading-relaxed">{formData.about}</p>
             </div>
           )}
@@ -1700,7 +1716,7 @@ const Profile = () => {
           {/* Professional Information */}
           {(hasValue(formData.position) || hasValue(formData.company) || hasValue(formData.degree_code) || hasValue(formData.department_id) || hasValue(formData.experience)) && (
             <div className="glass-card rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Professional Information</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.professionalInformation')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   {hasValue(formData.position) && (
@@ -1727,10 +1743,10 @@ const Profile = () => {
                           </p>
                         )}
                         {hasValue(formData.batchYear) && (
-                          <p className="text-sm text-gray-600">{formatBatchLabel(formData.batchYear)}</p>
+                          <p className="text-sm text-gray-600">{formData.batchYear ? t('profile.yearOfCompletion', { year: formData.batchYear }) : t('profile.yearOfCompletionNotSpecified')}</p>
                         )}
                         {hasValue(formData.student_id) && (
-                          <p className="text-sm text-gray-600">Student ID: {formData.student_id}</p>
+                          <p className="text-sm text-gray-600">{t('profile.studentIdLabel', { id: formData.student_id })}</p>
                         )}
 
                         {Array.isArray(additionalDegrees) && additionalDegrees.length > 0 && (
@@ -1739,7 +1755,7 @@ const Profile = () => {
                               <p key={deg.id} className="text-sm text-gray-600">
                                 {deg.degree_code}
                                 {deg.institution_name && ` • ${deg.institution_name}`}
-                                {deg.graduation_year && ` • Class of ${deg.graduation_year}`}
+                                {deg.graduation_year && ` • ${t('profile.classOf', { year: deg.graduation_year })}`}
                               </p>
                             ))}
                           </div>
@@ -1749,7 +1765,7 @@ const Profile = () => {
                   )}
                   {hasValue(formData.experience) && (
                     <div>
-                      <p className="font-medium text-gray-900 mb-1">Experience</p>
+                      <p className="font-medium text-gray-900 mb-1">{t('profile.experience')}</p>
                       <p className="text-gray-700">{formData.experience}</p>
                     </div>
                   )}
@@ -1757,7 +1773,7 @@ const Profile = () => {
                 <div className="space-y-4">
                   {(hasValue(formData.email) || hasValue(formData.phone) || hasValue(formData.location) || hasValue(formData.date_of_birth)) && (
                     <div>
-                      <p className="font-medium text-gray-900 mb-2">Contact Information</p>
+                      <p className="font-medium text-gray-900 mb-2">{t('profile.contactInformation')}</p>
                       <div className="space-y-2">
                         {hasValue(formData.email) && (
                           <div className="flex items-center text-gray-600">
@@ -1782,7 +1798,7 @@ const Profile = () => {
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 mr-2 flex-shrink-0">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                             </svg>
-                            <span>{new Date(formData.date_of_birth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                            <span>{new Date(formData.date_of_birth).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                           </div>
                         )}
                         {/* WhatsApp Notifications */}
@@ -1791,10 +1807,10 @@ const Profile = () => {
                             <PaperAirplaneIcon className="w-4 h-4 mr-2 flex-shrink-0" />
                             {whatsapp.connected ? (
                               <span className="text-green-600">
-                                WhatsApp connected{whatsapp.phone ? ` (${whatsapp.phone})` : ''}
+                                {whatsapp.phone ? t('profile.whatsappConnectedWithPhone', { phone: whatsapp.phone }) : t('profile.whatsappConnected')}
                               </span>
                             ) : (
-                              <span>WhatsApp not connected</span>
+                              <span>{t('profile.whatsappNotConnected')}</span>
                             )}
                           </div>
                           {whatsapp.connected ? (
@@ -1811,15 +1827,15 @@ const Profile = () => {
                                     .eq('id', user.id);
                                   if (error) throw error;
                                   setWhatsapp({ connected: false, phone: '' });
-                                  toast.success('WhatsApp disconnected');
+                                  toast.success(t('profile.whatsappDisconnected'));
                                 } catch (err) {
                                   logger.error('Failed to disconnect WhatsApp:', err);
-                                  toast.error('Failed to disconnect WhatsApp');
+                                  toast.error(t('profile.failedToDisconnectWhatsapp'));
                                 }
                               }}
                               className="text-xs text-red-500 hover:text-red-700 underline"
                             >
-                              Disconnect
+                              {t('profile.disconnect')}
                             </button>
                           ) : (
                             <button
@@ -1827,7 +1843,7 @@ const Profile = () => {
                               onClick={() => setShowWhatsappModal(true)}
                               className="text-xs text-ocean-600 hover:text-ocean-800 underline"
                             >
-                              Connect
+                              {t('profile.connect')}
                             </button>
                           )}
                         </div>
@@ -1842,11 +1858,11 @@ const Profile = () => {
           {/* Skills & Achievements */}
           {(hasValue(formData.skills) || achievementsList.length > 0 || hasValue(formData.achievements)) && (
             <div className="glass-card rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Skills & Achievements</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.skillsAndAchievements')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {hasValue(formData.skills) && formData.skills.length > 0 && (
                   <div>
-                    <h3 className="font-medium text-gray-900 mb-2">Skills</h3>
+                    <h3 className="font-medium text-gray-900 mb-2">{t('profile.skills')}</h3>
                     <div className="flex flex-wrap gap-2">
                       {formData.skills.map((skill, index) => (
                         <span key={index} className="bg-ocean-100 text-ocean-800 px-2 py-1 rounded-md text-sm">
@@ -1860,7 +1876,7 @@ const Profile = () => {
                 {(Array.isArray(achievementsList) && achievementsList.length > 0) ||
                  (Array.isArray(formData.achievements) && formData.achievements.length > 0) ? (
                   <div>
-                    <h3 className="font-medium text-gray-900 mb-2">Achievements</h3>
+                    <h3 className="font-medium text-gray-900 mb-2">{t('profile.achievements')}</h3>
                     <div className="space-y-3">
                       {(achievementsList.length > 0 ? achievementsList : formData.achievements).map((achievement, index) => {
                         const isObject = achievement && typeof achievement === 'object';
@@ -1874,7 +1890,7 @@ const Profile = () => {
                         const safeUrl = url && sanitizeUrl(rawUrl).valid ? url : null;
 
                         const formattedDate = dateValue
-                          ? new Date(dateValue).toLocaleDateString('en-US', {
+                          ? new Date(dateValue).toLocaleDateString(i18n.language, {
                               year: 'numeric',
                               month: 'short',
                               day: '2-digit',
@@ -1902,7 +1918,7 @@ const Profile = () => {
                                   rel="noopener noreferrer"
                                   className="text-ocean-600 hover:text-ocean-700 hover:underline"
                                 >
-                                  View
+                                  {t('profile.view')}
                                 </a>
                               </p>
                             )}
@@ -1919,7 +1935,7 @@ const Profile = () => {
           {/* Social Links Section */}
           {hasValue(formData.socialLinks) && Object.values(formData.socialLinks).some(link => hasValue(link)) && (
             <div className="glass-card rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Social Links</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.socialLinks')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(formData.socialLinks).map(([platform, rawUrl]) => {
                   const sanitized = sanitizeUrl(rawUrl);
@@ -1957,12 +1973,12 @@ const Profile = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowWhatsappModal(false)}>
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Connect WhatsApp</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{t('profile.connectWhatsapp')}</h3>
               <button
                 type="button"
                 onClick={() => setShowWhatsappModal(false)}
                 className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-                aria-label="Close"
+                aria-label={t('common.close')}
               >
                 &times;
               </button>
@@ -1970,15 +1986,15 @@ const Profile = () => {
 
             <div className="flex flex-col items-center space-y-4">
               <div className="w-full">
-                <label className="block text-sm font-medium text-gray-700 mb-1">WhatsApp Phone Number</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('profile.whatsappPhoneNumber')}</label>
                 <input
                   type="tel"
                   value={whatsappPhoneInput}
                   onChange={(e) => setWhatsappPhoneInput(e.target.value)}
-                  placeholder="+919876543210"
+                  placeholder={t('profile.whatsappPhonePlaceholder')}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
-                <p className="text-xs text-gray-500 mt-1">Enter your number in E.164 format (e.g. +919876543210)</p>
+                <p className="text-xs text-gray-500 mt-1">{t('profile.whatsappFormatHint')}</p>
               </div>
 
               <button
@@ -1986,7 +2002,7 @@ const Profile = () => {
                 onClick={async () => {
                   const normalized = normalizePhone(whatsappPhoneInput);
                   if (!normalized || typeof normalized === 'object') {
-                    toast.error(normalized?.error || 'Please enter a valid phone number');
+                    toast.error(normalized?.error ? t(normalized.error) : t('profile.pleaseEnterValidPhone'));
                     return;
                   }
                   try {
@@ -2001,20 +2017,20 @@ const Profile = () => {
                     setWhatsapp({ connected: true, phone: normalized });
                     setShowWhatsappModal(false);
                     setWhatsappPhoneInput('');
-                    toast.success('WhatsApp number saved');
+                    toast.success(t('profile.whatsappNumberSaved'));
                   } catch (err) {
                     logger.error('Failed to save WhatsApp number:', err);
-                    toast.error('Failed to save WhatsApp number');
+                    toast.error(t('profile.failedToSaveWhatsappNumber'));
                   }
                 }}
                 className="w-full px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition"
               >
-                Connect WhatsApp
+                {t('profile.connectWhatsapp')}
               </button>
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 w-full">
                 <p className="text-xs text-amber-800 text-center">
-                  WhatsApp Business API integration coming soon. You&apos;ll be able to connect your WhatsApp number to receive notifications.
+                  {t('profile.whatsappComingSoon')}
                 </p>
               </div>
             </div>

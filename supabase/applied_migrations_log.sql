@@ -28,6 +28,23 @@
 -- Health check: 9/9 PASS (including new anon_executable_non_sd check)
 -- ============================================================================
 
+-- ============================================================================
+-- Migration: 20260724_100000_i18n_language_addon_system
+-- Date: 2026-07-24
+-- Applied via: Supabase MCP apply_migration (10 parts)
+-- Verification:
+--   profiles.preferred_locale column exists (text, nullable)
+--   14 feature_catalog lang_* rows inserted
+--   17 language packages inserted
+--   package_features mappings created for all add-ons and bundles
+--   4 RPCs created: get_tenant_second_locale, get_tenant_available_locales,
+--                   set_tenant_second_locale, set_user_preferred_locale
+--   Grants: authenticated EXECUTE = true, anon = false, PUBLIC = false
+--   Fix during apply: packages ON CONFLICT target changed to (package_key, currency)
+--   Fix during apply: added REVOKE ... FROM PUBLIC for all 4 RPCs
+-- Health check: 10/10 PASS
+-- ============================================================================
+
 DO $$
 DECLARE
   r RECORD;
