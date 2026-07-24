@@ -1,6 +1,9 @@
 package com.forgecircle.app.navigation
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -8,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.forgecircle.core.auth.AuthState
 import com.forgecircle.core.designsystem.components.ForgeCircleScaffold
+import com.forgecircle.feature.auth.*
 
 object Routes {
     // Auth
@@ -114,34 +118,46 @@ fun ForgeCircleNavHost(
                 startDestination = Routes.LANDING,
             ) {
                 composable(Routes.LANDING) {
-                    // feature:auth Landing
+                    LandingScreen(
+                        onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
+                        onNavigateToRegister = { navController.navigate(Routes.REGISTER) },
+                    )
                 }
                 composable(Routes.LOGIN) {
-                    // feature:auth Login
+                    LoginScreen(
+                        onNavigateToRegister = { navController.navigate(Routes.REGISTER) },
+                        onNavigateToForgotPassword = { navController.navigate(Routes.FORGOT_PASSWORD) },
+                    )
                 }
                 composable(Routes.REGISTER) {
-                    // feature:auth Register
+                    RegisterScreen(
+                        onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
+                    )
                 }
                 composable(Routes.FORGOT_PASSWORD) {
-                    // feature:auth ForgotPassword
+                    ForgotPasswordScreen(
+                        onNavigateToLogin = { navController.navigateUp() },
+                    )
                 }
                 composable(Routes.VERIFY_EMAIL) {
-                    // feature:auth VerifyEmail
+                    VerifyEmailScreen(
+                        onNavigateToLogin = { navController.navigateUp() },
+                    )
                 }
                 composable(Routes.OAUTH_CALLBACK) {
-                    // feature:auth OAuthCallback
+                    OAuthCallbackScreen()
                 }
                 composable(Routes.PRICING) {
-                    // feature:auth Pricing
+                    Text("Pricing")
                 }
                 composable(Routes.HELP) {
-                    // feature:profile HelpCenter
+                    Text("Help Center")
                 }
                 composable(Routes.CONTACT) {
-                    // feature:profile ContactUs
+                    Text("Contact Us")
                 }
                 composable(Routes.PRIVACY_CENTER) {
-                    // feature:profile PrivacyCenter
+                    Text("Privacy Center")
                 }
             }
         }
@@ -152,7 +168,10 @@ fun ForgeCircleNavHost(
                 startDestination = Routes.APPROVAL_PENDING,
             ) {
                 composable(Routes.APPROVAL_PENDING) {
-                    // feature:auth ApprovalPending
+                    ApprovalPendingScreen(
+                        email = authState.email,
+                        onSignOut = onLogout,
+                    )
                 }
             }
         }
@@ -163,7 +182,10 @@ fun ForgeCircleNavHost(
                 startDestination = Routes.REJECTION,
             ) {
                 composable(Routes.REJECTION) {
-                    // feature:auth Rejection
+                    RejectionScreen(
+                        reason = authState.reason,
+                        onSignOut = onLogout,
+                    )
                 }
             }
         }
@@ -174,7 +196,10 @@ fun ForgeCircleNavHost(
                 startDestination = Routes.ONBOARDING,
             ) {
                 composable(Routes.ONBOARDING) {
-                    // feature:auth Onboarding
+                    OnboardingScreen(
+                        userId = authState.userId,
+                        onComplete = onLogout,
+                    )
                 }
             }
         }
@@ -184,8 +209,9 @@ fun ForgeCircleNavHost(
                 navController = navController,
                 authState = authState,
                 onLogout = onLogout,
-            ) {
+            ) { innerPadding ->
                 NavHost(
+                    modifier = Modifier.padding(innerPadding),
                     navController = navController,
                     startDestination = Routes.DASHBOARD,
                 ) {
