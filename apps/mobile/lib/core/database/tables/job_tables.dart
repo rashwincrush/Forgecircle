@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../syncable_table.dart';
+
 /// Local cache of job listings.
 /// Mirrors a subset of `public.jobs`.
-class Jobs extends Table {
+class Jobs extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get title => text()();
   TextColumn get companyName => text().nullable()();
@@ -33,7 +35,7 @@ class Jobs extends Table {
 
 /// Local cache of the authenticated user's job applications.
 /// Mirrors a subset of `public.job_applications`.
-class JobApplications extends Table {
+class JobApplications extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get jobId => text().nullable()();
   TextColumn get applicantId => text().nullable()();

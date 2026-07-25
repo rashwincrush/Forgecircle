@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../syncable_table.dart';
+
 /// Local cache of notifications for offline read.
 /// Mirrors a subset of `public.notifications`.
-class Notifications extends Table {
+class Notifications extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get userId => text().nullable()();
   TextColumn get type =>

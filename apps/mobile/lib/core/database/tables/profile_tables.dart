@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 
+import '../syncable_table.dart';
+
 /// Local cache of the authenticated user's profile and directory profiles.
 ///
 /// Mirrors a subset of `public.profiles` from Supabase. Only fields needed for
 /// offline display and directory browsing are cached locally.
-class Profiles extends Table {
+class Profiles extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get email => text()();
   TextColumn get firstName => text().nullable()();
@@ -39,7 +41,7 @@ class Profiles extends Table {
 
 /// Local cache of tenant (institution) metadata.
 /// Mirrors a subset of `public.tenants`.
-class Tenants extends Table {
+class Tenants extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get slug => text()();
   TextColumn get name => text()();

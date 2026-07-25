@@ -17,6 +17,9 @@ part 'app_database.g.dart';
 /// direct messages, mentors, mentorship relationships, notifications, and
 /// sync bookkeeping.
 ///
+/// All syncable tables mix in `SyncableTable` which adds `version`,
+/// `sync_status`, and `deleted_at` columns for offline sync tracking.
+///
 /// Generated code is produced by `dart run build_runner build` via `drift_dev`.
 @DriftDatabase(
   tables: [
@@ -45,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -76,6 +79,64 @@ class AppDatabase extends _$AppDatabase {
         // Enable foreign keys and WAL mode for better concurrent read perf.
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode = WAL;');
+      },
+      onUpgrade: (m, from, to) async {
+        if (from < 2) {
+          // v2: add sync-metadata columns (version, sync_status, deleted_at)
+          // to all syncable tables via the SyncableTable mixin.
+          await m.addColumn(profiles, profiles.version);
+          await m.addColumn(profiles, profiles.syncStatus);
+          await m.addColumn(profiles, profiles.deletedAt);
+
+          await m.addColumn(tenants, tenants.version);
+          await m.addColumn(tenants, tenants.syncStatus);
+          await m.addColumn(tenants, tenants.deletedAt);
+
+          await m.addColumn(jobs, jobs.version);
+          await m.addColumn(jobs, jobs.syncStatus);
+          await m.addColumn(jobs, jobs.deletedAt);
+
+          await m.addColumn(jobApplications, jobApplications.version);
+          await m.addColumn(jobApplications, jobApplications.syncStatus);
+          await m.addColumn(jobApplications, jobApplications.deletedAt);
+
+          await m.addColumn(events, events.version);
+          await m.addColumn(events, events.syncStatus);
+          await m.addColumn(events, events.deletedAt);
+
+          await m.addColumn(groups, groups.version);
+          await m.addColumn(groups, groups.syncStatus);
+          await m.addColumn(groups, groups.deletedAt);
+
+          await m.addColumn(connections, connections.version);
+          await m.addColumn(connections, connections.syncStatus);
+          await m.addColumn(connections, connections.deletedAt);
+
+          await m.addColumn(dmMessages, dmMessages.version);
+          await m.addColumn(dmMessages, dmMessages.syncStatus);
+          await m.addColumn(dmMessages, dmMessages.deletedAt);
+
+          await m.addColumn(mentors, mentors.version);
+          await m.addColumn(mentors, mentors.syncStatus);
+          await m.addColumn(mentors, mentors.deletedAt);
+
+          await m.addColumn(
+            mentorshipRelationships,
+            mentorshipRelationships.version,
+          );
+          await m.addColumn(
+            mentorshipRelationships,
+            mentorshipRelationships.syncStatus,
+          );
+          await m.addColumn(
+            mentorshipRelationships,
+            mentorshipRelationships.deletedAt,
+          );
+
+          await m.addColumn(notifications, notifications.version);
+          await m.addColumn(notifications, notifications.syncStatus);
+          await m.addColumn(notifications, notifications.deletedAt);
+        }
       },
     );
   }

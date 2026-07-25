@@ -8,6 +8,28 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -170,6 +192,9 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         email,
         firstName,
@@ -207,6 +232,20 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -345,6 +384,12 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
   Profile map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Profile(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       email: attachedDatabase.typeMapping
@@ -407,6 +452,15 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
 }
 
 class Profile extends DataClass implements Insertable<Profile> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String email;
   final String? firstName;
@@ -434,7 +488,10 @@ class Profile extends DataClass implements Insertable<Profile> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Profile(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       required this.email,
       this.firstName,
       this.lastName,
@@ -463,6 +520,11 @@ class Profile extends DataClass implements Insertable<Profile> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     map['email'] = Variable<String>(email);
     if (!nullToAbsent || firstName != null) {
@@ -536,6 +598,11 @@ class Profile extends DataClass implements Insertable<Profile> {
 
   ProfilesCompanion toCompanion(bool nullToAbsent) {
     return ProfilesCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       email: Value(email),
       firstName: firstName == null && nullToAbsent
@@ -606,6 +673,9 @@ class Profile extends DataClass implements Insertable<Profile> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Profile(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       email: serializer.fromJson<String>(json['email']),
       firstName: serializer.fromJson<String?>(json['firstName']),
@@ -638,6 +708,9 @@ class Profile extends DataClass implements Insertable<Profile> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'email': serializer.toJson<String>(email),
       'firstName': serializer.toJson<String?>(firstName),
@@ -668,7 +741,10 @@ class Profile extends DataClass implements Insertable<Profile> {
   }
 
   Profile copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           String? email,
           Value<String?> firstName = const Value.absent(),
           Value<String?> lastName = const Value.absent(),
@@ -695,6 +771,9 @@ class Profile extends DataClass implements Insertable<Profile> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Profile(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         email: email ?? this.email,
         firstName: firstName.present ? firstName.value : this.firstName,
@@ -731,6 +810,10 @@ class Profile extends DataClass implements Insertable<Profile> {
       );
   Profile copyWithCompanion(ProfilesCompanion data) {
     return Profile(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       email: data.email.present ? data.email.value : this.email,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
@@ -780,6 +863,9 @@ class Profile extends DataClass implements Insertable<Profile> {
   @override
   String toString() {
     return (StringBuffer('Profile(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('email: $email, ')
           ..write('firstName: $firstName, ')
@@ -812,6 +898,9 @@ class Profile extends DataClass implements Insertable<Profile> {
 
   @override
   int get hashCode => Object.hashAll([
+        version,
+        syncStatus,
+        deletedAt,
         id,
         email,
         firstName,
@@ -843,6 +932,9 @@ class Profile extends DataClass implements Insertable<Profile> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Profile &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.email == this.email &&
           other.firstName == this.firstName &&
@@ -872,6 +964,9 @@ class Profile extends DataClass implements Insertable<Profile> {
 }
 
 class ProfilesCompanion extends UpdateCompanion<Profile> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String> email;
   final Value<String?> firstName;
@@ -900,6 +995,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const ProfilesCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.email = const Value.absent(),
     this.firstName = const Value.absent(),
@@ -929,6 +1027,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     this.rowid = const Value.absent(),
   });
   ProfilesCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     required String email,
     this.firstName = const Value.absent(),
@@ -959,6 +1060,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   })  : id = Value(id),
         email = Value(email);
   static Insertable<Profile> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? email,
     Expression<String>? firstName,
@@ -988,6 +1092,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (email != null) 'email': email,
       if (firstName != null) 'first_name': firstName,
@@ -1019,7 +1126,10 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   }
 
   ProfilesCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String>? email,
       Value<String?>? firstName,
       Value<String?>? lastName,
@@ -1047,6 +1157,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return ProfilesCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       email: email ?? this.email,
       firstName: firstName ?? this.firstName,
@@ -1080,6 +1193,15 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -1167,6 +1289,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   @override
   String toString() {
     return (StringBuffer('ProfilesCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('email: $email, ')
           ..write('firstName: $firstName, ')
@@ -1204,6 +1329,28 @@ class $TenantsTable extends Tenants with TableInfo<$TenantsTable, Tenant> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $TenantsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -1275,6 +1422,9 @@ class $TenantsTable extends Tenants with TableInfo<$TenantsTable, Tenant> {
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         slug,
         name,
@@ -1297,6 +1447,20 @@ class $TenantsTable extends Tenants with TableInfo<$TenantsTable, Tenant> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -1357,6 +1521,12 @@ class $TenantsTable extends Tenants with TableInfo<$TenantsTable, Tenant> {
   Tenant map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Tenant(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       slug: attachedDatabase.typeMapping
@@ -1389,6 +1559,15 @@ class $TenantsTable extends Tenants with TableInfo<$TenantsTable, Tenant> {
 }
 
 class Tenant extends DataClass implements Insertable<Tenant> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String slug;
   final String name;
@@ -1401,7 +1580,10 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Tenant(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       required this.slug,
       required this.name,
       this.domain,
@@ -1415,6 +1597,11 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     map['slug'] = Variable<String>(slug);
     map['name'] = Variable<String>(name);
@@ -1441,6 +1628,11 @@ class Tenant extends DataClass implements Insertable<Tenant> {
 
   TenantsCompanion toCompanion(bool nullToAbsent) {
     return TenantsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       slug: Value(slug),
       name: Value(name),
@@ -1468,6 +1660,9 @@ class Tenant extends DataClass implements Insertable<Tenant> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Tenant(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       slug: serializer.fromJson<String>(json['slug']),
       name: serializer.fromJson<String>(json['name']),
@@ -1485,6 +1680,9 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'slug': serializer.toJson<String>(slug),
       'name': serializer.toJson<String>(name),
@@ -1500,7 +1698,10 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   }
 
   Tenant copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           String? slug,
           String? name,
           Value<String?> domain = const Value.absent(),
@@ -1512,6 +1713,9 @@ class Tenant extends DataClass implements Insertable<Tenant> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Tenant(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         slug: slug ?? this.slug,
         name: name ?? this.name,
@@ -1526,6 +1730,10 @@ class Tenant extends DataClass implements Insertable<Tenant> {
       );
   Tenant copyWithCompanion(TenantsCompanion data) {
     return Tenant(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       slug: data.slug.present ? data.slug.value : this.slug,
       name: data.name.present ? data.name.value : this.name,
@@ -1545,6 +1753,9 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   @override
   String toString() {
     return (StringBuffer('Tenant(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('slug: $slug, ')
           ..write('name: $name, ')
@@ -1561,12 +1772,28 @@ class Tenant extends DataClass implements Insertable<Tenant> {
   }
 
   @override
-  int get hashCode => Object.hash(id, slug, name, domain, logoUrl, primaryColor,
-      plan, isActive, settings, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
+      id,
+      slug,
+      name,
+      domain,
+      logoUrl,
+      primaryColor,
+      plan,
+      isActive,
+      settings,
+      createdAt,
+      updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Tenant &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.slug == this.slug &&
           other.name == this.name &&
@@ -1581,6 +1808,9 @@ class Tenant extends DataClass implements Insertable<Tenant> {
 }
 
 class TenantsCompanion extends UpdateCompanion<Tenant> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String> slug;
   final Value<String> name;
@@ -1594,6 +1824,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const TenantsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.slug = const Value.absent(),
     this.name = const Value.absent(),
@@ -1608,6 +1841,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
     this.rowid = const Value.absent(),
   });
   TenantsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     required String slug,
     required String name,
@@ -1624,6 +1860,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
         slug = Value(slug),
         name = Value(name);
   static Insertable<Tenant> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? slug,
     Expression<String>? name,
@@ -1638,6 +1877,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (slug != null) 'slug': slug,
       if (name != null) 'name': name,
@@ -1654,7 +1896,10 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
   }
 
   TenantsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String>? slug,
       Value<String>? name,
       Value<String?>? domain,
@@ -1667,6 +1912,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return TenantsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       slug: slug ?? this.slug,
       name: name ?? this.name,
@@ -1685,6 +1933,15 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -1727,6 +1984,9 @@ class TenantsCompanion extends UpdateCompanion<Tenant> {
   @override
   String toString() {
     return (StringBuffer('TenantsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('slug: $slug, ')
           ..write('name: $name, ')
@@ -1749,6 +2009,28 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $JobsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -1891,6 +2173,9 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         title,
         companyName,
@@ -1924,6 +2209,20 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -2046,6 +2345,12 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
   Job map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Job(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       title: attachedDatabase.typeMapping
@@ -2100,6 +2405,15 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
 }
 
 class Job extends DataClass implements Insertable<Job> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String title;
   final String? companyName;
@@ -2123,7 +2437,10 @@ class Job extends DataClass implements Insertable<Job> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Job(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       required this.title,
       this.companyName,
       required this.location,
@@ -2148,6 +2465,11 @@ class Job extends DataClass implements Insertable<Job> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || companyName != null) {
@@ -2207,6 +2529,11 @@ class Job extends DataClass implements Insertable<Job> {
 
   JobsCompanion toCompanion(bool nullToAbsent) {
     return JobsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       title: Value(title),
       companyName: companyName == null && nullToAbsent
@@ -2268,6 +2595,9 @@ class Job extends DataClass implements Insertable<Job> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Job(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       companyName: serializer.fromJson<String?>(json['companyName']),
@@ -2297,6 +2627,9 @@ class Job extends DataClass implements Insertable<Job> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'companyName': serializer.toJson<String?>(companyName),
@@ -2323,7 +2656,10 @@ class Job extends DataClass implements Insertable<Job> {
   }
 
   Job copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           String? title,
           Value<String?> companyName = const Value.absent(),
           String? location,
@@ -2346,6 +2682,9 @@ class Job extends DataClass implements Insertable<Job> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Job(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         title: title ?? this.title,
         companyName: companyName.present ? companyName.value : this.companyName,
@@ -2378,6 +2717,10 @@ class Job extends DataClass implements Insertable<Job> {
       );
   Job copyWithCompanion(JobsCompanion data) {
     return Job(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       companyName:
@@ -2422,6 +2765,9 @@ class Job extends DataClass implements Insertable<Job> {
   @override
   String toString() {
     return (StringBuffer('Job(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('companyName: $companyName, ')
@@ -2450,6 +2796,9 @@ class Job extends DataClass implements Insertable<Job> {
 
   @override
   int get hashCode => Object.hashAll([
+        version,
+        syncStatus,
+        deletedAt,
         id,
         title,
         companyName,
@@ -2477,6 +2826,9 @@ class Job extends DataClass implements Insertable<Job> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Job &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.title == this.title &&
           other.companyName == this.companyName &&
@@ -2502,6 +2854,9 @@ class Job extends DataClass implements Insertable<Job> {
 }
 
 class JobsCompanion extends UpdateCompanion<Job> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String> title;
   final Value<String?> companyName;
@@ -2526,6 +2881,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const JobsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.companyName = const Value.absent(),
@@ -2551,6 +2909,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
     this.rowid = const Value.absent(),
   });
   JobsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     required String title,
     this.companyName = const Value.absent(),
@@ -2578,6 +2939,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
         title = Value(title),
         location = Value(location);
   static Insertable<Job> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? companyName,
@@ -2603,6 +2967,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (companyName != null) 'company_name': companyName,
@@ -2630,7 +2997,10 @@ class JobsCompanion extends UpdateCompanion<Job> {
   }
 
   JobsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String>? title,
       Value<String?>? companyName,
       Value<String>? location,
@@ -2654,6 +3024,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return JobsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       title: title ?? this.title,
       companyName: companyName ?? this.companyName,
@@ -2683,6 +3056,15 @@ class JobsCompanion extends UpdateCompanion<Job> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -2758,6 +3140,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
   @override
   String toString() {
     return (StringBuffer('JobsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('companyName: $companyName, ')
@@ -2792,6 +3177,28 @@ class $JobApplicationsTable extends JobApplications
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $JobApplicationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -2873,6 +3280,9 @@ class $JobApplicationsTable extends JobApplications
           type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         jobId,
         applicantId,
@@ -2897,6 +3307,20 @@ class $JobApplicationsTable extends JobApplications
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -2971,6 +3395,12 @@ class $JobApplicationsTable extends JobApplications
   JobApplication map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return JobApplication(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       jobId: attachedDatabase.typeMapping
@@ -3009,6 +3439,15 @@ class $JobApplicationsTable extends JobApplications
 }
 
 class JobApplication extends DataClass implements Insertable<JobApplication> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? jobId;
   final String? applicantId;
@@ -3023,7 +3462,10 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   final DateTime? updatedAt;
   final DateTime? lastStatusChangedAt;
   const JobApplication(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.jobId,
       this.applicantId,
       this.resumeUrl,
@@ -3039,6 +3481,11 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || jobId != null) {
       map['job_id'] = Variable<String>(jobId);
@@ -3077,6 +3524,11 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
 
   JobApplicationsCompanion toCompanion(bool nullToAbsent) {
     return JobApplicationsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       jobId:
           jobId == null && nullToAbsent ? const Value.absent() : Value(jobId),
@@ -3116,6 +3568,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return JobApplication(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       jobId: serializer.fromJson<String?>(json['jobId']),
       applicantId: serializer.fromJson<String?>(json['applicantId']),
@@ -3137,6 +3592,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'jobId': serializer.toJson<String?>(jobId),
       'applicantId': serializer.toJson<String?>(applicantId),
@@ -3155,7 +3613,10 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   }
 
   JobApplication copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> jobId = const Value.absent(),
           Value<String?> applicantId = const Value.absent(),
           Value<String?> resumeUrl = const Value.absent(),
@@ -3169,6 +3630,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
           Value<DateTime?> updatedAt = const Value.absent(),
           Value<DateTime?> lastStatusChangedAt = const Value.absent()}) =>
       JobApplication(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         jobId: jobId.present ? jobId.value : this.jobId,
         applicantId: applicantId.present ? applicantId.value : this.applicantId,
@@ -3191,6 +3655,10 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
       );
   JobApplication copyWithCompanion(JobApplicationsCompanion data) {
     return JobApplication(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       jobId: data.jobId.present ? data.jobId.value : this.jobId,
       applicantId:
@@ -3220,6 +3688,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   @override
   String toString() {
     return (StringBuffer('JobApplication(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('jobId: $jobId, ')
           ..write('applicantId: $applicantId, ')
@@ -3239,6 +3710,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
 
   @override
   int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
       id,
       jobId,
       applicantId,
@@ -3256,6 +3730,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is JobApplication &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.jobId == this.jobId &&
           other.applicantId == this.applicantId &&
@@ -3272,6 +3749,9 @@ class JobApplication extends DataClass implements Insertable<JobApplication> {
 }
 
 class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> jobId;
   final Value<String?> applicantId;
@@ -3287,6 +3767,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
   final Value<DateTime?> lastStatusChangedAt;
   final Value<int> rowid;
   const JobApplicationsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.jobId = const Value.absent(),
     this.applicantId = const Value.absent(),
@@ -3303,6 +3786,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
     this.rowid = const Value.absent(),
   });
   JobApplicationsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.jobId = const Value.absent(),
     this.applicantId = const Value.absent(),
@@ -3319,6 +3805,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<JobApplication> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? jobId,
     Expression<String>? applicantId,
@@ -3335,6 +3824,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (jobId != null) 'job_id': jobId,
       if (applicantId != null) 'applicant_id': applicantId,
@@ -3355,7 +3847,10 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
   }
 
   JobApplicationsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? jobId,
       Value<String?>? applicantId,
       Value<String?>? resumeUrl,
@@ -3370,6 +3865,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
       Value<DateTime?>? lastStatusChangedAt,
       Value<int>? rowid}) {
     return JobApplicationsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       jobId: jobId ?? this.jobId,
       applicantId: applicantId ?? this.applicantId,
@@ -3390,6 +3888,15 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -3440,6 +3947,9 @@ class JobApplicationsCompanion extends UpdateCompanion<JobApplication> {
   @override
   String toString() {
     return (StringBuffer('JobApplicationsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('jobId: $jobId, ')
           ..write('applicantId: $applicantId, ')
@@ -3464,6 +3974,28 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $EventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -3592,6 +4124,9 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         title,
         description,
@@ -3622,6 +4157,20 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -3728,6 +4277,12 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
   Event map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Event(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       title: attachedDatabase.typeMapping
@@ -3776,6 +4331,15 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
 }
 
 class Event extends DataClass implements Insertable<Event> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String title;
   final String? description;
@@ -3796,7 +4360,10 @@ class Event extends DataClass implements Insertable<Event> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Event(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       required this.title,
       this.description,
       required this.startDate,
@@ -3818,6 +4385,11 @@ class Event extends DataClass implements Insertable<Event> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || description != null) {
@@ -3862,6 +4434,11 @@ class Event extends DataClass implements Insertable<Event> {
 
   EventsCompanion toCompanion(bool nullToAbsent) {
     return EventsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       title: Value(title),
       description: description == null && nullToAbsent
@@ -3905,6 +4482,9 @@ class Event extends DataClass implements Insertable<Event> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Event(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
@@ -3930,6 +4510,9 @@ class Event extends DataClass implements Insertable<Event> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'description': serializer.toJson<String?>(description),
@@ -3953,7 +4536,10 @@ class Event extends DataClass implements Insertable<Event> {
   }
 
   Event copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           String? title,
           Value<String?> description = const Value.absent(),
           DateTime? startDate,
@@ -3973,6 +4559,9 @@ class Event extends DataClass implements Insertable<Event> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Event(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         title: title ?? this.title,
         description: description.present ? description.value : this.description,
@@ -3998,6 +4587,10 @@ class Event extends DataClass implements Insertable<Event> {
       );
   Event copyWithCompanion(EventsCompanion data) {
     return Event(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       description:
@@ -4032,6 +4625,9 @@ class Event extends DataClass implements Insertable<Event> {
   @override
   String toString() {
     return (StringBuffer('Event(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -4056,30 +4652,37 @@ class Event extends DataClass implements Insertable<Event> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      title,
-      description,
-      startDate,
-      endDate,
-      venue,
-      isVirtual,
-      virtualLink,
-      organizerId,
-      featuredImageUrl,
-      isFeatured,
-      category,
-      maxAttendees,
-      isPublished,
-      slug,
-      eventType,
-      tenantId,
-      createdAt,
-      updatedAt);
+  int get hashCode => Object.hashAll([
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        title,
+        description,
+        startDate,
+        endDate,
+        venue,
+        isVirtual,
+        virtualLink,
+        organizerId,
+        featuredImageUrl,
+        isFeatured,
+        category,
+        maxAttendees,
+        isPublished,
+        slug,
+        eventType,
+        tenantId,
+        createdAt,
+        updatedAt
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Event &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.title == this.title &&
           other.description == this.description &&
@@ -4102,6 +4705,9 @@ class Event extends DataClass implements Insertable<Event> {
 }
 
 class EventsCompanion extends UpdateCompanion<Event> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String> title;
   final Value<String?> description;
@@ -4123,6 +4729,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const EventsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
@@ -4145,6 +4754,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.rowid = const Value.absent(),
   });
   EventsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     required String title,
     this.description = const Value.absent(),
@@ -4170,6 +4782,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
         startDate = Value(startDate),
         endDate = Value(endDate);
   static Insertable<Event> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? description,
@@ -4192,6 +4807,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
@@ -4216,7 +4834,10 @@ class EventsCompanion extends UpdateCompanion<Event> {
   }
 
   EventsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String>? title,
       Value<String?>? description,
       Value<DateTime>? startDate,
@@ -4237,6 +4858,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return EventsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -4263,6 +4887,15 @@ class EventsCompanion extends UpdateCompanion<Event> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -4329,6 +4962,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
   @override
   String toString() {
     return (StringBuffer('EventsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -4359,6 +4995,28 @@ class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $GroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -4435,6 +5093,9 @@ class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         name,
         description,
@@ -4457,6 +5118,20 @@ class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -4521,6 +5196,12 @@ class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
   Group map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Group(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping
@@ -4553,6 +5234,15 @@ class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
 }
 
 class Group extends DataClass implements Insertable<Group> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String name;
   final String? description;
@@ -4565,7 +5255,10 @@ class Group extends DataClass implements Insertable<Group> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Group(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       required this.name,
       this.description,
       this.createdBy,
@@ -4579,6 +5272,11 @@ class Group extends DataClass implements Insertable<Group> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || description != null) {
@@ -4607,6 +5305,11 @@ class Group extends DataClass implements Insertable<Group> {
 
   GroupsCompanion toCompanion(bool nullToAbsent) {
     return GroupsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       name: Value(name),
       description: description == null && nullToAbsent
@@ -4637,6 +5340,9 @@ class Group extends DataClass implements Insertable<Group> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Group(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String?>(json['description']),
@@ -4654,6 +5360,9 @@ class Group extends DataClass implements Insertable<Group> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String?>(description),
@@ -4669,7 +5378,10 @@ class Group extends DataClass implements Insertable<Group> {
   }
 
   Group copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           String? name,
           Value<String?> description = const Value.absent(),
           Value<String?> createdBy = const Value.absent(),
@@ -4681,6 +5393,9 @@ class Group extends DataClass implements Insertable<Group> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Group(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         name: name ?? this.name,
         description: description.present ? description.value : this.description,
@@ -4696,6 +5411,10 @@ class Group extends DataClass implements Insertable<Group> {
       );
   Group copyWithCompanion(GroupsCompanion data) {
     return Group(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       description:
@@ -4719,6 +5438,9 @@ class Group extends DataClass implements Insertable<Group> {
   @override
   String toString() {
     return (StringBuffer('Group(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
@@ -4736,6 +5458,9 @@ class Group extends DataClass implements Insertable<Group> {
 
   @override
   int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
       id,
       name,
       description,
@@ -4751,6 +5476,9 @@ class Group extends DataClass implements Insertable<Group> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Group &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.name == this.name &&
           other.description == this.description &&
@@ -4765,6 +5493,9 @@ class Group extends DataClass implements Insertable<Group> {
 }
 
 class GroupsCompanion extends UpdateCompanion<Group> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String> name;
   final Value<String?> description;
@@ -4778,6 +5509,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const GroupsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.description = const Value.absent(),
@@ -4792,6 +5526,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
     this.rowid = const Value.absent(),
   });
   GroupsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     required String name,
     this.description = const Value.absent(),
@@ -4807,6 +5544,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   })  : id = Value(id),
         name = Value(name);
   static Insertable<Group> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? description,
@@ -4821,6 +5561,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (description != null) 'description': description,
@@ -4837,7 +5580,10 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   }
 
   GroupsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String>? name,
       Value<String?>? description,
       Value<String?>? createdBy,
@@ -4850,6 +5596,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return GroupsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
@@ -4868,6 +5617,15 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -4910,6 +5668,9 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   @override
   String toString() {
     return (StringBuffer('GroupsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
@@ -4933,6 +5694,28 @@ class $ConnectionsTable extends Connections
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ConnectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -4970,8 +5753,17 @@ class $ConnectionsTable extends Connections
       'updated_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, requesterId, addresseeId, status, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        requesterId,
+        addresseeId,
+        status,
+        createdAt,
+        updatedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4982,6 +5774,20 @@ class $ConnectionsTable extends Connections
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -5020,6 +5826,12 @@ class $ConnectionsTable extends Connections
   Connection map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Connection(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       requesterId: attachedDatabase.typeMapping
@@ -5042,6 +5854,15 @@ class $ConnectionsTable extends Connections
 }
 
 class Connection extends DataClass implements Insertable<Connection> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? requesterId;
   final String? addresseeId;
@@ -5049,7 +5870,10 @@ class Connection extends DataClass implements Insertable<Connection> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Connection(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.requesterId,
       this.addresseeId,
       required this.status,
@@ -5058,6 +5882,11 @@ class Connection extends DataClass implements Insertable<Connection> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || requesterId != null) {
       map['requester_id'] = Variable<String>(requesterId);
@@ -5077,6 +5906,11 @@ class Connection extends DataClass implements Insertable<Connection> {
 
   ConnectionsCompanion toCompanion(bool nullToAbsent) {
     return ConnectionsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       requesterId: requesterId == null && nullToAbsent
           ? const Value.absent()
@@ -5098,6 +5932,9 @@ class Connection extends DataClass implements Insertable<Connection> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Connection(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       requesterId: serializer.fromJson<String?>(json['requesterId']),
       addresseeId: serializer.fromJson<String?>(json['addresseeId']),
@@ -5110,6 +5947,9 @@ class Connection extends DataClass implements Insertable<Connection> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'requesterId': serializer.toJson<String?>(requesterId),
       'addresseeId': serializer.toJson<String?>(addresseeId),
@@ -5120,13 +5960,19 @@ class Connection extends DataClass implements Insertable<Connection> {
   }
 
   Connection copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> requesterId = const Value.absent(),
           Value<String?> addresseeId = const Value.absent(),
           String? status,
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Connection(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         requesterId: requesterId.present ? requesterId.value : this.requesterId,
         addresseeId: addresseeId.present ? addresseeId.value : this.addresseeId,
@@ -5136,6 +5982,10 @@ class Connection extends DataClass implements Insertable<Connection> {
       );
   Connection copyWithCompanion(ConnectionsCompanion data) {
     return Connection(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       requesterId:
           data.requesterId.present ? data.requesterId.value : this.requesterId,
@@ -5150,6 +6000,9 @@ class Connection extends DataClass implements Insertable<Connection> {
   @override
   String toString() {
     return (StringBuffer('Connection(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('requesterId: $requesterId, ')
           ..write('addresseeId: $addresseeId, ')
@@ -5161,12 +6014,15 @@ class Connection extends DataClass implements Insertable<Connection> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, requesterId, addresseeId, status, createdAt, updatedAt);
+  int get hashCode => Object.hash(version, syncStatus, deletedAt, id,
+      requesterId, addresseeId, status, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Connection &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.requesterId == this.requesterId &&
           other.addresseeId == this.addresseeId &&
@@ -5176,6 +6032,9 @@ class Connection extends DataClass implements Insertable<Connection> {
 }
 
 class ConnectionsCompanion extends UpdateCompanion<Connection> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> requesterId;
   final Value<String?> addresseeId;
@@ -5184,6 +6043,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const ConnectionsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.requesterId = const Value.absent(),
     this.addresseeId = const Value.absent(),
@@ -5193,6 +6055,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
     this.rowid = const Value.absent(),
   });
   ConnectionsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.requesterId = const Value.absent(),
     this.addresseeId = const Value.absent(),
@@ -5202,6 +6067,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<Connection> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? requesterId,
     Expression<String>? addresseeId,
@@ -5211,6 +6079,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (requesterId != null) 'requester_id': requesterId,
       if (addresseeId != null) 'addressee_id': addresseeId,
@@ -5222,7 +6093,10 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
   }
 
   ConnectionsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? requesterId,
       Value<String?>? addresseeId,
       Value<String>? status,
@@ -5230,6 +6104,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return ConnectionsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       requesterId: requesterId ?? this.requesterId,
       addresseeId: addresseeId ?? this.addresseeId,
@@ -5243,6 +6120,15 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -5270,6 +6156,9 @@ class ConnectionsCompanion extends UpdateCompanion<Connection> {
   @override
   String toString() {
     return (StringBuffer('ConnectionsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('requesterId: $requesterId, ')
           ..write('addresseeId: $addresseeId, ')
@@ -5288,6 +6177,28 @@ class $DmMessagesTable extends DmMessages
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DmMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -5326,8 +6237,17 @@ class $DmMessagesTable extends DmMessages
       'created_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, senderId, recipientId, body, isRead, createdAt];
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        senderId,
+        recipientId,
+        body,
+        isRead,
+        createdAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5338,6 +6258,20 @@ class $DmMessagesTable extends DmMessages
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -5374,6 +6308,12 @@ class $DmMessagesTable extends DmMessages
   DmMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DmMessage(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       senderId: attachedDatabase.typeMapping
@@ -5396,6 +6336,15 @@ class $DmMessagesTable extends DmMessages
 }
 
 class DmMessage extends DataClass implements Insertable<DmMessage> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? senderId;
   final String? recipientId;
@@ -5403,7 +6352,10 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   final bool isRead;
   final DateTime? createdAt;
   const DmMessage(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.senderId,
       this.recipientId,
       this.body,
@@ -5412,6 +6364,11 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || senderId != null) {
       map['sender_id'] = Variable<String>(senderId);
@@ -5431,6 +6388,11 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
 
   DmMessagesCompanion toCompanion(bool nullToAbsent) {
     return DmMessagesCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       senderId: senderId == null && nullToAbsent
           ? const Value.absent()
@@ -5450,6 +6412,9 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DmMessage(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       senderId: serializer.fromJson<String?>(json['senderId']),
       recipientId: serializer.fromJson<String?>(json['recipientId']),
@@ -5462,6 +6427,9 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'senderId': serializer.toJson<String?>(senderId),
       'recipientId': serializer.toJson<String?>(recipientId),
@@ -5472,13 +6440,19 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   }
 
   DmMessage copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> senderId = const Value.absent(),
           Value<String?> recipientId = const Value.absent(),
           Value<String?> body = const Value.absent(),
           bool? isRead,
           Value<DateTime?> createdAt = const Value.absent()}) =>
       DmMessage(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         senderId: senderId.present ? senderId.value : this.senderId,
         recipientId: recipientId.present ? recipientId.value : this.recipientId,
@@ -5488,6 +6462,10 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
       );
   DmMessage copyWithCompanion(DmMessagesCompanion data) {
     return DmMessage(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       senderId: data.senderId.present ? data.senderId.value : this.senderId,
       recipientId:
@@ -5501,6 +6479,9 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   @override
   String toString() {
     return (StringBuffer('DmMessage(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('senderId: $senderId, ')
           ..write('recipientId: $recipientId, ')
@@ -5512,12 +6493,15 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, senderId, recipientId, body, isRead, createdAt);
+  int get hashCode => Object.hash(version, syncStatus, deletedAt, id, senderId,
+      recipientId, body, isRead, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DmMessage &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.senderId == this.senderId &&
           other.recipientId == this.recipientId &&
@@ -5527,6 +6511,9 @@ class DmMessage extends DataClass implements Insertable<DmMessage> {
 }
 
 class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> senderId;
   final Value<String?> recipientId;
@@ -5535,6 +6522,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
   final Value<DateTime?> createdAt;
   final Value<int> rowid;
   const DmMessagesCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.senderId = const Value.absent(),
     this.recipientId = const Value.absent(),
@@ -5544,6 +6534,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
     this.rowid = const Value.absent(),
   });
   DmMessagesCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.senderId = const Value.absent(),
     this.recipientId = const Value.absent(),
@@ -5553,6 +6546,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<DmMessage> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? senderId,
     Expression<String>? recipientId,
@@ -5562,6 +6558,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (senderId != null) 'sender_id': senderId,
       if (recipientId != null) 'recipient_id': recipientId,
@@ -5573,7 +6572,10 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
   }
 
   DmMessagesCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? senderId,
       Value<String?>? recipientId,
       Value<String?>? body,
@@ -5581,6 +6583,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
       Value<DateTime?>? createdAt,
       Value<int>? rowid}) {
     return DmMessagesCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       senderId: senderId ?? this.senderId,
       recipientId: recipientId ?? this.recipientId,
@@ -5594,6 +6599,15 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -5621,6 +6635,9 @@ class DmMessagesCompanion extends UpdateCompanion<DmMessage> {
   @override
   String toString() {
     return (StringBuffer('DmMessagesCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('senderId: $senderId, ')
           ..write('recipientId: $recipientId, ')
@@ -5638,6 +6655,28 @@ class $MentorsTable extends Mentors with TableInfo<$MentorsTable, Mentor> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MentorsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -5689,8 +6728,19 @@ class $MentorsTable extends Mentors with TableInfo<$MentorsTable, Mentor> {
       'updated_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, profileId, expertise, bio, isActive, tenantId, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        profileId,
+        expertise,
+        bio,
+        isActive,
+        tenantId,
+        createdAt,
+        updatedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5701,6 +6751,20 @@ class $MentorsTable extends Mentors with TableInfo<$MentorsTable, Mentor> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -5743,6 +6807,12 @@ class $MentorsTable extends Mentors with TableInfo<$MentorsTable, Mentor> {
   Mentor map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Mentor(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       profileId: attachedDatabase.typeMapping
@@ -5769,6 +6839,15 @@ class $MentorsTable extends Mentors with TableInfo<$MentorsTable, Mentor> {
 }
 
 class Mentor extends DataClass implements Insertable<Mentor> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? profileId;
   final String? expertise;
@@ -5778,7 +6857,10 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const Mentor(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.profileId,
       this.expertise,
       this.bio,
@@ -5789,6 +6871,11 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || profileId != null) {
       map['profile_id'] = Variable<String>(profileId);
@@ -5814,6 +6901,11 @@ class Mentor extends DataClass implements Insertable<Mentor> {
 
   MentorsCompanion toCompanion(bool nullToAbsent) {
     return MentorsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       profileId: profileId == null && nullToAbsent
           ? const Value.absent()
@@ -5839,6 +6931,9 @@ class Mentor extends DataClass implements Insertable<Mentor> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Mentor(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       profileId: serializer.fromJson<String?>(json['profileId']),
       expertise: serializer.fromJson<String?>(json['expertise']),
@@ -5853,6 +6948,9 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'profileId': serializer.toJson<String?>(profileId),
       'expertise': serializer.toJson<String?>(expertise),
@@ -5865,7 +6963,10 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   }
 
   Mentor copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> profileId = const Value.absent(),
           Value<String?> expertise = const Value.absent(),
           Value<String?> bio = const Value.absent(),
@@ -5874,6 +6975,9 @@ class Mentor extends DataClass implements Insertable<Mentor> {
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       Mentor(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         profileId: profileId.present ? profileId.value : this.profileId,
         expertise: expertise.present ? expertise.value : this.expertise,
@@ -5885,6 +6989,10 @@ class Mentor extends DataClass implements Insertable<Mentor> {
       );
   Mentor copyWithCompanion(MentorsCompanion data) {
     return Mentor(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       profileId: data.profileId.present ? data.profileId.value : this.profileId,
       expertise: data.expertise.present ? data.expertise.value : this.expertise,
@@ -5899,6 +7007,9 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   @override
   String toString() {
     return (StringBuffer('Mentor(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('profileId: $profileId, ')
           ..write('expertise: $expertise, ')
@@ -5912,12 +7023,15 @@ class Mentor extends DataClass implements Insertable<Mentor> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, profileId, expertise, bio, isActive, tenantId, createdAt, updatedAt);
+  int get hashCode => Object.hash(version, syncStatus, deletedAt, id, profileId,
+      expertise, bio, isActive, tenantId, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Mentor &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.profileId == this.profileId &&
           other.expertise == this.expertise &&
@@ -5929,6 +7043,9 @@ class Mentor extends DataClass implements Insertable<Mentor> {
 }
 
 class MentorsCompanion extends UpdateCompanion<Mentor> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> profileId;
   final Value<String?> expertise;
@@ -5939,6 +7056,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const MentorsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.profileId = const Value.absent(),
     this.expertise = const Value.absent(),
@@ -5950,6 +7070,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
     this.rowid = const Value.absent(),
   });
   MentorsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.profileId = const Value.absent(),
     this.expertise = const Value.absent(),
@@ -5961,6 +7084,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<Mentor> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? profileId,
     Expression<String>? expertise,
@@ -5972,6 +7098,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (profileId != null) 'profile_id': profileId,
       if (expertise != null) 'expertise': expertise,
@@ -5985,7 +7114,10 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
   }
 
   MentorsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? profileId,
       Value<String?>? expertise,
       Value<String?>? bio,
@@ -5995,6 +7127,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return MentorsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       profileId: profileId ?? this.profileId,
       expertise: expertise ?? this.expertise,
@@ -6010,6 +7145,15 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -6043,6 +7187,9 @@ class MentorsCompanion extends UpdateCompanion<Mentor> {
   @override
   String toString() {
     return (StringBuffer('MentorsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('profileId: $profileId, ')
           ..write('expertise: $expertise, ')
@@ -6063,6 +7210,28 @@ class $MentorshipRelationshipsTable extends MentorshipRelationships
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MentorshipRelationshipsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -6118,6 +7287,9 @@ class $MentorshipRelationshipsTable extends MentorshipRelationships
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
         id,
         mentorId,
         menteeId,
@@ -6139,6 +7311,20 @@ class $MentorshipRelationshipsTable extends MentorshipRelationships
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -6185,6 +7371,12 @@ class $MentorshipRelationshipsTable extends MentorshipRelationships
   MentorshipRelationship map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MentorshipRelationship(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       mentorId: attachedDatabase.typeMapping
@@ -6214,6 +7406,15 @@ class $MentorshipRelationshipsTable extends MentorshipRelationships
 
 class MentorshipRelationship extends DataClass
     implements Insertable<MentorshipRelationship> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? mentorId;
   final String? menteeId;
@@ -6224,7 +7425,10 @@ class MentorshipRelationship extends DataClass
   final DateTime? createdAt;
   final DateTime? updatedAt;
   const MentorshipRelationship(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.mentorId,
       this.menteeId,
       required this.status,
@@ -6236,6 +7440,11 @@ class MentorshipRelationship extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || mentorId != null) {
       map['mentor_id'] = Variable<String>(mentorId);
@@ -6264,6 +7473,11 @@ class MentorshipRelationship extends DataClass
 
   MentorshipRelationshipsCompanion toCompanion(bool nullToAbsent) {
     return MentorshipRelationshipsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       mentorId: mentorId == null && nullToAbsent
           ? const Value.absent()
@@ -6293,6 +7507,9 @@ class MentorshipRelationship extends DataClass
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MentorshipRelationship(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       mentorId: serializer.fromJson<String?>(json['mentorId']),
       menteeId: serializer.fromJson<String?>(json['menteeId']),
@@ -6308,6 +7525,9 @@ class MentorshipRelationship extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'mentorId': serializer.toJson<String?>(mentorId),
       'menteeId': serializer.toJson<String?>(menteeId),
@@ -6321,7 +7541,10 @@ class MentorshipRelationship extends DataClass
   }
 
   MentorshipRelationship copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> mentorId = const Value.absent(),
           Value<String?> menteeId = const Value.absent(),
           String? status,
@@ -6331,6 +7554,9 @@ class MentorshipRelationship extends DataClass
           Value<DateTime?> createdAt = const Value.absent(),
           Value<DateTime?> updatedAt = const Value.absent()}) =>
       MentorshipRelationship(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         mentorId: mentorId.present ? mentorId.value : this.mentorId,
         menteeId: menteeId.present ? menteeId.value : this.menteeId,
@@ -6344,6 +7570,10 @@ class MentorshipRelationship extends DataClass
   MentorshipRelationship copyWithCompanion(
       MentorshipRelationshipsCompanion data) {
     return MentorshipRelationship(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       mentorId: data.mentorId.present ? data.mentorId.value : this.mentorId,
       menteeId: data.menteeId.present ? data.menteeId.value : this.menteeId,
@@ -6359,6 +7589,9 @@ class MentorshipRelationship extends DataClass
   @override
   String toString() {
     return (StringBuffer('MentorshipRelationship(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('mentorId: $mentorId, ')
           ..write('menteeId: $menteeId, ')
@@ -6373,12 +7606,15 @@ class MentorshipRelationship extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, mentorId, menteeId, status, topics,
-      startDate, endDate, createdAt, updatedAt);
+  int get hashCode => Object.hash(version, syncStatus, deletedAt, id, mentorId,
+      menteeId, status, topics, startDate, endDate, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MentorshipRelationship &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.mentorId == this.mentorId &&
           other.menteeId == this.menteeId &&
@@ -6392,6 +7628,9 @@ class MentorshipRelationship extends DataClass
 
 class MentorshipRelationshipsCompanion
     extends UpdateCompanion<MentorshipRelationship> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> mentorId;
   final Value<String?> menteeId;
@@ -6403,6 +7642,9 @@ class MentorshipRelationshipsCompanion
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const MentorshipRelationshipsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.mentorId = const Value.absent(),
     this.menteeId = const Value.absent(),
@@ -6415,6 +7657,9 @@ class MentorshipRelationshipsCompanion
     this.rowid = const Value.absent(),
   });
   MentorshipRelationshipsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.mentorId = const Value.absent(),
     this.menteeId = const Value.absent(),
@@ -6427,6 +7672,9 @@ class MentorshipRelationshipsCompanion
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<MentorshipRelationship> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? mentorId,
     Expression<String>? menteeId,
@@ -6439,6 +7687,9 @@ class MentorshipRelationshipsCompanion
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (mentorId != null) 'mentor_id': mentorId,
       if (menteeId != null) 'mentee_id': menteeId,
@@ -6453,7 +7704,10 @@ class MentorshipRelationshipsCompanion
   }
 
   MentorshipRelationshipsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? mentorId,
       Value<String?>? menteeId,
       Value<String>? status,
@@ -6464,6 +7718,9 @@ class MentorshipRelationshipsCompanion
       Value<DateTime?>? updatedAt,
       Value<int>? rowid}) {
     return MentorshipRelationshipsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       mentorId: mentorId ?? this.mentorId,
       menteeId: menteeId ?? this.menteeId,
@@ -6480,6 +7737,15 @@ class MentorshipRelationshipsCompanion
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -6516,6 +7782,9 @@ class MentorshipRelationshipsCompanion
   @override
   String toString() {
     return (StringBuffer('MentorshipRelationshipsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('mentorId: $mentorId, ')
           ..write('menteeId: $menteeId, ')
@@ -6537,6 +7806,28 @@ class $NotificationsTable extends Notifications
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $NotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -6584,8 +7875,19 @@ class $NotificationsTable extends Notifications
       'created_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, userId, type, title, body, linkUrl, isRead, createdAt];
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        userId,
+        type,
+        title,
+        body,
+        linkUrl,
+        isRead,
+        createdAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6596,6 +7898,20 @@ class $NotificationsTable extends Notifications
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -6638,6 +7954,12 @@ class $NotificationsTable extends Notifications
   Notification map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Notification(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       userId: attachedDatabase.typeMapping
@@ -6664,6 +7986,15 @@ class $NotificationsTable extends Notifications
 }
 
 class Notification extends DataClass implements Insertable<Notification> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
   final String id;
   final String? userId;
   final String? type;
@@ -6673,7 +8004,10 @@ class Notification extends DataClass implements Insertable<Notification> {
   final bool isRead;
   final DateTime? createdAt;
   const Notification(
-      {required this.id,
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
       this.userId,
       this.type,
       this.title,
@@ -6684,6 +8018,11 @@ class Notification extends DataClass implements Insertable<Notification> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
@@ -6709,6 +8048,11 @@ class Notification extends DataClass implements Insertable<Notification> {
 
   NotificationsCompanion toCompanion(bool nullToAbsent) {
     return NotificationsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       id: Value(id),
       userId:
           userId == null && nullToAbsent ? const Value.absent() : Value(userId),
@@ -6730,6 +8074,9 @@ class Notification extends DataClass implements Insertable<Notification> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Notification(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String?>(json['userId']),
       type: serializer.fromJson<String?>(json['type']),
@@ -6744,6 +8091,9 @@ class Notification extends DataClass implements Insertable<Notification> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String?>(userId),
       'type': serializer.toJson<String?>(type),
@@ -6756,7 +8106,10 @@ class Notification extends DataClass implements Insertable<Notification> {
   }
 
   Notification copyWith(
-          {String? id,
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
           Value<String?> userId = const Value.absent(),
           Value<String?> type = const Value.absent(),
           Value<String?> title = const Value.absent(),
@@ -6765,6 +8118,9 @@ class Notification extends DataClass implements Insertable<Notification> {
           bool? isRead,
           Value<DateTime?> createdAt = const Value.absent()}) =>
       Notification(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         id: id ?? this.id,
         userId: userId.present ? userId.value : this.userId,
         type: type.present ? type.value : this.type,
@@ -6776,6 +8132,10 @@ class Notification extends DataClass implements Insertable<Notification> {
       );
   Notification copyWithCompanion(NotificationsCompanion data) {
     return Notification(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       type: data.type.present ? data.type.value : this.type,
@@ -6790,6 +8150,9 @@ class Notification extends DataClass implements Insertable<Notification> {
   @override
   String toString() {
     return (StringBuffer('Notification(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('type: $type, ')
@@ -6803,12 +8166,15 @@ class Notification extends DataClass implements Insertable<Notification> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, userId, type, title, body, linkUrl, isRead, createdAt);
+  int get hashCode => Object.hash(version, syncStatus, deletedAt, id, userId,
+      type, title, body, linkUrl, isRead, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Notification &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.type == this.type &&
@@ -6820,6 +8186,9 @@ class Notification extends DataClass implements Insertable<Notification> {
 }
 
 class NotificationsCompanion extends UpdateCompanion<Notification> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
   final Value<String> id;
   final Value<String?> userId;
   final Value<String?> type;
@@ -6830,6 +8199,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
   final Value<DateTime?> createdAt;
   final Value<int> rowid;
   const NotificationsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.type = const Value.absent(),
@@ -6841,6 +8213,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
     this.rowid = const Value.absent(),
   });
   NotificationsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     required String id,
     this.userId = const Value.absent(),
     this.type = const Value.absent(),
@@ -6852,6 +8227,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<Notification> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
     Expression<String>? id,
     Expression<String>? userId,
     Expression<String>? type,
@@ -6863,6 +8241,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
       if (type != null) 'type': type,
@@ -6876,7 +8257,10 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
   }
 
   NotificationsCompanion copyWith(
-      {Value<String>? id,
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
       Value<String?>? userId,
       Value<String?>? type,
       Value<String?>? title,
@@ -6886,6 +8270,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
       Value<DateTime?>? createdAt,
       Value<int>? rowid}) {
     return NotificationsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       userId: userId ?? this.userId,
       type: type ?? this.type,
@@ -6901,6 +8288,15 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -6934,6 +8330,9 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
   @override
   String toString() {
     return (StringBuffer('NotificationsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('type: $type, ')
@@ -7701,6 +9100,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 }
 
 typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   required String email,
   Value<String?> firstName,
@@ -7730,6 +9132,9 @@ typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
   Value<int> rowid,
 });
 typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String> email,
   Value<String?> firstName,
@@ -7768,6 +9173,15 @@ class $$ProfilesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -7860,6 +9274,15 @@ class $$ProfilesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -7954,6 +9377,15 @@ class $$ProfilesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -8056,6 +9488,9 @@ class $$ProfilesTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$ProfilesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String> email = const Value.absent(),
             Value<String?> firstName = const Value.absent(),
@@ -8085,6 +9520,9 @@ class $$ProfilesTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               ProfilesCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             email: email,
             firstName: firstName,
@@ -8114,6 +9552,9 @@ class $$ProfilesTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             required String email,
             Value<String?> firstName = const Value.absent(),
@@ -8143,6 +9584,9 @@ class $$ProfilesTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               ProfilesCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             email: email,
             firstName: firstName,
@@ -8191,6 +9635,9 @@ typedef $$ProfilesTableProcessedTableManager = ProcessedTableManager<
     Profile,
     PrefetchHooks Function()>;
 typedef $$TenantsTableCreateCompanionBuilder = TenantsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   required String slug,
   required String name,
@@ -8205,6 +9652,9 @@ typedef $$TenantsTableCreateCompanionBuilder = TenantsCompanion Function({
   Value<int> rowid,
 });
 typedef $$TenantsTableUpdateCompanionBuilder = TenantsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String> slug,
   Value<String> name,
@@ -8228,6 +9678,15 @@ class $$TenantsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -8271,6 +9730,15 @@ class $$TenantsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -8315,6 +9783,15 @@ class $$TenantsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -8372,6 +9849,9 @@ class $$TenantsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$TenantsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String> slug = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -8386,6 +9866,9 @@ class $$TenantsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               TenantsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             slug: slug,
             name: name,
@@ -8400,6 +9883,9 @@ class $$TenantsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             required String slug,
             required String name,
@@ -8414,6 +9900,9 @@ class $$TenantsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               TenantsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             slug: slug,
             name: name,
@@ -8447,6 +9936,9 @@ typedef $$TenantsTableProcessedTableManager = ProcessedTableManager<
     Tenant,
     PrefetchHooks Function()>;
 typedef $$JobsTableCreateCompanionBuilder = JobsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   required String title,
   Value<String?> companyName,
@@ -8472,6 +9964,9 @@ typedef $$JobsTableCreateCompanionBuilder = JobsCompanion Function({
   Value<int> rowid,
 });
 typedef $$JobsTableUpdateCompanionBuilder = JobsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String> title,
   Value<String?> companyName,
@@ -8505,6 +10000,15 @@ class $$JobsTableFilterComposer extends Composer<_$AppDatabase, $JobsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -8584,6 +10088,15 @@ class $$JobsTableOrderingComposer extends Composer<_$AppDatabase, $JobsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -8666,6 +10179,15 @@ class $$JobsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -8756,6 +10278,9 @@ class $$JobsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$JobsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String> title = const Value.absent(),
             Value<String?> companyName = const Value.absent(),
@@ -8781,6 +10306,9 @@ class $$JobsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               JobsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             title: title,
             companyName: companyName,
@@ -8806,6 +10334,9 @@ class $$JobsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             required String title,
             Value<String?> companyName = const Value.absent(),
@@ -8831,6 +10362,9 @@ class $$JobsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               JobsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             title: title,
             companyName: companyName,
@@ -8876,6 +10410,9 @@ typedef $$JobsTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function()>;
 typedef $$JobApplicationsTableCreateCompanionBuilder = JobApplicationsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> jobId,
   Value<String?> applicantId,
@@ -8893,6 +10430,9 @@ typedef $$JobApplicationsTableCreateCompanionBuilder = JobApplicationsCompanion
 });
 typedef $$JobApplicationsTableUpdateCompanionBuilder = JobApplicationsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> jobId,
   Value<String?> applicantId,
@@ -8918,6 +10458,15 @@ class $$JobApplicationsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -8971,6 +10520,15 @@ class $$JobApplicationsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -9024,6 +10582,15 @@ class $$JobApplicationsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -9091,6 +10658,9 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$JobApplicationsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> jobId = const Value.absent(),
             Value<String?> applicantId = const Value.absent(),
@@ -9107,6 +10677,9 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               JobApplicationsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             jobId: jobId,
             applicantId: applicantId,
@@ -9123,6 +10696,9 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> jobId = const Value.absent(),
             Value<String?> applicantId = const Value.absent(),
@@ -9139,6 +10715,9 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               JobApplicationsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             jobId: jobId,
             applicantId: applicantId,
@@ -9177,6 +10756,9 @@ typedef $$JobApplicationsTableProcessedTableManager = ProcessedTableManager<
     JobApplication,
     PrefetchHooks Function()>;
 typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   required String title,
   Value<String?> description,
@@ -9199,6 +10781,9 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<int> rowid,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String> title,
   Value<String?> description,
@@ -9230,6 +10815,15 @@ class $$EventsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -9298,6 +10892,15 @@ class $$EventsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -9367,6 +10970,15 @@ class $$EventsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -9448,6 +11060,9 @@ class $$EventsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$EventsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String> title = const Value.absent(),
             Value<String?> description = const Value.absent(),
@@ -9470,6 +11085,9 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             title: title,
             description: description,
@@ -9492,6 +11110,9 @@ class $$EventsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             required String title,
             Value<String?> description = const Value.absent(),
@@ -9514,6 +11135,9 @@ class $$EventsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               EventsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             title: title,
             description: description,
@@ -9555,6 +11179,9 @@ typedef $$EventsTableProcessedTableManager = ProcessedTableManager<
     Event,
     PrefetchHooks Function()>;
 typedef $$GroupsTableCreateCompanionBuilder = GroupsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   required String name,
   Value<String?> description,
@@ -9569,6 +11196,9 @@ typedef $$GroupsTableCreateCompanionBuilder = GroupsCompanion Function({
   Value<int> rowid,
 });
 typedef $$GroupsTableUpdateCompanionBuilder = GroupsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String> name,
   Value<String?> description,
@@ -9592,6 +11222,15 @@ class $$GroupsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -9637,6 +11276,15 @@ class $$GroupsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -9682,6 +11330,15 @@ class $$GroupsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -9739,6 +11396,9 @@ class $$GroupsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$GroupsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<String?> description = const Value.absent(),
@@ -9753,6 +11413,9 @@ class $$GroupsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               GroupsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             name: name,
             description: description,
@@ -9767,6 +11430,9 @@ class $$GroupsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             required String name,
             Value<String?> description = const Value.absent(),
@@ -9781,6 +11447,9 @@ class $$GroupsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               GroupsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             name: name,
             description: description,
@@ -9815,6 +11484,9 @@ typedef $$GroupsTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function()>;
 typedef $$ConnectionsTableCreateCompanionBuilder = ConnectionsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> requesterId,
   Value<String?> addresseeId,
@@ -9825,6 +11497,9 @@ typedef $$ConnectionsTableCreateCompanionBuilder = ConnectionsCompanion
 });
 typedef $$ConnectionsTableUpdateCompanionBuilder = ConnectionsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> requesterId,
   Value<String?> addresseeId,
@@ -9843,6 +11518,15 @@ class $$ConnectionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -9871,6 +11555,15 @@ class $$ConnectionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -9899,6 +11592,15 @@ class $$ConnectionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -9941,6 +11643,9 @@ class $$ConnectionsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$ConnectionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> requesterId = const Value.absent(),
             Value<String?> addresseeId = const Value.absent(),
@@ -9950,6 +11655,9 @@ class $$ConnectionsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               ConnectionsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             requesterId: requesterId,
             addresseeId: addresseeId,
@@ -9959,6 +11667,9 @@ class $$ConnectionsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> requesterId = const Value.absent(),
             Value<String?> addresseeId = const Value.absent(),
@@ -9968,6 +11679,9 @@ class $$ConnectionsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               ConnectionsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             requesterId: requesterId,
             addresseeId: addresseeId,
@@ -9996,6 +11710,9 @@ typedef $$ConnectionsTableProcessedTableManager = ProcessedTableManager<
     Connection,
     PrefetchHooks Function()>;
 typedef $$DmMessagesTableCreateCompanionBuilder = DmMessagesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> senderId,
   Value<String?> recipientId,
@@ -10005,6 +11722,9 @@ typedef $$DmMessagesTableCreateCompanionBuilder = DmMessagesCompanion Function({
   Value<int> rowid,
 });
 typedef $$DmMessagesTableUpdateCompanionBuilder = DmMessagesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> senderId,
   Value<String?> recipientId,
@@ -10023,6 +11743,15 @@ class $$DmMessagesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -10051,6 +11780,15 @@ class $$DmMessagesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -10079,6 +11817,15 @@ class $$DmMessagesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -10121,6 +11868,9 @@ class $$DmMessagesTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$DmMessagesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> senderId = const Value.absent(),
             Value<String?> recipientId = const Value.absent(),
@@ -10130,6 +11880,9 @@ class $$DmMessagesTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               DmMessagesCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             senderId: senderId,
             recipientId: recipientId,
@@ -10139,6 +11892,9 @@ class $$DmMessagesTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> senderId = const Value.absent(),
             Value<String?> recipientId = const Value.absent(),
@@ -10148,6 +11904,9 @@ class $$DmMessagesTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               DmMessagesCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             senderId: senderId,
             recipientId: recipientId,
@@ -10176,6 +11935,9 @@ typedef $$DmMessagesTableProcessedTableManager = ProcessedTableManager<
     DmMessage,
     PrefetchHooks Function()>;
 typedef $$MentorsTableCreateCompanionBuilder = MentorsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> profileId,
   Value<String?> expertise,
@@ -10187,6 +11949,9 @@ typedef $$MentorsTableCreateCompanionBuilder = MentorsCompanion Function({
   Value<int> rowid,
 });
 typedef $$MentorsTableUpdateCompanionBuilder = MentorsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> profileId,
   Value<String?> expertise,
@@ -10207,6 +11972,15 @@ class $$MentorsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -10241,6 +12015,15 @@ class $$MentorsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -10275,6 +12058,15 @@ class $$MentorsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -10323,6 +12115,9 @@ class $$MentorsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$MentorsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> profileId = const Value.absent(),
             Value<String?> expertise = const Value.absent(),
@@ -10334,6 +12129,9 @@ class $$MentorsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               MentorsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             profileId: profileId,
             expertise: expertise,
@@ -10345,6 +12143,9 @@ class $$MentorsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> profileId = const Value.absent(),
             Value<String?> expertise = const Value.absent(),
@@ -10356,6 +12157,9 @@ class $$MentorsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               MentorsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             profileId: profileId,
             expertise: expertise,
@@ -10387,6 +12191,9 @@ typedef $$MentorsTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function()>;
 typedef $$MentorshipRelationshipsTableCreateCompanionBuilder
     = MentorshipRelationshipsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> mentorId,
   Value<String?> menteeId,
@@ -10400,6 +12207,9 @@ typedef $$MentorshipRelationshipsTableCreateCompanionBuilder
 });
 typedef $$MentorshipRelationshipsTableUpdateCompanionBuilder
     = MentorshipRelationshipsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> mentorId,
   Value<String?> menteeId,
@@ -10421,6 +12231,15 @@ class $$MentorshipRelationshipsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -10458,6 +12277,15 @@ class $$MentorshipRelationshipsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -10495,6 +12323,15 @@ class $$MentorshipRelationshipsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -10554,6 +12391,9 @@ class $$MentorshipRelationshipsTableTableManager extends RootTableManager<
               $$MentorshipRelationshipsTableAnnotationComposer(
                   $db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> mentorId = const Value.absent(),
             Value<String?> menteeId = const Value.absent(),
@@ -10566,6 +12406,9 @@ class $$MentorshipRelationshipsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               MentorshipRelationshipsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             mentorId: mentorId,
             menteeId: menteeId,
@@ -10578,6 +12421,9 @@ class $$MentorshipRelationshipsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> mentorId = const Value.absent(),
             Value<String?> menteeId = const Value.absent(),
@@ -10590,6 +12436,9 @@ class $$MentorshipRelationshipsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               MentorshipRelationshipsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             mentorId: mentorId,
             menteeId: menteeId,
@@ -10627,6 +12476,9 @@ typedef $$MentorshipRelationshipsTableProcessedTableManager
         PrefetchHooks Function()>;
 typedef $$NotificationsTableCreateCompanionBuilder = NotificationsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   required String id,
   Value<String?> userId,
   Value<String?> type,
@@ -10639,6 +12491,9 @@ typedef $$NotificationsTableCreateCompanionBuilder = NotificationsCompanion
 });
 typedef $$NotificationsTableUpdateCompanionBuilder = NotificationsCompanion
     Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
   Value<String> id,
   Value<String?> userId,
   Value<String?> type,
@@ -10659,6 +12514,15 @@ class $$NotificationsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -10693,6 +12557,15 @@ class $$NotificationsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -10727,6 +12600,15 @@ class $$NotificationsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -10778,6 +12660,9 @@ class $$NotificationsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$NotificationsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             Value<String> id = const Value.absent(),
             Value<String?> userId = const Value.absent(),
             Value<String?> type = const Value.absent(),
@@ -10789,6 +12674,9 @@ class $$NotificationsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               NotificationsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             userId: userId,
             type: type,
@@ -10800,6 +12688,9 @@ class $$NotificationsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
             required String id,
             Value<String?> userId = const Value.absent(),
             Value<String?> type = const Value.absent(),
@@ -10811,6 +12702,9 @@ class $$NotificationsTableTableManager extends RootTableManager<
             Value<int> rowid = const Value.absent(),
           }) =>
               NotificationsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
             id: id,
             userId: userId,
             type: type,

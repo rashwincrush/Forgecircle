@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../syncable_table.dart';
+
 /// Local cache of events.
 /// Mirrors a subset of `public.events`.
-class Events extends Table {
+class Events extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get title => text()();
   TextColumn get description => text().nullable()();
@@ -30,7 +32,7 @@ class Events extends Table {
 
 /// Local cache of groups.
 /// Mirrors a subset of `public.groups`.
-class Groups extends Table {
+class Groups extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get description => text().nullable()();
@@ -50,7 +52,7 @@ class Groups extends Table {
 
 /// Local cache of the authenticated user's connections.
 /// Mirrors a subset of `public.connections`.
-class Connections extends Table {
+class Connections extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get requesterId => text().nullable()();
   TextColumn get addresseeId => text().nullable()();
@@ -65,7 +67,7 @@ class Connections extends Table {
 
 /// Local cache of direct messages for offline read.
 /// Mirrors a subset of `public.dm_messages`.
-class DmMessages extends Table {
+class DmMessages extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get senderId => text().nullable()();
   TextColumn get recipientId => text().nullable()();

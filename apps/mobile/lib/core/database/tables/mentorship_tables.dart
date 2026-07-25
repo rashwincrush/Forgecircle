@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../syncable_table.dart';
+
 /// Local cache of mentors (directory).
 /// Mirrors a subset of `public.mentors`.
-class Mentors extends Table {
+class Mentors extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get profileId => text().nullable()();
   TextColumn get expertise => text().nullable()(); // comma-separated
@@ -18,7 +20,7 @@ class Mentors extends Table {
 
 /// Local cache of the authenticated user's mentorship relationships.
 /// Mirrors a subset of `public.mentorship_relationships`.
-class MentorshipRelationships extends Table {
+class MentorshipRelationships extends Table with SyncableTable {
   TextColumn get id => text()();
   TextColumn get mentorId => text().nullable()();
   TextColumn get menteeId => text().nullable()();
