@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_provider.dart';
 import '../../core/auth/auth_state.dart';
@@ -39,6 +40,11 @@ class DashboardScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.dashboardTitle),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.link),
+            tooltip: 'Linked Accounts',
+            onPressed: () => context.go('/settings/account-linking'),
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: l10n.dashboardSignOut,

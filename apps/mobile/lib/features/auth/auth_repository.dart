@@ -86,6 +86,88 @@ class AuthRepository {
       redirectTo: redirectTo,
     );
   }
+
+  // ── Account linking ────────────────────────────────────────────────
+
+  /// Links a Google OAuth identity to the currently signed-in user's
+  /// account.
+  ///
+  /// This allows a user who originally signed up with email/password to
+  /// later link their Google account so they can sign in with either
+  /// method. The user must be authenticated before calling this method.
+  ///
+  /// The [redirectTo] deep-link URL must be registered in the Supabase
+  /// dashboard. Throws on failure.
+  Future<void> linkGoogleIdentity({required String redirectTo}) async {
+    await _client.auth.linkIdentity(
+      OAuthProvider.google,
+      redirectTo: redirectTo,
+    );
+  }
+
+  /// Links an Apple OAuth identity to the currently signed-in user's
+  /// account.
+  ///
+  /// Same as [linkGoogleIdentity] but for Apple Sign-In. The user must
+  /// be authenticated before calling this method. Throws on failure.
+  Future<void> linkAppleIdentity({required String redirectTo}) async {
+    await _client.auth.linkIdentity(
+      OAuthProvider.apple,
+      redirectTo: redirectTo,
+    );
+  }
+
+  /// Unlinks an OAuth identity from the currently signed-in user's
+  /// account.
+  ///
+  /// The [provider] must be one of 'google' or 'apple'. The user must
+  /// have at least one other identity (email/password or another OAuth
+  /// provider) remaining after unlinking, otherwise Supabase will reject
+  /// the request.
+  ///
+  /// Throws on failure.
+  Future<void> unlinkIdentity({required String provider}) async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw const AuthException('Not authenticated');
+    }
+    final identity = user.identities?.firstWhere(
+      (id) => id.provider == provider,
+      orElse: () => throw AuthException('No linked identity for $provider'),
+    );
+    if (identity == null) {
+      throw AuthException('No linked identity for $provider');
+    }
+    await _client.auth.unlinkIdentity(identity);
+  }
+
+  /// Returns the list of OAuth identities linked to the current user.
+  ///
+  /// Each identity is a map with 'provider' (e.g. 'google', 'apple')
+  /// and 'identity_id' keys. Returns an empty list if the user has no
+  /// linked OAuth identities (e.g. email/password only).
+  List<Map<String, dynamic>> get linkedIdentities {
+    final user = _client.auth.currentUser;
+    if (user == null) return [];
+    return user.identities
+            ?.map(
+              (id) => {
+                'provider': id.provider,
+                'identity_id': id.identityId,
+                'email': id.identityData?['email'],
+              },
+            )
+            .toList() ??
+        const [];
+  }
+
+  /// Returns true if the current user has a linked identity for the
+  /// given [provider] (e.g. 'google', 'apple').
+  bool hasLinkedIdentity(String provider) {
+    final user = _client.auth.currentUser;
+    if (user == null) return false;
+    return user.identities?.any((id) => id.provider == provider) ?? false;
+  }
 }
 
 /// Provides a singleton [AuthRepository] backed by the Supabase client.
