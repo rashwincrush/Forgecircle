@@ -15226,3 +15226,103 @@ $function$;
 --      policy. Platform admins (is_super_admin) retain global access.
 -- Result: security_events_tenant_scoped: 1 (PASS)
 -- =============================================================================
+
+-- =============================================================================
+-- Phase B: Authorization Kernel — 9 migrations applied via MCP
+-- Date: 2026-07-26
+-- Schema: forgecircle_ssot (target SSOT)
+-- ADR: Option 2 (institute_owner > tenant_admin > admin)
+-- =============================================================================
+
+-- Migration: ssot_step1_enums_and_role_catalog
+-- Date: 2026-07-26
+-- Created: forgecircle_ssot.tenant_role_enum (13 values, super_admin RETIRED → tenant_admin)
+--          forgecircle_ssot.platform_role_enum (3 values)
+--          forgecircle_ssot.tenant_status_enum (4 values)
+--          forgecircle_ssot.role_catalog (16 roles: 3 platform + 13 tenant)
+--          forgecircle_ssot.touch_updated_at() function + trigger
+-- Verified: 16 roles, 0 super_admin, 1 tenant_admin
+-- Result: PASS
+
+-- Migration: ssot_step2_permission_catalog_and_role_permissions
+-- Date: 2026-07-26
+-- Created: forgecircle_ssot.permission_catalog (65 permissions: 11 platform + 54 tenant)
+--          forgecircle_ssot.role_permissions (108 grants)
+-- Populated from 105 feature_role_permissions mappings (Option 2: super_admin→tenant_admin, admin preserved)
+-- Verified: tenant_admin=22 perms, admin=17 perms, institute_owner=8 perms, platform_owner=11 perms
+-- Result: PASS
+
+-- Migration: ssot_step3_feature_permission_requirements
+-- Date: 2026-07-26
+-- Created: forgecircle_ssot.feature_permission_requirements (25 requirements across 13 features)
+-- Replaces feature_role_permissions as canonical feature→permission mapping
+-- Verified: 25 requirements, 13 unique features
+-- Result: PASS
+
+-- Migration: ssot_step4_tenants_and_membership_tables
+-- Date: 2026-07-26
+-- Created: forgecircle_ssot.tenants, platform_memberships, tenant_memberships
+-- Per Decision 5: tenant_memberships has NO 'role' column — only 'tenant_role'
+-- 7 indexes (2 partial unique, 5 performance), RLS enabled on all 3 tables
+-- Verified: 0 legacy role column, 1 tenant_role column, RLS enabled
+-- Result: PASS
+
+-- Migration: ssot_step5_permission_helper_contract
+-- Date: 2026-07-26
+-- Created: 7 helper functions (current_tenant_id, has_tenant_permission, has_platform_permission,
+--          is_service_role, has_any_tenant_permission, get_user_tenant_role, get_user_platform_role)
+-- All SECURITY DEFINER, SET search_path = forgecircle_ssot, pg_temp
+-- Verified: all 7 functions exist
+-- Result: PASS
+
+-- Migration: ssot_step6_role_assignment_hierarchy_and_audit
+-- Date: 2026-07-26
+-- Created: forgecircle_ssot.role_assignment_log (audit table, RLS enabled)
+--          forgecircle_ssot.get_role_priority() helper
+--          forgecircle_ssot.assign_tenant_role() — enforces hierarchy (institute_owner > tenant_admin > admin)
+--          forgecircle_ssot.revoke_tenant_role() — enforces hierarchy
+--          forgecircle_ssot.transfer_tenant_ownership() — ownership transfer (institute_owner only)
+-- Verified: 4 functions, audit table with RLS
+-- Result: PASS
+
+-- Migration: ssot_step7_test_fixtures_and_verification
+-- Date: 2026-07-26
+-- Seeded: 2 tenants, 2 platform_memberships (founders as platform_owner),
+--         4 tenant_memberships (founders as institute_owner on both tenants),
+--         2 placement_officer test accounts
+-- Verified: 2 tenants, 2 platform memberships, 6 tenant memberships, 4 institute_owners, 2 placement_officers
+-- All 6 permission matrix tests passed
+-- Result: PASS
+
+-- Migration: ssot_step7b_rls_policies_for_authorization_tables
+-- Date: 2026-07-26
+-- Created: 22 RLS policies across 8 tables
+--   - tenants: 4 (SELECT/INSERT/UPDATE/DELETE)
+--   - platform_memberships: 4 (SELECT/INSERT/UPDATE/DELETE)
+--   - tenant_memberships: 4 (SELECT + deny direct INSERT/UPDATE/DELETE — must use assign_tenant_role())
+--   - role_assignment_log: 2 (SELECT + deny direct INSERT)
+--   - role_catalog, permission_catalog, role_permissions, feature_permission_requirements: 2 each (SELECT + write-deny)
+-- Granted USAGE on schema + SELECT on reference tables + EXECUTE on functions to authenticated
+-- Verified: 22 policies, 8 RLS-enabled tables
+-- Result: PASS
+
+-- Migration: ssot_step7c_fix_anon_execute_and_initplan
+-- Date: 2026-07-26
+-- Fix 1: Revoked EXECUTE from anon and PUBLIC on ALL forgecircle_ssot functions (per P22 RCA)
+-- Fix 2: Re-granted EXECUTE to authenticated (12 functions)
+-- Fix 3: Dropped and recreated 4 policies with direct auth.uid() to use (SELECT auth.uid() AS uid) wrapper
+--   - role_assignment_log_select_own_or_manager
+--   - tenants_select_own_or_platform
+--   - platform_memberships_select_own_or_admin
+--   - tenant_memberships_select_own_or_manager
+-- Verified: ssot_anon_executable_sd=0, ssot_anon_executable_non_sd=0, ssot_auth_rls_initplan=0, authenticated_can_execute=12
+-- Result: PASS
+
+-- =============================================================================
+-- Phase B Authorization Kernel: COMPLETE
+-- Total migrations: 9 (step1 through step7c)
+-- Final SSOT inventory: 3 enums, 8 tables, 12 functions, 22 RLS policies
+--                       16 roles, 65 permissions, 108 role-permission grants, 25 feature-permission requirements
+--                       2 test tenants, 2 platform memberships, 6 tenant memberships
+-- All SSOT health checks PASS
+-- =============================================================================
