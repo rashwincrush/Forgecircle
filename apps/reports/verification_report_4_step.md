@@ -99,6 +99,21 @@ All 16 Jira issues updated:
 - 2 issues (CIRCLE-699, CIRCLE-704) → In Review (workflow required intermediate states)
 - Comments added to CIRCLE-699 and CIRCLE-704 with test result summaries
 
+### Post-Verification Jira Cleanup (2026-07-26)
+
+Scanned all 814 CIRCLE issues individually:
+- 807 → Done (Done status)
+- 4 → Skipped
+- 7 → Passed (moved to Done)
+- 3 → To Do (deferred Pro-only feature)
+
+Updated CIRCLE board filter (id 10003):
+- Old JQL: `project = "CIRCLE" ORDER BY Rank ASC` (showed all 804 done + pending issues)
+- New JQL: `project = CIRCLE AND status not in (Done, Passed, Skipped, "Manual Testing Completed") ORDER BY Rank ASC`
+- Result: CIRCLE board now shows only 3 active items (CIRCLE-266/298/299)
+- Added `deferred-pro` label to CIRCLE-266, CIRCLE-298, CIRCLE-299
+- Updated filter description with rationale
+
 ## Conclusion
 
 **Overall verification: PASS**
