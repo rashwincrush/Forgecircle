@@ -12,6 +12,30 @@
   "@splashSubtitle": {
     "description": "Subtitle shown on the splash screen while auth state resolves"
   },
+  "errorNotFoundTitle": "Page not found",
+  "@errorNotFoundTitle": {
+    "description": "Title shown on the 404 error screen"
+  },
+  "errorNotFoundMessage": "The page you're looking for doesn't exist or may have moved.",
+  "@errorNotFoundMessage": {
+    "description": "Message shown on the 404 error screen"
+  },
+  "errorUnauthorizedTitle": "Access denied",
+  "@errorUnauthorizedTitle": {
+    "description": "Title shown on the 403 unauthorized error screen"
+  },
+  "errorUnauthorizedMessage": "You don't have permission to access this page.",
+  "@errorUnauthorizedMessage": {
+    "description": "Message shown on the 403 unauthorized error screen"
+  },
+  "errorGoHome": "Go home",
+  "@errorGoHome": {
+    "description": "Button label to return home from the error screen"
+  },
+  "errorGoBack": "Go back",
+  "@errorGoBack": {
+    "description": "Button label to go back from the error screen"
+  },
   "loginTitle": "Welcome back",
   "@loginTitle": {
     "description": "Title on the login screen"

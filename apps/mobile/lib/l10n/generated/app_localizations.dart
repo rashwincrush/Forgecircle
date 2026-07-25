@@ -111,6 +111,42 @@ abstract class AppLocalizations {
   /// **'Your alumni network, anywhere'**
   String get splashSubtitle;
 
+  /// Title shown on the 404 error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get errorNotFoundTitle;
+
+  /// Message shown on the 404 error screen
+  ///
+  /// In en, this message translates to:
+  /// **'The page you\'re looking for doesn\'t exist or may have moved.'**
+  String get errorNotFoundMessage;
+
+  /// Title shown on the 403 unauthorized error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied'**
+  String get errorUnauthorizedTitle;
+
+  /// Message shown on the 403 unauthorized error screen
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to access this page.'**
+  String get errorUnauthorizedMessage;
+
+  /// Button label to return home from the error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get errorGoHome;
+
+  /// Button label to go back from the error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get errorGoBack;
+
   /// Title on the login screen
   ///
   /// In en, this message translates to:

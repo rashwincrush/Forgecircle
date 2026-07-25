@@ -16,6 +16,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashSubtitle => 'Your alumni network, anywhere';
 
   @override
+  String get errorNotFoundTitle => 'Page not found';
+
+  @override
+  String get errorNotFoundMessage => 'The page you\'re looking for doesn\'t exist or may have moved.';
+
+  @override
+  String get errorUnauthorizedTitle => 'Access denied';
+
+  @override
+  String get errorUnauthorizedMessage => 'You don\'t have permission to access this page.';
+
+  @override
+  String get errorGoHome => 'Go home';
+
+  @override
+  String get errorGoBack => 'Go back';
+
+  @override
   String get loginTitle => 'Welcome back';
 
   @override
