@@ -46,6 +46,11 @@ class DashboardScreen extends ConsumerWidget {
             onPressed: () => context.go('/settings/account-linking'),
           ),
           IconButton(
+            icon: const Icon(Icons.fingerprint),
+            tooltip: 'Biometric Unlock',
+            onPressed: () => context.go('/settings/biometric'),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             tooltip: l10n.dashboardSignOut,
             onPressed: () => _handleSignOut(context, ref),

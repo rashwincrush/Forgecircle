@@ -147,6 +147,72 @@ abstract class AppLocalizations {
   /// **'Go back'**
   String get errorGoBack;
 
+  /// Title of the biometric settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Unlock'**
+  String get biometricSettingsTitle;
+
+  /// Description shown on the biometric settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enable biometric authentication (Face ID / fingerprint) to quickly and securely unlock ForgeCircle without typing your password.'**
+  String get biometricSettingsDescription;
+
+  /// Help text shown below the biometric toggle
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, you\'ll be prompted to authenticate with biometrics when opening the app or after 15 minutes of inactivity. You can disable this at any time.'**
+  String get biometricSettingsHelp;
+
+  /// Label showing which biometrics are enrolled on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled: {biometrics}'**
+  String biometricEnrolledLabel(String biometrics);
+
+  /// Title for the biometric enable/disable toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometric unlock'**
+  String get biometricToggleTitle;
+
+  /// Status text when biometric is enabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled — biometric unlock is on'**
+  String get biometricToggleEnabled;
+
+  /// Status text when biometric is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled — password required on launch'**
+  String get biometricToggleDisabled;
+
+  /// Title shown when biometrics are not available on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics unavailable'**
+  String get biometricUnavailableTitle;
+
+  /// Message shown when biometrics are not available
+  ///
+  /// In en, this message translates to:
+  /// **'Your device doesn\'t have biometric authentication enrolled. Add a fingerprint or face scan in your device settings to enable this feature.'**
+  String get biometricUnavailableMessage;
+
+  /// Prompt shown when user toggles biometric on — they must authenticate first
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable biometric unlock'**
+  String get biometricEnablePrompt;
+
+  /// Error message when biometric authentication fails during enable
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication failed. Please try again.'**
+  String get biometricAuthFailed;
+
   /// Title on the login screen
   ///
   /// In en, this message translates to:

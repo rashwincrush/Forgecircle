@@ -36,6 +36,56 @@
   "@errorGoBack": {
     "description": "Button label to go back from the error screen"
   },
+  "biometricSettingsTitle": "Biometric Unlock",
+  "@biometricSettingsTitle": {
+    "description": "Title of the biometric settings screen"
+  },
+  "biometricSettingsDescription": "Enable biometric authentication (Face ID / fingerprint) to quickly and securely unlock ForgeCircle without typing your password.",
+  "@biometricSettingsDescription": {
+    "description": "Description shown on the biometric settings screen"
+  },
+  "biometricSettingsHelp": "When enabled, you'll be prompted to authenticate with biometrics when opening the app or after 15 minutes of inactivity. You can disable this at any time.",
+  "@biometricSettingsHelp": {
+    "description": "Help text shown below the biometric toggle"
+  },
+  "biometricEnrolledLabel": "Enrolled: {biometrics}",
+  "@biometricEnrolledLabel": {
+    "description": "Label showing which biometrics are enrolled on the device",
+    "placeholders": {
+      "biometrics": {
+        "type": "String",
+        "description": "Comma-separated list of enrolled biometric names"
+      }
+    }
+  },
+  "biometricToggleTitle": "Use biometric unlock",
+  "@biometricToggleTitle": {
+    "description": "Title for the biometric enable/disable toggle"
+  },
+  "biometricToggleEnabled": "Enabled — biometric unlock is on",
+  "@biometricToggleEnabled": {
+    "description": "Status text when biometric is enabled"
+  },
+  "biometricToggleDisabled": "Disabled — password required on launch",
+  "@biometricToggleDisabled": {
+    "description": "Status text when biometric is disabled"
+  },
+  "biometricUnavailableTitle": "Biometrics unavailable",
+  "@biometricUnavailableTitle": {
+    "description": "Title shown when biometrics are not available on the device"
+  },
+  "biometricUnavailableMessage": "Your device doesn't have biometric authentication enrolled. Add a fingerprint or face scan in your device settings to enable this feature.",
+  "@biometricUnavailableMessage": {
+    "description": "Message shown when biometrics are not available"
+  },
+  "biometricEnablePrompt": "Authenticate to enable biometric unlock",
+  "@biometricEnablePrompt": {
+    "description": "Prompt shown when user toggles biometric on — they must authenticate first"
+  },
+  "biometricAuthFailed": "Biometric authentication failed. Please try again.",
+  "@biometricAuthFailed": {
+    "description": "Error message when biometric authentication fails during enable"
+  },
   "loginTitle": "Welcome back",
   "@loginTitle": {
     "description": "Title on the login screen"

@@ -34,6 +34,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGoBack => 'Go back';
 
   @override
+  String get biometricSettingsTitle => 'Biometric Unlock';
+
+  @override
+  String get biometricSettingsDescription => 'Enable biometric authentication (Face ID / fingerprint) to quickly and securely unlock ForgeCircle without typing your password.';
+
+  @override
+  String get biometricSettingsHelp => 'When enabled, you\'ll be prompted to authenticate with biometrics when opening the app or after 15 minutes of inactivity. You can disable this at any time.';
+
+  @override
+  String biometricEnrolledLabel(String biometrics) {
+    return 'Enrolled: $biometrics';
+  }
+
+  @override
+  String get biometricToggleTitle => 'Use biometric unlock';
+
+  @override
+  String get biometricToggleEnabled => 'Enabled — biometric unlock is on';
+
+  @override
+  String get biometricToggleDisabled => 'Disabled — password required on launch';
+
+  @override
+  String get biometricUnavailableTitle => 'Biometrics unavailable';
+
+  @override
+  String get biometricUnavailableMessage => 'Your device doesn\'t have biometric authentication enrolled. Add a fingerprint or face scan in your device settings to enable this feature.';
+
+  @override
+  String get biometricEnablePrompt => 'Authenticate to enable biometric unlock';
+
+  @override
+  String get biometricAuthFailed => 'Biometric authentication failed. Please try again.';
+
+  @override
   String get loginTitle => 'Welcome back';
 
   @override

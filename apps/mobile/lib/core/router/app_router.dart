@@ -7,6 +7,7 @@ import '../../features/auth/signup_screen.dart';
 import '../../features/auth/user_role.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/error/error_screen.dart';
+import '../../features/settings/biometric_settings_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../auth/auth_provider.dart';
 import '../auth/auth_state.dart';
@@ -82,6 +83,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/account-linking',
         builder: (context, state) => const AccountLinkingScreen(),
+      ),
+      GoRoute(
+        path: '/settings/biometric',
+        builder: (context, state) => const BiometricSettingsScreen(),
       ),
       // ── Role-specific dashboards ──────────────────────────────────
       GoRoute(
