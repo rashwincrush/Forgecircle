@@ -23,7 +23,8 @@ class MentorshipRelationships extends Table {
   TextColumn get mentorId => text().nullable()();
   TextColumn get menteeId => text().nullable()();
   TextColumn get status => text().withDefault(
-      const Constant('pending'))(); // pending|active|completed|declined
+        const Constant('pending'),
+      )(); // pending|active|completed|declined
   TextColumn get topics => text().nullable()(); // comma-separated
   DateTimeColumn get startDate => dateTime().nullable()();
   DateTimeColumn get endDate => dateTime().nullable()();

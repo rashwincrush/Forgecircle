@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-import 'database_connection.dart';
 import 'tables/job_tables.dart';
 import 'tables/mentorship_tables.dart';
 import 'tables/notification_tables.dart';
@@ -37,7 +36,10 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(openConnection());
+  /// Production constructor — accepts a pre-built `QueryExecutor`
+  /// (typically from `openEncryptedConnection` or
+  /// `openUnencryptedConnection` in `database_connection.dart`).
+  AppDatabase(super.e);
 
   /// Constructor for tests — accepts an in-memory [QueryExecutor].
   AppDatabase.forTesting(super.e);
