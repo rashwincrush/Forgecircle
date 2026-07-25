@@ -10,6 +10,8 @@ import '../../core/theme/app_typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_repository.dart';
 import '../auth/user_role.dart';
+import 'dashboard_stats_repository.dart';
+import 'quick_stats_widget.dart';
 
 /// Role-aware dashboard shown after authentication.
 ///
@@ -95,6 +97,9 @@ class DashboardScreen extends ConsumerWidget {
                   _RoleBadge(role: resolvedRole, accent: accent),
                 ],
               ),
+              const SizedBox(height: AppSpacing.xl),
+              // ── Quick stats row ─────────────────────────────────────
+              _buildStatsSection(context, ref, theme, resolvedRole),
               const SizedBox(height: AppSpacing.xl),
               // ── Role-specific quick actions ─────────────────────────
               Text(
@@ -256,6 +261,160 @@ class DashboardScreen extends ConsumerWidget {
         ],
     };
   }
+
+  Widget _buildStatsSection(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeData theme,
+    UserRole resolvedRole,
+  ) {
+    final statsAsync = ref.watch(dashboardStatsProvider);
+
+    return statsAsync.when(
+      data: (stats) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          QuickStatsRow(
+            stats: stats,
+            onTapJobs: () => _showComingSoon(context, 'Jobs'),
+            onTapEvents: () => _showComingSoon(context, 'Events'),
+            onTapMessages: () => _showComingSoon(context, 'Messages'),
+          ),
+          if (_secondaryStatsForRole(resolvedRole).isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SecondaryStatsRow(
+              stats: stats,
+              items: _secondaryStatsForRole(resolvedRole),
+            ),
+          ],
+        ],
+      ),
+      loading: () => const SizedBox(
+        height: 90,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      ),
+      error: (error, stack) => SizedBox(
+        height: 90,
+        child: Center(
+          child: Text(
+            'Stats unavailable',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Returns role-specific secondary stats for the horizontal scroll row.
+  List<SecondaryStatItem> _secondaryStatsForRole(UserRole role) {
+    return switch (role) {
+      UserRole.alumni => [
+          const SecondaryStatItem(
+            icon: Icons.people_outline,
+            label: 'Connections',
+            color: AppColors.roleAlumni,
+            countGetter: _getConnections,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.group_outlined,
+            label: 'Groups',
+            color: AppColors.roleAlumni,
+            countGetter: _getGroups,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.school,
+            label: 'Mentors',
+            color: AppColors.roleAlumni,
+            countGetter: _getMentors,
+          ),
+        ],
+      UserRole.student => [
+          const SecondaryStatItem(
+            icon: Icons.people_outline,
+            label: 'Connections',
+            color: AppColors.roleStudent,
+            countGetter: _getConnections,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.school,
+            label: 'Mentors',
+            color: AppColors.roleStudent,
+            countGetter: _getMentors,
+          ),
+        ],
+      UserRole.placementOfficer => [
+          const SecondaryStatItem(
+            icon: Icons.post_add,
+            label: 'Jobs',
+            color: AppColors.rolePlacementOfficer,
+            countGetter: _getJobs,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.people_alt_outlined,
+            label: 'Applications',
+            color: AppColors.rolePlacementOfficer,
+            countGetter: _getApplications,
+          ),
+        ],
+      UserRole.employer => [
+          const SecondaryStatItem(
+            icon: Icons.post_add,
+            label: 'Jobs',
+            color: AppColors.roleEmployer,
+            countGetter: _getJobs,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.people_alt_outlined,
+            label: 'Applications',
+            color: AppColors.roleEmployer,
+            countGetter: _getApplications,
+          ),
+        ],
+      UserRole.admin => [
+          const SecondaryStatItem(
+            icon: Icons.group_outlined,
+            label: 'Groups',
+            color: AppColors.roleAdmin,
+            countGetter: _getGroups,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.people_outline,
+            label: 'Mentors',
+            color: AppColors.roleAdmin,
+            countGetter: _getMentors,
+          ),
+        ],
+      UserRole.superAdmin => [
+          const SecondaryStatItem(
+            icon: Icons.group_outlined,
+            label: 'Groups',
+            color: AppColors.roleSuperAdmin,
+            countGetter: _getGroups,
+          ),
+          const SecondaryStatItem(
+            icon: Icons.people_outline,
+            label: 'Mentors',
+            color: AppColors.roleSuperAdmin,
+            countGetter: _getMentors,
+          ),
+        ],
+    };
+  }
+
+  void _showComingSoon(BuildContext context, String label) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$label — coming soon')),
+    );
+  }
+
+  // Static count getters for SecondaryStatItem.
+  static int _getConnections(DashboardStats s) => s.connections;
+  static int _getGroups(DashboardStats s) => s.groups;
+  static int _getMentors(DashboardStats s) => s.mentors;
+  static int _getJobs(DashboardStats s) => s.jobs;
+  static int _getApplications(DashboardStats s) => s.applications;
 
   IconData _roleIcon(UserRole role) {
     return switch (role) {
