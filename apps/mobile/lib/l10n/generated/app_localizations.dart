@@ -213,6 +213,42 @@ abstract class AppLocalizations {
   /// **'Biometric authentication failed. Please try again.'**
   String get biometricAuthFailed;
 
+  /// Title shown on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'App Locked'**
+  String get lockScreenTitle;
+
+  /// Subtitle shown on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate with biometrics to continue using ForgeCircle.'**
+  String get lockScreenSubtitle;
+
+  /// System biometric prompt reason shown on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to unlock ForgeCircle'**
+  String get lockScreenPrompt;
+
+  /// Button label to trigger biometric unlock
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get lockScreenUnlock;
+
+  /// Error message when biometric auth fails on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please try again.'**
+  String get lockScreenAuthFailed;
+
+  /// Button label to sign out from the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out instead'**
+  String get lockScreenSignOut;
+
   /// Title on the login screen
   ///
   /// In en, this message translates to:

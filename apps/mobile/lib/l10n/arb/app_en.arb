@@ -86,6 +86,30 @@
   "@biometricAuthFailed": {
     "description": "Error message when biometric authentication fails during enable"
   },
+  "lockScreenTitle": "App Locked",
+  "@lockScreenTitle": {
+    "description": "Title shown on the lock screen"
+  },
+  "lockScreenSubtitle": "Authenticate with biometrics to continue using ForgeCircle.",
+  "@lockScreenSubtitle": {
+    "description": "Subtitle shown on the lock screen"
+  },
+  "lockScreenPrompt": "Authenticate to unlock ForgeCircle",
+  "@lockScreenPrompt": {
+    "description": "System biometric prompt reason shown on the lock screen"
+  },
+  "lockScreenUnlock": "Unlock with biometrics",
+  "@lockScreenUnlock": {
+    "description": "Button label to trigger biometric unlock"
+  },
+  "lockScreenAuthFailed": "Authentication failed. Please try again.",
+  "@lockScreenAuthFailed": {
+    "description": "Error message when biometric auth fails on the lock screen"
+  },
+  "lockScreenSignOut": "Sign out instead",
+  "@lockScreenSignOut": {
+    "description": "Button label to sign out from the lock screen"
+  },
   "loginTitle": "Welcome back",
   "@loginTitle": {
     "description": "Title on the login screen"

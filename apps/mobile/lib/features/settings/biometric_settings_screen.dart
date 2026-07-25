@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../../core/auth/session_manager.dart';
 import '../../core/security/biometric_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -86,8 +87,12 @@ class _BiometricSettingsScreenState
           return;
         }
         await service.enableBiometric();
+        // Notify session manager to start tracking.
+        await ref.read(sessionManagerProvider).onBiometricEnabled();
       } else {
         await service.disableBiometric();
+        // Notify session manager to stop tracking.
+        await ref.read(sessionManagerProvider).onBiometricDisabled();
       }
       if (!mounted) return;
       setState(() {

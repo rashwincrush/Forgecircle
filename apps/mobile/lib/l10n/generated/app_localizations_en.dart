@@ -69,6 +69,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricAuthFailed => 'Biometric authentication failed. Please try again.';
 
   @override
+  String get lockScreenTitle => 'App Locked';
+
+  @override
+  String get lockScreenSubtitle => 'Authenticate with biometrics to continue using ForgeCircle.';
+
+  @override
+  String get lockScreenPrompt => 'Authenticate to unlock ForgeCircle';
+
+  @override
+  String get lockScreenUnlock => 'Unlock with biometrics';
+
+  @override
+  String get lockScreenAuthFailed => 'Authentication failed. Please try again.';
+
+  @override
+  String get lockScreenSignOut => 'Sign out instead';
+
+  @override
   String get loginTitle => 'Welcome back';
 
   @override
