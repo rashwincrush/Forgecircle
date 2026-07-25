@@ -37,6 +37,7 @@ part 'app_database.g.dart';
     Notifications,
     SyncMetadata,
     SyncQueue,
+    SyncConflicts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -145,6 +146,17 @@ class AppDatabase extends _$AppDatabase {
         if (from < 4) {
           // v4: add GroupPosts table for group post feed cache.
           await m.createTable(groupPosts);
+        }
+        if (from < 5) {
+          // v5: extend SyncQueue with status/retryCount/nextRunAt/
+          // conflictStrategy/priority columns and add SyncConflicts
+          // table for conflict resolution.
+          await m.addColumn(syncQueue, syncQueue.status);
+          await m.addColumn(syncQueue, syncQueue.retryCount);
+          await m.addColumn(syncQueue, syncQueue.nextRunAt);
+          await m.addColumn(syncQueue, syncQueue.conflictStrategy);
+          await m.addColumn(syncQueue, syncQueue.priority);
+          await m.createTable(syncConflicts);
         }
       },
     );

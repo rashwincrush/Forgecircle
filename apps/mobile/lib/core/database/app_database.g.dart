@@ -9570,11 +9570,46 @@ class $SyncQueueTable extends SyncQueue
   late final GeneratedColumn<String> payload = GeneratedColumn<String>(
       'payload', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
   static const VerificationMeta _attemptsMeta =
       const VerificationMeta('attempts');
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
       'attempts', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _retryCountMeta =
+      const VerificationMeta('retryCount');
+  @override
+  late final GeneratedColumn<int> retryCount = GeneratedColumn<int>(
+      'retry_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _nextRunAtMeta =
+      const VerificationMeta('nextRunAt');
+  @override
+  late final GeneratedColumn<DateTime> nextRunAt = GeneratedColumn<DateTime>(
+      'next_run_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _conflictStrategyMeta =
+      const VerificationMeta('conflictStrategy');
+  @override
+  late final GeneratedColumn<String> conflictStrategy = GeneratedColumn<String>(
+      'conflict_strategy', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _priorityMeta =
+      const VerificationMeta('priority');
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+      'priority', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
@@ -9607,7 +9642,12 @@ class $SyncQueueTable extends SyncQueue
         operation,
         recordId,
         payload,
+        status,
         attempts,
+        retryCount,
+        nextRunAt,
+        conflictStrategy,
+        priority,
         lastError,
         createdAt,
         updatedAt
@@ -9649,9 +9689,35 @@ class $SyncQueueTable extends SyncQueue
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
     if (data.containsKey('attempts')) {
       context.handle(_attemptsMeta,
           attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
+    }
+    if (data.containsKey('retry_count')) {
+      context.handle(
+          _retryCountMeta,
+          retryCount.isAcceptableOrUnknown(
+              data['retry_count']!, _retryCountMeta));
+    }
+    if (data.containsKey('next_run_at')) {
+      context.handle(
+          _nextRunAtMeta,
+          nextRunAt.isAcceptableOrUnknown(
+              data['next_run_at']!, _nextRunAtMeta));
+    }
+    if (data.containsKey('conflict_strategy')) {
+      context.handle(
+          _conflictStrategyMeta,
+          conflictStrategy.isAcceptableOrUnknown(
+              data['conflict_strategy']!, _conflictStrategyMeta));
+    }
+    if (data.containsKey('priority')) {
+      context.handle(_priorityMeta,
+          priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta));
     }
     if (data.containsKey('last_error')) {
       context.handle(_lastErrorMeta,
@@ -9684,8 +9750,18 @@ class $SyncQueueTable extends SyncQueue
           .read(DriftSqlType.string, data['${effectivePrefix}record_id']),
       payload: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       attempts: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      retryCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}retry_count'])!,
+      nextRunAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}next_run_at']),
+      conflictStrategy: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}conflict_strategy']),
+      priority: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}priority'])!,
       lastError: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}last_error']),
       createdAt: attachedDatabase.typeMapping
@@ -9707,7 +9783,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   final String operation;
   final String? recordId;
   final String payload;
+  final String status;
   final int attempts;
+  final int retryCount;
+  final DateTime? nextRunAt;
+  final String? conflictStrategy;
+  final int priority;
   final String? lastError;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -9717,7 +9798,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
       required this.operation,
       this.recordId,
       required this.payload,
+      required this.status,
       required this.attempts,
+      required this.retryCount,
+      this.nextRunAt,
+      this.conflictStrategy,
+      required this.priority,
       this.lastError,
       required this.createdAt,
       required this.updatedAt});
@@ -9731,7 +9817,16 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
       map['record_id'] = Variable<String>(recordId);
     }
     map['payload'] = Variable<String>(payload);
+    map['status'] = Variable<String>(status);
     map['attempts'] = Variable<int>(attempts);
+    map['retry_count'] = Variable<int>(retryCount);
+    if (!nullToAbsent || nextRunAt != null) {
+      map['next_run_at'] = Variable<DateTime>(nextRunAt);
+    }
+    if (!nullToAbsent || conflictStrategy != null) {
+      map['conflict_strategy'] = Variable<String>(conflictStrategy);
+    }
+    map['priority'] = Variable<int>(priority);
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
     }
@@ -9749,7 +9844,16 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
           ? const Value.absent()
           : Value(recordId),
       payload: Value(payload),
+      status: Value(status),
       attempts: Value(attempts),
+      retryCount: Value(retryCount),
+      nextRunAt: nextRunAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextRunAt),
+      conflictStrategy: conflictStrategy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictStrategy),
+      priority: Value(priority),
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastError),
@@ -9767,7 +9871,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
       operation: serializer.fromJson<String>(json['operation']),
       recordId: serializer.fromJson<String?>(json['recordId']),
       payload: serializer.fromJson<String>(json['payload']),
+      status: serializer.fromJson<String>(json['status']),
       attempts: serializer.fromJson<int>(json['attempts']),
+      retryCount: serializer.fromJson<int>(json['retryCount']),
+      nextRunAt: serializer.fromJson<DateTime?>(json['nextRunAt']),
+      conflictStrategy: serializer.fromJson<String?>(json['conflictStrategy']),
+      priority: serializer.fromJson<int>(json['priority']),
       lastError: serializer.fromJson<String?>(json['lastError']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -9782,7 +9891,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
       'operation': serializer.toJson<String>(operation),
       'recordId': serializer.toJson<String?>(recordId),
       'payload': serializer.toJson<String>(payload),
+      'status': serializer.toJson<String>(status),
       'attempts': serializer.toJson<int>(attempts),
+      'retryCount': serializer.toJson<int>(retryCount),
+      'nextRunAt': serializer.toJson<DateTime?>(nextRunAt),
+      'conflictStrategy': serializer.toJson<String?>(conflictStrategy),
+      'priority': serializer.toJson<int>(priority),
       'lastError': serializer.toJson<String?>(lastError),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -9795,7 +9909,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
           String? operation,
           Value<String?> recordId = const Value.absent(),
           String? payload,
+          String? status,
           int? attempts,
+          int? retryCount,
+          Value<DateTime?> nextRunAt = const Value.absent(),
+          Value<String?> conflictStrategy = const Value.absent(),
+          int? priority,
           Value<String?> lastError = const Value.absent(),
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -9805,7 +9924,14 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
         operation: operation ?? this.operation,
         recordId: recordId.present ? recordId.value : this.recordId,
         payload: payload ?? this.payload,
+        status: status ?? this.status,
         attempts: attempts ?? this.attempts,
+        retryCount: retryCount ?? this.retryCount,
+        nextRunAt: nextRunAt.present ? nextRunAt.value : this.nextRunAt,
+        conflictStrategy: conflictStrategy.present
+            ? conflictStrategy.value
+            : this.conflictStrategy,
+        priority: priority ?? this.priority,
         lastError: lastError.present ? lastError.value : this.lastError,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -9817,7 +9943,15 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
       operation: data.operation.present ? data.operation.value : this.operation,
       recordId: data.recordId.present ? data.recordId.value : this.recordId,
       payload: data.payload.present ? data.payload.value : this.payload,
+      status: data.status.present ? data.status.value : this.status,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      retryCount:
+          data.retryCount.present ? data.retryCount.value : this.retryCount,
+      nextRunAt: data.nextRunAt.present ? data.nextRunAt.value : this.nextRunAt,
+      conflictStrategy: data.conflictStrategy.present
+          ? data.conflictStrategy.value
+          : this.conflictStrategy,
+      priority: data.priority.present ? data.priority.value : this.priority,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -9832,7 +9966,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
           ..write('operation: $operation, ')
           ..write('recordId: $recordId, ')
           ..write('payload: $payload, ')
+          ..write('status: $status, ')
           ..write('attempts: $attempts, ')
+          ..write('retryCount: $retryCount, ')
+          ..write('nextRunAt: $nextRunAt, ')
+          ..write('conflictStrategy: $conflictStrategy, ')
+          ..write('priority: $priority, ')
           ..write('lastError: $lastError, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -9841,8 +9980,21 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
   }
 
   @override
-  int get hashCode => Object.hash(id, entity, operation, recordId, payload,
-      attempts, lastError, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+      id,
+      entity,
+      operation,
+      recordId,
+      payload,
+      status,
+      attempts,
+      retryCount,
+      nextRunAt,
+      conflictStrategy,
+      priority,
+      lastError,
+      createdAt,
+      updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9852,7 +10004,12 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
           other.operation == this.operation &&
           other.recordId == this.recordId &&
           other.payload == this.payload &&
+          other.status == this.status &&
           other.attempts == this.attempts &&
+          other.retryCount == this.retryCount &&
+          other.nextRunAt == this.nextRunAt &&
+          other.conflictStrategy == this.conflictStrategy &&
+          other.priority == this.priority &&
           other.lastError == this.lastError &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -9864,7 +10021,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
   final Value<String> operation;
   final Value<String?> recordId;
   final Value<String> payload;
+  final Value<String> status;
   final Value<int> attempts;
+  final Value<int> retryCount;
+  final Value<DateTime?> nextRunAt;
+  final Value<String?> conflictStrategy;
+  final Value<int> priority;
   final Value<String?> lastError;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -9875,7 +10037,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     this.operation = const Value.absent(),
     this.recordId = const Value.absent(),
     this.payload = const Value.absent(),
+    this.status = const Value.absent(),
     this.attempts = const Value.absent(),
+    this.retryCount = const Value.absent(),
+    this.nextRunAt = const Value.absent(),
+    this.conflictStrategy = const Value.absent(),
+    this.priority = const Value.absent(),
     this.lastError = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9887,7 +10054,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     required String operation,
     this.recordId = const Value.absent(),
     required String payload,
+    this.status = const Value.absent(),
     this.attempts = const Value.absent(),
+    this.retryCount = const Value.absent(),
+    this.nextRunAt = const Value.absent(),
+    this.conflictStrategy = const Value.absent(),
+    this.priority = const Value.absent(),
     this.lastError = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9902,7 +10074,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     Expression<String>? operation,
     Expression<String>? recordId,
     Expression<String>? payload,
+    Expression<String>? status,
     Expression<int>? attempts,
+    Expression<int>? retryCount,
+    Expression<DateTime>? nextRunAt,
+    Expression<String>? conflictStrategy,
+    Expression<int>? priority,
     Expression<String>? lastError,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -9914,7 +10091,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
       if (operation != null) 'operation': operation,
       if (recordId != null) 'record_id': recordId,
       if (payload != null) 'payload': payload,
+      if (status != null) 'status': status,
       if (attempts != null) 'attempts': attempts,
+      if (retryCount != null) 'retry_count': retryCount,
+      if (nextRunAt != null) 'next_run_at': nextRunAt,
+      if (conflictStrategy != null) 'conflict_strategy': conflictStrategy,
+      if (priority != null) 'priority': priority,
       if (lastError != null) 'last_error': lastError,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -9928,7 +10110,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
       Value<String>? operation,
       Value<String?>? recordId,
       Value<String>? payload,
+      Value<String>? status,
       Value<int>? attempts,
+      Value<int>? retryCount,
+      Value<DateTime?>? nextRunAt,
+      Value<String?>? conflictStrategy,
+      Value<int>? priority,
       Value<String?>? lastError,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
@@ -9939,7 +10126,12 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
       operation: operation ?? this.operation,
       recordId: recordId ?? this.recordId,
       payload: payload ?? this.payload,
+      status: status ?? this.status,
       attempts: attempts ?? this.attempts,
+      retryCount: retryCount ?? this.retryCount,
+      nextRunAt: nextRunAt ?? this.nextRunAt,
+      conflictStrategy: conflictStrategy ?? this.conflictStrategy,
+      priority: priority ?? this.priority,
       lastError: lastError ?? this.lastError,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -9965,8 +10157,23 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
     if (attempts.present) {
       map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (retryCount.present) {
+      map['retry_count'] = Variable<int>(retryCount.value);
+    }
+    if (nextRunAt.present) {
+      map['next_run_at'] = Variable<DateTime>(nextRunAt.value);
+    }
+    if (conflictStrategy.present) {
+      map['conflict_strategy'] = Variable<String>(conflictStrategy.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
     }
     if (lastError.present) {
       map['last_error'] = Variable<String>(lastError.value);
@@ -9991,10 +10198,596 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
           ..write('operation: $operation, ')
           ..write('recordId: $recordId, ')
           ..write('payload: $payload, ')
+          ..write('status: $status, ')
           ..write('attempts: $attempts, ')
+          ..write('retryCount: $retryCount, ')
+          ..write('nextRunAt: $nextRunAt, ')
+          ..write('conflictStrategy: $conflictStrategy, ')
+          ..write('priority: $priority, ')
           ..write('lastError: $lastError, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncConflictsTable extends SyncConflicts
+    with TableInfo<$SyncConflictsTable, SyncConflict> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncConflictsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _queueEntryIdMeta =
+      const VerificationMeta('queueEntryId');
+  @override
+  late final GeneratedColumn<String> queueEntryId = GeneratedColumn<String>(
+      'queue_entry_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityMeta = const VerificationMeta('entity');
+  @override
+  late final GeneratedColumn<String> entity = GeneratedColumn<String>(
+      'entity', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _recordIdMeta =
+      const VerificationMeta('recordId');
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+      'record_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _clientPayloadMeta =
+      const VerificationMeta('clientPayload');
+  @override
+  late final GeneratedColumn<String> clientPayload = GeneratedColumn<String>(
+      'client_payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _serverPayloadMeta =
+      const VerificationMeta('serverPayload');
+  @override
+  late final GeneratedColumn<String> serverPayload = GeneratedColumn<String>(
+      'server_payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _conflictStrategyMeta =
+      const VerificationMeta('conflictStrategy');
+  @override
+  late final GeneratedColumn<String> conflictStrategy = GeneratedColumn<String>(
+      'conflict_strategy', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _resolutionMeta =
+      const VerificationMeta('resolution');
+  @override
+  late final GeneratedColumn<String> resolution = GeneratedColumn<String>(
+      'resolution', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
+  static const VerificationMeta _resolvedPayloadMeta =
+      const VerificationMeta('resolvedPayload');
+  @override
+  late final GeneratedColumn<String> resolvedPayload = GeneratedColumn<String>(
+      'resolved_payload', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _resolvedAtMeta =
+      const VerificationMeta('resolvedAt');
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+      'resolved_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        queueEntryId,
+        entity,
+        recordId,
+        clientPayload,
+        serverPayload,
+        conflictStrategy,
+        resolution,
+        resolvedPayload,
+        createdAt,
+        resolvedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_conflicts';
+  @override
+  VerificationContext validateIntegrity(Insertable<SyncConflict> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('queue_entry_id')) {
+      context.handle(
+          _queueEntryIdMeta,
+          queueEntryId.isAcceptableOrUnknown(
+              data['queue_entry_id']!, _queueEntryIdMeta));
+    } else if (isInserting) {
+      context.missing(_queueEntryIdMeta);
+    }
+    if (data.containsKey('entity')) {
+      context.handle(_entityMeta,
+          entity.isAcceptableOrUnknown(data['entity']!, _entityMeta));
+    } else if (isInserting) {
+      context.missing(_entityMeta);
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(_recordIdMeta,
+          recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta));
+    }
+    if (data.containsKey('client_payload')) {
+      context.handle(
+          _clientPayloadMeta,
+          clientPayload.isAcceptableOrUnknown(
+              data['client_payload']!, _clientPayloadMeta));
+    } else if (isInserting) {
+      context.missing(_clientPayloadMeta);
+    }
+    if (data.containsKey('server_payload')) {
+      context.handle(
+          _serverPayloadMeta,
+          serverPayload.isAcceptableOrUnknown(
+              data['server_payload']!, _serverPayloadMeta));
+    } else if (isInserting) {
+      context.missing(_serverPayloadMeta);
+    }
+    if (data.containsKey('conflict_strategy')) {
+      context.handle(
+          _conflictStrategyMeta,
+          conflictStrategy.isAcceptableOrUnknown(
+              data['conflict_strategy']!, _conflictStrategyMeta));
+    } else if (isInserting) {
+      context.missing(_conflictStrategyMeta);
+    }
+    if (data.containsKey('resolution')) {
+      context.handle(
+          _resolutionMeta,
+          resolution.isAcceptableOrUnknown(
+              data['resolution']!, _resolutionMeta));
+    }
+    if (data.containsKey('resolved_payload')) {
+      context.handle(
+          _resolvedPayloadMeta,
+          resolvedPayload.isAcceptableOrUnknown(
+              data['resolved_payload']!, _resolvedPayloadMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+          _resolvedAtMeta,
+          resolvedAt.isAcceptableOrUnknown(
+              data['resolved_at']!, _resolvedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncConflict map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncConflict(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      queueEntryId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}queue_entry_id'])!,
+      entity: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity'])!,
+      recordId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}record_id']),
+      clientPayload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}client_payload'])!,
+      serverPayload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}server_payload'])!,
+      conflictStrategy: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}conflict_strategy'])!,
+      resolution: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}resolution'])!,
+      resolvedPayload: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}resolved_payload']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      resolvedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}resolved_at']),
+    );
+  }
+
+  @override
+  $SyncConflictsTable createAlias(String alias) {
+    return $SyncConflictsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncConflict extends DataClass implements Insertable<SyncConflict> {
+  final String id;
+  final String queueEntryId;
+  final String entity;
+  final String? recordId;
+  final String clientPayload;
+  final String serverPayload;
+  final String conflictStrategy;
+  final String resolution;
+  final String? resolvedPayload;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+  const SyncConflict(
+      {required this.id,
+      required this.queueEntryId,
+      required this.entity,
+      this.recordId,
+      required this.clientPayload,
+      required this.serverPayload,
+      required this.conflictStrategy,
+      required this.resolution,
+      this.resolvedPayload,
+      required this.createdAt,
+      this.resolvedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['queue_entry_id'] = Variable<String>(queueEntryId);
+    map['entity'] = Variable<String>(entity);
+    if (!nullToAbsent || recordId != null) {
+      map['record_id'] = Variable<String>(recordId);
+    }
+    map['client_payload'] = Variable<String>(clientPayload);
+    map['server_payload'] = Variable<String>(serverPayload);
+    map['conflict_strategy'] = Variable<String>(conflictStrategy);
+    map['resolution'] = Variable<String>(resolution);
+    if (!nullToAbsent || resolvedPayload != null) {
+      map['resolved_payload'] = Variable<String>(resolvedPayload);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    return map;
+  }
+
+  SyncConflictsCompanion toCompanion(bool nullToAbsent) {
+    return SyncConflictsCompanion(
+      id: Value(id),
+      queueEntryId: Value(queueEntryId),
+      entity: Value(entity),
+      recordId: recordId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordId),
+      clientPayload: Value(clientPayload),
+      serverPayload: Value(serverPayload),
+      conflictStrategy: Value(conflictStrategy),
+      resolution: Value(resolution),
+      resolvedPayload: resolvedPayload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedPayload),
+      createdAt: Value(createdAt),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+    );
+  }
+
+  factory SyncConflict.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncConflict(
+      id: serializer.fromJson<String>(json['id']),
+      queueEntryId: serializer.fromJson<String>(json['queueEntryId']),
+      entity: serializer.fromJson<String>(json['entity']),
+      recordId: serializer.fromJson<String?>(json['recordId']),
+      clientPayload: serializer.fromJson<String>(json['clientPayload']),
+      serverPayload: serializer.fromJson<String>(json['serverPayload']),
+      conflictStrategy: serializer.fromJson<String>(json['conflictStrategy']),
+      resolution: serializer.fromJson<String>(json['resolution']),
+      resolvedPayload: serializer.fromJson<String?>(json['resolvedPayload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'queueEntryId': serializer.toJson<String>(queueEntryId),
+      'entity': serializer.toJson<String>(entity),
+      'recordId': serializer.toJson<String?>(recordId),
+      'clientPayload': serializer.toJson<String>(clientPayload),
+      'serverPayload': serializer.toJson<String>(serverPayload),
+      'conflictStrategy': serializer.toJson<String>(conflictStrategy),
+      'resolution': serializer.toJson<String>(resolution),
+      'resolvedPayload': serializer.toJson<String?>(resolvedPayload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+    };
+  }
+
+  SyncConflict copyWith(
+          {String? id,
+          String? queueEntryId,
+          String? entity,
+          Value<String?> recordId = const Value.absent(),
+          String? clientPayload,
+          String? serverPayload,
+          String? conflictStrategy,
+          String? resolution,
+          Value<String?> resolvedPayload = const Value.absent(),
+          DateTime? createdAt,
+          Value<DateTime?> resolvedAt = const Value.absent()}) =>
+      SyncConflict(
+        id: id ?? this.id,
+        queueEntryId: queueEntryId ?? this.queueEntryId,
+        entity: entity ?? this.entity,
+        recordId: recordId.present ? recordId.value : this.recordId,
+        clientPayload: clientPayload ?? this.clientPayload,
+        serverPayload: serverPayload ?? this.serverPayload,
+        conflictStrategy: conflictStrategy ?? this.conflictStrategy,
+        resolution: resolution ?? this.resolution,
+        resolvedPayload: resolvedPayload.present
+            ? resolvedPayload.value
+            : this.resolvedPayload,
+        createdAt: createdAt ?? this.createdAt,
+        resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+      );
+  SyncConflict copyWithCompanion(SyncConflictsCompanion data) {
+    return SyncConflict(
+      id: data.id.present ? data.id.value : this.id,
+      queueEntryId: data.queueEntryId.present
+          ? data.queueEntryId.value
+          : this.queueEntryId,
+      entity: data.entity.present ? data.entity.value : this.entity,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      clientPayload: data.clientPayload.present
+          ? data.clientPayload.value
+          : this.clientPayload,
+      serverPayload: data.serverPayload.present
+          ? data.serverPayload.value
+          : this.serverPayload,
+      conflictStrategy: data.conflictStrategy.present
+          ? data.conflictStrategy.value
+          : this.conflictStrategy,
+      resolution:
+          data.resolution.present ? data.resolution.value : this.resolution,
+      resolvedPayload: data.resolvedPayload.present
+          ? data.resolvedPayload.value
+          : this.resolvedPayload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      resolvedAt:
+          data.resolvedAt.present ? data.resolvedAt.value : this.resolvedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflict(')
+          ..write('id: $id, ')
+          ..write('queueEntryId: $queueEntryId, ')
+          ..write('entity: $entity, ')
+          ..write('recordId: $recordId, ')
+          ..write('clientPayload: $clientPayload, ')
+          ..write('serverPayload: $serverPayload, ')
+          ..write('conflictStrategy: $conflictStrategy, ')
+          ..write('resolution: $resolution, ')
+          ..write('resolvedPayload: $resolvedPayload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      queueEntryId,
+      entity,
+      recordId,
+      clientPayload,
+      serverPayload,
+      conflictStrategy,
+      resolution,
+      resolvedPayload,
+      createdAt,
+      resolvedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncConflict &&
+          other.id == this.id &&
+          other.queueEntryId == this.queueEntryId &&
+          other.entity == this.entity &&
+          other.recordId == this.recordId &&
+          other.clientPayload == this.clientPayload &&
+          other.serverPayload == this.serverPayload &&
+          other.conflictStrategy == this.conflictStrategy &&
+          other.resolution == this.resolution &&
+          other.resolvedPayload == this.resolvedPayload &&
+          other.createdAt == this.createdAt &&
+          other.resolvedAt == this.resolvedAt);
+}
+
+class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
+  final Value<String> id;
+  final Value<String> queueEntryId;
+  final Value<String> entity;
+  final Value<String?> recordId;
+  final Value<String> clientPayload;
+  final Value<String> serverPayload;
+  final Value<String> conflictStrategy;
+  final Value<String> resolution;
+  final Value<String?> resolvedPayload;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> resolvedAt;
+  final Value<int> rowid;
+  const SyncConflictsCompanion({
+    this.id = const Value.absent(),
+    this.queueEntryId = const Value.absent(),
+    this.entity = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.clientPayload = const Value.absent(),
+    this.serverPayload = const Value.absent(),
+    this.conflictStrategy = const Value.absent(),
+    this.resolution = const Value.absent(),
+    this.resolvedPayload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncConflictsCompanion.insert({
+    required String id,
+    required String queueEntryId,
+    required String entity,
+    this.recordId = const Value.absent(),
+    required String clientPayload,
+    required String serverPayload,
+    required String conflictStrategy,
+    this.resolution = const Value.absent(),
+    this.resolvedPayload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        queueEntryId = Value(queueEntryId),
+        entity = Value(entity),
+        clientPayload = Value(clientPayload),
+        serverPayload = Value(serverPayload),
+        conflictStrategy = Value(conflictStrategy);
+  static Insertable<SyncConflict> custom({
+    Expression<String>? id,
+    Expression<String>? queueEntryId,
+    Expression<String>? entity,
+    Expression<String>? recordId,
+    Expression<String>? clientPayload,
+    Expression<String>? serverPayload,
+    Expression<String>? conflictStrategy,
+    Expression<String>? resolution,
+    Expression<String>? resolvedPayload,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? resolvedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (queueEntryId != null) 'queue_entry_id': queueEntryId,
+      if (entity != null) 'entity': entity,
+      if (recordId != null) 'record_id': recordId,
+      if (clientPayload != null) 'client_payload': clientPayload,
+      if (serverPayload != null) 'server_payload': serverPayload,
+      if (conflictStrategy != null) 'conflict_strategy': conflictStrategy,
+      if (resolution != null) 'resolution': resolution,
+      if (resolvedPayload != null) 'resolved_payload': resolvedPayload,
+      if (createdAt != null) 'created_at': createdAt,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncConflictsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? queueEntryId,
+      Value<String>? entity,
+      Value<String?>? recordId,
+      Value<String>? clientPayload,
+      Value<String>? serverPayload,
+      Value<String>? conflictStrategy,
+      Value<String>? resolution,
+      Value<String?>? resolvedPayload,
+      Value<DateTime>? createdAt,
+      Value<DateTime?>? resolvedAt,
+      Value<int>? rowid}) {
+    return SyncConflictsCompanion(
+      id: id ?? this.id,
+      queueEntryId: queueEntryId ?? this.queueEntryId,
+      entity: entity ?? this.entity,
+      recordId: recordId ?? this.recordId,
+      clientPayload: clientPayload ?? this.clientPayload,
+      serverPayload: serverPayload ?? this.serverPayload,
+      conflictStrategy: conflictStrategy ?? this.conflictStrategy,
+      resolution: resolution ?? this.resolution,
+      resolvedPayload: resolvedPayload ?? this.resolvedPayload,
+      createdAt: createdAt ?? this.createdAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (queueEntryId.present) {
+      map['queue_entry_id'] = Variable<String>(queueEntryId.value);
+    }
+    if (entity.present) {
+      map['entity'] = Variable<String>(entity.value);
+    }
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
+    }
+    if (clientPayload.present) {
+      map['client_payload'] = Variable<String>(clientPayload.value);
+    }
+    if (serverPayload.present) {
+      map['server_payload'] = Variable<String>(serverPayload.value);
+    }
+    if (conflictStrategy.present) {
+      map['conflict_strategy'] = Variable<String>(conflictStrategy.value);
+    }
+    if (resolution.present) {
+      map['resolution'] = Variable<String>(resolution.value);
+    }
+    if (resolvedPayload.present) {
+      map['resolved_payload'] = Variable<String>(resolvedPayload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflictsCompanion(')
+          ..write('id: $id, ')
+          ..write('queueEntryId: $queueEntryId, ')
+          ..write('entity: $entity, ')
+          ..write('recordId: $recordId, ')
+          ..write('clientPayload: $clientPayload, ')
+          ..write('serverPayload: $serverPayload, ')
+          ..write('conflictStrategy: $conflictStrategy, ')
+          ..write('resolution: $resolution, ')
+          ..write('resolvedPayload: $resolvedPayload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resolvedAt: $resolvedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10020,6 +10813,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotificationsTable notifications = $NotificationsTable(this);
   late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
+  late final $SyncConflictsTable syncConflicts = $SyncConflictsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10038,7 +10832,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         mentorshipRelationships,
         notifications,
         syncMetadata,
-        syncQueue
+        syncQueue,
+        syncConflicts
       ];
 }
 
@@ -14227,7 +15022,12 @@ typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
   required String operation,
   Value<String?> recordId,
   required String payload,
+  Value<String> status,
   Value<int> attempts,
+  Value<int> retryCount,
+  Value<DateTime?> nextRunAt,
+  Value<String?> conflictStrategy,
+  Value<int> priority,
   Value<String?> lastError,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -14239,7 +15039,12 @@ typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
   Value<String> operation,
   Value<String?> recordId,
   Value<String> payload,
+  Value<String> status,
   Value<int> attempts,
+  Value<int> retryCount,
+  Value<DateTime?> nextRunAt,
+  Value<String?> conflictStrategy,
+  Value<int> priority,
   Value<String?> lastError,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -14270,8 +15075,24 @@ class $$SyncQueueTableFilterComposer
   ColumnFilters<String> get payload => $composableBuilder(
       column: $table.payload, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get attempts => $composableBuilder(
       column: $table.attempts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get nextRunAt => $composableBuilder(
+      column: $table.nextRunAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get priority => $composableBuilder(
+      column: $table.priority, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get lastError => $composableBuilder(
       column: $table.lastError, builder: (column) => ColumnFilters(column));
@@ -14307,8 +15128,24 @@ class $$SyncQueueTableOrderingComposer
   ColumnOrderings<String> get payload => $composableBuilder(
       column: $table.payload, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get attempts => $composableBuilder(
       column: $table.attempts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get nextRunAt => $composableBuilder(
+      column: $table.nextRunAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+      column: $table.priority, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get lastError => $composableBuilder(
       column: $table.lastError, builder: (column) => ColumnOrderings(column));
@@ -14344,8 +15181,23 @@ class $$SyncQueueTableAnnotationComposer
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
 
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
   GeneratedColumn<int> get attempts =>
       $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextRunAt =>
+      $composableBuilder(column: $table.nextRunAt, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
 
   GeneratedColumn<String> get lastError =>
       $composableBuilder(column: $table.lastError, builder: (column) => column);
@@ -14388,7 +15240,12 @@ class $$SyncQueueTableTableManager extends RootTableManager<
             Value<String> operation = const Value.absent(),
             Value<String?> recordId = const Value.absent(),
             Value<String> payload = const Value.absent(),
+            Value<String> status = const Value.absent(),
             Value<int> attempts = const Value.absent(),
+            Value<int> retryCount = const Value.absent(),
+            Value<DateTime?> nextRunAt = const Value.absent(),
+            Value<String?> conflictStrategy = const Value.absent(),
+            Value<int> priority = const Value.absent(),
             Value<String?> lastError = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -14400,7 +15257,12 @@ class $$SyncQueueTableTableManager extends RootTableManager<
             operation: operation,
             recordId: recordId,
             payload: payload,
+            status: status,
             attempts: attempts,
+            retryCount: retryCount,
+            nextRunAt: nextRunAt,
+            conflictStrategy: conflictStrategy,
+            priority: priority,
             lastError: lastError,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -14412,7 +15274,12 @@ class $$SyncQueueTableTableManager extends RootTableManager<
             required String operation,
             Value<String?> recordId = const Value.absent(),
             required String payload,
+            Value<String> status = const Value.absent(),
             Value<int> attempts = const Value.absent(),
+            Value<int> retryCount = const Value.absent(),
+            Value<DateTime?> nextRunAt = const Value.absent(),
+            Value<String?> conflictStrategy = const Value.absent(),
+            Value<int> priority = const Value.absent(),
             Value<String?> lastError = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -14424,7 +15291,12 @@ class $$SyncQueueTableTableManager extends RootTableManager<
             operation: operation,
             recordId: recordId,
             payload: payload,
+            status: status,
             attempts: attempts,
+            retryCount: retryCount,
+            nextRunAt: nextRunAt,
+            conflictStrategy: conflictStrategy,
+            priority: priority,
             lastError: lastError,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -14451,6 +15323,276 @@ typedef $$SyncQueueTableProcessedTableManager = ProcessedTableManager<
       BaseReferences<_$AppDatabase, $SyncQueueTable, SyncQueueData>
     ),
     SyncQueueData,
+    PrefetchHooks Function()>;
+typedef $$SyncConflictsTableCreateCompanionBuilder = SyncConflictsCompanion
+    Function({
+  required String id,
+  required String queueEntryId,
+  required String entity,
+  Value<String?> recordId,
+  required String clientPayload,
+  required String serverPayload,
+  required String conflictStrategy,
+  Value<String> resolution,
+  Value<String?> resolvedPayload,
+  Value<DateTime> createdAt,
+  Value<DateTime?> resolvedAt,
+  Value<int> rowid,
+});
+typedef $$SyncConflictsTableUpdateCompanionBuilder = SyncConflictsCompanion
+    Function({
+  Value<String> id,
+  Value<String> queueEntryId,
+  Value<String> entity,
+  Value<String?> recordId,
+  Value<String> clientPayload,
+  Value<String> serverPayload,
+  Value<String> conflictStrategy,
+  Value<String> resolution,
+  Value<String?> resolvedPayload,
+  Value<DateTime> createdAt,
+  Value<DateTime?> resolvedAt,
+  Value<int> rowid,
+});
+
+class $$SyncConflictsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get queueEntryId => $composableBuilder(
+      column: $table.queueEntryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entity => $composableBuilder(
+      column: $table.entity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recordId => $composableBuilder(
+      column: $table.recordId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get clientPayload => $composableBuilder(
+      column: $table.clientPayload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get serverPayload => $composableBuilder(
+      column: $table.serverPayload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get resolvedPayload => $composableBuilder(
+      column: $table.resolvedPayload,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+      column: $table.resolvedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SyncConflictsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get queueEntryId => $composableBuilder(
+      column: $table.queueEntryId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entity => $composableBuilder(
+      column: $table.entity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recordId => $composableBuilder(
+      column: $table.recordId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get clientPayload => $composableBuilder(
+      column: $table.clientPayload,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get serverPayload => $composableBuilder(
+      column: $table.serverPayload,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get resolvedPayload => $composableBuilder(
+      column: $table.resolvedPayload,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+      column: $table.resolvedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SyncConflictsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get queueEntryId => $composableBuilder(
+      column: $table.queueEntryId, builder: (column) => column);
+
+  GeneratedColumn<String> get entity =>
+      $composableBuilder(column: $table.entity, builder: (column) => column);
+
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+
+  GeneratedColumn<String> get clientPayload => $composableBuilder(
+      column: $table.clientPayload, builder: (column) => column);
+
+  GeneratedColumn<String> get serverPayload => $composableBuilder(
+      column: $table.serverPayload, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictStrategy => $composableBuilder(
+      column: $table.conflictStrategy, builder: (column) => column);
+
+  GeneratedColumn<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => column);
+
+  GeneratedColumn<String> get resolvedPayload => $composableBuilder(
+      column: $table.resolvedPayload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+      column: $table.resolvedAt, builder: (column) => column);
+}
+
+class $$SyncConflictsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SyncConflictsTable,
+    SyncConflict,
+    $$SyncConflictsTableFilterComposer,
+    $$SyncConflictsTableOrderingComposer,
+    $$SyncConflictsTableAnnotationComposer,
+    $$SyncConflictsTableCreateCompanionBuilder,
+    $$SyncConflictsTableUpdateCompanionBuilder,
+    (
+      SyncConflict,
+      BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflict>
+    ),
+    SyncConflict,
+    PrefetchHooks Function()> {
+  $$SyncConflictsTableTableManager(_$AppDatabase db, $SyncConflictsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncConflictsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncConflictsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncConflictsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> queueEntryId = const Value.absent(),
+            Value<String> entity = const Value.absent(),
+            Value<String?> recordId = const Value.absent(),
+            Value<String> clientPayload = const Value.absent(),
+            Value<String> serverPayload = const Value.absent(),
+            Value<String> conflictStrategy = const Value.absent(),
+            Value<String> resolution = const Value.absent(),
+            Value<String?> resolvedPayload = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> resolvedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncConflictsCompanion(
+            id: id,
+            queueEntryId: queueEntryId,
+            entity: entity,
+            recordId: recordId,
+            clientPayload: clientPayload,
+            serverPayload: serverPayload,
+            conflictStrategy: conflictStrategy,
+            resolution: resolution,
+            resolvedPayload: resolvedPayload,
+            createdAt: createdAt,
+            resolvedAt: resolvedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String queueEntryId,
+            required String entity,
+            Value<String?> recordId = const Value.absent(),
+            required String clientPayload,
+            required String serverPayload,
+            required String conflictStrategy,
+            Value<String> resolution = const Value.absent(),
+            Value<String?> resolvedPayload = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> resolvedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SyncConflictsCompanion.insert(
+            id: id,
+            queueEntryId: queueEntryId,
+            entity: entity,
+            recordId: recordId,
+            clientPayload: clientPayload,
+            serverPayload: serverPayload,
+            conflictStrategy: conflictStrategy,
+            resolution: resolution,
+            resolvedPayload: resolvedPayload,
+            createdAt: createdAt,
+            resolvedAt: resolvedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SyncConflictsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SyncConflictsTable,
+    SyncConflict,
+    $$SyncConflictsTableFilterComposer,
+    $$SyncConflictsTableOrderingComposer,
+    $$SyncConflictsTableAnnotationComposer,
+    $$SyncConflictsTableCreateCompanionBuilder,
+    $$SyncConflictsTableUpdateCompanionBuilder,
+    (
+      SyncConflict,
+      BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflict>
+    ),
+    SyncConflict,
     PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
@@ -14484,4 +15626,6 @@ class $AppDatabaseManager {
       $$SyncMetadataTableTableManager(_db, _db.syncMetadata);
   $$SyncQueueTableTableManager get syncQueue =>
       $$SyncQueueTableTableManager(_db, _db.syncQueue);
+  $$SyncConflictsTableTableManager get syncConflicts =>
+      $$SyncConflictsTableTableManager(_db, _db.syncConflicts);
 }
