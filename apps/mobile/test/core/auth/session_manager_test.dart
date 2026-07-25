@@ -36,8 +36,7 @@ void main() {
     test('starts timer when biometric is enabled', () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
 
       await sessionManager.initialize();
 
@@ -64,8 +63,7 @@ void main() {
         () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
       await sessionManager.initialize();
 
       sessionManager.recordActivity();
@@ -78,8 +76,7 @@ void main() {
     test('unlocks and records activity', () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
       await sessionManager.initialize();
 
       sessionManager.recordActivity();
@@ -96,8 +93,7 @@ void main() {
     test('clears session and unlocks', () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
       when(() => biometricService.clearSession()).thenAnswer((_) async {});
       await sessionManager.initialize();
 
@@ -110,8 +106,7 @@ void main() {
 
   group('SessionManager.onBiometricEnabled', () {
     test('enables tracking and records activity', () async {
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
 
       await sessionManager.onBiometricEnabled();
 
@@ -147,8 +142,7 @@ void main() {
     test('locks when session has expired', () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
       when(() => biometricService.isSessionExpired(any()))
           .thenAnswer((_) async => true);
       await sessionManager.initialize();
@@ -161,8 +155,7 @@ void main() {
     test('does not lock when session is still valid', () async {
       when(() => biometricService.isBiometricEnabled())
           .thenAnswer((_) async => true);
-      when(() => biometricService.recordActivity())
-          .thenAnswer((_) async {});
+      when(() => biometricService.recordActivity()).thenAnswer((_) async {});
       when(() => biometricService.isSessionExpired(any()))
           .thenAnswer((_) async => false);
       await sessionManager.initialize();
