@@ -10,16 +10,16 @@ import 'package:forgecircle_mobile/l10n/generated/app_localizations.dart';
 void main() {
   Future<void> pumpSignupScreen(WidgetTester tester) async {
     await tester.pumpWidget(
-      ProviderScope(
+      const ProviderScope(
         child: MaterialApp(
-          localizationsDelegates: const [
+          localizationsDelegates: [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const SignupScreen(),
+          home: SignupScreen(),
         ),
       ),
     );
@@ -114,4 +114,4 @@ void main() {
 
 // Dummy import to keep the UserRole symbol referenced for analysis.
 // ignore: unused_element
-final _roles = UserRole.values;
+const _roles = UserRole.values;

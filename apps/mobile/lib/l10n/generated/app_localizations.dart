@@ -195,6 +195,30 @@ abstract class AppLocalizations {
   /// **'Enter your email above first'**
   String get loginEnterEmailFirst;
 
+  /// No description provided for @loginOrContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'or continue with'**
+  String get loginOrContinueWith;
+
+  /// No description provided for @loginGoogleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginGoogleButton;
+
+  /// No description provided for @loginAppleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get loginAppleButton;
+
+  /// No description provided for @loginOAuthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Please try again.'**
+  String get loginOAuthError;
+
   /// No description provided for @signupTitle.
   ///
   /// In en, this message translates to:

@@ -58,6 +58,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginEnterEmailFirst => 'Enter your email above first';
 
   @override
+  String get loginOrContinueWith => 'or continue with';
+
+  @override
+  String get loginGoogleButton => 'Continue with Google';
+
+  @override
+  String get loginAppleButton => 'Continue with Apple';
+
+  @override
+  String get loginOAuthError => 'Sign-in failed. Please try again.';
+
+  @override
   String get signupTitle => 'Create your account';
 
   @override

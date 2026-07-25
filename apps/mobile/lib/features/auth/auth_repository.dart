@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Wraps Supabase auth operations (sign in, sign up, sign out, password
-/// reset) so feature widgets don't depend directly on the Supabase client.
+/// reset, OAuth) so feature widgets don't depend directly on the Supabase
+/// client.
 ///
 /// All methods throw on failure — callers are expected to catch and surface
 /// errors via the UI.
@@ -58,6 +59,33 @@ class AuthRepository {
 
   /// Returns the current user, or null if not authenticated.
   User? get currentUser => _client.auth.currentUser;
+
+  /// Launches the Google OAuth flow via the system browser / native
+  /// auth sheet. The [redirectTo] deep-link URL must be registered in
+  /// the Supabase dashboard under Auth > URL Configuration.
+  ///
+  /// On success the auth state change will fire and the router redirect
+  /// will send the user to the dashboard. Throws on failure.
+  Future<void> signInWithGoogle({required String redirectTo}) async {
+    await _client.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: redirectTo,
+    );
+  }
+
+  /// Launches the Apple Sign-In OAuth flow via the system browser /
+  /// native auth sheet. The [redirectTo] deep-link URL must be
+  /// registered in the Supabase dashboard under Auth > URL
+  /// Configuration.
+  ///
+  /// On success the auth state change will fire and the router redirect
+  /// will send the user to the dashboard. Throws on failure.
+  Future<void> signInWithApple({required String redirectTo}) async {
+    await _client.auth.signInWithOAuth(
+      OAuthProvider.apple,
+      redirectTo: redirectTo,
+    );
+  }
 }
 
 /// Provides a singleton [AuthRepository] backed by the Supabase client.
