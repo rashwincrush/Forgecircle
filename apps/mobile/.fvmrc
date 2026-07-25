@@ -1,0 +1,8 @@
+{
+  "flutter": "3.27.0",
+  "flavors": {
+    "development": "3.27.0",
+    "staging": "3.27.0",
+    "production": "3.27.0"
+  }
+}

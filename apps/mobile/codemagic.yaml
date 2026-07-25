@@ -1,0 +1,67 @@
+workflows:
+  forgecircle-mobile:
+    name: ForgeCircle Mobile
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.27.0
+      groups:
+        - forgecircle_credentials
+      vars:
+        SUPABASE_URL: $FC_SUPABASE_URL
+        SUPABASE_ANON_KEY: $FC_SUPABASE_ANON_KEY
+    cache:
+      cache_paths:
+        - $FLUTTER_ROOT/.pub-cache
+        - $HOME/.gradle/caches
+        - $HOME/Library/Caches/CocoaPods
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: main
+        - pattern: develop
+        - pattern: release/*
+    scripts:
+      - name: Install FVM
+        script: |
+          dart pub global activate fvm
+          fvm use 3.27.0
+      - name: Get dependencies
+        script: fvm flutter pub get
+      - name: Generate code
+        script: |
+          fvm dart run build_runner build --delete-conflicting-outputs
+      - name: Analyze
+        script: fvm dart analyze lib/ --fatal-infos
+      - name: Format check
+        script: fvm dart format lib/ --set-exit-if-changed
+      - name: Unit tests
+        script: fvm flutter test
+      - name: Integration tests
+        script: fvm flutter test integration_test/
+        ignore_failure: true
+      - name: Build iOS
+        script: |
+          fvm flutter build ipa --release \
+            --dart-define=FLAVOR=production \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
+            --target lib/main.dart \
+            --export-options-plist ios/ExportOptions.plist
+        ignore_failure: true
+      - name: Build Android
+        script: |
+          fvm flutter build appbundle --release \
+            --dart-define=FLAVOR=production \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
+            --target lib/main.dart
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/app/outputs/bundle/release/*.aab
+    publishing:
+      email:
+        recipients:
+          - mobile-ci@forgecircle.dev
