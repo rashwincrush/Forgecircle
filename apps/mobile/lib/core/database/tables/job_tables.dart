@@ -28,6 +28,7 @@ class Jobs extends Table with SyncableTable {
   DateTimeColumn get deadline => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isBookmarked => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

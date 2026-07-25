@@ -9,6 +9,8 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/directory/directory_list_screen.dart';
 import '../../features/directory/profile_detail_screen.dart';
 import '../../features/error/error_screen.dart';
+import '../../features/jobs/job_detail_screen.dart';
+import '../../features/jobs/jobs_list_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../auth/auth_provider.dart';
@@ -131,6 +133,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ProfileDetailScreen(
           profileId: state.pathParameters['id']!,
         ),
+      ),
+      // ── Jobs module ──────────────────────────────────────────────────
+      GoRoute(
+        path: '/jobs',
+        builder: (context, state) => const JobsListScreen(),
+      ),
+      GoRoute(
+        path: '/jobs/:id',
+        builder: (context, state) =>
+            JobDetailScreen(jobId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),

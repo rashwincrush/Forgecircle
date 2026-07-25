@@ -48,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -136,6 +136,10 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(notifications, notifications.version);
           await m.addColumn(notifications, notifications.syncStatus);
           await m.addColumn(notifications, notifications.deletedAt);
+        }
+        if (from < 3) {
+          // v3: add is_bookmarked column to jobs for local bookmarking.
+          await m.addColumn(jobs, jobs.isBookmarked);
         }
       },
     );

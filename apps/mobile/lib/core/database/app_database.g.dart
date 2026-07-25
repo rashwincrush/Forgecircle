@@ -2171,6 +2171,16 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
       'updated_at', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _isBookmarkedMeta =
+      const VerificationMeta('isBookmarked');
+  @override
+  late final GeneratedColumn<bool> isBookmarked = GeneratedColumn<bool>(
+      'is_bookmarked', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_bookmarked" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
         version,
@@ -2197,7 +2207,8 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
         tenantId,
         deadline,
         createdAt,
-        updatedAt
+        updatedAt,
+        isBookmarked
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2336,6 +2347,12 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
       context.handle(_updatedAtMeta,
           updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
+    if (data.containsKey('is_bookmarked')) {
+      context.handle(
+          _isBookmarkedMeta,
+          isBookmarked.isAcceptableOrUnknown(
+              data['is_bookmarked']!, _isBookmarkedMeta));
+    }
     return context;
   }
 
@@ -2395,6 +2412,8 @@ class $JobsTable extends Jobs with TableInfo<$JobsTable, Job> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
       updatedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at']),
+      isBookmarked: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_bookmarked'])!,
     );
   }
 
@@ -2436,6 +2455,7 @@ class Job extends DataClass implements Insertable<Job> {
   final DateTime? deadline;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isBookmarked;
   const Job(
       {required this.version,
       required this.syncStatus,
@@ -2461,7 +2481,8 @@ class Job extends DataClass implements Insertable<Job> {
       this.tenantId,
       this.deadline,
       this.createdAt,
-      this.updatedAt});
+      this.updatedAt,
+      required this.isBookmarked});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2524,6 +2545,7 @@ class Job extends DataClass implements Insertable<Job> {
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
+    map['is_bookmarked'] = Variable<bool>(isBookmarked);
     return map;
   }
 
@@ -2588,6 +2610,7 @@ class Job extends DataClass implements Insertable<Job> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
+      isBookmarked: Value(isBookmarked),
     );
   }
 
@@ -2621,6 +2644,7 @@ class Job extends DataClass implements Insertable<Job> {
       deadline: serializer.fromJson<DateTime?>(json['deadline']),
       createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      isBookmarked: serializer.fromJson<bool>(json['isBookmarked']),
     );
   }
   @override
@@ -2652,6 +2676,7 @@ class Job extends DataClass implements Insertable<Job> {
       'deadline': serializer.toJson<DateTime?>(deadline),
       'createdAt': serializer.toJson<DateTime?>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'isBookmarked': serializer.toJson<bool>(isBookmarked),
     };
   }
 
@@ -2680,7 +2705,8 @@ class Job extends DataClass implements Insertable<Job> {
           Value<String?> tenantId = const Value.absent(),
           Value<DateTime?> deadline = const Value.absent(),
           Value<DateTime?> createdAt = const Value.absent(),
-          Value<DateTime?> updatedAt = const Value.absent()}) =>
+          Value<DateTime?> updatedAt = const Value.absent(),
+          bool? isBookmarked}) =>
       Job(
         version: version ?? this.version,
         syncStatus: syncStatus ?? this.syncStatus,
@@ -2714,6 +2740,7 @@ class Job extends DataClass implements Insertable<Job> {
         deadline: deadline.present ? deadline.value : this.deadline,
         createdAt: createdAt.present ? createdAt.value : this.createdAt,
         updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+        isBookmarked: isBookmarked ?? this.isBookmarked,
       );
   Job copyWithCompanion(JobsCompanion data) {
     return Job(
@@ -2759,6 +2786,9 @@ class Job extends DataClass implements Insertable<Job> {
       deadline: data.deadline.present ? data.deadline.value : this.deadline,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isBookmarked: data.isBookmarked.present
+          ? data.isBookmarked.value
+          : this.isBookmarked,
     );
   }
 
@@ -2789,7 +2819,8 @@ class Job extends DataClass implements Insertable<Job> {
           ..write('tenantId: $tenantId, ')
           ..write('deadline: $deadline, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isBookmarked: $isBookmarked')
           ..write(')'))
         .toString();
   }
@@ -2820,7 +2851,8 @@ class Job extends DataClass implements Insertable<Job> {
         tenantId,
         deadline,
         createdAt,
-        updatedAt
+        updatedAt,
+        isBookmarked
       ]);
   @override
   bool operator ==(Object other) =>
@@ -2850,7 +2882,8 @@ class Job extends DataClass implements Insertable<Job> {
           other.tenantId == this.tenantId &&
           other.deadline == this.deadline &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.isBookmarked == this.isBookmarked);
 }
 
 class JobsCompanion extends UpdateCompanion<Job> {
@@ -2879,6 +2912,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
   final Value<DateTime?> deadline;
   final Value<DateTime?> createdAt;
   final Value<DateTime?> updatedAt;
+  final Value<bool> isBookmarked;
   final Value<int> rowid;
   const JobsCompanion({
     this.version = const Value.absent(),
@@ -2906,6 +2940,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
     this.deadline = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isBookmarked = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   JobsCompanion.insert({
@@ -2934,6 +2969,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
     this.deadline = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.isBookmarked = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         title = Value(title),
@@ -2964,6 +3000,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
     Expression<DateTime>? deadline,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? isBookmarked,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2992,6 +3029,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
       if (deadline != null) 'deadline': deadline,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (isBookmarked != null) 'is_bookmarked': isBookmarked,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3022,6 +3060,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
       Value<DateTime?>? deadline,
       Value<DateTime?>? createdAt,
       Value<DateTime?>? updatedAt,
+      Value<bool>? isBookmarked,
       Value<int>? rowid}) {
     return JobsCompanion(
       version: version ?? this.version,
@@ -3049,6 +3088,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
       deadline: deadline ?? this.deadline,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3131,6 +3171,9 @@ class JobsCompanion extends UpdateCompanion<Job> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (isBookmarked.present) {
+      map['is_bookmarked'] = Variable<bool>(isBookmarked.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3165,6 +3208,7 @@ class JobsCompanion extends UpdateCompanion<Job> {
           ..write('deadline: $deadline, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('isBookmarked: $isBookmarked, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9961,6 +10005,7 @@ typedef $$JobsTableCreateCompanionBuilder = JobsCompanion Function({
   Value<DateTime?> deadline,
   Value<DateTime?> createdAt,
   Value<DateTime?> updatedAt,
+  Value<bool> isBookmarked,
   Value<int> rowid,
 });
 typedef $$JobsTableUpdateCompanionBuilder = JobsCompanion Function({
@@ -9989,6 +10034,7 @@ typedef $$JobsTableUpdateCompanionBuilder = JobsCompanion Function({
   Value<DateTime?> deadline,
   Value<DateTime?> createdAt,
   Value<DateTime?> updatedAt,
+  Value<bool> isBookmarked,
   Value<int> rowid,
 });
 
@@ -10078,6 +10124,9 @@ class $$JobsTableFilterComposer extends Composer<_$AppDatabase, $JobsTable> {
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isBookmarked => $composableBuilder(
+      column: $table.isBookmarked, builder: (column) => ColumnFilters(column));
 }
 
 class $$JobsTableOrderingComposer extends Composer<_$AppDatabase, $JobsTable> {
@@ -10168,6 +10217,10 @@ class $$JobsTableOrderingComposer extends Composer<_$AppDatabase, $JobsTable> {
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isBookmarked => $composableBuilder(
+      column: $table.isBookmarked,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$JobsTableAnnotationComposer
@@ -10253,6 +10306,9 @@ class $$JobsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBookmarked => $composableBuilder(
+      column: $table.isBookmarked, builder: (column) => column);
 }
 
 class $$JobsTableTableManager extends RootTableManager<
@@ -10303,6 +10359,7 @@ class $$JobsTableTableManager extends RootTableManager<
             Value<DateTime?> deadline = const Value.absent(),
             Value<DateTime?> createdAt = const Value.absent(),
             Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isBookmarked = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               JobsCompanion(
@@ -10331,6 +10388,7 @@ class $$JobsTableTableManager extends RootTableManager<
             deadline: deadline,
             createdAt: createdAt,
             updatedAt: updatedAt,
+            isBookmarked: isBookmarked,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -10359,6 +10417,7 @@ class $$JobsTableTableManager extends RootTableManager<
             Value<DateTime?> deadline = const Value.absent(),
             Value<DateTime?> createdAt = const Value.absent(),
             Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isBookmarked = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               JobsCompanion.insert(
@@ -10387,6 +10446,7 @@ class $$JobsTableTableManager extends RootTableManager<
             deadline: deadline,
             createdAt: createdAt,
             updatedAt: updatedAt,
+            isBookmarked: isBookmarked,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
