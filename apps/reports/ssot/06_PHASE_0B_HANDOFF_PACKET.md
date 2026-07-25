@@ -114,3 +114,66 @@ Phase B begins with the authorization-contract migration package (7 steps above)
 ## Evidence
 
 All counts verified against live Supabase database on 2026-07-26 via single reproducible metadata queries. No data was modified during Phase 0B.
+
+---
+
+## Live Catalog Reconciliation (2026-07-26, post-Phase B/C)
+
+**Audited by:** Ashwin (local-file review + live `pg_catalog` verification)
+**Verdict:** Retain, not rebuild — but not "fully done" yet.
+
+### Authoritative live counts (forgecircle_ssot)
+
+| Object | Live Count | Previously Claimed | Status |
+|---|---|---|---|
+| Tables | 258 | 258 | MATCH |
+| Views | 0 | (not claimed) | N/A |
+| Sequences | 0 | (not claimed) | N/A |
+| Indexes | 1152 | (not claimed) | N/A |
+| Functions | 1071 | 1068 (Phase B) / 1057 (Phase 0B) | DRIFT — see note |
+| Foreign keys | 399 | 399 | MATCH |
+| RLS policies | 1022 | 1022 | MATCH |
+| RLS-enabled tables | 258 | 258 | MATCH |
+| Enums | 6 | 6 | MATCH |
+
+**Function count drift explanation:** Phase 0B claimed 1057 (public schema source count). Phase B claimed 1068 (1057 copied + 16 wrappers - 5 excluded). Phase C added 3 new canonical helpers (`has_platform_permission_for_user`, `has_tenant_permission_for_user`, `has_any_tenant_permission_for_user`), bringing the total to 1071. The drift is additive and expected — no functions were lost.
+
+### Security verification (all PASS)
+
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| anon_executable_sd | 0 | 0 | PASS |
+| anon_executable_non_sd | 0 | 0 | PASS |
+| rls_initplan_risk | 0 | 0 | PASS |
+| rls_no_policy | 0 | 0 | PASS |
+| for_all_missing_using | 0 | 0 | PASS |
+| super_admin_role_count | 0 | 0 | PASS |
+| tenant_admin_role_count | 1 | 1 | PASS |
+| authenticated_can_execute | 1071 | 1071 | PASS |
+| auth_trigger_bound_to_ssot | 1 | 1 | PASS |
+
+### Auth trigger rebinding — COMPLETE
+
+- **Before:** `auth.users.on_auth_user_created` → `public.ensure_profile_for_new_user()`
+- **After:** `auth.users.on_auth_user_created` → `forgecircle_ssot.ensure_profile_for_new_user()`
+- **Migration:** `ssot_rebind_auth_trigger_to_ssot` (applied 2026-07-26)
+- **Behavior:** Identical (both insert into `public.profiles` — transitional state)
+- **Rollback:** `DROP TRIGGER on_auth_user_created ON auth.users; CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.ensure_profile_for_new_user();`
+
+### Remaining cutover blockers
+
+1. **177 functions in forgecircle_ssot still reference legacy auth helpers** (`is_admin_like`, `fc_is_admin`, etc.) in their bodies. These are handled via wrapper delegation (Phase C) — not a security failure, but not a fully clean final target. Future incremental rewrite can replace wrapper calls with direct `has_tenant_permission()` / `has_platform_permission()` calls.
+2. **Triggers on public tables** still call public schema functions. These will be rebound at full cutover when the app switches to forgecircle_ssot tables.
+3. **Function bodies still insert into `public.profiles`** (and other public tables). At cutover, function bodies need to be updated to reference `forgecircle_ssot` tables, OR the app needs to switch its search_path.
+4. **Realtime publication membership** and **storage policy rewrites** not yet audited — pending.
+
+### Updated Phase B/C status
+
+| Phase | Status | Notes |
+|---|---|---|
+| Phase 0B (auth kernel) | COMPLETE | 8 tables, 12 functions, 22 policies, 3 enums |
+| Phase B (domain modules) | COMPLETE | 257 tables, 399 FKs, 1000 default RLS policies |
+| Phase B (functions) | COMPLETE | 1057 functions copied + 16 wrappers |
+| Phase C (canonical delegation) | COMPLETE | 16 wrappers updated to delegate to permission system |
+| Phase C remediation | COMPLETE | Auth trigger rebound to forgecircle_ssot |
+| Full cutover | NOT READY | See remaining cutover blockers above |

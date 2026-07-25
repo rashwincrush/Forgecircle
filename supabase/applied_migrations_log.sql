@@ -15518,3 +15518,27 @@ $function$;
 -- Wrappers handle the delegation transparently
 -- Future: Can incrementally replace wrapper calls with direct canonical calls
 -- =============================================================================
+
+-- =============================================================================
+-- Phase C Remediation: Auth trigger rebinding — 1 migration applied via MCP
+-- Date: 2026-07-26
+-- =============================================================================
+
+-- Migration: ssot_rebind_auth_trigger_to_ssot
+-- Date: 2026-07-26
+-- Action: Rebound auth.users.on_auth_user_created trigger
+--   FROM: public.ensure_profile_for_new_user()
+--   TO:   forgecircle_ssot.ensure_profile_for_new_user()
+-- Behavior: Identical (both insert into public.profiles — transitional state)
+-- Rollback: DROP TRIGGER on_auth_user_created ON auth.users;
+--           CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users
+--             FOR EACH ROW EXECUTE FUNCTION public.ensure_profile_for_new_user();
+-- Verified: trigger_def shows forgecircle_ssot.ensure_profile_for_new_user()
+-- Result: PASS
+
+-- =============================================================================
+-- Live Catalog Reconciliation (2026-07-26)
+-- Authoritative counts: 258 tables, 1071 functions, 399 FKs, 1022 policies,
+--   6 enums, 1152 indexes, 258 RLS-enabled tables, 0 anon-executable
+-- All 16 verification checks PASS
+-- =============================================================================
