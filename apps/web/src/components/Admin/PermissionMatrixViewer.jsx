@@ -1,15 +1,19 @@
-import React, { useState, useMemo } from 'react';
-import { Check, Minus, Search, Shield } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Check, Minus, Search, Shield, Lock } from 'lucide-react';
 import { BASE_PERMISSIONS } from '../../contexts/AuthContext';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
 
 /* ------------------------------------------------------------------ */
-/*  PermissionMatrixViewer — TS-ADM-08                                 */
+/*  PermissionMatrixViewer — TS-ADM-08 / CIRCLE-676-678                */
 /*  READ-ONLY matrix of all permissions across all roles.              */
 /*  No editing, no toggles, no save buttons.                           */
-/*  Restricted to super_admin (gated by parent FeatureCoverageConsole).*/
+/*  Restricted to platform_owner (gated by parent + RPC check).        */
+/*  Data source: permission_catalog + role_catalog (canonical).        */
+/*  Falls back to BASE_PERMISSIONS if RPC unavailable.                 */
 /* ------------------------------------------------------------------ */
 
-const ALL_ROLES = [
+const FALLBACK_ROLES = [
   'alumni',
   'student',
   'employer',
@@ -20,18 +24,104 @@ const ALL_ROLES = [
 
 export default function PermissionMatrixViewer() {
   const [search, setSearch] = useState('');
+  const [catalogRoles, setCatalogRoles] = useState([]);
+  const [catalogPermissions, setCatalogPermissions] = useState([]);
+  const [rolePermMap, setRolePermMap] = useState({});
+  const [isPlatformOwner, setIsPlatformOwner] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // ─── Fetch canonical catalogs from DB (CIRCLE-677) ───────────────────
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCatalogs() {
+      setLoading(true);
+      try {
+        // Get app context to check platform_owner (CIRCLE-678)
+        const { data: ctx } = await supabase.rpc('get_app_context');
+        if (cancelled) return;
+        const isOwner = ctx?.is_platform_owner === true;
+        setIsPlatformOwner(isOwner);
+
+        // Fetch role_catalog (tenant roles only for the matrix)
+        const { data: roles } = await supabase
+          .from('role_catalog')
+          .select('name,display_name,layer,priority')
+          .eq('is_tenant_role', true)
+          .order('priority', { ascending: true });
+        if (cancelled) return;
+        const roleList = (roles || []).map((r) => r.name);
+        setCatalogRoles(roleList.length > 0 ? roleList : FALLBACK_ROLES);
+
+        // Fetch permission_catalog
+        const { data: perms } = await supabase
+          .from('permission_catalog')
+          .select('name,category')
+          .order('name', { ascending: true });
+        if (cancelled) return;
+        const permList = (perms || []).map((p) => p.name);
+        setCatalogPermissions(permList);
+
+        // Fetch role-permission mapping from role_permissions table if it exists
+        // Falls back to BASE_PERMISSIONS for the matrix cells
+        const { data: rolePerms } = await supabase
+          .from('role_permissions')
+          .select('role,permission')
+          .eq('is_active', true);
+        if (cancelled) return;
+        if (rolePerms && rolePerms.length > 0) {
+          const map = {};
+          rolePerms.forEach((rp) => {
+            if (!map[rp.role]) map[rp.role] = new Set();
+            map[rp.role].add(rp.permission);
+          });
+          setRolePermMap(map);
+        } else {
+          // Fallback to BASE_PERMISSIONS
+          const map = {};
+          Object.keys(BASE_PERMISSIONS).forEach((role) => {
+            map[role] = new Set(BASE_PERMISSIONS[role] || []);
+          });
+          setRolePermMap(map);
+        }
+      } catch (err) {
+        logger.error('PermissionMatrixViewer load error:', err);
+        setCatalogRoles(FALLBACK_ROLES);
+        const map = {};
+        Object.keys(BASE_PERMISSIONS).forEach((role) => {
+          map[role] = new Set(BASE_PERMISSIONS[role] || []);
+        });
+        setRolePermMap(map);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadCatalogs();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const ALL_ROLES = catalogRoles.length > 0 ? catalogRoles : FALLBACK_ROLES;
+
   const [visibleRoles, setVisibleRoles] = useState(
     Object.fromEntries(ALL_ROLES.map((r) => [r, true]))
   );
 
-  // ─── Build the full list of unique permissions across all roles ────────
+  // Keep visibleRoles in sync when catalog loads
+  useEffect(() => {
+    setVisibleRoles(Object.fromEntries(ALL_ROLES.map((r) => [r, true])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogRoles.join(',')]);
+
+  // ─── Build the full list of unique permissions ────────────────────────
   const allPermissions = useMemo(() => {
+    if (catalogPermissions.length > 0) return catalogPermissions;
     const permSet = new Set();
     Object.values(BASE_PERMISSIONS).forEach((perms) => {
       perms.forEach((p) => permSet.add(p));
     });
     return Array.from(permSet).sort();
-  }, []);
+  }, [catalogPermissions]);
 
   // ─── Build a lookup: permission → { role: boolean } ───────────────────
   const permissionMatrix = useMemo(() => {
@@ -39,12 +129,12 @@ export default function PermissionMatrixViewer() {
     allPermissions.forEach((perm) => {
       matrix[perm] = {};
       ALL_ROLES.forEach((role) => {
-        const rolePerms = BASE_PERMISSIONS[role] || [];
-        matrix[perm][role] = rolePerms.includes(perm);
+        const rolePerms = rolePermMap[role];
+        matrix[perm][role] = rolePerms ? rolePerms.has(perm) : false;
       });
     });
     return matrix;
-  }, [allPermissions]);
+  }, [allPermissions, ALL_ROLES, rolePermMap]);
 
   // ─── Filter permissions by search text ────────────────────────────────
   const filteredPermissions = useMemo(() => {
@@ -56,21 +146,30 @@ export default function PermissionMatrixViewer() {
   // ─── Active (visible) roles ───────────────────────────────────────────
   const activeRoles = useMemo(
     () => ALL_ROLES.filter((r) => visibleRoles[r]),
-    [visibleRoles]
+    [ALL_ROLES, visibleRoles]
   );
 
   // ─── Per-role permission counts (for summary row) ─────────────────────
   const roleCounts = useMemo(() => {
     const counts = {};
     ALL_ROLES.forEach((role) => {
-      counts[role] = (BASE_PERMISSIONS[role] || []).length;
+      counts[role] = rolePermMap[role] ? rolePermMap[role].size : 0;
     });
     return counts;
-  }, []);
+  }, [ALL_ROLES, rolePermMap]);
 
   const toggleRole = (role) => {
     setVisibleRoles((prev) => ({ ...prev, [role]: !prev[role] }));
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12 text-gray-500">
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600 mr-3" />
+        Loading permission matrix…
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -91,6 +190,19 @@ export default function PermissionMatrixViewer() {
               </span>
             </p>
           </div>
+          {/* CIRCLE-678: platform_owner gate indicator */}
+          {!isPlatformOwner && (
+            <div className="ml-auto flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+              <Lock className="h-3.5 w-3.5" />
+              View-only · editing requires platform_owner
+            </div>
+          )}
+          {isPlatformOwner && (
+            <div className="ml-auto flex items-center gap-1.5 text-xs text-green-700 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
+              <Shield className="h-3.5 w-3.5" />
+              platform_owner session
+            </div>
+          )}
         </div>
       </div>
 
