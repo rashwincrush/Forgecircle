@@ -7,6 +7,7 @@ import '../../core/auth/auth_state.dart';
 import '../../core/auth/user_role_resolver.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_repository.dart';
 import '../auth/user_role.dart';
@@ -14,6 +15,7 @@ import 'dashboard_stats_repository.dart';
 import 'dashboard_sync_service.dart';
 import 'quick_stats_widget.dart';
 import 'role_dashboard_content.dart';
+import 'sync_status_badge.dart';
 
 /// Role-aware dashboard shown after authentication.
 ///
@@ -44,6 +46,10 @@ class DashboardScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.dashboardTitle),
         actions: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: SyncStatusBadge(),
+          ),
           IconButton(
             icon: const Icon(Icons.link),
             tooltip: 'Linked Accounts',
@@ -69,6 +75,8 @@ class DashboardScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // ── Offline banner (shown only when device is offline) ──
+                const OfflineBanner(),
                 // ── Welcome header with role badge ──────────────────────
                 Row(
                   children: [

@@ -10,6 +10,30 @@
   "scope": "/",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
       "src": "/logo.jpeg",
       "type": "image/jpeg",
       "sizes": "any",
@@ -23,10 +47,53 @@
     }
   ],
   "shortcuts": [
-    { "name": "Dashboard", "short_name": "Dashboard", "url": "/admin-dashboard", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Users", "short_name": "Users", "url": "/admin/users", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Analytics", "short_name": "Analytics", "url": "/admin/analytics", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Settings", "short_name": "Settings", "url": "/admin/settings", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] }
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/admin-dashboard",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "short_name": "Users",
+      "url": "/admin/users",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Analytics",
+      "url": "/admin/analytics",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "url": "/admin/settings",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    }
   ],
-  "categories": ["productivity", "utilities"]
+  "categories": [
+    "productivity",
+    "utilities"
+  ]
 }

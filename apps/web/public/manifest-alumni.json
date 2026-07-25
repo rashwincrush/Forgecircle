@@ -10,6 +10,30 @@
   "scope": "/",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
       "src": "/logo.jpeg",
       "type": "image/jpeg",
       "sizes": "any",
@@ -23,11 +47,65 @@
     }
   ],
   "shortcuts": [
-    { "name": "Dashboard", "short_name": "Dashboard", "url": "/alumni-dashboard", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Jobs", "short_name": "Jobs", "url": "/jobs", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Events", "short_name": "Events", "url": "/events", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Directory", "short_name": "Directory", "url": "/directory", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] },
-    { "name": "Profile", "short_name": "Profile", "url": "/profile", "icons": [{ "src": "/favicon.svg", "sizes": "any" }] }
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/alumni-dashboard",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "short_name": "Jobs",
+      "url": "/jobs",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "short_name": "Events",
+      "url": "/events",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Directory",
+      "short_name": "Directory",
+      "url": "/directory",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "short_name": "Profile",
+      "url": "/profile",
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
+    }
   ],
-  "categories": ["social", "education", "productivity"]
+  "categories": [
+    "social",
+    "education",
+    "productivity"
+  ]
 }

@@ -7,10 +7,34 @@ import { getInstallPromptState } from '../../utils/pwa';
  *
  * Listens for the browser's `beforeinstallprompt` event and surfaces a
  * dismissible banner so users can install ForgeCircle to their home screen.
+ *
+ * Dismissal is persisted to localStorage with a 7-day cooldown so the
+ * banner does not reappear for at least a week after the user dismisses it.
  */
+const DISMISS_KEY = 'fc:pwa-install-dismissed-at';
+const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+function isWithinCooldown() {
+  try {
+    const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    if (!dismissedAt) return false;
+    return Date.now() - dismissedAt < COOLDOWN_MS;
+  } catch {
+    return false;
+  }
+}
+
+function persistDismissal() {
+  try {
+    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+  } catch {
+    // localStorage may be unavailable (private mode); fail silently.
+  }
+}
+
 export default function PWAInstallPrompt() {
   const [isInstallable, setIsInstallable] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => isWithinCooldown());
 
   useEffect(() => {
     const state = getInstallPromptState();
@@ -25,6 +49,11 @@ export default function PWAInstallPrompt() {
       unsubscribe();
     };
   }, []);
+
+  const handleDismiss = () => {
+    persistDismissal();
+    setDismissed(true);
+  };
 
   const handleInstall = async () => {
     const accepted = await getInstallPromptState().prompt();
@@ -58,7 +87,7 @@ export default function PWAInstallPrompt() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setDismissed(true)}
+            onClick={handleDismiss}
             className="rounded-md px-3 py-2 text-sm font-medium text-[var(--fc-text-muted)] hover:bg-[var(--fc-surface-alt)]"
             aria-label="Dismiss install prompt"
           >
