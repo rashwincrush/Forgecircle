@@ -16,6 +16,8 @@ import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/groups_list_screen.dart';
 import '../../features/jobs/job_detail_screen.dart';
 import '../../features/jobs/jobs_list_screen.dart';
+import '../../features/profile/edit_profile_screen.dart';
+import '../../features/profile/own_profile_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../auth/auth_provider.dart';
@@ -172,6 +174,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/groups/:id',
         builder: (context, state) =>
             GroupDetailScreen(groupId: state.pathParameters['id']!),
+      ),
+      // ── Profile module ───────────────────────────────────────────────
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const OwnProfileScreen(),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        builder: (context, state) => const EditProfileScreen(),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),
