@@ -15326,3 +15326,83 @@ $function$;
 --                       2 test tenants, 2 platform memberships, 6 tenant memberships
 -- All SSOT health checks PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Phase B Domain Module Migration — 8 migrations applied via MCP
+-- Date: 2026-07-26
+-- Schema: forgecircle_ssot (target SSOT)
+-- =============================================================================
+
+-- Migration: ssot_domain_batch1_catalog_platform_config_tables
+-- Date: 2026-07-26
+-- Created: 32 catalog/platform_config/compliance-reference/content/onboarding tables
+-- Method: CREATE TABLE ... (LIKE public.X INCLUDING ALL) + RLS enabled + grants
+-- Verified: 32 tables created
+-- Result: PASS
+
+-- Migration: ssot_domain_batch2_identity_tables
+-- Date: 2026-07-26
+-- Created: 3 enum types (achievement_category, profile_approval_status, app_role_enum)
+--          20 identity tables (profiles, user_*, profile_*)
+-- Method: LIKE INCLUDING ALL + RLS + grants
+-- Note: Columns retain public schema enum types (CHECK constraints reference them)
+-- Verified: 20 tables created, 60 total SSOT tables
+-- Result: PASS
+
+-- Migration: ssot_domain_batch3_events_admin_alumni_other
+-- Date: 2026-07-26
+-- Created: 50 tables (events, admin, alumni, analytics, billing, content, other)
+-- Verified: 110 total SSOT tables
+-- Result: PASS
+
+-- Migration: ssot_domain_batch4_email_events_groups_jobs
+-- Date: 2026-07-26
+-- Created: 50 tables (email, events, groups, jobs, education, employer, import)
+-- Verified: 160 total SSOT tables
+-- Result: PASS
+
+-- Migration: ssot_domain_batch5_mentorship_messaging_news_notifications
+-- Date: 2026-07-26
+-- Created: 50 tables (mentorship, messaging, news, notifications, jobs, placement, oauth)
+-- Verified: 210 total SSOT tables
+-- Result: PASS
+
+-- Migration: ssot_domain_batch6_remaining_tables
+-- Date: 2026-07-26
+-- Created: 47 remaining tables (security, support, tenant, template, misc)
+-- Verified: 258 total SSOT tables (257 from public + 1 feature_permission_requirements)
+-- Result: PASS
+
+-- Migration: ssot_domain_add_foreign_keys_v3
+-- Date: 2026-07-26
+-- Created: 360 FKs referencing forgecircle_ssot tables
+-- Method: Dynamic DO block copying FK constraints from public schema
+-- Fix: JOIN pg_namespace src_n ON src.relnamespace = src_n.oid (not c.conrelid = src_n.oid)
+-- Verified: 360 SSOT FKs
+-- Result: PASS
+
+-- Migration: ssot_domain_add_auth_users_fks
+-- Date: 2026-07-26
+-- Created: 39 FKs referencing auth.users (for user_id columns)
+-- Verified: 399 total SSOT FKs (matches public schema count)
+-- Result: PASS
+
+-- Migration: ssot_domain_rls_policies_defaults
+-- Date: 2026-07-26
+-- Created: 1000 default RLS policies across 250 domain tables (4 per table: SELECT/INSERT/UPDATE/DELETE)
+-- Pattern:
+--   - Tenant-scoped tables: SELECT where tenant membership exists, INSERT/UPDATE/DELETE with tenant.members.manage
+--   - User-scoped tables: SELECT/UPDATE/DELETE own rows, INSERT own
+--   - Platform-global tables: SELECT all authenticated, INSERT/UPDATE/DELETE service_role only
+-- All policies use (SELECT auth.uid() AS uid) wrapper to avoid init plans
+-- All policies use forgecircle_ssot.has_tenant_permission() / has_platform_permission() / is_service_role()
+-- Verified: 1022 total SSOT policies (22 auth kernel + 1000 domain), 0 RLS-no-policy tables
+-- Result: PASS
+
+-- =============================================================================
+-- Phase B Domain Module Migration: COMPLETE (table structure + FKs + RLS)
+-- Total migrations: 8 (batch1-6 + FKs + RLS policies)
+-- Final SSOT inventory: 258 tables, 399 FKs, 1022 RLS policies, 12 functions, 6 enums
+-- All 11 SSOT health checks PASS
+-- Next: Function rewrites (190 M-REWRITE functions)
+-- =============================================================================
