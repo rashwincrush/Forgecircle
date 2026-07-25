@@ -12,6 +12,8 @@ import '../../features/error/error_screen.dart';
 import '../../features/events/event_detail_screen.dart';
 import '../../features/events/events_calendar_screen.dart';
 import '../../features/events/events_list_screen.dart';
+import '../../features/groups/group_detail_screen.dart';
+import '../../features/groups/groups_list_screen.dart';
 import '../../features/jobs/job_detail_screen.dart';
 import '../../features/jobs/jobs_list_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
@@ -160,6 +162,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/events/:id',
         builder: (context, state) =>
             EventDetailScreen(eventId: state.pathParameters['id']!),
+      ),
+      // ── Groups module ────────────────────────────────────────────────
+      GoRoute(
+        path: '/groups',
+        builder: (context, state) => const GroupsListScreen(),
+      ),
+      GoRoute(
+        path: '/groups/:id',
+        builder: (context, state) =>
+            GroupDetailScreen(groupId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),

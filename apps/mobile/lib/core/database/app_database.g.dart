@@ -5732,6 +5732,903 @@ class GroupsCompanion extends UpdateCompanion<Group> {
   }
 }
 
+class $GroupPostsTable extends GroupPosts
+    with TableInfo<$GroupPostsTable, GroupPost> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GroupPostsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _groupIdMeta =
+      const VerificationMeta('groupId');
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+      'group_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _authorIdMeta =
+      const VerificationMeta('authorId');
+  @override
+  late final GeneratedColumn<String> authorId = GeneratedColumn<String>(
+      'author_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _authorNameMeta =
+      const VerificationMeta('authorName');
+  @override
+  late final GeneratedColumn<String> authorName = GeneratedColumn<String>(
+      'author_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _authorAvatarUrlMeta =
+      const VerificationMeta('authorAvatarUrl');
+  @override
+  late final GeneratedColumn<String> authorAvatarUrl = GeneratedColumn<String>(
+      'author_avatar_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _parentPostIdMeta =
+      const VerificationMeta('parentPostId');
+  @override
+  late final GeneratedColumn<String> parentPostId = GeneratedColumn<String>(
+      'parent_post_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contentMeta =
+      const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+      'content', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _visibilityMeta =
+      const VerificationMeta('visibility');
+  @override
+  late final GeneratedColumn<String> visibility = GeneratedColumn<String>(
+      'visibility', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('tenant'));
+  static const VerificationMeta _isPinnedMeta =
+      const VerificationMeta('isPinned');
+  @override
+  late final GeneratedColumn<bool> isPinned = GeneratedColumn<bool>(
+      'is_pinned', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_pinned" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('published'));
+  static const VerificationMeta _commentCountMeta =
+      const VerificationMeta('commentCount');
+  @override
+  late final GeneratedColumn<int> commentCount = GeneratedColumn<int>(
+      'comment_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _likeCountMeta =
+      const VerificationMeta('likeCount');
+  @override
+  late final GeneratedColumn<int> likeCount = GeneratedColumn<int>(
+      'like_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        groupId,
+        authorId,
+        authorName,
+        authorAvatarUrl,
+        parentPostId,
+        title,
+        content,
+        visibility,
+        isPinned,
+        status,
+        commentCount,
+        likeCount,
+        tenantId,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'group_posts';
+  @override
+  VerificationContext validateIntegrity(Insertable<GroupPost> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(_groupIdMeta,
+          groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('author_id')) {
+      context.handle(_authorIdMeta,
+          authorId.isAcceptableOrUnknown(data['author_id']!, _authorIdMeta));
+    }
+    if (data.containsKey('author_name')) {
+      context.handle(
+          _authorNameMeta,
+          authorName.isAcceptableOrUnknown(
+              data['author_name']!, _authorNameMeta));
+    }
+    if (data.containsKey('author_avatar_url')) {
+      context.handle(
+          _authorAvatarUrlMeta,
+          authorAvatarUrl.isAcceptableOrUnknown(
+              data['author_avatar_url']!, _authorAvatarUrlMeta));
+    }
+    if (data.containsKey('parent_post_id')) {
+      context.handle(
+          _parentPostIdMeta,
+          parentPostId.isAcceptableOrUnknown(
+              data['parent_post_id']!, _parentPostIdMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(_contentMeta,
+          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+    }
+    if (data.containsKey('visibility')) {
+      context.handle(
+          _visibilityMeta,
+          visibility.isAcceptableOrUnknown(
+              data['visibility']!, _visibilityMeta));
+    }
+    if (data.containsKey('is_pinned')) {
+      context.handle(_isPinnedMeta,
+          isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('comment_count')) {
+      context.handle(
+          _commentCountMeta,
+          commentCount.isAcceptableOrUnknown(
+              data['comment_count']!, _commentCountMeta));
+    }
+    if (data.containsKey('like_count')) {
+      context.handle(_likeCountMeta,
+          likeCount.isAcceptableOrUnknown(data['like_count']!, _likeCountMeta));
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GroupPost map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GroupPost(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      groupId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}group_id'])!,
+      authorId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}author_id']),
+      authorName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}author_name']),
+      authorAvatarUrl: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}author_avatar_url']),
+      parentPostId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}parent_post_id']),
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      content: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content']),
+      visibility: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}visibility'])!,
+      isPinned: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_pinned'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      commentCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}comment_count'])!,
+      likeCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}like_count'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at']),
+    );
+  }
+
+  @override
+  $GroupPostsTable createAlias(String alias) {
+    return $GroupPostsTable(attachedDatabase, alias);
+  }
+}
+
+class GroupPost extends DataClass implements Insertable<GroupPost> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
+  final String id;
+  final String groupId;
+  final String? authorId;
+  final String? authorName;
+  final String? authorAvatarUrl;
+  final String? parentPostId;
+  final String title;
+  final String? content;
+  final String visibility;
+  final bool isPinned;
+  final String status;
+  final int commentCount;
+  final int likeCount;
+  final String? tenantId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  const GroupPost(
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
+      required this.groupId,
+      this.authorId,
+      this.authorName,
+      this.authorAvatarUrl,
+      this.parentPostId,
+      required this.title,
+      this.content,
+      required this.visibility,
+      required this.isPinned,
+      required this.status,
+      required this.commentCount,
+      required this.likeCount,
+      this.tenantId,
+      this.createdAt,
+      this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    map['group_id'] = Variable<String>(groupId);
+    if (!nullToAbsent || authorId != null) {
+      map['author_id'] = Variable<String>(authorId);
+    }
+    if (!nullToAbsent || authorName != null) {
+      map['author_name'] = Variable<String>(authorName);
+    }
+    if (!nullToAbsent || authorAvatarUrl != null) {
+      map['author_avatar_url'] = Variable<String>(authorAvatarUrl);
+    }
+    if (!nullToAbsent || parentPostId != null) {
+      map['parent_post_id'] = Variable<String>(parentPostId);
+    }
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || content != null) {
+      map['content'] = Variable<String>(content);
+    }
+    map['visibility'] = Variable<String>(visibility);
+    map['is_pinned'] = Variable<bool>(isPinned);
+    map['status'] = Variable<String>(status);
+    map['comment_count'] = Variable<int>(commentCount);
+    map['like_count'] = Variable<int>(likeCount);
+    if (!nullToAbsent || tenantId != null) {
+      map['tenant_id'] = Variable<String>(tenantId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  GroupPostsCompanion toCompanion(bool nullToAbsent) {
+    return GroupPostsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      groupId: Value(groupId),
+      authorId: authorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authorId),
+      authorName: authorName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authorName),
+      authorAvatarUrl: authorAvatarUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authorAvatarUrl),
+      parentPostId: parentPostId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentPostId),
+      title: Value(title),
+      content: content == null && nullToAbsent
+          ? const Value.absent()
+          : Value(content),
+      visibility: Value(visibility),
+      isPinned: Value(isPinned),
+      status: Value(status),
+      commentCount: Value(commentCount),
+      likeCount: Value(likeCount),
+      tenantId: tenantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tenantId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory GroupPost.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GroupPost(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      authorId: serializer.fromJson<String?>(json['authorId']),
+      authorName: serializer.fromJson<String?>(json['authorName']),
+      authorAvatarUrl: serializer.fromJson<String?>(json['authorAvatarUrl']),
+      parentPostId: serializer.fromJson<String?>(json['parentPostId']),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String?>(json['content']),
+      visibility: serializer.fromJson<String>(json['visibility']),
+      isPinned: serializer.fromJson<bool>(json['isPinned']),
+      status: serializer.fromJson<String>(json['status']),
+      commentCount: serializer.fromJson<int>(json['commentCount']),
+      likeCount: serializer.fromJson<int>(json['likeCount']),
+      tenantId: serializer.fromJson<String?>(json['tenantId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'groupId': serializer.toJson<String>(groupId),
+      'authorId': serializer.toJson<String?>(authorId),
+      'authorName': serializer.toJson<String?>(authorName),
+      'authorAvatarUrl': serializer.toJson<String?>(authorAvatarUrl),
+      'parentPostId': serializer.toJson<String?>(parentPostId),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String?>(content),
+      'visibility': serializer.toJson<String>(visibility),
+      'isPinned': serializer.toJson<bool>(isPinned),
+      'status': serializer.toJson<String>(status),
+      'commentCount': serializer.toJson<int>(commentCount),
+      'likeCount': serializer.toJson<int>(likeCount),
+      'tenantId': serializer.toJson<String?>(tenantId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  GroupPost copyWith(
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
+          String? groupId,
+          Value<String?> authorId = const Value.absent(),
+          Value<String?> authorName = const Value.absent(),
+          Value<String?> authorAvatarUrl = const Value.absent(),
+          Value<String?> parentPostId = const Value.absent(),
+          String? title,
+          Value<String?> content = const Value.absent(),
+          String? visibility,
+          bool? isPinned,
+          String? status,
+          int? commentCount,
+          int? likeCount,
+          Value<String?> tenantId = const Value.absent(),
+          Value<DateTime?> createdAt = const Value.absent(),
+          Value<DateTime?> updatedAt = const Value.absent()}) =>
+      GroupPost(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        id: id ?? this.id,
+        groupId: groupId ?? this.groupId,
+        authorId: authorId.present ? authorId.value : this.authorId,
+        authorName: authorName.present ? authorName.value : this.authorName,
+        authorAvatarUrl: authorAvatarUrl.present
+            ? authorAvatarUrl.value
+            : this.authorAvatarUrl,
+        parentPostId:
+            parentPostId.present ? parentPostId.value : this.parentPostId,
+        title: title ?? this.title,
+        content: content.present ? content.value : this.content,
+        visibility: visibility ?? this.visibility,
+        isPinned: isPinned ?? this.isPinned,
+        status: status ?? this.status,
+        commentCount: commentCount ?? this.commentCount,
+        likeCount: likeCount ?? this.likeCount,
+        tenantId: tenantId.present ? tenantId.value : this.tenantId,
+        createdAt: createdAt.present ? createdAt.value : this.createdAt,
+        updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+      );
+  GroupPost copyWithCompanion(GroupPostsCompanion data) {
+    return GroupPost(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      authorId: data.authorId.present ? data.authorId.value : this.authorId,
+      authorName:
+          data.authorName.present ? data.authorName.value : this.authorName,
+      authorAvatarUrl: data.authorAvatarUrl.present
+          ? data.authorAvatarUrl.value
+          : this.authorAvatarUrl,
+      parentPostId: data.parentPostId.present
+          ? data.parentPostId.value
+          : this.parentPostId,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      visibility:
+          data.visibility.present ? data.visibility.value : this.visibility,
+      isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
+      status: data.status.present ? data.status.value : this.status,
+      commentCount: data.commentCount.present
+          ? data.commentCount.value
+          : this.commentCount,
+      likeCount: data.likeCount.present ? data.likeCount.value : this.likeCount,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupPost(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('authorId: $authorId, ')
+          ..write('authorName: $authorName, ')
+          ..write('authorAvatarUrl: $authorAvatarUrl, ')
+          ..write('parentPostId: $parentPostId, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('visibility: $visibility, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('status: $status, ')
+          ..write('commentCount: $commentCount, ')
+          ..write('likeCount: $likeCount, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
+      id,
+      groupId,
+      authorId,
+      authorName,
+      authorAvatarUrl,
+      parentPostId,
+      title,
+      content,
+      visibility,
+      isPinned,
+      status,
+      commentCount,
+      likeCount,
+      tenantId,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GroupPost &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.groupId == this.groupId &&
+          other.authorId == this.authorId &&
+          other.authorName == this.authorName &&
+          other.authorAvatarUrl == this.authorAvatarUrl &&
+          other.parentPostId == this.parentPostId &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.visibility == this.visibility &&
+          other.isPinned == this.isPinned &&
+          other.status == this.status &&
+          other.commentCount == this.commentCount &&
+          other.likeCount == this.likeCount &&
+          other.tenantId == this.tenantId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class GroupPostsCompanion extends UpdateCompanion<GroupPost> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
+  final Value<String> id;
+  final Value<String> groupId;
+  final Value<String?> authorId;
+  final Value<String?> authorName;
+  final Value<String?> authorAvatarUrl;
+  final Value<String?> parentPostId;
+  final Value<String> title;
+  final Value<String?> content;
+  final Value<String> visibility;
+  final Value<bool> isPinned;
+  final Value<String> status;
+  final Value<int> commentCount;
+  final Value<int> likeCount;
+  final Value<String?> tenantId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const GroupPostsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.authorId = const Value.absent(),
+    this.authorName = const Value.absent(),
+    this.authorAvatarUrl = const Value.absent(),
+    this.parentPostId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.content = const Value.absent(),
+    this.visibility = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    this.status = const Value.absent(),
+    this.commentCount = const Value.absent(),
+    this.likeCount = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GroupPostsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    required String groupId,
+    this.authorId = const Value.absent(),
+    this.authorName = const Value.absent(),
+    this.authorAvatarUrl = const Value.absent(),
+    this.parentPostId = const Value.absent(),
+    required String title,
+    this.content = const Value.absent(),
+    this.visibility = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    this.status = const Value.absent(),
+    this.commentCount = const Value.absent(),
+    this.likeCount = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        groupId = Value(groupId),
+        title = Value(title);
+  static Insertable<GroupPost> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? groupId,
+    Expression<String>? authorId,
+    Expression<String>? authorName,
+    Expression<String>? authorAvatarUrl,
+    Expression<String>? parentPostId,
+    Expression<String>? title,
+    Expression<String>? content,
+    Expression<String>? visibility,
+    Expression<bool>? isPinned,
+    Expression<String>? status,
+    Expression<int>? commentCount,
+    Expression<int>? likeCount,
+    Expression<String>? tenantId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (authorId != null) 'author_id': authorId,
+      if (authorName != null) 'author_name': authorName,
+      if (authorAvatarUrl != null) 'author_avatar_url': authorAvatarUrl,
+      if (parentPostId != null) 'parent_post_id': parentPostId,
+      if (title != null) 'title': title,
+      if (content != null) 'content': content,
+      if (visibility != null) 'visibility': visibility,
+      if (isPinned != null) 'is_pinned': isPinned,
+      if (status != null) 'status': status,
+      if (commentCount != null) 'comment_count': commentCount,
+      if (likeCount != null) 'like_count': likeCount,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GroupPostsCompanion copyWith(
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
+      Value<String>? groupId,
+      Value<String?>? authorId,
+      Value<String?>? authorName,
+      Value<String?>? authorAvatarUrl,
+      Value<String?>? parentPostId,
+      Value<String>? title,
+      Value<String?>? content,
+      Value<String>? visibility,
+      Value<bool>? isPinned,
+      Value<String>? status,
+      Value<int>? commentCount,
+      Value<int>? likeCount,
+      Value<String?>? tenantId,
+      Value<DateTime?>? createdAt,
+      Value<DateTime?>? updatedAt,
+      Value<int>? rowid}) {
+    return GroupPostsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      authorId: authorId ?? this.authorId,
+      authorName: authorName ?? this.authorName,
+      authorAvatarUrl: authorAvatarUrl ?? this.authorAvatarUrl,
+      parentPostId: parentPostId ?? this.parentPostId,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      visibility: visibility ?? this.visibility,
+      isPinned: isPinned ?? this.isPinned,
+      status: status ?? this.status,
+      commentCount: commentCount ?? this.commentCount,
+      likeCount: likeCount ?? this.likeCount,
+      tenantId: tenantId ?? this.tenantId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (authorId.present) {
+      map['author_id'] = Variable<String>(authorId.value);
+    }
+    if (authorName.present) {
+      map['author_name'] = Variable<String>(authorName.value);
+    }
+    if (authorAvatarUrl.present) {
+      map['author_avatar_url'] = Variable<String>(authorAvatarUrl.value);
+    }
+    if (parentPostId.present) {
+      map['parent_post_id'] = Variable<String>(parentPostId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (visibility.present) {
+      map['visibility'] = Variable<String>(visibility.value);
+    }
+    if (isPinned.present) {
+      map['is_pinned'] = Variable<bool>(isPinned.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (commentCount.present) {
+      map['comment_count'] = Variable<int>(commentCount.value);
+    }
+    if (likeCount.present) {
+      map['like_count'] = Variable<int>(likeCount.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupPostsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('authorId: $authorId, ')
+          ..write('authorName: $authorName, ')
+          ..write('authorAvatarUrl: $authorAvatarUrl, ')
+          ..write('parentPostId: $parentPostId, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('visibility: $visibility, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('status: $status, ')
+          ..write('commentCount: $commentCount, ')
+          ..write('likeCount: $likeCount, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ConnectionsTable extends Connections
     with TableInfo<$ConnectionsTable, Connection> {
   @override
@@ -9114,6 +10011,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $JobApplicationsTable(this);
   late final $EventsTable events = $EventsTable(this);
   late final $GroupsTable groups = $GroupsTable(this);
+  late final $GroupPostsTable groupPosts = $GroupPostsTable(this);
   late final $ConnectionsTable connections = $ConnectionsTable(this);
   late final $DmMessagesTable dmMessages = $DmMessagesTable(this);
   late final $MentorsTable mentors = $MentorsTable(this);
@@ -9133,6 +10031,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         jobApplications,
         events,
         groups,
+        groupPosts,
         connections,
         dmMessages,
         mentors,
@@ -11542,6 +12441,385 @@ typedef $$GroupsTableProcessedTableManager = ProcessedTableManager<
     (Group, BaseReferences<_$AppDatabase, $GroupsTable, Group>),
     Group,
     PrefetchHooks Function()>;
+typedef $$GroupPostsTableCreateCompanionBuilder = GroupPostsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  required String id,
+  required String groupId,
+  Value<String?> authorId,
+  Value<String?> authorName,
+  Value<String?> authorAvatarUrl,
+  Value<String?> parentPostId,
+  required String title,
+  Value<String?> content,
+  Value<String> visibility,
+  Value<bool> isPinned,
+  Value<String> status,
+  Value<int> commentCount,
+  Value<int> likeCount,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $$GroupPostsTableUpdateCompanionBuilder = GroupPostsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  Value<String> id,
+  Value<String> groupId,
+  Value<String?> authorId,
+  Value<String?> authorName,
+  Value<String?> authorAvatarUrl,
+  Value<String?> parentPostId,
+  Value<String> title,
+  Value<String?> content,
+  Value<String> visibility,
+  Value<bool> isPinned,
+  Value<String> status,
+  Value<int> commentCount,
+  Value<int> likeCount,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+
+class $$GroupPostsTableFilterComposer
+    extends Composer<_$AppDatabase, $GroupPostsTable> {
+  $$GroupPostsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+      column: $table.groupId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get authorId => $composableBuilder(
+      column: $table.authorId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get authorName => $composableBuilder(
+      column: $table.authorName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get authorAvatarUrl => $composableBuilder(
+      column: $table.authorAvatarUrl,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get parentPostId => $composableBuilder(
+      column: $table.parentPostId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPinned => $composableBuilder(
+      column: $table.isPinned, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get commentCount => $composableBuilder(
+      column: $table.commentCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get likeCount => $composableBuilder(
+      column: $table.likeCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$GroupPostsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GroupPostsTable> {
+  $$GroupPostsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get groupId => $composableBuilder(
+      column: $table.groupId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get authorId => $composableBuilder(
+      column: $table.authorId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get authorName => $composableBuilder(
+      column: $table.authorName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get authorAvatarUrl => $composableBuilder(
+      column: $table.authorAvatarUrl,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get parentPostId => $composableBuilder(
+      column: $table.parentPostId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPinned => $composableBuilder(
+      column: $table.isPinned, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get commentCount => $composableBuilder(
+      column: $table.commentCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get likeCount => $composableBuilder(
+      column: $table.likeCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$GroupPostsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GroupPostsTable> {
+  $$GroupPostsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get authorId =>
+      $composableBuilder(column: $table.authorId, builder: (column) => column);
+
+  GeneratedColumn<String> get authorName => $composableBuilder(
+      column: $table.authorName, builder: (column) => column);
+
+  GeneratedColumn<String> get authorAvatarUrl => $composableBuilder(
+      column: $table.authorAvatarUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get parentPostId => $composableBuilder(
+      column: $table.parentPostId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPinned =>
+      $composableBuilder(column: $table.isPinned, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get commentCount => $composableBuilder(
+      column: $table.commentCount, builder: (column) => column);
+
+  GeneratedColumn<int> get likeCount =>
+      $composableBuilder(column: $table.likeCount, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$GroupPostsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $GroupPostsTable,
+    GroupPost,
+    $$GroupPostsTableFilterComposer,
+    $$GroupPostsTableOrderingComposer,
+    $$GroupPostsTableAnnotationComposer,
+    $$GroupPostsTableCreateCompanionBuilder,
+    $$GroupPostsTableUpdateCompanionBuilder,
+    (GroupPost, BaseReferences<_$AppDatabase, $GroupPostsTable, GroupPost>),
+    GroupPost,
+    PrefetchHooks Function()> {
+  $$GroupPostsTableTableManager(_$AppDatabase db, $GroupPostsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GroupPostsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GroupPostsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GroupPostsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String> groupId = const Value.absent(),
+            Value<String?> authorId = const Value.absent(),
+            Value<String?> authorName = const Value.absent(),
+            Value<String?> authorAvatarUrl = const Value.absent(),
+            Value<String?> parentPostId = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String?> content = const Value.absent(),
+            Value<String> visibility = const Value.absent(),
+            Value<bool> isPinned = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> commentCount = const Value.absent(),
+            Value<int> likeCount = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GroupPostsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            groupId: groupId,
+            authorId: authorId,
+            authorName: authorName,
+            authorAvatarUrl: authorAvatarUrl,
+            parentPostId: parentPostId,
+            title: title,
+            content: content,
+            visibility: visibility,
+            isPinned: isPinned,
+            status: status,
+            commentCount: commentCount,
+            likeCount: likeCount,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String id,
+            required String groupId,
+            Value<String?> authorId = const Value.absent(),
+            Value<String?> authorName = const Value.absent(),
+            Value<String?> authorAvatarUrl = const Value.absent(),
+            Value<String?> parentPostId = const Value.absent(),
+            required String title,
+            Value<String?> content = const Value.absent(),
+            Value<String> visibility = const Value.absent(),
+            Value<bool> isPinned = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> commentCount = const Value.absent(),
+            Value<int> likeCount = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GroupPostsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            groupId: groupId,
+            authorId: authorId,
+            authorName: authorName,
+            authorAvatarUrl: authorAvatarUrl,
+            parentPostId: parentPostId,
+            title: title,
+            content: content,
+            visibility: visibility,
+            isPinned: isPinned,
+            status: status,
+            commentCount: commentCount,
+            likeCount: likeCount,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$GroupPostsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $GroupPostsTable,
+    GroupPost,
+    $$GroupPostsTableFilterComposer,
+    $$GroupPostsTableOrderingComposer,
+    $$GroupPostsTableAnnotationComposer,
+    $$GroupPostsTableCreateCompanionBuilder,
+    $$GroupPostsTableUpdateCompanionBuilder,
+    (GroupPost, BaseReferences<_$AppDatabase, $GroupPostsTable, GroupPost>),
+    GroupPost,
+    PrefetchHooks Function()>;
 typedef $$ConnectionsTableCreateCompanionBuilder = ConnectionsCompanion
     Function({
   Value<int> version,
@@ -13189,6 +14467,8 @@ class $AppDatabaseManager {
       $$EventsTableTableManager(_db, _db.events);
   $$GroupsTableTableManager get groups =>
       $$GroupsTableTableManager(_db, _db.groups);
+  $$GroupPostsTableTableManager get groupPosts =>
+      $$GroupPostsTableTableManager(_db, _db.groupPosts);
   $$ConnectionsTableTableManager get connections =>
       $$ConnectionsTableTableManager(_db, _db.connections);
   $$DmMessagesTableTableManager get dmMessages =>

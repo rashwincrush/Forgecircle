@@ -50,6 +50,30 @@ class Groups extends Table with SyncableTable {
   Set<Column> get primaryKey => {id};
 }
 
+/// Local cache of group posts (read-only feed).
+/// Mirrors a subset of `public.group_posts`.
+class GroupPosts extends Table with SyncableTable {
+  TextColumn get id => text()();
+  TextColumn get groupId => text()();
+  TextColumn get authorId => text().nullable()();
+  TextColumn get authorName => text().nullable()();
+  TextColumn get authorAvatarUrl => text().nullable()();
+  TextColumn get parentPostId => text().nullable()();
+  TextColumn get title => text()();
+  TextColumn get content => text().nullable()();
+  TextColumn get visibility => text().withDefault(const Constant('tenant'))();
+  BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
+  TextColumn get status => text().withDefault(const Constant('published'))();
+  IntColumn get commentCount => integer().withDefault(const Constant(0))();
+  IntColumn get likeCount => integer().withDefault(const Constant(0))();
+  TextColumn get tenantId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Local cache of the authenticated user's connections.
 /// Mirrors a subset of `public.connections`.
 class Connections extends Table with SyncableTable {

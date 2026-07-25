@@ -29,6 +29,7 @@ part 'app_database.g.dart';
     JobApplications,
     Events,
     Groups,
+    GroupPosts,
     Connections,
     DmMessages,
     Mentors,
@@ -48,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -140,6 +141,10 @@ class AppDatabase extends _$AppDatabase {
         if (from < 3) {
           // v3: add is_bookmarked column to jobs for local bookmarking.
           await m.addColumn(jobs, jobs.isBookmarked);
+        }
+        if (from < 4) {
+          // v4: add GroupPosts table for group post feed cache.
+          await m.createTable(groupPosts);
         }
       },
     );
