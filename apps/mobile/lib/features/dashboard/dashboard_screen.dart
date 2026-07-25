@@ -13,6 +13,7 @@ import '../auth/user_role.dart';
 import 'dashboard_stats_repository.dart';
 import 'dashboard_sync_service.dart';
 import 'quick_stats_widget.dart';
+import 'role_dashboard_content.dart';
 
 /// Role-aware dashboard shown after authentication.
 ///
@@ -112,15 +113,28 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Expanded(
+                // Quick actions grid (fixed height, 2 rows × 2 columns)
+                SizedBox(
+                  height: 220,
                   child: GridView.count(
                     crossAxisCount: 2,
                     mainAxisSpacing: AppSpacing.md,
                     crossAxisSpacing: AppSpacing.md,
                     childAspectRatio: 1.1,
+                    physics: const NeverScrollableScrollPhysics(),
                     children: _quickActions(resolvedRole, accent),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.xl),
+                // ── Role-specific content sections ──────────────────────
+                Text(
+                  'Overview',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                RoleDashboardContent(role: resolvedRole, accent: accent),
               ],
             ),
           ),
