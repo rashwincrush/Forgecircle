@@ -1,0 +1,18 @@
+-- Migration: circle_484_security_audit_fixes
+-- Date: 2026-07-26 00:22:00
+-- Issue: CIRCLE-484 (Security Audit + Penetration Test)
+-- Applied via: Supabase MCP apply_migration
+--
+-- Fixes:
+-- 1. v_role_permission_matrix: Recreated as SECURITY INVOKER (was SECURITY DEFINER)
+-- 2. v_effective_role: Recreated as SECURITY INVOKER (was SECURITY DEFINER)
+-- 3. jsonb_deep_merge: Added SET search_path = public
+-- 4. expire_permission_bundles: Added SET search_path = public
+-- 5. expire_support_sessions: Added SET search_path = public
+-- 6. enforce_role_readonly: Added SET search_path = public
+-- 7. security_events INSERT policy: Scoped from WITH CHECK (true) to user_id = auth.uid()
+--
+-- Verification:
+--   mutable_search_path_fixed_fns: 0 (PASS)
+--   v_role_permission_matrix_exists: 1 (PASS)
+--   v_effective_role_exists: 1 (PASS)

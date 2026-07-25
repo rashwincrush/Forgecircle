@@ -1,0 +1,13 @@
+-- Migration: circle_703_fix_placement_officer_tenant_scope
+-- Date: 2026-07-26 00:30:00
+-- Issue: CIRCLE-703 (Two-Tenant Isolation Test — placement officer policy fix)
+-- Applied via: Supabase MCP apply_migration
+--
+-- Fix:
+--   profiles_select_placement_officer policy was missing fc_tenant_visible(tenant_id),
+--   allowing placement officers to see all students/alumni across ALL tenants.
+--   Added AND fc_tenant_visible(tenant_id) to the USING clause.
+--
+-- Verification:
+--   placement_officer_tenant_scoped: 1 (PASS)
+--   Bidirectional cross-tenant isolation test: ALL PASS

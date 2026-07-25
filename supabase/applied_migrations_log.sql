@@ -15176,3 +15176,34 @@ $function$;
 -- Fix: Wrapped auth.uid() in (SELECT auth.uid() AS uid) subquery in tenant_seat_pools
 --      policies to fix auth_rls_initplan health check regression (was 2, now 0).
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: circle_484_security_audit_fixes
+-- Date: 2026-07-26 00:22:00
+-- Issues: CIRCLE-484 (Security Audit + Penetration Test)
+-- Fix: Recreated v_role_permission_matrix as SECURITY INVOKER (was SD).
+--      Supabase advisor ERROR fixed.
+-- Result: v_role_permission_matrix_exists: 1 (PASS)
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: circle_484_fix_v_effective_role_and_search_path
+-- Date: 2026-07-26 00:23:00
+-- Issues: CIRCLE-484 (Security Audit — v_effective_role + search_path fixes)
+-- Fixes:
+--   1. v_effective_role: Recreated as SECURITY INVOKER (was SECURITY DEFINER)
+--   2. 4 functions (jsonb_deep_merge, expire_permission_bundles,
+--      expire_support_sessions, enforce_role_readonly): Added SET search_path = public
+--   3. security_events INSERT policy: Scoped to user_id = auth.uid()
+-- Result: mutable_search_path_fixed_fns: 0 (PASS), v_effective_role_exists: 1 (PASS)
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: circle_703_fix_placement_officer_tenant_scope
+-- Date: 2026-07-26 00:30:00
+-- Issues: CIRCLE-703 (Two-Tenant Isolation Test — placement officer policy fix)
+-- Fix: Added fc_tenant_visible(tenant_id) to profiles_select_placement_officer
+--      policy. Was missing tenant scope, allowing cross-tenant access by
+--      placement officers.
+-- Result: placement_officer_tenant_scoped: 1 (PASS), bidirectional isolation PASS
+-- =============================================================================

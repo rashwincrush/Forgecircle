@@ -1,0 +1,18 @@
+-- Migration: circle_484_fix_v_effective_role_and_search_path
+-- Date: 2026-07-26 00:23:00
+-- Issue: CIRCLE-484 (Security Audit — v_effective_role + search_path fixes)
+-- Applied via: Supabase MCP apply_migration
+--
+-- Fixes:
+-- 1. v_effective_role: Dropped and recreated as SECURITY INVOKER
+--    (was SECURITY DEFINER — Supabase advisor ERROR)
+-- 2. jsonb_deep_merge: Recreated with SET search_path = public (was mutable)
+-- 3. expire_permission_bundles: Recreated with SET search_path = public
+-- 4. expire_support_sessions: Recreated with SET search_path = public
+-- 5. enforce_role_readonly: Recreated with SET search_path = public
+-- 6. security_events_authenticated_insert: Dropped over-permissive policy,
+--    recreated with WITH CHECK (user_id = auth.uid() OR service_role)
+--
+-- Verification:
+--   mutable_search_path_fixed_fns: 0 (PASS)
+--   v_effective_role_exists: 1 (PASS)
