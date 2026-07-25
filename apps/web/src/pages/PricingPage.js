@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, Star, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
 import { isAdminLike } from '../utils/roles';
+import { supabase } from '../utils/supabase';
+import logger from '../utils/logger';
 
-const TIERS = [
+// CIRCLE-807-810: Fallback tiers used if the packages table is empty or RPC fails.
+// NOTE: Commercial pricing is NOT shown from the DB — placeholder values only.
+const FALLBACK_TIERS = [
   {
     name: 'Starter',
     price: 'Free',
@@ -61,6 +65,65 @@ const TIERS = [
 
 export default function PricingPage() {
   const { getUserRole } = useAuth();
+  const [tiers, setTiers] = useState(FALLBACK_TIERS);
+  const [loading, setLoading] = useState(true);
+
+  // CIRCLE-808: Fetch packages from API (catalog only, not commercial pricing)
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPackages() {
+      try {
+        const { data, error } = await supabase
+          .from('packages')
+          .select('id, name, description, tier, is_active')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true, nullsFirst: false });
+        if (cancelled) return;
+        if (error) throw error;
+
+        // CIRCLE-809: Fetch feature list per package from package_features
+        const packageIds = (data || []).map((p) => p.id);
+        let featureMap = {};
+        if (packageIds.length > 0) {
+          const { data: features } = await supabase
+            .from('package_features')
+            .select('package_id, feature_key, feature_label')
+            .in('package_id', packageIds);
+          if (features) {
+            features.forEach((f) => {
+              if (!featureMap[f.package_id]) featureMap[f.package_id] = [];
+              featureMap[f.package_id].push(f.feature_label || f.feature_key);
+            });
+          }
+        }
+
+        if (data && data.length > 0) {
+          const mapped = data.map((pkg, idx) => ({
+            name: pkg.name,
+            // CIRCLE-810: Do NOT show commercial pricing — placeholder values only
+            price: 'Custom',
+            priceDetail: 'contact us',
+            description: pkg.description || '',
+            features: featureMap[pkg.id] || [],
+            cta: 'Contact Sales',
+            ctaLink: '/contact',
+            highlighted: idx === 1, // highlight the middle tier
+          }));
+          setTiers(mapped);
+        }
+      } catch (err) {
+        logger.warn('PricingPage: Falling back to static tiers:', err);
+        // Keep FALLBACK_TIERS
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadPackages();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   if (isAdminLike(getUserRole?.())) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -74,7 +137,7 @@ export default function PricingPage() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {TIERS.map((tier) => (
+        {tiers.map((tier) => (
           <div
             key={tier.name}
             className={cn(
