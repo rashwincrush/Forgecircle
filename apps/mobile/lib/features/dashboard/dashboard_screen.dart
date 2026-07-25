@@ -177,6 +177,72 @@ class DashboardScreen extends ConsumerWidget {
             accent: accent,
           ),
         ],
+      UserRole.employer => [
+          _QuickActionTile(
+            icon: Icons.post_add,
+            label: 'Post a Job',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.people_alt_outlined,
+            label: 'Applications',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.business_outlined,
+            label: 'Company Profile',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.analytics_outlined,
+            label: 'Analytics',
+            accent: accent,
+          ),
+        ],
+      UserRole.admin => [
+          _QuickActionTile(
+            icon: Icons.people_alt_outlined,
+            label: 'Users',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.flag_outlined,
+            label: 'Reports',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.security_outlined,
+            label: 'Moderation',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.settings_outlined,
+            label: 'Settings',
+            accent: accent,
+          ),
+        ],
+      UserRole.superAdmin => [
+          _QuickActionTile(
+            icon: Icons.people_alt_outlined,
+            label: 'All Users',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.dns_outlined,
+            label: 'System',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.security_outlined,
+            label: 'Security',
+            accent: accent,
+          ),
+          _QuickActionTile(
+            icon: Icons.analytics_outlined,
+            label: 'Audit Log',
+            accent: accent,
+          ),
+        ],
     };
   }
 
@@ -185,6 +251,9 @@ class DashboardScreen extends ConsumerWidget {
       UserRole.alumni => Icons.school,
       UserRole.student => Icons.menu_book,
       UserRole.placementOfficer => Icons.work_outline,
+      UserRole.employer => Icons.business,
+      UserRole.admin => Icons.admin_panel_settings,
+      UserRole.superAdmin => Icons.shield,
     };
   }
 

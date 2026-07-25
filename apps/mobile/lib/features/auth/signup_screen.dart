@@ -283,7 +283,7 @@ class _RoleSelector extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
-          children: UserRole.values
+          children: UserRole.signupRoles
               .map((role) => Expanded(child: _roleCard(context, role)))
               .toList(),
         ),
@@ -349,6 +349,9 @@ class _RoleSelector extends StatelessWidget {
       UserRole.alumni => Icons.school,
       UserRole.student => Icons.menu_book,
       UserRole.placementOfficer => Icons.work_outline,
+      UserRole.employer => Icons.business,
+      UserRole.admin => Icons.admin_panel_settings,
+      UserRole.superAdmin => Icons.shield,
     };
   }
 }

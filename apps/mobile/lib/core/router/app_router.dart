@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +5,7 @@ import '../../features/auth/login_screen.dart';
 import '../../features/auth/signup_screen.dart';
 import '../../features/auth/user_role.dart';
 import '../../features/dashboard/dashboard_screen.dart';
+import '../../features/splash/splash_screen.dart';
 import '../auth/auth_provider.dart';
 import '../auth/auth_state.dart';
 import '../auth/user_role_resolver.dart';
@@ -67,9 +67,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
         path: '/login',
@@ -95,6 +93,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const DashboardScreen(role: UserRole.placementOfficer),
       ),
+      GoRoute(
+        path: '/employer',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.employer),
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.admin),
+      ),
+      GoRoute(
+        path: '/super-admin',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.superAdmin),
+      ),
     ],
   );
 });
@@ -105,4 +118,7 @@ const Set<String> _roleDashboardPaths = {
   '/alumni',
   '/student',
   '/placement-officer',
+  '/employer',
+  '/admin',
+  '/super-admin',
 };

@@ -165,5 +165,72 @@ void main() {
         UserRole.placementOfficer,
       );
     });
+
+    testWidgets('employer user hitting /login → /employer', (tester) async {
+      final container = await setupContainer(
+        AuthAuthenticated(_FakeUser({'role': 'employer'})),
+      );
+      addTearDown(container.dispose);
+
+      await pumpAndNavigate(tester, container, '/login');
+
+      final dashboards = find.byType(DashboardScreen);
+      expect(dashboards, findsOneWidget);
+      expect(
+        tester.widget<DashboardScreen>(dashboards).role,
+        UserRole.employer,
+      );
+    });
+
+    testWidgets('admin user hitting /login → /admin', (tester) async {
+      final container = await setupContainer(
+        AuthAuthenticated(_FakeUser({'role': 'admin'})),
+      );
+      addTearDown(container.dispose);
+
+      await pumpAndNavigate(tester, container, '/login');
+
+      final dashboards = find.byType(DashboardScreen);
+      expect(dashboards, findsOneWidget);
+      expect(
+        tester.widget<DashboardScreen>(dashboards).role,
+        UserRole.admin,
+      );
+    });
+
+    testWidgets('super_admin user hitting /login → /super-admin',
+        (tester) async {
+      final container = await setupContainer(
+        AuthAuthenticated(_FakeUser({'role': 'super_admin'})),
+      );
+      addTearDown(container.dispose);
+
+      await pumpAndNavigate(tester, container, '/login');
+
+      final dashboards = find.byType(DashboardScreen);
+      expect(dashboards, findsOneWidget);
+      expect(
+        tester.widget<DashboardScreen>(dashboards).role,
+        UserRole.superAdmin,
+      );
+    });
+
+    testWidgets(
+        'employer user hitting /admin (cross-role) → redirected to /employer',
+        (tester) async {
+      final container = await setupContainer(
+        AuthAuthenticated(_FakeUser({'role': 'employer'})),
+      );
+      addTearDown(container.dispose);
+
+      await pumpAndNavigate(tester, container, '/admin');
+
+      final dashboards = find.byType(DashboardScreen);
+      expect(dashboards, findsOneWidget);
+      expect(
+        tester.widget<DashboardScreen>(dashboards).role,
+        UserRole.employer,
+      );
+    });
   });
 }

@@ -4,10 +4,8 @@ import '../../features/auth/user_role.dart';
 
 /// Resolves the [UserRole] for a Supabase [User].
 ///
-/// The role is read from (in priority order):
-/// 1. `user.userMetadata['role']` — set at signup via AuthRepository.signUp
-/// 2. `user.appMetadata['provider']` — fallback for OAuth users (not yet
-///    mapped to a ForgeCircle role, so falls back to alumni)
+/// The role is read from `user.userMetadata['role']` — set at signup
+/// via AuthRepository.signUp or by an admin via the profile update API.
 ///
 /// For OAuth users who don't have a role in their metadata, the backend
 /// should set the role in a post-signup trigger. Until that trigger
@@ -30,6 +28,9 @@ abstract final class UserRoleResolver {
       UserRole.alumni => '/alumni',
       UserRole.student => '/student',
       UserRole.placementOfficer => '/placement-officer',
+      UserRole.employer => '/employer',
+      UserRole.admin => '/admin',
+      UserRole.superAdmin => '/super-admin',
     };
   }
 

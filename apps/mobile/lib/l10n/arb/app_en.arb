@@ -8,6 +8,10 @@
   "@tagline": {
     "description": "App tagline shown on login/signup"
   },
+  "splashSubtitle": "Your alumni network, anywhere",
+  "@splashSubtitle": {
+    "description": "Subtitle shown on the splash screen while auth state resolves"
+  },
   "loginTitle": "Welcome back",
   "@loginTitle": {
     "description": "Title on the login screen"

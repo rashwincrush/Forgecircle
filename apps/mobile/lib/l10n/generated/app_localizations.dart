@@ -105,6 +105,12 @@ abstract class AppLocalizations {
   /// **'Your alumni network, anywhere'**
   String get tagline;
 
+  /// Subtitle shown on the splash screen while auth state resolves
+  ///
+  /// In en, this message translates to:
+  /// **'Your alumni network, anywhere'**
+  String get splashSubtitle;
+
   /// Title on the login screen
   ///
   /// In en, this message translates to:

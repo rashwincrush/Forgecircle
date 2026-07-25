@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Your alumni network, anywhere';
 
   @override
+  String get splashSubtitle => 'Your alumni network, anywhere';
+
+  @override
   String get loginTitle => 'Welcome back';
 
   @override

@@ -34,13 +34,28 @@ void main() {
       expect(UserRoleResolver.resolve(user), UserRole.placementOfficer);
     });
 
+    test('returns employer from userMetadata', () {
+      final user = _FakeUser({'role': 'employer'});
+      expect(UserRoleResolver.resolve(user), UserRole.employer);
+    });
+
+    test('returns admin from userMetadata', () {
+      final user = _FakeUser({'role': 'admin'});
+      expect(UserRoleResolver.resolve(user), UserRole.admin);
+    });
+
+    test('returns super_admin from userMetadata', () {
+      final user = _FakeUser({'role': 'super_admin'});
+      expect(UserRoleResolver.resolve(user), UserRole.superAdmin);
+    });
+
     test('falls back to alumni when role is null', () {
       final user = _FakeUser({});
       expect(UserRoleResolver.resolve(user), UserRole.alumni);
     });
 
     test('falls back to alumni for unknown role string', () {
-      final user = _FakeUser({'role': 'super_admin'});
+      final user = _FakeUser({'role': 'super_admin_typo'});
       expect(UserRoleResolver.resolve(user), UserRole.alumni);
     });
   });
@@ -58,6 +73,21 @@ void main() {
       expect(
         UserRoleResolver.dashboardPathFor(UserRole.placementOfficer),
         '/placement-officer',
+      );
+    });
+
+    test('employer → /employer', () {
+      expect(UserRoleResolver.dashboardPathFor(UserRole.employer), '/employer');
+    });
+
+    test('admin → /admin', () {
+      expect(UserRoleResolver.dashboardPathFor(UserRole.admin), '/admin');
+    });
+
+    test('super_admin → /super-admin', () {
+      expect(
+        UserRoleResolver.dashboardPathFor(UserRole.superAdmin),
+        '/super-admin',
       );
     });
   });
