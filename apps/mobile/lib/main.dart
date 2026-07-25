@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env_config.dart';
+import 'core/sync/background_sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,12 @@ Future<void> main() async {
     url: config.supabaseUrl,
     publishableKey: config.supabaseAnonKey,
   );
+
+  // Initialize background sync (Workmanager) and register the
+  // periodic sync task (every 15 min when network is connected).
+  final backgroundSync = BackgroundSyncService();
+  await backgroundSync.initialize();
+  await backgroundSync.registerPeriodicSync();
 
   runApp(const ProviderScope(child: ForgeCircleApp()));
 }
