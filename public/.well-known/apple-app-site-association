@@ -1,0 +1,79 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.com.forgecircle.app"
+        ],
+        "components": [
+          {
+            "/": "/dashboard",
+            "comment": "Dashboard"
+          },
+          {
+            "/": "/directory",
+            "comment": "Member directory"
+          },
+          {
+            "/": "/directory/*",
+            "comment": "Member profile"
+          },
+          {
+            "/": "/jobs",
+            "comment": "Jobs list"
+          },
+          {
+            "/": "/jobs/*",
+            "comment": "Job detail"
+          },
+          {
+            "/": "/events",
+            "comment": "Events list"
+          },
+          {
+            "/": "/events/*",
+            "comment": "Event detail"
+          },
+          {
+            "/": "/groups",
+            "comment": "Groups list"
+          },
+          {
+            "/": "/groups/*",
+            "comment": "Group detail"
+          },
+          {
+            "/": "/messages",
+            "comment": "Messages list"
+          },
+          {
+            "/": "/messages/*",
+            "comment": "Conversation"
+          },
+          {
+            "/": "/profile",
+            "comment": "Own profile"
+          },
+          {
+            "/": "/profile/edit",
+            "comment": "Edit profile"
+          },
+          {
+            "/": "/settings",
+            "comment": "Settings"
+          },
+          {
+            "/": "/notifications",
+            "comment": "Notifications"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "TEAMID.com.forgecircle.app"
+    ]
+  }
+}

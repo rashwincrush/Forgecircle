@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/auth/auth_provider.dart';
 import 'core/auth/auth_state.dart';
 import 'core/auth/session_manager.dart';
+import 'core/notifications/push_notification_service.dart';
 import 'core/router/app_router.dart';
+import 'core/router/deep_link_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/lock_screen.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -20,6 +24,8 @@ class ForgeCircleApp extends ConsumerStatefulWidget {
 class _ForgeCircleAppState extends ConsumerState<ForgeCircleApp>
     with WidgetsBindingObserver {
   SessionActivityObserver? _activityObserver;
+  StreamSubscription<String>? _deepLinkSub;
+  StreamSubscription<PushNotification>? _notificationTapSub;
 
   @override
   void initState() {
@@ -28,12 +34,48 @@ class _ForgeCircleAppState extends ConsumerState<ForgeCircleApp>
     // Initialize session manager after first build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(sessionManagerProvider).initialize();
+      _initializeDeepLinks();
+      _initializePushNotifications();
+    });
+  }
+
+  void _initializeDeepLinks() {
+    final deepLinkService = ref.read(deepLinkServiceProvider);
+    final router = ref.read(appRouterProvider);
+
+    // Handle initial deep link (app opened from terminated).
+    deepLinkService.initialize().then((initialLink) {
+      if (initialLink != null && mounted) {
+        deepLinkService.navigateTo(router, initialLink);
+      }
+    });
+
+    // Listen for incoming deep links while app is running.
+    _deepLinkSub = deepLinkService.deepLinks.listen((route) {
+      if (mounted) {
+        deepLinkService.navigateTo(router, route);
+      }
+    });
+  }
+
+  void _initializePushNotifications() {
+    final pushService = ref.read(pushNotificationServiceProvider);
+    final deepLinkService = ref.read(deepLinkServiceProvider);
+    final router = ref.read(appRouterProvider);
+
+    // Listen for notification taps and navigate to the deep link.
+    _notificationTapSub = pushService.notificationTaps.listen((notification) {
+      if (mounted && notification.deepLink != null) {
+        deepLinkService.navigateTo(router, notification.deepLink!);
+      }
     });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _deepLinkSub?.cancel();
+    _notificationTapSub?.cancel();
     super.dispose();
   }
 
