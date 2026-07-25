@@ -30,13 +30,19 @@ class AuthRepository {
   /// Signs up with email and password. If email confirmation is enabled
   /// on the Supabase project, the returned session will be null and the
   /// user must confirm their email before logging in.
+  ///
+  /// The optional [role] is stored in the user's `user_metadata` so the
+  /// backend can create the appropriate profile row on first login.
+  /// Allowed values: 'alumni', 'student', 'placement_officer'.
   Future<AuthResponse> signUp({
     required String email,
     required String password,
+    String? role,
   }) async {
     return _client.auth.signUp(
       email: email.trim(),
       password: password,
+      data: role == null ? null : {'role': role},
     );
   }
 
