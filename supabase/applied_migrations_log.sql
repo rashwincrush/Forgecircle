@@ -15207,3 +15207,22 @@ $function$;
 --      placement officers.
 -- Result: placement_officer_tenant_scoped: 1 (PASS), bidirectional isolation PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: fix_user_module_restrictions_tenant_scope
+-- Date: 2026-07-26 01:15:00
+-- Issue: P2 latent finding from 4-step verification
+-- Fix: Added fc_tenant_visible(tenant_id) to all 4 user_module_restrictions
+--      policies (SELECT, INSERT, UPDATE, DELETE). Was using is_admin_like()
+--      which checks ANY tenant, not current tenant.
+-- Result: user_mod_restrict_tenant_scoped: 1 (PASS)
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: fix_security_events_tenant_scope
+-- Date: 2026-07-26 01:16:00
+-- Issue: P2 latent finding from 4-step verification
+-- Fix: Added fc_tenant_visible(tenant_id) to security_events admin SELECT
+--      policy. Platform admins (is_super_admin) retain global access.
+-- Result: security_events_tenant_scoped: 1 (PASS)
+-- =============================================================================

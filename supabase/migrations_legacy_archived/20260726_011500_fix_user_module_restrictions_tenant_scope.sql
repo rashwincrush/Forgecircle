@@ -1,0 +1,13 @@
+-- Migration: fix_user_module_restrictions_tenant_scope
+-- Date: 2026-07-26 01:15:00
+-- Issue: P2 latent finding from 4-step verification
+-- Applied via: Supabase MCP apply_migration
+--
+-- Fix:
+--   user_module_restrictions policies used is_admin_like() which checks ANY tenant,
+--   not the current tenant. Added fc_tenant_visible(tenant_id) to all 4 policies
+--   (SELECT, INSERT, UPDATE, DELETE) to prevent cross-tenant admin access.
+--
+-- Verification:
+--   user_mod_restrict_tenant_scoped: 1 (PASS)
+--   No health check regressions

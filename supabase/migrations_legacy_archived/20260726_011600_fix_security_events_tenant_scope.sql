@@ -1,0 +1,13 @@
+-- Migration: fix_security_events_tenant_scope
+-- Date: 2026-07-26 01:16:00
+-- Issue: P2 latent finding from 4-step verification
+-- Applied via: Supabase MCP apply_migration
+--
+-- Fix:
+--   security_events admin SELECT policy used is_admin() which checks ANY tenant.
+--   Added fc_tenant_visible(tenant_id) to scope tenant admin access to own tenant.
+--   Platform admins (is_super_admin) retain global access.
+--
+-- Verification:
+--   security_events_tenant_scoped: 1 (PASS)
+--   No health check regressions
