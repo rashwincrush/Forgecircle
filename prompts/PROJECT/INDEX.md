@@ -775,3 +775,11 @@
 - `archive/previous-sessions/SESSION_LOG_COMPLETE.md`
 
 ---
+
+## Archive — Mobile Bootstrap Handoff
+
+*Flutter mobile bootstrap and Supabase client setup handoff (2026-07-25)*
+
+- `archive/HANDOFF_PACKET_20260725.md`
+
+---
