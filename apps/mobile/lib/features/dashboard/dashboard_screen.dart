@@ -11,6 +11,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_repository.dart';
 import '../auth/user_role.dart';
 import 'dashboard_stats_repository.dart';
+import 'dashboard_sync_service.dart';
 import 'quick_stats_widget.dart';
 
 /// Role-aware dashboard shown after authentication.
@@ -60,65 +61,68 @@ class DashboardScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: AppSpacing.page,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Welcome header with role badge ──────────────────────
-              Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: accent,
-                    child: Icon(
-                      _roleIcon(resolvedRole),
-                      color: AppColors.onPrimary,
+        child: RefreshIndicator(
+          onRefresh: () => _handleRefresh(context, ref, user?.id),
+          child: Padding(
+            padding: AppSpacing.page,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Welcome header with role badge ──────────────────────
+                Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: accent,
+                      child: Icon(
+                        _roleIcon(resolvedRole),
+                        color: AppColors.onPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.dashboardWelcome,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          user?.email ?? 'Authenticated user',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.dashboardWelcome,
+                            style: theme.textTheme.titleMedium,
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                          Text(
+                            user?.email ?? 'Authenticated user',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
+                    _RoleBadge(role: resolvedRole, accent: accent),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                // ── Quick stats row ─────────────────────────────────────
+                _buildStatsSection(context, ref, theme, resolvedRole),
+                const SizedBox(height: AppSpacing.xl),
+                // ── Role-specific quick actions ─────────────────────────
+                Text(
+                  'Quick Actions',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  _RoleBadge(role: resolvedRole, accent: accent),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              // ── Quick stats row ─────────────────────────────────────
-              _buildStatsSection(context, ref, theme, resolvedRole),
-              const SizedBox(height: AppSpacing.xl),
-              // ── Role-specific quick actions ─────────────────────────
-              Text(
-                'Quick Actions',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Expanded(
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: AppSpacing.md,
-                  crossAxisSpacing: AppSpacing.md,
-                  childAspectRatio: 1.1,
-                  children: _quickActions(resolvedRole, accent),
+                const SizedBox(height: AppSpacing.md),
+                Expanded(
+                  child: GridView.count(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: AppSpacing.md,
+                    crossAxisSpacing: AppSpacing.md,
+                    childAspectRatio: 1.1,
+                    children: _quickActions(resolvedRole, accent),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -425,6 +429,30 @@ class DashboardScreen extends ConsumerWidget {
       UserRole.admin => Icons.admin_panel_settings,
       UserRole.superAdmin => Icons.shield,
     };
+  }
+
+  Future<void> _handleRefresh(
+    BuildContext context,
+    WidgetRef ref,
+    String? userId,
+  ) async {
+    final syncService = ref.read(dashboardSyncServiceProvider);
+    final result = await syncService.syncAll(userId: userId);
+    if (context.mounted && !result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Refresh failed — showing cached data'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else if (context.mounted && result.totalSynced > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Synced ${result.totalSynced} records'),
+          duration: const Duration(seconds: 1),
+        ),
+      );
+    }
   }
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
