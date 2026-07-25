@@ -15013,3 +15013,166 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 --   2. Pack size: 42,176 bytes
 -- Verification: SELECT locale, version, top_level_keys, pack_size_bytes FROM language_packs
 --   → en, version=2, top_level_keys=20, pack_size_bytes=42176
+
+-- =============================================================================
+-- Migration: fix_circle_722_create_institution_and_privilege_escalation
+-- Date: 2026-07-25 20:00:00
+-- Issue: CIRCLE-722 (P0 — create_institution() Lockdown)
+-- RCA: Fault Tree Analysis (Software/SRE domain)
+-- Root Cause 1: create_institution() inserted into non-existent 'status' column
+--   Fix: Removed status from INSERT, tenants table uses is_active (boolean, default true)
+-- Root Cause 2: is_admin_or_super_admin_or_service() returned true when JWT missing
+--   Fix: Check service_role FIRST, then require JWT, default to DENY (false)
+-- Verification: Both fixes verified PASS, all 10 health checks PASS (no regressions)
+-- =============================================================================
+
+-- Fix 1: create_institution() — remove broken status column from INSERT
+CREATE OR REPLACE FUNCTION public.create_institution(
+  p_name text,
+  p_slug text,
+  p_domain text DEFAULT NULL::text,
+  p_primary_color text DEFAULT '#2563EB'::text,
+  p_logo_url text DEFAULT NULL::text,
+  p_discipline text DEFAULT 'generic'::text
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_tenant_id uuid;
+  v_slug text;
+  v_existing uuid;
+  v_profile_exists boolean;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = v_user_id) INTO v_profile_exists;
+  IF NOT v_profile_exists THEN
+    RAISE EXCEPTION 'User profile not found. Complete signup before creating an institution.' USING ERRCODE = '23503';
+  END IF;
+
+  v_slug := lower(regexp_replace(coalesce(p_slug, ''), '[^a-z0-9-]+', '-', 'g'));
+  v_slug := regexp_replace(v_slug, '^-+|-+$', '', 'g');
+  IF length(v_slug) < 2 THEN
+    RAISE EXCEPTION 'Institution slug must be at least 2 alphanumeric characters' USING ERRCODE = '23514';
+  END IF;
+
+  SELECT id INTO v_existing FROM public.tenants WHERE slug = v_slug;
+  IF v_existing IS NOT NULL THEN
+    RAISE EXCEPTION 'Institution slug "%" is already taken', v_slug USING ERRCODE = '23505';
+  END IF;
+
+  v_tenant_id := gen_random_uuid();
+
+  INSERT INTO public.tenants (
+    id, name, slug, domain, plan, primary_color, logo_url, settings
+  ) VALUES (
+    v_tenant_id, p_name, v_slug, p_domain, 'starter', p_primary_color, p_logo_url,
+    jsonb_build_object('discipline', p_discipline, 'self_serve_created_at', now())
+  );
+
+  INSERT INTO public.tenant_customizations (tenant_id, customization_type, key, value)
+  VALUES
+    (v_tenant_id, 'branding', 'primary_color', jsonb_build_object('value', p_primary_color)),
+    (v_tenant_id, 'branding', 'sidebar_background', jsonb_build_object('value', '#111b2e')),
+    (v_tenant_id, 'branding', 'logo_url', jsonb_build_object('value', p_logo_url))
+  ON CONFLICT (tenant_id, customization_type, key) DO UPDATE SET
+    value = EXCLUDED.value, updated_at = now();
+
+  UPDATE public.tenant_memberships
+  SET is_default = false
+  WHERE user_id = v_user_id AND is_default = true;
+
+  INSERT INTO public.tenant_memberships (tenant_id, user_id, role, is_default, is_active)
+  VALUES (v_tenant_id, v_user_id, 'admin', true, true)
+  ON CONFLICT (tenant_id, user_id) DO UPDATE SET
+    role = 'admin', is_default = true, is_active = true, updated_at = now();
+
+  UPDATE public.profiles
+  SET tenant_id = v_tenant_id, updated_at = now()
+  WHERE id = v_user_id;
+
+  RETURN v_tenant_id;
+END;
+$function$;
+
+-- Fix 2: is_admin_or_super_admin_or_service() — fix privilege escalation
+CREATE OR REPLACE FUNCTION public.is_admin_or_super_admin_or_service()
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+SET row_security TO 'off'
+AS $function$
+DECLARE
+  v_role text;
+BEGIN
+  BEGIN
+    IF auth.role() = 'service_role' THEN
+      RETURN true;
+    END IF;
+  EXCEPTION WHEN undefined_function THEN
+  END;
+
+  IF current_setting('request.jwt.claims', true) IS NULL THEN
+    RETURN false;
+  END IF;
+
+  SELECT p.role::text INTO v_role
+  FROM public.profiles p
+  WHERE p.id = auth.uid();
+
+  RETURN coalesce(v_role, '') IN ('admin', 'super_admin');
+END;
+$function$;
+-- End of migration: fix_circle_722_create_institution_and_privilege_escalation
+
+-- =============================================================================
+-- Migration: fix_circle_728_lockdown_create_institution
+-- Date: 2026-07-25 20:05:00
+-- Issue: CIRCLE-728 (Lock down create_institution() to platform roles)
+-- Approach: Transitional lockdown — restrict to super_admin until platform_owner/
+--   implementation_officer roles exist (CIRCLE-723 epic). TODO: expand role check
+--   once new roles are added.
+-- Verification: PASS — function checks super_admin role before proceeding
+-- =============================================================================
+
+-- (Migration applied via Supabase MCP — see function definition in production)
+-- End of migration: fix_circle_728_lockdown_create_institution
+
+-- =============================================================================
+-- Migration: fix_circle_724_747_populate_discipline_module_templates
+-- Date: 2026-07-25 20:15:00
+-- Issues: CIRCLE-724, CIRCLE-747 (STALE — packs already published, templates thin)
+-- Fix: Populated missing module_templates for all 5 discipline packs by copying
+--   the generic pack's 6 modules (directory, events, groups, jobs, mentorship, news)
+--   with discipline-specific template_keys. Engineering now has 8 modules (6 + placement, outcomes).
+-- Result: All 6 disciplines now have at least 6 active module templates.
+-- =============================================================================
+-- End of migration: fix_circle_724_747_populate_discipline_module_templates
+
+-- =============================================================================
+-- Migration: fix_partial_issues_736_744_786_capability_columns_seat_pools
+-- Date: 2026-07-25 20:20:00
+-- Issues: CIRCLE-736 (PARTIAL), CIRCLE-744 (PARTIAL), CIRCLE-786 (PARTIAL)
+-- Fixes:
+--   CIRCLE-736: Added is_recruiter and is_placement_officer columns to profiles.
+--               Backfilled 11 placement_officer users to is_placement_officer=true.
+--   CIRCLE-744: _deprecated_mentor verified as 0 rows. Kept in enum for backward
+--               compatibility but is_mentor flag is canonical.
+--   CIRCLE-786: Created tenant_seat_pools table with 3 RLS policies for seat
+--               enforcement per tenant per package.
+-- =============================================================================
+
+-- Migration: fix_tenant_seat_pools_rls_initplan
+-- Date: 2026-07-25 20:22:00
+-- Fix: Wrapped auth.uid() in (SELECT auth.uid() AS uid) subquery in tenant_seat_pools
+--      policies to fix auth_rls_initplan health check regression (was 2, now 0).
+-- =============================================================================

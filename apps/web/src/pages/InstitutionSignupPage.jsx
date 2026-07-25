@@ -70,7 +70,16 @@ export default function InstitutionSignupPage() {
       navigate('/institution/setup', { replace: true });
     } catch (err) {
       logger.error('Institution signup failed', err);
-      setError(err?.message || 'Could not create institution. Please try again.');
+      // CIRCLE-728: Show user-friendly message for authorization errors (42501)
+      const pgCode = err?.code || '';
+      const errMsg = err?.message || '';
+      if (pgCode === '42501' || /Only platform administrators/i.test(errMsg)) {
+        setError('Only platform administrators can create institutions. Please contact support if you believe this is an error.');
+      } else if (/slug.*already taken/i.test(errMsg)) {
+        setError('This institution slug is already taken. Please choose a different one.');
+      } else {
+        setError(errMsg || 'Could not create institution. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
