@@ -1,0 +1,67 @@
+default_bundle_id('com.forgecircle.app')
+
+for platform :ios do
+  for lane :beta do
+    build_app(
+      scheme: 'Runner',
+      export_method: 'ad-hoc',
+    )
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  for lane :release do
+    build_app(
+      scheme: 'Runner',
+      export_method: 'app-store',
+    )
+    upload_to_app_store(
+      skip_metadata: false,
+      skip_screenshots: false,
+    )
+  end
+
+  for lane :screenshots do
+    capture_screenshots(
+      scheme: 'Runner',
+      languages: ['en-US'],
+      devices: ['iPhone 14 Pro Max', 'iPhone 11 Pro Max', 'iPhone 8 Plus'],
+    )
+  end
+end
+
+for platform :android do
+  for lane :beta do
+    build_android_app(
+      task: 'assemble',
+      build_type: 'Release',
+    )
+    upload_to_play_store(
+      track: 'internal',
+      skip_upload_metadata: false,
+      skip_upload_images: false,
+      skip_upload_screenshots: false,
+    )
+  end
+
+  for lane :release do
+    build_android_app(
+      task: 'assemble',
+      build_type: 'Release',
+    )
+    upload_to_play_store(
+      track: 'production',
+      skip_upload_metadata: false,
+      skip_upload_images: false,
+      skip_upload_screenshots: false,
+    )
+  end
+
+  for lane :screenshots do
+    capture_android_screenshots(
+      languages: ['en-US'],
+      devices: ['Pixel 7 Pro', 'Pixel 5', 'Pixel 3a'],
+    )
+  end
+end

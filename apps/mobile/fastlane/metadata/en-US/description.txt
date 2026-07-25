@@ -1,0 +1,51 @@
+ForgeCircle — Alumni & Student Career Network
+
+Connect with alumni, discover jobs, attend events, and grow your career.
+
+ForgeCircle is the professional network built for college communities. Whether you're a student looking for your first internship or an alumni wanting to give back, ForgeCircle brings your entire career ecosystem together.
+
+KEY FEATURES
+
+• Alumni Directory — Connect with alumni from your institution and beyond
+• Job Board — Discover jobs posted by alumni and partner employers
+• Events — RSVP to career fairs, networking events, and workshops
+• Groups — Join professional communities and discussion groups
+• Mentorship — Find a mentor or become one
+• Messages — Chat with your connections
+• Notifications — Stay updated with rich push notifications
+
+FOR STUDENTS
+
+• Find internships and entry-level jobs
+• Connect with alumni for career advice
+• RSVP to campus and virtual events
+• Join study groups and professional communities
+
+FOR ALUMNI
+
+• Give back by mentoring current students
+• Post jobs at your company
+• Host events and networking sessions
+• Stay connected with your alma mater
+
+FOR EMPLOYERS
+
+• Post jobs to a targeted student/alumni audience
+• Review applications from verified students
+• Host recruiting events
+
+FOR PLACEMENT OFFICERS
+
+• Track student placement progress
+• Manage employer relationships
+• Post campus placement drives
+
+PRIVACY & SECURITY
+
+• GDPR-compliant data export and deletion
+• Granular consent management
+• Certificate pinning for secure connections
+• Biometric authentication support
+• Screenshot prevention on sensitive screens
+
+ForgeCircle — where your career community connects.

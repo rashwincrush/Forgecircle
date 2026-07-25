@@ -1,0 +1,18 @@
+# Fastlane configuration for ForgeCircle mobile app
+
+# App metadata
+app_identifier = 'com.forgecircle.app'
+apple_id = 'ashwin@forgeashtechnologies.com'
+team_id = 'TEAM_ID_PLACEHOLDER'
+
+# iOS
+for_lane :beta do
+  # Use TestFlight for beta distribution
+end
+
+for_lane :release do
+  # Use App Store for production release
+end
+
+# Android
+package_name = 'com.forgecircle.app'

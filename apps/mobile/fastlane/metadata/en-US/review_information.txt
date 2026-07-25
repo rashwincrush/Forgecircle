@@ -1,0 +1,15 @@
+ForgeCircle is a professional networking app for alumni and students. Users can connect with alumni, browse and apply for jobs, RSVP to events, join groups, participate in mentorship programs, and send messages to connections.
+
+The app requires authentication via email/password or SSO. All features are accessible after login.
+
+For setup:
+1. Sign up with your institution email
+2. Verify your email address
+3. Complete your profile
+4. Start connecting with alumni and browsing jobs
+
+Demo credentials for review:
+Email: reviewer@forgecircle.com
+Password: ForgeCircle2026!
+
+Note: The demo account has access to all features with sample data.
