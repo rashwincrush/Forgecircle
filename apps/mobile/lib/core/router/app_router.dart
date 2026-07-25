@@ -4,17 +4,26 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/signup_screen.dart';
+import '../../features/auth/user_role.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../auth/auth_provider.dart';
 import '../auth/auth_state.dart';
+import '../auth/user_role_resolver.dart';
 
-/// Provides the app-wide [GoRouter] with auth-based redirect logic.
+/// Provides the app-wide [GoRouter] with auth- and role-based redirect
+/// logic.
 ///
-/// - When the auth state is [AuthLoading], the user stays on the current
-///   route (the app-level builder shows a loading overlay).
-/// - When [AuthUnauthenticated], any route except /login and /signup
-///   redirects to /login.
-/// - When [AuthAuthenticated], /login and /signup redirect to /dashboard.
+/// Auth redirect:
+/// - [AuthLoading] → stay on current route (app shows loading overlay)
+/// - [AuthUnauthenticated] → any non-auth route redirects to /login
+/// - [AuthAuthenticated] → /login and /signup redirect to the user's
+///   role-specific dashboard
+///
+/// Role redirect:
+/// - Authenticated users hitting a role dashboard that doesn't match
+///   their resolved role are redirected to their own role dashboard.
+///   e.g. an alumni hitting /student → redirected to /alumni.
+/// - This prevents cross-role access via manual URL navigation.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authAsync = ref.watch(authStateProvider);
 
@@ -29,16 +38,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
       final isAuthRoute = location == '/login' || location == '/signup';
+      final isRoleDashboard = _roleDashboardPaths.contains(location);
 
-      // ignore: dead_code
       switch (authState) {
         case AuthLoading():
           // Don't redirect while auth state is resolving.
           return null;
         case AuthUnauthenticated():
           return isAuthRoute ? null : '/login';
-        case AuthAuthenticated():
-          return isAuthRoute ? '/dashboard' : null;
+        case AuthAuthenticated(:final user):
+          // Redirect auth routes to the user's role dashboard.
+          if (isAuthRoute) {
+            return UserRoleResolver.dashboardPathForUser(user);
+          }
+          // Redirect cross-role dashboard access to the user's own
+          // role dashboard.
+          if (isRoleDashboard) {
+            final userPath = UserRoleResolver.dashboardPathForUser(user);
+            if (location != userPath) return userPath;
+          }
+          return null;
         case AuthError():
           return isAuthRoute ? null : '/login';
         case AuthInitial():
@@ -60,10 +79,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/signup',
         builder: (context, state) => const SignupScreen(),
       ),
+      // ── Role-specific dashboards ──────────────────────────────────
       GoRoute(
-        path: '/dashboard',
-        builder: (context, state) => const DashboardScreen(),
+        path: '/alumni',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.alumni),
+      ),
+      GoRoute(
+        path: '/student',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.student),
+      ),
+      GoRoute(
+        path: '/placement-officer',
+        builder: (context, state) =>
+            const DashboardScreen(role: UserRole.placementOfficer),
       ),
     ],
   );
 });
+
+/// The set of role-specific dashboard paths. Used by the redirect
+/// logic to detect cross-role access attempts.
+const Set<String> _roleDashboardPaths = {
+  '/alumni',
+  '/student',
+  '/placement-officer',
+};
