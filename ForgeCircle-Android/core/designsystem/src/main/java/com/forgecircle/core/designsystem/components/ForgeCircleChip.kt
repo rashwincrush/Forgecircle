@@ -52,10 +52,8 @@ fun ForgeCircleChip(
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = colors.primary,
             selectedLabelColor = colors.white,
-            selectedLeadingIconColor = colors.white,
             containerColor = colors.surfaceAlt,
             labelColor = colors.textBody,
-            leadingIconColor = colors.textLight,
             disabledContainerColor = colors.surfaceAlt,
             disabledLabelColor = colors.textMuted,
         ),

@@ -5,8 +5,10 @@ import com.forgecircle.core.data.repository.AlumniGivingRepositoryImpl
 import com.forgecircle.core.data.repository.CompanyRepositoryImpl
 import com.forgecircle.core.data.repository.DirectoryRepositoryImpl
 import com.forgecircle.core.data.repository.EventRepositoryImpl
+import com.forgecircle.core.data.repository.FeatureFlagRepositoryImpl
 import com.forgecircle.core.data.repository.GroupRepositoryImpl
 import com.forgecircle.core.data.repository.JobRepositoryImpl
+import com.forgecircle.core.data.repository.LanguageRepositoryImpl
 import com.forgecircle.core.data.repository.MentorshipRepositoryImpl
 import com.forgecircle.core.data.repository.MessageRepositoryImpl
 import com.forgecircle.core.data.repository.NewsRepositoryImpl
@@ -18,8 +20,10 @@ import com.forgecircle.core.domain.repository.AlumniGivingRepository
 import com.forgecircle.core.domain.repository.CompanyRepository
 import com.forgecircle.core.domain.repository.DirectoryRepository
 import com.forgecircle.core.domain.repository.EventRepository
+import com.forgecircle.core.domain.repository.FeatureFlagRepository
 import com.forgecircle.core.domain.repository.GroupRepository
 import com.forgecircle.core.domain.repository.JobRepository
+import com.forgecircle.core.domain.repository.LanguageRepository
 import com.forgecircle.core.domain.repository.MentorshipRepository
 import com.forgecircle.core.domain.repository.MessageRepository
 import com.forgecircle.core.domain.repository.NewsRepository
@@ -54,7 +58,15 @@ abstract class DataModule {
 
     @Binds
     @Singleton
+    abstract fun bindLanguageRepository(impl: LanguageRepositoryImpl): LanguageRepository
+
+    @Binds
+    @Singleton
     abstract fun bindEventRepository(impl: EventRepositoryImpl): EventRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFeatureFlagRepository(impl: FeatureFlagRepositoryImpl): FeatureFlagRepository
 
     @Binds
     @Singleton

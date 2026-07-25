@@ -1,6 +1,7 @@
 package com.forgecircle.core.designsystem.theme
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.Shape
@@ -12,11 +13,11 @@ import androidx.compose.ui.unit.dp
  * 1:1 port of `--radius-*` from `design-tokens.css`.
  */
 object ForgeCircleRadius {
-    val xs: Shape = RoundedCornerShape(4.dp)
-    val sm: Shape = RoundedCornerShape(6.dp)
-    val md: Shape = RoundedCornerShape(8.dp)
-    val lg: Shape = RoundedCornerShape(12.dp)
-    val xl: Shape = RoundedCornerShape(16.dp)
+    val xs: CornerBasedShape = RoundedCornerShape(4.dp)
+    val sm: CornerBasedShape = RoundedCornerShape(6.dp)
+    val md: CornerBasedShape = RoundedCornerShape(8.dp)
+    val lg: CornerBasedShape = RoundedCornerShape(12.dp)
+    val xl: CornerBasedShape = RoundedCornerShape(16.dp)
     val pill: Shape = CircleShape // 9999px
 }
 

@@ -50,7 +50,7 @@ fun ProfileScreen(
                 )
             }
             else -> {
-                val profile = state.profile
+                val profile = state.profile!!
                 Text(
                     text = profile.fullName ?: "Unnamed User",
                     style = MaterialTheme.typography.headlineMedium,

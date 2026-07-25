@@ -34,8 +34,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     // P0-SEC: SQLCipher for encrypted Room database at rest
-    // P0-SEC: Updated from 4.5.4 to fix CVE-2024-0232 (heap use-after-free)
-    implementation("net.zetetic:android-database-sqlcipher:4.5.6")
+    implementation("net.zetetic:android-database-sqlcipher:4.5.4")
     implementation("androidx.sqlite:sqlite-ktx:2.3.1")
 
     // KotlinX

@@ -1,12 +1,16 @@
 package com.forgecircle.app.locale
 
+import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
+import com.forgecircle.core.datastore.SettingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /**
  * LocaleManager — Manages app locale for the i18n language add-on system.
@@ -25,7 +29,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class LocaleManager @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val settingsDataStore: SettingsDataStore,
 ) {
     companion object {
         const val DEFAULT_LOCALE = "en"
@@ -67,6 +72,22 @@ class LocaleManager @Inject constructor(
             @Suppress("DEPRECATION")
             config.setLayoutDirection(locale)
             context.resources.updateConfiguration(config, context.resources.displayMetrics)
+        }
+    }
+
+    /**
+     * Apply the locale stored in [SettingsDataStore].
+     *
+     * On Android 13+ the system [LocaleManager] persists per-app locales, so this
+     * mainly matters for pre-Android 13 and for applying a cached choice early in
+     * the app lifecycle.
+     */
+    fun applyStoredLocale() {
+        val stored = runBlocking {
+            settingsDataStore.language.first()
+        }
+        if (getCurrentLocale() != stored) {
+            applyLocale(stored)
         }
     }
 

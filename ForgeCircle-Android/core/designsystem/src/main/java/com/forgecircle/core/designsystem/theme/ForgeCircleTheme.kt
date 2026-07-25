@@ -57,7 +57,7 @@ data class ForgeCircleColors(
     val borderDark: Color,
 )
 
-val LocalForgeCircleColors = staticCompositionLocalOf {
+val LocalForgeCircleColors = staticCompositionLocalOf<ForgeCircleColors> {
     error("ForgeCircleColors not provided. Wrap content in ForgeCircleTheme.")
 }
 

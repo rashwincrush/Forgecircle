@@ -8,6 +8,9 @@ android {
 }
 
 dependencies {
+    // Core
+    implementation(project(":core:auth"))
+
     // AndroidX
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

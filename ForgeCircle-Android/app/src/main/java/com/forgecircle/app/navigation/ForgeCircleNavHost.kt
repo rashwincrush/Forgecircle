@@ -10,7 +10,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.forgecircle.core.auth.AuthState
+import com.forgecircle.core.designsystem.components.ComingSoonScreen
 import com.forgecircle.core.designsystem.components.ForgeCircleScaffold
+import com.forgecircle.core.designsystem.components.ScaffoldDestination
+import com.forgecircle.core.designsystem.components.ScaffoldDrawerSection
 import com.forgecircle.feature.auth.*
 import com.forgecircle.feature.admin.AdminScreen
 import com.forgecircle.feature.alumnigiving.AlumniGivingScreen
@@ -118,6 +121,7 @@ object Routes {
 fun ForgeCircleNavHost(
     authState: AuthState,
     onLogout: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
 
@@ -162,16 +166,32 @@ fun ForgeCircleNavHost(
                     OAuthCallbackScreen()
                 }
                 composable(Routes.PRICING) {
-                    Text("Pricing")
+                    ComingSoonScreen(
+                        title = "Pricing",
+                        description = "View subscription plans and pricing tiers for ForgeCircle.",
+                        onBack = { navController.navigateUp() },
+                    )
                 }
                 composable(Routes.HELP) {
-                    Text("Help Center")
+                    ComingSoonScreen(
+                        title = "Help Center",
+                        description = "Browse FAQs, guides, and contact support for ForgeCircle.",
+                        onBack = { navController.navigateUp() },
+                    )
                 }
                 composable(Routes.CONTACT) {
-                    Text("Contact Us")
+                    ComingSoonScreen(
+                        title = "Contact Us",
+                        description = "Get in touch with the ForgeCircle team for questions and support.",
+                        onBack = { navController.navigateUp() },
+                    )
                 }
                 composable(Routes.PRIVACY_CENTER) {
-                    Text("Privacy Center")
+                    ComingSoonScreen(
+                        title = "Privacy Center",
+                        description = "Manage your privacy settings, data export, and account deletion.",
+                        onBack = { navController.navigateUp() },
+                    )
                 }
             }
         }
@@ -219,10 +239,28 @@ fun ForgeCircleNavHost(
         }
 
         is AuthState.Authenticated -> {
+            val primaryDestinations = PRIMARY_DESTINATIONS.map {
+                ScaffoldDestination(it.route, it.label, it.icon)
+            }
+            val drawerSections = drawerSectionsForRole(authState.role).map { section ->
+                ScaffoldDrawerSection(
+                    title = section.title,
+                    items = section.items.map { ScaffoldDestination(it.route, it.label, it.icon) },
+                )
+            }
             ForgeCircleScaffold(
                 navController = navController,
                 authState = authState,
                 onLogout = onLogout,
+                primaryDestinations = primaryDestinations,
+                drawerSections = drawerSections,
+                onNavigate = { route ->
+                    navController.navigate(route) {
+                        popUpTo(Routes.DASHBOARD) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
             ) { innerPadding ->
                 NavHost(
                     modifier = Modifier.padding(innerPadding),
@@ -234,6 +272,13 @@ fun ForgeCircleNavHost(
                         DashboardScreen(
                             userId = authState.userId,
                             role = authState.role,
+                            onNavigate = { route ->
+                                navController.navigate(route) {
+                                    popUpTo(Routes.DASHBOARD) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                         )
                     }
 
@@ -245,7 +290,12 @@ fun ForgeCircleNavHost(
                         route = Routes.DIRECTORY_DETAIL,
                         arguments = listOf(navArgument("userId") { type = NavType.StringType }),
                     ) {
-                        // feature:directory detail
+                        val userId = it.arguments?.getString("userId").orEmpty()
+                        ComingSoonScreen(
+                            title = "Profile Detail",
+                            description = "View $userId's full profile, career history, and contact details.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Jobs
@@ -256,16 +306,33 @@ fun ForgeCircleNavHost(
                         route = Routes.JOB_DETAIL,
                         arguments = listOf(navArgument("jobId") { type = NavType.StringType }),
                     ) {
-                        // feature:jobs detail
+                        val jobId = it.arguments?.getString("jobId").orEmpty()
+                        ComingSoonScreen(
+                            title = "Job Detail",
+                            description = "View full job description, requirements, and apply for job $jobId.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.JOB_POST) {
-                        // feature:jobs post
+                        ComingSoonScreen(
+                            title = "Post a Job",
+                            description = "Create a new job posting with title, description, requirements, and salary.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.MY_APPLICATIONS) {
-                        // feature:jobs applications
+                        ComingSoonScreen(
+                            title = "My Applications",
+                            description = "Track the status of your job applications and view interview invitations.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.JOB_ALERTS) {
-                        // feature:jobs alerts
+                        ComingSoonScreen(
+                            title = "Job Alerts",
+                            description = "Manage your saved job search alerts and notification preferences.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Mentorship
@@ -281,7 +348,12 @@ fun ForgeCircleNavHost(
                         route = Routes.EVENT_DETAIL,
                         arguments = listOf(navArgument("eventId") { type = NavType.StringType }),
                     ) {
-                        // feature:events detail
+                        val eventId = it.arguments?.getString("eventId").orEmpty()
+                        ComingSoonScreen(
+                            title = "Event Detail",
+                            description = "View event $eventId details, RSVP, attendees, and location.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Groups
@@ -292,7 +364,12 @@ fun ForgeCircleNavHost(
                         route = Routes.GROUP_DETAIL,
                         arguments = listOf(navArgument("groupId") { type = NavType.StringType }),
                     ) {
-                        // feature:groups detail
+                        val groupId = it.arguments?.getString("groupId").orEmpty()
+                        ComingSoonScreen(
+                            title = "Group Detail",
+                            description = "View group $groupId posts, members, and discussions.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Messages
@@ -344,13 +421,26 @@ fun ForgeCircleNavHost(
                         route = Routes.PROFILE_DETAIL,
                         arguments = listOf(navArgument("userId") { type = NavType.StringType }),
                     ) {
-                        // feature:profile detail
+                        val userId = it.arguments?.getString("userId").orEmpty()
+                        ComingSoonScreen(
+                            title = "Profile Detail",
+                            description = "View $userId's full profile, career history, and contact details.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.PROFILE_SECURITY) {
-                        // feature:profile security
+                        ComingSoonScreen(
+                            title = "Security Settings",
+                            description = "Manage password, two-factor authentication, and active sessions.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.PROFILE_RESUME) {
-                        // feature:profile resume
+                        ComingSoonScreen(
+                            title = "Resume Manager",
+                            description = "Upload, edit, and manage your resume versions for job applications.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Company
@@ -403,48 +493,104 @@ fun ForgeCircleNavHost(
                         AdminScreen()
                     }
                     composable(Routes.ADMIN_ANALYTICS) {
-                        // feature:admin analytics
+                        ComingSoonScreen(
+                            title = "Analytics",
+                            description = "View platform analytics: user growth, engagement, job placements, and event attendance.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_SETTINGS) {
-                        // feature:admin settings
+                        ComingSoonScreen(
+                            title = "Admin Settings",
+                            description = "Configure platform settings, feature flags, and integration keys.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_INVITES) {
-                        // feature:admin invites
+                        ComingSoonScreen(
+                            title = "Invites",
+                            description = "Manage and send user invitations, track invite status, and resend pending invites.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_ACTIVITY_LOGS) {
-                        // feature:admin activity logs
+                        ComingSoonScreen(
+                            title = "Activity Logs",
+                            description = "Audit trail of admin actions, user changes, and system events.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_GROUPS) {
-                        // feature:admin groups
+                        ComingSoonScreen(
+                            title = "Manage Groups",
+                            description = "Create, edit, and moderate community groups across the platform.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_NEWS) {
-                        // feature:admin news
+                        ComingSoonScreen(
+                            title = "Manage News",
+                            description = "Create, edit, and publish news articles and announcements.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_EMAIL_TEMPLATES) {
-                        // feature:admin email templates
+                        ComingSoonScreen(
+                            title = "Email Templates",
+                            description = "Customize email templates for notifications, invites, and system messages.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_PAYMENTS) {
-                        // feature:admin payments
+                        ComingSoonScreen(
+                            title = "Payments",
+                            description = "View payment history, manage billing, and track alumni giving transactions.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_CAMPAIGNS) {
-                        // feature:admin campaigns
+                        ComingSoonScreen(
+                            title = "Campaigns",
+                            description = "Create and manage alumni giving campaigns and fundraising drives.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_MESSAGING) {
-                        // feature:admin messaging
+                        ComingSoonScreen(
+                            title = "Messaging Admin",
+                            description = "Monitor and moderate user messaging, broadcast announcements, and manage chat policies.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_BREACH) {
-                        // feature:admin breach
+                        ComingSoonScreen(
+                            title = "Breach Response",
+                            description = "Data breach response toolkit: incident logs, notification templates, and compliance tracking.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.ADMIN_SUPPORT) {
-                        // feature:admin support
+                        ComingSoonScreen(
+                            title = "Support",
+                            description = "Manage support tickets, user-reported issues, and help desk queues.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
 
                     // Pricing
                     composable(Routes.PRICING) {
-                        // feature:auth pricing
+                        ComingSoonScreen(
+                            title = "Pricing",
+                            description = "View subscription plans and pricing tiers for ForgeCircle.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                     composable(Routes.PLAN_UPGRADE) {
-                        // feature:auth plan upgrade
+                        ComingSoonScreen(
+                            title = "Upgrade Plan",
+                            description = "Upgrade your subscription to unlock premium features and higher limits.",
+                            onBack = { navController.navigateUp() },
+                        )
                     }
                 }
             }

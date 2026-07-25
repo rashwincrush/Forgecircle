@@ -45,6 +45,10 @@ data class Profile(
     val approvalStatus: String = "approved",
     val isReadOnly: Boolean = false,
     val isBlocked: Boolean = false,
+    @SerialName("tenant_id")
+    val tenantId: String? = null,
+    @SerialName("preferred_locale")
+    val preferredLocale: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
 )

@@ -88,7 +88,7 @@ object ErrorHandler {
         is AppException.NotFoundException ->
             "The requested item could not be found."
         is AppException.ValidationException ->
-            appException.message
+            appException.message ?: "Validation error."
         is AppException.ServerException ->
             "Server error. Please try again later."
     }

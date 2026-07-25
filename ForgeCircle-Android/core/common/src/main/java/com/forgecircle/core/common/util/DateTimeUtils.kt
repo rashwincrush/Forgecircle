@@ -1,10 +1,13 @@
 package com.forgecircle.core.common.util
 
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import java.text.SimpleDateFormat
@@ -86,7 +89,7 @@ object DateTimeUtils {
      * "just now", "5m ago", "3h ago", "2d ago", or a formatted date
      * for anything older than a week.
      */
-    fun relativeTime(instant: Instant, now: Instant = Instant.Companion.now()): String {
+    fun relativeTime(instant: Instant, now: Instant = Clock.System.now()): String {
         val diffMillis = now.toEpochMilliseconds() - instant.toEpochMilliseconds()
         val seconds = diffMillis / 1000
         val minutes = seconds / 60
@@ -118,7 +121,7 @@ object DateTimeUtils {
      * Returns `true` if the given [instant] is today in the supplied [timeZone].
      */
     fun isToday(instant: Instant, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
-        val today = Instant.Companion.now().toLocalDateTime(timeZone).date
+        val today = Clock.System.now().toLocalDateTime(timeZone).date
         return toLocalDate(instant, timeZone) == today
     }
 
@@ -127,10 +130,10 @@ object DateTimeUtils {
      * week (starting Monday) in the supplied [timeZone].
      */
     fun isThisWeek(instant: Instant, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
-        val now = Instant.Companion.now().toLocalDateTime(timeZone).date
-        val dayOfWeek = now.dayOfWeek.isoDayNumber // 1 = Monday … 7 = Sunday
-        val monday = now.minusDays(dayOfWeek - 1L)
+        val now = Clock.System.now().toLocalDateTime(timeZone).date
+        val dayOfWeek = now.dayOfWeek.ordinal + 1 // 1 = Monday … 7 = Sunday
+        val monday = now.minus(dayOfWeek - 1, DateTimeUnit.DAY)
         val instantDate = toLocalDate(instant, timeZone)
-        return !instantDate.isBefore(monday) && !instantDate.isAfter(now)
+        return instantDate >= monday && instantDate <= now
     }
 }

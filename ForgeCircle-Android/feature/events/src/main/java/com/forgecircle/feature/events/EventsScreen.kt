@@ -93,7 +93,7 @@ private fun EventCard(
             )
             if (!event.description.isNullOrBlank()) {
                 Text(
-                    text = event.description,
+                    text = event.description!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

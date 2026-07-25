@@ -7,7 +7,7 @@ import com.forgecircle.core.network.NetworkError
 import com.forgecircle.core.network.NetworkResult
 import com.forgecircle.core.network.safeApiCall
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.SessionStatus
+import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.LinkedIn
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -49,7 +49,7 @@ class SessionManager @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val authState: Flow<AuthState> = auth.sessionStatus
-        .onStart { emit(SessionStatus.LoadingFromStorage) }
+        .onStart { emit(SessionStatus.Initializing) }
         .flatMapLatest { status -> resolveAuthState(status) }
 
     // ── Public auth actions ────────────────────────────────────────────────
@@ -110,7 +110,7 @@ class SessionManager @Inject constructor(
      * automatically re-emit if the session status changes.
      */
     suspend fun refreshSession() {
-        runCatching { auth.refreshSession() }
+        runCatching { auth.refreshCurrentSession() }
             .onFailure { Timber.e(it, "Error refreshing session") }
     }
 
@@ -166,8 +166,8 @@ class SessionManager @Inject constructor(
      */
     private fun resolveAuthState(status: SessionStatus): Flow<AuthState> = flow {
         when (status) {
-            is SessionStatus.LoadingFromStorage -> emit(AuthState.Loading)
-            is SessionStatus.NetworkError -> emit(AuthState.Loading)
+            is SessionStatus.Initializing -> emit(AuthState.Loading)
+            is SessionStatus.RefreshFailure -> emit(AuthState.Loading)
             is SessionStatus.NotAuthenticated -> emit(AuthState.Unauthenticated)
             is SessionStatus.Authenticated -> emit(deriveAuthenticatedState(status))
         }
@@ -186,8 +186,8 @@ class SessionManager @Inject constructor(
     private suspend fun deriveAuthenticatedState(
         status: SessionStatus.Authenticated,
     ): AuthState {
-        val userId = status.session.user.id
-        val email = status.session.user.email ?: ""
+        val userId = status.session.user?.id ?: return AuthState.Loading
+        val email = status.session.user?.email ?: ""
 
         // Load feature flags when a session becomes active
         featureFlagManager.loadFlags()

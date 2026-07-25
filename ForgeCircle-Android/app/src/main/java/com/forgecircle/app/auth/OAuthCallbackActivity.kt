@@ -68,7 +68,7 @@ class OAuthCallbackActivity : ComponentActivity() {
 
         // Forward the valid intent to the main activity for SDK processing
         val forwardIntent = Intent(this, com.forgecircle.app.MainActivity::class.java).apply {
-            data = data
+            setData(data)
             action = Intent.ACTION_VIEW
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }

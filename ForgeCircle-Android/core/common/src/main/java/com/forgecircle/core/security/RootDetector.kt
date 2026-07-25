@@ -87,6 +87,8 @@ object RootDetector {
     fun isDebuggableInProduction(context: Context): Boolean {
         val isDebuggable = (context.applicationContext.applicationInfo.flags and
             android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        return isDebuggable && !BuildConfig.DEBUG
+        // In a release build, debuggable should always be false.
+        // If it's true, the app is either a debug build or misconfigured.
+        return isDebuggable
     }
 }

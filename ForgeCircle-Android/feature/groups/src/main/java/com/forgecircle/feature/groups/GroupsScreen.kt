@@ -93,7 +93,7 @@ private fun GroupCard(
             )
             if (!group.description.isNullOrBlank()) {
                 Text(
-                    text = group.description,
+                    text = group.description!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

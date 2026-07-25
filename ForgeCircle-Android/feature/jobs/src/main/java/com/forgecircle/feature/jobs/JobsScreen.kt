@@ -99,7 +99,7 @@ private fun JobCard(
             )
             if (!job.company.isNullOrBlank()) {
                 Text(
-                    text = job.company,
+                    text = job.company!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -118,7 +118,7 @@ private fun JobCard(
             }
             if (!job.description.isNullOrBlank()) {
                 Text(
-                    text = job.description,
+                    text = job.description!!,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                 )

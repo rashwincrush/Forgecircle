@@ -25,7 +25,7 @@ fun Any?.toJsonElement(): JsonElement = when (this) {
     is String -> JsonPrimitive(this)
     is Number -> JsonPrimitive(this)
     is Boolean -> JsonPrimitive(this)
-    is Char -> JsonPrimitive(this)
+    is Char -> JsonPrimitive(this.toString())
     is List<*> -> JsonArray(map { it.toJsonElement() })
     is Set<*> -> JsonArray(map { it.toJsonElement() })
     else -> JsonPrimitive(toString())

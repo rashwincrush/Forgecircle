@@ -50,7 +50,7 @@ object DatabaseModule {
             ForgeCircleDatabase::class.java,
             ForgeCircleDatabase.DATABASE_NAME,
         )
-            .openHelperFactory { supportFactory as SupportSQLiteOpenHelper.Factory }
+            .openHelperFactory(supportFactory as SupportSQLiteOpenHelper.Factory)
             // P1-SEC: Only allow destructive migration on downgrade (rollbacks).
             // Upgrades must use explicit migrations via addMigrations() to preserve user data.
             .fallbackToDestructiveMigrationOnDowngrade()

@@ -100,7 +100,7 @@ private fun ProfileCard(
             )
             if (!profile.headline.isNullOrBlank()) {
                 Text(
-                    text = profile.headline,
+                    text = profile.headline!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -115,7 +115,7 @@ private fun ProfileCard(
             }
             if (!profile.location.isNullOrBlank()) {
                 Text(
-                    text = profile.location,
+                    text = profile.location!!,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

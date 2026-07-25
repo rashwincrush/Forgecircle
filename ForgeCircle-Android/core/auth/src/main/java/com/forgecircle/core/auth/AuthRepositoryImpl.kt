@@ -4,9 +4,9 @@ import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.domain.repository.AuthRepository
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.Google
-import io.github.jan.supabase.auth.providers.IDToken
 import io.github.jan.supabase.auth.providers.LinkedIn
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.JsonObject
@@ -97,7 +97,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun refreshSession(): Profile? =
         try {
-            auth.refreshSession()
+            auth.refreshCurrentSession()
             sessionManager.getCurrentProfile()
         } catch (e: Exception) {
             Timber.e(e, "Failed to refresh session")

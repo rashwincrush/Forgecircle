@@ -15,7 +15,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.forgecircle.app.R
 import com.forgecircle.app.locale.LocaleManager
+import com.forgecircle.core.datastore.SettingsDataStore
+import com.forgecircle.core.domain.repository.LanguageRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import timber.log.Timber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -178,7 +181,9 @@ sealed class LanguageUiState {
 
 @HiltViewModel
 class LanguageSettingsViewModel @Inject constructor(
-    private val localeManager: LocaleManager
+    private val localeManager: LocaleManager,
+    private val languageRepository: LanguageRepository,
+    private val settingsDataStore: SettingsDataStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LanguageUiState>(LanguageUiState.Loading)
@@ -191,19 +196,18 @@ class LanguageSettingsViewModel @Inject constructor(
     private fun loadAvailableLocales() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // In production, fetch from Supabase: get_tenant_available_locales RPC
-                // For now, default to English + whatever LocaleManager has
                 val currentLocale = localeManager.getCurrentLocale()
-                // TODO: Fetch available locales from Supabase RPC
-                // For now, use a simple list
-                val available = if (currentLocale != "en") {
+                val available = languageRepository.getAvailableLocales()
+                _uiState.value = LanguageUiState.Loaded(available, currentLocale)
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to load available locales")
+                val currentLocale = localeManager.getCurrentLocale()
+                val fallback = if (currentLocale != "en") {
                     listOf("en", currentLocale)
                 } else {
                     listOf("en")
                 }
-                _uiState.value = LanguageUiState.Loaded(available, currentLocale)
-            } catch (e: Exception) {
-                _uiState.value = LanguageUiState.Error(e.message ?: "Failed to load languages")
+                _uiState.value = LanguageUiState.Loaded(fallback, currentLocale)
             }
         }
     }
@@ -211,18 +215,16 @@ class LanguageSettingsViewModel @Inject constructor(
     fun selectLocale(locale: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 1. Update preferred_locale in profiles via Supabase RPC
-                // supabase.rpc("set_user_preferred_locale", mapOf("p_locale" to locale))
-
-                // 2. Apply locale to the app
+                languageRepository.setPreferredLocale(locale).getOrThrow()
                 localeManager.applyLocale(locale)
+                settingsDataStore.setLanguage(locale)
 
-                // 3. Update UI state
                 val current = _uiState.value
                 if (current is LanguageUiState.Loaded) {
                     _uiState.value = current.copy(currentLocale = locale)
                 }
             } catch (e: Exception) {
+                Timber.e(e, "Failed to set preferred locale")
                 _uiState.value = LanguageUiState.Error(e.message ?: "Failed to switch language")
             }
         }

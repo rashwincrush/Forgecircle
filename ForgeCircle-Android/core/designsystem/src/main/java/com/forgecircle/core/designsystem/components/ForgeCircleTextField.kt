@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.font.FontWeight
@@ -47,25 +46,23 @@ fun ForgeCircleTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val colors = ForgeCircleTheme.colors
-    val fieldColors: TextFieldColors = remember(colors) {
-        TextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            disabledContainerColor = colors.surfaceAlt,
-            errorContainerColor = colors.dangerLight,
-            focusedIndicatorColor = colors.primary,
-            unfocusedIndicatorColor = colors.border,
-            disabledIndicatorColor = colors.borderStrong,
-            errorIndicatorColor = colors.danger,
-            focusedLabelColor = colors.primary,
-            unfocusedLabelColor = colors.textLight,
-            disabledLabelColor = colors.textMuted,
-            errorLabelColor = colors.danger,
-            focusedPlaceholderColor = colors.textMuted,
-            unfocusedPlaceholderColor = colors.textMuted,
-            cursorColor = colors.primary,
-        )
-    }
+    val fieldColors: TextFieldColors = TextFieldDefaults.colors(
+        focusedContainerColor = colors.surface,
+        unfocusedContainerColor = colors.surface,
+        disabledContainerColor = colors.surfaceAlt,
+        errorContainerColor = colors.dangerLight,
+        focusedIndicatorColor = colors.primary,
+        unfocusedIndicatorColor = colors.border,
+        disabledIndicatorColor = colors.borderStrong,
+        errorIndicatorColor = colors.danger,
+        focusedLabelColor = colors.primary,
+        unfocusedLabelColor = colors.textLight,
+        disabledLabelColor = colors.textMuted,
+        errorLabelColor = colors.danger,
+        focusedPlaceholderColor = colors.textMuted,
+        unfocusedPlaceholderColor = colors.textMuted,
+        cursorColor = colors.primary,
+    )
 
     OutlinedTextField(
         value = value,

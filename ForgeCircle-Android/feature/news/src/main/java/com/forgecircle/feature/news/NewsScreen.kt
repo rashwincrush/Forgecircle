@@ -80,7 +80,7 @@ private fun NewsCard(article: NewsArticle) {
             )
             if (!article.excerpt.isNullOrBlank()) {
                 Text(
-                    text = article.excerpt,
+                    text = article.excerpt!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
