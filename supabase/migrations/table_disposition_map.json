@@ -1,0 +1,2241 @@
+{
+  "metadata": {
+    "generated_at": "2026-07-25",
+    "issue": "CIRCLE-584",
+    "total_tables": 247,
+    "tier_distribution": {
+      "Tier 4 (Global catalog)": 40,
+      "Tier 1 (Root)": 195,
+      "Tier 3 (User-scoped)": 10,
+      "Tier 3 (User-scoped via FK)": 2
+    },
+    "rls_enabled": 247,
+    "rls_disabled": 0,
+    "tables_without_policies": 0
+  },
+  "tables": [
+    {
+      "table_name": "_migration_staging",
+      "column_count": 3,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "achievements",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "activity_events",
+      "column_count": 21,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 8
+    },
+    {
+      "table_name": "activity_log",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "activity_logs",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_actions",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_analytics_audit_log",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_deletion_audit_log",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_impersonation_sessions",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_invalid_degree_programs_audit",
+      "column_count": 3,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "admin_narratives",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "admin_notifications",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "ai_rate_limit_windows",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "ai_usage_logs",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "alert_transition_suggestions",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "alumni_giving_audit_events",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "alumni_giving_contributions",
+      "column_count": 21,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "alumni_giving_item_links",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "alumni_giving_items",
+      "column_count": 28,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "alumni_giving_recurring_schedules",
+      "column_count": 19,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "alumni_referrals",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "api_versions",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "application_insights",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "auth_config",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "auth_deletion_queue",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "avatar_oauth_backup",
+      "column_count": 111,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "avatar_upload_log",
+      "column_count": 4,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "blocked_user_actions_log",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "breach_access_audit",
+      "column_count": 7,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "calendar_consent_audit",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "campaign_contributions",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "clarification_requests",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "companies",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "company_team_members",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "connections",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "consent_versions",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "contact_submissions",
+      "column_count": 9,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "content_approvals",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "conversation_members",
+      "column_count": 4,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "conversation_participants",
+      "column_count": 4,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 10
+    },
+    {
+      "table_name": "conversations",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "cookie_consent_logs",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "cron_execution_log",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "csv_import_history",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "dashboard_preferences",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "dashboard_rate_limits",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "data_access_log",
+      "column_count": 10,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "data_classifications",
+      "column_count": 10,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "data_protection_officers",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "data_subject_requests",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "data_transfer_assessment",
+      "column_count": 11,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "data_validation_runs",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "degree_programs",
+      "column_count": 2,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "degrees",
+      "column_count": 2,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "deletion_queue",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "departments",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "directory_audit_logs",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "dm_messages",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "dm_participants",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "dm_threads",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "dpa_execution_records",
+      "column_count": 11,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "education_history",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "email_action_tokens",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "email_consent_audit",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "email_logs",
+      "column_count": 28,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "email_preferences",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "email_queue",
+      "column_count": 23,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "email_rate_limits",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "email_suppression",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "email_template_versions",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "email_templates",
+      "column_count": 20,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "email_webhook_events",
+      "column_count": 10,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "employer_pipeline_stages",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "environment_marker",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "event_attendees",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 13
+    },
+    {
+      "table_name": "event_feedback",
+      "column_count": 22,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 9
+    },
+    {
+      "table_name": "event_groups",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "event_payment_records",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "event_payment_settings",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "event_rsvps",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 14
+    },
+    {
+      "table_name": "events",
+      "column_count": 64,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "export_audit_logs",
+      "column_count": 18,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "export_requests",
+      "column_count": 19,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "failed_login_attempts",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "feature_access_audit",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "feature_catalog",
+      "column_count": 13,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "feature_dependencies",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "feature_flags",
+      "column_count": 2,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "feature_role_permissions",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "gdpr_breach_reports",
+      "column_count": 12,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "group_audit_log",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "group_campaigns",
+      "column_count": 18,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "group_comments",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 12
+    },
+    {
+      "table_name": "group_document_pins",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "group_documents",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "group_invitations",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "group_members",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 16
+    },
+    {
+      "table_name": "group_membership_audit",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "group_memberships",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "group_poll_options",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 9
+    },
+    {
+      "table_name": "group_poll_votes",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 9
+    },
+    {
+      "table_name": "group_polls",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 10
+    },
+    {
+      "table_name": "group_post_reactions",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "group_post_reports_archived",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 8
+    },
+    {
+      "table_name": "group_posts",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "group_rate_limits",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "group_resources",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "groups",
+      "column_count": 30,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "import_batch_rows",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "import_batches",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "incident_notifications",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "ip_rate_limits",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "job_alert_matches",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "job_alerts",
+      "column_count": 25,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "job_application_audit",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "job_applications",
+      "column_count": 41,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "job_bookmarks",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "job_offer_responses",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "job_portal_audit_log",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "job_portal_config",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "jobs",
+      "column_count": 63,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "language_packs",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 3 (User-scoped via FK)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "maintenance_mode",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "mentee_profiles",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "mentees",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "mentor_availability",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "mentor_calendar_auth",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "mentor_profiles",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "mentors",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "mentorship_appointments",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 8
+    },
+    {
+      "table_name": "mentorship_audit_log",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "mentorship_feedback",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "mentorship_goals",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "mentorship_messages",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "mentorship_plans",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "mentorship_programs",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "mentorship_progress",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "mentorship_rate_limits",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "mentorship_relationships",
+      "column_count": 25,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "mentorship_requests",
+      "column_count": 26,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 15
+    },
+    {
+      "table_name": "mentorship_schedule_audit",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "mentorship_session_feedback",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "mentorship_sessions",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "mentorships",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "messages",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "module_templates",
+      "column_count": 14,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "networking_group_members",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "networking_groups",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "news",
+      "column_count": 21,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "news_audit_log",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "news_categories",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "news_comment_audit_log",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "news_comments",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "news_views",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "notification_audit",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "notification_audit_log",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "notification_delivery_log",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "notification_digest_queue",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "notification_digests",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "notification_events",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "notification_preferences",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "notification_provider_configs",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "notifications",
+      "column_count": 25,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "oauth_tokens",
+      "column_count": 12,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "offer_letters",
+      "column_count": 24,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 7
+    },
+    {
+      "table_name": "package_features",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "packages",
+      "column_count": 13,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "parental_consents",
+      "column_count": 18,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "password_history",
+      "column_count": 4,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "password_reset_tokens",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "payment_rate_limits",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "payment_settings",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 3 (User-scoped via FK)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "permissions",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "placement_drives",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "placement_eligibility_overrides",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "placement_eligibility_rules",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "privacy_consents",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "privacy_incidents",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "processing_activities",
+      "column_count": 13,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "profile_achievements",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "profile_approval_audit",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "profile_approval_log",
+      "column_count": 14,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "profile_bookmarks",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "profile_degrees",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "profile_field_templates",
+      "column_count": 21,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "profile_views",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "profiles",
+      "column_count": 149,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 10
+    },
+    {
+      "table_name": "programs",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "push_mock_outbox",
+      "column_count": 7,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "push_tokens",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "rate_limit_buckets",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "records_of_processing_activities",
+      "column_count": 16,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "registration_rate_limits",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "reported_messages_archived",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "reports",
+      "column_count": 18,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "resources",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "resume_profiles",
+      "column_count": 16,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "retention_policies",
+      "column_count": 9,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "revoked_sessions",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "role_assignment_log",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "role_permissions",
+      "column_count": 3,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "roles",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "security_events",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "security_question_attempts",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "security_questions",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "sessions_history",
+      "column_count": 26,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "smtp_settings",
+      "column_count": 22,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "social_links",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "sso_provider_configs",
+      "column_count": 10,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "storage_backup_log",
+      "column_count": 8,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "storage_backup_summaries",
+      "column_count": 6,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "student_placement_profiles",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "sub_processors",
+      "column_count": 10,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "super_admin_role_changes",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "support_article_feedback",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "support_articles",
+      "column_count": 15,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "support_search_logs",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "support_ticket_messages",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "support_ticket_status_history",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "support_tickets",
+      "column_count": 21,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "system_alerts",
+      "column_count": 11,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "system_analytics",
+      "column_count": 8,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "telegram_verification_tokens",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "template_approvals",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "template_pack_items",
+      "column_count": 5,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "template_packs",
+      "column_count": 14,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 1
+    },
+    {
+      "table_name": "tenant_customizations",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "tenant_entitlements",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "tenant_feature_flags",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "tenant_invitations",
+      "column_count": 12,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "tenant_language_overrides",
+      "column_count": 5,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "tenant_seat_pools",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "tenants",
+      "column_count": 11,
+      "has_tenant_id": false,
+      "has_user_id": false,
+      "proposed_tier": "Tier 4 (Global catalog)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "user_2fa_settings",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 6
+    },
+    {
+      "table_name": "user_activity_logs",
+      "column_count": 13,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "user_data_deletion_requests",
+      "column_count": 10,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "user_data_exports",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 4
+    },
+    {
+      "table_name": "user_feedback_archived",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "user_invitations",
+      "column_count": 17,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "user_rate_limits",
+      "column_count": 6,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "user_resumes",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 2
+    },
+    {
+      "table_name": "user_roles",
+      "column_count": 7,
+      "has_tenant_id": true,
+      "has_user_id": false,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "user_sessions",
+      "column_count": 7,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 3
+    },
+    {
+      "table_name": "user_warnings",
+      "column_count": 9,
+      "has_tenant_id": true,
+      "has_user_id": true,
+      "proposed_tier": "Tier 1 (Root)",
+      "rls_enabled": true,
+      "policy_count": 5
+    },
+    {
+      "table_name": "whatsapp_mock_outbox",
+      "column_count": 7,
+      "has_tenant_id": false,
+      "has_user_id": true,
+      "proposed_tier": "Tier 3 (User-scoped)",
+      "rls_enabled": true,
+      "policy_count": 1
+    }
+  ]
+}

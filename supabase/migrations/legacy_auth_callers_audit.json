@@ -1,0 +1,1130 @@
+{
+  "metadata": {
+    "issue": "CIRCLE-586",
+    "generated_at": "2026-07-25",
+    "total_callers": 159,
+    "legacy_function_counts": {
+      "app_is_admin": 67,
+      "fc_is_admin": 7,
+      "is_admin_like": 11,
+      "is_platform_admin": 53,
+      "is_super_admin": 21
+    },
+    "security_definer_count": 156
+  },
+  "callers": [
+    {
+      "function_name": "_is_admin",
+      "args": "uid uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "add_support_ticket_message",
+      "args": "p_ticket_id uuid, p_body text, p_attachment_paths text[], p_is_internal boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_create_invitation",
+      "args": "p_email text, p_role app_role_enum, p_first_name text, p_last_name text, p_department_id uuid, p_metadata jsonb, p_expires_days integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_get_profile_approval_audit",
+      "args": "p_profile_id uuid, p_limit integer, p_offset integer",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_list_invitations",
+      "args": "p_status text, p_role text, p_limit integer, p_offset integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_resend_invitation",
+      "args": "p_invitation_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_revoke_invitation",
+      "args": "p_invitation_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_soft_delete_user",
+      "args": "target uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_toggle_active",
+      "args": "p_user_id uuid, p_is_active boolean, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_update_profile_approval",
+      "args": "p_profile_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_update_profile_approval_temp",
+      "args": "p_profile_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "app_is_admin_of",
+      "args": "p_user uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "assign_user_role",
+      "args": "profile_uuid uuid, role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "backfill_legacy_event_payments",
+      "args": "dry_run boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "backfill_legacy_group_campaigns",
+      "args": "dry_run boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "check_user_permission_bypass_rls",
+      "args": "profile_uuid uuid, permission_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "check_user_role_bypass_rls",
+      "args": "profile_uuid uuid, role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "cleanup_payment_rate_limits",
+      "args": "p_retention_days integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "confirm_event_payment",
+      "args": "p_payment_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "create_alumni_giving_item",
+      "args": "p_title text, p_description text, p_purpose_type text, p_goal_amount numeric, p_currency text, p_payment_mode text, p_manual_instructions text, p_reference_label text, p_requires_proof boolean, p_is_refundable boolean, p_refund_policy text, p_allow_anonymous boolean, p_allow_students boolean, p_allow_employers boolean, p_compliance_disclaimer text, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "delete_expired_archived_groups",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "disable_job_secure",
+      "args": "p_job_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "enforce_profile_privilege_guard",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "ensure_admin",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "export_alumni_giving_analytics",
+      "args": "p_start_date timestamp with time zone, p_end_date timestamp with time zone, p_item_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "export_alumni_giving_audit_events",
+      "args": "p_start_date timestamp with time zone, p_end_date timestamp with time zone, p_item_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_alert_performance_stats",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_alumni_giving_admin_queue",
+      "args": "p_status_filter text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_applicants_needing_ranking",
+      "args": "p_job_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_application_insights",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_directory_plan_features",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_directory_profiles",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_directory_profiles_search",
+      "args": "p_search text, p_limit integer, p_offset integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_directory_profiles_secure",
+      "args": "p_search text, p_limit integer, p_offset integer, p_sort_field text, p_sort_dir text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_email_template",
+      "args": "p_template_key text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_email_template_versions",
+      "args": "p_template_id uuid, p_limit integer, p_offset integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_event_attendance_counts",
+      "args": "p_event_ids uuid[]",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_feature_flags",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_insight_for_application",
+      "args": "p_application_id uuid, p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_news_admin_stats",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_news_views_over_time",
+      "args": "p_days integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_notification_analytics",
+      "args": "p_days integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_pending_transition_suggestions",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_profile_contact_details",
+      "args": "target_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_profile_view_stats",
+      "args": "p_profile_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_role_by_name",
+      "args": "role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_roles",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_support_ticket_detail",
+      "args": "p_ticket_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_tenant_feature_flags",
+      "args": "p_tenant_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_user_conversations_v2",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_user_permissions",
+      "args": "profile_uuid uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "get_user_roles_bypass_rls",
+      "args": "profile_uuid uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "hard_delete_profile",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "initiate_gdpr_breach_report",
+      "args": "p_incident_id text, p_breach_scope text, p_affected_user_count integer, p_data_categories text[]",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "is_user_admin",
+      "args": "p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "list_all_alumni_giving_items_with_stats",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "list_tables",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "protect_profile_admin_columns",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "remove_user_role",
+      "args": "profile_uuid uuid, role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "request_parental_consent",
+      "args": "p_minor_user_id uuid, p_parent_email text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "require_plan_tier",
+      "args": "p_user_id uuid, p_required_tiers text[]",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "revoke_oauth_tokens",
+      "args": "p_user_id uuid, p_provider text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "send_incident_notification",
+      "args": "p_incident_id text, p_affected_users uuid[], p_message text, p_notification_type text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "send_offer_letter",
+      "args": "p_application_id uuid, p_file_path text, p_file_name text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "toggle_maintenance_mode",
+      "args": "p_enabled boolean, p_message text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "verify_campaign_contribution",
+      "args": "p_contribution_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "verify_event_payment",
+      "args": "p_payment_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "app_is_admin"
+    },
+    {
+      "function_name": "admin_pending_counts",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "admin_pending_feed",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "create_job_validated",
+      "args": "p_job_data jsonb",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "get_application_count",
+      "args": "p_job_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "guard_jobs_protected_columns",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "toggle_job_visibility",
+      "args": "p_job_id uuid, p_is_active boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "update_job_validated",
+      "args": "p_job_id uuid, p_job_data jsonb",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "fc_is_admin"
+    },
+    {
+      "function_name": "admin_set_group_approval",
+      "args": "p_group_id uuid, p_status text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "calculate_profile_completeness_score",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "export_table_data",
+      "args": "p_table_name text, p_max_rows integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "get_alumni_at_company",
+      "args": "p_user_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "get_career_trajectory_jobs",
+      "args": "p_user_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "get_drives_matching_profile",
+      "args": "p_user_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "get_job_deadline_alerts",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "get_people_you_may_know",
+      "args": "p_user_id uuid, p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "predict_placement_outcome",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "require_admin_or_service_role",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "set_tenant_second_locale",
+      "args": "p_locale text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_admin_like"
+    },
+    {
+      "function_name": "admin_approve_event",
+      "args": "p_event_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_assign_support_ticket",
+      "args": "p_ticket_id uuid, p_assigned_to uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_delete_event",
+      "args": "p_event_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_delete_group_post",
+      "args": "p_post_id uuid, p_admin_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_delete_job",
+      "args": "p_job_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_force_mentor_unavailable",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_list_reports",
+      "args": "p_status text, p_source text, p_group_id uuid, p_target_user_id uuid, p_limit integer, p_offset integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_list_support_tickets",
+      "args": "p_status text, p_module text, p_severity text, p_assigned_to uuid, p_search text, p_limit integer, p_offset integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_moderate_group",
+      "args": "p_group_id uuid, p_action text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_reject_event",
+      "args": "p_event_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_resolve_report",
+      "args": "p_report_id uuid, p_resolution text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_restore_user",
+      "args": "target uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_review_group",
+      "args": "p_group_id uuid, p_action text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_set_job_approval",
+      "args": "p_job_id uuid, p_approved boolean, p_rejected boolean, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_update_support_ticket_status",
+      "args": "p_ticket_id uuid, p_new_status text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "admin_warn_user",
+      "args": "p_target_user_id uuid, p_reason text, p_report_id uuid, p_group_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "approve_event",
+      "args": "p_event_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "approve_export_request",
+      "args": "p_request_id uuid, p_approved boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "approve_job",
+      "args": "p_job_id uuid, p_approved boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "archive_group",
+      "args": "p_group_id uuid, p_archived boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "assign_role_bypass_rls",
+      "args": "profile_uuid uuid, role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "can_comment_group",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "can_manage_group",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "can_post_group",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "can_view_group",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "confirm_alumni_giving_contribution",
+      "args": "p_contribution_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "confirm_campaign_contribution",
+      "args": "p_contribution_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "enqueue_user_hard_delete",
+      "args": "target_user_id uuid, reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "execute_account_deletion",
+      "args": "p_request_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "execute_approved_export",
+      "args": "p_request_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "fc_tenant_visible",
+      "args": "p_tenant_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "get_connection_status",
+      "args": "user_1_id uuid, user_2_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "get_connections_count",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "get_or_create_conversation_id",
+      "args": "target_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "get_or_create_dm_thread",
+      "args": "p_user1 uuid, p_user2 uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "is_group_admin",
+      "args": "p_group_id uuid, p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "list_group_members",
+      "args": "p_group_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "mentorship_mark_user_unavailable",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "mentorship_relationship_end",
+      "args": "p_relationship_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "protect_admin_only_profile_fields",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "publish_scheduled_news",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "purge_user_data",
+      "args": "uid uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "remove_role_bypass_rls",
+      "args": "profile_uuid uuid, role_name text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "review_campaign",
+      "args": "p_campaign_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "review_job_application",
+      "args": "p_application_id uuid, p_status text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "revoke_tenant_entitlement",
+      "args": "p_entitlement_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "safe_admin_delete_user",
+      "args": "p_target_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "set_member_role",
+      "args": "p_group_id uuid, p_user_id uuid, p_role text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "start_impersonation",
+      "args": "p_target_user_id uuid, p_ip_address text, p_user_agent text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "update_alumni_giving_item_status",
+      "args": "p_item_id uuid, p_new_status text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "update_data_subject_request",
+      "args": "p_request_id uuid, p_status text, p_admin_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "update_user_role",
+      "args": "user_id uuid, new_role text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "verify_alumni_giving_contribution",
+      "args": "p_contribution_id uuid, p_decision text, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_platform_admin"
+    },
+    {
+      "function_name": "add_tenant_member",
+      "args": "p_tenant_id uuid, p_user_id uuid, p_role text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "approve_super_admin_change",
+      "args": "p_request_id uuid, p_rejection_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "can_view_applications",
+      "args": "p_job_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "create_tenant",
+      "args": "p_slug text, p_name text, p_plan text, p_primary_color text, p_domain text, p_logo_url text, p_settings jsonb",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_placement_admin",
+      "args": "p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_placement_admin",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_placement_staff",
+      "args": "p_user_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_placement_staff",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_super_admin",
+      "args": "p_user_id uuid",
+      "language": "sql",
+      "security_definer": false,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "fc_is_super_admin",
+      "args": "",
+      "language": "sql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "get_data_subject_requests_for_admin",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "get_export_audit_logs",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "get_export_requests_for_approval",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "prevent_export_audit_log_mutation",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "purge_notifications_admin",
+      "args": "p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "remove_tenant_member",
+      "args": "p_tenant_id uuid, p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "request_super_admin_change",
+      "args": "p_target_user_id uuid, p_old_role text, p_new_role text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "require_super_admin",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "save_mentor_profile",
+      "args": "p_mentoring_capacity_hours_per_month integer, p_expertise text[], p_mentoring_preferences jsonb, p_mentoring_experience_years integer, p_mentoring_statement text, p_max_mentees integer, p_mentoring_experience_description text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "trg_jobs_lifecycle_notifications",
+      "args": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    },
+    {
+      "function_name": "update_tenant",
+      "args": "p_tenant_id uuid, p_name text, p_plan text, p_primary_color text, p_domain text, p_logo_url text, p_is_active boolean, p_settings jsonb",
+      "language": "plpgsql",
+      "security_definer": true,
+      "legacy_function_called": "is_super_admin"
+    }
+  ]
+}
