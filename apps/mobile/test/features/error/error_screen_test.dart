@@ -41,7 +41,8 @@ void main() {
 
       expect(
         find.text(
-            "The page you're looking for doesn't exist or may have moved."),
+          "The page you're looking for doesn't exist or may have moved.",
+        ),
         findsOneWidget,
       );
       expect(find.text('Go home'), findsOneWidget);

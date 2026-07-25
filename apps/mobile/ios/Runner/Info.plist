@@ -45,6 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Face ID permission for biometric authentication (local_auth).
+	     This message is shown to the user when the app first requests
+	     Face ID access. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>ForgeCircle uses Face ID to quickly unlock your account.</string>
 	<!-- Deep-link URL scheme for OAuth redirects.
 	     The scheme `io.supabase.flutter` matches OAuthConfig.redirectUrl
 	     in lib/features/auth/oauth_config.dart. Must also be registered
