@@ -9,6 +9,9 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/directory/directory_list_screen.dart';
 import '../../features/directory/profile_detail_screen.dart';
 import '../../features/error/error_screen.dart';
+import '../../features/events/event_detail_screen.dart';
+import '../../features/events/events_calendar_screen.dart';
+import '../../features/events/events_list_screen.dart';
 import '../../features/jobs/job_detail_screen.dart';
 import '../../features/jobs/jobs_list_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
@@ -143,6 +146,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/jobs/:id',
         builder: (context, state) =>
             JobDetailScreen(jobId: state.pathParameters['id']!),
+      ),
+      // ── Events module ────────────────────────────────────────────────
+      GoRoute(
+        path: '/events',
+        builder: (context, state) => const EventsListScreen(),
+      ),
+      GoRoute(
+        path: '/events/calendar',
+        builder: (context, state) => const EventsCalendarScreen(),
+      ),
+      GoRoute(
+        path: '/events/:id',
+        builder: (context, state) =>
+            EventDetailScreen(eventId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),
