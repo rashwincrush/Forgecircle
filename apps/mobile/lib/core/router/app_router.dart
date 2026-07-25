@@ -6,6 +6,8 @@ import '../../features/auth/login_screen.dart';
 import '../../features/auth/signup_screen.dart';
 import '../../features/auth/user_role.dart';
 import '../../features/dashboard/dashboard_screen.dart';
+import '../../features/directory/directory_list_screen.dart';
+import '../../features/directory/profile_detail_screen.dart';
 import '../../features/error/error_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
 import '../../features/splash/splash_screen.dart';
@@ -118,6 +120,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/super-admin',
         builder: (context, state) =>
             const DashboardScreen(role: UserRole.superAdmin),
+      ),
+      // ── Directory module ────────────────────────────────────────────
+      GoRoute(
+        path: '/directory',
+        builder: (context, state) => const DirectoryListScreen(),
+      ),
+      GoRoute(
+        path: '/directory/:id',
+        builder: (context, state) => ProfileDetailScreen(
+          profileId: state.pathParameters['id']!,
+        ),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),
