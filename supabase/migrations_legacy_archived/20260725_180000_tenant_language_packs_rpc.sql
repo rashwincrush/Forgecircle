@@ -1,0 +1,21 @@
+-- CIRCLE-574: Tenant-specific language packs via Supabase RPC
+-- Applied: 2026-07-25 via Supabase MCP apply_migration
+--
+-- Adds:
+--   language_packs (default translations per locale)
+--   tenant_language_overrides (tenant-specific key overrides)
+--   get_tenant_language_pack(p_locale) RPC
+--   jsonb_deep_merge(base, overrides) helper
+--
+-- Caller must be authenticated; locale must be in their tenant's available locales.
+-- English is always allowed; other locales require active entitlement.
+--
+-- Verification:
+--   - Tables created: language_packs, tenant_language_overrides
+--   - RPC get_tenant_language_pack(text) created with SECURITY DEFINER
+--   - jsonb_deep_merge verified: correctly merges nested objects
+--   - RLS enabled on both tables
+--   - anon EXECUTE revoked on both functions
+--   - en pack seeded with 20 top-level keys (42KB)
+--
+-- See: supabase/applied_migrations_log.sql for the full applied SQL.

@@ -14971,3 +14971,45 @@ ON CONFLICT (package_key, currency) DO UPDATE SET
 
 -- pg_cron: retention-enforcement-daily scheduled at 0 3 * * *
 -- Runs: cleanup_expired_revoked_sessions() + cleanup_expired_data_exports()
+
+-- Migration: tenant_language_packs_rpc (CIRCLE-574)
+-- Applied: 2026-07-25 via Supabase MCP apply_migration
+-- Changes:
+--   1. Created language_packs table (locale, pack jsonb, version, is_active)
+--   2. Created tenant_language_overrides table (tenant_id, locale, overrides jsonb)
+--   3. Created jsonb_deep_merge(base, overrides) IMMUTABLE helper function
+--   4. Created get_tenant_language_pack(p_locale) SECURITY DEFINER RPC
+--      - Validates caller is authenticated
+--      - Resolves caller's tenant via current_tenant_id()
+--      - Validates locale is in tenant's available locales (en always allowed)
+--      - Deep-merges default pack + tenant overrides
+--   5. RLS enabled on both tables:
+--      - language_packs: authenticated SELECT, service_role ALL
+--      - tenant_language_overrides: authenticated SELECT own tenant, service_role ALL
+--   6. Revoked anon/PUBLIC EXECUTE on both functions
+--   7. Granted authenticated EXECUTE on get_tenant_language_pack
+--   8. Added updated_at triggers on both tables
+-- Verification:
+--   - Tables created: language_packs, tenant_language_overrides (confirmed via pg_tables)
+--   - RPC get_tenant_language_pack(text) created with SECURITY DEFINER
+--   - jsonb_deep_merge verified: {"a":{"x":1,"y":2},"b":3} + {"a":{"y":20,"z":30},"c":4}
+--     = {"a":{"x":1,"y":20,"z":30},"b":3,"c":4} (correct deep merge)
+--   - DB health check: 10/10 PASS (including unindexed_fk after index migration)
+--   - en pack seeded: 20 top-level keys, 42KB
+
+-- Migration: tenant_language_packs_fk_indexes (CIRCLE-574)
+-- Applied: 2026-07-25 via Supabase MCP apply_migration
+-- Changes:
+--   1. Added idx_language_packs_updated_by on language_packs(updated_by)
+--   2. Added idx_tenant_lang_overrides_updated_by on tenant_language_overrides(updated_by)
+-- Verification: DB health check unindexed_fk: 0 PASS (was 2 FAIL before indexes)
+
+-- Data: seed_en_language_pack (CIRCLE-574)
+-- Applied: 2026-07-25 via supabase db query --linked (seed from apps/web/src/i18n/locales/en.json)
+-- Changes:
+--   1. Inserted en language pack with 20 top-level sections (common, nav, auth, dashboard,
+--      settings, language, directory, jobs, events, groups, mentorship, messages, profile,
+--      errors, success, postJob, security, notifications, header, roles)
+--   2. Pack size: 42,176 bytes
+-- Verification: SELECT locale, version, top_level_keys, pack_size_bytes FROM language_packs
+--   → en, version=2, top_level_keys=20, pack_size_bytes=42176
