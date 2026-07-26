@@ -15542,3 +15542,16 @@ $function$;
 --   6 enums, 1152 indexes, 258 RLS-enabled tables, 0 anon-executable
 -- All 16 verification checks PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: 021v_groups_foundational_compat
+-- Date: 2026-07-26
+-- Action: Foundational group compatibility layer for public -> forge migration.
+--   Creates forge.group_audit_log table and helper RPCs:
+--   get_actor_role, is_employer, is_super_admin, is_group_admin,
+--   is_group_moderator, can_manage_group, create_group_notification,
+--   create_group_notification_once, log_group_action.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+-- Result: PASS
+-- =============================================================================
