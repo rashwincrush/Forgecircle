@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Check, Minus, Search, Shield, Lock } from 'lucide-react';
-import { BASE_PERMISSIONS } from '../../contexts/AuthContext';
+import { BASE_PERMISSIONS } from '../../utils/authUtils';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 
@@ -37,13 +37,14 @@ export default function PermissionMatrixViewer() {
       setLoading(true);
       try {
         // Get app context to check platform_owner (CIRCLE-678)
-        const { data: ctx } = await supabase.rpc('get_app_context');
+        const { data: ctx } = await supabase.schema('forge').rpc('get_app_context');
         if (cancelled) return;
         const isOwner = ctx?.is_platform_owner === true;
         setIsPlatformOwner(isOwner);
 
         // Fetch role_catalog (tenant roles only for the matrix)
         const { data: roles } = await supabase
+          .schema('forge')
           .from('role_catalog')
           .select('name,display_name,layer,priority')
           .eq('is_tenant_role', true)
@@ -54,6 +55,7 @@ export default function PermissionMatrixViewer() {
 
         // Fetch permission_catalog
         const { data: perms } = await supabase
+          .schema('forge')
           .from('permission_catalog')
           .select('name,category')
           .order('name', { ascending: true });
@@ -64,6 +66,7 @@ export default function PermissionMatrixViewer() {
         // Fetch role-permission mapping from role_permissions table if it exists
         // Falls back to BASE_PERMISSIONS for the matrix cells
         const { data: rolePerms } = await supabase
+          .schema('forge')
           .from('role_permissions')
           .select('role,permission')
           .eq('is_active', true);

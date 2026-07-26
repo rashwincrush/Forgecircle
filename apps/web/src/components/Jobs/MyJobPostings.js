@@ -11,7 +11,7 @@ import JobCard from './JobCard';
 import { EmptyState } from '../shared/ListStates';
 
 const MyJobPostings = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, userRole } = useAuth();
   const currentUser = profile || user;
   const navigate = useNavigate();
   const location = useLocation();
@@ -26,7 +26,7 @@ const MyJobPostings = () => {
   }, [location.pathname]);
 
   // Page title and description based on filter
-  const adminView = isAdminLike(currentUser?.role);
+  const adminView = isAdminLike(userRole);
   const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : adminView ? 'All Job Postings' : 'My Job Postings';
   const pageDescription = statusFilter === 'offer'
     ? 'Jobs with active offers extended to candidates.'
@@ -40,21 +40,21 @@ const MyJobPostings = () => {
     if (!currentUser?.id) return;
     try {
       setLoading(true);
-      const adminView = isAdminLike(currentUser?.role);
+      const adminView = isAdminLike(userRole);
       let query = supabase
         .from('jobs')
         .select('*, company:companies(name)')
         .order('created_at', { ascending: false });
       // Admin-like roles see all jobs; others see only their own
       if (!adminView) {
-        query = query.or(`posted_by.eq.${currentUser.id},created_by.eq.${currentUser.id},user_id.eq.${currentUser.id}`);
+        query = query.or(`created_by.eq.${currentUser.id},employer_owner_id.eq.${currentUser.id}`);
       }
       const { data, error } = await query;
       if (error) throw error;
       const annotated = (data || []).map(job => ({
         ...job,
         __auth_user_id: currentUser.id,
-        is_owner: adminView || job.posted_by === currentUser.id || job.created_by === currentUser.id || job.user_id === currentUser.id,
+        is_owner: adminView || job.created_by === currentUser.id || job.employer_owner_id === currentUser.id,
       }));
       setJobs(annotated);
     } catch (err) {
@@ -109,7 +109,7 @@ const MyJobPostings = () => {
       ) : (
         <div className="grid gap-4">
           {filteredJobs.map(job => (
-            <JobCard key={job.id} row={job} role={currentUser?.role} />
+            <JobCard key={job.id} row={job} role={userRole} />
           ))}
         </div>
       )}

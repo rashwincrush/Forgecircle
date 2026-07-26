@@ -45,16 +45,17 @@ export const ACCOUNT_STATUS_META = {
 
 /**
  * Compute a normalized account status for a user/profile-like row.
- * Accepts either DB columns (approval_status, alumni_verification_status, is_approved, is_active, is_deleted)
- * or the AuthContext-style flags (approvalStatus, isFullyApproved).
+ * Canonical source: lifecycle_status (active/pending/rejected) + is_deleted.
+ * Legacy fallbacks (approval_status, alumni_verification_status, is_approved) are
+ * still accepted for rows that have not been migrated yet.
  */
 export function getAccountStatus(input) {
   const src = input || {};
 
   const isDeleted = src.is_deleted === true;
-  const isActive = src.is_active !== false; // default to active when null/undefined
 
-  const approvalRaw =
+  const lifecycleStatus =
+    src.lifecycle_status ??
     src.approvalStatus ??
     src.approval_status ??
     src.alumni_verification_status ??
@@ -64,13 +65,11 @@ export function getAccountStatus(input) {
 
   if (isDeleted) {
     code = ACCOUNT_STATUS_CODES.DELETED;
-  } else if (!isActive) {
-    code = ACCOUNT_STATUS_CODES.BLOCKED;
-  } else if (approvalRaw === 'rejected') {
+  } else if (lifecycleStatus === 'rejected') {
     code = ACCOUNT_STATUS_CODES.REJECTED;
-  } else if (approvalRaw === 'approved') {
+  } else if (lifecycleStatus === 'active' || lifecycleStatus === 'approved') {
     code = ACCOUNT_STATUS_CODES.APPROVED;
-  } else if (approvalRaw === 'pending' || approvalRaw === null || approvalRaw === undefined) {
+  } else if (lifecycleStatus === 'pending' || lifecycleStatus === null || lifecycleStatus === undefined) {
     code = ACCOUNT_STATUS_CODES.PENDING;
   }
 
@@ -79,8 +78,8 @@ export function getAccountStatus(input) {
   return {
     ...meta,
     code,
-    approvalStatus: approvalRaw || null,
-    isActive,
+    approvalStatus: lifecycleStatus || null,
+    isActive: code === ACCOUNT_STATUS_CODES.APPROVED,
     isDeleted,
     // Mirrors backend fc_is_fully_approved where provided by AuthContext/useApproval
     isFullyApproved: !!src.isFullyApproved,

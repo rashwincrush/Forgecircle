@@ -23,10 +23,6 @@ import {
   BASE_PERMISSIONS,
 } from '../utils/authUtils';
 
-// Re-export for backward compatibility — consumers importing from AuthContext
-// continue to work without changes.
-export { BASE_PERMISSIONS };
-
 const isDevRuntime = process.env.NODE_ENV === 'development';
 
 // FC-SEC-P1: Hard-block dev auth bypass in production builds.
@@ -139,7 +135,7 @@ export const AuthProvider = ({ children }) => {
       // P0 CLS fix: use SECURITY DEFINER RPC for self-profile fetch.
       // select('*') on profiles fails because CLS revoked SELECT on sensitive columns.
       const { data: rpcData, error } = await supabase
-        .rpc('get_my_profile_full');
+        .schema('forge').rpc('get_my_profile_full');
       const profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (error) throw error;
@@ -147,8 +143,8 @@ export const AuthProvider = ({ children }) => {
       // Debug what we actually got
       logger.log('Profile fetch result:', { profileData, hasData: !!profileData, dataKeys: profileData ? Object.keys(profileData) : 'null' });
 
-      // Check rejection status
-      if (profileData && profileData.alumni_verification_status === 'rejected') {
+      // Check rejection status using canonical lifecycle_status
+      if (profileData && profileData.lifecycle_status === 'rejected') {
         logger.log('User account is rejected');
         setRejectionStatus({ isRejected: true });
         setProfile(null); // No profile data for rejected users
@@ -158,10 +154,10 @@ export const AuthProvider = ({ children }) => {
         setProfile(profileData);
         // Synchronously set approval flags from profile to prevent the
         // permission gap that causes ProtectedRoute to deny access.
-        const approvalStatus = profileData.lifecycle_status || 'pending';
+        const lifecycleStatus = profileData.lifecycle_status || 'pending';
         setApprovalFlags({
-          approvalStatus: approvalStatus || null,
-          isFullyApproved: approvalStatus === 'approved',
+          approvalStatus: lifecycleStatus || null,
+          isFullyApproved: lifecycleStatus === 'active',
         });
       } else {
         // No profile exists - create a seed row from auth metadata as a fallback
@@ -190,12 +186,12 @@ export const AuthProvider = ({ children }) => {
             const safePayload = filterUserEditableProfileFields(sanitized);
             // P0 CLS fix: upsert without .select() (RETURNING fails on sensitive columns)
             let { error: createErr } = await supabase
-              .from('profiles')
+              .schema('forge').from('profiles')
               .upsert(safePayload);
             let created = null;
             if (!createErr) {
               // Re-fetch via RPC to get full row including sensitive columns
-              const { data: refetched } = await supabase.rpc('get_my_profile_full');
+              const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
               created = Array.isArray(refetched) ? refetched[0] : refetched;
             }
             if (createErr) {
@@ -208,11 +204,11 @@ export const AuthProvider = ({ children }) => {
                 delete minimal.department_id;
                 const minimalSafe = filterUserEditableProfileFields(minimal);
                 const { error: retryErr } = await supabase
-                  .from('profiles')
+                  .schema('forge').from('profiles')
                   .upsert(minimalSafe);
                 if (!retryErr) {
                   // Re-fetch via RPC to get full row
-                  const { data: refetched } = await supabase.rpc('get_my_profile_full');
+                  const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
                   created = Array.isArray(refetched) ? refetched[0] : refetched;
                 }
                 if (created) {
@@ -285,20 +281,20 @@ export const AuthProvider = ({ children }) => {
             const safePayload = filterUserEditableProfileFields(sanitized);
             // P0 CLS fix: upsert without .select(), then re-fetch via RPC
             const { error: upsertErr } = await supabase
-              .from('profiles')
+              .schema('forge').from('profiles')
               .upsert(safePayload);
             let created = null;
             if (!upsertErr) {
-              const { data: refetched } = await supabase.rpc('get_my_profile_full');
+              const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
               created = Array.isArray(refetched) ? refetched[0] : refetched;
             }
             if (created) {
               logger.log('Created minimal profile after fetch error');
               setProfile(created);
-              const approvalStatus = created?.lifecycle_status || 'pending';
+              const lifecycleStatus = created?.lifecycle_status || 'pending';
               setApprovalFlags({
-                approvalStatus: approvalStatus || null,
-                isFullyApproved: approvalStatus === 'approved',
+                approvalStatus: lifecycleStatus || null,
+                isFullyApproved: lifecycleStatus === 'active',
               });
             } else {
               setProfile(null);
@@ -365,10 +361,10 @@ export const AuthProvider = ({ children }) => {
     if (!p) {
       return { approvalStatus: null, isFullyApproved: false };
     }
-    const approvalStatus = p.lifecycle_status || 'pending';
+    const lifecycleStatus = p.lifecycle_status || 'pending';
     return {
-      approvalStatus: approvalStatus || null,
-      isFullyApproved: approvalStatus === 'approved',
+      approvalStatus: lifecycleStatus || null,
+      isFullyApproved: lifecycleStatus === 'active',
     };
   }, []);
 
@@ -505,7 +501,7 @@ export const AuthProvider = ({ children }) => {
 
     // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
     const { error } = await supabase
-      .from('profiles')
+      .schema('forge').from('profiles')
       .update(updatesToApply)
       .eq('id', user.id);
 
@@ -513,7 +509,7 @@ export const AuthProvider = ({ children }) => {
 
     // Re-fetch via RPC to get full updated row including sensitive columns
     const { data: rpcData, error: refetchErr } = await supabase
-      .rpc('get_my_profile_full');
+      .schema('forge').rpc('get_my_profile_full');
     const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
     if (refetchErr) {
@@ -556,7 +552,7 @@ export const AuthProvider = ({ children }) => {
       if (Object.keys(mappedData).length > 0) {
         // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
         const { data: rpcData } = await supabase
-          .rpc('get_my_profile_full');
+          .schema('forge').rpc('get_my_profile_full');
         const existingProfile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
         if (existingProfile) {
@@ -646,11 +642,11 @@ export const AuthProvider = ({ children }) => {
 
   const getDevMockProfile = () => {
     const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin');
-    const isAdminLike = role === 'admin' || role === 'super_admin';
     return {
       id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
       email: 'dev.bypass@forgecircle.local',
       role,
+      lifecycle_status: 'active',
       first_name: 'Dev',
       last_name: role,
       full_name: `Dev ${role}`,
@@ -659,15 +655,10 @@ export const AuthProvider = ({ children }) => {
       graduation_year: 2020,
       degree_program: 'B.Tech',
       avatar_url: null,
-      approval_status: 'approved',
-      alumni_verification_status: 'approved',
-      is_approved: true,
-      is_active: true,
       is_deleted: false,
       is_profile_complete: true,
       onboarding_completed_at: new Date().toISOString(),
       onboarding_skipped: false,
-      is_admin: isAdminLike,
     };
   };
 
@@ -677,10 +668,27 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('FC_DEV_BYPASS_ROLE', nextRole);
     const mockUser = getDevMockUser();
     const mockProfile = getDevMockProfile();
+    const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
+    const devPermissions = BASE_PERMISSIONS[nextRole] || [];
+    const mockAppContext = {
+      authenticated: true,
+      user_id: mockUser.id,
+      active_tenant_id: devTenantId,
+      platform_roles: [],
+      tenant_roles: [{
+        tenant_id: devTenantId,
+        role: nextRole,
+        is_default: true,
+        is_active: true,
+      }],
+      permissions: devPermissions,
+    };
     setSession({ user: mockUser, access_token: 'dev-bypass-token' });
     setUser(mockUser);
     setProfile(mockProfile);
-    setApprovalFlags({ approvalStatus: 'approved', isFullyApproved: true });
+    setAppContext(mockAppContext);
+    setCanonicalPermissions(devPermissions);
+    setApprovalFlags({ approvalStatus: 'active', isFullyApproved: true });
     setRejectionStatus({ isRejected: false, reason: null });
     setDevBypassActive(true);
   }, []);
@@ -692,6 +700,7 @@ export const AuthProvider = ({ children }) => {
       logger.warn('⚠️ DEV AUTH BYPASS ACTIVE — seeding mock super_admin session. Disable by setting localStorage FC_DEV_BYPASS_AUTH = "0".');
       const mockUser = getDevMockUser();
       const mockProfile = getDevMockProfile();
+      const devRole = mockUser.user_metadata?.role || localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin';
       // Mark dev bypass globally so other effects skip Supabase calls
       window.ALUMNI_AUTH.devBypass = true;
       setDevBypassActive(true);
@@ -701,10 +710,27 @@ export const AuthProvider = ({ children }) => {
       window.ALUMNI_AUTH.authInProgress = false;
       initializedRef.current = true;
       profileFetchedRef.current = mockUser.id;
+      const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
+      const devPermissions = BASE_PERMISSIONS[devRole] || [];
+      const mockAppContext = {
+        authenticated: true,
+        user_id: mockUser.id,
+        active_tenant_id: devTenantId,
+        platform_roles: [],
+        tenant_roles: [{
+          tenant_id: devTenantId,
+          role: devRole,
+          is_default: true,
+          is_active: true,
+        }],
+        permissions: devPermissions,
+      };
       setSession({ user: mockUser, access_token: 'dev-bypass-token' });
       setUser(mockUser);
       setProfile(mockProfile);
-      setApprovalFlags({ approvalStatus: 'approved', isFullyApproved: true });
+      setAppContext(mockAppContext);
+      setCanonicalPermissions(devPermissions);
+      setApprovalFlags({ approvalStatus: 'active', isFullyApproved: true });
       setRejectionStatus({ isRejected: false, reason: null });
       setLoading(false);
       // No cleanup needed — return empty cleanup for StrictMode safety
@@ -940,7 +966,7 @@ export const AuthProvider = ({ children }) => {
       }
     }
     refreshApprovalFlags(user.id);
-  }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved, refreshApprovalFlags, computeApprovalFlagsFromProfile]);
+  }, [user?.id, profile?.lifecycle_status, refreshApprovalFlags, computeApprovalFlagsFromProfile]);
 
   // Realtime: listen for changes to the current user's profile so role/flags update without re-login
   useEffect(() => {
@@ -956,7 +982,7 @@ export const AuthProvider = ({ children }) => {
     onPostgresChangesOnce(
       `profile-changes-${user.id}`,
       `profile-changes-handler-${user.id}`,
-      { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` },
+      { event: '*', schema: 'forge', table: 'profiles', filter: `id=eq.${user.id}` },
       async (payload) => {
         logger.log('Realtime profile update received:', payload.eventType);
         // Clear any pending debounced refresh and schedule a new one.
@@ -1014,18 +1040,18 @@ export const AuthProvider = ({ children }) => {
     [userRole]
   );
 
-  // Derived approval convenience flags for current user
+  // Derived approval convenience flags for current user (canonical lifecycle_status model)
   const computedFromProfile = computeApprovalFlagsFromProfile(profile);
   const approvalStatus =
     (approvalFlags && approvalFlags.approvalStatus) ?? computedFromProfile.approvalStatus ?? null;
-  const isApproved = approvalStatus === 'approved';
-  const isRejectedFlag = approvalStatus === 'rejected' || !!rejectionStatus.isRejected;
-  const isPending = !isRejectedFlag && !isApproved;
-  const isAdminLike = isAdminFn();
   const isFullyApproved =
     (approvalFlags && typeof approvalFlags.isFullyApproved === 'boolean')
       ? approvalFlags.isFullyApproved
       : !!computedFromProfile.isFullyApproved;
+  const isApproved = isFullyApproved;
+  const isRejectedFlag = approvalStatus === 'rejected' || !!rejectionStatus.isRejected;
+  const isPending = !isRejectedFlag && !isApproved;
+  const isAdminLike = isAdminFn();
 
   const hasPermission = useCallback((permission) => {
     if (!permission) return true;
@@ -1049,7 +1075,7 @@ export const AuthProvider = ({ children }) => {
         if (profile.email) return;
         if (!user.email) return;
         if (window.ALUMNI_AUTH.devBypass) return; // Dev bypass: skip Supabase writes
-        await supabase.from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
+        await supabase.schema('forge').from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
         // refresh local profile cache silently
         await fetchUserProfile(user.id).catch(() => undefined);
       } catch (_) {
@@ -1062,14 +1088,13 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     if (!user?.id || !profile) return;
     if (window.ALUMNI_AUTH.devBypass) return; // Dev bypass: skip push notifications
-    const isApproved = profile.approval_status === 'approved' || profile.alumni_verification_status === 'approved' || profile.is_approved;
-    if (!isApproved) return;
+    if (!isFullyApproved) return;
 
     // Initialize push notifications silently (don't prompt on every load)
     initPushNotifications(user.id, { silent: true }).catch((err) => {
       logger.warn('Push notification init failed:', err);
     });
-  }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved]);
+  }, [user?.id, profile, isFullyApproved]);
 
   const hasAllPermissions = useCallback((requestedPermissions) => {
     if (!Array.isArray(requestedPermissions)) return false;

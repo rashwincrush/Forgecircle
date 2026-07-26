@@ -4,12 +4,12 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 import { isAdminLike, getRoleHomePath } from '../../utils/roles';
-import { BASE_PERMISSIONS } from '../../contexts/AuthContext';
+import { BASE_PERMISSIONS } from '../../utils/authUtils';
 
 // Backward compatible props: supports requiredPermission, isSuperAdminOnly
 // New props: requireAdmin (boolean), allowRoles (array of role strings)
 const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = true, skipApprovalCheck = false, skipOnboardingCheck = false }) => {
-  const { isAuthenticated, hasPermission, loading, userRole, session, profile } = useAuth();
+  const { isAuthenticated, hasPermission, loading, userRole, session, profile, isApproved, isRejected } = useAuth();
   const { isPreviewMode, effectiveRole: previewRole } = useViewAsRole();
   const location = useLocation();
 
@@ -95,11 +95,11 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
   // In preview mode, skip approval/onboarding checks (admin is previewing, not actually unapproved)
   const isAdminLikeUser = isAdminLike(effectiveRole);
   if (!isPreviewMode && !skipApprovalCheck && !isAdminLikeUser) {
-    if (profile?.approval_status === 'pending') {
-      return <Navigate to="/approval-pending" state={{ from: location.pathname }} replace />;
-    }
-    if (profile?.approval_status === 'rejected') {
+    if (isRejected) {
       return <Navigate to="/rejection" state={{ from: location.pathname }} replace />;
+    }
+    if (!isApproved) {
+      return <Navigate to="/approval-pending" state={{ from: location.pathname }} replace />;
     }
   }
 

@@ -17,7 +17,7 @@ AS $$
      LIMIT 1
     ) AS role,
     p.lifecycle_status::text AS lifecycle_status,
-    (p.lifecycle_status = 'approved') AS is_fully_approved
+    (p.lifecycle_status = 'active') AS is_fully_approved
   FROM forge.profiles p
   WHERE p.id = auth.uid();
 $$;

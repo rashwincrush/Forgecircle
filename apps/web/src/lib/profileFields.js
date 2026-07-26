@@ -55,7 +55,9 @@ export const ADMIN_ONLY_PROFILE_FIELDS = [
   'calendar_sync_revoked_at',
   'calendar_sync_revocation_reason',
   'alumni_verification_status',
+  'lifecycle_status',
   'tenant_id',
+  'default_tenant_id',
   'id',
   'created_at',
 ];

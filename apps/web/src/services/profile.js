@@ -26,7 +26,7 @@ export async function getMyProfile() {
     // P0 CLS fix: use SECURITY DEFINER RPC to bypass column-level security
     // for self-profile (select('*') fails because CLS revoked SELECT on sensitive columns)
     const { data: rpcData, error } = await supabase
-      .rpc('get_my_profile_full');
+      .schema('forge').rpc('get_my_profile_full');
     if (error) throw error;
     const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
     if (!row) throw new Error('Profile not found');
@@ -42,19 +42,20 @@ export async function upsertMyProfileFillOnly(seed) {
 
     // P0 CLS fix: fetch existing row via SECURITY DEFINER RPC
     const { data: rpcData, error: fetchErr } = await supabase
-      .rpc('get_my_profile_full');
+      .schema('forge').rpc('get_my_profile_full');
     if (fetchErr) throw fetchErr;
     const existing = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
     if (!existing) {
       const payload = { id: userId, ...seedClean };
       const { error: insertErr } = await supabase
+        .schema('forge')
         .from('profiles')
         .insert([payload]);
       if (insertErr) throw insertErr;
       // Re-fetch via RPC to get full row including sensitive columns
       const { data: refetched, error: refetchErr } = await supabase
-        .rpc('get_my_profile_full');
+        .schema('forge').rpc('get_my_profile_full');
       if (refetchErr) throw refetchErr;
       return Array.isArray(refetched) ? refetched[0] : refetched;
     }
@@ -71,13 +72,14 @@ export async function upsertMyProfileFillOnly(seed) {
 
     updates.updated_at = new Date().toISOString();
     const { error: updateErr } = await supabase
+      .schema('forge')
       .from('profiles')
       .update(updates)
       .eq('id', userId);
     if (updateErr) throw updateErr;
     // Re-fetch via RPC to get full row including sensitive columns
     const { data: refetched, error: refetchErr } = await supabase
-      .rpc('get_my_profile_full');
+      .schema('forge').rpc('get_my_profile_full');
     if (refetchErr) throw refetchErr;
     return Array.isArray(refetched) ? refetched[0] : refetched;
   });
@@ -90,12 +92,13 @@ export async function updateMyProfile(patch) {
     // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns),
     // then re-fetch via SECURITY DEFINER RPC
     const { error } = await supabase
+      .schema('forge')
       .from('profiles')
       .update(updates)
       .eq('id', userId);
     if (error) throw error;
     const { data: rpcData, error: refetchErr } = await supabase
-      .rpc('get_my_profile_full');
+      .schema('forge').rpc('get_my_profile_full');
     if (refetchErr) throw refetchErr;
     return Array.isArray(rpcData) ? rpcData[0] : rpcData;
   });

@@ -29,9 +29,9 @@ function ensureChannel(userId: string) {
       'postgres_changes',
       {
         event: '*',
-        schema: 'public',
+        schema: 'forge',
         table: 'notifications',
-        filter: `recipient_id=eq.${userId}`,
+        filter: `user_id=eq.${userId}`,
       },
       (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
         listeners.forEach((cb) => {
