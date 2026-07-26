@@ -230,7 +230,6 @@ async function processSingle(item: any, smtpSettings: any) {
       .eq('template_key', item.template_key)
       .eq('locale', 'en')
       .eq('is_active', true)
-      .eq('is_approved', true)
       .order('version', { ascending: false })
       .limit(1)
       .maybeSingle();

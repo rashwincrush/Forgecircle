@@ -134,7 +134,7 @@ Deno.serve(async (req: Request) => {
       // P2-SEC: Select only needed columns
       const { data: notifications } = await supabase
         .from('notifications')
-        .select('id, notification_type, title, body:message, payload:data, created_at')
+        .select('id, notification_type, title, message:body, data:payload, created_at')
         .eq('user_id', userId)
         .eq('notification_type', 'job_alert')
         .gte('created_at', oneWeekAgo)
