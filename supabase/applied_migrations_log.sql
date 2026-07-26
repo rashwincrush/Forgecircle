@@ -15570,3 +15570,22 @@ $function$;
 --   apps/web test => 186/186 PASS
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: 021x_groups_invite_approve_moderation_forge
+-- Date: 2026-07-26
+-- Action: Invite, approval, and moderation RPCs for public -> forge migration.
+--   Creates forge.approve_group, reject_group, archive_group,
+--   set_group_admin_only_posts, set_group_alumni_only, update_group_avatar,
+--   delete_group_secure, approve_group_member, reject_group_member,
+--   set_member_role, remove_member, list_pending_members,
+--   cancel_group_join_request, invite_member_by_email, accept_group_invite,
+--   reject_group_invite, cancel_group_invite, log_group_audit_event.
+--   Updates apps/web/src/api/groups.js to route these calls to the forge schema.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================
