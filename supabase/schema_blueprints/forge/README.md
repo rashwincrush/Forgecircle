@@ -42,7 +42,7 @@ This is **not** a design-only blueprint. It is a complete, schema-qualified, pro
 | `003_module_groups_community.sql` | Groups/community domain (TODO: fork from V2) |
 | `004_module_events.sql` | Events domain (TODO: fork from V2) |
 | `005_module_jobs_placements.sql` | Jobs/placements domain (TODO: fork from V2) |
-| `006_module_mentorship.sql` | Mentorship domain (TODO: fork from V2) |
+| `006_module_mentorship.sql` | Mentorship domain — forked from V2 with `forge.` qualification and canonical permission checks |
 | `007_module_messaging.sql` | Messaging domain (TODO: fork from V2) |
 | `008_module_notifications.sql` | Notifications domain (TODO: fork from V2) |
 | `009_module_imports.sql` | Imports domain (TODO: fork from V2) |
