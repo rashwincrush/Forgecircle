@@ -17,7 +17,7 @@ export default function JobCard({ row, role }) {
   const sourceBadge = getOpportunitySourceBadge(row);
 
   const canManage =
-    isAdmin(role) || row.posted_by === row?.__auth_user_id || row.created_by === row?.__auth_user_id;
+    isAdmin(role) || row.created_by === row?.__auth_user_id || row.employer_owner_id === row?.__auth_user_id;
 
   return (
     <article className="rounded-2xl border border-gray-200 p-5 shadow-sm bg-white focus-within:ring-2 focus-within:ring-ocean-500 focus-within:ring-offset-2">
