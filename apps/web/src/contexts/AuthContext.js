@@ -158,10 +158,7 @@ export const AuthProvider = ({ children }) => {
         setProfile(profileData);
         // Synchronously set approval flags from profile to prevent the
         // permission gap that causes ProtectedRoute to deny access.
-        const approvalStatus =
-          profileData.approval_status ||
-          profileData.alumni_verification_status ||
-          (profileData.is_approved ? 'approved' : 'pending');
+        const approvalStatus = profileData.lifecycle_status || 'pending';
         setApprovalFlags({
           approvalStatus: approvalStatus || null,
           isFullyApproved: approvalStatus === 'approved',
@@ -221,10 +218,7 @@ export const AuthProvider = ({ children }) => {
                 if (created) {
                   logger.log('Created minimal profile after FK retry');
                   setProfile(created);
-                  const approvalStatus =
-                    created?.approval_status ||
-                    created?.alumni_verification_status ||
-                    (created?.is_approved ? 'approved' : 'pending');
+                  const approvalStatus = created?.lifecycle_status || 'pending';
                   setApprovalFlags({
                     approvalStatus: approvalStatus || null,
                     isFullyApproved: approvalStatus === 'approved',
@@ -240,10 +234,7 @@ export const AuthProvider = ({ children }) => {
             } else {
               logger.log('Created profile from auth metadata');
               setProfile(created || null);
-              const approvalStatus =
-                created?.approval_status ||
-                created?.alumni_verification_status ||
-                (created?.is_approved ? 'approved' : 'pending');
+              const approvalStatus = created?.lifecycle_status || 'pending';
               setApprovalFlags({
                 approvalStatus: approvalStatus || null,
                 isFullyApproved: approvalStatus === 'approved',
@@ -304,10 +295,7 @@ export const AuthProvider = ({ children }) => {
             if (created) {
               logger.log('Created minimal profile after fetch error');
               setProfile(created);
-              const approvalStatus =
-                created?.approval_status ||
-                created?.alumni_verification_status ||
-                (created?.is_approved ? 'approved' : 'pending');
+              const approvalStatus = created?.lifecycle_status || 'pending';
               setApprovalFlags({
                 approvalStatus: approvalStatus || null,
                 isFullyApproved: approvalStatus === 'approved',
@@ -377,10 +365,7 @@ export const AuthProvider = ({ children }) => {
     if (!p) {
       return { approvalStatus: null, isFullyApproved: false };
     }
-    const approvalStatus =
-      p.approval_status ||
-      p.alumni_verification_status ||
-      (p.is_approved ? 'approved' : 'pending');
+    const approvalStatus = p.lifecycle_status || 'pending';
     return {
       approvalStatus: approvalStatus || null,
       isFullyApproved: approvalStatus === 'approved',
@@ -395,7 +380,7 @@ export const AuthProvider = ({ children }) => {
       }
       approvalRpcInFlightRef.current = true;
       try {
-        const { data, error } = await supabase.rpc('get_current_user_flags');
+        const { data, error } = await supabase.schema('forge').rpc('get_current_user_flags');
         if (error) {
           logger.warn('get_current_user_flags failed, falling back to profile fields:', error);
           setApprovalFlags(computeApprovalFlagsFromProfile(profile));
@@ -407,7 +392,7 @@ export const AuthProvider = ({ children }) => {
           return;
         }
         setApprovalFlags({
-          approvalStatus: row.approval_status || null,
+          approvalStatus: row.lifecycle_status || null,
           isFullyApproved: !!row.is_fully_approved,
         });
       } catch (err) {
