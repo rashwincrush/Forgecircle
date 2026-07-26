@@ -33,7 +33,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_S
   console.error("Missing required environment variables for google-calendar-integration function");
 }
 
-const supabase = createClient(SUPABASE_URL || "", SUPABASE_ANON_KEY || "");
+const supabase = createClient(SUPABASE_URL || "", SUPABASE_ANON_KEY || "", { db: { schema: 'forge' } });
 
 // Helper function to get fresh Google access token
 async function getGoogleAccessToken(userId: string): Promise<string | null> {
@@ -266,6 +266,7 @@ serve(async (req) => {
 
     // Create a user-scoped client for auth and canonical permission checks
     const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      db: { schema: 'forge' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });

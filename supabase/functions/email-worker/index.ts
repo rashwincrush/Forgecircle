@@ -5,7 +5,8 @@ import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  { db: { schema: 'forge' } }
 );
 
 const BASE_URL = Deno.env.get('BASE_URL') || 'https://circle.forgeash.in';

@@ -36,6 +36,7 @@ serve(async (req: Request) => {
   }
 
   const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
+    db: { schema: 'forge' },
     auth: { persistSession: false },
     global: { headers: { Authorization: authHeader } },
   });

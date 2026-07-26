@@ -50,7 +50,8 @@ export default async function handler(req: Request) {
     // Service-role client for server-side checks (feature flags are admin-only readable)
     const serviceSupabase = createClient(
       supabaseUrl,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      { db: { schema: 'forge' } }
     );
 
     // Feature flag guard: mentorship notifications require the mentorship module to be enabled
@@ -67,6 +68,7 @@ export default async function handler(req: Request) {
       supabaseUrl,
       Deno.env.get('SUPABASE_ANON_KEY')!,
       {
+        db: { schema: 'forge' },
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: authHeader } }
       }

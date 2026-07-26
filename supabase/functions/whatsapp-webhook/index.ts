@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'forge' } });
 
     // P1-SEC: Timestamp-based replay protection (60-second window)
     // Meta webhooks include entry[].changes[].value.metadata.timestamp

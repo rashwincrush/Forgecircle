@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'forge' } });
 
     // Feature flag guard: weekly digest requires jobs and job alerts to be enabled
     const jobsEnabled = await isFeatureFlagEnabled(supabase, 'jobs_enabled');

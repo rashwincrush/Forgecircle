@@ -42,6 +42,7 @@ serve(async (req) => {
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_ANON_KEY")!,
           {
+            db: { schema: 'forge' },
             auth: { persistSession: false, autoRefreshToken: false },
             global: { headers: { Authorization: authHeader } },
           }

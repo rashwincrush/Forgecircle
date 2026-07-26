@@ -46,6 +46,7 @@ Deno.serve(async (req: Request) => {
       });
     }
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      db: { schema: 'forge' },
       auth: { persistSession: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -74,7 +75,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const serviceClient = createClient(supabaseUrl, serviceKey!);
+  const serviceClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'forge' } });
 
   try {
     // 1. Run anomaly detection

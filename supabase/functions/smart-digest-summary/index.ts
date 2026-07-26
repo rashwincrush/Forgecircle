@@ -16,7 +16,7 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
     return { authorized: false, status: 401, error: 'Authentication required' };
   }
   const token = authHeader.replace('Bearer ', '');
-  const supabase = createClient(supabaseUrl, anonKey);
+  const supabase = createClient(supabaseUrl, anonKey, { db: { schema: 'forge' } });
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
   if (authError || !user) {
     return { authorized: false, status: 401, error: 'Invalid or expired session' };
@@ -48,7 +48,7 @@ serve(async (req) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { db: { schema: 'forge' } });
 
     // Fetch unread notifications from the last 24 hours
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
