@@ -387,6 +387,7 @@ async function notifyGroupMembersAnnouncement(groupId) {
   try {
     // Fetch the group name for the notification message
     const { data: group, error: groupErr } = await supabase
+      .schema('forge')
       .from('groups')
       .select('name')
       .eq('id', groupId)
@@ -396,6 +397,7 @@ async function notifyGroupMembersAnnouncement(groupId) {
 
     // Cap at 50 members to avoid performance issues with large groups
     const { data: members, error: membersErr } = await supabase
+      .schema('forge')
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)

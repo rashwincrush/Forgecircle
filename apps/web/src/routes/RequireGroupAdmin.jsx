@@ -9,6 +9,7 @@ async function getMyMembership(supabase, groupId) {
   if (authErr || !authData?.user) return null;
   const userId = authData.user.id;
   const { data, error } = await supabase
+    .schema('forge')
     .from('group_members')
     .select('role')
     .eq('group_id', groupId)

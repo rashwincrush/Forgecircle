@@ -128,7 +128,7 @@ export default function AdminAlumniGivingPage() {
       try {
         const [{ data: ev }, { data: gr }] = await Promise.all([
           supabase.from('events').select('id, title, start_date').eq('is_archived', false).order('start_date', { ascending: false }).limit(100),
-          supabase.from('groups').select('id, name').eq('is_archived', false).order('created_at', { ascending: false }).limit(100),
+          supabase.schema('forge').from('groups').select('id, name').eq('is_archived', false).order('created_at', { ascending: false }).limit(100),
         ]);
         setEvents(ev || []);
         setGroups(gr || []);

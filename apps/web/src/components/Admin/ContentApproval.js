@@ -90,7 +90,7 @@ const ContentApproval = () => {
 
       // Fetch groups with individual error handling
       try {
-        let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, full_name)');
+        let gq = supabase.schema('forge').from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, full_name)');
         if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
         else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
         else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
@@ -134,7 +134,7 @@ const ContentApproval = () => {
     const offset = (nextPage - 1) * GROUPS_PAGE_SIZE;
     setLoadingMoreGroups(true);
     try {
-      let gq = supabase.from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
+      let gq = supabase.schema('forge').from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
       if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
       else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
       else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);

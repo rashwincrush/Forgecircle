@@ -330,23 +330,8 @@ const GroupsList = () => {
         try {
           data = await fetchGroupsPagedRpc({ limit: itemsPerPage, offset: 0 });
         } catch (rpcErr) {
-          logger.warn('fetchGroupsPagedRpc failed, will fall back to direct query:', rpcErr);
+          logger.warn('fetchGroupsPagedRpc failed:', rpcErr);
           data = null;
-        }
-
-        // TEMPORARY LEGACY FALLBACK:
-        // If RPC returns no groups (e.g., older data with pending approval_status),
-        // fall back to a direct groups table query so existing groups remain visible.
-        if (!data || data.length === 0) {
-          const { data: legacy, error: legacyError } = await supabase
-            .from('groups')
-            .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,category,tags,created_at,alumni_only')
-            .order('created_at', { ascending: false })
-            .range(0, itemsPerPage - 1);
-          if (legacyError) {
-            throw legacyError;
-          }
-          data = legacy || [];
         }
 
         // P0/P1: Store raw data; filtering is done via useMemo

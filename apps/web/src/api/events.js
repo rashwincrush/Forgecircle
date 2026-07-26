@@ -63,6 +63,7 @@ export const getEventGroups = withErrorHandler(async (eventId) => {
   if (!eventId) throw new Error('eventId required');
 
   const { data, error } = await supabase
+    .schema('forge')
     .from('event_groups')
     .select(`
       id, event_id, group_id, created_at,
@@ -77,10 +78,11 @@ export const getEventGroups = withErrorHandler(async (eventId) => {
   if (groups.length > 0) {
     const groupIds = groups.map((g) => g.group_id).filter(Boolean);
     const { data: counts, error: countErr } = await supabase
+      .schema('forge')
       .from('group_memberships')
       .select('group_id')
       .in('group_id', groupIds)
-      .eq('status', 'active');
+      .eq('status', 'approved');
     if (!countErr && counts) {
       const countMap = counts.reduce((acc, row) => {
         acc[row.group_id] = (acc[row.group_id] || 0) + 1;
@@ -108,6 +110,7 @@ export const getAvailableGroupsForEvent = withErrorHandler(async (eventId) => {
 
   // Fetch groups visible to the current user via RLS (limit to prevent unbounded fetch)
   const { data: groups, error: groupsErr } = await supabase
+    .schema('forge')
     .from('groups')
     .select('id, name, description, is_private, group_avatar_url, created_by')
     .order('name', { ascending: true })
@@ -116,6 +119,7 @@ export const getAvailableGroupsForEvent = withErrorHandler(async (eventId) => {
 
   // Fetch already-linked group IDs for this event
   const { data: linked, error: linkedErr } = await supabase
+    .schema('forge')
     .from('event_groups')
     .select('group_id')
     .eq('event_id', eventId);
@@ -128,10 +132,11 @@ export const getAvailableGroupsForEvent = withErrorHandler(async (eventId) => {
   if (available.length > 0) {
     const groupIds = available.map((g) => g.id);
     const { data: counts, error: countErr } = await supabase
+      .schema('forge')
       .from('group_memberships')
       .select('group_id')
       .in('group_id', groupIds)
-      .eq('status', 'active');
+      .eq('status', 'approved');
     if (!countErr && counts) {
       const countMap = counts.reduce((acc, row) => {
         acc[row.group_id] = (acc[row.group_id] || 0) + 1;
