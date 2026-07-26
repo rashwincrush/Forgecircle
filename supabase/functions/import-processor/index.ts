@@ -59,11 +59,11 @@ async function getAuthenticatedUser(req: Request): Promise<AuthUser> {
 async function isTenantAdmin(userId: string, tenantId: string): Promise<boolean> {
   const { data: membership } = await supabaseAdmin
     .from('tenant_memberships')
-    .select('role')
+    .select('tenant_role')
     .eq('user_id', userId)
     .eq('tenant_id', tenantId)
     .eq('is_active', true)
-    .in('role', ['tenant_owner', 'tenant_admin', 'placement_admin'])
+    .in('tenant_role', ['tenant_owner', 'tenant_admin', 'placement_admin'])
     .maybeSingle();
 
   if (membership) return true;
@@ -71,10 +71,10 @@ async function isTenantAdmin(userId: string, tenantId: string): Promise<boolean>
   // Platform admins may also act as tenant admins for support.
   const { data: platform } = await supabaseAdmin
     .from('platform_memberships')
-    .select('role')
+    .select('platform_role')
     .eq('user_id', userId)
     .eq('is_active', true)
-    .in('role', ['platform_owner', 'platform_admin'])
+    .in('platform_role', ['platform_owner', 'platform_admin'])
     .maybeSingle();
 
   return !!platform;

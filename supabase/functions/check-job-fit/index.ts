@@ -115,14 +115,21 @@ serve(async (req) => {
     }
 
     const { data: job, error: jobErr } = await supabase.from('jobs')
-      .select('id, title, company_id, description, requirements, skills, location, salary_min, salary_max, department')
+      .select('id, title, company_id, description, requirements, skills, location, salary_min, salary_max')
       .eq('id', jobId).single();
     if (jobErr || !job) throw new Error('Job not found');
 
-    const { data: profile, error: profileErr } = await supabase.from('profiles')
-      .select('id, headline, bio, skills, department, graduation_year, current_job_title, company_name, location')
+    const { data: rawProfile, error: profileErr } = await supabase.from('profiles')
+      .select('id, headline, bio, mentorship_topics, graduation_year, current_job_title, company_name, location, departments!left(name)')
       .eq('id', userId).single();
-    if (profileErr || !profile) throw new Error('Profile not found');
+    if (profileErr || !rawProfile) throw new Error('Profile not found');
+    const profile: any = {
+      ...rawProfile,
+      skills: rawProfile.mentorship_topics || [],
+      department: rawProfile.departments?.name || null,
+    };
+    delete profile.departments;
+    delete profile.mentorship_topics;
 
     // HYBRID v2: Compute matched/missing skills and match percentage deterministically.
     // The LLM is only used for the natural language summary and suggested actions.

@@ -95,8 +95,8 @@ Deno.serve(async (req: Request) => {
     // P0-SEC: Data minimization — only select fields needed for transition logic
     const { data: graduatedStudents, error: studentsError } = await supabase
       .from('profiles')
-      .select('id, role, expected_graduation_year')
-      .eq('role', 'student')
+      .select('id, expected_graduation_year, tenant_memberships!inner(tenant_role)')
+      .eq('tenant_memberships.tenant_role', 'student')
       .eq('expected_graduation_year', currentYear);
 
     if (studentsError) {
@@ -128,9 +128,9 @@ Deno.serve(async (req: Request) => {
 
       // Fetch student's job alerts
       // P0-SEC: Data minimization — select only fields needed for transition suggestion
-      const { data: alerts, error: alertsError } = await supabase
+      const { data: rawAlerts, error: alertsError } = await supabase
         .from('job_alerts')
-        .select('id, alert_name, keywords, location, job_type, experience_level, min_salary, max_salary')
+        .select('id, name, criteria')
         .eq('user_id', student.id)
         .eq('is_active', true);
 
@@ -139,10 +139,24 @@ Deno.serve(async (req: Request) => {
         continue;
       }
 
-      if (!alerts || alerts.length === 0) {
+      if (!rawAlerts || rawAlerts.length === 0) {
         console.log(`No active alerts for ${student.id}`);
         continue;
       }
+
+      const alerts = rawAlerts.map((a: any) => {
+        const c = a.criteria || {};
+        return {
+          id: a.id,
+          alert_name: a.name,
+          keywords: c.keywords || [],
+          location: c.location,
+          job_type: c.job_type,
+          experience_level: c.experience_level,
+          min_salary: c.min_salary,
+          max_salary: c.max_salary,
+        };
+      });
 
       console.log(`Found ${alerts.length} alerts for ${student.id}`);
 
@@ -201,11 +215,12 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      // Update student role to alumni
+      // Update student tenant role to alumni
       const { error: updateError } = await supabase
-        .from('profiles')
-        .update({ role: 'alumni' })
-        .eq('id', student.id);
+        .from('tenant_memberships')
+        .update({ tenant_role: 'alumni' })
+        .eq('user_id', student.id)
+        .eq('tenant_role', 'student');
 
       if (updateError) {
         console.error(`Error updating role for ${student.id}:`, updateError);

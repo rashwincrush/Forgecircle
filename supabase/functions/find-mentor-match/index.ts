@@ -73,23 +73,27 @@ serve(async (req) => {
       });
     }
 
-    // Fetch mentee profile
-    const { data: mentee, error: menteeErr } = await supabase.from('profiles')
-      .select('id, first_name, last_name, bio, skills, interests, department, graduation_year, current_job_title, company_name, location')
+    // Fetch mentee profile (canonical forge columns)
+    const { data: rawMentee, error: menteeErr } = await supabase.from('profiles')
+      .select('id, first_name, last_name, bio, mentorship_topics, graduation_year, current_job_title, company_name, location, departments!left(name)')
       .eq('id', userId).single();
-    if (menteeErr || !mentee) throw new Error('Profile not found');
+    if (menteeErr || !rawMentee) throw new Error('Profile not found');
+    const mentee = {
+      ...rawMentee,
+      skills: rawMentee.mentorship_topics || [],
+      interests: rawMentee.mentorship_topics || [],
+      department: rawMentee.departments?.name || null,
+    };
+    delete (mentee as any).departments;
+    delete (mentee as any).mentorship_topics;
 
-    // HYBRID v2: Use deterministic RPC to pre-filter and rank mentors.
-    // This replaces the old approach of fetching 20 mentors and sending all to the LLM.
-    // The RPC scores mentors by expertise×3, industry×2, department×1, capacity×1.
-    // We only send the top 3 to the LLM for narrative generation (12-week plan, conversation starters).
+    // HYBRID v2: deterministic RPC returns pre-ranked mentors with full canonical fields.
     const { data: rpcData, error: rpcErr } = await supabase.rpc('recommend_mentors_for_user', {
       p_user_id: userId,
       p_limit: 3,
       p_offset: 0,
     });
     if (rpcErr) throw rpcErr;
-    // FIX: RPC returns { items: [...], total_count: N }, not a flat array
     const rankedMentors: any[] = (rpcData && Array.isArray(rpcData.items)) ? rpcData.items : [];
     if (rankedMentors.length === 0) {
       return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
@@ -97,23 +101,22 @@ serve(async (req) => {
       });
     }
 
-    // Fetch full profile data for the top 3 ranked mentors (RPC returns summary fields)
-    // FIX: RPC returns user_id, not mentor_id
-    const mentorIds = rankedMentors.map((m: any) => m.user_id).filter(Boolean);
-    const { data: mentors, error: mentorsErr } = await supabase.from('profiles')
-      .select('id, first_name, last_name, headline, bio, skills, interests, department, graduation_year, current_job_title, company_name, location, mentor_status')
-      .in('id', mentorIds)
-      .eq('role', 'alumni').eq('mentor_status', 'approved')
-      .neq('id', userId);
-    if (mentorsErr) throw mentorsErr;
-    if (!mentors || mentors.length === 0) {
-      return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
-        status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    const mentors = rankedMentors.map((m: any) => ({
+      id: m.user_id,
+      first_name: m.first_name,
+      last_name: m.last_name,
+      headline: m.headline,
+      bio: m.bio || m.mentoring_statement,
+      skills: m.skills,
+      interests: m.interests,
+      department: m.department,
+      graduation_year: m.graduation_year,
+      current_job_title: m.current_job_title,
+      company_name: m.company_name,
+      location: m.location,
+      mentor_status: m.mentor_status,
+    }));
 
-    // Merge RPC match scores back into mentor profiles
-    // FIX: RPC uses user_id as the key
     const scoreMap = new Map<string, any>(rankedMentors.map((m: any) => [m.user_id, m]));
     const mentorsWithScores = mentors.map((m: any) => ({
       ...m,
@@ -213,27 +216,23 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       const retryRanked: any[] = (retryRpcData && Array.isArray(retryRpcData.items)) ? retryRpcData.items : [];
       if (retryRanked.length > 0) {
         const top = retryRanked[0];
-        const { data: mentor } = await sb.from('profiles')
-          .select('id, first_name, last_name, headline, bio, skills, department, current_job_title, company_name')
-          .eq('id', top.user_id).single();
-        if (mentor) {
-          const fullName = `${mentor.first_name || ''} ${mentor.last_name || ''}`.trim();
-          return new Response(JSON.stringify({
-            mentorId: mentor.id,
-            mentorName: fullName,
-            mentorHeadline: mentor.headline || `${mentor.current_job_title || 'Professional'}${mentor.company_name ? ' at ' + mentor.company_name : ''}`,
-            compatibilityScore: Math.min(100, Math.round((top.match_score || 0) * 10)),
-            matchReason: Array.isArray(top.match_reasons) ? top.match_reasons.map((r: any) => r.label || r).join(', ') : 'Matched based on your profile',
-            twelveWeekPlan: Array.from({ length: 12 }, (_, i) => ({
-              week: i + 1,
-              topic: i < 4 ? 'Foundation' : i < 8 ? 'Growth' : 'Achievement',
-              milestone: `Week ${i + 1} milestone`,
-              suggestedQuestions: [`What should I focus on in week ${i + 1}?`],
-            })),
-            conversationStarters: [
-              `Hi ${fullName}, I'm interested in learning about your experience in ${mentor.department || 'your field'}.`,
-              `Could you share advice on transitioning from college to ${mentor.current_job_title || 'your role'}?`,
-            ],
+        const fullName = `${top.first_name || ''} ${top.last_name || ''}`.trim() || top.full_name || 'Mentor';
+        return new Response(JSON.stringify({
+          mentorId: top.user_id,
+          mentorName: fullName,
+          mentorHeadline: top.headline || `${top.current_job_title || 'Professional'}${top.company_name ? ' at ' + top.company_name : ''}`,
+          compatibilityScore: Math.min(100, Math.round((top.match_score || 0) * 10)),
+          matchReason: Array.isArray(top.match_reasons) ? top.match_reasons.map((r: any) => r.label || r).join(', ') : 'Matched based on your profile',
+          twelveWeekPlan: Array.from({ length: 12 }, (_, i) => ({
+            week: i + 1,
+            topic: i < 4 ? 'Foundation' : i < 8 ? 'Growth' : 'Achievement',
+            milestone: `Week ${i + 1} milestone`,
+            suggestedQuestions: [`What should I focus on in week ${i + 1}?`],
+          })),
+          conversationStarters: [
+            `Hi ${fullName}, I'm interested in learning about your experience in ${top.department || 'your field'}.`,
+            `Could you share advice on transitioning from college to ${top.current_job_title || 'your role'}?`,
+          ],
             _meta: { source: 'deterministic-fallback', note: 'AI narrative unavailable, showing deterministic match' },
           }), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
         }

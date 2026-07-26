@@ -536,20 +536,20 @@ export async function rollbackBatch(
     const adminRoles = ['tenant_owner', 'tenant_admin', 'placement_admin'];
     const { data: membership } = await supabase
       .from('tenant_memberships')
-      .select('role')
+      .select('tenant_role')
       .eq('user_id', user.id)
       .eq('tenant_id', tenantId)
       .eq('is_active', true)
-      .in('role', adminRoles)
+      .in('tenant_role', adminRoles)
       .maybeSingle();
 
     if (!membership) {
       const { data: platform } = await supabase
         .from('platform_memberships')
-        .select('role')
+        .select('platform_role')
         .eq('user_id', user.id)
         .eq('is_active', true)
-        .in('role', ['platform_owner', 'platform_admin'])
+        .in('platform_role', ['platform_owner', 'platform_admin'])
         .maybeSingle();
 
       if (!platform) {

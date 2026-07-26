@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
       // P2-SEC: Select only needed columns instead of select('*')
       const { data: profile } = await supabase
         .from('profiles')
-        .select('id, email, full_name, role, tenant_id')
+        .select('id, email, full_name, tenant_id')
         .eq('id', userId)
         .single();
 
@@ -134,9 +134,9 @@ Deno.serve(async (req: Request) => {
       // P2-SEC: Select only needed columns
       const { data: notifications } = await supabase
         .from('notifications')
-        .select('id, type, title, body, data, created_at')
-        .eq('recipient_id', userId)
-        .eq('type', 'job_alert')
+        .select('id, notification_type, title, body:message, payload:data, created_at')
+        .eq('user_id', userId)
+        .eq('notification_type', 'job_alert')
         .gte('created_at', oneWeekAgo)
         .order('created_at', { ascending: false })
         .limit(5);
