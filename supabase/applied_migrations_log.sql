@@ -15589,3 +15589,22 @@ $function$;
 --   apps/web test => 186/186 PASS
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: 021y_groups_posts_comments_compat_forge
+-- Date: 2026-07-26
+-- Action: Align posts, comments, reactions, and reports tables for public ->
+--   forge migration (Batch 4). Adds user_id, image_url, has_image to
+--   forge.group_posts; edited_at, is_edited to forge.group_comments; renames
+--   forge.group_post_reactions.reaction_type to reaction; creates missing
+--   forge.group_post_reports table with RLS and admin notifications.
+--   Also updates apps/web/src/api/groups.js, api/comments.js, utils/supabase.js,
+--   components/Groups/GroupDetail.js, utils/membershipPresence.js, and
+--   utils/groupPrivacyExport.js to route remaining group queries to forge.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================

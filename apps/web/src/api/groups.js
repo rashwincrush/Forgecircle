@@ -146,7 +146,10 @@ export async function createPost(groupId, content, userId) {
     throw new Error(`Rate limit exceeded. Try again in ${Math.ceil(rl.retryAfterMs / 1000)} seconds.`);
   }
 
-  const { error } = await supabase.from('group_posts').insert({ group_id: groupId, user_id: userId, content: sanitizeText(content), status: 'approved' });
+  const { error } = await supabase
+    .schema('forge')
+    .from('group_posts')
+    .insert({ group_id: groupId, user_id: userId, content: sanitizeText(content), status: 'approved' });
   if (error) throw error;
 
   // TS-GRP-12: Notify all group members except the poster (capped at 50)
@@ -156,24 +159,39 @@ export async function createPost(groupId, content, userId) {
 }
 export async function updatePost(postId, content) {
   await guardEmployers();
-  const { error } = await supabase.from('group_posts').update({ content: sanitizeText(content) }).eq('id', postId);
+  const { error } = await supabase
+    .schema('forge')
+    .from('group_posts')
+    .update({ content: sanitizeText(content) })
+    .eq('id', postId);
   if (error) throw error;
 }
 export async function deletePost(postId) {
   await guardEmployers();
-  const { error } = await supabase.from('group_posts').delete().eq('id', postId);
+  const { error } = await supabase
+    .schema('forge')
+    .from('group_posts')
+    .delete()
+    .eq('id', postId);
   if (error) throw error;
 }
 
 // Comments: use group_comments (canonical) — table has (post_id, author_id, content, ...)
 export async function createComment(postId, _groupId, content, userId) {
   await guardEmployers();
-  const { error } = await supabase.from('group_comments').insert({ post_id: postId, author_id: userId, content: sanitizeText(content) });
+  const { error } = await supabase
+    .schema('forge')
+    .from('group_comments')
+    .insert({ post_id: postId, author_id: userId, content: sanitizeText(content) });
   if (error) throw error;
 }
 export async function updateComment(id, content) {
   await guardEmployers();
-  const { error } = await supabase.from('group_comments').update({ content: sanitizeText(content) }).eq('id', id);
+  const { error } = await supabase
+    .schema('forge')
+    .from('group_comments')
+    .update({ content: sanitizeText(content) })
+    .eq('id', id);
   if (error) throw error;
 }
 // deleteComment is now canonical in api/comments.js — kept here for backward compat.
@@ -327,6 +345,7 @@ export async function unarchiveGroupRpc(groupId) {
 export async function saveReaction(postId, reaction) {
   await guardEmployers();
   const { error } = await supabase
+    .schema('forge')
     .from('group_post_reactions')
     .insert({ post_id: postId, reaction });
   if (error) throw error;
@@ -335,6 +354,7 @@ export async function saveReaction(postId, reaction) {
 export async function deleteReaction(postId, reaction) {
   await guardEmployers();
   const { error } = await supabase
+    .schema('forge')
     .from('group_post_reactions')
     .delete()
     .eq('post_id', postId)
@@ -345,6 +365,7 @@ export async function deleteReaction(postId, reaction) {
 export async function fetchReactions(postIds) {
   if (!postIds?.length) return [];
   const { data, error } = await supabase
+    .schema('forge')
     .from('group_post_reactions')
     .select('post_id, reaction, user_id')
     .in('post_id', postIds);
@@ -440,6 +461,7 @@ export async function deleteGroupRpc(groupId) {
  */
 export async function getGroupReports(groupId, status) {
   let query = supabase
+    .schema('forge')
     .from('group_post_reports')
     .select(`
       id,
@@ -488,6 +510,7 @@ export async function resolveGroupReport(reportId, action, notes) {
 
   // 1. Update the report status
   const { data: report, error: updateErr } = await supabase
+    .schema('forge')
     .from('group_post_reports')
     .update({ status: newStatus })
     .eq('id', reportId)
@@ -498,6 +521,7 @@ export async function resolveGroupReport(reportId, action, notes) {
   // 2. If removing, soft-delete the post (set status to 'removed')
   if (action === 'remove' && report?.post_id) {
     const { error: postErr } = await supabase
+      .schema('forge')
       .from('group_posts')
       .update({ status: 'removed' })
       .eq('id', report.post_id);
@@ -514,6 +538,7 @@ export async function resolveGroupReport(reportId, action, notes) {
     if (actorId && report?.post_id) {
       // Fetch group_id for the post
       const { data: postData } = await supabase
+        .schema('forge')
         .from('group_posts')
         .select('group_id')
         .eq('id', report.post_id)
@@ -618,18 +643,16 @@ export async function getGroupRateLimits(groupId) {
 export async function updateGroupRateLimits(groupId, settings) {
   await guardEmployers();
   const { error } = await supabase
-    .from('groups')
-    .update({
-      // Store as JSONB metadata if a column exists; otherwise this is a no-op
-      // that surfaces a clear error to the UI.
-      rate_limit_settings: {
+    .schema('forge')
+    .rpc('update_group_rate_limit_settings', {
+      p_group_id: groupId,
+      p_settings: {
         max_posts_per_hour: settings.maxPostsPerHour ?? null,
         max_comments_per_hour: settings.maxCommentsPerHour ?? null,
         max_reports_per_day: settings.maxReportsPerDay ?? null,
         updated_at: new Date().toISOString(),
       },
-    })
-    .eq('id', groupId);
+    });
   if (error) throw error;
   return { success: true };
 }
