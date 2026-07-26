@@ -61,12 +61,14 @@ serve(async (req: Request) => {
   // P2-SEC: Resolve tenant_id from the canonical context — the RPC uses this to scope SMTP settings
   const tenantId = ctx?.active_tenant_id ?? null;
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
 
   // GET: Fetch current SMTP settings
   if (req.method === 'GET') {
     try {
-      const { data: settings, error } = await supabase.rpc('get_active_smtp_settings');
+      const { data: settings, error } = await supabase.rpc('get_active_smtp_settings', {
+        p_tenant_id: tenantId,
+      });
 
       if (error) {
         console.error('Failed to fetch SMTP settings:', error);
