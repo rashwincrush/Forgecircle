@@ -43,9 +43,9 @@ This is **not** a design-only blueprint. It is a complete, schema-qualified, pro
 | `004_module_events.sql` | Events domain (TODO: fork from V2) |
 | `005_module_jobs_placements.sql` | Jobs/placements domain (TODO: fork from V2) |
 | `006_module_mentorship.sql` | Mentorship domain — forked from V2 with `forge.` qualification and canonical permission checks |
-| `007_module_messaging.sql` | Messaging domain (TODO: fork from V2) |
-| `008_module_notifications.sql` | Notifications domain (TODO: fork from V2) |
-| `009_module_imports.sql` | Imports domain (TODO: fork from V2) |
+| `007_module_messaging.sql` | Messaging domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
+| `008_module_notifications.sql` | Notifications domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
+| `009_module_imports.sql` | Imports domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
 | `010_module_global_catalogs.sql` | Global catalogs (TODO: fork from V2) |
 | `011_module_audit_support.sql` | Audit/support domain (TODO: fork from V2) |
 | `012_forge_indexes.sql` | Non-partial B-tree indexes for FKs (TODO: fork from V2) |
