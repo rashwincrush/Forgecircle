@@ -1,7 +1,7 @@
 # PROJECT DOCUMENTATION INDEX
 
 > Canonical index of all project knowledge under `prompts/PROJECT/`
-> **Total files indexed: 583**
+> **Total files indexed: 584**
 
 ## Navigation
 
@@ -804,5 +804,13 @@
 - `ssot/phase0/06_DATA_RECONCILIATION_SPEC.md`
 - `ssot/phase0/07_PHASE0_VALIDATION_REPORT.md`
 - `ssot/phase0/08_PHASE0_HANDOFF.md`
+
+---
+
+## SSOT Phase 1 — Forge Target Schema Contract
+
+*Forge target-schema blueprint fixes, missing domain table creation, RLS/index alignment, and 10/10 DB health check validation.*
+
+- `ssot/phase1/01_PHASE1_VALIDATION_REPORT.md`
 
 ---
