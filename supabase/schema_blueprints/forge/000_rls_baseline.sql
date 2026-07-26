@@ -16,6 +16,29 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
+-- Idempotency: drop existing policies on core tables before recreating
+-- -----------------------------------------------------------------------------
+
+DO $$
+DECLARE
+  pol record;
+BEGIN
+  FOR pol IN
+    SELECT policyname, tablename
+    FROM pg_policies
+    WHERE schemaname = 'forge'
+      AND tablename IN (
+        'tenants','profiles','platform_memberships','tenant_memberships',
+        'role_catalog','permission_catalog','role_permissions','feature_catalog',
+        'feature_permission_requirements','packages','package_features','tenant_entitlements',
+        'module_catalog','tenant_module_entitlements','audit_events','support_access_sessions'
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON forge.%I', pol.policyname, pol.tablename);
+  END LOOP;
+END $$;
+
+-- -----------------------------------------------------------------------------
 -- Enable RLS on all core tables
 -- -----------------------------------------------------------------------------
 

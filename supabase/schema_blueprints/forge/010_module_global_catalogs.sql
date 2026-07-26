@@ -87,26 +87,15 @@ comment on table forge.feature_dependencies is
 'Feature prerequisite / dependency graph. Tier 4 child of feature_catalog.';
 
 -- ---------------------------------------------------------------------------
--- 6. feature_role_permissions
+-- 6. packages
 -- ---------------------------------------------------------------------------
 
-
-create index if not exists idx_feature_role_permissions_feature
-  on forge.feature_role_permissions(feature_id);
-create index if not exists idx_feature_role_permissions_role
-  on forge.feature_role_permissions(role);
-
+-- packages, package_features, tenant_entitlements, tenant_module_entitlements
+-- are defined in 000_bootstrap_core.sql as the canonical entitlement model.
 
 -- ---------------------------------------------------------------------------
--- 7. packages
+-- 7. package_features
 -- ---------------------------------------------------------------------------
-
-
-
--- ---------------------------------------------------------------------------
--- 8. package_features
--- ---------------------------------------------------------------------------
-
 
 create index if not exists idx_package_features_package_id
   on forge.package_features(package_id);

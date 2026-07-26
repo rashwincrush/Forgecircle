@@ -38,7 +38,7 @@ END $$;
 
 CREATE POLICY smtp_settings_select_authenticated
   ON forge.smtp_settings FOR SELECT TO authenticated
-  USING (tenant_id = auth.uid()::text OR forge.has_tenant_permission(tenant_id, 'tenant.settings.manage') OR forge.has_platform_permission('platform.tenants.manage'));
+  USING (tenant_id = (select auth.uid() as uid) OR forge.has_tenant_permission(tenant_id, 'tenant.settings.manage') OR forge.has_platform_permission('platform.tenants.manage'));
 
 CREATE POLICY smtp_settings_manage_admin
   ON forge.smtp_settings FOR ALL TO authenticated
