@@ -5,7 +5,6 @@ import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils
 import { upsertMyProfileFillOnly } from '../services/profile';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import {
-  isRole,
   isPlacementStaff,
   getEffectiveRole,
   getEffectiveTenantRole,
@@ -22,7 +21,6 @@ import {
   extractSessionId,
   extractJwtExpiry,
   BASE_PERMISSIONS,
-  derivePermissions,
 } from '../utils/authUtils';
 
 // Re-export for backward compatibility — consumers importing from AuthContext
@@ -329,21 +327,25 @@ export const AuthProvider = ({ children }) => {
         }
       }
 
-      // Fetch canonical authorization context from forge schema (best-effort).
-      // Falls back to legacy profile.role if these RPCs are not exposed yet.
+      // Fetch canonical authorization context from the forge target schema.
+      // This is the only authorization source; there is no profile.role fallback.
       if (user?.id) {
         try {
-          const { data: ctxData, error: ctxErr } = await supabase.rpc('get_app_context');
+          const { data: ctxData, error: ctxErr } = await supabase.schema('forge').rpc('get_app_context');
           if (!ctxErr && ctxData) {
             setAppContext(ctxData);
+          } else if (ctxErr) {
+            logger.warn('get_app_context error:', ctxErr.message);
           }
         } catch (ctxErr) {
           logger.warn('get_app_context not available:', ctxErr);
         }
         try {
-          const { data: permsData, error: permsErr } = await supabase.rpc('get_my_permissions');
+          const { data: permsData, error: permsErr } = await supabase.schema('forge').rpc('get_my_permissions');
           if (!permsErr && Array.isArray(permsData)) {
             setCanonicalPermissions(permsData.map((r) => r.permission_name).filter(Boolean));
+          } else if (permsErr) {
+            logger.warn('get_my_permissions error:', permsErr.message);
           }
         } catch (permsErr) {
           logger.warn('get_my_permissions not available:', permsErr);
@@ -1000,43 +1002,32 @@ export const AuthProvider = ({ children }) => {
     logger.log(`Loading state changed to: ${loading}`);
   }, [loading]);
 
-  // Normalize role handling from the canonical forge app context.
-  // profiles.role is retained only as an offline fallback/identity field.
+  // Normalize role handling from the canonical forge app context only.
+  // profile.role and user_metadata.role are identity/legacy fields and must
+  // not be used for authorization or routing decisions.
   const getUserRole = useCallback(() => {
     if (appContext) {
       const role = getEffectiveRole(appContext, appContext.active_tenant_id);
       if (role) return role;
     }
 
-    // Fallback: explicit DB legacy role if valid
-    if (profile?.role && isRole(profile.role)) return profile.role;
-
-    // Fallback: use auth metadata role
-    const metaRole = user?.user_metadata?.role;
-    if (metaRole && isRole(metaRole)) return metaRole;
-
-    // Default aligned with enum
+    // No canonical context yet — return a safe, least-privilege default.
     return 'alumni';
-  }, [appContext, profile, user]);
+  }, [appContext]);
   const userRole = getUserRole();
 
   // Tenant / platform role convenience flags for canonical context
   const tenantRole = getEffectiveTenantRole(appContext, appContext?.active_tenant_id);
   const platformRole = getEffectivePlatformRole(appContext);
 
-  // Helper functions for role checks (do not break existing boolean isAdmin)
-  const isAdmin = checkAdmin(userRole) || !!profile?.is_admin;
+  // Role convenience flags are derived only from the canonical forge context.
+  const isAdmin = checkAdmin(userRole);
   const isSuperAdminFn = useCallback(() => checkSuperAdmin(userRole), [userRole]);
   const isAdminFn = useCallback(() => checkAdmin(userRole), [userRole]);
   const isPlacementStaffFn = useCallback(() =>
     isPlacementStaff(userRole),
     [userRole]
   );
-
-  const getEffectivePermissions = useCallback(() => {
-    const isReadOnlyAccount = !!profile && (profile.is_deleted === true || profile.is_active === false);
-    return derivePermissions(userRole, approvalFlags, isReadOnlyAccount);
-  }, [userRole, approvalFlags, profile]);
 
   // Derived approval convenience flags for current user
   const computedFromProfile = computeApprovalFlagsFromProfile(profile);
@@ -1053,31 +1044,16 @@ export const AuthProvider = ({ children }) => {
 
   const hasPermission = useCallback((permission) => {
     if (!permission) return true;
-
-    // First check canonical permissions from get_my_permissions()
-    if (canonicalPermissions?.length > 0) {
-      if (checkCanonicalPermission({ permissions: canonicalPermissions }, permission)) return true;
-    }
-
-    // Offline fallback: role-based derived permissions
-    const perms = getEffectivePermissions();
-
-    if (permission === 'view:feedback_reports') {
-      return perms.includes('view:feedback_reports');
-    }
-
-    return perms.includes('access:all') || perms.includes(permission);
-  }, [canonicalPermissions, getEffectivePermissions]);
+    // Canonical permissions only — no role-based or BASE_PERMISSIONS fallback.
+    return canonicalPermissions?.length > 0 &&
+      checkCanonicalPermission({ permissions: canonicalPermissions }, permission);
+  }, [canonicalPermissions]);
 
   const hasAnyPermission = useCallback((requestedPermissions) => {
     if (!Array.isArray(requestedPermissions)) return false;
-    if (canonicalPermissions?.length > 0) {
-      if (requestedPermissions.some((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p))) return true;
-    }
-    const perms = getEffectivePermissions();
-    if (perms.includes('access:all')) return true;
-    return requestedPermissions.some((p) => perms.includes(p));
-  }, [canonicalPermissions, getEffectivePermissions]);
+    if (!canonicalPermissions?.length) return false;
+    return requestedPermissions.some((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p));
+  }, [canonicalPermissions]);
 
   // Backfill profiles.email from auth if missing (safe, user-editable column)
   useEffect(() => {
@@ -1111,13 +1087,10 @@ export const AuthProvider = ({ children }) => {
   }, [user?.id, profile?.approval_status, profile?.alumni_verification_status, profile?.is_approved]);
 
   const hasAllPermissions = useCallback((requestedPermissions) => {
-    if (canonicalPermissions?.length > 0) {
-      if (requestedPermissions.every((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p))) return true;
-    }
-    const perms = getEffectivePermissions();
-    if (perms.includes('access:all')) return true;
-    return requestedPermissions.every(p => perms.includes(p));
-  }, [canonicalPermissions, getEffectivePermissions]);
+    if (!Array.isArray(requestedPermissions)) return false;
+    if (!canonicalPermissions?.length) return false;
+    return requestedPermissions.every((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p));
+  }, [canonicalPermissions]);
 
   const isReadOnlyAccount = !!profile && (profile.is_deleted === true || profile.is_active === false);
 
