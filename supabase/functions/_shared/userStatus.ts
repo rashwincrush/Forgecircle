@@ -24,7 +24,7 @@ export async function getUserStatus(
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('is_deleted, approval_status')
+      .select('is_deleted, lifecycle_status')
       .eq('id', userId)
       .maybeSingle();
 
@@ -37,7 +37,7 @@ export async function getUserStatus(
 
     return {
       isDeleted: data.is_deleted === true,
-      approvalStatus: String(data.approval_status || '').toLowerCase(),
+      approvalStatus: String(data.lifecycle_status || '').toLowerCase(),
     };
   } catch (err) {
     console.error(`Unexpected error checking user status ${userId}:`, err);
