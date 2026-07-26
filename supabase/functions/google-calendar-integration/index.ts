@@ -59,7 +59,8 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
     // P1-SEC: Read token from dedicated oauth_tokens table first (with fallback to identity_data for migration)
     const supabaseAdmin = createClient(
       SUPABASE_URL!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { db: { schema: 'forge' } }
     );
     const { data: storedToken } = await supabaseAdmin
       .from("oauth_tokens")
@@ -116,7 +117,8 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
       try {
         const supabaseAdmin = createClient(
           SUPABASE_URL!,
-          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { db: { schema: 'forge' } }
         );
         await supabaseAdmin
           .from("oauth_tokens")
@@ -299,7 +301,8 @@ serve(async (req) => {
     // are not a party to.
     const supabaseAdmin = createClient(
       SUPABASE_URL!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { db: { schema: 'forge' } }
     );
 
     const { data: mentorshipRow, error: mentorshipError } = await supabaseAdmin
