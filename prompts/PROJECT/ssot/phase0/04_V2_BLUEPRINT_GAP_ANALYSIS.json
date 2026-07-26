@@ -1,0 +1,465 @@
+{
+  "public_table_count": 222,
+  "forge_table_count": 153,
+  "public_tables_missing_in_forge": [
+    "_migration_staging",
+    "account_deletion_requests",
+    "achievements",
+    "activity_events",
+    "activity_log",
+    "activity_logs",
+    "admin_deletion_audit_log",
+    "admin_impersonation_sessions",
+    "admin_invalid_degree_programs_audit",
+    "admin_narratives",
+    "admin_notifications",
+    "ai_rate_limit_windows",
+    "alumni_giving_audit_events",
+    "alumni_giving_contributions",
+    "alumni_giving_item_links",
+    "alumni_giving_items",
+    "application_insights",
+    "auth_config",
+    "auth_deletion_queue",
+    "avatar_oauth_backup",
+    "avatar_upload_log",
+    "blocked_user_actions_log",
+    "calendar_consent_audit",
+    "clarification_requests",
+    "connections",
+    "cookie_consent_logs",
+    "cron_execution_log",
+    "dashboard_preferences",
+    "dashboard_rate_limits",
+    "data_subject_requests",
+    "data_validation_runs",
+    "deletion_queue",
+    "directory_audit_logs",
+    "environment_marker",
+    "export_audit_logs",
+    "export_requests",
+    "feature_access_audit",
+    "feature_role_permissions",
+    "group_document_pins",
+    "group_membership_audit",
+    "group_post_reports_archived",
+    "ip_rate_limits",
+    "job_application_audit",
+    "job_portal_audit_log",
+    "job_portal_config",
+    "mentorship_audit_log",
+    "mentorship_rate_limits",
+    "mentorship_schedule_audit",
+    "news_audit_log",
+    "news_comment_audit_log",
+    "notification_audit",
+    "notification_audit_log",
+    "password_reset_tokens",
+    "payment_rate_limits",
+    "payment_settings",
+    "permissions",
+    "privacy_consents",
+    "privacy_incidents",
+    "profile_approval_audit",
+    "profile_approval_log",
+    "registration_rate_limits",
+    "reported_messages_archived",
+    "reports",
+    "resources",
+    "retention_policies",
+    "revoked_sessions",
+    "roles",
+    "security_question_attempts",
+    "security_questions",
+    "sessions_history",
+    "sso_provider_configs",
+    "support_article_feedback",
+    "support_articles",
+    "support_search_logs",
+    "support_ticket_status_history",
+    "system_alerts",
+    "system_analytics",
+    "telegram_verification_tokens",
+    "tenant_feature_flags",
+    "tenant_invitations",
+    "user_2fa_settings",
+    "user_activity_logs",
+    "user_data_deletion_requests",
+    "user_data_exports",
+    "user_feedback_archived",
+    "user_invitations",
+    "user_rate_limits",
+    "user_roles",
+    "user_warnings"
+  ],
+  "forge_tables_not_in_public": [
+    "alumni_profiles",
+    "audit_events",
+    "content_moderation",
+    "feature_permission_requirements",
+    "group_post_reports",
+    "invitations",
+    "module_catalog",
+    "oauth_tokens",
+    "permission_catalog",
+    "platform_memberships",
+    "profile_approval_workflow",
+    "rate_limits",
+    "role_catalog",
+    "security_events",
+    "storage_backup_log",
+    "storage_backup_summaries",
+    "support_access_sessions",
+    "tenant_module_entitlements",
+    "user_consents",
+    "whatsapp_webhook_log"
+  ],
+  "migration_gaps": [
+    {
+      "table": "activity_events",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "activity_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "activity_logs",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "admin_deletion_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "admin_invalid_degree_programs_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "ai_rate_limit_windows",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "alumni_giving_audit_events",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "blocked_user_actions_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "calendar_consent_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "cookie_consent_logs",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "cron_execution_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "dashboard_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "directory_audit_logs",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "export_audit_logs",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "feature_access_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "group_membership_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "ip_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "job_application_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "job_portal_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "mentorship_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "mentorship_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "mentorship_schedule_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "news_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "news_comment_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "notification_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "notification_audit_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "payment_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "profile_approval_audit",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "profile_approval_log",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "registration_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "roles",
+      "v2_disposition": "merge",
+      "v2_target": "tenant_memberships / platform_memberships",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "sessions_history",
+      "v2_disposition": "merge",
+      "v2_target": "mentorship_sessions",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "user_activity_logs",
+      "v2_disposition": "merge",
+      "v2_target": "audit_events",
+      "gap": "Merge target not yet populated from public"
+    },
+    {
+      "table": "user_data_deletion_requests",
+      "v2_disposition": "merge",
+      "v2_target": "data_subject_requests",
+      "gap": "Target table(s) missing in forge: data_subject_requests"
+    },
+    {
+      "table": "user_invitations",
+      "v2_disposition": "migrate",
+      "v2_target": "tenant_invitations",
+      "gap": "Target table(s) missing in forge: tenant_invitations"
+    },
+    {
+      "table": "user_rate_limits",
+      "v2_disposition": "merge",
+      "v2_target": "rate_limit_buckets",
+      "gap": "Merge target not yet populated from public"
+    }
+  ],
+  "blueprint_qualification_legacy_issues": [
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/010_module_global_catalogs.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/004_module_events.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/011_module_audit_support.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/006_module_mentorship.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/000_bootstrap_core.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/000_bootstrap_core.sql",
+      "issue": "Contains profiles.role (legacy auth)"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/003_module_groups_community.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/002_module_alumni_directory.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/007_module_messaging.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/seed_data.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/008_module_notifications.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/012_v2_indexes.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/two_tenant_tests.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/009_module_imports.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/001_module_identity_admin.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/005_module_jobs_placements.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/04_alumni_directory.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/02_identity_core.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/02_identity_core.sql",
+      "issue": "Contains generic membership.role (legacy auth)"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/03_global_catalogs.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/06_messaging_notifications_imports.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/05_community_events_jobs.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/07_audit_support_merge.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/01_quarantine_and_helpers.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/final_migration/99_post_load_validation.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/audit_support_merge.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/global_catalogs.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/community_events_jobs.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/identity_core.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/identity_core.sql",
+      "issue": "Contains generic membership.role (legacy auth)"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/messaging_notifications_imports.sql",
+      "issue": "Contains public. schema qualification"
+    },
+    {
+      "file": "supabase/schema_blueprints/forgecircle_v2/migration_stubs/alumni_directory.sql",
+      "issue": "Contains public. schema qualification"
+    }
+  ]
+}

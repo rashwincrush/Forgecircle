@@ -783,3 +783,26 @@
 - `archive/HANDOFF_PACKET_20260725.md`
 
 ---
+
+## SSOT Phase 0 — Scope Freeze & Cutover Contract
+
+*Authoritative decision record, object disposition inventory, legacy authorization manifest, semantic role mapping, and data reconciliation spec for the ForgeCircle schema SSOT program (2026-07-27).*
+
+- `ssot/phase0/01_SSOT_DECISION_RECORD.md`
+- `ssot/phase0/02_OBJECT_DISPOSITION_INVENTORY.md`
+- `ssot/phase0/02_OBJECT_DISPOSITION_INVENTORY.json`
+- `ssot/phase0/02_OBJECT_DISPOSITION_INVENTORY_functions.md`
+- `ssot/phase0/02_OBJECT_DISPOSITION_INVENTORY_functions.json`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST.md`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST_part1_frontend.md`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST_part2_migrations.md`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST_part3_blueprints.md`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST_part4_edge.md`
+- `ssot/phase0/03_LEGACY_AUTH_REFERENCE_MANIFEST.json`
+- `ssot/phase0/04_V2_BLUEPRINT_GAP_ANALYSIS.md`
+- `ssot/phase0/05_SEMANTIC_ROLE_MAPPING_MATRIX.md`
+- `ssot/phase0/06_DATA_RECONCILIATION_SPEC.md`
+- `ssot/phase0/07_PHASE0_VALIDATION_REPORT.md`
+- `ssot/phase0/08_PHASE0_HANDOFF.md`
+
+---
