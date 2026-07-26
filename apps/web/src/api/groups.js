@@ -18,7 +18,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
   }
 
   const { data, error } = await withRetry(
-    () => supabase.rpc('create_group_and_add_admin', {
+    () => supabase.schema('forge').rpc('create_group_and_add_admin', {
       group_name: name.trim(),
       group_description: (description || '').trim(),
       group_is_private: !!isPrivate,
@@ -31,7 +31,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
 
   // Update category if provided (RPC doesn't accept it yet)
   if (category && data) {
-    await supabase.from('groups').update({ category }).eq('id', data);
+    await supabase.schema('forge').from('groups').update({ category }).eq('id', data);
   }
 
   return data; // group_id
@@ -40,6 +40,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
 // Load groups visible to the current user (RLS will filter)
 export const fetchGroups = withErrorHandler(async () => {
   const { data, error } = await supabase
+    .schema('forge')
     .from('groups')
     .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,tags,created_at')
     .order('created_at', { ascending: false });
@@ -50,7 +51,7 @@ export const fetchGroups = withErrorHandler(async () => {
 // Role-aware listing via secure RPC (preferred for new code)
 export async function fetchGroupsRpc() {
   const { data, error } = await withRetry(
-    () => supabase.rpc('list_groups_for_current_user'),
+    () => supabase.schema('forge').rpc('list_groups_for_current_user'),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchGroupsRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -62,7 +63,7 @@ export async function fetchGroupsRpc() {
 // callers can implement server-side pagination.
 export async function fetchGroupsPagedRpc({ limit = 20, offset = 0 } = {}) {
   const { data, error } = await withRetry(
-    () => supabase.rpc('list_groups_for_current_user_paged', {
+    () => supabase.schema('forge').rpc('list_groups_for_current_user_paged', {
       p_limit: limit,
       p_offset: offset,
     }),
@@ -75,9 +76,9 @@ export async function fetchGroupsPagedRpc({ limit = 20, offset = 0 } = {}) {
 // One group + my membership (if any)
 export async function fetchGroup(groupId, userId) {
   const [g, m] = await Promise.all([
-    supabase.from('groups').select('*').eq('id', groupId).single(),
+    supabase.schema('forge').from('groups').select('*').eq('id', groupId).single(),
     userId
-      ? supabase.from('group_members').select('role,status', { head: false }).eq('group_id', groupId).eq('user_id', userId).maybeSingle()
+      ? supabase.schema('forge').from('group_members').select('role,status', { head: false }).eq('group_id', groupId).eq('user_id', userId).maybeSingle()
       : Promise.resolve({ data: null, error: null })
   ]);
   if (g.error) throw g.error;
@@ -184,7 +185,7 @@ export { deleteComment } from './comments';
 export const joinGroup = withErrorHandler(async (groupId) => {
   await guardEmployers();
   const { data, error } = await withRetry(
-    () => supabase.rpc('join_group', { p_group_id: groupId }),
+    () => supabase.schema('forge').rpc('join_group', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[joinGroup] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -271,7 +272,7 @@ export async function removeMemberRpc(groupId, userId) {
 export async function leaveGroupRpc(groupId) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.rpc('leave_group', { p_group_id: groupId }),
+    () => supabase.schema('forge').rpc('leave_group', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[leaveGroupRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -571,6 +572,7 @@ export async function getGroupModerationLog(groupId) {
 export async function getGroupRateLimits(groupId) {
   // Get member user IDs for this group
   const { data: members, error: memberErr } = await supabase
+    .schema('forge')
     .from('group_members')
     .select('user_id, profiles ( id, first_name, last_name, full_name )')
     .eq('group_id', groupId)
@@ -582,6 +584,7 @@ export async function getGroupRateLimits(groupId) {
 
   // Fetch rate limit counters for these users
   const { data: limits, error: limitsErr } = await supabase
+    .schema('forge')
     .from('group_rate_limits')
     .select('id, user_id, action_type, window_start, count')
     .in('user_id', userIds)
@@ -671,6 +674,7 @@ export async function notifyGroupCreatorDecision({ creatorId, groupName, approve
 async function fetchGroupName(groupId) {
   try {
     const { data, error } = await supabase
+      .schema('forge')
       .from('groups')
       .select('name')
       .eq('id', groupId)
@@ -690,6 +694,7 @@ async function fetchGroupName(groupId) {
 async function fetchGroupAdminIds(groupId) {
   try {
     const { data, error } = await supabase
+      .schema('forge')
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)
@@ -714,6 +719,7 @@ async function fetchGroupAdminIds(groupId) {
 async function fetchGroupMemberIds(groupId, excludeUserId, cap = 50) {
   try {
     const { data, error } = await supabase
+      .schema('forge')
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)

@@ -15555,3 +15555,18 @@ $function$;
 -- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: 021w_groups_core_lifecycle_forge
+-- Date: 2026-07-26
+-- Action: Core group lifecycle RPCs for public -> forge migration.
+--   Creates forge.create_group_and_add_admin, list_groups_for_current_user,
+--   list_groups_for_current_user_paged, join_group, leave_group.
+--   Updates apps/web/src/api/groups.js to route these calls to the forge schema.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================
