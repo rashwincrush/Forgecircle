@@ -315,7 +315,7 @@ export async function adminAddSupportTicketMessage({ ticketId, body, isInternal 
 export async function notifyTicketCreatorReply({ recipientId, ticketId, ticketSubject }) {
   try {
     // Use notify_user RPC (SECURITY DEFINER) to bypass RLS
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: recipientId,
       p_type: 'support_ticket_reply',
       p_title: 'Support Ticket Update',
@@ -340,7 +340,7 @@ export async function notifyTicketCreatorStatusChange({ recipientId, ticketId, t
     };
     const label = statusLabels[newStatus] || newStatus;
     // Use notify_user RPC (SECURITY DEFINER) to bypass RLS
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: recipientId,
       p_type: 'support_ticket_status',
       p_title: 'Support Ticket Status Updated',

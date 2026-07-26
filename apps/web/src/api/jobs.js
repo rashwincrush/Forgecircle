@@ -155,7 +155,7 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
 
   const notifResults = await Promise.all(
     newProfiles.map((p) =>
-      supabase.rpc('notify_user', {
+      supabase.schema('forge').rpc('notify_user', {
         p_recipient_id: p.id,
         p_type: 'alumni_referral',
         p_title: 'New Job Referral',

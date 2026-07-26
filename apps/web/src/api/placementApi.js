@@ -792,7 +792,7 @@ export async function notifyPlacementStatusChange(applicationId, applicantId, ne
     if (!message) return { error: null };
     // Use notify_user RPC (SECURITY DEFINER, bypasses RLS — direct inserts are
     // blocked by notifications_insert_via_function policy when recipient_id ≠ auth.uid()).
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: applicantId,
       p_type: 'application_status',
       p_title: 'Placement Update',
@@ -808,7 +808,7 @@ export async function notifyPlacementStatusChange(applicationId, applicantId, ne
 export async function notifyInterviewScheduled(applicantId, driveTitle, scheduledAt, round) {
   try {
     // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: applicantId,
       p_type: 'interview_scheduled',
       p_title: 'Interview Scheduled',
@@ -824,7 +824,7 @@ export async function notifyInterviewScheduled(applicantId, driveTitle, schedule
 export async function notifyOfferCreated(applicantId, driveTitle, role, ctc) {
   try {
     // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: applicantId,
       p_type: 'offer_letter_received',
       p_title: 'Placement Offer Received',
@@ -840,7 +840,7 @@ export async function notifyOfferCreated(applicantId, driveTitle, role, ctc) {
 export async function notifyInterviewRescheduled(applicantId, driveTitle, newTime, round) {
   try {
     // Use notify_user RPC (SECURITY DEFINER, bypasses RLS).
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: applicantId,
       p_type: 'interview_scheduled',
       p_title: 'Interview Rescheduled',
@@ -884,7 +884,7 @@ export async function notifyStudentsDrivePublished({ driveId, driveTitle }) {
     // Use notify_user RPC for each student (SECURITY DEFINER bypasses RLS)
     const results = await Promise.all(
       recipientIds.map((rid) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: rid,
           p_type: 'placement_drive_published',
           p_title: title,
@@ -1114,7 +1114,7 @@ export async function referStudentToDrive(driveJobId, studentId, alumniProfileId
 
   // Notify the student via notify_user RPC (SECURITY DEFINER, bypasses RLS).
   try {
-    await supabase.rpc('notify_user', {
+    await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: studentId,
       p_type: 'referral_received',
       p_title: 'Alumni Referral',

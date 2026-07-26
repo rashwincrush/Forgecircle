@@ -198,7 +198,7 @@ export async function notifyAdminsAlumniGivingContribution({ givingItemId, itemT
     // Use notify_user RPC for each admin (SECURITY DEFINER bypasses RLS)
     const results = await Promise.all(
       adminIds.map((adminId) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: adminId,
           p_type: 'alumni_giving_contribution',
           p_title: title,

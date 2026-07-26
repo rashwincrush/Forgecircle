@@ -78,7 +78,7 @@ async function notifyDmRecipient(threadId) {
       .maybeSingle();
     const senderName = myProfile?.full_name || 'someone';
 
-    await supabase.rpc('notify_user', {
+    await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: thread.other_user_id,
       p_type: 'new_message',
       p_title: 'New Message',

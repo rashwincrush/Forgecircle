@@ -160,7 +160,7 @@ export async function createNewsArticle({ title, excerpt, content, categoryId, s
     author_id: userId,
   });
 
-  let { data: inserted, error } = await supabase.from(NEWS_TABLE).insert(insert).select().single();
+  let { data: inserted, error } = await supabase.schema('forge').from(NEWS_TABLE).insert(insert).select().single();
 
   // Fallback: if new columns don't exist yet, retry without them
   if (error && /column.*does not exist|column.*is not known|Could not find.*column|schema cache/i.test(error.message)) {
@@ -168,7 +168,7 @@ export async function createNewsArticle({ title, excerpt, content, categoryId, s
     delete fallback.scheduled_at;
     delete fallback.seo_title;
     delete fallback.seo_description;
-    const result = await supabase.from(NEWS_TABLE).insert(fallback).select().single();
+    const result = await supabase.schema('forge').from(NEWS_TABLE).insert(fallback).select().single();
     inserted = result.data;
     error = result.error;
   }
@@ -181,7 +181,7 @@ export async function createNewsArticle({ title, excerpt, content, categoryId, s
     const uploadResult = await uploadNewsImage(imageFile, inserted.id, userId);
     imageUrl = uploadResult.url;
     imagePath = uploadResult.path;
-    const { error: updErr } = await supabase.from(NEWS_TABLE)
+    const { error: updErr } = await supabase.schema('forge').from(NEWS_TABLE)
       .update({ featured_image_url: imageUrl, featured_image_path: imagePath })
       .eq('id', inserted.id);
     if (updErr) {
@@ -212,7 +212,7 @@ export async function updateNewsArticle(id, { title, excerpt, content, categoryI
   // Remove undefined keys
   Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
 
-  let { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+  let { error } = await supabase.schema('forge').from(NEWS_TABLE).update(updates).eq('id', id);
 
   // Fallback: if new columns don't exist yet, retry without them
   if (error && /column.*does not exist|column.*is not known|Could not find.*column|schema cache/i.test(error.message)) {
@@ -220,7 +220,7 @@ export async function updateNewsArticle(id, { title, excerpt, content, categoryI
     delete fallback.scheduled_at;
     delete fallback.seo_title;
     delete fallback.seo_description;
-    const result = await supabase.from(NEWS_TABLE).update(fallback).eq('id', id);
+    const result = await supabase.schema('forge').from(NEWS_TABLE).update(fallback).eq('id', id);
     error = result.error;
   }
 
@@ -230,7 +230,7 @@ export async function updateNewsArticle(id, { title, excerpt, content, categoryI
 export async function updateNewsImage(id, imageFile, userId, oldImagePath) {
   await requireAdmin();
   const uploadResult = await uploadNewsImage(imageFile, id, userId);
-  const { error } = await supabase.from(NEWS_TABLE)
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE)
     .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
     .eq('id', id);
   if (error) {
@@ -245,7 +245,7 @@ export async function updateNewsImage(id, imageFile, userId, oldImagePath) {
 
 export async function deleteNewsArticle(id, imagePath) {
   await requireAdmin();
-  const { error } = await supabase.from(NEWS_TABLE).delete().eq('id', id);
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE).delete().eq('id', id);
   if (error) throw error;
   if (imagePath) {
     await removeNewsImage(imagePath);
@@ -258,7 +258,7 @@ export async function bulkDeleteNewsArticles(ids, items) {
     .filter((n) => ids.includes(n.id) && n.featured_image_path)
     .map((n) => n.featured_image_path);
 
-  const { error } = await supabase.from(NEWS_TABLE).delete().in('id', ids);
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE).delete().in('id', ids);
   if (error) throw error;
 
   if (imagePaths.length > 0) {
@@ -272,7 +272,7 @@ export async function changeNewsStatus(id, newStatus) {
   if (newStatus === 'published') {
     updates.published_at = new Date().toISOString();
   }
-  const { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE).update(updates).eq('id', id);
   if (error) throw error;
 
   // TS-NEWS-10: When an article is published, send push notifications to all
@@ -332,7 +332,7 @@ export async function notifyNewsPublished(articleId) {
     // Use notify_user RPC for each recipient (SECURITY DEFINER bypasses RLS)
     const results = await Promise.all(
       recipientIds.map((rid) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: rid,
           p_type: 'news_published',
           p_title: title,
@@ -351,7 +351,7 @@ export async function notifyNewsPublished(articleId) {
 
 export async function toggleNewsFeatured(id, current) {
   await requireAdmin();
-  const { error } = await supabase.from(NEWS_TABLE).update({ featured: !current }).eq('id', id);
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE).update({ featured: !current }).eq('id', id);
   if (error) throw error;
 }
 
@@ -408,7 +408,7 @@ async function notifyGroupMembersAnnouncement(groupId) {
 
     await Promise.all(
       memberIds.map((memberId) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: memberId,
           p_type: 'group',
           p_title: 'New Group Announcement',
@@ -438,12 +438,12 @@ export async function createGroupAnnouncement({ title, excerpt, content, groupId
     author_id: userId,
   });
 
-  const { data: inserted, error } = await supabase.from(NEWS_TABLE).insert(insert).select().single();
+  const { data: inserted, error } = await supabase.schema('forge').from(NEWS_TABLE).insert(insert).select().single();
   if (error) throw error;
 
   if (imageFile) {
     const uploadResult = await uploadNewsImage(imageFile, inserted.id, userId);
-    await supabase.from(NEWS_TABLE)
+    await supabase.schema('forge').from(NEWS_TABLE)
       .update({ featured_image_url: uploadResult.url, featured_image_path: uploadResult.path })
       .eq('id', inserted.id);
   }
@@ -471,7 +471,7 @@ export async function updateGroupAnnouncement(id, { title, excerpt, content, fea
   });
   Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
 
-  const { error } = await supabase.from(NEWS_TABLE).update(updates).eq('id', id);
+  const { error } = await supabase.schema('forge').from(NEWS_TABLE).update(updates).eq('id', id);
   if (error) throw error;
 }
 
@@ -516,7 +516,7 @@ export async function uploadNewsImage(file, newsId, userId) {
   const validation = await validateNewsImage(file);
   if (!validation.valid) throw new Error(validation.error);
 
-  const { data: profileData, error: profileError } = await supabase.rpc('get_my_profile_full');
+  const { data: profileData, error: profileError } = await supabase.schema('forge').rpc('get_my_profile_full');
   const profile = Array.isArray(profileData) ? profileData[0] : profileData;
   if (profileError || !profile?.tenant_id) {
     throw new Error('Unable to resolve tenant for news image upload');
@@ -552,7 +552,7 @@ export function subscribeToNewsChanges(tenantId, callback) {
       'postgres_changes',
       {
         event: '*',
-        schema: 'public',
+        schema: 'forge',
         table: NEWS_TABLE,
         filter: tenantId ? `tenant_id=eq.${tenantId}` : undefined,
       },
@@ -579,7 +579,7 @@ export async function scheduleNewsArticle(id, scheduledAt) {
 }
 
 export async function publishScheduledNews() {
-  const { data, error } = await supabase.rpc('publish_scheduled_news');
+  const { data, error } = await supabase.schema('forge').rpc('publish_scheduled_news');
   if (error) throw error;
   return data || 0;
 }
@@ -599,6 +599,7 @@ export async function updateNewsSeo(id, { seoTitle, seoDescription }) {
 
 export async function fetchNewsComments(newsId) {
   const { data, error } = await supabase
+    .schema('forge')
     .from('news_comments')
     .select(`
       id, content, created_at, updated_at, parent_id,
@@ -615,7 +616,7 @@ export async function createNewsComment({ newsId, userId, content, parentId }) {
   if (!sanitized) throw new Error('Comment cannot be empty');
   if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
   // Backend rate-limiting check
-  const { data: rateOk, error: rateErr } = await supabase.rpc('check_news_comment_rate_limit', { p_user_id: userId });
+  const { data: rateOk, error: rateErr } = await supabase.schema('forge').rpc('check_news_comment_rate_limit', { p_user_id: userId });
   if (rateErr) {
     // If RPC doesn't exist, fall through silently
     if (!/function.*does not exist/i.test(rateErr.message)) throw rateErr;
@@ -623,6 +624,7 @@ export async function createNewsComment({ newsId, userId, content, parentId }) {
     throw new Error('Rate limit exceeded. Please wait before posting more comments.');
   }
   const { data, error } = await supabase
+    .schema('forge')
     .from('news_comments')
     .insert({ news_id: newsId, user_id: userId, content: sanitized, parent_id: parentId || null })
     .select()
@@ -636,6 +638,7 @@ export async function updateNewsComment(id, content) {
   if (!sanitized) throw new Error('Comment cannot be empty');
   if (sanitized.length > MAX_COMMENT_LENGTH) throw new Error(`Comment must be under ${MAX_COMMENT_LENGTH} characters`);
   const { error } = await supabase
+    .schema('forge')
     .from('news_comments')
     .update({ content: sanitized })
     .eq('id', id);
@@ -643,7 +646,7 @@ export async function updateNewsComment(id, content) {
 }
 
 export async function deleteNewsComment(id) {
-  const { error } = await supabase.from('news_comments').delete().eq('id', id);
+  const { error } = await supabase.schema('forge').from('news_comments').delete().eq('id', id);
   if (error) throw error;
 }
 
@@ -683,7 +686,7 @@ export async function logNewsAnalyticsAccess(rpcName, extra = {}) {
 
 export async function fetchNewsViewsOverTime(days = 30) {
   await logNewsAnalyticsAccess('get_news_views_over_time', { p_days: days });
-  const { data, error } = await supabase.rpc('get_news_views_over_time', { p_days: days });
+  const { data, error } = await supabase.schema('forge').rpc('get_news_views_over_time', { p_days: days });
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
   return data || [];
@@ -691,7 +694,7 @@ export async function fetchNewsViewsOverTime(days = 30) {
 
 export async function fetchPopularNews(limit = 10, days = 30) {
   await logNewsAnalyticsAccess('get_popular_news', { p_limit: limit, p_days: days });
-  const { data, error } = await supabase.rpc('get_popular_news', { p_limit: limit, p_days: days });
+  const { data, error } = await supabase.schema('forge').rpc('get_popular_news', { p_limit: limit, p_days: days });
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
   return data || [];
@@ -699,7 +702,7 @@ export async function fetchPopularNews(limit = 10, days = 30) {
 
 export async function fetchNewsCategoryStats() {
   await logNewsAnalyticsAccess('get_news_category_stats');
-  const { data, error } = await supabase.rpc('get_news_category_stats');
+  const { data, error } = await supabase.schema('forge').rpc('get_news_category_stats');
   if (error && /function.*does not exist/i.test(error.message)) return [];
   if (error) throw error;
   return data || [];
@@ -707,7 +710,7 @@ export async function fetchNewsCategoryStats() {
 
 export async function fetchNewsAdminStats() {
   await logNewsAnalyticsAccess('get_news_admin_stats');
-  const { data, error } = await supabase.rpc('get_news_admin_stats');
+  const { data, error } = await supabase.schema('forge').rpc('get_news_admin_stats');
   if (error && /function.*does not exist|procedure.*does not exist/i.test(error.message)) {
     return [];
   }
@@ -717,7 +720,7 @@ export async function fetchNewsAdminStats() {
 
 export async function exportNewsAnalytics({ format = 'json', days = 30 } = {}) {
   await logNewsAnalyticsAccess('export_news_analytics', { p_format: format, p_days: days });
-  const { data, error } = await supabase.rpc('export_news_analytics', {
+  const { data, error } = await supabase.schema('forge').rpc('export_news_analytics', {
     p_format: format,
     p_days: days,
   });

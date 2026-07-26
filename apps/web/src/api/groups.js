@@ -640,7 +640,7 @@ export async function updateGroupRateLimits(groupId, settings) {
  */
 export async function notifyGroupCreatorDecision({ creatorId, groupName, approved, reason }) {
   try {
-    const { error } = await supabase.rpc('notify_user', {
+    const { error } = await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: creatorId,
       p_type: approved ? 'group_approved' : 'group_rejected',
       p_title: approved ? 'Group Approved' : 'Group Rejected',
@@ -745,7 +745,7 @@ async function notifyGroupAdminsJoinRequest(groupId) {
 
     await Promise.all(
       adminIds.map((adminId) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: adminId,
           p_type: 'group_join_request',
           p_title: 'New Join Request',
@@ -771,7 +771,7 @@ async function notifyUserJoinApproved(userId, groupId) {
     const groupName = await fetchGroupName(groupId);
     if (!groupName) return;
 
-    await supabase.rpc('notify_user', {
+    await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: userId,
       p_type: 'group_join_approved',
       p_title: 'Join Request Approved',
@@ -795,7 +795,7 @@ async function notifyUserJoinRejected(userId, groupId) {
     const groupName = await fetchGroupName(groupId);
     if (!groupName) return;
 
-    await supabase.rpc('notify_user', {
+    await supabase.schema('forge').rpc('notify_user', {
       p_recipient_id: userId,
       p_type: 'group_join_rejected',
       p_title: 'Join Request Not Approved',
@@ -826,7 +826,7 @@ async function notifyGroupMembersNewPost(groupId, posterId) {
 
     await Promise.all(
       memberIds.map((memberId) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: memberId,
           p_type: 'group',
           p_title: 'New Group Post',
@@ -858,7 +858,7 @@ export async function notifyGroupMembersAnnouncement(groupId) {
 
     await Promise.all(
       memberIds.map((memberId) =>
-        supabase.rpc('notify_user', {
+        supabase.schema('forge').rpc('notify_user', {
           p_recipient_id: memberId,
           p_type: 'group',
           p_title: 'New Group Announcement',
