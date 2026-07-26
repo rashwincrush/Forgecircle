@@ -474,6 +474,7 @@ const GroupDetail = () => {
       // Last-admin guard: if current user is an admin trying to leave, ensure another admin exists
       if (isMember && isAdmin) {
         const { count, error } = await supabase
+          .schema('forge')
           .from('group_members')
           .select('role', { count: 'exact', head: true })
           .eq('group_id', id)
