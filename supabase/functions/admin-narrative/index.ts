@@ -14,6 +14,7 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
     return { authorized: false, status: 401, error: 'Authentication required' };
   }
   const supabaseUser = createClient(supabaseUrl, anonKey, {
+    db: { schema: 'forge' },
     auth: { persistSession: false },
     global: { headers: { Authorization: authHeader } },
   });
@@ -71,7 +72,8 @@ serve(async (req) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    // P1-SSOT: target the forge schema for all data operations.
+    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
 
     // Fetch admin profile for the personalized greeting (role no longer authoritative).
     const { data: profile, error: profileError } = await supabase
@@ -128,6 +130,8 @@ serve(async (req) => {
       'profile', 'system', 'connection', 'directory', 'notification',
     ];
 
+    const adminTenantId = profile?.tenant_id;
+
     const [
       alumniCount,
       studentCount,
@@ -138,18 +142,19 @@ serve(async (req) => {
       recentSignups,
       recentActivity,
     ] = await Promise.all([
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
+      // FC-SEC-P2: count canonical tenant memberships by role, not profiles.role
+      supabase.from('tenant_memberships').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).eq('tenant_role', 'alumni').eq('is_active', true),
+      supabase.from('tenant_memberships').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).eq('tenant_role', 'student').eq('is_active', true),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).eq('lifecycle_status', 'pending').eq('is_deleted', false),
       jobsEnabled
-        ? supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending')
+        ? supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).eq('approval_status', 'pending')
         : Promise.resolve({ count: 0, data: [] }),
       eventsEnabled
-        ? supabase.from('events').select('id', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthStart)
+        ? supabase.from('events').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).gte('start_at', now).lt('start_at', monthStart)
         : Promise.resolve({ count: 0, data: [] }),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
-      supabase.from('profiles').select('id, role, created_at').order('created_at', { ascending: false }).limit(5),
-      supabase.from('activity_events').select('action_code, entity_type, created_at').in('entity_type', moduleEntityTypes).order('created_at', { ascending: false }).limit(10),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('tenant_id', adminTenantId).gte('created_at', weekAgo).eq('is_deleted', false),
+      supabase.from('profiles').select('id, lifecycle_status, created_at').eq('tenant_id', adminTenantId).order('created_at', { ascending: false }).limit(5),
+      supabase.from('activity_events').select('action_code, entity_type, created_at').eq('tenant_id', adminTenantId).in('entity_type', moduleEntityTypes).order('created_at', { ascending: false }).limit(10),
     ]);
 
     const stats = {

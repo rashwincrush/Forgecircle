@@ -10,7 +10,9 @@ export async function isFeatureFlagEnabled(
   flagKey: string
 ): Promise<boolean> {
   try {
+    // P1-SSOT: feature flags live in the forge schema.
     const { data, error } = await supabase
+      .schema('forge')
       .from('feature_flags')
       .select('enabled')
       .eq('key', flagKey)
