@@ -46,9 +46,9 @@ This is **not** a design-only blueprint. It is a complete, schema-qualified, pro
 | `007_module_messaging.sql` | Messaging domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
 | `008_module_notifications.sql` | Notifications domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
 | `009_module_imports.sql` | Imports domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
-| `010_module_global_catalogs.sql` | Global catalogs (TODO: fork from V2) |
-| `011_module_audit_support.sql` | Audit/support domain (TODO: fork from V2) |
-| `012_forge_indexes.sql` | Non-partial B-tree indexes for FKs (TODO: fork from V2) |
+| `010_module_global_catalogs.sql` | Global catalogs — forked from V2, deduplicated core tables (`feature_catalog`, `packages`, `package_features`, `feature_role_permissions` removed), `platform.tenants.manage` write gating |
+| `011_module_audit_support.sql` | Audit/support domain — forked from V2 with `forge.` qualification, `tenant.members.manage` tenant checks, `platform.tenants.manage` platform checks |
+| `012_forge_indexes.sql` | Non-partial B-tree FK indexes — forked from V2 and re-qualified to `forge.` |
 
 ## Apply order for isolated forge environment
 
